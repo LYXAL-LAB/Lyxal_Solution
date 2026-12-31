@@ -33,7 +33,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_same_form($previous: any, $next: a
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_arrival($previous: any, $next: object) -> object {
     LET $same = fn::calendar_object_same_form($previous, $next);
-    LET $known = IF $same AND $next.instances IS NOT NONE { object::from_entries($previous.instances.map(|$one| [$one.key, $one.create_seq])) } ELSE { {} };
+    LET $known = IF $same AND $next.instances IS NOT NONE { object::from_entries(($previous.instances ?? []).map(|$one| [$one.key, $one.create_seq])) } ELSE { {} };
     RETURN {
         create_seq: IF $same { $previous.create_seq } ELSE { $next.seq },
         instances: IF $next.instances IS NONE { NONE } ELSE { $next.instances.map(|$one| { key: $one.key, create_seq: $known[$one.key] ?? $next.seq }) }

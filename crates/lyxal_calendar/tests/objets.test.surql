@@ -367,3 +367,16 @@ RETURN array::len(SELECT * FROM calendar_view WHERE identity = auth_identity:mar
     });
     RETURN $list == array::sort($names) AND $start.changes.name == $names AND $pages.names == ["Z", "a b", "~", "neuf", "é"] AND $pages.seq == $start.seq + 5;
 };
+
+-- test: une tâche reçoit des dates sans leur série, puis les perd
+-- en tant que: jean
+{
+    LET $dates = |$list: array| { facts: { privacy: "public", instances: $list, exact: [] } };
+    LET $made = fn::essai_put("ordre", "tache", { component: "VTODO" }).data.seq;
+    LET $id = fn::essai_objet("ordre", "tache").object.object;
+    LET $own = { component: "VTODO", object: <string> $id };
+    LET $two = fn::essai_put("ordre", "tache", object::extend($own, $dates(["20270110T090000", "20270111T090000"]))).data.seq;
+    LET $dated = (SELECT VALUE instances FROM ONLY $id);
+    LET $none = fn::essai_put("ordre", "tache", $own).ok;
+    RETURN $made > 0 AND $dated.key == ["20270110T090000", "20270111T090000"] AND $dated.create_seq == [$two, $two] AND $none AND (SELECT VALUE instances FROM ONLY $id) IS NONE;
+};

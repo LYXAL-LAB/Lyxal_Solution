@@ -64,7 +64,7 @@ fn::calendar_home_open({}).ok AND fn::calendar_collection_create({ calendar: "pe
     LET $made = fn::mail_account_create({ identity: "auth_identity:marie", domain: <string> $domain, local_part: "marie" });
     LET $marie = fn::calendar_schedule_context({ person: fn::essai_person("marie"), calendar: "agenda" }).data;
     LET $own = fn::calendar_schedule_context({ person: fn::essai_person("jean") }).data;
-    RETURN $made.ok AND $marie == { addresses: ["marie@alpha.test", "marie@lyxal.test"], timezone: NONE } AND $own.addresses == ["jean@lyxal.test"]
+    RETURN $made.ok AND $marie == { addresses: ["marie@alpha.test", "marie@lyxal.test"], timezone: NONE, level: "owner" } AND $own.addresses == ["jean@lyxal.test"]
         AND fn::calendar_schedule_context({ person: fn::essai_person("autre") }).data.addresses == []
         AND fn::calendar_schedule_context({ person: fn::essai_person("jean"), calendar: "rien" }).error.code == "CALENDAR_NOT_FOUND";
 };

@@ -67,7 +67,9 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
   règle change ne décale ces dates qu'à l'écriture suivante ; les bornes de la recherche, elles, ont une marge.
 * **Événement secret** (`CLASS:CONFIDENTIAL`). Pour JMAP il n'existe que chez son propriétaire : secret, il est annoncé
   supprimé aux autres ; rouvert, créé. CalDAV le montre « Occupé ». Le numéro de l'agenda avance quand il change :
-  un lecteur sait que quelque chose a bougé, jamais quoi.
+  un lecteur sait que quelque chose a bougé, jamais quoi. Un UID pris par un événement qu'une personne ne voit pas lui donne
+  le refus d'écriture ordinaire.
+* **Mise à jour reçue.** Elle ne change jamais la classe de la copie de l'invité : un secret le reste, quoi que dise l'organisateur.
 * **États attendus.** Une écriture reçoit dans `expected` ce que l'appelant a lu et le relit d'abord ; un
   écart rend `CALENDAR_CHANGED` sans rien écrire.
 * **Suppression d'un agenda.** Il disparaît et son adresse se libère aussitôt ; ses objets sont effacés
@@ -310,7 +312,7 @@ logiciels d'agenda continuent de sonner de leur côté.
 | `fn::calendar_shared_list`, `_set` | agendas reçus ; ôter de chez soi ou remontrer |
 | `fn::calendar_object_put`, `_delete`, `_move` | écritures d'un objet |
 | `fn::calendar_object_get_many`, `_list` | lectures par noms ; par page, avec une période facultative |
-| `fn::calendar_schedule_context`, `_people` | adresses et fuseau du propriétaire ; collègues parmi des adresses |
+| `fn::calendar_schedule_context`, `_people` | adresses et fuseau du propriétaire, niveau de la personne ; collègues parmi des adresses |
 | `fn::calendar_message_claim`, `_fail`, `fn::calendar_schedule_open`, `_apply` | remise des messages (worker) |
 | `fn::calendar_message_sent`, `_outcome` | courrier déposé ; son échec, rapporté par `lyxal_mail` (worker) |
 | `fn::calendar_mail_receive` | message d'agenda reçu par courrier, mis dans la file (session système) |
@@ -320,7 +322,7 @@ logiciels d'agenda continuent de sonner de leur côté.
 | `fn::calendar_changes` | changements depuis un numéro |
 | `fn::calendar_account_list`, `_account_changes`, `fn::calendar_object_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire d'agendas), changements des événements d'un compte page à page, lecture de 500 objets, valeurs personnelles comprises ; un lecteur ne passe que par l'hôte, qui masque les événements privés. `CALENDAR_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms |
 | `fn::calendar_object_scan` | événements légers de plusieurs agendas, par page : dates, classe, dates sans série, sans leur texte |
-| `fn::calendar_personal_set` | valeurs d'une personne sur un événement |
+| `fn::calendar_personal_set` | valeurs d'une personne sur un événement qu'elle lit ; rend leur numéro, attendu à l'écriture suivante |
 | `fn::calendar_inbox_settings`, `_set` | agenda par défaut et heures de travail |
 | `fn::calendar_busy_people`, `fn::calendar_busy_texts`, `fn::calendar_busy_availability` | temps occupé et heures de travail d'un collègue (session système) |
 | `fn::calendar_settings_get`, `_set` | limites |
@@ -365,6 +367,8 @@ fermeture par ligne coûte cinq fois plus.
 | `CalendarStore` | appels typés des fonctions `fn::calendar_*` |
 | `CalendarDav` | magasin du moteur de `lyxal_dav` pour une personne |
 | `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
+| `CalendarSearch` | recherche dans plusieurs agendas, séries développées ou non (JMAP) |
+| `EventWriter` | crée, modifie et supprime un événement ou ses dates en JSCalendar (JMAP) |
 | `CalendarImports` | range un fichier `.ics` dans un agenda |
 | `CalendarFeeds` | crée une adresse `.ics` et écrit ce qu'elle montre |
 | `CalendarMaintenance` | suppressions, agendas et réglages des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
@@ -387,6 +391,20 @@ fermeture par ligne coûte cinq fois plus.
 * **Refus** (`403` et sa condition ; `409` pour `no-uid-conflict`) : `valid-calendar-data`, `valid-calendar-object-resource`,
   `supported-calendar-data`, `supported-calendar-component`, `no-uid-conflict` (avec l'adresse de l'objet
   qui porte cet UID), `max-resource-size`, `max-attendees-per-instance` (200).
+* **Une seule voie d'écriture** (`writer`) : CalDAV et `EventWriter` comparent, préviennent, scellent et rangent par le même
+  code, repris trois fois si l'objet a changé.
+* **Recherche.** Les fiches écartent ce qu'elles peuvent juger ; un texte n'est ouvert que s'il est seul à trancher. 50 000 fiches,
+  5 000 textes et 32 Mio au plus : au-delà, un refus nommé (`SearchError`), compté sans le terme cherché, jamais une liste
+  incomplète. Un mot ne se cherche que dans ce que la personne voit.
+* **Ce que voit autrui en JMAP** : un événement privé sans son titre ni ses détails, un secret pas du tout ; CalDAV et les
+  adresses `.ics` gardent « Occupé ».
+* **Valeurs personnelles** (`keywords`, `color`, `freeBusyStatus`, `useDefaultAlerts`, `alerts`) : celles du propriétaire sont dans le texte, celles des autres
+  à part, 64 Kio par événement. Les changer n'avance ni `sequence` ni le `updated` que les autres lisent. Celles d'un événement neuf
+  sont rangées juste après lui : si elles sont refusées, l'événement reste et sa relecture les dit absentes.
+* **Écrire sans prévenir** (JMAP) : la version que les invités ont est gardée ; la prochaine écriture qui prévient, d'où qu'elle
+  vienne, annonce tout l'écart. Un envoi refusé par un plafond n'écrit rien et garde cette version. Un brouillon (`isDraft`)
+  n'invite personne tant qu'il l'est.
+* **Dates sans leur série** : créées une à une sous le même `uid`, elles partagent un objet.
 * **Logiciels** : les suites de requêtes de Calendrier (macOS, iOS), DAVx⁵, Thunderbird, CalDav
   Synchronizer, Evolution et KDE, tirées de leur code public ou de la documentation de sabre/dav, sont
   rejouées par `tests/it/clients.rs`.

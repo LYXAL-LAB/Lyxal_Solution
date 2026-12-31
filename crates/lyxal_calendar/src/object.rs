@@ -6,6 +6,7 @@ use crate::models::{CalendarDatetime, ObjectFacts};
 use jiff::{civil::DateTime, Timestamp};
 use lyxal_dav::{
     ical::{parse_calendar, Calendar, CalendarProjection, Classification, Property, ResourceKind},
+    jscalendar::RecurrenceKey,
     text::Edit,
     tz::{Zone, ZoneResolver},
     webdav::DavCondition,
@@ -134,7 +135,7 @@ fn facts(projection: &CalendarProjection) -> ObjectFacts {
 
 /// Date d'origine d'une occurrence, telle que l'écrit son identifiant.
 pub(crate) fn instance_key(at: &DateTime) -> String {
-    at.strftime("%Y%m%dT%H%M%S").to_string()
+    RecurrenceKey::from(*at).to_string()
 }
 
 /// Nom de la base IANA.

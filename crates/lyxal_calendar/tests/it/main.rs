@@ -4,6 +4,7 @@
 
 mod clients;
 mod dav;
+mod events;
 mod facts;
 mod feeds;
 mod import;

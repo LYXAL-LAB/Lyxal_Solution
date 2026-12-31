@@ -10,6 +10,7 @@ use lyxal_dav::{
     ical::parse_calendar,
     jscalendar::{write_event, EventView},
     json::{ReadOptions, WriteOptions},
+    recur::Window,
     tz::{Zone, ZoneResolver},
     Budget, Limits,
 };
@@ -56,6 +57,7 @@ fn show(name: &str, runs: usize, events: &str) {
         change("fuseau", &|one| {
             one.insert("timeZone".into(), "America/New_York".into());
         });
+        line += &dates(runs, &view, &zones);
         let public = view.objects()[0].public_object();
         let mut found = 0;
         let time = median(runs, || {
@@ -65,6 +67,37 @@ fn show(name: &str, runs: usize, events: &str) {
         line += &format!("\n    écrit neuf : {time}, {found} octets");
     }
     println!("{line}");
+}
+
+/// Un mois de la série, une date entière, et cette date renommée.
+fn dates(runs: usize, view: &EventView<'_>, zones: &ZoneResolver<'_>) -> String {
+    let window = Window {
+        start: "2026-03-01T00:00:00Z".parse().ok(),
+        end: "2026-04-01T00:00:00Z".parse().unwrap(),
+    };
+    let mut keys = Vec::new();
+    let month = median(runs, || {
+        let found = view.occurrences(&window, zones, &mut Budget::default());
+        keys = found.found.iter().filter_map(|one| one.key).collect();
+    });
+    let Some(key) = keys.first() else {
+        return String::new();
+    };
+    let mut one = None;
+    let whole = median(runs, || {
+        let found = view.occurrences_at(0, &[*key], zones, &mut Budget::default());
+        one = found.unwrap().remove(0);
+    });
+    let mut wanted = one.unwrap();
+    wanted.insert("title".into(), "Titre neuf".into());
+    let mut edits = 0;
+    let changed = median(runs, || {
+        let budget = &mut Budget::default();
+        let series = view.with_occurrences(0, &[(*key, Some(&wanted))], zones, budget);
+        edits = view.edits(0, &series.unwrap(), budget).unwrap().len();
+    });
+    let count = keys.len();
+    format!("\n    un mois : {month}, {count} dates\n    une date : {whole}\n    une date renommée : {changed}, {edits} éditions")
 }
 
 /// Médiane et 95e centile.

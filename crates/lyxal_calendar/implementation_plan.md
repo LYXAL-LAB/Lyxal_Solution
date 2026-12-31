@@ -1670,7 +1670,7 @@ CalDAV. Chaque fonction filtre par organisation **et** par personne.
 | **M** `fn::calendar_object_find` | `privacy`, `instances`, valeurs personnelles de la personne ; un secret d'autrui répond comme un inconnu |
 | **M** `fn::calendar_object_put` | `privacy`, `instances`, `exact` obligatoires ; dates de l'événement ; `to_calendar` ; `unique_uid` : `CALENDAR_UID_EXISTS` `{ object }` (D12) si la personne a le droit de voir cet objet, sinon `CALENDAR_ACCESS_DENIED` sans détail, le refus de n'importe quelle écriture ; `invitations` : `held` (écrit sans prévenir : la version envoyée est gardée), `sent` (invités prévenus : elle est effacée), absent (inchangée) ; `draft` |
 | `fn::calendar_object_delete` | inchangée : l'hôte lit la version envoyée comme point de départ des annulations |
-| **N** `fn::calendar_personal_set` | `{ object, size, content, sealed_key, expected (numéro lu), person? }` : ses valeurs ; `CALENDAR_CHANGED` ; droit : lire l'objet, et public s'il est à autrui. Prend le tour (`calendar_turn`) |
+| **N** `fn::calendar_personal_set` | `{ object, values: { personal, expected (numéro lu), size, content, sealed_key }, person? }` → `{ personal, seq }` ; `CALENDAR_CHANGED` ; droit : lire l'objet, et public s'il est à autrui. Prend le tour (`calendar_turn`) |
 | **N** `fn::calendar_collection_open` (interne) | agenda partagé masqué ou jamais ouvert : la vue est créée ou remontrée, comme `fn::contacts_book_open` |
 | **M** `fn::calendar_collection_create`, `_update` | `visible`, `availability`, `own_timezone` (celui d'un lecteur ; `timezone` reste celui du propriétaire), `subscribed`, et `id` au lieu de l'adresse |
 | **M** `fn::calendar_collection_delete` | `if_empty` : `CALENDAR_NOT_EMPTY` |
