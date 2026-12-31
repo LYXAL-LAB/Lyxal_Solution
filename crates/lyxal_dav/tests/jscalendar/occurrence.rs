@@ -86,8 +86,9 @@ pub fn all(calendar: &Calendar, view: &EventView<'_>, window: &Window) {
         let some: Vec<_> = found.iter().take(6).collect();
         let keys: Vec<_> = some.iter().map(|one| one.key.unwrap()).collect();
         for (one, said) in some.iter().zip(at(calendar, view, rank, &keys)) {
-            let said = said.unwrap_or_else(|| panic!("{:?} absente\n{text}", one.key));
+            // Au bout de l'an 9999, une date est ramenée à la dernière qui s'écrit
             if !write::is_extreme(calendar) {
+                let said = said.unwrap_or_else(|| panic!("{:?} absente\n{text}", one.key));
                 alone(&said, one, text);
             }
         }
@@ -108,7 +109,28 @@ fn alone(said: &Object, one: &EventOccurrence, text: &str) {
     let copy = copy.unwrap().value;
     let window = common::window("1900-01-01T00:00:00Z", "2100-01-01T00:00:00Z");
     let found = occurrences(&copy, &window).unwrap();
-    assert_eq!(found.first(), Some(&dates(one)), "{text}\n{written}");
+    // JSCalendar n'écrit que l'heure locale : deux heures de même nom ne se distinguent pas
+    if !is_repeated(&said) {
+        assert_eq!(found.first(), Some(&dates(one)), "{text}\n{written}");
+    }
+}
+
+/// Début, ou date d'origine, à une heure qui a lieu deux fois ce jour-là : les deux ont la même clé.
+fn is_repeated(event: &Object) -> bool {
+    let names = [
+        ("start", "timeZone"),
+        ("recurrenceId", "recurrenceIdTimeZone"),
+    ];
+    names.iter().any(|(date, zone)| {
+        let text = |name: &str| event.get(name).and_then(Value::as_str);
+        let zone = text(zone).unwrap_or("Europe/Paris");
+        let zone = jiff::tz::TimeZone::get(zone).ok();
+        let date: Option<jiff::civil::DateTime> = text(date).map(|date| date.parse().unwrap());
+        zone.zip(date).is_some_and(|(zone, date)| {
+            let offset = zone.to_ambiguous_timestamp(date).offset();
+            matches!(offset, jiff::tz::AmbiguousOffset::Fold { .. })
+        })
+    })
 }
 
 fn renamed(
@@ -119,7 +141,10 @@ fn renamed(
     window: &Window,
 ) {
     let text = calendar.source().as_str();
-    let mut wanted = at(calendar, view, rank, &[first]).remove(0).unwrap();
+    let Some(mut wanted) = at(calendar, view, rank, &[first]).remove(0) else {
+        assert!(write::is_extreme(calendar), "{first:?} absente\n{text}");
+        return;
+    };
     wanted.insert("title".into(), "Titre neuf".into());
     let after = match with(calendar, &[(first, Some(&wanted))], rank) {
         Ok(after) => after,
@@ -351,7 +376,30 @@ fn a_zone_without_a_name_gives_its_dates_in_utc() {
 
 /// Le 25 octobre, 2 h 30 a lieu deux fois ; le 29 mars, jamais.
 #[test]
+fn a_zoned_date_of_a_floating_series_is_replaced() {
+    let calendar = calendar(
+        "BEGIN:VEVENT\nUID:1\nDTSTART:20260101T023000\nDURATION:PT1H\nRDATE;TZID=Europe/Paris:20261027T023000\nEND:VEVENT\n\
+BEGIN:VEVENT\nUID:1\nRECURRENCE-ID;TZID=Europe/Paris:20261027T023000\nDTSTART:20261027T050000\nEND:VEVENT",
+    );
+    let found = of(&calendar, &view(&calendar), 0, &year());
+    let starts: Vec<_> = found
+        .iter()
+        .map(|one| one.start.local.to_string())
+        .collect();
+    assert_eq!(starts, ["2026-01-01T02:30:00", "2026-10-27T05:00:00"]);
+}
+
+#[test]
 fn hours_that_repeat_or_are_skipped() {
+    // Une seule date, à la seconde des deux heures nommées 2 h 30 : sa place reste la vraie
+    let only = calendar(
+        "BEGIN:VEVENT\nUID:1\nDTSTART;TZID=Europe/Paris:20260125T033000\nRDATE:20261025T013000Z\nEND:VEVENT",
+    );
+    let found = of(&only, &view(&only), 0, &year());
+    let last = found.last().unwrap();
+    assert_eq!(dates(last).0, "2026-10-25T01:30:00Z");
+    assert_eq!(last.key, Some(key("20261025T023000")));
+
     let hours = |start: &str, rule: &str| {
         let start = format!("DTSTART;TZID=Europe/Paris:{start}\nRRULE:FREQ={rule}\n");
         calendar(&format!("BEGIN:VEVENT\nUID:1\n{start}END:VEVENT"))

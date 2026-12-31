@@ -314,6 +314,7 @@ passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste
 | `recur_expand` | 0,6 million | `xml_read` | 8,9 millions |
 | `webdav_request` | 11,7 millions | `webdav_engine` | 2,8 millions |
 | `ical_merge` (six minutes) | 1,2 million | `jscontact_read`, `jscontact_write` (machine chargée) | 45 000 et 132 000 |
+| `jscalendar_occurrence` (dix minutes, machine chargée) | 0,25 million | | |
 | `jscalendar_read` (dix minutes) | 0,6 million | `jscalendar_write` (dix minutes, machine chargée) | 0,15 million |
 
 Dix minutes de plus le 31 décembre 2026 sur les quatre cibles JSON, machine chargée, dictionnaire compris : 0,40 et 0,23

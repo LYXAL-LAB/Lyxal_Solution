@@ -528,7 +528,8 @@ impl Search {
         if self.is_other(context, Some(&master.event.start), origin) {
             return context.budget.spend(1);
         }
-        let key = if origin.is_floating() {
+        // Dans une série sans fuseau, une date se désigne par son heure locale, même dite avec un fuseau
+        let key = if origin.is_floating() || master.event.start.is_floating() {
             origin.local
         } else {
             origin.at
