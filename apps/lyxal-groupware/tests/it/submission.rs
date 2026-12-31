@@ -593,7 +593,10 @@ async fn people_submit_mail_on_ports_587_and_465() {
         text.contains("Subject: Devis du chantier\r\n\r\nBonjour"),
         "{text}"
     );
-    assert!(!text.contains("Bcc") && !text.contains("secret@"), "{text}");
+    assert!(
+        !text.contains("\nBcc:") && !text.contains("secret@"),
+        "{text}"
+    );
 
     // Port 465 : TLS implicite, AUTH annoncé d'emblée ; limite de destinataires de
     // l'organisation (1 par message)

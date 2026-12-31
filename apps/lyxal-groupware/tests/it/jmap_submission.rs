@@ -62,6 +62,7 @@ async fn a_message_travels_from_one_person_to_another() {
                 "mailboxIds": { &drafts: true }, "keywords": { "$draft": true },
                 "from": [{ "email": "jean@alpha.test" }], "to": [{ "email": "anais@ailleurs.test" }],
                 "bcc": [{ "email": "paul@alpha.test" }], "subject": "Secret de chantier",
+                "messageId": ["0bcc0@alpha.test"],
                 "bodyValues": { "t": { "value": "Rendez-vous lundi" } },
                 "textBody": [{ "partId": "t", "type": "text/plain" }]
             } } }, "0"],
@@ -94,7 +95,9 @@ async fn a_message_travels_from_one_person_to_another() {
     let (from, to, text) = received.lock().unwrap()[0].clone();
     assert_eq!(to, "anais@ailleurs.test");
     assert!(from.ends_with("alpha.test"), "{from}");
-    assert!(!text.to_lowercase().contains("bcc") && !text.contains("paul@"));
+    // Un identifiant tiré au hasard peut contenir « bcc » : seul le champ compte
+    let hidden = text.to_lowercase().contains("\nbcc:");
+    assert!(!hidden && !text.contains("paul@"), "{text}");
     // Paul ne voit pas l'envoi, ni par son compte ni par celui de jean
     let ask = |account: &Value| json!({ "accountId": account, "ids": [submission] });
     let none = paul.call("EmailSubmission/get", ask(&his)).await;
