@@ -4491,24 +4491,25 @@ class Generator:
         same = re.fullmatch(re.sub(r"\{[a-z0-9_]+\}", "[A-Za-z0-9-]+", template), parsed.netloc)
         return None if same else server
 
-    def case_base(self) -> str:
-        """Adresse de base des cas enregistrés : un choix fermé d'hôtes ({region.api}, lot M4) y
-        devient l'hôte de la valeur du cas ([cases] config), sinon de la valeur par défaut."""
-        choice = re.match("https://" + LABELS_HOST + CHOICE_HOST, self.base)
+    def case_base(self, base: str | None = None) -> str:
+        """Adresse de base des cas enregistrés, ou adresse propre à une opération : un choix fermé d'hôtes
+        ({region.api}, lot M4) y devient l'hôte de la valeur du cas ([cases] config), sinon de la valeur par défaut."""
+        base = base or self.base
+        choice = re.match("https://" + LABELS_HOST + CHOICE_HOST, base)
         if not choice:
-            return self.base
+            return base
         config = (self.settings.get("cases") or {}).get("config") or {}
         given = config.get(choice[1], self.host_defaults.get(choice[1]))
         host = self.host_choices.get(choice[1], {}).get(given, {}).get(choice[2])
         if host is None:
             raise GenerateError(f"[cases] config : valeur du choix d'hôtes {choice[1]} attendue, parmi "
                                 f"{', '.join(sorted(self.host_choices.get(choice[1], {}))) or 'address_labels de connector.json'}")
-        return self.base[:choice.start(1) - 1] + host + self.base[choice.end():]
+        return base[:choice.start(1) - 1] + host + base[choice.end():]
 
     def case_host(self, model: dict) -> str | None:
         """Hôte appelé par le cas d'une opération, étiquettes ordinaires non remplies : les en-têtes
         réservés à certains hôtes (`hosts`) n'y sont attendus que s'il est l'un d'eux."""
-        return urlparse(model.get("base") or self.case_base()).hostname
+        return urlparse(self.case_base(model.get("base"))).hostname
 
     def operation_base_path(self, raw: dict, base_path: str) -> str:
         own = self.operation_base(raw)
@@ -6089,7 +6090,7 @@ class Generator:
         request["query"] = query
         if model.get("base"):
             # Hôte propre à l'opération : contrôlé par le rejeu (en-tête Host reçu)
-            request["host"] = urlparse(model["base"]).hostname
+            request["host"] = self.case_host(model)
         headers = {}
         if auth["apply"] in ("bearer",):
             # Gabarit déclaré de l'en-tête (token_template : « Alma-Auth {token} »), sinon Bearer ;

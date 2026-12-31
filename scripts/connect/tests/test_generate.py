@@ -640,6 +640,8 @@ class SeveralFiles(unittest.TestCase):
             generator.case_base()
         generator.host_defaults = {"region": "eu"}
         self.assertEqual(generator.case_base(), "https://api.eu.essai.lyxal.test/v1")
+        # Adresse propre à une opération, au même choix d'hôtes (API Track de Customer.io, lot P12)
+        self.assertEqual(generator.case_host({"base": "https://{region.api}/autre"}), "api.eu.essai.lyxal.test")
 
     def test_a_closed_choice_may_follow_an_account_label(self):
         generator = generate.Generator.__new__(generate.Generator)
