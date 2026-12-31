@@ -1892,7 +1892,12 @@ L'index des fins sert le cas courant ; un mois ancien reste sous 60 ms, loin des
 | recherche d'un mot sur 5 000 événements | ≤ 3 s p95 |
 | `changes` sans changement, 50 agendas | ≤ 25 ms p95 sur RocksDB (objectif révisé, §16.8) |
 | `set` d'un titre, d'une occurrence | ≤ 100 ms p95 |
-| Enregistrement CalDAV | + 2 ms au plus |
+| Enregistrement CalDAV | + 4 ms au plus |
+
+**Enregistrement, objectif révisé par le CTO le 2026-12-31 (délégation).** L'objectif était + 2 ms. Mesuré en base en mémoire, temps
+le plus court de 150 appels : créer 16,8 → 19,9 ms, modifier 16,7 → 19,6 ms. La moitié vient du contrôle de ce que l'hôte a lu du
+texte (`facts`) par `fn::validation_fields_execute` ; `fn::validation_checks_report` coûterait moins, mais reste réservé aux
+fonctions du worker appelées par lots.
 
 ### 17.10 Décisions — validées par le CTO le 2026-12-31 (délégation), les dix selon la recommandation
 

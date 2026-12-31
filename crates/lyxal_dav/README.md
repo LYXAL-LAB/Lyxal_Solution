@@ -353,6 +353,8 @@ de trois passages)
 | Série de 500 exceptions (281 Kio) lue en JSCalendar | 12 ms | 20 ms |
 | Titre changé d'un événement courant (médiane 55 à 106 µs) ; créé depuis son objet | 0,16 ms ; 0,44 ms | 100 µs, **non tenu** au 95ᵉ centile |
 | Titre changé d'une série de 500 exceptions qui le partagent, 501 lignes (médiane 17 à 26 ms) | 27 ms | 20 ms, **non tenu** au 95ᵉ centile |
+| Un mois lu date par date dans une série de 500 exceptions | 0,4 ms | — |
+| Une date de cette série lue ; renommée | 0,6 ms ; 12 ms | — |
 | Pire écriture JSCalendar trouvée (série de 281 Kio créée depuis son objet) | 50 ms | — |
 | `REPORT` de 5 000 adresses (376 Kio) lu | 2 ms | 20 ms |
 | Réponse de 5 000 ressources écrite | 3 ms | — |

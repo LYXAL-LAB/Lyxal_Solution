@@ -355,6 +355,9 @@ l'agenda, base en mémoire, médianes) :
 | mois récent, 280 objets avec leur texte ; mois ancien | 0,27 s ; 0,43 s |
 | première synchronisation, 10 000 objets | 4,4 s |
 | export, 10 000 objets | 9,7 s |
+| recherche d'un mois développé (604 réponses) ; d'une année (7 765 réponses, 3 400 objets) | 0,17 s ; 0,50 s |
+| recherche d'un mot dans 3 400 événements, tous ouverts | 2,3 s |
+| `EventWriter` : événement créé ; titre d'une série ; titre d'une de ses dates | 0,15 s ; 0,17 s ; 0,11 s |
 | réunion de 200 personnes : enregistrer ; remettre les 199 invitations, en fond | 2,8 s ; 19 s |
 
 Une page se met en forme par un seul `SELECT` (`fn::calendar_objects_project`) : une fonction ou une
