@@ -37,7 +37,7 @@ use lyxal_mail::login::{
 };
 use lyxal_mail::net::MailProtocol;
 use lyxal_mail::MailStore;
-use lyxal_surreal::{SurrealPool, ToSql};
+use lyxal_surreal::SurrealPool;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -167,11 +167,6 @@ impl UserSession {
     /// Identité, organisation et permissions de la session.
     pub fn session(&self) -> &SessionIssued {
         &self.login.session
-    }
-
-    /// Mot de passe d'application de la session : `auth_app_password:<clé>`.
-    pub(crate) fn app_password(&self) -> String {
-        self.login.app_password.to_sql()
     }
 
     /// Client SurrealDB au nom de l'utilisateur, jeton renouvelé avant son expiration. Un

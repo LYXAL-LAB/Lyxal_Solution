@@ -9,7 +9,7 @@
 //!   file.
 //! * Les droits sont contrôlés au nom de la personne à intervalle régulier. Refusés, ils le sont une
 //!   seconde fois avec un jeton renouvelé : des droits changés mais encore suffisants ne ferment
-//!   rien. Les connexions d'un même mot de passe partagent un seul contrôle.
+//!   rien. Les connexions d'une même session partagent un seul contrôle.
 
 mod states;
 
@@ -53,8 +53,10 @@ pub trait Person: Send + Sync {
     /// Session de base au nom de la personne. `renew` : ses droits ont pu changer, un nouveau jeton
     /// est demandé.
     async fn client(&self, renew: bool) -> Result<SurrealPool, LoginRefusal>;
-    /// Mot de passe d'application de la connexion. Deux connexions du même ont les mêmes droits.
-    fn password(&self) -> String;
+    /// Session de la connexion (`auth_session:<clé>`), la même après un renouvellement. Deux
+    /// connexions de la même ont les mêmes droits ; deux sessions d'un même mot de passe, non :
+    /// l'une peut être révoquée ou expirer sans l'autre.
+    fn session(&self) -> String;
 }
 
 /// Ce qui arrive à une connexion.
@@ -102,12 +104,12 @@ struct Confirmation {
     default_quota: Option<i64>,
 }
 
-/// Dernière confirmation, commune aux connexions d'un même mot de passe sur un même compte.
+/// Dernière confirmation, commune aux connexions d'une même session sur un même compte.
 type SharedCheck = Mutex<Option<Confirmation>>;
 
 /// Contrôles du nœud.
 pub(super) struct Checks {
-    /// Par mot de passe et compte, tant qu'une connexion les suit.
+    /// Par session et compte, tant qu'une connexion les suit.
     shared: std::sync::Mutex<HashMap<(String, String), Weak<SharedCheck>>>,
     turns: Semaphore,
 }
@@ -122,10 +124,10 @@ impl Default for Checks {
 }
 
 impl Checks {
-    fn of(&self, password: String, account: String) -> Arc<SharedCheck> {
+    fn of(&self, session: String, account: String) -> Arc<SharedCheck> {
         let mut all = self.shared.lock().unwrap_or_else(PoisonError::into_inner);
         all.retain(|_, shared| shared.strong_count() > 0);
-        let shared = all.entry((password, account)).or_default();
+        let shared = all.entry((session, account)).or_default();
         shared.upgrade().unwrap_or_else(|| {
             let new = Arc::new(SharedCheck::default());
             *shared = Arc::downgrade(&new);
@@ -149,7 +151,7 @@ pub struct Follower {
     due: Option<(Instant, Instant)>,
     last_sent: Option<Instant>,
     person: Arc<dyn Person>,
-    /// Contrôle partagé avec les autres connexions du même mot de passe.
+    /// Contrôle partagé avec les autres connexions de la même session.
     shared: Arc<SharedCheck>,
     checking: Option<BoxFuture<'static, Check>>,
     next_check: Instant,
@@ -199,7 +201,7 @@ impl MailJmap {
             known: None,
             due: None,
             last_sent: None,
-            shared: self.0.checks.of(person.password(), name),
+            shared: self.0.checks.of(person.session(), name),
             person,
             checking: None,
             next_check: now + interval.mul_f64(fastrand::f64()),
@@ -355,7 +357,7 @@ impl Follower {
 }
 
 /// Contrôle les droits de `person` sur le compte `record`, sans jamais durer. Une confirmation
-/// obtenue après `since` par une autre connexion du même mot de passe suffit ; un refus, jamais :
+/// obtenue après `since` par une autre connexion de la même session suffit ; un refus, jamais :
 /// chaque connexion s'assure du sien.
 async fn check(
     mail: MailJmap,

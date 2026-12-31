@@ -43,7 +43,7 @@ struct Fake {
     renewals: Arc<AtomicUsize>,
     /// Sessions demandées : une par contrôle.
     asked: Arc<AtomicUsize>,
-    password: String,
+    session: String,
     /// Demandes en même temps, et le plus grand nombre vu.
     together: Arc<(AtomicUsize, AtomicUsize)>,
 }
@@ -58,7 +58,7 @@ impl Fake {
             unavailable: Arc::default(),
             renewals: Arc::default(),
             asked: Arc::default(),
-            password: uuid::Uuid::new_v4().to_string(),
+            session: uuid::Uuid::new_v4().to_string(),
             together: Arc::default(),
         }
     }
@@ -85,8 +85,8 @@ impl Connected for Fake {
         Ok(if renewed { &self.renewed } else { &self.client }.clone())
     }
 
-    fn password(&self) -> String {
-        self.password.clone()
+    fn session(&self) -> String {
+        self.session.clone()
     }
 }
 
@@ -403,9 +403,9 @@ async fn lost_rights_end_the_connection_and_changed_ones_do_not() {
     worker.stop().await;
 }
 
-/// Dix connexions d'un même mot de passe : un contrôle par intervalle, et le refus les ferme toutes.
+/// Dix connexions d'une même session : un contrôle par intervalle, et le refus les ferme toutes.
 #[tokio::test]
-async fn connections_of_one_password_share_a_check() {
+async fn connections_of_one_session_share_a_check() {
     let (bench, jean, _) = two().await;
     let hub = quick();
     let worker = run_worker(&hub, &bench);
@@ -426,7 +426,7 @@ async fn connections_of_one_password_share_a_check() {
     for _ in 0..10 {
         assert_eq!(tasks.join_next().await.unwrap().unwrap(), PushEnd::Denied);
     }
-    // L'autre mot de passe de la même personne garde sa connexion
+    // L'autre session de la même personne garde sa connexion
     let last = tokio::time::timeout(Duration::from_millis(600), tasks.join_next()).await;
     assert!(last.is_err());
     other.refused.store(true, Ordering::SeqCst);
@@ -444,7 +444,7 @@ async fn many_checks_wait_for_their_turn() {
     let mut followers = Vec::new();
     for number in 0..40 {
         let fake = Fake {
-            password: number.to_string(),
+            session: number.to_string(),
             ..first.clone()
         };
         followers.push(follow(&jmap, &hub, &fake).await);
