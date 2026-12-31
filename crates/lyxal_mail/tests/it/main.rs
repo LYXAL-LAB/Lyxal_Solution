@@ -5,6 +5,7 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+mod absence;
 mod antispam;
 mod arc;
 mod arc_suite;
@@ -22,6 +23,7 @@ mod imap_store;
 mod imap_sync;
 mod imap_thread;
 mod index_load;
+mod jmap_sieve;
 mod jmap_submission;
 mod jmap_sync;
 mod jmap_write;

@@ -79,7 +79,8 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_thread` | Fils d'un compte vus par JMAP (sous-lot 12a) : voir « État actuel : synchronisation JMAP » |
 | `mail_upload` | Fichiers téléversés par JMAP et pas encore utilisés (sous-lot 12e) : voir « État actuel : JMAP en écriture » |
 | `mail_identity` | Identités d'envoi d'un compte (adresse fixe, nom, `reply_to`, `bcc`, deux signatures), automatiques ou créées par la personne (sous-lot 12f) : voir « État actuel : identités et envoi JMAP » |
-| `mail_submission_state` | Une fiche par compte : numéros d'état `identity` et `submission` (sous-lot 12f), à part de celui du compte pour que l'issue d'un envoi ne gêne ni les remises ni IMAP |
+| `mail_object_state` | Une fiche par compte : numéros d'état `identity`, `submission`, `vacation` et `sieve` (sous-lots 12f et 12g), à part de celui du compte pour que l'issue d'un envoi ne gêne ni les remises ni IMAP |
+| `mail_vacation` | Réponse d'absence d'un compte (sous-lot 12g), une fiche au plus : voir « État actuel : absence et scripts par JMAP » |
 | `mail_upload_account` | Une fiche par compte, écrite à chaque réservation d'un téléversement : deux réservations simultanées ne comptent jamais la même place |
 | `mail_submission`, `mail_queue_recipient`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
 | `mail_domain_dns` | Publication DNS d'un domaine par `lyxal_infra` : voir « État actuel : publication DNS » |
@@ -160,7 +161,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
 | Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
-| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes`, `mail_email_query`, `mail_email_query_changes`, `mail_search_account_resolve` ; écriture, session système : `mail_email_create`, `_update`, `_destroy`, `mail_jmap_mailbox_create`, `_update`, `_destroy`, `mail_upload_begin`, `_commit`, `_release`, `_open`, `_purge` ; envoi, session système : `mail_identity_list`, `_changes`, `_create`, `_update`, `_delete`, `mail_jmap_submission_list`, `_recipients`, `_changes`, `_query`, `_delete` (§ « État actuel : synchronisation JMAP », « JMAP en lecture », « recherche JMAP », « JMAP en écriture », « identités et envoi JMAP ») |
+| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes`, `mail_email_query`, `mail_email_query_changes`, `mail_search_account_resolve` ; écriture, session système : `mail_email_create`, `_update`, `_destroy`, `mail_jmap_mailbox_create`, `_update`, `_destroy`, `mail_upload_begin`, `_commit`, `_release`, `_open`, `_purge` ; envoi, session système : `mail_identity_list`, `_changes`, `_create`, `_update`, `_delete`, `mail_jmap_submission_list`, `_recipients`, `_changes`, `_query`, `_delete` ; absence et filtres : `mail_vacation_get`, `_set`, `_prepare`, `mail_jmap_sieve_list`, `_create`, `_update`, `_delete`, `_activate` (§ « État actuel : synchronisation JMAP », « JMAP en lecture », « recherche JMAP », « JMAP en écriture », « identités et envoi JMAP », « absence et scripts par JMAP ») |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` ; quarantaine : `mail_quarantine_list`, `_release`, `_delete` (titulaire), `_summary` (administrateur) (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
@@ -2195,6 +2196,73 @@ essais compilés sans optimisation ; médianes) :
 | `EmailSubmission/get`, 500 envois | 277 ms | 296 ms |
 | `EmailSubmission/query`, 500 envois | 28 ms | 36 ms |
 
+## État actuel : absence et scripts par JMAP (sous-lot 12g du lot 12)
+
+Une personne règle sa réponse d'absence sans toucher à ses filtres, et gère les mêmes scripts que
+par ManageSieve. Les deux capacités ne sont annoncées que si le nœud exécute les filtres (`[sieve]`).
+
+| Méthodes | Particularités |
+| :--- | :--- |
+| `VacationResponse/get`, `/set` | un seul objet, `singleton` ; sujet de 255 caractères, texte de 32 Kio et HTML de 64 Kio au plus (`tooLarge`) |
+| `SieveScript/get`, `/set`, `/query`, `/validate` | `existingId` quand le nom est pris ; script refusé : `invalidSieve` et la ligne ; `blobId` immuable, périmé dès que le texte change ; un script ne se joint pas à un message |
+
+Ces types n'ont ni `/changes` ni `/queryChanges` (RFC 8621 §8, RFC 9661) : `unknownMethod`.
+
+* **L'absence n'est pas un script.** Sa fiche (`mail_vacation`) est à part : l'activer, la changer ou
+  l'arrêter n'écrit rien dans `mail_sieve_script`, et l'inverse. Seule la personne la lit.
+* **Dates** : heure du serveur, en UTC, à la réception ; début inclus, fin exclue.
+* **À la remise** (port 25, route locale entre organisations), après le script de la personne :
+  réponse de l'adresse principale, enveloppe vide, une fois par correspondant tous les 7 jours et par
+  absence. Corriger le texte ne répond pas de nouveau à tout le monde ; remettre en service, si.
+* **Silence** : script qui a déjà traité un `vacation`, message écarté, refusé, redirigé sans copie,
+  rangé seulement en « Junk » ou « Corbeille », indésirable ou en quarantaine ; expéditeur vide,
+  automatique ou de liste, avis ou rapport, adresse de la personne absente de `To` et `Cc` ; message
+  venu de la personne elle-même (enveloppe, `From`, `Sender`, alias et sous-adresses compris).
+* **Le message d'abord.** Absence illisible, refusée ou en erreur : message remis, motif compté. Seule
+  une base injoignable refuse la remise pour un temps.
+* **Texte.** Engendré par `lyxal_mail_proto::sieve::absence` : les textes entrent comme des chaînes,
+  jamais comme du code ; HTML envoyé tel quel, sans ressource ajoutée ; en-têtes ASCII. Sans texte :
+  une phrase en français et une en anglais.
+* **Compte désactivé** : rien n'est remis, donc rien ne répond. **Permission `mail.send` retirée** : la
+  réponse part quand même, comme celle d'un script ; elle est déposée par le service de remise.
+* **Activation d'un script** : dans la même requête, seulement si tous les objets ont réussi ; arrêt
+  puis mise en service en une transaction. Un script actif le reste quand son texte change. Une
+  écriture par ManageSieve change l'état JMAP.
+* **Isolation.** Script d'autrui, `blobId` compris, et script inconnu : même réponse.
+* **Mémoire** : 6 Mio réservés pour une réponse, seulement quand elle est possible. **Mesures** :
+  `sieve_absences`, `sieve_absences_skipped_<motif>` ; jamais d'adresse, de nom ni de texte.
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_vacation_get`, `_set` | `{ account }` → `{ vacation, state }` ; fiche entière et `if_state` → `{ old_state, new_state }` |
+| `fn::mail_vacation_prepare` | compte de service : absence en cours, adresses du compte, dossiers « Junk » et « Corbeille » |
+| `fn::mail_jmap_sieve_list` | `{ account, scripts? }` → scripts sans leur texte, inconnus, état |
+| `fn::mail_jmap_sieve_create`, `_update`, `_delete`, `_activate` | `{ account, if_state?, … }`, sur les fonctions de ManageSieve : mêmes limites, même garde |
+
+**Rust.** `lyxal_mail::jmap::{vacation, sieve}`, `lyxal_mail::sieve::absence`.
+
+**Essais.** `tests/absence.test.surql`, `tests/jmap_filtres.test.surql` ; `tests/it/absence.rs` (vraie
+session SMTP et route locale), `tests/it/jmap_sieve.rs` ; `jmap_sieve.rs` de l'hôte, en HTTPS, jusqu'au
+serveur de destination ; cible de fuzzing `sieve_absence`.
+
+**Mesures** (30 décembre 2026, machine de développement à 4 cœurs). Résolution d'un destinataire
+(`fn::mail_recipient_resolve`, 300 appels entrelacés avec la version d'avant, moteur en mémoire) :
+
+| Cas | Avant | Après |
+| :--- | ---: | ---: |
+| Compte sans absence, médiane | 10,3 ms | 10,7 ms |
+| Alias de deux comptes, sans absence, médiane | 10,2 ms | 10,8 ms |
+| Compte absent, textes de 90 Kio, médiane | 10,1 ms | 10,8 ms |
+
+Remise entière d'un message de 10 Kio (`measures_delivery_with_and_without_a_script`, 200 remises,
+base embarquée, essais compilés sans optimisation) :
+
+| Cas | p50 | p95 |
+| :--- | ---: | ---: |
+| Sans script ni absence | 112 ms | 131 ms |
+| Absence, déjà répondu à cette personne | 127 ms | 138 ms |
+| Absence, réponse neuve | 227 ms | 248 ms |
+| Script `vacation`, réponse neuve | 238 ms | 265 ms |
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 
 Mesures du 21 novembre 2026, SurrealDB 3.3.4 en mémoire, machine de développement à 4 cœurs,
@@ -3162,7 +3230,7 @@ au nom de l'utilisateur.
 | `AUTHENTICATE "PLAIN"` (réponse initiale ou continuation, `"*"` annule) | TLS exigé ; mot de passe d'application (`MailAuthenticator`, protocole `managesieve` permis au mot de passe par `lyxal_auth`, permission `mail.mailbox.access`, `required_permission`) ; compte actif ; réglages de l'organisation lus (`fn::mail_settings_get`) ; `managesieve.max_connections_per_account` (5) par compte et par nœud ; autres mécanismes non offerts | `OK "Authenticated."` ; `NO (ENCRYPT-NEEDED)` ; `NO "Authentication failed."` (fermeture au troisième) ; `BYE (TRYLATER)` (adresse bloquée, plafond du compte) ; `NO (TRYLATER)` (base indisponible) |
 | `LISTSCRIPTS` | `fn::mail_sieve_script_list` (256 au plus, borne de `sieve_max_scripts`) ; script actif marqué `ACTIVE` | |
 | `HAVESPACE`, `PUTSCRIPT`, `CHECKSCRIPT` | `fn::mail_sieve_script_space` ; texte UTF-8 exigé, compilé hors de la boucle asynchrone par l'interprète du sous-lot 10a (taille de l'organisation) ; erreur de compilation rendue par sa ligne ; `PUTSCRIPT` range le résumé du compilateur (`fn::mail_sieve_script_put`) ; redirection présente et redirections extérieures interdites par l'organisation : `OK (WARNINGS)` | `NO (QUOTA/MAXSIZE)`, `NO (QUOTA/MAXSCRIPTS)`, `NO (QUOTA)`, `NO "line N: …"` |
-| `GETSCRIPT`, `SETACTIVE` (`""` désactive), `RENAMESCRIPT`, `DELETESCRIPT` | `SETACTIVE` : un seul appel `fn::mail_sieve_script_activate` par nom, sans lecture du texte (10e) ; autres : nom résolu par `fn::mail_sieve_script_get`, puis `_rename`, `_delete` ; noms sans la casse, `vacation` réservé (10b) | `NO (NONEXISTENT)`, `NO (ALREADYEXISTS)`, `NO (ACTIVE)`, `NO (TRYLATER)` (conflit de version) |
+| `GETSCRIPT`, `SETACTIVE` (`""` désactive), `RENAMESCRIPT`, `DELETESCRIPT` | `SETACTIVE` : un seul appel `fn::mail_sieve_script_activate` par nom, sans lecture du texte (10e) ; autres : nom résolu par `fn::mail_sieve_script_get`, puis `_rename`, `_delete` ; noms sans la casse | `NO (NONEXISTENT)`, `NO (ALREADYEXISTS)`, `NO (ACTIVE)`, `NO (TRYLATER)` (conflit de version) |
 | `NOOP [tag]`, `UNAUTHENTICATE`, `LOGOUT` | | `OK (TAG "t") "Done"`, `OK "Logout complete."` |
 
 Lignes : 8 Kio au plus hors littéraux (4 Kio par commande avant l'authentification), 4 arguments.
@@ -3454,7 +3522,7 @@ Git). Ce qui doit lui survivre est ici ; l'état de chaque partie est décrit pa
 | Q5 | Rangement du texte des scripts | **en base**, lisible du seul titulaire ; seul le corps des messages est chiffré |
 | Q6 | Notifications (`enotify`) | non offertes (à revoir avec le webmail et `lyxal_notification`) |
 | Q7 | Droit de gérer ses filtres | permission existante `mail.mailbox.access`, mot de passe d'application limité au protocole `managesieve` (lot séparé de `lyxal_auth`, fait : ci-dessous) |
-| Q8 | Réponse d'absence « simple » | au lot 12 (JMAP `VacationResponse`), par un script `vacation` engendré ; nom réservé |
+| Q8 | Réponse d'absence « simple » | au lot 12 (JMAP `VacationResponse`), par une fiche à part (décision J11), jamais rangée parmi les scripts ; le nom `vacation` n'est pas réservé |
 | Q9 | Limites par défaut | 32 scripts, 64 Kio par script, 1 Mio en tout, 3 redirections par message, une réponse d'absence par correspondant et par jour (une heure au plus court) ; scripts hors quota de courrier ; réglables par l'organisation sous le plafond de l'installation |
 | Q10 | Scripts imposés par l'organisation | au lot 13 ; `include :global` refusé d'ici là |
 | Q11 | Source Pigeonhole pour les essais | figée (`SOURCES.md` §1), jamais copiée |
@@ -3544,7 +3612,7 @@ neuve, écoute `managesieve` en `STARTTLS`, certificat d'essai vérifié par les
   étapes vérifiées — `STARTTLS` et `AUTHENTICATE PLAIN`, `IMPLEMENTATION`, extensions annoncées
   et non annoncées (`enotify`, `envelope-dsn`, `redirect-deliverby`), `LISTSCRIPTS`,
   `HAVESPACE`, `CHECKSCRIPT` valide et invalide (erreur rendue par sa ligne), `PUTSCRIPT` par
-  littéral `{n+}`, nom `vacation` réservé, `SETACTIVE`, `GETSCRIPT` (texte identique ;
+  littéral `{n+}`, `SETACTIVE`, `GETSCRIPT` (texte identique ;
   `NONEXISTENT`), `RENAMESCRIPT` (actif gardé ; `ALREADYEXISTS`), `DELETESCRIPT` de l'actif
   refusé (`ACTIVE`), `SETACTIVE ""`, suppressions, mot de passe faux refusé ;
 * **`sieve-connect` 0.90** (Perl, BSD-3-Clause, paquet du système ; une session par commande,

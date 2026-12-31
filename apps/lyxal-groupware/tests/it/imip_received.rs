@@ -86,6 +86,37 @@ pub(crate) async fn found(site: &Site, uid: &str) -> Option<String> {
     text.contains(&format!("UID:{uid}\n")).then_some(text)
 }
 
+/// Remet au port 25 `address` un message de `sender` (enveloppe) à Jean.
+pub(crate) async fn post(address: std::net::SocketAddr, sender: &str, message: &str) {
+    let mut stream = BufReader::new(TcpStream::connect(address).await.unwrap());
+    let body = format!("{message}.\r\n");
+    let commands = [
+        ("", "220"),
+        ("EHLO poste.ailleurs.test\r\n", "250"),
+        (&format!("MAIL FROM:<{sender}>\r\n"), "250"),
+        (&format!("RCPT TO:<{JEAN}>\r\n"), "250"),
+        ("DATA\r\n", "354"),
+        (&body, "250"),
+        ("QUIT\r\n", "221"),
+    ];
+    for (command, expected) in commands {
+        stream
+            .get_mut()
+            .write_all(command.as_bytes())
+            .await
+            .unwrap();
+        let mut line = String::new();
+        loop {
+            line.clear();
+            stream.read_line(&mut line).await.unwrap();
+            if line.as_bytes().get(3) != Some(&b'-') {
+                break;
+            }
+        }
+        assert!(line.starts_with(expected), "{expected} : {line}");
+    }
+}
+
 /// Un nœud qui reçoit du courrier ; le client est dans le carnet de Jean.
 pub(crate) struct Post {
     pub(crate) site: Site,
@@ -128,33 +159,7 @@ impl Post {
 
     pub(crate) async fn send(&self, sender: &str, message: &str) {
         let address = self.site.started.mail.local_addrs("smtp")[0];
-        let mut stream = BufReader::new(TcpStream::connect(address).await.unwrap());
-        let body = format!("{message}.\r\n");
-        let commands = [
-            ("", "220"),
-            ("EHLO poste.ailleurs.test\r\n", "250"),
-            (&format!("MAIL FROM:<{sender}>\r\n"), "250"),
-            (&format!("RCPT TO:<{JEAN}>\r\n"), "250"),
-            ("DATA\r\n", "354"),
-            (&body, "250"),
-            ("QUIT\r\n", "221"),
-        ];
-        for (command, expected) in commands {
-            stream
-                .get_mut()
-                .write_all(command.as_bytes())
-                .await
-                .unwrap();
-            let mut line = String::new();
-            loop {
-                line.clear();
-                stream.read_line(&mut line).await.unwrap();
-                if line.as_bytes().get(3) != Some(&b'-') {
-                    break;
-                }
-            }
-            assert!(line.starts_with(expected), "{expected} : {line}");
-        }
+        post(address, sender, message).await;
     }
 
     /// Annonce une seconde fois le dernier message reçu.

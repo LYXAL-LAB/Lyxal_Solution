@@ -15,7 +15,8 @@ use crate::jmap::core::types::{Id, IdRef};
 pub const INVALID_SIEVE: &str = "invalidSieve";
 /// Script actif, à désactiver avant de le détruire.
 pub const SIEVE_IS_ACTIVE: &str = "sieveIsActive";
-/// Longueur d'un nom, en octets, au plus (`maxSizeScriptName` : 512 au moins).
+/// Longueur d'un nom, en octets, au plus (`maxSizeScriptName` : 512 au moins, soit 128
+/// caractères, la vraie borne : celle de `fn::mail_sieve_name_check`).
 pub const MAX_SCRIPT_NAME_BYTES: usize = 512;
 
 /// Script.

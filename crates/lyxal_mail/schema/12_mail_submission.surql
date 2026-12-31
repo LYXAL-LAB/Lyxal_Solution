@@ -210,7 +210,7 @@ DEFINE FIELD OVERWRITE canceled_at ON TABLE mail_submission
 DEFINE FIELD OVERWRITE modseq ON TABLE mail_submission
     TYPE option<int>
     PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
-    COMMENT "Numéro du dernier changement visible (compteur submission de mail_submission_state), posé à la clôture par les événements";
+    COMMENT "Numéro du dernier changement visible (compteur submission de mail_object_state), posé à la clôture par les événements";
 DEFINE FIELD OVERWRITE create_modseq ON TABLE mail_submission
     TYPE option<int>
     PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })

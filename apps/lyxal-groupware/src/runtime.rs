@@ -306,6 +306,7 @@ fn https_worker(
                     .hostname
                     .clone()
                     .unwrap_or_else(|| name.to_owned()),
+                filters: config.sieve.enabled,
             },
         );
         Some(Arc::new(site))

@@ -104,7 +104,7 @@ RETURN fn::mail_identity_list({ account: fn::essai_id("jean") }).data.identities
         AND fn::mail_identity_create({ account: fn::essai_id("jean"), address: "jean@alpha.test" }).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_identity_update({ account: fn::essai_id("jean"), identity: $first, name: "Jean" }).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_identity_delete({ account: fn::essai_id("jean"), identity: $first }).error.code == "MAIL_PERMISSION_DENIED"
-        AND (UPDATE mail_identity SET name = "direct") == [] AND (SELECT VALUE [account, identity] FROM mail_submission_state) == [[type::record(fn::essai_id("jean")), 2]]
+        AND (UPDATE mail_identity SET name = "direct") == [] AND (SELECT VALUE [account, identity] FROM mail_object_state) == [[type::record(fn::essai_id("jean")), 2]]
         AND fn::mail_jmap_states({}).data.identity == 2 AND array::len(fn::mail_identity_changes({ since: 0 }).data.created) == 2;
 };
 
@@ -222,8 +222,8 @@ RETURN fn::mail_identity_list({ account: fn::essai_id("jean") }).ok == false AND
     LET $state = fn::mail_jmap_type_state({ id: $account }, "submission");
     LET $made = fn::mail_identity_write($account, $holder, { address: "autre@beta.test" });
     RETURN $state == { state: 0, floor: 0 } AND fn::mail_jmap_type_state({ id: $account, states: { email: 7 }, changes_floor: 3 }, "email") == { state: 7, floor: 3 }
-        AND fn::mail_submission_state_next($account, "submission") == 1 AND fn::mail_submission_state_next($account, "submission") == 2
-        AND $made.modseq == 2 AND fn::mail_submission_state_key($account).submission == 2
+        AND fn::mail_object_state_next($account, "submission") == 1 AND fn::mail_object_state_next($account, "submission") == 2
+        AND $made.modseq == 2 AND fn::mail_object_state_key($account).submission == 2
         AND fn::mail_identity_view($made).address == "autre@beta.test"
         AND fn::mail_identity_address_check({ name: "A", email: "a@b.test" }).valid AND !fn::mail_identity_address_check({ name: "A" }).valid
         AND object::keys(fn::mail_identity_fields()) == ["bcc", "html_signature", "name", "reply_to", "text_signature"]

@@ -181,12 +181,12 @@ IF !record::exists(error_definition:MAIL_SIEVE_NAME_INVALID) THEN (
         translations: {
             fr: {
                 label: "Nom de script invalide",
-                description: "Le nom est vide, trop long (128 caractères au plus), contient un caractère de contrôle ou est réservé (vacation).",
+                description: "Le nom est vide, trop long (128 caractères au plus) ou contient un caractère de contrôle.",
                 resolution: "Choisissez un autre nom."
             },
             en: {
                 label: "Invalid script name",
-                description: "The name is empty, too long (128 characters at most), contains a control character or is reserved (vacation).",
+                description: "The name is empty, too long (128 characters at most) or contains a control character.",
                 resolution: "Choose another name."
             }
         }

@@ -559,9 +559,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_purge($params: object) {
     -- (deux bornes : NONE, plus petit que toute date, désigne une identité vivante)
     LET $identities = (DELETE (SELECT VALUE id FROM mail_identity WHERE destroyed_at > d"1970-01-01T00:00:00Z" AND destroyed_at < $now - 30d LIMIT $p.limit) RETURN BEFORE);
     FOR $row IN array::filter($removed, |$r| $r.modseq IS NOT NONE AND record::exists($r.account)) {
-        UPDATE fn::mail_submission_state_key($row.account) SET submission_floor = math::max([submission_floor, $row.modseq]);
+        UPDATE fn::mail_object_state_key($row.account) SET submission_floor = math::max([submission_floor, $row.modseq]);
     };
-    FOR $row IN $identities { UPDATE fn::mail_submission_state_key($row.account) SET identity_floor = math::max([identity_floor, $row.modseq]); };
+    FOR $row IN $identities { UPDATE fn::mail_object_state_key($row.account) SET identity_floor = math::max([identity_floor, $row.modseq]); };
     -- Adresses de retour échues, compteurs d'envoi dont la fenêtre est passée
     LET $tokens = (UPDATE mail_submission SET return_token = NONE WHERE return_token IS NOT NONE AND return_expires_at < $now);
     LET $counters = (DELETE mail_send_counter WHERE expires_at < $now RETURN BEFORE);

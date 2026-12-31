@@ -38,6 +38,8 @@ pub struct RecipientAccount {
     pub quota_full: bool,
     /// Script Sieve actif du compte, sauf s'il ne compile plus ; absent : aucun filtre.
     pub sieve: Option<ActiveSieve>,
+    /// Réponse d'absence en service et dans ses dates.
+    pub vacation: bool,
 }
 
 /// Sorte d'un destinataire résolu.

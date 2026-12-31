@@ -22,7 +22,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_jmap_write_open($account: record<mail_account
     LET $current = fn::mail_jmap_type_state($loaded.account, $type).state;
     IF $if_state IS NOT NONE AND $if_state != $current { RETURN { code: "MAIL_STATE_MISMATCH" }; };
     RETURN { code: NONE, state: $current };
-} COMMENT "Interne : ouverture d'une écriture JMAP : droits du titulaire, compte actif, état courant du type $type (email, mailbox, identity, submission) égal à $if_state s'il est donné : { code: NONE, state (d'avant l'écriture) }, ou { code } (MAIL_STATE_MISMATCH, erreurs du compte)";
+} COMMENT "Interne : ouverture d'une écriture JMAP : droits du titulaire, compte actif, état courant du type $type (email, mailbox, identity, submission, vacation, sieve) égal à $if_state s'il est donné : { code: NONE, state (d'avant l'écriture) }, ou { code } (MAIL_STATE_MISMATCH, erreurs du compte)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_jmap_result($result: object) -> any {
     IF !$result.ok { THROW $result.error.code; };

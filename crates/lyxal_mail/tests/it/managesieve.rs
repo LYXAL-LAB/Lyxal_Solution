@@ -517,8 +517,11 @@ async fn every_command_and_its_codes() {
         client.command("RENAMESCRIPT \"regles\" \"filtres\"").await,
         "OK"
     );
+    // Nom ordinaire : la réponse d'absence du compte n'est pas un script (sous-lot 12g)
+    assert_eq!(client.put("vacation", "keep;").await, "OK");
+    assert_eq!(client.command("DELETESCRIPT \"vacation\"").await, "OK");
     assert_eq!(
-        client.put("vacation", "keep;").await,
+        client.put("a\u{2028}b", "keep;").await,
         "NO \"Invalid script name.\""
     );
     // Le script actif garde son état après renommage et réécriture
