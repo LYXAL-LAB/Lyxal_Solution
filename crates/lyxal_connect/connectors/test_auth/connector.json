@@ -149,9 +149,17 @@
       }
     },
     {
-      "kind": "api_key_form",
-      "apply": "api_key_form",
-      "param": "wstoken"
+      "kind": "body_key",
+      "apply": "body_key",
+      "parts": [
+        "token"
+      ],
+      "body_key": {
+        "format": "form",
+        "fields": {
+          "wstoken": "token"
+        }
+      }
     }
   ],
   "rate_limit": {

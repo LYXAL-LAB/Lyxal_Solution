@@ -75,3 +75,25 @@
         AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($err(403)).code = "CONNECT_REMOTE_REJECTED" AND ($err(403)).details == { status: 403 };
 };
+
+-- test: participant_changes : une création dite une seule fois : jamais « créé » pour une fiche déjà vue puis modifiée, « créé » pour une création modifiée entre deux passes
+-- en tant que: runner
+{
+    LET $row = |$id: any, $made: any, $changed: any| { id: $id, created_at: $made, updated_at: $changed };
+    LET $read = fn::connect_op_dendreo_v0_participant_changes_response({ response: { status: 200, headers: {}, body: { data: [$row(1, "2026-12-01 09:00:00", "2026-12-01 10:05:00"), $row(2, "2026-12-01 10:01:00", "2026-12-01 10:05:00"), $row(3, "2026-12-01 10:00:00", "2026-12-01 10:05:00"), $row(4, "2026-12-01 10:02:00", "2026-12-01 10:02:00")], links: { next: NULL } } }, input: { cursor: "2026-12-01 10:00:00" }, page: NONE, language: "fr" });
+    LET $types = object::from_entries(array::map($read.data.output.items, |$i| [string::split($i.key, "|")[0], array::last(string::split($i.type, "."))]));
+    -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
+    RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
+};
+
+-- test: participant_changes : heure répétée d'octobre (02:50 d'été au curseur, 02:10 et 02:20 d'hiver ensuite) : rien de perdu ni dit deux fois ; création modifiée dans la même heure dite « modifiée »
+-- en tant que: runner
+{
+    LET $read = |$cursor: string, $id: int, $made: string, $changed: string| (fn::connect_op_dendreo_v0_participant_changes_response({
+        response: { status: 200, headers: {}, body: { data: [{ id: $id, created_at: "2026-10-25 " + $made, updated_at: "2026-10-25 " + $changed }], links: { next: NULL } } },
+        input: { cursor: "2026-10-25 " + $cursor }, page: NONE, language: "fr" })).data.output;
+    LET $made = $read("02:50:00", 7, "02:10:00", "02:10:00");
+    RETURN $made.items[0].type = "participant.created" AND $made.cursor = "2026-10-25 02:50:00"
+        AND ($read("02:50:00", 7, "02:10:00", "02:20:00")).items[0].type = "participant.updated"
+        AND ($read("02:50:00", 8, "02:10:00", "02:20:00")).items[0].type = "participant.updated";
+};

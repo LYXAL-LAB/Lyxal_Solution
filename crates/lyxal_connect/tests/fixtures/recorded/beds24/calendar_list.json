@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {
+    "start_date": "2026-01-15",
+    "end_date": "2026-01-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/inventory/rooms/calendar",
+    "query": {
+      "startDate": "2026-01-15",
+      "endDate": "2026-01-15"
+    },
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "calendar",
+      "count": 1,
+      "pages": {
+        "nextPageExists": true,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "propertyId": 1,
+          "roomId": 1,
+          "calendar": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "calendar": [
+      {
+        "propertyId": 1,
+        "roomId": 1,
+        "calendar": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

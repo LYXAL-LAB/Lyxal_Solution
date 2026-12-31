@@ -534,6 +534,16 @@ pub const HIBOB: EmbeddedPackage = embedded!("hibob");
 pub const RECRUITEE: EmbeddedPackage = embedded!("recruitee");
 /// Connecteur Workable (recrutement et dossiers du personnel, lot P8).
 pub const WORKABLE: EmbeddedPackage = embedded!("workable");
+/// Connecteur Mews (gestion hôtelière, lot P9).
+pub const MEWS: EmbeddedPackage = embedded!("mews");
+/// Connecteur Cloudbeds (gestion hôtelière, lot P9).
+pub const CLOUDBEDS: EmbeddedPackage = embedded!("cloudbeds");
+/// Connecteur Guesty (location saisonnière, lot P9).
+pub const GUESTY: EmbeddedPackage = embedded!("guesty");
+/// Connecteur Hostaway (location saisonnière, lot P9).
+pub const HOSTAWAY: EmbeddedPackage = embedded!("hostaway");
+/// Connecteur Beds24 (location saisonnière et hôtels, lot P9).
+pub const BEDS24: EmbeddedPackage = embedded!("beds24");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -708,6 +718,11 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     HIBOB,
     RECRUITEE,
     WORKABLE,
+    MEWS,
+    CLOUDBEDS,
+    GUESTY,
+    HOSTAWAY,
+    BEDS24,
 ];
 
 /// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux

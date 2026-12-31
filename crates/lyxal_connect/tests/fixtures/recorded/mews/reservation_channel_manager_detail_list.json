@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "reservation_ids": [
+      "9b59b50d-bd32-4ce5-add8-09ea0e1300e7"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/reservations/getChannelManagerDetails",
+    "query": {},
+    "body_json": {
+      "ReservationIds": [
+        "9b59b50d-bd32-4ce5-add8-09ea0e1300e7"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ChannelManagerDetails": [
+        {
+          "ReservationId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "RequestedRateCode": "XyZ123AbC789",
+          "ChannelManagerName": "HotelConnect",
+          "ChannelNumber": "HC1234",
+          "ChannelManagerGroupNumber": "9E5F7BC3B6F0102",
+          "ChannelManagerNumber": "1",
+          "CreatedUtc": "2025-03-10T15:30:00Z"
+        },
+        {
+          "ReservationId": "9b59b50d-bd32-4ce5-add8-09ea0e1300e7",
+          "RequestedRateCode": "LmN456OpQ012",
+          "ChannelManagerName": "GlobalRes",
+          "ChannelNumber": "GR5678",
+          "ChannelManagerGroupNumber": "461190401CD25FE",
+          "ChannelManagerNumber": "1",
+          "CreatedUtc": "2025-03-11T09:45:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "channel_manager_details": [
+      {
+        "ReservationId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "RequestedRateCode": "XyZ123AbC789",
+        "ChannelManagerName": "HotelConnect",
+        "ChannelNumber": "HC1234",
+        "ChannelManagerGroupNumber": "9E5F7BC3B6F0102",
+        "ChannelManagerNumber": "1",
+        "CreatedUtc": "2025-03-10T15:30:00Z"
+      },
+      {
+        "ReservationId": "9b59b50d-bd32-4ce5-add8-09ea0e1300e7",
+        "RequestedRateCode": "LmN456OpQ012",
+        "ChannelManagerName": "GlobalRes",
+        "ChannelNumber": "GR5678",
+        "ChannelManagerGroupNumber": "461190401CD25FE",
+        "ChannelManagerNumber": "1",
+        "CreatedUtc": "2025-03-11T09:45:00Z"
+      }
+    ]
+  }
+}

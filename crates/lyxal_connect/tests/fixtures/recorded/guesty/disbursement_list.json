@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "payout_date_from": "2026-07-01",
+    "payout_date_to": "2026-07-31",
+    "created_at_from": "2026-07-01T00:00:00.000Z",
+    "created_at_to": "2026-07-31T23:59:59.999Z",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/accounting-api/disbursements",
+    "query": {
+      "limit": "1",
+      "payoutDateFrom": "2026-07-01",
+      "payoutDateTo": "2026-07-31",
+      "createdAtFrom": "2026-07-01T00:00:00.000Z",
+      "createdAtTo": "2026-07-31T23:59:59.999Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "payoutDate": "2026-07-15",
+          "createdAt": "2026-07-14T09:32:11.000Z",
+          "entityName": "John Smith",
+          "cashAccount": "Chase Operating",
+          "checkNumber": "1042",
+          "payoutMethod": "PrintCheck",
+          "payoutStatus": "CHECK_PRINTED",
+          "referenceNumber": "REF-99182",
+          "accountNumber": "****6789",
+          "bankNumber": "021000021"
+        }
+      ],
+      "count": 137,
+      "limit": 25,
+      "skip": 0
+    }
+  },
+  "output": {
+    "disbursements": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "payoutDate": "2026-07-15",
+        "createdAt": "2026-07-14T09:32:11.000Z",
+        "entityName": "John Smith",
+        "cashAccount": "Chase Operating",
+        "checkNumber": "1042",
+        "payoutMethod": "PrintCheck",
+        "payoutStatus": "CHECK_PRINTED",
+        "referenceNumber": "REF-99182",
+        "accountNumber": "****6789",
+        "bankNumber": "021000021"
+      }
+    ]
+  },
+  "next": {
+    "skip": 1
+  }
+}

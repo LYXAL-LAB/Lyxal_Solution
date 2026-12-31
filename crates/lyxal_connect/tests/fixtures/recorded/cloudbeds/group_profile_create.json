@@ -1,0 +1,285 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_organization_id": 1,
+    "code": "ACME001",
+    "name": "Acme Corporation",
+    "status": "ACTIVE",
+    "cell_phone": "+1-555-0101",
+    "phone": "+1-555-0100",
+    "email": "info@acmecorp.com",
+    "external_crm_id": "CRM-ACME-12345",
+    "opt_in": true,
+    "opt_in_type": "MARKETING",
+    "opt_in_methods": "EMAIL",
+    "address": {
+      "address1": "Suite 500",
+      "address2": "5th Floor",
+      "street": "Main Street",
+      "number": "100",
+      "complement": "Building A",
+      "neighborhood": "Financial District",
+      "city": "New York",
+      "state": "NY",
+      "zip": "10001",
+      "countryCode": "US",
+      "email": "reception@acmecorp.com",
+      "latitude": 40.7128,
+      "longitude": -74.006
+    },
+    "use_billing_as_main_address": false,
+    "billing_details": {
+      "billingEntity": true,
+      "legalName": "Acme Corporation Inc.",
+      "billingEmail": "billing@acmecorp.com",
+      "billingAddress": {
+        "address1": "Billing Department",
+        "address2": "PO Box 1234",
+        "street": "Park Avenue",
+        "number": "200",
+        "city": "New York",
+        "state": "NY",
+        "zip": "10002",
+        "countryCode": "US",
+        "email": "ar@acmecorp.com"
+      },
+      "billingCurrency": "USD",
+      "paymentMethod": "DIRECT_BILL",
+      "billingInstructions": "Net 30 days, please reference invoice number",
+      "invoiceRecipientEmail": "ap@acmecorp.com",
+      "creditLimit": 50000,
+      "taxId": "12-3456789",
+      "billingFrequency": "MONTHLY",
+      "invoiceDueDays": 30
+    },
+    "attributes": {
+      "companyProfile": {
+        "companyType": "CORPORATE",
+        "website": "https://www.acmecorp.com",
+        "contractStartDate": "2024-01-01",
+        "contractEndDate": "2025-12-31",
+        "roomNightCommitment": 500,
+        "roomNightType": "NUMBER"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/group-profile/v1/profiles",
+    "query": {},
+    "body_json": {
+      "code": "ACME001",
+      "name": "Acme Corporation",
+      "status": "ACTIVE",
+      "cellPhone": "+1-555-0101",
+      "phone": "+1-555-0100",
+      "email": "info@acmecorp.com",
+      "externalCrmId": "CRM-ACME-12345",
+      "optIn": true,
+      "optInType": "MARKETING",
+      "optInMethods": "EMAIL",
+      "address": {
+        "address1": "Suite 500",
+        "address2": "5th Floor",
+        "street": "Main Street",
+        "number": "100",
+        "complement": "Building A",
+        "neighborhood": "Financial District",
+        "city": "New York",
+        "state": "NY",
+        "zip": "10001",
+        "countryCode": "US",
+        "email": "reception@acmecorp.com",
+        "latitude": 40.7128,
+        "longitude": -74.006
+      },
+      "useBillingAsMainAddress": false,
+      "billingDetails": {
+        "billingEntity": true,
+        "legalName": "Acme Corporation Inc.",
+        "billingEmail": "billing@acmecorp.com",
+        "billingAddress": {
+          "address1": "Billing Department",
+          "address2": "PO Box 1234",
+          "street": "Park Avenue",
+          "number": "200",
+          "city": "New York",
+          "state": "NY",
+          "zip": "10002",
+          "countryCode": "US",
+          "email": "ar@acmecorp.com"
+        },
+        "billingCurrency": "USD",
+        "paymentMethod": "DIRECT_BILL",
+        "billingInstructions": "Net 30 days, please reference invoice number",
+        "invoiceRecipientEmail": "ap@acmecorp.com",
+        "creditLimit": 50000,
+        "taxId": "12-3456789",
+        "billingFrequency": "MONTHLY",
+        "invoiceDueDays": 30
+      },
+      "attributes": {
+        "companyProfile": {
+          "companyType": "CORPORATE",
+          "website": "https://www.acmecorp.com",
+          "contractStartDate": "2024-01-01",
+          "contractEndDate": "2025-12-31",
+          "roomNightCommitment": 500,
+          "roomNightType": "NUMBER"
+        }
+      }
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-organization-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "19074818619469856",
+      "code": "ACME001",
+      "name": "Acme Corporation",
+      "status": "ACTIVE",
+      "phone": "+1-555-0100",
+      "cellPhone": "+1-555-0101",
+      "email": "info@acmecorp.com",
+      "externalCrmId": "CRM-ACME-12345",
+      "profileType": "COMPANY",
+      "optIn": true,
+      "optInType": "MARKETING",
+      "optInMethods": "EMAIL",
+      "address": {
+        "id": 1,
+        "address1": "Suite 500",
+        "address2": "5th Floor",
+        "street": "Main Street",
+        "number": "100",
+        "complement": "Building A",
+        "neighborhood": "Financial District",
+        "city": "New York",
+        "state": "NY",
+        "zip": "10001",
+        "countryCode": "US",
+        "email": "reception@acmecorp.com",
+        "latitude": 40.7128,
+        "longitude": -74.006
+      },
+      "useBillingAsMainAddress": false,
+      "billingDetails": {
+        "billingEntity": true,
+        "legalName": "Acme Corporation Inc.",
+        "billingEmail": "billing@acmecorp.com",
+        "billingAddress": {
+          "id": 2,
+          "address1": "Billing Department",
+          "address2": "PO Box 1234",
+          "street": "Park Avenue",
+          "number": "200",
+          "city": "New York",
+          "state": "NY",
+          "zip": "10002",
+          "countryCode": "US",
+          "email": "ar@acmecorp.com"
+        },
+        "billingCurrency": "USD",
+        "paymentMethod": "DIRECT_BILL",
+        "billingInstructions": "Net 30 days, please reference invoice number",
+        "invoiceRecipientEmail": "ap@acmecorp.com",
+        "creditLimit": 50000,
+        "taxId": "12-3456789",
+        "billingFrequency": "MONTHLY",
+        "invoiceDueDays": 30
+      },
+      "createdAt": "2024-01-15T10:30:00Z",
+      "updatedAt": "2024-01-15T10:30:00Z",
+      "attributes": {
+        "companyProfile": {
+          "parentCompanyId": null,
+          "companyType": "CORPORATE",
+          "website": "https://www.acmecorp.com",
+          "contractStartDate": "2024-01-01",
+          "contractEndDate": "2025-12-31",
+          "roomNightCommitment": 500,
+          "roomNightType": "NUMBER"
+        }
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "id": "19074818619469856",
+    "code": "ACME001",
+    "name": "Acme Corporation",
+    "status": "ACTIVE",
+    "phone": "+1-555-0100",
+    "cellPhone": "+1-555-0101",
+    "email": "info@acmecorp.com",
+    "externalCrmId": "CRM-ACME-12345",
+    "profileType": "COMPANY",
+    "optIn": true,
+    "optInType": "MARKETING",
+    "optInMethods": "EMAIL",
+    "address": {
+      "id": 1,
+      "address1": "Suite 500",
+      "address2": "5th Floor",
+      "street": "Main Street",
+      "number": "100",
+      "complement": "Building A",
+      "neighborhood": "Financial District",
+      "city": "New York",
+      "state": "NY",
+      "zip": "10001",
+      "countryCode": "US",
+      "email": "reception@acmecorp.com",
+      "latitude": 40.7128,
+      "longitude": -74.006
+    },
+    "useBillingAsMainAddress": false,
+    "billingDetails": {
+      "billingEntity": true,
+      "legalName": "Acme Corporation Inc.",
+      "billingEmail": "billing@acmecorp.com",
+      "billingAddress": {
+        "id": 2,
+        "address1": "Billing Department",
+        "address2": "PO Box 1234",
+        "street": "Park Avenue",
+        "number": "200",
+        "city": "New York",
+        "state": "NY",
+        "zip": "10002",
+        "countryCode": "US",
+        "email": "ar@acmecorp.com"
+      },
+      "billingCurrency": "USD",
+      "paymentMethod": "DIRECT_BILL",
+      "billingInstructions": "Net 30 days, please reference invoice number",
+      "invoiceRecipientEmail": "ap@acmecorp.com",
+      "creditLimit": 50000,
+      "taxId": "12-3456789",
+      "billingFrequency": "MONTHLY",
+      "invoiceDueDays": 30
+    },
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-15T10:30:00Z",
+    "attributes": {
+      "companyProfile": {
+        "parentCompanyId": null,
+        "companyType": "CORPORATE",
+        "website": "https://www.acmecorp.com",
+        "contractStartDate": "2024-01-01",
+        "contractEndDate": "2025-12-31",
+        "roomNightCommitment": 500,
+        "roomNightType": "NUMBER"
+      }
+    },
+    "success": true
+  }
+}

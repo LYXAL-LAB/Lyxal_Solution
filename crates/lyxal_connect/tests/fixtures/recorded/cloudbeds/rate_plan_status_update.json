@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": "1,2,3",
+    "ids": [
+      "123",
+      "456"
+    ],
+    "is_active": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/rates/v1/rate-plans/bulk-status",
+    "query": {},
+    "body_json": {
+      "ids": [
+        "123",
+        "456"
+      ],
+      "isActive": false
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1,2,3",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "batchId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "data": [
+        {
+          "id": "1234567",
+          "status": "updated",
+          "reasons": [
+            "HAS_DERIVED_RATE_PLANS"
+          ]
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "batchId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+    "data": [
+      {
+        "id": "1234567",
+        "status": "updated",
+        "reasons": [
+          "HAS_DERIVED_RATE_PLANS"
+        ]
+      }
+    ],
+    "success": true
+  }
+}

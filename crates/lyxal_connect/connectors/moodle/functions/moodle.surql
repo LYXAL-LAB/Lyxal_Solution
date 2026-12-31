@@ -12,7 +12,7 @@
 --   * submission_changes : déclencheur par interrogation des remises de devoirs. Moodle n'a pas de
 --     webhook.
 -- Jeton (wstoken) : lu par Moodle dans l'adresse ou dans le corps, jamais dans un en-tête ; posé par
--- Rust dans le corps du formulaire (api_key_form), pour ne pas rester dans un journal d'accès du
+-- Rust dans le corps du formulaire (moyen body_key), pour ne pas rester dans un journal d'accès du
 -- site ; aucune opération ne le voit. Une fonction sans paramètre envoie un formulaire vide.
 --
 -- Documentation du fournisseur : https://docs.moodle.org/en/Web_services et
@@ -88,7 +88,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_moodle_v0_submission_changes_response($
     LET $rows = array::flatten(array::map($devoirs, |$d| array::map($d.submissions, |$s| {
         key: <string> $s.id + "|" + <string> $s.timemodified,
         at: time::format(time::from_unix($s.timemodified), "%Y-%m-%dT%H:%M:%SZ"),
-        type: IF $s.timecreated >= $since { "submission.created" } ELSE { "submission.updated" },
+        type: IF $s.timecreated > $since OR $s.timecreated = $s.timemodified { "submission.created" } ELSE { "submission.updated" },
         data: { id: $s.id, assignment_id: $d.assignmentid, user_id: $s.userid, status: $s.status, attempt_number: $s.attemptnumber, created_at: $s.timecreated, updated_at: $s.timemodified }
     })));
     LET $items = IF $p.input.cursor IS NONE { [] } ELSE { $rows };

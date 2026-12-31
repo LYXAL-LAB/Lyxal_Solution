@@ -1,0 +1,1999 @@
+{
+  "operations": [
+    {
+      "id": "guest_note_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une note d'un client",
+        "en": "Delete a guest note"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1.3",
+          "deleteGuestNote"
+        ],
+        "query": {
+          "propertyID": "input.property_id",
+          "guestID": "input.guest_id",
+          "noteID": "input.note_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "guest_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un client",
+        "en": "Get a guest"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_guest_requirements": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getGuest"
+        ],
+        "query": {
+          "propertyID": "input.property_id",
+          "reservationID": "input.reservation_id",
+          "guestID": "input.guest_id",
+          "includeGuestRequirements": "input.include_guest_requirements"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "guest_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clients",
+        "en": "List guests"
+      },
+      "input": {
+        "fields": {
+          "property_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "results_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "results_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "check_in_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "check_in_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "check_out_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "check_out_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "guest_first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "guest_cell_phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "in_progress",
+                    "confirmed",
+                    "not_confirmed",
+                    "canceled",
+                    "checked_in",
+                    "checked_out",
+                    "no_show"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "creation",
+                    "modification"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_guest_info": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_secondary_guests": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_guest_requirements": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getGuestList"
+        ],
+        "query": {
+          "propertyIDs": "input.property_ids",
+          "resultsFrom": "input.results_from",
+          "resultsTo": "input.results_to",
+          "checkInFrom": "input.check_in_from",
+          "checkInTo": "input.check_in_to",
+          "checkOutFrom": "input.check_out_from",
+          "checkOutTo": "input.check_out_to",
+          "guestFirstName": "input.guest_first_name",
+          "guestLastName": "input.guest_last_name",
+          "guestEmail": "input.guest_email",
+          "guestPhone": "input.guest_phone",
+          "guestCellPhone": "input.guest_cell_phone",
+          "status": "input.status",
+          "sortBy": "input.sort_by",
+          "includeGuestInfo": "input.include_guest_info",
+          "excludeSecondaryGuests": "input.exclude_secondary_guests",
+          "includeGuestRequirements": "input.include_guest_requirements",
+          "pageSize": "input.page_size",
+          "pageToken": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "guest_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les notes d'un client",
+        "en": "List guest notes"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getGuestNotes"
+        ],
+        "query": {
+          "propertyID": "input.property_id",
+          "guestID": "input.guest_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "room_guest_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clients par chambre",
+        "en": "List guests by room"
+      },
+      "input": {
+        "fields": {
+          "property_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "cancelled",
+                    "checked_out",
+                    "in_house",
+                    "not_checked_in"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "room_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "check_in_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "check_in_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "check_out_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "check_out_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getGuestsByFilter"
+        ],
+        "query": {
+          "propertyIDs": "input.property_ids",
+          "status": "input.status",
+          "reservationID": "input.reservation_id",
+          "roomID": "input.room_id",
+          "guestName": "input.guest_name",
+          "checkInFrom": "input.check_in_from",
+          "checkInTo": "input.check_in_to",
+          "checkOutFrom": "input.check_out_from",
+          "checkOutTo": "input.check_out_to"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "guest_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clients par état du séjour",
+        "en": "List guests by stay status"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "canceled",
+                    "checked_out",
+                    "in_house",
+                    "not_checked_in"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "results_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "results_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 20
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getGuestsByStatus"
+        ],
+        "query": {
+          "status": "input.status",
+          "propertyID": "input.property_id",
+          "resultsFrom": "input.results_from",
+          "resultsTo": "input.results_to",
+          "pageNumber": "input.page_number",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageNumber",
+        "size": "input.page_size",
+        "items": "/data",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "guests"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "modified_guest_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clients modifiés",
+        "en": "List modified guests"
+      },
+      "input": {
+        "fields": {
+          "property_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "in_house": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "results_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "results_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "check_in_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "check_in_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "check_out_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "check_out_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_guest_requirements": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1.3",
+          "getGuestsModified"
+        ],
+        "query": {
+          "propertyIDs": "input.property_ids",
+          "inHouse": "input.in_house",
+          "resultsFrom": "input.results_from",
+          "resultsTo": "input.results_to",
+          "checkInFrom": "input.check_in_from",
+          "checkInTo": "input.check_in_to",
+          "checkOutFrom": "input.check_out_from",
+          "checkOutTo": "input.check_out_to",
+          "includeGuestRequirements": "input.include_guest_requirements",
+          "pageNumber": "input.page_number",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageNumber",
+        "size": "input.page_size",
+        "items": "/data",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "guests"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "guest_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un client",
+        "en": "Create a guest"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "M",
+                    "F",
+                    "N/A"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_cell_phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_address1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_address2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_nationality": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_zip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_birth_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "guest_document_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "cpf",
+                    "dni",
+                    "driver_license",
+                    "na",
+                    "nie",
+                    "passport",
+                    "social_security_card",
+                    "student_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_document_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_document_issue_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "guest_document_issuing_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_document_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "guest_requirements": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "custom_fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "customFieldName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "customFieldValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reservation_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_company_tax_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_tax_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postGuest"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "reservationID": "input.reservation_id",
+            "guestFirstName": "input.guest_first_name",
+            "guestLastName": "input.guest_last_name",
+            "guestGender": "input.guest_gender",
+            "guestEmail": "input.guest_email",
+            "guestPhone": "input.guest_phone",
+            "guestCellPhone": "input.guest_cell_phone",
+            "guestAddress1": "input.guest_address1",
+            "guestAddress2": "input.guest_address2",
+            "guestCity": "input.guest_city",
+            "guestCountry": "input.guest_country",
+            "guestNationality": "input.guest_nationality",
+            "guestState": "input.guest_state",
+            "guestZip": "input.guest_zip",
+            "guestBirthDate": "input.guest_birth_date",
+            "guestDocumentType": "input.guest_document_type",
+            "guestDocumentNumber": "input.guest_document_number",
+            "guestDocumentIssueDate": "input.guest_document_issue_date",
+            "guestDocumentIssuingCountry": "input.guest_document_issuing_country",
+            "guestDocumentExpirationDate": "input.guest_document_expiration_date",
+            "guestRequirements": "input.guest_requirements",
+            "customFields": "input.custom_fields",
+            "guestNote": "input.guest_note",
+            "reservationNote": "input.reservation_note",
+            "guestCompanyName": "input.guest_company_name",
+            "guestCompanyTaxId": "input.guest_company_tax_id",
+            "guestTaxId": "input.guest_tax_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "guest_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une note d'un client",
+        "en": "Create a guest note"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postGuestNote"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "guestID": "input.guest_id",
+            "guestNote": "input.guest_note",
+            "userID": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "guest_room_assign",
+      "effect": "write",
+      "labels": {
+        "fr": "Placer des clients dans une chambre",
+        "en": "Assign guests to a room"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "room_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guest_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "remove_guest_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remove_guest_ids_from_room": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remove_all": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "main_guest_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1.3",
+          "postGuestsToRoom"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "reservationID": "input.reservation_id",
+            "roomID": "input.room_id",
+            "guestIDs": "input.guest_ids",
+            "removeGuestIDs": "input.remove_guest_ids",
+            "removeGuestIDsFromRoom": "input.remove_guest_ids_from_room",
+            "removeAll": "input.remove_all",
+            "mainGuestId": "input.main_guest_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "guest_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un client",
+        "en": "Update a guest"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "M",
+                    "F",
+                    "N/A"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_cell_phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_address1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_address2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_nationality": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_zip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_birth_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "guest_document_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "na",
+                    "driver_licence",
+                    "student_id",
+                    "passport",
+                    "dni",
+                    "nie",
+                    "social_security_card",
+                    "cpf"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_document_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_document_issue_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "guest_document_issuing_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_document_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "guest_requirements": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_custom_fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "customFieldName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "customFieldValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_company_tax_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_tax_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1.3",
+          "putGuest"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "guestID": "input.guest_id",
+            "guestFirstName": "input.guest_first_name",
+            "guestLastName": "input.guest_last_name",
+            "guestGender": "input.guest_gender",
+            "guestEmail": "input.guest_email",
+            "guestPhone": "input.guest_phone",
+            "guestCellPhone": "input.guest_cell_phone",
+            "guestAddress1": "input.guest_address1",
+            "guestAddress2": "input.guest_address2",
+            "guestCity": "input.guest_city",
+            "guestCountry": "input.guest_country",
+            "guestNationality": "input.guest_nationality",
+            "guestState": "input.guest_state",
+            "guestZip": "input.guest_zip",
+            "guestBirthDate": "input.guest_birth_date",
+            "guestDocumentType": "input.guest_document_type",
+            "guestDocumentNumber": "input.guest_document_number",
+            "guestDocumentIssueDate": "input.guest_document_issue_date",
+            "guestDocumentIssuingCountry": "input.guest_document_issuing_country",
+            "guestDocumentExpirationDate": "input.guest_document_expiration_date",
+            "guestRequirements": "input.guest_requirements",
+            "guestCustomFields": "input.guest_custom_fields",
+            "guestCompanyName": "input.guest_company_name",
+            "guestCompanyTaxId": "input.guest_company_tax_id",
+            "guestTaxId": "input.guest_tax_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "guest_note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une note d'un client",
+        "en": "Update a guest note"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1.3",
+          "putGuestNote"
+        ],
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "propertyID": "input.property_id",
+            "guestID": "input.guest_id",
+            "noteID": "input.note_id",
+            "guestNote": "input.guest_note"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

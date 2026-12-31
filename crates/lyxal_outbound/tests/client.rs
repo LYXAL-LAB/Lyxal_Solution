@@ -288,19 +288,24 @@ async fn fixed_calls_carry_the_user_agent_the_auth_and_the_body() {
 }
 
 #[tokio::test]
-async fn a_form_key_travels_in_the_body_only() {
+async fn secret_body_fields_travel_in_the_body_only() {
     let fake = Fake::start(vec![
         Reply::status(503),
+        Reply::json(200, "{}"),
+        Reply::json(200, "{}"),
         Reply::json(200, "{}"),
         Reply::json(200, "{}"),
     ])
     .await;
     let http = client(fast(3));
     let url = fake.url("/webservice?fonction=lire");
-    let key = secret("clé & secrète");
-    let auth = || Auth::ApiKeyForm {
-        name: "wstoken",
-        key: &key,
+    let client_key = secret("clé & \"secrète\"");
+    let access_key = secret("accès/secret");
+    let auth = || {
+        Auth::BodyFields(vec![
+            ("ClientToken", &client_key),
+            ("AccessToken", &access_key),
+        ])
     };
     let read = |body: Body| {
         OutboundRequest::new("lecture", Method::POST, Destination::Fixed(&url))
@@ -308,25 +313,53 @@ async fn a_form_key_travels_in_the_body_only() {
             .auth(auth())
             .body(body)
     };
-    // À chaque essai d'une lecture reprise, une seule fois, et avec un formulaire vide
-    http.send(read(Body::form(&[("cours", "a b")])))
-        .await
-        .expect("réponse");
-    http.send(read(Body::form(&[]))).await.expect("réponse");
+    // Formulaire (repris après un 503), formulaire vide, objet JSON, objet JSON vide
+    let bodies = [
+        Body::form(&[("cours", "a b")]),
+        Body::form(&[]),
+        Body::json(&serde_json::json!({ "Client": "essai", "Page": { "Count": 2 } }))
+            .expect("corps"),
+        Body::json_bytes(b" { }".to_vec()),
+    ];
+    for body in bodies {
+        http.send(read(body)).await.expect("réponse");
+    }
     let seen = fake.seen();
-    assert_eq!(seen.len(), 3);
+    assert_eq!(seen.len(), 5);
     for request in &seen {
         assert_eq!(request.target, "/webservice?fonction=lire");
-        assert_eq!(request.form()["wstoken"], "clé & secrète");
+    }
+    for request in &seen[..3] {
+        assert_eq!(request.form()["ClientToken"], "clé & \"secrète\"");
+        assert_eq!(request.form()["AccessToken"], "accès/secret");
     }
     assert_eq!(seen[1].form()["cours"], "a b");
-    assert_eq!(seen[1].form().len(), 2);
-    assert_eq!(seen[2].form().len(), 1);
-    // Sans formulaire, ou nom déjà pris : refusé avant l'envoi, sans la clé dans l'erreur
-    let taken = fake.url("/webservice?wstoken=autre");
+    assert_eq!(seen[1].form().len(), 3);
+    assert_eq!(seen[2].form().len(), 2);
+    let json = |index: usize| -> serde_json::Value {
+        serde_json::from_slice(&seen[index].body).expect("JSON")
+    };
+    assert_eq!(
+        json(3),
+        serde_json::json!({
+            "ClientToken": "clé & \"secrète\"", "AccessToken": "accès/secret",
+            "Client": "essai", "Page": { "Count": 2 }
+        })
+    );
+    assert_eq!(
+        json(4),
+        serde_json::json!({ "ClientToken": "clé & \"secrète\"", "AccessToken": "accès/secret" })
+    );
+    // Autre corps, aucun corps, ou nom déjà pris : refusé avant l'envoi, sans secret dans l'erreur
+    let taken = fake.url("/webservice?AccessToken=autre");
     let refused = [
-        read(Body::json(&serde_json::json!({ "a": 1 })).expect("corps")),
-        read(Body::form(&[("wstoken", "autre")])),
+        read(Body::json_bytes(b"[1]".to_vec())),
+        read(Body::bytes(
+            "text/plain".parse().expect("type"),
+            b"{}".to_vec(),
+        )),
+        read(Body::json(&serde_json::json!({ "ClientToken": "autre" })).expect("corps")),
+        read(Body::form(&[("AccessToken", "autre")])),
         OutboundRequest::new("lecture", Method::GET, Destination::Fixed(&url)).auth(auth()),
         OutboundRequest::new("lecture", Method::POST, Destination::Fixed(&taken))
             .effect(Effect::Read)
@@ -335,9 +368,10 @@ async fn a_form_key_travels_in_the_body_only() {
     ];
     for request in refused {
         let error = http.send(request).await.expect_err("refusée");
-        assert!(!format!("{error:?} {error}").contains("secrète"));
+        let shown = format!("{error:?} {error}");
+        assert!(!shown.contains("secrète") && !shown.contains("accès/"));
     }
-    assert_eq!(fake.seen().len(), 3);
+    assert_eq!(fake.seen().len(), 5);
 }
 
 #[tokio::test]
@@ -1072,6 +1106,41 @@ async fn a_final_rate_limit_still_pauses_the_shared_limiter() {
         "le second appel n'a pas attendu le Retry-After : {:?}",
         started.elapsed()
     );
+}
+
+#[tokio::test]
+async fn a_get_login_carries_its_secret_in_a_header_only() {
+    let fake = Fake::start(vec![
+        Reply::json(200, r#"{"token":"jeton-exemple","expiresIn":86400}"#),
+        Reply::status(503),
+    ])
+    .await;
+    let http = client(fast(3));
+    let url = fake.url("/authentication/token");
+    let headers = [(
+        HeaderName::from_static("refreshtoken"),
+        secret("renouvellement-exemple"),
+    )];
+    let read = SessionLogin {
+        body: SessionBody::Get,
+        headers: &headers,
+        token: "/token",
+        expires_in: Some("/expiresIn"),
+        expires_at: None,
+    };
+    let token = login(&http, Destination::Fixed(&url), &read)
+        .await
+        .expect("jeton");
+    assert_eq!(token.access_token.expose_secret(), "jeton-exemple");
+    assert_eq!(token.expires_in, Some(86400));
+    // Demande de jeton : jamais reprise sur une panne, même en GET
+    assert!(login(&http, Destination::Fixed(&url), &read).await.is_err());
+    let seen = fake.seen();
+    assert_eq!(seen.len(), 2);
+    assert_eq!(seen[0].method, "GET");
+    assert_eq!(seen[0].target, "/authentication/token");
+    assert!(seen[0].body.is_empty());
+    assert_eq!(seen[0].headers["refreshtoken"], "renouvellement-exemple");
 }
 
 #[tokio::test]

@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/bookings/messages",
+    "query": {},
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "message",
+      "count": 1,
+      "pages": {
+        "nextPageExists": true,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "id": 1,
+          "bookingId": 1,
+          "read": false,
+          "message": "exemple",
+          "attachment": "ZXhlbXBsZQ==",
+          "attachmentName": "exemple",
+          "attachmentMimeType": "image/jpeg",
+          "source": "host",
+          "roomId": 1,
+          "propertyId": 1,
+          "time": "2026-01-15T10:00:00Z",
+          "authorOwnerId": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "messages": [
+      {
+        "id": 1,
+        "bookingId": 1,
+        "read": false,
+        "message": "exemple",
+        "attachment": "ZXhlbXBsZQ==",
+        "attachmentName": "exemple",
+        "attachmentMimeType": "image/jpeg",
+        "source": "host",
+        "roomId": 1,
+        "propertyId": 1,
+        "time": "2026-01-15T10:00:00Z",
+        "authorOwnerId": 1
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

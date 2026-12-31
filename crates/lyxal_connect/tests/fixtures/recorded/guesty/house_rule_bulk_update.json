@@ -1,0 +1,79 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "body": [
+      {
+        "unitTypeId": "5accf6954c5ed10025902aed",
+        "houseRules": {
+          "suitableForChildren": true,
+          "suitableForInfants": true,
+          "petsAllowed": true,
+          "smokingAllowed": false,
+          "minimumAge": 21
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/properties/house-rules",
+    "query": {},
+    "body_json": [
+      {
+        "unitTypeId": "5accf6954c5ed10025902aed",
+        "houseRules": {
+          "suitableForChildren": true,
+          "suitableForInfants": true,
+          "petsAllowed": true,
+          "smokingAllowed": false,
+          "minimumAge": 21
+        }
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "suitableForChildren": true,
+        "suitableForInfants": false,
+        "petsAllowed": true,
+        "petsCharged": true,
+        "smokingAllowed": false,
+        "partiesAllowed": false,
+        "additionalRules": "No alcohol",
+        "quietHours": {
+          "set": true,
+          "start": "22:00",
+          "end": "08:00"
+        },
+        "minimumAge": 21
+      }
+    ]
+  },
+  "output": [
+    {
+      "suitableForChildren": true,
+      "suitableForInfants": false,
+      "petsAllowed": true,
+      "petsCharged": true,
+      "smokingAllowed": false,
+      "partiesAllowed": false,
+      "additionalRules": "No alcohol",
+      "quietHours": {
+        "set": true,
+        "start": "22:00",
+        "end": "08:00"
+      },
+      "minimumAge": 21
+    }
+  ]
+}

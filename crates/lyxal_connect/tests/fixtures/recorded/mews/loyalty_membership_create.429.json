@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "chain_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "loyalty_memberships": [
+      {
+        "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "LoyaltyProgramId": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+        "IsPrimary": true,
+        "State": "Enrolled",
+        "MembershipNumber": "MBR-2025-AX49ZT73",
+        "Points": 22,
+        "ExpirationDate": "2029-12-24T00:00:00Z",
+        "Url": "https://rewards.example.com/member/PRV-MBR-9842XKLT",
+        "LoyaltyTierId": "69eedfd2-6f25-42fc-b3c8-39df70f85e37"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/loyaltyMemberships/add",
+    "query": {},
+    "body_json": {
+      "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "LoyaltyMemberships": [
+        {
+          "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+          "LoyaltyProgramId": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+          "IsPrimary": true,
+          "State": "Enrolled",
+          "MembershipNumber": "MBR-2025-AX49ZT73",
+          "Points": 22,
+          "ExpirationDate": "2029-12-24T00:00:00Z",
+          "Url": "https://rewards.example.com/member/PRV-MBR-9842XKLT",
+          "LoyaltyTierId": "69eedfd2-6f25-42fc-b3c8-39df70f85e37"
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

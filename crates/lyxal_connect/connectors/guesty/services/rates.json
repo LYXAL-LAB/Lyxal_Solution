@@ -1,0 +1,2098 @@
+{
+  "operations": [
+    {
+      "id": "listing_base_price_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le prix de base d'un logement",
+        "en": "Update the base price of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "base_price": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "dynamic-pricing",
+          "listings",
+          "input.listing_id",
+          "base-price"
+        ],
+        "body": {
+          "json": {
+            "basePrice": "input.base_price"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "adjustable_line_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes de prix ajustables d'une réservation",
+        "en": "List the adjustable line items of a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stay_index": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "price-adjustments",
+          "adjustable-line-items",
+          "input.reservation_id"
+        ],
+        "query": {
+          "stayIndex": "input.stay_index"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "price_adjustment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un ajustement du montant total",
+        "en": "Create a total amount price adjustment"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "price_adjustments": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "normalType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "AF",
+                                      "AFO",
+                                      "ARC",
+                                      "LOSD",
+                                      "GCD",
+                                      "CO",
+                                      "PRO",
+                                      "CF",
+                                      "PCM",
+                                      "CM",
+                                      "LT",
+                                      "CT",
+                                      "TT",
+                                      "GST",
+                                      "VAT",
+                                      "TTH",
+                                      "LGT",
+                                      "HT",
+                                      "TAF",
+                                      "TRT",
+                                      "AFE",
+                                      "PF",
+                                      "CFE",
+                                      "RT",
+                                      "ST",
+                                      "COT",
+                                      "OCT",
+                                      "TOT",
+                                      "HSHAT",
+                                      "HST",
+                                      "MAT",
+                                      "SDC",
+                                      "TAX",
+                                      "MARF",
+                                      "MAR",
+                                      "AFWD",
+                                      "OT",
+                                      "OTHER"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "secondIdentifier": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ACTIVITIES",
+                                      "ADDITIONAL_BED",
+                                      "ADDITIONAL_CHARGE",
+                                      "AIR_CONDITIONING",
+                                      "BABY_BED",
+                                      "BEVERAGE",
+                                      "BOOKING_FEE",
+                                      "BREAKFAST",
+                                      "BUSINESS_CENTER",
+                                      "CAR_RENTAL",
+                                      "CHEF",
+                                      "CLEANING",
+                                      "CLUB_CARD",
+                                      "COMMISSION_CHARGE",
+                                      "COMMUNITY",
+                                      "CONCIERGE",
+                                      "CREDIT_CARD_PROCESSING_FEE",
+                                      "DAMAGE_CHARGE",
+                                      "DAMAGE_WAIVER",
+                                      "DEPOSIT",
+                                      "DIRECT_SERVICE",
+                                      "DOCK_FEE",
+                                      "EARLY_CHECK_IN",
+                                      "EARLY_CHECKOUT",
+                                      "ELECTRICITY",
+                                      "EQUIPMENT_RENTAL",
+                                      "FLIGHTS",
+                                      "FOOD",
+                                      "GIFT_BASKET",
+                                      "GOLF_CART_RENTAL",
+                                      "GUEST_SERVICE",
+                                      "GUESTY_BASIC_TRAVEL_COVERAGE",
+                                      "GUESTY_EXTENDED_TRAVEL_COVERAGE",
+                                      "GUESTY_SHIELD",
+                                      "HEATING",
+                                      "HOMEOWNERS_ASSOCIATION",
+                                      "HOT_TUB",
+                                      "HOUSEKEEPING",
+                                      "INSURANCE",
+                                      "PROPERTY_INSURANCE",
+                                      "INTERNET",
+                                      "LATE_CHECK_IN",
+                                      "LATE_CHECKOUT",
+                                      "LAUNDRY",
+                                      "LINENS",
+                                      "MANAGEMENT",
+                                      "MEAL",
+                                      "MEET_AND_GREET",
+                                      "MINIBAR",
+                                      "MISCELLANEOUS",
+                                      "OIL",
+                                      "PARKING",
+                                      "PAYMENT_FEE",
+                                      "PET",
+                                      "POOL",
+                                      "POOL_HEATING",
+                                      "RESERVATION_FEE",
+                                      "RESORT",
+                                      "SERVICE",
+                                      "SHIPPING",
+                                      "SPA",
+                                      "TOILETRIES",
+                                      "TOTAL_PAYOUT_BASED",
+                                      "TOUR",
+                                      "TOWELS",
+                                      "TRANSFER",
+                                      "TRANSPORTATION",
+                                      "UTILITY_FEE",
+                                      "VALET",
+                                      "VIP_SERVICES",
+                                      "WATER",
+                                      "WELLNESS",
+                                      "WIFI",
+                                      "WOOD",
+                                      "EXPEDIA_AFE"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "realizationDates": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "date": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "date_string"
+                                                  }
+                                                ]
+                                              },
+                                              "from": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "date_string"
+                                                  }
+                                                ]
+                                              },
+                                              "to": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "date_string"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "parentInvoiceItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "stayIndex": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "taxAdjustmentType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "DO_NOT_SPLIT",
+                                      "SPECIFIC_LINE_ITEM",
+                                      "SPLIT_TO_LINE_ITEMS"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "baseInvoiceItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "price-adjustments",
+          "manual-total-amount"
+        ],
+        "body": {
+          "json": {
+            "reservationId": "input.reservation_id",
+            "priceAdjustments": "input.price_adjustments"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "price_adjustment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les ajustements du montant total",
+        "en": "List total amount price adjustments"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "price-adjustments",
+          "total-amount",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "promotion_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les promotions",
+        "en": "List promotions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rm-promotions",
+          "promotions"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "promotion_listing_assign",
+      "effect": "write",
+      "labels": {
+        "fr": "Affecter des logements à une promotion",
+        "en": "Assign listings to a promotion"
+      },
+      "input": {
+        "fields": {
+          "promotion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "listings": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rm-promotions",
+          "promotions",
+          "input.promotion_id",
+          "assign"
+        ],
+        "body": {
+          "json": {
+            "listings": "input.listings"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "promotion_listing_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les logements d'une promotion",
+        "en": "List the listings of a promotion"
+      },
+      "input": {
+        "fields": {
+          "promotion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_children": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rm-promotions",
+          "promotions",
+          "input.promotion_id",
+          "listings"
+        ],
+        "query": {
+          "includeChildren": "input.include_children"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "promotion_listing_unassign",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des logements d'une promotion",
+        "en": "Unassign listings from a promotion"
+      },
+      "input": {
+        "fields": {
+          "promotion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "listings": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rm-promotions",
+          "promotions",
+          "input.promotion_id",
+          "unassign"
+        ],
+        "body": {
+          "json": {
+            "listings": "input.listings"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_plan_calendar_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le calendrier d'un plan tarifaire",
+        "en": "Get the calendar of a rate plan"
+      },
+      "input": {
+        "fields": {
+          "from_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9:.]{5,15}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9:.]{5,15}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rate_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rm-rate-plans-ext",
+          "ari-calendar",
+          "listing",
+          "input.listing_id",
+          "ratePlan",
+          "input.rate_plan_id"
+        ],
+        "query": {
+          "fromDate": "input.from_date",
+          "toDate": "input.to_date"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_plan_calendar_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le calendrier d'un plan tarifaire",
+        "en": "Update the calendar of a rate plan"
+      },
+      "input": {
+        "fields": {
+          "rate_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "startDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "endDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "price": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "minNights": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "maxNights": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "allotment": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "cta": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "ctd": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "closed": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rm-rate-plans-ext",
+          "ari-calendar",
+          "listing",
+          "input.listing_id",
+          "ratePlan",
+          "input.rate_plan_id"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_plan_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les plans tarifaires",
+        "en": "List rate plans"
+      },
+      "input": {
+        "fields": {
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "bool",
+                    "decimal",
+                    "float",
+                    "int",
+                    "object",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rm-rate-plans-ext",
+          "rate-plans"
+        ],
+        "query": {
+          "skip": "input.skip",
+          "limit": "input.limit",
+          "sort": "input.sort",
+          "channelId": "input.channel_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/ratePlans",
+        "key": "rate_plans"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_plan_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un plan tarifaire",
+        "en": "Create a rate plan"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "independent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pricing_model": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "nightly_rate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cancellation_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "strict",
+                    "strict_60",
+                    "strict_90",
+                    "super_strict",
+                    "moderate",
+                    "semi_moderate",
+                    "semi_flexible",
+                    "firm",
+                    "flex",
+                    "free",
+                    "special",
+                    "direct_reservation_long_stay"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cancellation_fee": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    100,
+                    50,
+                    0
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "channel_sync": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "bookingCom",
+                          "manual_reservations",
+                          "booking_engine"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "meal_plans": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "breakfast",
+                          "lunch",
+                          "dinner",
+                          "all_inclusive"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "availability_rules": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "advanceNotice": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "bookingWindow": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rm-rate-plans-ext",
+          "rate-plans"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "type": "input.type",
+            "pricingModel": "input.pricing_model",
+            "cancellationPolicy": "input.cancellation_policy",
+            "cancellationFee": "input.cancellation_fee",
+            "channelSync": "input.channel_sync",
+            "mealPlans": "input.meal_plans",
+            "availabilityRules": "input.availability_rules"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "listing_rate_plan_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les plans tarifaires d'un logement",
+        "en": "List the rate plans of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "bookingCom",
+                    "manual_reservations",
+                    "booking_engine"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rm-rate-plans-ext",
+          "rate-plans",
+          "listing",
+          "input.listing_id"
+        ],
+        "query": {
+          "skip": "input.skip",
+          "limit": "input.limit",
+          "sort": "input.sort",
+          "channelId": "input.channel_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/ratePlans",
+        "key": "rate_plans"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_plan_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un plan tarifaire",
+        "en": "Get a rate plan"
+      },
+      "input": {
+        "fields": {
+          "rate_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rm-rate-plans-ext",
+          "rate-plans",
+          "input.rate_plan_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_plan_replace",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer un plan tarifaire",
+        "en": "Replace a rate plan"
+      },
+      "input": {
+        "fields": {
+          "rate_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "independent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pricing_model": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "nightly_rate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cancellation_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "strict",
+                    "strict_60",
+                    "strict_90",
+                    "super_strict",
+                    "moderate",
+                    "semi_moderate",
+                    "semi_flexible",
+                    "firm",
+                    "flex",
+                    "free",
+                    "special",
+                    "direct_reservation_long_stay"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cancellation_fee": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    100,
+                    50,
+                    0
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "channel_sync": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "bookingCom",
+                          "manual_reservations",
+                          "booking_engine"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "meal_plans": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "breakfast",
+                          "lunch",
+                          "dinner",
+                          "all_inclusive"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "availability_rules": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "advanceNotice": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "bookingWindow": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rm-rate-plans-ext",
+          "rate-plans",
+          "input.rate_plan_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "type": "input.type",
+            "pricingModel": "input.pricing_model",
+            "cancellationPolicy": "input.cancellation_policy",
+            "cancellationFee": "input.cancellation_fee",
+            "channelSync": "input.channel_sync",
+            "mealPlans": "input.meal_plans",
+            "availabilityRules": "input.availability_rules",
+            "active": "input.active"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_plan_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un plan tarifaire",
+        "en": "Update a rate plan"
+      },
+      "input": {
+        "fields": {
+          "rate_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "independent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "pricing_model": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "nightly_rate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cancellation_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "strict",
+                    "strict_60",
+                    "strict_90",
+                    "super_strict",
+                    "moderate",
+                    "semi_moderate",
+                    "semi_flexible",
+                    "firm",
+                    "flex",
+                    "free",
+                    "special",
+                    "direct_reservation_long_stay"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cancellation_fee": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    100,
+                    50,
+                    0
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "channel_sync": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "bookingCom",
+                          "manual_reservations",
+                          "booking_engine"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "meal_plans": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "breakfast",
+                          "lunch",
+                          "dinner",
+                          "all_inclusive"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "availability_rules": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "advanceNotice": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "bookingWindow": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "rm-rate-plans-ext",
+          "rate-plans",
+          "input.rate_plan_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "type": "input.type",
+            "pricingModel": "input.pricing_model",
+            "cancellationPolicy": "input.cancellation_policy",
+            "cancellationFee": "input.cancellation_fee",
+            "channelSync": "input.channel_sync",
+            "mealPlans": "input.meal_plans",
+            "availabilityRules": "input.availability_rules",
+            "active": "input.active"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_plan_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un plan tarifaire",
+        "en": "Delete a rate plan"
+      },
+      "input": {
+        "fields": {
+          "rate_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rm-rate-plans-ext",
+          "rate-plans",
+          "input.rate_plan_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_plan_listing_assign",
+      "effect": "write",
+      "labels": {
+        "fr": "Affecter des logements à un plan tarifaire",
+        "en": "Assign listings to a rate plan"
+      },
+      "input": {
+        "fields": {
+          "rate_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "listing_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rm-rate-plans-ext",
+          "rate-plans",
+          "input.rate_plan_id",
+          "init-assign-listings"
+        ],
+        "body": {
+          "json": {
+            "listingIds": "input.listing_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_plan_listing_unassign",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des logements d'un plan tarifaire",
+        "en": "Unassign listings from a rate plan"
+      },
+      "input": {
+        "fields": {
+          "rate_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "listing_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rm-rate-plans-ext",
+          "rate-plans",
+          "input.rate_plan_id",
+          "init-unassign-listings"
+        ],
+        "body": {
+          "json": {
+            "listingIds": "input.listing_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "rate_strategy_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les stratégies tarifaires",
+        "en": "List rate strategies"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rm-rate-strategies-open-api",
+          "rate-strategies"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "listing_rate_strategy_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la stratégie tarifaire d'un logement",
+        "en": "Get the rate strategy of a listing"
+      },
+      "input": {
+        "fields": {
+          "unit_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rm-rate-strategies-open-api",
+          "rate-strategies",
+          "unitType",
+          "input.unit_type_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

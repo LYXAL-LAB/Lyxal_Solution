@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "age_category_ids": [
+      "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+      "ab58c939-be30-4a60-8f75-ae1600c60c9f"
+    ],
+    "service_ids": [
+      "bd26d8db-86da-4f96-9efc-e5a4654a4a94"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-10-01T00:00:00Z",
+      "EndUtc": "2023-10-31T00:00:00Z"
+    },
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/ageCategories/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "AgeCategoryIds": [
+        "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+        "ab58c939-be30-4a60-8f75-ae1600c60c9f"
+      ],
+      "ServiceIds": [
+        "bd26d8db-86da-4f96-9efc-e5a4654a4a94"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-10-01T00:00:00Z",
+        "EndUtc": "2023-10-31T00:00:00Z"
+      },
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "service_id": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+    "first_time_unit_start_utc": "2017-01-01T23:00:00.000Z",
+    "last_time_unit_start_utc": "2017-01-03T23:00:00.000Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/services/getAvailability",
+    "query": {},
+    "body_json": {
+      "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+      "FirstTimeUnitStartUtc": "2017-01-01T23:00:00.000Z",
+      "LastTimeUnitStartUtc": "2017-01-03T23:00:00.000Z",
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CategoryAvailabilities": [
+        {
+          "Availabilities": [
+            6,
+            7,
+            5
+          ],
+          "Adjustments ": [
+            0,
+            1,
+            -1
+          ],
+          "CategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f"
+        },
+        {
+          "Availabilities": [
+            7,
+            7,
+            7
+          ],
+          "Adjustments ": [
+            1,
+            0,
+            -1
+          ],
+          "CategoryId": "a0a7a5c5-c4ef-494a-8b34-6cca97629076"
+        }
+      ],
+      "TimeUnitStartsUtc": [
+        "2017-01-01T23:00:00Z",
+        "2017-01-02T23:00:00Z",
+        "2017-01-03T23:00:00Z"
+      ]
+    }
+  },
+  "output": {
+    "CategoryAvailabilities": [
+      {
+        "Availabilities": [
+          6,
+          7,
+          5
+        ],
+        "Adjustments ": [
+          0,
+          1,
+          -1
+        ],
+        "CategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f"
+      },
+      {
+        "Availabilities": [
+          7,
+          7,
+          7
+        ],
+        "Adjustments ": [
+          1,
+          0,
+          -1
+        ],
+        "CategoryId": "a0a7a5c5-c4ef-494a-8b34-6cca97629076"
+      }
+    ],
+    "TimeUnitStartsUtc": [
+      "2017-01-01T23:00:00Z",
+      "2017-01-02T23:00:00Z",
+      "2017-01-03T23:00:00Z"
+    ]
+  }
+}

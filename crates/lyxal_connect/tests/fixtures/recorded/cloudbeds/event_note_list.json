@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": "1,2,3",
+    "event_id": "exemple",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/events/v2/events/exemple/notes",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1,2,3"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "offset": 0,
+      "limit": 100,
+      "data": [
+        {
+          "id": "144",
+          "eventId": "12345",
+          "text": "Guest requested late checkout for the wedding party",
+          "createdBy": "John Smith",
+          "createdAt": "2025-01-15T10:30:00Z",
+          "updatedAt": "2025-01-15T10:30:00Z",
+          "archived": false,
+          "archivedAt": "2025-01-20T14:45:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "notes": [
+      {
+        "id": "144",
+        "eventId": "12345",
+        "text": "Guest requested late checkout for the wedding party",
+        "createdBy": "John Smith",
+        "createdAt": "2025-01-15T10:30:00Z",
+        "updatedAt": "2025-01-15T10:30:00Z",
+        "archived": false,
+        "archivedAt": "2025-01-20T14:45:00Z"
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

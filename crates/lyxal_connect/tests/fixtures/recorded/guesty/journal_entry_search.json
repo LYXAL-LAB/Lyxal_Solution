@@ -1,0 +1,214 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "name": "LOCAL_TAX",
+    "description": "Deducted commission",
+    "reservation_confirmation_codes": [
+      "GY-pzNAXYcq",
+      "GY-ndGzwrgF"
+    ],
+    "ledger": [
+      "C"
+    ],
+    "guests": [
+      "5cfe6449b03278001ee67e03",
+      "5f6b5faa6d5ccd28943d0408"
+    ],
+    "vendors": [
+      "62a764a2cecc57003492db6a",
+      "airbnb",
+      "airbnb2"
+    ],
+    "owners": [
+      "62c57651f2e43e00397ca67f",
+      "62c2eb8d999ea20033fdac1b"
+    ],
+    "listings": [
+      "62c57651f2e43e00397ca67f",
+      "62c2eb8d999ea20033fdac1b"
+    ],
+    "charge_code": [
+      "PCM",
+      "COT"
+    ],
+    "triggers": [
+      "PAYMENT",
+      "MANUAL"
+    ],
+    "skip": 5,
+    "limit": 1,
+    "sort_by_date": "ASC",
+    "recognized": "true"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/accounting-api/journal-entries/all",
+    "query": {
+      "name": "LOCAL_TAX",
+      "description": "Deducted commission",
+      "reservationConfirmationCodes": [
+        "GY-pzNAXYcq",
+        "GY-ndGzwrgF"
+      ],
+      "ledger": [
+        "C"
+      ],
+      "guests": [
+        "5cfe6449b03278001ee67e03",
+        "5f6b5faa6d5ccd28943d0408"
+      ],
+      "vendors": [
+        "62a764a2cecc57003492db6a",
+        "airbnb",
+        "airbnb2"
+      ],
+      "owners": [
+        "62c57651f2e43e00397ca67f",
+        "62c2eb8d999ea20033fdac1b"
+      ],
+      "listings": [
+        "62c57651f2e43e00397ca67f",
+        "62c2eb8d999ea20033fdac1b"
+      ],
+      "chargeCode": [
+        "PCM",
+        "COT"
+      ],
+      "triggers": [
+        "PAYMENT",
+        "MANUAL"
+      ],
+      "skip": "5",
+      "limit": "1",
+      "sortByDate": "ASC",
+      "recognized": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "skip": 0,
+      "limit": 25,
+      "current": 25,
+      "total": 478,
+      "data": [
+        {
+          "id": 149304,
+          "transactionId": 74691,
+          "date": "2022-07-13",
+          "description": "Payment - CASH",
+          "ledger": "Advanced deposit",
+          "guest": {
+            "id": "62ce5bd737f7d900320e4a47",
+            "name": "Guest Xxx"
+          },
+          "vendor": {
+            "id": "62ce5bd737f7d900320e4a47",
+            "name": "Vendor Xxx"
+          },
+          "owner": {
+            "id": "62ce5bd737f7d900320e4a47",
+            "name": "Owner Xxx"
+          },
+          "amount": {
+            "value": -95,
+            "currency": "USD"
+          },
+          "name": "Payment - CASH",
+          "listing": {
+            "href": "/properties/6259630d9e23bc0034c86238",
+            "title": "Dmytro's fancy house",
+            "target": "_blank"
+          },
+          "chargeType": "Payment Recording",
+          "reservationConfirmationCode": {
+            "href": "/reservations/62ce5bdb37f7d900320e4a69/summary",
+            "title": "Y7MB8NGmA",
+            "target": "_blank"
+          },
+          "paymentConfirmationCode": "SAS432",
+          "chargeCode": "PR",
+          "trigger": "Payment",
+          "attachments": [
+            {
+              "id": 392,
+              "url": "https://res.cloudinary.com/guesty/image/upload/v1664382837/folder/5213a2d206112710005d96ff/accounting/axcrdnwz7ermpaox1eun.pdf",
+              "urlThumbnail": "https://res.cloudinary.com/guesty/image/upload/h_300/v1664382837/folder/5213a2d206112710005d96ff/accounting/axcrdnwz7ermpaox1eun.jpg",
+              "uploadedBy": "5d64dbdbfc4aae0021bffc1c",
+              "uploadedAt": 1664382837000,
+              "originalFilename": "simple",
+              "originalExtension": "pdf"
+            }
+          ],
+          "recognized": true,
+          "category": "Cleaning"
+        }
+      ]
+    }
+  },
+  "output": {
+    "journal_entries": [
+      {
+        "id": 149304,
+        "transactionId": 74691,
+        "date": "2022-07-13",
+        "description": "Payment - CASH",
+        "ledger": "Advanced deposit",
+        "guest": {
+          "id": "62ce5bd737f7d900320e4a47",
+          "name": "Guest Xxx"
+        },
+        "vendor": {
+          "id": "62ce5bd737f7d900320e4a47",
+          "name": "Vendor Xxx"
+        },
+        "owner": {
+          "id": "62ce5bd737f7d900320e4a47",
+          "name": "Owner Xxx"
+        },
+        "amount": {
+          "value": -95,
+          "currency": "USD"
+        },
+        "name": "Payment - CASH",
+        "listing": {
+          "href": "/properties/6259630d9e23bc0034c86238",
+          "title": "Dmytro's fancy house",
+          "target": "_blank"
+        },
+        "chargeType": "Payment Recording",
+        "reservationConfirmationCode": {
+          "href": "/reservations/62ce5bdb37f7d900320e4a69/summary",
+          "title": "Y7MB8NGmA",
+          "target": "_blank"
+        },
+        "paymentConfirmationCode": "SAS432",
+        "chargeCode": "PR",
+        "trigger": "Payment",
+        "attachments": [
+          {
+            "id": 392,
+            "url": "https://res.cloudinary.com/guesty/image/upload/v1664382837/folder/5213a2d206112710005d96ff/accounting/axcrdnwz7ermpaox1eun.pdf",
+            "urlThumbnail": "https://res.cloudinary.com/guesty/image/upload/h_300/v1664382837/folder/5213a2d206112710005d96ff/accounting/axcrdnwz7ermpaox1eun.jpg",
+            "uploadedBy": "5d64dbdbfc4aae0021bffc1c",
+            "uploadedAt": 1664382837000,
+            "originalFilename": "simple",
+            "originalExtension": "pdf"
+          }
+        ],
+        "recognized": true,
+        "category": "Cleaning"
+      }
+    ]
+  },
+  "next": {
+    "skip": 6
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "guest_id": "exemple",
+    "note_id": "exemple"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v1.3/deleteGuestNote",
+    "query": {
+      "guestID": "exemple",
+      "noteID": "exemple"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

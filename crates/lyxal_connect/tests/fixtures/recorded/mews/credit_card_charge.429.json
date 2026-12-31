@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "credit_card_id": "866d3f51-5b8b-4e8f-a3af-5b84768c522d",
+    "amount": {
+      "GrossValue": 5,
+      "Currency": "EUR"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/creditCards/charge",
+    "query": {},
+    "body_json": {
+      "CreditCardId": "866d3f51-5b8b-4e8f-a3af-5b84768c522d",
+      "Amount": {
+        "GrossValue": 5,
+        "Currency": "EUR"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

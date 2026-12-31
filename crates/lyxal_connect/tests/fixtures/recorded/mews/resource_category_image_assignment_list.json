@@ -1,0 +1,124 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "resource_category_image_assignment_ids": [
+      "edb5f556-7afb-4650-8d4e-8c0a6fff784d",
+      "9d18f5fb-cce5-4e70-9561-f7804262344b"
+    ],
+    "resource_category_ids": [
+      "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+      "47d6b462-35ec-467e-a565-b00300781a41"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-11-01T00:00:00Z",
+      "EndUtc": "2023-11-30T00:00:00Z"
+    },
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/resourceCategoryImageAssignments/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "ResourceCategoryImageAssignmentIds": [
+        "edb5f556-7afb-4650-8d4e-8c0a6fff784d",
+        "9d18f5fb-cce5-4e70-9561-f7804262344b"
+      ],
+      "ResourceCategoryIds": [
+        "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+        "47d6b462-35ec-467e-a565-b00300781a41"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-11-01T00:00:00Z",
+        "EndUtc": "2023-11-30T00:00:00Z"
+      },
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ResourceCategoryImageAssignments": [
+        {
+          "Id": "edb5f556-7afb-4650-8d4e-8c0a6fff784d",
+          "IsActive": true,
+          "CategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+          "ImageId": "e910d008-fded-4af5-a84f-c00f92e3947d",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z",
+          "Ordering": 0
+        },
+        {
+          "Id": "9d18f5fb-cce5-4e70-9561-f7804262344b",
+          "IsActive": true,
+          "CategoryId": "47d6b462-35ec-467e-a565-b00300781a41",
+          "ImageId": "11056cdb-2045-49e0-821f-2b93905ff522",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z",
+          "Ordering": 0
+        }
+      ],
+      "Cursor": "9d18f5fb-cce5-4e70-9561-f7804262344b"
+    }
+  },
+  "output": {
+    "ResourceCategoryImageAssignments": [
+      {
+        "Id": "edb5f556-7afb-4650-8d4e-8c0a6fff784d",
+        "IsActive": true,
+        "CategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+        "ImageId": "e910d008-fded-4af5-a84f-c00f92e3947d",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z",
+        "Ordering": 0
+      },
+      {
+        "Id": "9d18f5fb-cce5-4e70-9561-f7804262344b",
+        "IsActive": true,
+        "CategoryId": "47d6b462-35ec-467e-a565-b00300781a41",
+        "ImageId": "11056cdb-2045-49e0-821f-2b93905ff522",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z",
+        "Ordering": 0
+      }
+    ],
+    "Cursor": "9d18f5fb-cce5-4e70-9561-f7804262344b"
+  }
+}

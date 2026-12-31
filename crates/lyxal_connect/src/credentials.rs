@@ -110,7 +110,7 @@ impl OAuthTokens {
 
 /// Identifiants saisis par une personne pour une connexion par clé, Basic ou Bearer.
 pub enum StaticCredentials {
-    /// Clé d'API (`api_key_header`, `api_key_query`, `api_key_form`).
+    /// Clé d'API (`api_key_header`, `api_key_query`).
     ApiKey(SecretString),
     /// Identifiant et mot de passe (`basic`).
     Basic {
@@ -121,7 +121,8 @@ pub enum StaticCredentials {
     },
     /// Jeton fixe (`bearer`).
     Bearer(SecretString),
-    /// Parties d'une clé composée (`composite_key`), d'un moyen `session`, ou jointes au jeton
+    /// Parties d'une clé composée (`composite_key`), des champs du corps (`body_key`), d'un moyen
+    /// `session`, ou jointes au jeton
     /// d'une connexion d'application (`oauth2_client_credentials`, décision L49), par nom
     /// déclaré.
     Composite(BTreeMap<String, SecretString>),
@@ -153,14 +154,12 @@ impl StaticCredentials {
     pub fn accepts(&self, auth_mode: &str) -> bool {
         matches!(
             (self, auth_mode),
-            (
-                Self::ApiKey(_),
-                "api_key_header" | "api_key_query" | "api_key_form"
-            ) | (Self::Basic { .. }, "basic")
+            (Self::ApiKey(_), "api_key_header" | "api_key_query")
+                | (Self::Basic { .. }, "basic")
                 | (Self::Bearer(_), "bearer")
                 | (
                     Self::Composite(_),
-                    "composite_key" | "session" | "oauth2_client_credentials"
+                    "composite_key" | "body_key" | "session" | "oauth2_client_credentials"
                 )
                 | (Self::Aws { .. }, "aws_sigv4")
         )
@@ -177,7 +176,7 @@ impl StaticCredentials {
 
     /// Valeurs saisies utilisables par le moyen `auth_mode` : clé composée et clé AWS, dans un
     /// en-tête HTTP (non vides, caractères visibles ou espace, 4 Kio au plus) ; parties d'un
-    /// moyen `session` ou jointes au jeton d'une connexion d'application, dans un corps ou un
+    /// moyen `body_key` ou `session`, ou jointes au jeton d'une connexion d'application, dans un corps ou un
     /// en-tête encodé (non vides, sans caractère de contrôle, 4 Kio au plus : une valeur hors
     /// ASCII posée dans un en-tête sans encodage est refusée à l'appel par `lyxal_outbound`) ;
     /// sinon `CONNECT_INVALID_PARAMETERS`, sans la valeur.
@@ -203,7 +202,10 @@ impl StaticCredentials {
             }
             _ => Vec::new(),
         };
-        let usable = if matches!(auth_mode, "session" | "oauth2_client_credentials") {
+        let usable = if matches!(
+            auth_mode,
+            "body_key" | "session" | "oauth2_client_credentials"
+        ) {
             values.into_iter().all(body)
         } else {
             values.into_iter().all(header)
@@ -684,9 +686,7 @@ mod tests {
     #[test]
     fn static_credentials_match_their_mode() {
         let key = StaticCredentials::ApiKey(SecretString::new("k".into()).expect("clé"));
-        assert!(
-            key.accepts("api_key_header") && key.accepts("api_key_form") && !key.accepts("bearer")
-        );
+        assert!(key.accepts("api_key_header") && !key.accepts("bearer"));
         assert_eq!(key.kind(), "api_key");
         assert_eq!(format!("{key:?}"), "StaticCredentials::ApiKey([REDACTED])");
         assert_eq!(
@@ -715,6 +715,7 @@ mod tests {
                 SecretString::new("cle".into()).expect("partie"),
             ),
         ]));
+        assert!(composite.accepts("body_key"));
         assert!(composite.accepts("composite_key") && !composite.accepts("api_key_header"));
         assert_eq!(
             composite.part_names(),

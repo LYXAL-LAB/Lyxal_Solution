@@ -1,0 +1,136 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "company_contract_ids": [
+      "3396f6f3-6733-443b-92e0-b2a0009a05a7"
+    ],
+    "company_ids": [
+      "bfd5667b-533f-424f-860d-af150065f4d6"
+    ],
+    "service_ids": [
+      "c8f88563-dc60-47f3-aca3-af150065d951"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-10-01T00:00:00Z",
+      "EndUtc": "2023-10-31T00:00:00Z"
+    },
+    "activity_states": [
+      "Active",
+      "Deleted"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/companyContracts/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "CompanyContractIds": [
+        "3396f6f3-6733-443b-92e0-b2a0009a05a7"
+      ],
+      "CompanyIds": [
+        "bfd5667b-533f-424f-860d-af150065f4d6"
+      ],
+      "ServiceIds": [
+        "c8f88563-dc60-47f3-aca3-af150065d951"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-10-01T00:00:00Z",
+        "EndUtc": "2023-10-31T00:00:00Z"
+      },
+      "ActivityStates": [
+        "Active",
+        "Deleted"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "TravelAgencyContracts": [
+        {
+          "Id": "0078f370-3787-43dc-a615-af150066bb88",
+          "ServiceId": "c8f88563-dc60-47f3-aca3-af150065d951",
+          "CompanyId": "bfd5667b-533f-424f-860d-af150065f4d6",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z",
+          "IsActive": true,
+          "CommissionIncluded": true,
+          "Commission": 0.1,
+          "ChannelManagerAbsoluteAdjustment": 10,
+          "ChannelManagerRelativeAdjustment": 0.15,
+          "Options": {
+            "IncludeCancellationFeeInCommissionEstimate": true,
+            "SkipAutomaticSettlement": true
+          },
+          "AccountingCode": "P2DT23H",
+          "InvoiceDueInterval": "P0M15DT0H0M0S",
+          "ChannelManagerBusinessSegmentId": "1289d3c8-3c83-4169-b756-af150066bb87",
+          "ContactPerson": "Sample person",
+          "ContactEmail": "sample-person@email.com",
+          "AdditionalContactInfo": null,
+          "Notes": null
+        }
+      ]
+    }
+  },
+  "output": {
+    "TravelAgencyContracts": [
+      {
+        "Id": "0078f370-3787-43dc-a615-af150066bb88",
+        "ServiceId": "c8f88563-dc60-47f3-aca3-af150065d951",
+        "CompanyId": "bfd5667b-533f-424f-860d-af150065f4d6",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z",
+        "IsActive": true,
+        "CommissionIncluded": true,
+        "Commission": 0.1,
+        "ChannelManagerAbsoluteAdjustment": 10,
+        "ChannelManagerRelativeAdjustment": 0.15,
+        "Options": {
+          "IncludeCancellationFeeInCommissionEstimate": true,
+          "SkipAutomaticSettlement": true
+        },
+        "AccountingCode": "P2DT23H",
+        "InvoiceDueInterval": "P0M15DT0H0M0S",
+        "ChannelManagerBusinessSegmentId": "1289d3c8-3c83-4169-b756-af150066bb87",
+        "ContactPerson": "Sample person",
+        "ContactEmail": "sample-person@email.com",
+        "AdditionalContactInfo": null,
+        "Notes": null
+      }
+    ]
+  }
+}

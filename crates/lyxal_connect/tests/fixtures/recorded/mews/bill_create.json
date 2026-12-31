@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "bills": [
+      {
+        "AccountId": "a5786a7b-a388-43cc-a838-abd7007b5ff7",
+        "Name": "Bill of Joe Doe"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/bills/add",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "Bills": [
+        {
+          "AccountId": "a5786a7b-a388-43cc-a838-abd7007b5ff7",
+          "Name": "Bill of Joe Doe"
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "BillId": "44eba542-193e-47c7-8077-abd7008eb206",
+      "Result": {
+        "Discriminator": "BillPdfFile",
+        "Value": {
+          "Base64Data": "JVBER....."
+        }
+      }
+    }
+  },
+  "output": {
+    "BillId": "44eba542-193e-47c7-8077-abd7008eb206",
+    "Result": {
+      "Discriminator": "BillPdfFile",
+      "Value": {
+        "Base64Data": "JVBER....."
+      }
+    }
+  }
+}

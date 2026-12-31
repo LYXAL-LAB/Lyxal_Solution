@@ -1,0 +1,162 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "extent": {
+      "Rates": true,
+      "RateGroups": true,
+      "AvailabilityBlockAssignments": true
+    },
+    "rate_ids": [
+      "ed4b660b-19d0-434b-9360-a4de2ea42eda"
+    ],
+    "updated_utc": {
+      "StartUtc": "2022-10-15T00:00:00Z",
+      "EndUtc": "2022-10-20T00:00:00Z"
+    },
+    "service_ids": [
+      "bd26d8db-86da-4f96-9efc-e5a4654a4a94"
+    ],
+    "external_identifiers": [
+      "Rate-001",
+      "Rate-002"
+    ],
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/rates/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "Extent": {
+        "Rates": true,
+        "RateGroups": true,
+        "AvailabilityBlockAssignments": true
+      },
+      "RateIds": [
+        "ed4b660b-19d0-434b-9360-a4de2ea42eda"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2022-10-15T00:00:00Z",
+        "EndUtc": "2022-10-20T00:00:00Z"
+      },
+      "ServiceIds": [
+        "bd26d8db-86da-4f96-9efc-e5a4654a4a94"
+      ],
+      "ExternalIdentifiers": [
+        "Rate-001",
+        "Rate-002"
+      ],
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Rates": [
+        {
+          "BaseRateId": null,
+          "BusinessSegmentId": null,
+          "GroupId": "c8b866b3-be2e-4a47-9486-034318e9f393",
+          "Id": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+          "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "IsActive": true,
+          "IsEnabled": true,
+          "IsPublic": true,
+          "Name": "Fully Flexible",
+          "ShortName": "FF",
+          "ExternalNames": {
+            "en-US": "Long Stay Flexible Rate"
+          },
+          "ExternalIdentifier": "D001"
+        }
+      ],
+      "RateGroups": [
+        {
+          "Id": "c8b866b3-be2e-4a47-9486-034318e9f393",
+          "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "IsActive": true,
+          "Name": "Default",
+          "ExternalIdentifier": "RG001"
+        }
+      ],
+      "AvailabilityBlockAssignments": [
+        {
+          "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+          "AvailabilityBlockId": "12806ae8-9c15-44c7-9a44-afae01289928"
+        }
+      ]
+    }
+  },
+  "output": {
+    "Rates": [
+      {
+        "BaseRateId": null,
+        "BusinessSegmentId": null,
+        "GroupId": "c8b866b3-be2e-4a47-9486-034318e9f393",
+        "Id": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+        "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "IsActive": true,
+        "IsEnabled": true,
+        "IsPublic": true,
+        "Name": "Fully Flexible",
+        "ShortName": "FF",
+        "ExternalNames": {
+          "en-US": "Long Stay Flexible Rate"
+        },
+        "ExternalIdentifier": "D001"
+      }
+    ],
+    "RateGroups": [
+      {
+        "Id": "c8b866b3-be2e-4a47-9486-034318e9f393",
+        "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "IsActive": true,
+        "Name": "Default",
+        "ExternalIdentifier": "RG001"
+      }
+    ],
+    "AvailabilityBlockAssignments": [
+      {
+        "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+        "AvailabilityBlockId": "12806ae8-9c15-44c7-9a44-afae01289928"
+      }
+    ]
+  }
+}

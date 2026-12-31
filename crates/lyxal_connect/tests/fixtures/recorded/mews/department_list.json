@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "department_ids": [
+      "98776d06-60e4-495f-82f1-95ab2f644d63",
+      "915fbb82-de35-48a0-9e9b-f4a7eac711bb"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-10-01T00:00:00Z",
+      "EndUtc": "2023-10-31T00:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/departments/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "DepartmentIds": [
+        "98776d06-60e4-495f-82f1-95ab2f644d63",
+        "915fbb82-de35-48a0-9e9b-f4a7eac711bb"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-10-01T00:00:00Z",
+        "EndUtc": "2023-10-31T00:00:00Z"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Departments": [
+        {
+          "Id": "98776d06-60e4-495f-82f1-95ab2f644d63",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "IsActive": true,
+          "Name": "Sales",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z"
+        },
+        {
+          "Id": "915fbb82-de35-48a0-9e9b-f4a7eac711bb",
+          "EnterpriseId": "4d0201db-36f5-428b-8d11-4f0a65e960cc",
+          "IsActive": true,
+          "Name": "Housekeeping",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z"
+        }
+      ],
+      "Cursor": "915fbb82-de35-48a0-9e9b-f4a7eac711bb"
+    }
+  },
+  "output": {
+    "Departments": [
+      {
+        "Id": "98776d06-60e4-495f-82f1-95ab2f644d63",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "IsActive": true,
+        "Name": "Sales",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z"
+      },
+      {
+        "Id": "915fbb82-de35-48a0-9e9b-f4a7eac711bb",
+        "EnterpriseId": "4d0201db-36f5-428b-8d11-4f0a65e960cc",
+        "IsActive": true,
+        "Name": "Housekeeping",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z"
+      }
+    ],
+    "Cursor": "915fbb82-de35-48a0-9e9b-f4a7eac711bb"
+  }
+}

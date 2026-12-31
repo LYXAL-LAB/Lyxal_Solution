@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": "1,2,3"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/integration/v1/connected-applications",
+    "query": {},
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1,2,3"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "app_123456",
+          "name": "Example PMS Application",
+          "oauthScopes": [
+            "reservation.read",
+            "reservation.write"
+          ],
+          "applicationTypes": [
+            "Mobile App",
+            "Accounting"
+          ]
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "connected_applications": [
+      {
+        "id": "app_123456",
+        "name": "Example PMS Application",
+        "oauthScopes": [
+          "reservation.read",
+          "reservation.write"
+        ],
+        "applicationTypes": [
+          "Mobile App",
+          "Accounting"
+        ]
+      }
+    ]
+  }
+}

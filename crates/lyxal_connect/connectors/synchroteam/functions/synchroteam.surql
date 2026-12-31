@@ -73,7 +73,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_synchroteam_v0_job_changes_response($p:
     LET $kept = array::filter($fresh, |$j| $j.updated <= $top);
     LET $items = array::map($kept, |$j| {
         key: $j.job.id + "|" + $j.updated,
-        type: IF $j.created != NONE AND $j.created >= $since { "job.created" } ELSE { "job.updated" },
+        type: IF $j.created != NONE AND ($j.created > $since OR $j.created = $j.updated) { "job.created" } ELSE { "job.updated" },
         data: { id: $j.job.id, num: $j.job.num, my_id: $j.job.myId, status: $j.job.status, priority: $j.job.priority, customer_id: $j.job.customer.id, site_id: $j.job.site.id, equipment_id: $j.job.equipment.id, technician_id: $j.job.technician.id, type_id: $j.job.type.id, scheduled_start: $j.job.scheduledStart, scheduled_end: $j.job.scheduledEnd, created_at: $j.created, updated_at: $j.updated }
     });
     IF !$first AND array::len($fresh) = array::len($jobs) AND array::len($jobs) >= 100 {

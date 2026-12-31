@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "service_order_notes": [
+      {
+        "ServiceOrderId": "1dc0c6bf-2ce6-4a9f-af97-af5c01676720",
+        "Text": "Shaken, not stirred."
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/serviceOrderNotes/add",
+    "query": {},
+    "body_json": {
+      "ServiceOrderNotes": [
+        {
+          "ServiceOrderId": "1dc0c6bf-2ce6-4a9f-af97-af5c01676720",
+          "Text": "Shaken, not stirred."
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ServiceOrderNotes": [
+        {
+          "Id": "a06a225b-00f7-48c8-a463-af5c016768e9",
+          "OrderId": "1dc0c6bf-2ce6-4a9f-af97-af5c01676720",
+          "Text": "Shaken, not stirred.",
+          "Type": "General",
+          "CreatedUtc": "2022-11-29T21:48:32Z",
+          "UpdatedUtc": "2022-11-30T12:36:37Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "ServiceOrderNotes": [
+      {
+        "Id": "a06a225b-00f7-48c8-a463-af5c016768e9",
+        "OrderId": "1dc0c6bf-2ce6-4a9f-af97-af5c01676720",
+        "Text": "Shaken, not stirred.",
+        "Type": "General",
+        "CreatedUtc": "2022-11-29T21:48:32Z",
+        "UpdatedUtc": "2022-11-30T12:36:37Z"
+      }
+    ]
+  }
+}

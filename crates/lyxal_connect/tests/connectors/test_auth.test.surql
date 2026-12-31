@@ -14,8 +14,8 @@
 {
     LET $pkg = fn::test_connector_test_auth();
     RETURN $pkg.connector = "test_auth" AND $pkg.functions == []
-        AND $pkg.header.auth.kind == ["github_app_installation", "composite_key", "aws_sigv4", "bearer", "session", "oauth2_client_credentials", "oauth2_code", "api_key_form"]
-        AND $pkg.header.auth.apply == ["bearer", "composite_key", "aws_sigv4", "bearer", "bearer", "bearer", "bearer", "api_key_form"]
+        AND $pkg.header.auth.kind == ["github_app_installation", "composite_key", "aws_sigv4", "bearer", "session", "oauth2_client_credentials", "oauth2_code", "body_key"]
+        AND $pkg.header.auth.apply == ["bearer", "composite_key", "aws_sigv4", "bearer", "bearer", "bearer", "bearer", "body_key"]
         AND $pkg.header.auth[6].request_signature.scheme = "http_signature_rsa_sha256"
         AND array::sort(object::keys($pkg.header.address_labels)) == ["installation_id", "region"]
         AND $pkg.operations.id == ["me_get", "note_create", "form_note_create"];
@@ -36,7 +36,7 @@
 {
     LET $op = array::find(fn::test_connector_test_auth().operations, |$o| $o.id = "form_note_create");
     RETURN fn::connect_declared_request($op, { input: { text: "Devis" }, config: {}, account: {}, language: "fr" })
-        == { method: "POST", path: ["forms"], query: { function: "note_create" }, headers: {}, auth: "api_key_form", body: { form: { text: "Devis" } } };
+        == { method: "POST", path: ["forms"], query: { function: "note_create" }, headers: {}, auth: "body_key", body: { form: { text: "Devis" } } };
 };
 
 -- test: note_create : écriture, corps JSON lié à l'entrée

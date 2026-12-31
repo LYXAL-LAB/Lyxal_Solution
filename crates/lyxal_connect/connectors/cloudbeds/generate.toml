@@ -1,0 +1,1234 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur cloudbeds (lot P9 ; plan §17.56).
+# API de Cloudbeds pour un établissement hôtelier : API v1.3 (réservations, clients, chambres, tarifs,
+# paiements), API v2 (plans tarifaires, disponibilités, événements, équipements, segments),
+# comptabilité, profils de groupe et documents fiscaux.
+#
+# Description réunie depuis les blocs OpenAPI de la référence publique, sans licence et non recopiée
+# dans le dépôt. Non reprises : API que doit écrire un canal de vente (Build-To-Us), clés du formulaire
+# de carte et dépôt de cartes, profils de clients (adresse du service incertaine), étiquettes
+# d'attributs, réglages de raccordement fiscal (certificats).
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/cloudbeds --spec <fichier>
+
+
+[connector]
+id = "cloudbeds"
+version = "0.1.0"
+stability = "beta"
+categories = ["hospitality"]
+keep = ["account_whoami", "reservation_changes"]
+documentation = "https://developers.cloudbeds.com/"
+base_url = "https://api.cloudbeds.com"
+
+[source]
+url = "https://developers.cloudbeds.com/reference (blocs OpenAPI de la référence, lus le 2026-12-30)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Clé d'API d'un établissement ou d'un groupe, créée dans Cloudbeds
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "x-api-key" },
+]
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[cases]
+auth = "api_key_header"
+
+# v1.3 : « success » faux dans un 200 ; autres API : statut HTTP seul
+# « Tech Specs » : 10 requêtes par seconde
+[rate_limit]
+per_second = 10
+level = "connection"
+
+[errors]
+style = "success_code"
+code = "/success"
+success = true
+
+# Recherches et aperçus en POST, sans écriture
+[effects]
+"POST /accounting/v1.0/folios/transactions" = "read"
+"POST /accounting/v1.0/pending-transactions" = "read"
+"POST /accounting/v1.0/transactions" = "read"
+"POST /accounting/v1.0/trial-balance/configuration/calculate" = "read"
+"POST /fiscal-document/v1/fiscal-documents/credit-note/preview" = "read"
+"POST /fiscal-document/v1/fiscal-documents/invoice/preview" = "read"
+"POST /fiscal-document/v1/fiscal-documents/pro-forma-invoice/preview" = "read"
+"POST /fiscal-document/v1/fiscal-documents/rectify-invoice/preview" = "read"
+"POST /fiscal-document/v1/fiscal-documents/receipt/validate-allocations" = "read"
+"POST /fiscal-document/v1/fiscal-documents/transactions/summary" = "read"
+"POST /smart-policies/v1/exceptions/eligible-rates/search" = "read"
+
+# Taille connue exigée par pagination.total : défaut de la description, sinon son maximum
+[inputs.defaults.allotment_block_list]
+page_size = 100
+
+[inputs.defaults.allotment_block_note_list]
+page_size = 100
+
+[inputs.defaults.available_room_type_list]
+page_size = 20
+
+[inputs.defaults.housekeeping_status_list]
+page_size = 100
+
+[inputs.defaults.room_type_list]
+page_size = 20
+
+[inputs.defaults.room_list]
+page_size = 20
+
+[inputs.defaults.reservation_list]
+page_size = 100
+
+[inputs.defaults.reservation_rate_list]
+page_size = 100
+
+[inputs.defaults.file_list]
+page_size = 100
+
+[inputs.defaults.property_list]
+page_size = 20
+
+[inputs.defaults.guest_status_list]
+page_size = 20
+
+[inputs.defaults.modified_guest_list]
+page_size = 100
+
+# API v1.3 : numéro de page et total ; API v2 : décalage ; comptabilité, profils de groupe et
+# documents fiscaux : jeton rendu dans « nextPageToken »
+[pagination.operations]
+allotment_block_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+available_room_type_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+file_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+guest_status_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+modified_guest_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+property_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+housekeeping_status_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+reservation_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+reservation_rate_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+room_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+room_type_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+allotment_block_note_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data", total = "/total" }
+group_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data" }
+housekeeper_list = { style = "page_number", param = "pageNumber", size = "input.page_size", items = "/data" }
+housekeeping_inspection_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/data" }
+segment_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/data" }
+segment_reservation_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/reservationIds" }
+receivable_ledger_list = { style = "page_token", param = "pageToken", next = "/nextPageToken", items = "/content" }
+
+[output.operations]
+group_list = { pointer = "/data", key = "groups" }
+allotment_block_list = { pointer = "/data", key = "allotment_blocks" }
+allotment_block_note_list = { pointer = "/data", key = "notes" }
+guest_status_list = { pointer = "/data", key = "guests" }
+modified_guest_list = { pointer = "/data", key = "guests" }
+custom_item_list = { pointer = "/data", key = "items" }
+file_list = { pointer = "/data", key = "files" }
+property_list = { pointer = "/data", key = "properties" }
+payment_capability_list = { pointer = "/data", key = "capabilities" }
+house_account_list = { pointer = "/data", key = "house_accounts" }
+rate_job_list = { pointer = "/data", key = "jobs" }
+available_room_type_list = { pointer = "/data", key = "properties" }
+housekeeper_list = { pointer = "/data", key = "housekeepers" }
+housekeeping_status_list = { pointer = "/data", key = "rooms" }
+room_type_list = { pointer = "/data", key = "room_types" }
+room_list = { pointer = "/data", key = "properties" }
+housekeeping_inspection_list = { pointer = "/data", key = "inspections" }
+segment_list = { pointer = "/data", key = "segments" }
+policy_eligible_rate_search = { pointer = "/data", key = "rates" }
+reservation_list = { pointer = "/data", key = "reservations" }
+reservation_rate_list = { pointer = "/data", key = "reservations" }
+property_system_get = { pointer = "/features", key = "features" }
+group_balance_transfer_get = { pointer = "/transfers", key = "transfers" }
+
+# Argent, factures, comptabilité, tarifs, disponibilités et séjours
+[writes]
+sensitive = [
+    "reservation_create",
+    "reservation_update",
+    "room_check_in",
+    "room_check_out",
+    "adjustment_create",
+    "adjustment_void",
+    "item_charge",
+    "item_batch_charge",
+    "item_charge_void",
+    "custom_item_create",
+    "custom_item_append",
+    "check_create",
+    "check_gratuity_create",
+    "gratuity_create",
+    "government_receipt_create",
+    "rate_update",
+    "rate_patch",
+    "availability_update",
+    "availability_adjust",
+    "rate_plan_create",
+    "rate_plan_update",
+    "rate_plan_status_update",
+    "policy_exception_create",
+    "policy_exception_replace",
+    "policy_exception_update",
+    "credit_note_create",
+    "invoice_create",
+    "pro_forma_create",
+    "pro_forma_status_update",
+    "receipt_create",
+    "receipt_apply",
+    "receipt_void",
+    "simple_receipt_create",
+    "rectified_invoice_create",
+    "settlement_invoice_create",
+    "fiscal_document_update",
+    "fiscal_document_email",
+    "folio_transaction_move",
+    "folio_transaction_route",
+    "folio_transaction_unroute",
+    "channel_commission_create",
+    "trial_balance_configuration_create",
+    "general_ledger_mode_update",
+    "general_ledger_code_update",
+    "transaction_code_update",
+    "accounting_setting_update",
+    "house_account_status_update",
+    "allotment_block_create",
+    "allotment_block_update",
+    "allotment_block_delete",
+    "room_block_create",
+    "room_block_update",
+    "room_block_delete",
+    "receivable_ledger_update",
+    "group_update",
+]
+
+[body]
+form_encoder = "form_brackets"
+
+[services.map]
+"v1 Reservation" = "reservations"
+"booking-room" = "reservations"
+"v1 Guest" = "guests"
+"v1 Room" = "rooms"
+"v1 Housekeeping" = "rooms"
+"Housekeeping" = "rooms"
+"Rooms" = "rooms"
+"Amenities" = "rooms"
+"Door Locks" = "rooms"
+"v1 Rate" = "rates"
+"v1 Package" = "rates"
+"Rate Plans" = "rates"
+"Availability" = "rates"
+"Smart Policies" = "rates"
+"Smart Policy Exceptions" = "rates"
+"v1 Groups" = "groups"
+"v1 AllotmentBlocks" = "groups"
+"Events" = "groups"
+"profile Profile" = "groups"
+"profile ProfilePerson" = "groups"
+"profile ContactPerson" = "groups"
+"profile ProfileNote" = "groups"
+"profile ProfileTag" = "groups"
+"profile ProfileDocument" = "groups"
+"v1 Item" = "items"
+"Items" = "items"
+"Addons" = "items"
+"v1 Payment" = "payments"
+"v1 Adjustment" = "payments"
+"v1 HouseAccount" = "payments"
+"Payments" = "payments"
+"Checks" = "payments"
+"Gratuities" = "payments"
+"Folios" = "accounting"
+"Folio Configuration" = "accounting"
+"Trial balance" = "accounting"
+"Accounts Receivable Ledger" = "accounting"
+"Custom General Ledger Codes" = "accounting"
+"Custom Transaction Codes" = "accounting"
+"Deposits" = "accounting"
+"Internal transaction codes" = "accounting"
+"Settings" = "accounting"
+"SourceBalance" = "accounting"
+"Transactions" = "accounting"
+"Fiscal Documents" = "fiscal_documents"
+"Market Segmentation" = "marketing"
+"Digital Marketing" = "marketing"
+"v1 Hotel" = "property"
+"v1 Currency" = "property"
+"v1 Dashboard" = "property"
+"v1 Taxes and Fees" = "property"
+"v1 User" = "property"
+"v1 CustomFields" = "property"
+"v1 Emails" = "property"
+"v1 Integration" = "property"
+"v1 AppSettings" = "property"
+"v1 Authentication" = "property"
+"Applications" = "property"
+"Integration Events" = "property"
+"Property" = "property"
+
+[services.labels.reservations]
+fr = "Réservations"
+en = "Reservations"
+
+[services.labels.guests]
+fr = "Clients"
+en = "Guests"
+
+[services.labels.rooms]
+fr = "Chambres et ménage"
+en = "Rooms and housekeeping"
+
+[services.labels.rates]
+fr = "Tarifs et disponibilités"
+en = "Rates and availability"
+
+[services.labels.groups]
+fr = "Groupes et événements"
+en = "Groups and events"
+
+[services.labels.items]
+fr = "Articles et suppléments"
+en = "Items and add-ons"
+
+[services.labels.payments]
+fr = "Paiements et notes"
+en = "Payments and folios"
+
+[services.labels.accounting]
+fr = "Comptabilité"
+en = "Accounting"
+
+[services.labels.fiscal_documents]
+fr = "Factures et documents fiscaux"
+en = "Invoices and fiscal documents"
+
+[services.labels.marketing]
+fr = "Segments et performance"
+en = "Segments and performance"
+
+[services.labels.property]
+fr = "Établissement"
+en = "Property"
+
+[secrets.exceptions]
+cardCode = "abréviation de la marque de carte (visa, master)"
+
+# Jetons de carte créés dans le navigateur du client : jamais demandés
+[inputs.body_omitted]
+"POST /api/v1.3/postCharge" = ["cardToken"]
+"POST /api/v1.3/postReservation" = ["cardToken"]
+"POST /payments/v1/payments" = ["paymentMethod/sdkToken"]
+
+[inputs]
+comma_lists = true
+form_objects = true
+
+[exclude]
+"GET /api/v1.3/getEmailTemplates" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"GET /api/v1.3/getEmailSchedule" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"POST /api/v1.3/postEmailTemplate" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"POST /api/v1.3/postEmailSchedule" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"GET /api/v1.3/getWebhooks" = "les webhooks se règlent dans Cloudbeds ; leur secret ne passe pas par une opération"
+"POST /api/v1.3/postWebhook" = "les webhooks se règlent dans Cloudbeds ; leur secret ne passe pas par une opération"
+"DELETE /api/v1.3/deleteWebhook" = "les webhooks se règlent dans Cloudbeds ; leur secret ne passe pas par une opération"
+"POST /api/v1.3/access_token" = "demande de jeton, tenue par lyxal_connect"
+"GET /api/v1.3/oauth/metadata" = "adresse de l'API selon la région, propre à la demande de jeton"
+"POST /api/v1.3/postCreditCard" = "reçoit le jeton d'une carte bancaire"
+"POST /api/v1.3/postFile" = "fichier envoyé en multipart/form-data dont la forme n'est pas décrite par la documentation"
+"POST /api/v1.3/postGuestDocument" = "fichier envoyé en multipart/form-data dont la forme n'est pas décrite par la documentation"
+"POST /api/v1.3/postGuestPhoto" = "fichier envoyé en multipart/form-data dont la forme n'est pas décrite par la documentation"
+"POST /api/v1.3/postReservationDocument" = "fichier envoyé en multipart/form-data dont la forme n'est pas décrite par la documentation"
+"GET /api/v1.3/getAppSettings" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"GET /api/v1.3/getAppState" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"POST /api/v1.3/postAppState" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"POST /api/v1.3/postAppError" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"GET /api/v1.3/getAppPropertySettings" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"POST /api/v1.3/deleteAppPropertySettings" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"POST /api/v1.3/postAppPropertySettings" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"POST /api/v1.3/putAppPropertySettings" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"POST /integration/v1/events" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"GET /integration/v1/events" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"POST /integration/v1/events/{id}/retry" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"PATCH /integration/v1/events/{id}" = "propre aux applications partenaires de la place de marché de Cloudbeds"
+"DELETE /doorlock/v1/keys" = "codes et clés des serrures"
+"POST /doorlock/v1/keys" = "codes et clés des serrures"
+"DELETE /doorlock/v1/keys/{id}" = "codes et clés des serrures"
+"PATCH /doorlock/v1/keys/{id}" = "codes et clés des serrures"
+"GET /doorlock/v1/keys/{propertyId}" = "codes et clés des serrures"
+"POST /doorlock/v1/keys/{id}/reveal" = "codes et clés des serrures"
+"DELETE /doorlock/v1/settings/{propertyId}" = "codes et clés des serrures"
+"GET /doorlock/v1/settings/{propertyId}" = "codes et clés des serrures"
+"PUT /doorlock/v1/settings/{propertyId}" = "codes et clés des serrures"
+"POST /group-profile/v1/profiles/{profileId}/documents" = "fichier envoyé en multipart/form-data"
+"GET /group-profile/v1/profiles/{profileId}/documents/{documentId}/download" = "rend une adresse de téléchargement signée"
+
+[cases.input.contact_person_list]
+page_token = "suite-exemple"
+
+[cases.input.group_profile_document_list]
+page_token = "suite-exemple"
+
+[cases.input.group_profile_list]
+page_token = "suite-exemple"
+
+[cases.input.group_profile_note_list]
+page_token = "suite-exemple"
+
+[cases.input.group_profile_person_list]
+page_token = "suite-exemple"
+
+[cases.input.person_profile_list]
+page_token = "suite-exemple"
+
+[cases.input.group_profile_create]
+attributes = { companyProfile = { companyType = "CORPORATE", website = "https://www.acmecorp.com", contractStartDate = "2024-01-01", contractEndDate = "2025-12-31", roomNightCommitment = 500, roomNightType = "NUMBER" } }
+
+[cases.input.group_profile_update]
+code = "ACME001"
+
+[cases.input.invoice_create]
+transaction_ids = [123, 456]
+
+[cases.input.segment_list]
+enabled = false
+
+[cases.input.segment_reservation_list]
+active = false
+
+[labels_fr]
+accounting_setting_get = "Lire les réglages comptables"
+accounting_setting_update = "Modifier les réglages comptables"
+addon_list = "Lister les suppléments"
+adjustment_create = "Créer un ajustement"
+adjustment_void = "Annuler un ajustement"
+allotment_block_create = "Créer un contingent"
+allotment_block_delete = "Supprimer un contingent"
+allotment_block_list = "Lister les contingents"
+allotment_block_note_create = "Créer une note d'un contingent"
+allotment_block_note_list = "Lister les notes d'un contingent"
+allotment_block_note_update = "Modifier une note d'un contingent"
+allotment_block_update = "Modifier un contingent"
+amenity_category_list = "Lister les catégories d'équipements"
+amenity_list = "Lister les équipements du catalogue"
+assignable_room_list = "Lister les chambres attribuables"
+availability_adjust = "Ajuster les disponibilités à la vente"
+availability_get = "Lire les disponibilités à la vente"
+availability_update = "Remplacer les disponibilités à la vente"
+available_room_type_list = "Lister les types de chambres disponibles"
+channel_commission_create = "Créer une commission de canal"
+channel_commission_void = "Annuler une commission de canal"
+charge_create = "Débiter un moyen de paiement enregistré"
+check_create = "Créer une note de restaurant ou de bar"
+check_gratuity_create = "Créer un pourboire sur une note"
+check_void = "Annuler une note de restaurant ou de bar"
+connected_application_list = "Lister les applications reliées"
+contact_person_create = "Créer un contact de groupe"
+contact_person_delete = "Supprimer un contact de groupe"
+contact_person_get = "Lire un contact de groupe"
+contact_person_list = "Lister les contacts de groupe"
+contact_person_update = "Modifier un contact de groupe"
+credit_note_create = "Créer un avoir"
+credit_note_preview = "Voir l'aperçu d'un avoir"
+currency_get = "Lire les devises d'un établissement"
+current_user_get = "Lire la personne qui a créé la clé"
+custom_field_create = "Créer un champ personnalisé"
+custom_field_list = "Lister les champs personnalisés"
+custom_item_append = "Compléter une vente d'articles libres"
+custom_item_catalog_list = "Lister les articles libres du catalogue"
+custom_item_create = "Créer une vente d'articles libres"
+custom_item_get = "Lire une vente d'articles libres"
+custom_item_list = "Lister les ventes d'articles libres"
+dashboard_get = "Lire le tableau de bord d'un établissement"
+deposit_balance_get = "Lire le solde des acomptes"
+deposit_transaction_list = "Lister les écritures d'acompte"
+deposit_transfer = "Transférer des acomptes au compte des clients présents"
+event_create = "Créer un événement"
+event_delete = "Supprimer un événement"
+event_get = "Lire un événement"
+event_list = "Lister les événements"
+event_note_create = "Créer une note d'un événement"
+event_note_list = "Lister les notes d'un événement"
+event_note_update = "Modifier une note d'un événement"
+event_update = "Modifier un événement"
+file_list = "Lister les fichiers d'un établissement"
+fiscal_allocation_list = "Lister les affectations de paiement"
+fiscal_allocation_summary_get = "Lire le résumé des affectations de paiement"
+fiscal_allocation_transaction_list = "Lister les écritures à affecter"
+fiscal_discrepancy_summary_get = "Compter les écarts des documents fiscaux"
+fiscal_document_download = "Télécharger un document fiscal"
+fiscal_document_email = "Envoyer un document fiscal par courriel"
+fiscal_document_flag = "Signaler un document fiscal à traiter"
+fiscal_document_list = "Lister les documents fiscaux"
+fiscal_document_transaction_list = "Lister les écritures d'un document fiscal"
+fiscal_document_transaction_total_get = "Lire le total des écritures d'un document fiscal"
+fiscal_document_update = "Modifier un document fiscal"
+fiscal_email_subject_get = "Lire l'objet du courriel d'un document fiscal"
+fiscal_recipient_list = "Lister les destinataires possibles d'un document fiscal"
+fiscal_rule_list = "Lister les règles de facturation"
+fiscal_transaction_list = "Lister les écritures facturables"
+fiscal_transaction_total_get = "Lire le total d'écritures facturables choisies"
+folio_configuration_delete = "Supprimer un modèle de folios"
+folio_configuration_get = "Lire un modèle de folios"
+folio_configuration_list = "Lister les modèles de folios"
+folio_configuration_save = "Créer ou remplacer un modèle de folios"
+folio_configuration_update = "Modifier un modèle de folios"
+folio_create = "Créer un folio"
+folio_delete = "Supprimer un folio"
+folio_list = "Lister les folios"
+folio_rule_create = "Créer une règle de répartition"
+folio_rule_list = "Lister les règles de répartition"
+folio_rule_save = "Créer ou modifier des règles de répartition"
+folio_source_assign = "Attribuer un modèle de folios à une réservation ou à un groupe"
+folio_source_get = "Lire le modèle de folios d'une réservation ou d'un groupe"
+folio_summary_get = "Lire le résumé des folios"
+folio_transaction_filter_get = "Lire les filtres des écritures d'un folio"
+folio_transaction_move = "Déplacer des écritures vers un autre folio"
+folio_transaction_route = "Affecter des écritures au folio d'un groupe"
+folio_transaction_search = "Rechercher les écritures d'un folio"
+folio_transaction_unroute = "Rendre des écritures à leur réservation"
+folio_update = "Modifier un folio"
+general_ledger_code_list = "Lister les codes du grand livre"
+general_ledger_code_update = "Modifier les codes du grand livre"
+general_ledger_mode_get = "Lire le mode des codes du grand livre"
+general_ledger_mode_update = "Modifier le mode des codes du grand livre"
+government_receipt_create = "Créer un reçu officiel"
+gratuity_create = "Créer un pourboire"
+gratuity_void = "Annuler un pourboire"
+group_balance_transfer_create = "Créer un transfert du solde d'un groupe"
+group_balance_transfer_get = "Lire un transfert du solde d'un groupe"
+group_create = "Créer un groupe"
+group_list = "Lister les groupes"
+group_note_create = "Créer une note d'un groupe"
+group_note_list = "Lister les notes d'un groupe"
+group_profile_create = "Créer un profil de groupe"
+group_profile_delete = "Supprimer un profil de groupe"
+group_profile_document_delete = "Supprimer un document d'un profil de groupe"
+group_profile_document_get = "Lire un document d'un profil de groupe"
+group_profile_document_list = "Lister les documents d'un profil de groupe"
+group_profile_get = "Lire un profil de groupe"
+group_profile_list = "Lister les profils de groupe"
+group_profile_note_archive = "Archiver une note d'un profil de groupe"
+group_profile_note_create = "Créer une note d'un profil de groupe"
+group_profile_note_delete = "Supprimer une note d'un profil de groupe"
+group_profile_note_get = "Lire une note d'un profil de groupe"
+group_profile_note_list = "Lister les notes d'un profil de groupe"
+group_profile_note_restore = "Restaurer une note d'un profil de groupe"
+group_profile_note_update = "Modifier une note d'un profil de groupe"
+group_profile_person_create = "Relier une personne à un profil de groupe"
+group_profile_person_list = "Lister les personnes d'un profil de groupe"
+group_profile_person_remove = "Détacher une personne d'un profil de groupe"
+group_profile_tag_create = "Ajouter une étiquette à un profil de groupe"
+group_profile_tag_list = "Lister les étiquettes d'un profil de groupe"
+group_profile_tag_remove = "Retirer une étiquette d'un profil de groupe"
+group_profile_update = "Modifier un profil de groupe"
+group_update = "Modifier un groupe"
+guest_create = "Créer un client"
+guest_get = "Lire un client"
+guest_list = "Lister les clients"
+guest_note_create = "Créer une note d'un client"
+guest_note_delete = "Supprimer une note d'un client"
+guest_note_list = "Lister les notes d'un client"
+guest_note_update = "Modifier une note d'un client"
+guest_room_assign = "Placer des clients dans une chambre"
+guest_status_list = "Lister les clients par état du séjour"
+guest_update = "Modifier un client"
+house_account_create = "Créer un compte interne"
+house_account_list = "Lister les comptes internes"
+house_account_status_update = "Ouvrir ou fermer un compte interne"
+housekeeper_create = "Créer une personne du ménage"
+housekeeper_list = "Lister les personnes du ménage"
+housekeeper_update = "Modifier une personne du ménage"
+housekeeping_assign = "Confier des chambres à une personne du ménage"
+housekeeping_inspection_list = "Lister les inspections du ménage"
+housekeeping_status_list = "Lister l'état du ménage des chambres"
+housekeeping_status_update = "Modifier l'état du ménage d'une chambre"
+internal_transaction_code_list = "Lister les codes d'écriture internes"
+invoice_create = "Créer une facture"
+invoice_preview = "Voir l'aperçu d'une facture"
+invoice_receipt_allocation_list = "Lister les reçus affectés à une facture"
+item_batch_charge = "Facturer plusieurs articles"
+item_category_create = "Créer une catégorie d'articles"
+item_category_list = "Lister les catégories d'articles"
+item_charge = "Facturer un article"
+item_charge_void = "Annuler un article facturé"
+item_create = "Créer un article"
+item_get = "Lire un article"
+item_list = "Lister les articles"
+item_update = "Modifier un article"
+marketing_performance_list = "Lister les résultats de publicité par jour"
+modified_guest_list = "Lister les clients modifiés"
+package_list = "Lister les forfaits"
+package_name_list = "Lister les noms des forfaits"
+payment_capability_list = "Lister les possibilités de paiement"
+payment_create = "Créer un paiement"
+payment_method_create = "Créer un moyen de paiement"
+payment_method_list = "Lister les moyens de paiement"
+payment_record = "Enregistrer un paiement reçu"
+payment_void = "Annuler un paiement"
+pending_transaction_search = "Rechercher les écritures en attente"
+person_profile_list = "Lister les profils de groupe d'une personne"
+policy_eligible_rate_search = "Rechercher les tarifs éligibles à une exception"
+policy_exception_create = "Créer une exception aux conditions"
+policy_exception_delete = "Supprimer une exception aux conditions"
+policy_exception_get = "Lire une exception aux conditions"
+policy_exception_list = "Lister les exceptions aux conditions"
+policy_exception_replace = "Remplacer une exception aux conditions"
+policy_exception_update = "Modifier une exception aux conditions"
+pro_forma_create = "Créer une facture pro forma"
+pro_forma_preview = "Voir l'aperçu d'une facture pro forma"
+pro_forma_status_update = "Changer l'état d'une facture pro forma"
+property_amenity_list = "Lister l'équipement d'un établissement"
+property_amenity_update = "Modifier l'équipement d'un établissement"
+property_get = "Lire un établissement"
+property_list = "Lister les établissements"
+property_system_get = "Lire les versions des composants d'un établissement"
+rate_get = "Lire un tarif"
+rate_job_list = "Lister les traitements de tarifs"
+rate_list = "Lister les tarifs"
+rate_patch = "Modifier une partie des tarifs"
+rate_plan_create = "Créer un plan tarifaire"
+rate_plan_delete = "Supprimer un plan tarifaire"
+rate_plan_get = "Lire un plan tarifaire"
+rate_plan_list = "Lister les plans tarifaires"
+rate_plan_status_update = "Activer ou désactiver des plans tarifaires"
+rate_plan_update = "Modifier un plan tarifaire"
+rate_update = "Modifier un tarif"
+receipt_allocation_check = "Contrôler les affectations d'un reçu"
+receipt_apply = "Affecter un reçu à une facture"
+receipt_create = "Créer un reçu"
+receipt_payment_allocate = "Affecter un paiement reçu"
+receipt_void = "Annuler un reçu"
+receivable_ledger_create = "Créer un compte client à recevoir"
+receivable_ledger_get = "Lire un compte client à recevoir"
+receivable_ledger_list = "Lister les comptes clients à recevoir"
+receivable_ledger_total_get = "Lire les totaux des comptes clients"
+receivable_ledger_transaction_list = "Lister les écritures d'un compte client"
+receivable_ledger_update = "Modifier un compte client à recevoir"
+rectified_invoice_create = "Créer une facture rectificative"
+rectified_invoice_preview = "Voir l'aperçu d'une facture rectificative"
+reservation_addon_delete = "Supprimer un supplément d'une réservation"
+reservation_assignment_list = "Lister les attributions de chambres"
+reservation_balance_get = "Lire le solde d'une réservation"
+reservation_balance_transfer_create = "Créer un transfert du solde d'une réservation"
+reservation_balance_transfer_get = "Lire un transfert du solde d'une réservation"
+reservation_balance_transfer_reverse = "Annuler un transfert du solde d'une réservation"
+reservation_create = "Créer une réservation"
+reservation_get = "Lire une réservation"
+reservation_list = "Lister les réservations"
+reservation_note_create = "Créer une note d'une réservation"
+reservation_note_delete = "Supprimer une note d'une réservation"
+reservation_note_list = "Lister les notes d'une réservation"
+reservation_note_update = "Modifier une note d'une réservation"
+reservation_policy_get = "Lire les conditions d'une réservation"
+reservation_rate_list = "Lister les réservations avec leurs tarifs"
+reservation_room_get = "Lire une chambre d'une réservation"
+reservation_update = "Modifier une réservation"
+room_amenity_list = "Lister l'équipement des chambres"
+room_amenity_update = "Modifier l'équipement des chambres"
+room_assign = "Attribuer une chambre à une réservation"
+room_block_create = "Créer un blocage de chambre"
+room_block_delete = "Supprimer un blocage de chambre"
+room_block_list = "Lister les blocages de chambres"
+room_block_update = "Modifier un blocage de chambre"
+room_check_in = "Enregistrer une arrivée"
+room_check_out = "Enregistrer un départ"
+room_guest_list = "Lister les clients par chambre"
+room_label_list = "Lister les libellés de chambres"
+room_list = "Lister les chambres"
+room_tax_get = "Calculer les frais et taxes d'une chambre"
+room_type_amenity_list = "Lister l'équipement d'un type de chambre"
+room_type_amenity_update = "Modifier l'équipement d'un type de chambre"
+room_type_list = "Lister les types de chambres"
+segment_create = "Créer un segment de marché"
+segment_default = "Choisir le segment de marché par défaut"
+segment_delete = "Supprimer un segment de marché"
+segment_disable = "Désactiver un segment de marché"
+segment_enable = "Activer un segment de marché"
+segment_get = "Lire un segment de marché"
+segment_group_create = "Créer un groupe de segments"
+segment_group_delete = "Supprimer un groupe de segments"
+segment_group_disable = "Désactiver un groupe de segments"
+segment_group_enable = "Activer un groupe de segments"
+segment_group_get = "Lire un groupe de segments"
+segment_group_list = "Lister les groupes de segments"
+segment_group_update = "Modifier un groupe de segments"
+segment_list = "Lister les segments de marché"
+segment_reservation_list = "Lister les réservations d'un segment"
+segment_update = "Modifier un segment de marché"
+settlement_invoice_create = "Créer une facture de solde"
+simple_receipt_create = "Créer des reçus sans affectation"
+source_balance_get = "Lire le solde d'une réservation, d'un groupe ou d'un compte"
+source_list = "Lister les origines de réservation"
+tax_list = "Lister les taxes et frais"
+transaction_code_initialize = "Préparer les codes d'écriture d'un établissement"
+transaction_code_list = "Lister les codes d'écriture"
+transaction_code_update = "Modifier les codes d'écriture"
+transaction_search = "Rechercher les écritures"
+trial_balance_calculate = "Calculer les soldes d'ouverture de la balance"
+trial_balance_configuration_create = "Créer les soldes d'ouverture de la balance"
+trial_balance_configuration_get = "Lire les soldes d'ouverture de la balance"
+trial_balance_get = "Lire la balance"
+trial_balance_status_get = "Lire l'état de réglage de la balance"
+unassigned_room_list = "Lister les chambres non attribuées"
+user_list = "Lister les personnes de l'équipe"
+
+[labels_en]
+accounting_setting_get = "Get the accounting settings"
+accounting_setting_update = "Update the accounting settings"
+addon_list = "List add-ons"
+adjustment_create = "Create an adjustment"
+adjustment_void = "Void an adjustment"
+allotment_block_create = "Create an allotment block"
+allotment_block_delete = "Delete an allotment block"
+allotment_block_list = "List allotment blocks"
+allotment_block_note_create = "Create an allotment block note"
+allotment_block_note_list = "List allotment block notes"
+allotment_block_note_update = "Update an allotment block note"
+allotment_block_update = "Update an allotment block"
+amenity_category_list = "List amenity categories"
+amenity_list = "List the amenities of the catalog"
+assignable_room_list = "List assignable rooms"
+availability_adjust = "Adjust the amounts for sale"
+availability_get = "Get the amounts for sale"
+availability_update = "Replace the amounts for sale"
+available_room_type_list = "List available room types"
+channel_commission_create = "Create a channel commission"
+channel_commission_void = "Void a channel commission"
+charge_create = "Charge a stored payment method"
+check_create = "Create a check"
+check_gratuity_create = "Create a gratuity on a check"
+check_void = "Void a check"
+connected_application_list = "List connected applications"
+contact_person_create = "Create a contact person"
+contact_person_delete = "Delete a contact person"
+contact_person_get = "Get a contact person"
+contact_person_list = "List contact persons"
+contact_person_update = "Update a contact person"
+credit_note_create = "Create a credit note"
+credit_note_preview = "Preview a credit note"
+currency_get = "Get the currencies of a property"
+current_user_get = "Get the user who created the key"
+custom_field_create = "Create a custom field"
+custom_field_list = "List custom fields"
+custom_item_append = "Append to a custom item sale"
+custom_item_catalog_list = "List the custom items of the catalog"
+custom_item_create = "Create a custom item sale"
+custom_item_get = "Get a custom item sale"
+custom_item_list = "List custom item sales"
+dashboard_get = "Get the dashboard of a property"
+deposit_balance_get = "Get the deposit balance"
+deposit_transaction_list = "List deposit transactions"
+deposit_transfer = "Transfer deposits to the guest ledger"
+event_create = "Create an event"
+event_delete = "Delete an event"
+event_get = "Get an event"
+event_list = "List events"
+event_note_create = "Create an event note"
+event_note_list = "List event notes"
+event_note_update = "Update an event note"
+event_update = "Update an event"
+file_list = "List property files"
+fiscal_allocation_list = "List payment allocations"
+fiscal_allocation_summary_get = "Get the payment allocation summary"
+fiscal_allocation_transaction_list = "List the transactions to allocate"
+fiscal_discrepancy_summary_get = "Get the fiscal document discrepancy count"
+fiscal_document_download = "Download a fiscal document"
+fiscal_document_email = "Email a fiscal document"
+fiscal_document_flag = "Flag a fiscal document"
+fiscal_document_list = "List fiscal documents"
+fiscal_document_transaction_list = "List the transactions of a fiscal document"
+fiscal_document_transaction_total_get = "Get the transaction totals of a fiscal document"
+fiscal_document_update = "Update a fiscal document"
+fiscal_email_subject_get = "Get the email subject of a fiscal document"
+fiscal_recipient_list = "List the possible recipients of a fiscal document"
+fiscal_rule_list = "List invoicing rules"
+fiscal_transaction_list = "List invoiceable transactions"
+fiscal_transaction_total_get = "Get the totals of chosen invoiceable transactions"
+folio_configuration_delete = "Delete a folio configuration"
+folio_configuration_get = "Get a folio configuration"
+folio_configuration_list = "List folio configurations"
+folio_configuration_save = "Create or replace a folio configuration"
+folio_configuration_update = "Update a folio configuration"
+folio_create = "Create a folio"
+folio_delete = "Delete a folio"
+folio_list = "List folios"
+folio_rule_create = "Create a routing rule"
+folio_rule_list = "List routing rules"
+folio_rule_save = "Create or update routing rules"
+folio_source_assign = "Assign a folio configuration to a source"
+folio_source_get = "Get the folio configuration of a source"
+folio_summary_get = "Get the folio summary"
+folio_transaction_filter_get = "Get the filters of folio transactions"
+folio_transaction_move = "Move transactions to another folio"
+folio_transaction_route = "Route transactions to a group folio"
+folio_transaction_search = "Search folio transactions"
+folio_transaction_unroute = "Unroute transactions to their reservation"
+folio_update = "Update a folio"
+general_ledger_code_list = "List general ledger codes"
+general_ledger_code_update = "Update the general ledger codes"
+general_ledger_mode_get = "Get the general ledger code mode"
+general_ledger_mode_update = "Update the general ledger code mode"
+government_receipt_create = "Create a government receipt"
+gratuity_create = "Create a gratuity"
+gratuity_void = "Void a gratuity"
+group_balance_transfer_create = "Create a group balance transfer"
+group_balance_transfer_get = "Get a group balance transfer"
+group_create = "Create a group"
+group_list = "List groups"
+group_note_create = "Create a group note"
+group_note_list = "List group notes"
+group_profile_create = "Create a group profile"
+group_profile_delete = "Delete a group profile"
+group_profile_document_delete = "Delete a group profile document"
+group_profile_document_get = "Get a group profile document"
+group_profile_document_list = "List group profile documents"
+group_profile_get = "Get a group profile"
+group_profile_list = "List group profiles"
+group_profile_note_archive = "Archive a group profile note"
+group_profile_note_create = "Create a group profile note"
+group_profile_note_delete = "Delete a group profile note"
+group_profile_note_get = "Get a group profile note"
+group_profile_note_list = "List group profile notes"
+group_profile_note_restore = "Restore a group profile note"
+group_profile_note_update = "Update a group profile note"
+group_profile_person_create = "Link a person to a group profile"
+group_profile_person_list = "List group profile persons"
+group_profile_person_remove = "Unlink a person from a group profile"
+group_profile_tag_create = "Add a tag to a group profile"
+group_profile_tag_list = "List group profile tags"
+group_profile_tag_remove = "Remove a tag from a group profile"
+group_profile_update = "Update a group profile"
+group_update = "Update a group"
+guest_create = "Create a guest"
+guest_get = "Get a guest"
+guest_list = "List guests"
+guest_note_create = "Create a guest note"
+guest_note_delete = "Delete a guest note"
+guest_note_list = "List guest notes"
+guest_note_update = "Update a guest note"
+guest_room_assign = "Assign guests to a room"
+guest_status_list = "List guests by stay status"
+guest_update = "Update a guest"
+house_account_create = "Create a house account"
+house_account_list = "List house accounts"
+house_account_status_update = "Open or close a house account"
+housekeeper_create = "Create a housekeeper"
+housekeeper_list = "List housekeepers"
+housekeeper_update = "Update a housekeeper"
+housekeeping_assign = "Assign rooms to a housekeeper"
+housekeeping_inspection_list = "List housekeeping inspections"
+housekeeping_status_list = "List the housekeeping status of rooms"
+housekeeping_status_update = "Update the housekeeping status of a room"
+internal_transaction_code_list = "List internal transaction codes"
+invoice_create = "Create an invoice"
+invoice_preview = "Preview an invoice"
+invoice_receipt_allocation_list = "List the receipts allocated to an invoice"
+item_batch_charge = "Charge several items"
+item_category_create = "Create an item category"
+item_category_list = "List item categories"
+item_charge = "Charge an item"
+item_charge_void = "Void a charged item"
+item_create = "Create an item"
+item_get = "Get an item"
+item_list = "List items"
+item_update = "Update an item"
+marketing_performance_list = "List the daily marketing performance"
+modified_guest_list = "List modified guests"
+package_list = "List packages"
+package_name_list = "List package names"
+payment_capability_list = "List payment capabilities"
+payment_create = "Create a payment"
+payment_method_create = "Create a payment method"
+payment_method_list = "List payment methods"
+payment_record = "Record a received payment"
+payment_void = "Void a payment"
+pending_transaction_search = "Search pending transactions"
+person_profile_list = "List the group profiles of a person"
+policy_eligible_rate_search = "Search rates eligible for an exception"
+policy_exception_create = "Create a policy exception"
+policy_exception_delete = "Delete a policy exception"
+policy_exception_get = "Get a policy exception"
+policy_exception_list = "List policy exceptions"
+policy_exception_replace = "Replace a policy exception"
+policy_exception_update = "Update a policy exception"
+pro_forma_create = "Create a pro forma invoice"
+pro_forma_preview = "Preview a pro forma invoice"
+pro_forma_status_update = "Update the status of a pro forma invoice"
+property_amenity_list = "List the amenities of a property"
+property_amenity_update = "Update the amenities of a property"
+property_get = "Get a property"
+property_list = "List properties"
+property_system_get = "Get the component versions of a property"
+rate_get = "Get a rate"
+rate_job_list = "List rate jobs"
+rate_list = "List rates"
+rate_patch = "Update part of the rates"
+rate_plan_create = "Create a rate plan"
+rate_plan_delete = "Delete a rate plan"
+rate_plan_get = "Get a rate plan"
+rate_plan_list = "List rate plans"
+rate_plan_status_update = "Activate or deactivate rate plans"
+rate_plan_update = "Update a rate plan"
+rate_update = "Update a rate"
+receipt_allocation_check = "Check the allocations of a receipt"
+receipt_apply = "Apply a receipt to an invoice"
+receipt_create = "Create a receipt"
+receipt_payment_allocate = "Allocate a receipt payment"
+receipt_void = "Void a receipt"
+receivable_ledger_create = "Create an accounts receivable ledger"
+receivable_ledger_get = "Get an accounts receivable ledger"
+receivable_ledger_list = "List accounts receivable ledgers"
+receivable_ledger_total_get = "Get the accounts receivable totals"
+receivable_ledger_transaction_list = "List the transactions of an accounts receivable ledger"
+receivable_ledger_update = "Update an accounts receivable ledger"
+rectified_invoice_create = "Create a rectified invoice"
+rectified_invoice_preview = "Preview a rectified invoice"
+reservation_addon_delete = "Delete a reservation add-on"
+reservation_assignment_list = "List room assignments"
+reservation_balance_get = "Get the balance of a reservation"
+reservation_balance_transfer_create = "Create a reservation balance transfer"
+reservation_balance_transfer_get = "Get a reservation balance transfer"
+reservation_balance_transfer_reverse = "Reverse a reservation balance transfer"
+reservation_create = "Create a reservation"
+reservation_get = "Get a reservation"
+reservation_list = "List reservations"
+reservation_note_create = "Create a reservation note"
+reservation_note_delete = "Delete a reservation note"
+reservation_note_list = "List reservation notes"
+reservation_note_update = "Update a reservation note"
+reservation_policy_get = "Get the policies of a reservation"
+reservation_rate_list = "List reservations with their rates"
+reservation_room_get = "Get a room of a reservation"
+reservation_update = "Update a reservation"
+room_amenity_list = "List room amenities"
+room_amenity_update = "Update the room amenities"
+room_assign = "Assign a room to a reservation"
+room_block_create = "Create a room block"
+room_block_delete = "Delete a room block"
+room_block_list = "List room blocks"
+room_block_update = "Update a room block"
+room_check_in = "Check in a room"
+room_check_out = "Check out a room"
+room_guest_list = "List guests by room"
+room_label_list = "List room labels"
+room_list = "List rooms"
+room_tax_get = "Get the fees and taxes of a room"
+room_type_amenity_list = "List the amenities of a room type"
+room_type_amenity_update = "Update the amenities of a room type"
+room_type_list = "List room types"
+segment_create = "Create a market segment"
+segment_default = "Set the default market segment"
+segment_delete = "Delete a market segment"
+segment_disable = "Disable a market segment"
+segment_enable = "Enable a market segment"
+segment_get = "Get a market segment"
+segment_group_create = "Create a segment group"
+segment_group_delete = "Delete a segment group"
+segment_group_disable = "Disable a segment group"
+segment_group_enable = "Enable a segment group"
+segment_group_get = "Get a segment group"
+segment_group_list = "List segment groups"
+segment_group_update = "Update a segment group"
+segment_list = "List market segments"
+segment_reservation_list = "List the reservations of a segment"
+segment_update = "Update a market segment"
+settlement_invoice_create = "Create a settlement invoice"
+simple_receipt_create = "Create receipts without allocation"
+source_balance_get = "Get the balance of a source"
+source_list = "List reservation sources"
+tax_list = "List taxes and fees"
+transaction_code_initialize = "Initialize the transaction codes of a property"
+transaction_code_list = "List transaction codes"
+transaction_code_update = "Update the transaction codes"
+transaction_search = "Search transactions"
+trial_balance_calculate = "Calculate the opening balances of the trial balance"
+trial_balance_configuration_create = "Create the opening balances of the trial balance"
+trial_balance_configuration_get = "Get the opening balances of the trial balance"
+trial_balance_get = "Get the trial balance"
+trial_balance_status_get = "Get the trial balance configuration status"
+unassigned_room_list = "List unassigned rooms"
+user_list = "List users"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /accounting/v1.0/accounts-receivable-ledgers/{accountsReceivableLedgerId}/reservation/{reservationId}/balance-transfer" = "reservation_balance_transfer_reverse"
+"DELETE /accounting/v1.0/folios/configurations/{id}" = "folio_configuration_delete"
+"DELETE /accounting/v1.0/folios/transactions/channel-commission/{transactionId}" = "channel_commission_void"
+"DELETE /accounting/v1.0/folios/{id}" = "folio_delete"
+"DELETE /addons/v1/reservations/{reservationId}/addons/{soldAddonId}" = "reservation_addon_delete"
+"DELETE /api/v1.3/deleteGuestNote" = "guest_note_delete"
+"DELETE /api/v1.3/deleteReservationNote" = "reservation_note_delete"
+"DELETE /events/v2/events/{eventId}" = "event_delete"
+"DELETE /folio/v1/checks/{checkId}" = "check_void"
+"DELETE /folio/v1/gratuities/{gratuityId}" = "gratuity_void"
+"DELETE /group-profile/v1/contact-persons/{contactPersonId}" = "contact_person_delete"
+"DELETE /group-profile/v1/profiles/{profileId}" = "group_profile_delete"
+"DELETE /group-profile/v1/profiles/{profileId}/documents/{documentId}" = "group_profile_document_delete"
+"DELETE /group-profile/v1/profiles/{profileId}/notes/{noteId}" = "group_profile_note_delete"
+"DELETE /group-profile/v1/profiles/{profileId}/persons/{personId}" = "group_profile_person_remove"
+"DELETE /group-profile/v1/profiles/{profileId}/tags/{tagId}" = "group_profile_tag_remove"
+"DELETE /market-segmentation/v1/groups/{id}" = "segment_group_delete"
+"DELETE /market-segmentation/v1/segments/{id}" = "segment_delete"
+"DELETE /rates/v1/rate-plans/{id}" = "rate_plan_delete"
+"DELETE /smart-policies/v1/exceptions/{exceptionId}" = "policy_exception_delete"
+"GET /accounting/v1.0/accounts-receivable-ledgers" = "receivable_ledger_list"
+"GET /accounting/v1.0/accounts-receivable-ledgers/group-profile/{groupProfileId}/balance-transfer" = "group_balance_transfer_get"
+"GET /accounting/v1.0/accounts-receivable-ledgers/reservation/{reservationId}/balance-transfer" = "reservation_balance_transfer_get"
+"GET /accounting/v1.0/accounts-receivable-ledgers/totals" = "receivable_ledger_total_get"
+"GET /accounting/v1.0/accounts-receivable-ledgers/{accountsReceivableLedgerId}" = "receivable_ledger_get"
+"GET /accounting/v1.0/accounts-receivable-ledgers/{accountsReceivableLedgerId}/transactions" = "receivable_ledger_transaction_list"
+"GET /accounting/v1.0/custom-general-ledger-codes" = "general_ledger_code_list"
+"GET /accounting/v1.0/custom-general-ledger-codes/mode" = "general_ledger_mode_get"
+"GET /accounting/v1.0/custom-transaction-codes" = "transaction_code_list"
+"GET /accounting/v1.0/deposits/balance" = "deposit_balance_get"
+"GET /accounting/v1.0/deposits/transactions" = "deposit_transaction_list"
+"GET /accounting/v1.0/folios" = "folio_list"
+"GET /accounting/v1.0/folios/configurations" = "folio_configuration_list"
+"GET /accounting/v1.0/folios/configurations/sources" = "folio_source_get"
+"GET /accounting/v1.0/folios/configurations/{id}" = "folio_configuration_get"
+"GET /accounting/v1.0/folios/rules" = "folio_rule_list"
+"GET /accounting/v1.0/folios/summary" = "folio_summary_get"
+"GET /accounting/v1.0/folios/transactions/filters" = "folio_transaction_filter_get"
+"GET /accounting/v1.0/internal-transaction-codes" = "internal_transaction_code_list"
+"GET /accounting/v1.0/settings" = "accounting_setting_get"
+"GET /accounting/v1.0/source-balances/snapshots/{reservationId}" = "reservation_balance_get"
+"GET /accounting/v1.0/source-balances/{sourceKind}/{sourceId}" = "source_balance_get"
+"GET /accounting/v1.0/trial-balance/configuration" = "trial_balance_configuration_get"
+"GET /accounting/v1.0/trial-balance/configuration/status" = "trial_balance_status_get"
+"GET /accounting/v1.0/trial-balance/report" = "trial_balance_get"
+"GET /addons/v1/addons" = "addon_list"
+"GET /amenities/v1/catalogs/amenities" = "amenity_list"
+"GET /amenities/v1/catalogs/categories" = "amenity_category_list"
+"GET /amenities/v1/properties/{propertyId}/amenities" = "property_amenity_list"
+"GET /amenities/v1/properties/{propertyId}/room-amenities" = "room_amenity_list"
+"GET /amenities/v1/properties/{propertyId}/rooms/{roomTypeId}/amenities" = "room_type_amenity_list"
+"GET /api/v1.3/getAllotmentBlocks" = "allotment_block_list"
+"GET /api/v1.3/getAvailableRoomTypes" = "available_room_type_list"
+"GET /api/v1.3/getCurrencySettings" = "currency_get"
+"GET /api/v1.3/getCustomFields" = "custom_field_list"
+"GET /api/v1.3/getCustomItem" = "custom_item_get"
+"GET /api/v1.3/getCustomItems" = "custom_item_list"
+"GET /api/v1.3/getDashboard" = "dashboard_get"
+"GET /api/v1.3/getFiles" = "file_list"
+"GET /api/v1.3/getGroupNotes" = "group_note_list"
+"GET /api/v1.3/getGroups" = "group_list"
+"GET /api/v1.3/getGuest" = "guest_get"
+"GET /api/v1.3/getGuestList" = "guest_list"
+"GET /api/v1.3/getGuestNotes" = "guest_note_list"
+"GET /api/v1.3/getGuestsByFilter" = "room_guest_list"
+"GET /api/v1.3/getGuestsByStatus" = "guest_status_list"
+"GET /api/v1.3/getGuestsModified" = "modified_guest_list"
+"GET /api/v1.3/getHotelDetails" = "property_get"
+"GET /api/v1.3/getHotels" = "property_list"
+"GET /api/v1.3/getHouseAccountList" = "house_account_list"
+"GET /api/v1.3/getHousekeepers" = "housekeeper_list"
+"GET /api/v1.3/getHousekeepingStatus" = "housekeeping_status_list"
+"GET /api/v1.3/getItem" = "item_get"
+"GET /api/v1.3/getItemCategories" = "item_category_list"
+"GET /api/v1.3/getItems" = "item_list"
+"GET /api/v1.3/getPackageNames" = "package_name_list"
+"GET /api/v1.3/getPackages" = "package_list"
+"GET /api/v1.3/getPaymentMethods" = "payment_method_list"
+"GET /api/v1.3/getPaymentsCapabilities" = "payment_capability_list"
+"GET /api/v1.3/getRate" = "rate_get"
+"GET /api/v1.3/getRateJobs" = "rate_job_list"
+"GET /api/v1.3/getRatePlans" = "rate_list"
+"GET /api/v1.3/getReservation" = "reservation_get"
+"GET /api/v1.3/getReservationAssignments" = "reservation_assignment_list"
+"GET /api/v1.3/getReservationNotes" = "reservation_note_list"
+"GET /api/v1.3/getReservationRoomDetails" = "reservation_room_get"
+"GET /api/v1.3/getReservations" = "reservation_list"
+"GET /api/v1.3/getReservationsWithRateDetails" = "reservation_rate_list"
+"GET /api/v1.3/getRoomBlocks" = "room_block_list"
+"GET /api/v1.3/getRoomTypes" = "room_type_list"
+"GET /api/v1.3/getRooms" = "room_list"
+"GET /api/v1.3/getRoomsFeesAndTaxes" = "room_tax_get"
+"GET /api/v1.3/getRoomsUnassigned" = "unassigned_room_list"
+"GET /api/v1.3/getSources" = "source_list"
+"GET /api/v1.3/getTaxesAndFees" = "tax_list"
+"GET /api/v1.3/getUsers" = "user_list"
+"GET /api/v1.3/listAllotmentBlockNotes" = "allotment_block_note_list"
+"GET /api/v1.3/userinfo" = "current_user_get"
+"GET /availability/v1/amounts-for-sale" = "availability_get"
+"GET /booking-room/v1/{bookingRoomId}/assignable-rooms" = "assignable_room_list"
+"GET /digital-marketing/v1/daily-performance" = "marketing_performance_list"
+"GET /events/v2/events" = "event_list"
+"GET /events/v2/events/{eventId}" = "event_get"
+"GET /events/v2/events/{eventId}/notes" = "event_note_list"
+"GET /fiscal-document/v1/fiscal-documents" = "fiscal_document_list"
+"GET /fiscal-document/v1/fiscal-documents/allocations" = "fiscal_allocation_list"
+"GET /fiscal-document/v1/fiscal-documents/allocations/summary" = "fiscal_allocation_summary_get"
+"GET /fiscal-document/v1/fiscal-documents/allocations/transactions" = "fiscal_allocation_transaction_list"
+"GET /fiscal-document/v1/fiscal-documents/discrepancies/summary" = "fiscal_discrepancy_summary_get"
+"GET /fiscal-document/v1/fiscal-documents/email-subject" = "fiscal_email_subject_get"
+"GET /fiscal-document/v1/fiscal-documents/rules" = "fiscal_rule_list"
+"GET /fiscal-document/v1/fiscal-documents/transactions" = "fiscal_transaction_list"
+"GET /fiscal-document/v1/fiscal-documents/{id}/download" = "fiscal_document_download"
+"GET /fiscal-document/v1/fiscal-documents/{id}/recipients" = "fiscal_recipient_list"
+"GET /fiscal-document/v1/fiscal-documents/{id}/transactions" = "fiscal_document_transaction_list"
+"GET /fiscal-document/v1/fiscal-documents/{id}/transactions/summary" = "fiscal_document_transaction_total_get"
+"GET /fiscal-document/v1/invoices/{id}/receipts/allocations" = "invoice_receipt_allocation_list"
+"GET /group-profile/v1/contact-persons" = "contact_person_list"
+"GET /group-profile/v1/contact-persons/{contactPersonId}" = "contact_person_get"
+"GET /group-profile/v1/profiles" = "group_profile_list"
+"GET /group-profile/v1/profiles/persons/{personId}" = "person_profile_list"
+"GET /group-profile/v1/profiles/{profileId}" = "group_profile_get"
+"GET /group-profile/v1/profiles/{profileId}/documents" = "group_profile_document_list"
+"GET /group-profile/v1/profiles/{profileId}/documents/{documentId}" = "group_profile_document_get"
+"GET /group-profile/v1/profiles/{profileId}/notes" = "group_profile_note_list"
+"GET /group-profile/v1/profiles/{profileId}/notes/{noteId}" = "group_profile_note_get"
+"GET /group-profile/v1/profiles/{profileId}/persons" = "group_profile_person_list"
+"GET /group-profile/v1/profiles/{profileId}/tags" = "group_profile_tag_list"
+"GET /housekeeping/v1/inspections/{propertyId}" = "housekeeping_inspection_list"
+"GET /integration/v1/connected-applications" = "connected_application_list"
+"GET /item/v1/custom-items" = "custom_item_catalog_list"
+"GET /market-segmentation/v1/groups" = "segment_group_list"
+"GET /market-segmentation/v1/groups/{id}" = "segment_group_get"
+"GET /market-segmentation/v1/segments/{enabled}" = "segment_list"
+"GET /market-segmentation/v1/segments/{id}" = "segment_get"
+"GET /market-segmentation/v1/segments/{id}/reservations/{active}" = "segment_reservation_list"
+"GET /property/v1/system" = "property_system_get"
+"GET /rates/v1/rate-plans" = "rate_plan_list"
+"GET /rates/v1/rate-plans/{id}" = "rate_plan_get"
+"GET /rooms/v1/labels" = "room_label_list"
+"GET /smart-policies/v1/exceptions" = "policy_exception_list"
+"GET /smart-policies/v1/exceptions/{exceptionId}" = "policy_exception_get"
+"GET /smart-policies/v1/reservations/{reservationId}/policy-information" = "reservation_policy_get"
+"PATCH /accounting/v1.0/accounts-receivable-ledgers" = "receivable_ledger_update"
+"PATCH /accounting/v1.0/folios/configurations/{id}" = "folio_configuration_update"
+"PATCH /accounting/v1.0/settings" = "accounting_setting_update"
+"PATCH /availability/v1/amounts-for-sale" = "availability_adjust"
+"PATCH /events/v2/events/{eventId}" = "event_update"
+"PATCH /events/v2/events/{eventId}/notes/{noteId}" = "event_note_update"
+"PATCH /fiscal-document/v1/fiscal-documents/{id}/require-attention" = "fiscal_document_flag"
+"PATCH /market-segmentation/v1/groups/{id}" = "segment_group_update"
+"PATCH /market-segmentation/v1/segments/{id}" = "segment_update"
+"PATCH /rates/v1/rate-plans/{id}" = "rate_plan_update"
+"PATCH /smart-policies/v1/exceptions/{exceptionId}" = "policy_exception_update"
+"POST /accounting/v1.0/accounts-receivable-ledgers" = "receivable_ledger_create"
+"POST /accounting/v1.0/accounts-receivable-ledgers/{accountsReceivableLedgerId}/group-profile/{groupProfileId}/balance-transfer" = "group_balance_transfer_create"
+"POST /accounting/v1.0/accounts-receivable-ledgers/{accountsReceivableLedgerId}/reservation/{reservationId}/balance-transfer" = "reservation_balance_transfer_create"
+"POST /accounting/v1.0/custom-transaction-codes/initialize" = "transaction_code_initialize"
+"POST /accounting/v1.0/deposits/transfer" = "deposit_transfer"
+"POST /accounting/v1.0/folios" = "folio_create"
+"POST /accounting/v1.0/folios/rules" = "folio_rule_create"
+"POST /accounting/v1.0/folios/transactions" = "folio_transaction_search"
+"POST /accounting/v1.0/folios/transactions/channel-commission" = "channel_commission_create"
+"POST /accounting/v1.0/folios/transactions/move" = "folio_transaction_move"
+"POST /accounting/v1.0/folios/transactions/route" = "folio_transaction_route"
+"POST /accounting/v1.0/folios/transactions/unroute" = "folio_transaction_unroute"
+"POST /accounting/v1.0/pending-transactions" = "pending_transaction_search"
+"POST /accounting/v1.0/transactions" = "transaction_search"
+"POST /accounting/v1.0/trial-balance/configuration" = "trial_balance_configuration_create"
+"POST /accounting/v1.0/trial-balance/configuration/calculate" = "trial_balance_calculate"
+"POST /api/v1.3/appendCustomItem" = "custom_item_append"
+"POST /api/v1.3/createAllotmentBlock" = "allotment_block_create"
+"POST /api/v1.3/createAllotmentBlockNotes" = "allotment_block_note_create"
+"POST /api/v1.3/deleteAdjustment" = "adjustment_void"
+"POST /api/v1.3/deleteAllotmentBlock" = "allotment_block_delete"
+"POST /api/v1.3/deleteRoomBlock" = "room_block_delete"
+"POST /api/v1.3/patchGroup" = "group_update"
+"POST /api/v1.3/patchRate" = "rate_patch"
+"POST /api/v1.3/postAdjustment" = "adjustment_create"
+"POST /api/v1.3/postCharge" = "charge_create"
+"POST /api/v1.3/postCustomField" = "custom_field_create"
+"POST /api/v1.3/postCustomItem" = "custom_item_create"
+"POST /api/v1.3/postCustomPaymentMethod" = "payment_method_create"
+"POST /api/v1.3/postGovernmentReceipt" = "government_receipt_create"
+"POST /api/v1.3/postGroupNote" = "group_note_create"
+"POST /api/v1.3/postGuest" = "guest_create"
+"POST /api/v1.3/postGuestNote" = "guest_note_create"
+"POST /api/v1.3/postGuestsToRoom" = "guest_room_assign"
+"POST /api/v1.3/postHousekeeper" = "housekeeper_create"
+"POST /api/v1.3/postHousekeepingAssignment" = "housekeeping_assign"
+"POST /api/v1.3/postHousekeepingStatus" = "housekeeping_status_update"
+"POST /api/v1.3/postItem" = "item_charge"
+"POST /api/v1.3/postItemCategory" = "item_category_create"
+"POST /api/v1.3/postItemsToInventory" = "item_create"
+"POST /api/v1.3/postNewHouseAccount" = "house_account_create"
+"POST /api/v1.3/postPayment" = "payment_record"
+"POST /api/v1.3/postReservation" = "reservation_create"
+"POST /api/v1.3/postReservationNote" = "reservation_note_create"
+"POST /api/v1.3/postRoomAssign" = "room_assign"
+"POST /api/v1.3/postRoomBlock" = "room_block_create"
+"POST /api/v1.3/postRoomCheckIn" = "room_check_in"
+"POST /api/v1.3/postRoomCheckOut" = "room_check_out"
+"POST /api/v1.3/postVoidItem" = "item_charge_void"
+"POST /api/v1.3/postVoidPayment" = "payment_void"
+"POST /api/v1.3/putGroup" = "group_create"
+"POST /api/v1.3/putRate" = "rate_update"
+"POST /api/v1.3/updateAllotmentBlock" = "allotment_block_update"
+"POST /api/v1.3/updateAllotmentBlockNotes" = "allotment_block_note_update"
+"POST /events/v2/events" = "event_create"
+"POST /events/v2/events/{eventId}/notes" = "event_note_create"
+"POST /fiscal-document/v1/fiscal-documents/credit-note" = "credit_note_create"
+"POST /fiscal-document/v1/fiscal-documents/credit-note/preview" = "credit_note_preview"
+"POST /fiscal-document/v1/fiscal-documents/invoice" = "invoice_create"
+"POST /fiscal-document/v1/fiscal-documents/invoice/preview" = "invoice_preview"
+"POST /fiscal-document/v1/fiscal-documents/pro-forma-invoice" = "pro_forma_create"
+"POST /fiscal-document/v1/fiscal-documents/pro-forma-invoice/preview" = "pro_forma_preview"
+"POST /fiscal-document/v1/fiscal-documents/receipt" = "receipt_create"
+"POST /fiscal-document/v1/fiscal-documents/receipt/allocate-payment" = "receipt_payment_allocate"
+"POST /fiscal-document/v1/fiscal-documents/receipt/validate-allocations" = "receipt_allocation_check"
+"POST /fiscal-document/v1/fiscal-documents/receipts/{receiptId}/apply" = "receipt_apply"
+"POST /fiscal-document/v1/fiscal-documents/receipts/{receiptId}/void" = "receipt_void"
+"POST /fiscal-document/v1/fiscal-documents/rectify-invoice" = "rectified_invoice_create"
+"POST /fiscal-document/v1/fiscal-documents/rectify-invoice/preview" = "rectified_invoice_preview"
+"POST /fiscal-document/v1/fiscal-documents/simple-receipt" = "simple_receipt_create"
+"POST /fiscal-document/v1/fiscal-documents/transactions/summary" = "fiscal_transaction_total_get"
+"POST /fiscal-document/v1/fiscal-documents/{advance_invoice_id}/settlement" = "settlement_invoice_create"
+"POST /fiscal-document/v1/fiscal-documents/{id}/email" = "fiscal_document_email"
+"POST /folio/v1/checks" = "check_create"
+"POST /folio/v1/checks/{checkId}/gratuities" = "check_gratuity_create"
+"POST /folio/v1/gratuities" = "gratuity_create"
+"POST /group-profile/v1/contact-persons" = "contact_person_create"
+"POST /group-profile/v1/profiles" = "group_profile_create"
+"POST /group-profile/v1/profiles/{profileId}/notes" = "group_profile_note_create"
+"POST /group-profile/v1/profiles/{profileId}/notes/{noteId}/archive" = "group_profile_note_archive"
+"POST /group-profile/v1/profiles/{profileId}/notes/{noteId}/restore" = "group_profile_note_restore"
+"POST /group-profile/v1/profiles/{profileId}/persons" = "group_profile_person_create"
+"POST /group-profile/v1/profiles/{profileId}/tags" = "group_profile_tag_create"
+"POST /item/v1/items" = "item_batch_charge"
+"POST /market-segmentation/v1/groups" = "segment_group_create"
+"POST /market-segmentation/v1/groups/{id}/disable" = "segment_group_disable"
+"POST /market-segmentation/v1/groups/{id}/enable" = "segment_group_enable"
+"POST /market-segmentation/v1/segments" = "segment_create"
+"POST /market-segmentation/v1/segments/{id}/default" = "segment_default"
+"POST /market-segmentation/v1/segments/{id}/disable" = "segment_disable"
+"POST /market-segmentation/v1/segments/{id}/enable" = "segment_enable"
+"POST /payments/v1/payments" = "payment_create"
+"POST /rates/v1/rate-plans" = "rate_plan_create"
+"POST /rates/v1/rate-plans/bulk-status" = "rate_plan_status_update"
+"POST /smart-policies/v1/exceptions" = "policy_exception_create"
+"POST /smart-policies/v1/exceptions/eligible-rates/search" = "policy_eligible_rate_search"
+"PUT /accounting/v1.0/custom-general-ledger-codes" = "general_ledger_code_update"
+"PUT /accounting/v1.0/custom-general-ledger-codes/mode" = "general_ledger_mode_update"
+"PUT /accounting/v1.0/custom-transaction-codes" = "transaction_code_update"
+"PUT /accounting/v1.0/folios/configurations" = "folio_configuration_save"
+"PUT /accounting/v1.0/folios/configurations/sources" = "folio_source_assign"
+"PUT /accounting/v1.0/folios/rules" = "folio_rule_save"
+"PUT /accounting/v1.0/folios/{id}" = "folio_update"
+"PUT /amenities/v1/properties/{propertyId}/amenities" = "property_amenity_update"
+"PUT /amenities/v1/properties/{propertyId}/room-amenities" = "room_amenity_update"
+"PUT /amenities/v1/properties/{propertyId}/rooms/{roomTypeId}/amenities" = "room_type_amenity_update"
+"PUT /api/v1.3/putGuest" = "guest_update"
+"PUT /api/v1.3/putGuestNote" = "guest_note_update"
+"PUT /api/v1.3/putHouseAccountStatus" = "house_account_status_update"
+"PUT /api/v1.3/putHousekeeper" = "housekeeper_update"
+"PUT /api/v1.3/putItemToInventory" = "item_update"
+"PUT /api/v1.3/putReservation" = "reservation_update"
+"PUT /api/v1.3/putReservationNote" = "reservation_note_update"
+"PUT /api/v1.3/putRoomBlock" = "room_block_update"
+"PUT /availability/v1/amounts-for-sale" = "availability_update"
+"PUT /fiscal-document/v1/fiscal-documents/pro-forma-invoice/{id}/status" = "pro_forma_status_update"
+"PUT /fiscal-document/v1/fiscal-documents/{id}" = "fiscal_document_update"
+"PUT /group-profile/v1/contact-persons/{contactPersonId}" = "contact_person_update"
+"PUT /group-profile/v1/profiles/{profileId}" = "group_profile_update"
+"PUT /group-profile/v1/profiles/{profileId}/notes/{noteId}" = "group_profile_note_update"
+"PUT /smart-policies/v1/exceptions/{exceptionId}" = "policy_exception_replace"

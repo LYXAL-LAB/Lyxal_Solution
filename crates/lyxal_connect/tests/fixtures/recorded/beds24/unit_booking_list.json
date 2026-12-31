@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/inventory/rooms/unitBookings",
+    "query": {},
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "unitBookings",
+      "count": 1,
+      "pages": {
+        "nextPageExists": true,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "roomId": 1,
+          "propertyId": 1,
+          "name": "exemple",
+          "qty": 1,
+          "unitBookings": {
+            "2021-01-01": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "unit_bookings": [
+      {
+        "roomId": 1,
+        "propertyId": 1,
+        "name": "exemple",
+        "qty": 1,
+        "unitBookings": {
+          "2021-01-01": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "messages": [
+      {
+        "MessageThreadId": "7f9325f6-ef44-4911-89a8-ae51010a5aa4",
+        "Text": "Text of the message",
+        "Identifier": "Message 1"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/messages/add",
+    "query": {},
+    "body_json": {
+      "Messages": [
+        {
+          "MessageThreadId": "7f9325f6-ef44-4911-89a8-ae51010a5aa4",
+          "Text": "Text of the message",
+          "Identifier": "Message 1"
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Messages": [
+        {
+          "Identifier": "Message 1",
+          "Message": {
+            "Id": "4bfe4675-98a9-4428-9ea9-ae5300dbaa93",
+            "MessageThreadId": "7f9325f6-ef44-4911-89a8-ae51010a5aa4",
+            "Text": "Text of the message",
+            "Sender": {
+              "Discriminator": "Application",
+              "Value": null
+            },
+            "CreatedUtc": "2022-03-09T13:19:46Z"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "Messages": [
+      {
+        "Identifier": "Message 1",
+        "Message": {
+          "Id": "4bfe4675-98a9-4428-9ea9-ae5300dbaa93",
+          "MessageThreadId": "7f9325f6-ef44-4911-89a8-ae51010a5aa4",
+          "Text": "Text of the message",
+          "Sender": {
+            "Discriminator": "Application",
+            "Value": null
+          },
+          "CreatedUtc": "2022-03-09T13:19:46Z"
+        }
+      }
+    ]
+  }
+}

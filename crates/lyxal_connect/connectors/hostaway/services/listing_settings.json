@@ -1,0 +1,1368 @@
+{
+  "operations": [
+    {
+      "id": "account_tax_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taxes du compte",
+        "en": "List the taxes of the account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accountTaxSettings"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "account_taxes"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "cancellation_policy_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les politiques d'annulation",
+        "en": "List cancellation policies"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cancellationPolicies"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "cancellation_policies"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "cancellation_policy_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une politique d'annulation",
+        "en": "Create a cancellation policy"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cancellation_policy_item": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "refundAmount": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "refundType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "refundField": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "timeDelta": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "event": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "cancellationPolicies"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "cancellationPolicyItem": "input.cancellation_policy_item"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "airbnb_cancellation_policy_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les politiques d'annulation Airbnb",
+        "en": "List Airbnb cancellation policies"
+      },
+      "input": {
+        "fields": {
+          "listing_map_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cancellationPolicies",
+          "airbnb"
+        ],
+        "query": {
+          "listingMapId": "input.listing_map_id"
+        }
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "cancellation_policies"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_com_cancellation_policy_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les politiques d'annulation Booking.com",
+        "en": "List Booking.com cancellation policies"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cancellationPolicies",
+          "booking"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "cancellation_policies"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "marriott_cancellation_policy_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les politiques d'annulation Marriott",
+        "en": "List Marriott cancellation policies"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cancellationPolicies",
+          "marriott"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "cancellation_policies"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "vrbo_cancellation_policy_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les politiques d'annulation Vrbo",
+        "en": "List Vrbo cancellation policies"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cancellationPolicies",
+          "vrbo"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "cancellation_policies"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "cancellation_policy_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une politique d'annulation",
+        "en": "Get a cancellation policy"
+      },
+      "input": {
+        "fields": {
+          "cancellation_policy_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cancellationPolicies",
+          "input.cancellation_policy_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "cancellation_policy_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une politique d'annulation",
+        "en": "Update a cancellation policy"
+      },
+      "input": {
+        "fields": {
+          "cancellation_policy_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cancellation_policy_item": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "refundAmount": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "refundType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "refundField": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "timeDelta": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "event": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "cancellationPolicies",
+          "input.cancellation_policy_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "cancellationPolicyItem": "input.cancellation_policy_item"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "cancellation_policy_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une politique d'annulation",
+        "en": "Delete a cancellation policy"
+      },
+      "input": {
+        "fields": {
+          "cancellation_policy_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "cancellationPolicies",
+          "input.cancellation_policy_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_price_setting_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de prix d'un logement",
+        "en": "Get the price settings of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "listing",
+          "pricingSettings",
+          "input.listing_id"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "listing_price_settings"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_price_setting_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages de prix d'un logement",
+        "en": "Update the price settings of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "is_airbnb_los_active": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          },
+          "is_booking_los_active": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          },
+          "is_vrbo_los_active": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          },
+          "is_expedia_los_active": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "listing",
+          "pricingSettings",
+          "input.listing_id"
+        ],
+        "body": {
+          "json": {
+            "isAirbnbLOSActive": "input.is_airbnb_los_active",
+            "isBookingLOSActive": "input.is_booking_los_active",
+            "isVrboLOSActive": "input.is_vrbo_los_active",
+            "isExpediaLOSActive": "input.is_expedia_los_active"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_agreement_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier le contrat d'un logement vers d'autres logements",
+        "en": "Copy the agreement of a listing to other listings"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "listing_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "listingAgreement",
+          "duplicate"
+        ],
+        "body": {
+          "json": {
+            "listingId": "input.listing_id",
+            "listingIds": "input.listing_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_agreement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contrat de location d'un logement",
+        "en": "Get the rental agreement of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "listingAgreement",
+          "input.listing_id"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "listing_agreements"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_agreement_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer le contrat de location d'un logement",
+        "en": "Create the rental agreement of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "listingAgreement",
+          "input.listing_id"
+        ],
+        "body": {
+          "json": {
+            "text": "input.text"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_agreement_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le contrat de location d'un logement",
+        "en": "Update the rental agreement of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "listingAgreement",
+          "input.listing_id"
+        ],
+        "body": {
+          "json": {
+            "text": "input.text"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_agreement_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le contrat de location d'un logement",
+        "en": "Delete the rental agreement of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "listingAgreement",
+          "input.listing_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_fee_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un supplément d'un logement",
+        "en": "Delete a listing fee"
+      },
+      "input": {
+        "fields": {
+          "fee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "listingFeeSettings",
+          "input.fee_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_fee_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les suppléments d'un logement",
+        "en": "List the fees of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "listingFeeSettings",
+          "input.listing_id"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "listing_fees"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_fee_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un supplément d'un logement",
+        "en": "Create a listing fee"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "fee_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fee_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "fee_applied_per": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "amount_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_mandatory": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_quantity_selectable": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "listingFeeSettings",
+          "input.listing_id"
+        ],
+        "body": {
+          "json": {
+            "feeType": "input.fee_type",
+            "feeTitle": "input.fee_title",
+            "feeAppliedPer": "input.fee_applied_per",
+            "amount": "input.amount",
+            "amountType": "input.amount_type",
+            "isMandatory": "input.is_mandatory",
+            "isQuantitySelectable": "input.is_quantity_selectable"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_fee_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un supplément d'un logement",
+        "en": "Update a listing fee"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "fee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "fee_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fee_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "fee_applied_per": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "amount_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_mandatory": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_quantity_selectable": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "listingFeeSettings",
+          "input.listing_id",
+          "input.fee_id"
+        ],
+        "body": {
+          "json": {
+            "feeType": "input.fee_type",
+            "feeTitle": "input.fee_title",
+            "feeAppliedPer": "input.fee_applied_per",
+            "amount": "input.amount",
+            "amountType": "input.amount_type",
+            "isMandatory": "input.is_mandatory",
+            "isQuantitySelectable": "input.is_quantity_selectable"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_tax_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taxes d'un logement",
+        "en": "List the taxes of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "listingTaxSettings",
+          "input.listing_id"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "listing_taxes"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_unit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les unités d'un logement",
+        "en": "List the units of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_map_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "listingUnits",
+          "input.listing_map_id"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "listing_units"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "seasonal_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles saisonnières",
+        "en": "List seasonal rules"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "seasonalRules"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "channelId": "input.channel_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/result",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/result",
+        "key": "seasonal_rules"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "seasonal_rule_interval_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les périodes des règles saisonnières d'un logement",
+        "en": "List the seasonal rule periods of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_map_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "seasonalRules",
+          "intervals"
+        ],
+        "query": {
+          "listingMapId": "input.listing_map_id",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "channelId": "input.channel_id"
+        }
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "intervals"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

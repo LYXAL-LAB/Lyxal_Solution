@@ -1,0 +1,156 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "availability_adjustment_ids": [
+      "e19297af-373e-4701-b4ea-afae0129bded",
+      "7413724a-6c48-46d4-ab3a-afae01280999"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-02-18T18:00:10.155Z",
+      "EndUtc": "2023-02-20T18:00:10.155Z"
+    },
+    "activity_states": [
+      "Active",
+      "Deleted"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/availabilityAdjustments/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "AvailabilityAdjustmentIds": [
+        "e19297af-373e-4701-b4ea-afae0129bded",
+        "7413724a-6c48-46d4-ab3a-afae01280999"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-02-18T18:00:10.155Z",
+        "EndUtc": "2023-02-20T18:00:10.155Z"
+      },
+      "ActivityStates": [
+        "Active",
+        "Deleted"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "AvailabilityAdjustments": [
+        {
+          "Id": "e19297af-373e-4701-b4ea-afae0129bded",
+          "AvailabilityBlockId": "5ee074b1-6c86-48e8-915f-c7aa4702086f",
+          "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+          "StartUtc": null,
+          "EndUtc": null,
+          "FirstTimeUnitStartUtc": "2021-10-14T00:00:00Z",
+          "LastTimeUnitStartUtc": "2021-10-17T00:00:00Z",
+          "UnitCount": 6,
+          "ActivityState": "Active",
+          "ReleaseOverrideUtc": "2021-10-13T00:00:00Z",
+          "UpdatedUtc": "2021-10-21T13:32:32Z",
+          "IsActive": false,
+          "PaxCounts": [
+            {
+              "PersonCount": 2,
+              "UnitCount": 6
+            }
+          ],
+          "FirstTimeUnitReleaseUtc": "2021-10-13T00:00:00Z"
+        },
+        {
+          "Id": "7413724a-6c48-46d4-ab3a-afae01280999",
+          "AvailabilityBlockId": null,
+          "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+          "StartUtc": null,
+          "EndUtc": null,
+          "FirstTimeUnitStartUtc": "2023-02-19T23:00:00Z",
+          "LastTimeUnitStartUtc": "2023-02-23T23:00:00Z",
+          "UnitCount": 5,
+          "ActivityState": "Deleted",
+          "ReleaseOverrideUtc": null,
+          "UpdatedUtc": "2023-02-28T23:00:00Z",
+          "IsActive": false,
+          "PaxCounts": [],
+          "FirstTimeUnitReleaseUtc": null
+        }
+      ],
+      "Cursor": "7413724a-6c48-46d4-ab3a-afae01280999"
+    }
+  },
+  "output": {
+    "AvailabilityAdjustments": [
+      {
+        "Id": "e19297af-373e-4701-b4ea-afae0129bded",
+        "AvailabilityBlockId": "5ee074b1-6c86-48e8-915f-c7aa4702086f",
+        "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+        "StartUtc": null,
+        "EndUtc": null,
+        "FirstTimeUnitStartUtc": "2021-10-14T00:00:00Z",
+        "LastTimeUnitStartUtc": "2021-10-17T00:00:00Z",
+        "UnitCount": 6,
+        "ActivityState": "Active",
+        "ReleaseOverrideUtc": "2021-10-13T00:00:00Z",
+        "UpdatedUtc": "2021-10-21T13:32:32Z",
+        "IsActive": false,
+        "PaxCounts": [
+          {
+            "PersonCount": 2,
+            "UnitCount": 6
+          }
+        ],
+        "FirstTimeUnitReleaseUtc": "2021-10-13T00:00:00Z"
+      },
+      {
+        "Id": "7413724a-6c48-46d4-ab3a-afae01280999",
+        "AvailabilityBlockId": null,
+        "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+        "StartUtc": null,
+        "EndUtc": null,
+        "FirstTimeUnitStartUtc": "2023-02-19T23:00:00Z",
+        "LastTimeUnitStartUtc": "2023-02-23T23:00:00Z",
+        "UnitCount": 5,
+        "ActivityState": "Deleted",
+        "ReleaseOverrideUtc": null,
+        "UpdatedUtc": "2023-02-28T23:00:00Z",
+        "IsActive": false,
+        "PaxCounts": [],
+        "FirstTimeUnitReleaseUtc": null
+      }
+    ],
+    "Cursor": "7413724a-6c48-46d4-ab3a-afae01280999"
+  }
+}

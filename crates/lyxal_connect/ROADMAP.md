@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 à P8 sont réalisés (README,
-« Connecteurs du lot P1 » à « du lot P8 »), Digiforma excepté.
+lots C ci-dessous y sont repris. P1 à P9 sont réalisés (README,
+« Connecteurs du lot P1 » à « du lot P9 »), Digiforma et Smoobu exceptés.
 
 Compléments du lot P1 :
 
@@ -255,6 +255,16 @@ Compléments du lot P7 :
   signature sera publié.
 * **Wedof** : webhooks, même condition.
 * **360Learning** : envoi d'un cours SCORM (au-delà des 4 Mio d'une requête).
+
+Compléments du lot P9 :
+
+* **Smoobu** (non réalisé) : chaque requête porte une signature HMAC-SHA256. La primitive existe dans `lyxal_crypto` ; composer
+  une nouvelle signature de requête demande la décision du CTO, comme pour l'API v1 d'OVHcloud et Outscale (ajout A8).
+* **Guesty** : jeton gardé entre deux redémarrages, si la limite de cinq demandes par 24 heures gêne en réel.
+* **Hostaway** : webhooks, quand un identifiant et un mot de passe `Basic` pourront être vérifiés à la réception.
+* **Mews, Beds24** : webhooks, si l'éditeur les signe.
+* **Cloudbeds** : envoi de fichiers, dont la forme n'est pas décrite ; page suivante dans le corps des recherches comptables ;
+  OAuth 2.0, si Lyxal devient partenaire.
 
 Compléments du lot P8 :
 

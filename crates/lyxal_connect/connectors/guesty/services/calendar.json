@@ -1,0 +1,995 @@
+{
+  "operations": [
+    {
+      "id": "calendar_block_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les blocages du calendrier",
+        "en": "List calendar block logs"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "block_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manual",
+                    "preparation_time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "updated",
+                    "removed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "block-logs"
+        ],
+        "query": {
+          "listingId": "input.listing_id",
+          "userName": "input.user_name",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "blockType": "input.block_type",
+          "eventType": "input.event_type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "calendar_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les calendriers de plusieurs logements",
+        "en": "List the calendars of several listings"
+      },
+      "input": {
+        "fields": {
+          "listing_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "include_allotment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ignore_inactive_child_allotment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ignore_unlisted_child_allotment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "availability-pricing",
+          "api",
+          "calendar",
+          "listings"
+        ],
+        "query": {
+          "listingIds": "input.listing_ids",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "includeAllotment": "input.include_allotment",
+          "ignoreInactiveChildAllotment": "input.ignore_inactive_child_allotment",
+          "ignoreUnlistedChildAllotment": "input.ignore_unlisted_child_allotment"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "calendar_bulk_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le calendrier de plusieurs logements",
+        "en": "Update the calendar of several listings"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "listingId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "startDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "endDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "available",
+                                      "unavailable"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "price": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "isBasePrice": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "minNights": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isBaseMinNights": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "note": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "cta": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "ctd": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "availability-pricing",
+          "api",
+          "calendar",
+          "listings"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "listing_calendar_minified_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le calendrier allégé d'un logement",
+        "en": "Get the optimised calendar of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "include_allotment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ignore_inactive_child_allotment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ignore_unlisted_child_allotment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "compact",
+                    "full"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "availability-pricing",
+          "api",
+          "calendar",
+          "listings",
+          "minified",
+          "input.listing_id"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "includeAllotment": "input.include_allotment",
+          "ignoreInactiveChildAllotment": "input.ignore_inactive_child_allotment",
+          "ignoreUnlistedChildAllotment": "input.ignore_unlisted_child_allotment",
+          "view": "input.view"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "listing_calendar_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le calendrier d'un logement",
+        "en": "Get the calendar of a listing"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "include_allotment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ignore_inactive_child_allotment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ignore_unlisted_child_allotment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "availability-pricing",
+          "api",
+          "calendar",
+          "listings",
+          "input.id"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "includeAllotment": "input.include_allotment",
+          "ignoreInactiveChildAllotment": "input.ignore_inactive_child_allotment",
+          "ignoreUnlistedChildAllotment": "input.ignore_unlisted_child_allotment"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "listing_calendar_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le calendrier d'un logement",
+        "en": "Update the calendar of a listing"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "available",
+                    "unavailable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "is_base_price": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "min_nights": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_base_min_nights": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ctd": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "use_child_values": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "block_reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Owner block",
+                    "Offboarded",
+                    "Migrated unit block",
+                    "Maintenance",
+                    "Onboarding",
+                    "Emergency out of order",
+                    "Do not sell",
+                    "Deactivated",
+                    "Other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "availability-pricing",
+          "api",
+          "calendar",
+          "listings",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "startDate": "input.start_date",
+            "endDate": "input.end_date",
+            "status": "input.status",
+            "price": "input.price",
+            "isBasePrice": "input.is_base_price",
+            "minNights": "input.min_nights",
+            "isBaseMinNights": "input.is_base_min_nights",
+            "note": "input.note",
+            "cta": "input.cta",
+            "ctd": "input.ctd",
+            "useChildValues": "input.use_child_values",
+            "blockReason": "input.block_reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "imported_calendar_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les agendas importés",
+        "en": "List imported calendars"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "icalendar-api",
+          "imported-calendars"
+        ],
+        "query": {
+          "listingId": "input.listing_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "imported_calendar_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un agenda importé",
+        "en": "Get an imported calendar"
+      },
+      "input": {
+        "fields": {
+          "imported_calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "icalendar-api",
+          "imported-calendars",
+          "input.imported_calendar_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "imported_calendar_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un agenda importé",
+        "en": "Update an imported calendar"
+      },
+      "input": {
+        "fields": {
+          "imported_calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adjustment_value_start": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    -2,
+                    -1,
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "adjustment_value_end": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    -2,
+                    -1,
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "icalendar-api",
+          "imported-calendars",
+          "input.imported_calendar_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "adjustmentValueStart": "input.adjustment_value_start",
+            "adjustmentValueEnd": "input.adjustment_value_end"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "imported_calendar_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un agenda importé",
+        "en": "Delete an imported calendar"
+      },
+      "input": {
+        "fields": {
+          "strategy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "remove_all_channel_events",
+                    "remove_past_channel_events",
+                    "remove_future_channel_events",
+                    "preserve_channel_events"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "imported_calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "icalendar-api",
+          "imported-calendars",
+          "input.imported_calendar_id"
+        ],
+        "query": {
+          "strategy": "input.strategy"
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "imported_calendar_pause",
+      "effect": "write",
+      "labels": {
+        "fr": "Suspendre la synchronisation d'un agenda importé",
+        "en": "Pause the sync of an imported calendar"
+      },
+      "input": {
+        "fields": {
+          "imported_calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "icalendar-api",
+          "imported-calendars",
+          "input.imported_calendar_id",
+          "pause"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "imported_calendar_resume",
+      "effect": "write",
+      "labels": {
+        "fr": "Reprendre la synchronisation d'un agenda importé",
+        "en": "Resume the sync of an imported calendar"
+      },
+      "input": {
+        "fields": {
+          "imported_calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "icalendar-api",
+          "imported-calendars",
+          "input.imported_calendar_id",
+          "resume"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

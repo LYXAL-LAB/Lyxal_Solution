@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "resource_blocks": [
+      {
+        "ResourceId": "20e00c32-d561-4008-8609-82d8aa525714",
+        "Name": "Maintenance Block - Room 101",
+        "Type": "OutOfOrder",
+        "StartUtc": "2023-08-01T14:00:00Z",
+        "EndUtc": "2023-08-01T18:00:00Z",
+        "Notes": "Scheduled maintenance for air conditioning unit"
+      },
+      {
+        "ResourceId": "1ec29188-01ca-4294-9983-fac59f85a448",
+        "Name": "Staff Training Session",
+        "Type": "InternalUse",
+        "StartUtc": "2023-08-05T10:00:00Z",
+        "EndUtc": "2023-08-05T16:00:00Z",
+        "Notes": "Internal training session for new staff members"
+      },
+      {
+        "ResourceId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "Name": "Deep Cleaning Block",
+        "Type": "OutOfOrder",
+        "StartUtc": "2023-08-10T09:00:00Z",
+        "EndUtc": "2023-08-10T17:00:00Z",
+        "Notes": "Deep cleaning and sanitization process"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/resourceBlocks/add",
+    "query": {},
+    "body_json": {
+      "ResourceBlocks": [
+        {
+          "ResourceId": "20e00c32-d561-4008-8609-82d8aa525714",
+          "Name": "Maintenance Block - Room 101",
+          "Type": "OutOfOrder",
+          "StartUtc": "2023-08-01T14:00:00Z",
+          "EndUtc": "2023-08-01T18:00:00Z",
+          "Notes": "Scheduled maintenance for air conditioning unit"
+        },
+        {
+          "ResourceId": "1ec29188-01ca-4294-9983-fac59f85a448",
+          "Name": "Staff Training Session",
+          "Type": "InternalUse",
+          "StartUtc": "2023-08-05T10:00:00Z",
+          "EndUtc": "2023-08-05T16:00:00Z",
+          "Notes": "Internal training session for new staff members"
+        },
+        {
+          "ResourceId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "Name": "Deep Cleaning Block",
+          "Type": "OutOfOrder",
+          "StartUtc": "2023-08-10T09:00:00Z",
+          "EndUtc": "2023-08-10T17:00:00Z",
+          "Notes": "Deep cleaning and sanitization process"
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

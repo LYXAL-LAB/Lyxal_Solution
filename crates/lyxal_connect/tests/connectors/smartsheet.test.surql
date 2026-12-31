@@ -90,3 +90,13 @@
         AND ($of(503, {}, NONE)).error.code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($of(403, {}, "texte")).error.code = "CONNECT_REMOTE_REJECTED";
 };
+
+-- test: sheet_row_changes : une création dite une seule fois : jamais « créé » pour une fiche déjà vue puis modifiée, « créé » pour une création modifiée entre deux passes
+-- en tant que: runner
+{
+    LET $row = |$id: any, $made: any, $changed: any| { id: $id, rowNumber: 1, createdAt: $made, modifiedAt: $changed };
+    LET $read = fn::connect_op_smartsheet_v0_sheet_row_changes_response({ response: { status: 200, headers: {}, body: { rows: [$row(1, "2026-12-01T09:00:00Z", "2026-12-01T10:05:00Z"), $row(2, "2026-12-01T10:01:00Z", "2026-12-01T10:05:00Z"), $row(3, "2026-12-01T10:00:00Z", "2026-12-01T10:05:00Z"), $row(4, "2026-12-01T10:02:00Z", "2026-12-01T10:02:00Z")] } }, input: { sheet_id: 5, cursor: "2026-12-01T10:00:00Z" }, page: NONE, language: "fr" });
+    LET $types = object::from_entries(array::map($read.data.output.items, |$i| [string::split($i.key, "|")[0], array::last(string::split($i.type, "."))]));
+    -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
+    RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
+};

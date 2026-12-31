@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "chain_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+    ],
+    "custom_title_group_ids": [
+      "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c"
+    ],
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/customTitles/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "ChainIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+      ],
+      "CustomTitleGroupIds": [
+        "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c"
+      ],
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CustomTitles": [
+        {
+          "Id": "9c6b3e2d-2a7f-4c1b-9e5a-3d8f6b2c1a4e",
+          "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "CustomTitleGroupId": "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c",
+          "Name": "Sergeant",
+          "Code": "SGT",
+          "IsActive": true
+        },
+        {
+          "Id": "1d4a7c9e-6b3f-4e2a-8c1d-5f9b3a7e2c6d",
+          "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "CustomTitleGroupId": "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c",
+          "Name": "Captain",
+          "Code": "CPT",
+          "IsActive": true
+        }
+      ],
+      "Cursor": "1d4a7c9e-6b3f-4e2a-8c1d-5f9b3a7e2c6d"
+    }
+  },
+  "output": {
+    "CustomTitles": [
+      {
+        "Id": "9c6b3e2d-2a7f-4c1b-9e5a-3d8f6b2c1a4e",
+        "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "CustomTitleGroupId": "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c",
+        "Name": "Sergeant",
+        "Code": "SGT",
+        "IsActive": true
+      },
+      {
+        "Id": "1d4a7c9e-6b3f-4e2a-8c1d-5f9b3a7e2c6d",
+        "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "CustomTitleGroupId": "4b1f6f0e-9e9a-4d94-9f3d-6c9a2f1a0b6c",
+        "Name": "Captain",
+        "Code": "CPT",
+        "IsActive": true
+      }
+    ],
+    "Cursor": "1d4a7c9e-6b3f-4e2a-8c1d-5f9b3a7e2c6d"
+  }
+}

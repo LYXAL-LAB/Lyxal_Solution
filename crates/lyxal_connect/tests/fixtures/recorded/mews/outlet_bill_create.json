@@ -1,0 +1,118 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "bills": [
+      {
+        "OutletId": "7700469f-7667-4ebd-a1c0-10380afc9bd0",
+        "Number": "1257",
+        "ClosedUtc": "2017-01-01T00:00:00Z",
+        "Items": [
+          {
+            "Type": "Payment",
+            "Name": "Cash payment",
+            "UnitCount": 1,
+            "UnitAmount": {
+              "Currency": "GBP",
+              "GrossValue": -25,
+              "TaxCodes": [
+                "UK-S"
+              ]
+            },
+            "ConsumedUtc": "2017-01-01T00:00:00Z",
+            "ExternalIdentifier": "PaymentReference123"
+          },
+          {
+            "Type": "Revenue",
+            "Name": "Beer",
+            "UnitCount": 10,
+            "UnitAmount": {
+              "Currency": "GBP",
+              "GrossValue": 2.5,
+              "TaxCodes": [
+                "UK-S"
+              ]
+            },
+            "ConsumedUtc": "2017-01-01T00:00:00Z",
+            "AccountingCategoryId": null
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/outletBills/add",
+    "query": {},
+    "body_json": {
+      "Bills": [
+        {
+          "OutletId": "7700469f-7667-4ebd-a1c0-10380afc9bd0",
+          "Number": "1257",
+          "ClosedUtc": "2017-01-01T00:00:00Z",
+          "Items": [
+            {
+              "Type": "Payment",
+              "Name": "Cash payment",
+              "UnitCount": 1,
+              "UnitAmount": {
+                "Currency": "GBP",
+                "GrossValue": -25,
+                "TaxCodes": [
+                  "UK-S"
+                ]
+              },
+              "ConsumedUtc": "2017-01-01T00:00:00Z",
+              "ExternalIdentifier": "PaymentReference123"
+            },
+            {
+              "Type": "Revenue",
+              "Name": "Beer",
+              "UnitCount": 10,
+              "UnitAmount": {
+                "Currency": "GBP",
+                "GrossValue": 2.5,
+                "TaxCodes": [
+                  "UK-S"
+                ]
+              },
+              "ConsumedUtc": "2017-01-01T00:00:00Z",
+              "AccountingCategoryId": null
+            }
+          ]
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "OutletBillIds": [
+        "f2ee1bd2-dd55-4cd3-bab1-ab6800bf0301"
+      ]
+    }
+  },
+  "output": {
+    "OutletBillIds": [
+      "f2ee1bd2-dd55-4cd3-bab1-ab6800bf0301"
+    ]
+  }
+}

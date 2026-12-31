@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "reservation_ids": [
+      "5ca70705-cbb7-48c4-8cc4-abb900aa278c"
+    ],
+    "post_cancellation_fee": true,
+    "notes": "Cancellation through Connector API"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/reservations/cancel",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "ReservationIds": [
+        "5ca70705-cbb7-48c4-8cc4-abb900aa278c"
+      ],
+      "PostCancellationFee": true,
+      "Notes": "Cancellation through Connector API",
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ReservationIds": [
+        "5ca70705-cbb7-48c4-8cc4-abb900aa278c"
+      ]
+    }
+  },
+  "output": {
+    "ReservationIds": [
+      "5ca70705-cbb7-48c4-8cc4-abb900aa278c"
+    ]
+  }
+}

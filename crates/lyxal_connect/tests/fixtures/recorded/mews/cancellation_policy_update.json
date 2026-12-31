@@ -1,0 +1,122 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "cancellation_policy_updates": [
+      {
+        "CancellationPolicyId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "AbsoluteFee": {
+          "Value": {
+            "Currency": "EUR",
+            "Value": 75.0
+          }
+        },
+        "RelativeFee": {
+          "Value": 0.75
+        },
+        "Name": {
+          "Value": "Updated cancellation policy"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/cancellationPolicies/update",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "CancellationPolicyUpdates": [
+        {
+          "CancellationPolicyId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "AbsoluteFee": {
+            "Value": {
+              "Currency": "EUR",
+              "Value": 75.0
+            }
+          },
+          "RelativeFee": {
+            "Value": 0.75
+          },
+          "Name": {
+            "Value": "Updated cancellation policy"
+          }
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CancellationPolicies": [
+        {
+          "Id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "CreatedUtc": "2023-02-02T00:00:00Z",
+          "UpdatedUtc": "2023-02-02T00:00:00Z",
+          "IsActive": true,
+          "Applicability": "Start",
+          "FeeExtents": [
+            "TimeUnits",
+            "Products"
+          ],
+          "ApplicabilityOffset": "P0M-1DT0H0M0S",
+          "FeeMaximumTimeUnits": 1,
+          "AbsoluteFee": {
+            "Currency": "EUR",
+            "Value": 50.0
+          },
+          "RelativeFee": 0.5,
+          "Name": "Standard cancellation policy",
+          "ExternalIdentifier": "standard-policy",
+          "IsPortfolioManaged": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "CancellationPolicies": [
+      {
+        "Id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "CreatedUtc": "2023-02-02T00:00:00Z",
+        "UpdatedUtc": "2023-02-02T00:00:00Z",
+        "IsActive": true,
+        "Applicability": "Start",
+        "FeeExtents": [
+          "TimeUnits",
+          "Products"
+        ],
+        "ApplicabilityOffset": "P0M-1DT0H0M0S",
+        "FeeMaximumTimeUnits": 1,
+        "AbsoluteFee": {
+          "Currency": "EUR",
+          "Value": 50.0
+        },
+        "RelativeFee": 0.5,
+        "Name": "Standard cancellation policy",
+        "ExternalIdentifier": "standard-policy",
+        "IsPortfolioManaged": false
+      }
+    ]
+  }
+}

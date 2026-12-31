@@ -1,0 +1,133 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {
+    "airbnb_user_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/channels/airbnb/listings",
+    "query": {
+      "airbnbUserId": "exemple"
+    },
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "airbnbListing",
+      "count": 1,
+      "pages": {
+        "nextPageExists": false,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "roomId": 1,
+          "name": "exemple",
+          "enabled": false,
+          "airbnbListing": {
+            "id": "exemple",
+            "name": "exemple",
+            "property_type_category": "exemple",
+            "room_type_category": "exemple",
+            "bedrooms": 1,
+            "bathrooms": 1,
+            "beds": 1,
+            "check_in_option": {},
+            "has_availability": false,
+            "street": "exemple",
+            "city": "exemple",
+            "state": "exemple",
+            "zipcode": "exemple",
+            "country_code": "FR",
+            "lat": 2,
+            "lng": 2,
+            "directions": "exemple",
+            "person_capacity": 1,
+            "synchronization_category": "exemple",
+            "listing_nickname": "exemple",
+            "tier": "exemple",
+            "display_exact_location_to_guest": false,
+            "house_manual": "exemple",
+            "amenities": [],
+            "rate_plan_enabled": false
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "success": true,
+    "type": "airbnbListing",
+    "count": 1,
+    "pages": {
+      "nextPageExists": false,
+      "nextPageLink": "example.com/api/example?page=2"
+    },
+    "data": [
+      {
+        "roomId": 1,
+        "name": "exemple",
+        "enabled": false,
+        "airbnbListing": {
+          "id": "exemple",
+          "name": "exemple",
+          "property_type_category": "exemple",
+          "room_type_category": "exemple",
+          "bedrooms": 1,
+          "bathrooms": 1,
+          "beds": 1,
+          "check_in_option": {},
+          "has_availability": false,
+          "street": "exemple",
+          "city": "exemple",
+          "state": "exemple",
+          "zipcode": "exemple",
+          "country_code": "FR",
+          "lat": 2,
+          "lng": 2,
+          "directions": "exemple",
+          "person_capacity": 1,
+          "synchronization_category": "exemple",
+          "listing_nickname": "exemple",
+          "tier": "exemple",
+          "display_exact_location_to_guest": false,
+          "house_manual": "exemple",
+          "amenities": [],
+          "rate_plan_enabled": false
+        }
+      }
+    ]
+  }
+}

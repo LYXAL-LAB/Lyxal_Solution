@@ -1,7 +1,7 @@
 //! Jeton de session (plan des connecteurs, lot M1, décision L48) : un appel de connexion, fait
 //! avec des valeurs saisies par une personne, rend un jeton de courte durée.
 //!
-//! 1. [`login`] : `POST` au point de connexion (destination déclarée par le connecteur, gabarit
+//! 1. [`login`] : `POST` (ou `GET` sans corps) au point de connexion (destination déclarée par le connecteur, gabarit
 //!    rempli par l'appelant), corps JSON ou formulaire et en-têtes **déjà composés** par
 //!    l'appelant ([`SessionLogin`]) ; le jeton est lu au pointeur JSON déclaré, sa durée au
 //!    pointeur d'une durée en secondes ou d'une échéance (date RFC 3339 ou secondes Unix), et
@@ -24,7 +24,7 @@ use zeroize::Zeroizing;
 use super::clock::{now_unix, parse_utc};
 use super::oauth2::{TokenError, TokenResponse};
 use super::{sensitive_header, Auth};
-use crate::client::{Body, BodyRead, OutboundClient, OutboundRequest};
+use crate::client::{Body, BodyRead, Effect, OutboundClient, OutboundRequest};
 use crate::destination::Destination;
 use crate::error::ErrorClass;
 
@@ -34,6 +34,8 @@ pub enum SessionBody<'a> {
     Json(&'a SecretBytes),
     /// Champs d'un formulaire (`application/x-www-form-urlencoded`), encodés ici.
     Form(&'a [(String, SecretString)]),
+    /// Aucun corps : `GET`, valeurs saisies dans les en-têtes seulement.
+    Get,
 }
 
 /// Appel de connexion : corps et en-têtes composés, pointeurs JSON de la réponse.
@@ -78,19 +80,28 @@ pub async fn login(
     login: &SessionLogin<'_>,
 ) -> Result<TokenResponse, TokenError> {
     let body = match &login.body {
-        SessionBody::Json(bytes) => Body::json_bytes(bytes.expose_secret().to_vec()),
+        SessionBody::Get => None,
+        SessionBody::Json(bytes) => Some(Body::json_bytes(bytes.expose_secret().to_vec())),
         SessionBody::Form(fields) => {
             let pairs: Vec<(&str, &str)> = fields
                 .iter()
                 .map(|(name, value)| (name.as_str(), value.expose_secret()))
                 .collect();
-            Body::form(&pairs)
+            Some(Body::form(&pairs))
         }
     };
-    let mut request = OutboundRequest::new("session_login", Method::POST, destination)
+    let method = if body.is_some() {
+        Method::POST
+    } else {
+        Method::GET
+    };
+    let mut request = OutboundRequest::new("session_login", method, destination)
+        .effect(Effect::Write)
         .header(ACCEPT, HeaderValue::from_static("application/json"))
-        .read(BodyRead::Lenient)
-        .body(body);
+        .read(BodyRead::Lenient);
+    if let Some(body) = body {
+        request = request.body(body);
+    }
     for (name, value) in login.headers {
         request = request.header(name.clone(), sensitive_header(value.expose_secret())?);
     }

@@ -1,0 +1,124 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "ids": [
+      "7760b5cb-a666-41bb-9758-76bf5d1df399",
+      "54ec08b6-e6fc-48e9-b8ae-02943e0ac693"
+    ],
+    "service_ids": [
+      "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+      "8c1bd738-a505-4b29-aa71-9ecc2982b843"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-10-01T00:00:00Z",
+      "EndUtc": "2023-10-31T00:00:00Z"
+    },
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/businessSegments/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "Ids": [
+        "7760b5cb-a666-41bb-9758-76bf5d1df399",
+        "54ec08b6-e6fc-48e9-b8ae-02943e0ac693"
+      ],
+      "ServiceIds": [
+        "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "8c1bd738-a505-4b29-aa71-9ecc2982b843"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-10-01T00:00:00Z",
+        "EndUtc": "2023-10-31T00:00:00Z"
+      },
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "BusinessSegments": [
+        {
+          "Id": "7760b5cb-a666-41bb-9758-76bf5d1df399",
+          "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "IsActive": true,
+          "Name": "Business",
+          "ExternalIdentifier": "CR123",
+          "CreatedUtc": "2023-10-01T00:00:00Z",
+          "UpdatedUtc": "2023-10-01T00:00:00Z"
+        },
+        {
+          "Id": "54ec08b6-e6fc-48e9-b8ae-02943e0ac693",
+          "ServiceId": "8c1bd738-a505-4b29-aa71-9ecc2982b843",
+          "IsActive": true,
+          "Name": "Leisure",
+          "ExternalIdentifier": null,
+          "CreatedUtc": "2023-10-01T00:00:00Z",
+          "UpdatedUtc": "2023-10-01T00:00:00Z"
+        }
+      ],
+      "Cursor": "54ec08b6-e6fc-48e9-b8ae-02943e0ac693"
+    }
+  },
+  "output": {
+    "BusinessSegments": [
+      {
+        "Id": "7760b5cb-a666-41bb-9758-76bf5d1df399",
+        "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "IsActive": true,
+        "Name": "Business",
+        "ExternalIdentifier": "CR123",
+        "CreatedUtc": "2023-10-01T00:00:00Z",
+        "UpdatedUtc": "2023-10-01T00:00:00Z"
+      },
+      {
+        "Id": "54ec08b6-e6fc-48e9-b8ae-02943e0ac693",
+        "ServiceId": "8c1bd738-a505-4b29-aa71-9ecc2982b843",
+        "IsActive": true,
+        "Name": "Leisure",
+        "ExternalIdentifier": null,
+        "CreatedUtc": "2023-10-01T00:00:00Z",
+        "UpdatedUtc": "2023-10-01T00:00:00Z"
+      }
+    ],
+    "Cursor": "54ec08b6-e6fc-48e9-b8ae-02943e0ac693"
+  }
+}

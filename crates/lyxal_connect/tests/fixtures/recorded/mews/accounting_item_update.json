@@ -1,0 +1,138 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "accounting_item_updates": [
+      {
+        "AccountingItemId": "6c2897de-620a-4f48-af1e-ada8004202bd",
+        "AccountId": {
+          "Value": "182a56ee-037d-4da5-b6f8-ada8006e7d5c"
+        },
+        "BillId": {
+          "Value": "9e3791dc-95c7-439a-aa8a-ada8007de0ca"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/accountingItems/update",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "AccountingItemUpdates": [
+        {
+          "AccountingItemId": "6c2897de-620a-4f48-af1e-ada8004202bd",
+          "AccountId": {
+            "Value": "182a56ee-037d-4da5-b6f8-ada8006e7d5c"
+          },
+          "BillId": {
+            "Value": "9e3791dc-95c7-439a-aa8a-ada8007de0ca"
+          }
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "OrderItems": [
+        {
+          "Id": "6c2897de-620a-4f48-af1e-ada8004202bd",
+          "AccountId": "182a56ee-037d-4da5-b6f8-ada8006e7d5c",
+          "OrderId": "f9090129-fb49-46d2-9dc5-ad9d015d43b9",
+          "BillId": "9e3791dc-95c7-439a-aa8a-ada8007de0ca",
+          "AccountingCategoryId": "d250149e-a29d-4c70-b607-a1759faf7320",
+          "Amount": {
+            "Currency": "GBP",
+            "NetValue": 95.24,
+            "GrossValue": 100,
+            "TaxValues": [
+              {
+                "Code": "UK-2020-R",
+                "Value": 4.76
+              }
+            ],
+            "Breakdown": {
+              "Items": [
+                {
+                  "TaxRateCode": "UK-2020-R",
+                  "NetValue": 95.24,
+                  "TaxValue": 4.76
+                }
+              ]
+            }
+          },
+          "RevenueType": "Additional",
+          "ConsumedUtc": "2021-09-19T04:00:20Z",
+          "ClosedUtc": null,
+          "AccountingState": "Open",
+          "Data": {
+            "Discriminator": "CancellationFee",
+            "Value": null
+          }
+        }
+      ],
+      "PaymentItems": []
+    }
+  },
+  "output": {
+    "OrderItems": [
+      {
+        "Id": "6c2897de-620a-4f48-af1e-ada8004202bd",
+        "AccountId": "182a56ee-037d-4da5-b6f8-ada8006e7d5c",
+        "OrderId": "f9090129-fb49-46d2-9dc5-ad9d015d43b9",
+        "BillId": "9e3791dc-95c7-439a-aa8a-ada8007de0ca",
+        "AccountingCategoryId": "d250149e-a29d-4c70-b607-a1759faf7320",
+        "Amount": {
+          "Currency": "GBP",
+          "NetValue": 95.24,
+          "GrossValue": 100,
+          "TaxValues": [
+            {
+              "Code": "UK-2020-R",
+              "Value": 4.76
+            }
+          ],
+          "Breakdown": {
+            "Items": [
+              {
+                "TaxRateCode": "UK-2020-R",
+                "NetValue": 95.24,
+                "TaxValue": 4.76
+              }
+            ]
+          }
+        },
+        "RevenueType": "Additional",
+        "ConsumedUtc": "2021-09-19T04:00:20Z",
+        "ClosedUtc": null,
+        "AccountingState": "Open",
+        "Data": {
+          "Discriminator": "CancellationFee",
+          "Value": null
+        }
+      }
+    ],
+    "PaymentItems": []
+  }
+}

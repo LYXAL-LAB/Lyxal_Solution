@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": "1,2,3",
+    "room_type_id": 1,
+    "start_date": "2026-01-15",
+    "end_date": "2026-01-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/availability/v1/amounts-for-sale",
+    "query": {
+      "roomTypeId": "1",
+      "startDate": "2026-01-15",
+      "endDate": "2026-01-15"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1,2,3"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "date": "2030-01-01",
+          "amountAllottedForSale": 12
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "amounts_for_sale": [
+      {
+        "date": "2030-01-01",
+        "amountAllottedForSale": 12
+      }
+    ]
+  }
+}

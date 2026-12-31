@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "service_id": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+    "availability_updates": [
+      {
+        "FirstTimeUnitStartUtc": "2020-10-05T23:00:00Z",
+        "LastTimeUnitStartUtc": "2020-10-05T23:00:00Z",
+        "AvailabilityBlockId": "23e85a44-d95a-4dcf-9f36-acb000b10abe",
+        "ResourceCategoryId": "46bc1498-38cf-4d03-b144-aa69012f5d50",
+        "UnitCountAdjustment": {
+          "Value": 6
+        }
+      },
+      {
+        "FirstTimeUnitStartUtc": "2020-10-07T23:00:00Z",
+        "LastTimeUnitStartUtc": "2020-10-08T23:00:00Z",
+        "ResourceCategoryId": "46bc1498-38cf-4d03-b144-aa69012f5d50",
+        "UnitCountAdjustment": {}
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/services/updateAvailability",
+    "query": {},
+    "body_json": {
+      "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+      "AvailabilityUpdates": [
+        {
+          "FirstTimeUnitStartUtc": "2020-10-05T23:00:00Z",
+          "LastTimeUnitStartUtc": "2020-10-05T23:00:00Z",
+          "AvailabilityBlockId": "23e85a44-d95a-4dcf-9f36-acb000b10abe",
+          "ResourceCategoryId": "46bc1498-38cf-4d03-b144-aa69012f5d50",
+          "UnitCountAdjustment": {
+            "Value": 6
+          }
+        },
+        {
+          "FirstTimeUnitStartUtc": "2020-10-07T23:00:00Z",
+          "LastTimeUnitStartUtc": "2020-10-08T23:00:00Z",
+          "ResourceCategoryId": "46bc1498-38cf-4d03-b144-aa69012f5d50",
+          "UnitCountAdjustment": {}
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

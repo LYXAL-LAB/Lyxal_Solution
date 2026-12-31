@@ -1,0 +1,365 @@
+{
+  "operations": [
+    {
+      "id": "airbnb_listing_connect",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer, relier ou détacher une annonce Airbnb",
+        "en": "Import, connect or disconnect an Airbnb listing"
+      },
+      "input": {
+        "fields": {
+          "airbnb_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "airbnb_listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "room_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "importAsNewProperty",
+                    "importToExistingProperty",
+                    "connectToExistingRoom",
+                    "disconnectRoom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "connect": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "inventory",
+                    "limited",
+                    "full"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "import_blocked_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "import_bookings": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "channels",
+          "airbnb"
+        ],
+        "body": {
+          "json": [
+            {
+              "airbnbUserId": "input.airbnb_user_id",
+              "airbnbListingId": "input.airbnb_listing_id",
+              "roomId": "input.room_id",
+              "propertyId": "input.property_id",
+              "action": "input.action",
+              "connect": "input.connect",
+              "importBlockedDates": "input.import_blocked_dates",
+              "importBookings": "input.import_bookings"
+            }
+          ]
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/0/success",
+        "success": true
+      }
+    },
+    {
+      "id": "airbnb_listing_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les annonces Airbnb",
+        "en": "List Airbnb listings"
+      },
+      "input": {
+        "fields": {
+          "airbnb_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "airbnb_listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_api_version": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "channels",
+          "airbnb",
+          "listings"
+        ],
+        "query": {
+          "airbnbUserId": "input.airbnb_user_id",
+          "airbnbListingId": "input.airbnb_listing_id",
+          "airbnbApiVersion": "input.airbnb_api_version"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "airbnb_review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis Airbnb",
+        "en": "List Airbnb reviews"
+      },
+      "input": {
+        "fields": {
+          "room_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "channels",
+          "airbnb",
+          "reviews"
+        ],
+        "query": {
+          "roomId": "input.room_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "airbnb_user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes Airbnb reliés",
+        "en": "List connected Airbnb users"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "channels",
+          "airbnb",
+          "users"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "booking_com_report",
+      "effect": "write",
+      "labels": {
+        "fr": "Signaler une carte refusée, une absence ou une annulation à Booking.com",
+        "en": "Report an invalid card, a no-show or a cancellation to Booking.com"
+      },
+      "input": {
+        "fields": {
+          "booking_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "reportInvalidCard",
+                    "reportNoShow",
+                    "reportCancel"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "channels",
+          "booking"
+        ],
+        "body": {
+          "json": [
+            {
+              "bookingId": "input.booking_id",
+              "action": "input.action"
+            }
+          ]
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/0/success",
+        "success": true
+      }
+    },
+    {
+      "id": "booking_com_review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis Booking.com",
+        "en": "List Booking.com reviews"
+      },
+      "input": {
+        "fields": {
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "channels",
+          "booking",
+          "reviews"
+        ],
+        "query": {
+          "propertyId": "input.property_id",
+          "from": "input.from"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

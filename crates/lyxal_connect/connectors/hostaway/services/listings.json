@@ -1,0 +1,3465 @@
+{
+  "operations": [
+    {
+      "id": "listing_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les logements",
+        "en": "List listings"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_resources": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "attach_objects": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "availability_date_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "availability_date_end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "availability_guest_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "latest_activity_start": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "latest_activity_end": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "is_booking_engine_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "special_status": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "listings"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "sortOrder": "input.sort_order",
+          "city": "input.city",
+          "match": "input.match",
+          "country": "input.country",
+          "contactName": "input.contact_name",
+          "propertyTypeId": "input.property_type_id",
+          "includeResources": "input.include_resources",
+          "attachObjects[]": "input.attach_objects",
+          "availabilityDateStart": "input.availability_date_start",
+          "availabilityDateEnd": "input.availability_date_end",
+          "availabilityGuestNumber": "input.availability_guest_number",
+          "userId": "input.user_id",
+          "latestActivityStart": "input.latest_activity_start",
+          "latestActivityEnd": "input.latest_activity_end",
+          "isBookingEngineActive": "input.is_booking_engine_active",
+          "specialStatus[]": "input.special_status"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/result",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/result",
+        "key": "listings",
+        "redact": [
+          "doorSecurityCode",
+          "wifiPassword"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un logement",
+        "en": "Create a listing"
+      },
+      "input": {
+        "fields": {
+          "property_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_listing_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "internal_listing_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "thumbnail_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "house_rules": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "key_pickup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "special_instruction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "street": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "public_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "zipcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "star_rating": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "weekly_discount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "monthly_discount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "property_rent_tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "apply_property_rent_tax_to_fees": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guest_per_person_per_night_tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "guest_stay_tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "guest_nightly_tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "guest_bathrooms_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "refundable_damage_deposit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "person_capacity": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_children_allowed": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "max_infants_allowed": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "max_pets_allowed": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "lat": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "lng": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "check_in_time_start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "check_in_time_end": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "check_out_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cancellation_policy": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cancellation_policy_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "airbnb_cancellation_policy_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "square_meters": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "room_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bathroom_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bedrooms_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "beds_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "bathrooms_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_nights": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_nights": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guests_included": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cleaning_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "price_for_extra_person": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "instant_bookable": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "instant_bookable_lead_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "airbnb_booking_lead_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "airbnb_booking_lead_time_allow_request_to_book": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "allow_same_day_booking": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "same_day_booking_lead_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contact_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_sur_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_phone1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_phone2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "time_zone_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "wifi_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cleanness_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cleaning_instruction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cleanness_status_updated_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "homeaway_property_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "homeaway_property_headline": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "homeaway_property_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bookingcom_property_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bookingcom_property_room_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bookingcom_property_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_sur_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_phone1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_phone2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_zipcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_license_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_license_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_license_issue_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_license_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_rental_agreement_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "listing_agreement_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rental_agreement_channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "is_review_active": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "review_channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "is_billing_details_active": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "billing_details_channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "listing_amenities": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "amenityId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "listing_bed_types": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "bedTypeId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "listing_images": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "caption": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "sortOrder": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "listing_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "custom_field_values": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "customFieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "bookingcom_property_registered_in_vcs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bookingcom_property_has_vat": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bookingcom_property_declares_revenue": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "airbnb_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_summary": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_space": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_access": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_interaction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_neighborhood_overview": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_transit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_pet_fee_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "marriott_listing_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "listings"
+        ],
+        "body": {
+          "json": {
+            "propertyTypeId": "input.property_type_id",
+            "name": "input.name",
+            "externalListingName": "input.external_listing_name",
+            "internalListingName": "input.internal_listing_name",
+            "description": "input.description",
+            "thumbnailUrl": "input.thumbnail_url",
+            "houseRules": "input.house_rules",
+            "keyPickup": "input.key_pickup",
+            "specialInstruction": "input.special_instruction",
+            "countryCode": "input.country_code",
+            "state": "input.state",
+            "city": "input.city",
+            "street": "input.street",
+            "address": "input.address",
+            "publicAddress": "input.public_address",
+            "zipcode": "input.zipcode",
+            "price": "input.price",
+            "starRating": "input.star_rating",
+            "weeklyDiscount": "input.weekly_discount",
+            "monthlyDiscount": "input.monthly_discount",
+            "propertyRentTax": "input.property_rent_tax",
+            "applyPropertyRentTaxToFees": "input.apply_property_rent_tax_to_fees",
+            "guestPerPersonPerNightTax": "input.guest_per_person_per_night_tax",
+            "guestStayTax": "input.guest_stay_tax",
+            "guestNightlyTax": "input.guest_nightly_tax",
+            "guestBathroomsNumber": "input.guest_bathrooms_number",
+            "refundableDamageDeposit": "input.refundable_damage_deposit",
+            "personCapacity": "input.person_capacity",
+            "maxChildrenAllowed": "input.max_children_allowed",
+            "maxInfantsAllowed": "input.max_infants_allowed",
+            "maxPetsAllowed": "input.max_pets_allowed",
+            "lat": "input.lat",
+            "lng": "input.lng",
+            "checkInTimeStart": "input.check_in_time_start",
+            "checkInTimeEnd": "input.check_in_time_end",
+            "checkOutTime": "input.check_out_time",
+            "cancellationPolicy": "input.cancellation_policy",
+            "cancellationPolicyId": "input.cancellation_policy_id",
+            "airbnbCancellationPolicyId": "input.airbnb_cancellation_policy_id",
+            "squareMeters": "input.square_meters",
+            "roomType": "input.room_type",
+            "bathroomType": "input.bathroom_type",
+            "bedroomsNumber": "input.bedrooms_number",
+            "bedsNumber": "input.beds_number",
+            "bathroomsNumber": "input.bathrooms_number",
+            "minNights": "input.min_nights",
+            "maxNights": "input.max_nights",
+            "guestsIncluded": "input.guests_included",
+            "cleaningFee": "input.cleaning_fee",
+            "priceForExtraPerson": "input.price_for_extra_person",
+            "instantBookable": "input.instant_bookable",
+            "instantBookableLeadTime": "input.instant_bookable_lead_time",
+            "airbnbBookingLeadTime": "input.airbnb_booking_lead_time",
+            "airbnbBookingLeadTimeAllowRequestToBook": "input.airbnb_booking_lead_time_allow_request_to_book",
+            "allowSameDayBooking": "input.allow_same_day_booking",
+            "sameDayBookingLeadTime": "input.same_day_booking_lead_time",
+            "contactName": "input.contact_name",
+            "contactSurName": "input.contact_sur_name",
+            "contactPhone1": "input.contact_phone1",
+            "contactPhone2": "input.contact_phone2",
+            "contactLanguage": "input.contact_language",
+            "contactEmail": "input.contact_email",
+            "contactAddress": "input.contact_address",
+            "language": "input.language",
+            "currencyCode": "input.currency_code",
+            "timeZoneName": "input.time_zone_name",
+            "wifiUsername": "input.wifi_username",
+            "cleannessStatus": "input.cleanness_status",
+            "cleaningInstruction": "input.cleaning_instruction",
+            "cleannessStatusUpdatedOn": "input.cleanness_status_updated_on",
+            "homeawayPropertyName": "input.homeaway_property_name",
+            "homeawayPropertyHeadline": "input.homeaway_property_headline",
+            "homeawayPropertyDescription": "input.homeaway_property_description",
+            "bookingcomPropertyName": "input.bookingcom_property_name",
+            "bookingcomPropertyRoomName": "input.bookingcom_property_room_name",
+            "bookingcomPropertyDescription": "input.bookingcom_property_description",
+            "invoicingContactName": "input.invoicing_contact_name",
+            "invoicingContactSurName": "input.invoicing_contact_sur_name",
+            "invoicingContactPhone1": "input.invoicing_contact_phone1",
+            "invoicingContactPhone2": "input.invoicing_contact_phone2",
+            "invoicingContactLanguage": "input.invoicing_contact_language",
+            "invoicingContactEmail": "input.invoicing_contact_email",
+            "invoicingContactAddress": "input.invoicing_contact_address",
+            "invoicingContactCity": "input.invoicing_contact_city",
+            "invoicingContactZipcode": "input.invoicing_contact_zipcode",
+            "invoicingContactCountry": "input.invoicing_contact_country",
+            "propertyLicenseNumber": "input.property_license_number",
+            "propertyLicenseType": "input.property_license_type",
+            "propertyLicenseIssueDate": "input.property_license_issue_date",
+            "propertyLicenseExpirationDate": "input.property_license_expiration_date",
+            "isRentalAgreementActive": "input.is_rental_agreement_active",
+            "listingAgreementText": "input.listing_agreement_text",
+            "rentalAgreementChannelIds": "input.rental_agreement_channel_ids",
+            "isReviewActive": "input.is_review_active",
+            "reviewChannelIds": "input.review_channel_ids",
+            "isBillingDetailsActive": "input.is_billing_details_active",
+            "billingDetailsChannelIds": "input.billing_details_channel_ids",
+            "listingAmenities": "input.listing_amenities",
+            "listingBedTypes": "input.listing_bed_types",
+            "listingImages": "input.listing_images",
+            "listingSettings": "input.listing_settings",
+            "customFieldValues": "input.custom_field_values",
+            "bookingcomPropertyRegisteredInVcs": "input.bookingcom_property_registered_in_vcs",
+            "bookingcomPropertyHasVat": "input.bookingcom_property_has_vat",
+            "bookingcomPropertyDeclaresRevenue": "input.bookingcom_property_declares_revenue",
+            "airbnbName": "input.airbnb_name",
+            "airbnbSummary": "input.airbnb_summary",
+            "airbnbSpace": "input.airbnb_space",
+            "airbnbAccess": "input.airbnb_access",
+            "airbnbInteraction": "input.airbnb_interaction",
+            "airbnbNeighborhoodOverview": "input.airbnb_neighborhood_overview",
+            "airbnbTransit": "input.airbnb_transit",
+            "airbnbNotes": "input.airbnb_notes",
+            "airbnbPetFeeAmount": "input.airbnb_pet_fee_amount",
+            "marriottListingName": "input.marriott_listing_name"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "doorSecurityCode",
+          "wifiPassword"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un logement",
+        "en": "Get a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_resources": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "attach_objects": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "listings",
+          "input.listing_id"
+        ],
+        "query": {
+          "includeResources": "input.include_resources",
+          "attachObjects[]": "input.attach_objects"
+        }
+      },
+      "output": {
+        "redact": [
+          "doorSecurityCode",
+          "wifiPassword"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un logement",
+        "en": "Update a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_listing_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "internal_listing_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "thumbnail_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "house_rules": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "key_pickup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "special_instruction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "street": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "public_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "zipcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "star_rating": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "weekly_discount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "monthly_discount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "property_rent_tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "apply_property_rent_tax_to_fees": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guest_per_person_per_night_tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "guest_stay_tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "guest_nightly_tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "guest_bathrooms_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "refundable_damage_deposit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "person_capacity": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_children_allowed": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "max_infants_allowed": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "max_pets_allowed": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "lat": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "lng": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "check_in_time_start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "check_in_time_end": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "check_out_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cancellation_policy": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cancellation_policy_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "airbnb_cancellation_policy_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "square_meters": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "room_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bathroom_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bedrooms_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "beds_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "bathrooms_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_nights": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_nights": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guests_included": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cleaning_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "price_for_extra_person": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "instant_bookable": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "instant_bookable_lead_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "airbnb_booking_lead_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "airbnb_booking_lead_time_allow_request_to_book": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "allow_same_day_booking": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "same_day_booking_lead_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contact_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_sur_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_phone1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_phone2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_zone_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "wifi_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cleanness_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cleaning_instruction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cleanness_status_updated_on": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "homeaway_property_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "homeaway_property_headline": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "homeaway_property_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bookingcom_property_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bookingcom_property_room_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bookingcom_property_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_sur_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_phone1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_phone2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_zipcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoicing_contact_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_license_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_license_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_license_issue_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_license_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_rental_agreement_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "listing_agreement_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rental_agreement_channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "is_review_active": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "review_channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "is_billing_details_active": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "billing_details_channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "listing_amenities": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "amenityId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "listing_bed_types": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "bedTypeId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "listing_images": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "caption": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "sortOrder": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "listing_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "custom_field_values": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "customFieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "bookingcom_property_registered_in_vcs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bookingcom_property_has_vat": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bookingcom_property_declares_revenue": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "airbnb_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_summary": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_space": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_access": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_interaction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_neighborhood_overview": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_transit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "airbnb_pet_fee_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "marriott_listing_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "listings",
+          "input.listing_id"
+        ],
+        "body": {
+          "json": {
+            "propertyTypeId": "input.property_type_id",
+            "name": "input.name",
+            "externalListingName": "input.external_listing_name",
+            "internalListingName": "input.internal_listing_name",
+            "description": "input.description",
+            "thumbnailUrl": "input.thumbnail_url",
+            "houseRules": "input.house_rules",
+            "keyPickup": "input.key_pickup",
+            "specialInstruction": "input.special_instruction",
+            "countryCode": "input.country_code",
+            "state": "input.state",
+            "city": "input.city",
+            "street": "input.street",
+            "address": "input.address",
+            "publicAddress": "input.public_address",
+            "zipcode": "input.zipcode",
+            "price": "input.price",
+            "starRating": "input.star_rating",
+            "weeklyDiscount": "input.weekly_discount",
+            "monthlyDiscount": "input.monthly_discount",
+            "propertyRentTax": "input.property_rent_tax",
+            "applyPropertyRentTaxToFees": "input.apply_property_rent_tax_to_fees",
+            "guestPerPersonPerNightTax": "input.guest_per_person_per_night_tax",
+            "guestStayTax": "input.guest_stay_tax",
+            "guestNightlyTax": "input.guest_nightly_tax",
+            "guestBathroomsNumber": "input.guest_bathrooms_number",
+            "refundableDamageDeposit": "input.refundable_damage_deposit",
+            "personCapacity": "input.person_capacity",
+            "maxChildrenAllowed": "input.max_children_allowed",
+            "maxInfantsAllowed": "input.max_infants_allowed",
+            "maxPetsAllowed": "input.max_pets_allowed",
+            "lat": "input.lat",
+            "lng": "input.lng",
+            "checkInTimeStart": "input.check_in_time_start",
+            "checkInTimeEnd": "input.check_in_time_end",
+            "checkOutTime": "input.check_out_time",
+            "cancellationPolicy": "input.cancellation_policy",
+            "cancellationPolicyId": "input.cancellation_policy_id",
+            "airbnbCancellationPolicyId": "input.airbnb_cancellation_policy_id",
+            "squareMeters": "input.square_meters",
+            "roomType": "input.room_type",
+            "bathroomType": "input.bathroom_type",
+            "bedroomsNumber": "input.bedrooms_number",
+            "bedsNumber": "input.beds_number",
+            "bathroomsNumber": "input.bathrooms_number",
+            "minNights": "input.min_nights",
+            "maxNights": "input.max_nights",
+            "guestsIncluded": "input.guests_included",
+            "cleaningFee": "input.cleaning_fee",
+            "priceForExtraPerson": "input.price_for_extra_person",
+            "instantBookable": "input.instant_bookable",
+            "instantBookableLeadTime": "input.instant_bookable_lead_time",
+            "airbnbBookingLeadTime": "input.airbnb_booking_lead_time",
+            "airbnbBookingLeadTimeAllowRequestToBook": "input.airbnb_booking_lead_time_allow_request_to_book",
+            "allowSameDayBooking": "input.allow_same_day_booking",
+            "sameDayBookingLeadTime": "input.same_day_booking_lead_time",
+            "contactName": "input.contact_name",
+            "contactSurName": "input.contact_sur_name",
+            "contactPhone1": "input.contact_phone1",
+            "contactPhone2": "input.contact_phone2",
+            "contactLanguage": "input.contact_language",
+            "contactEmail": "input.contact_email",
+            "contactAddress": "input.contact_address",
+            "language": "input.language",
+            "currencyCode": "input.currency_code",
+            "timeZoneName": "input.time_zone_name",
+            "wifiUsername": "input.wifi_username",
+            "cleannessStatus": "input.cleanness_status",
+            "cleaningInstruction": "input.cleaning_instruction",
+            "cleannessStatusUpdatedOn": "input.cleanness_status_updated_on",
+            "homeawayPropertyName": "input.homeaway_property_name",
+            "homeawayPropertyHeadline": "input.homeaway_property_headline",
+            "homeawayPropertyDescription": "input.homeaway_property_description",
+            "bookingcomPropertyName": "input.bookingcom_property_name",
+            "bookingcomPropertyRoomName": "input.bookingcom_property_room_name",
+            "bookingcomPropertyDescription": "input.bookingcom_property_description",
+            "invoicingContactName": "input.invoicing_contact_name",
+            "invoicingContactSurName": "input.invoicing_contact_sur_name",
+            "invoicingContactPhone1": "input.invoicing_contact_phone1",
+            "invoicingContactPhone2": "input.invoicing_contact_phone2",
+            "invoicingContactLanguage": "input.invoicing_contact_language",
+            "invoicingContactEmail": "input.invoicing_contact_email",
+            "invoicingContactAddress": "input.invoicing_contact_address",
+            "invoicingContactCity": "input.invoicing_contact_city",
+            "invoicingContactZipcode": "input.invoicing_contact_zipcode",
+            "invoicingContactCountry": "input.invoicing_contact_country",
+            "propertyLicenseNumber": "input.property_license_number",
+            "propertyLicenseType": "input.property_license_type",
+            "propertyLicenseIssueDate": "input.property_license_issue_date",
+            "propertyLicenseExpirationDate": "input.property_license_expiration_date",
+            "isRentalAgreementActive": "input.is_rental_agreement_active",
+            "listingAgreementText": "input.listing_agreement_text",
+            "rentalAgreementChannelIds": "input.rental_agreement_channel_ids",
+            "isReviewActive": "input.is_review_active",
+            "reviewChannelIds": "input.review_channel_ids",
+            "isBillingDetailsActive": "input.is_billing_details_active",
+            "billingDetailsChannelIds": "input.billing_details_channel_ids",
+            "listingAmenities": "input.listing_amenities",
+            "listingBedTypes": "input.listing_bed_types",
+            "listingImages": "input.listing_images",
+            "listingSettings": "input.listing_settings",
+            "customFieldValues": "input.custom_field_values",
+            "bookingcomPropertyRegisteredInVcs": "input.bookingcom_property_registered_in_vcs",
+            "bookingcomPropertyHasVat": "input.bookingcom_property_has_vat",
+            "bookingcomPropertyDeclaresRevenue": "input.bookingcom_property_declares_revenue",
+            "airbnbName": "input.airbnb_name",
+            "airbnbSummary": "input.airbnb_summary",
+            "airbnbSpace": "input.airbnb_space",
+            "airbnbAccess": "input.airbnb_access",
+            "airbnbInteraction": "input.airbnb_interaction",
+            "airbnbNeighborhoodOverview": "input.airbnb_neighborhood_overview",
+            "airbnbTransit": "input.airbnb_transit",
+            "airbnbNotes": "input.airbnb_notes",
+            "airbnbPetFeeAmount": "input.airbnb_pet_fee_amount",
+            "marriottListingName": "input.marriott_listing_name"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "doorSecurityCode",
+          "wifiPassword"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un logement",
+        "en": "Delete a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "listings",
+          "input.listing_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_airbnb_export",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier un logement sur Airbnb",
+        "en": "Export a listing to Airbnb"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "listings",
+          "input.listing_id",
+          "export",
+          "airbnb"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "listing_image_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des images à un logement",
+        "en": "Add images to a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "images": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "caption": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "bookingEngineCaption": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "airbnbCaption": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "vrboCaption": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "sortOrder": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "listings",
+          "input.listing_id",
+          "images"
+        ],
+        "body": {
+          "json": {
+            "images": "input.images"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

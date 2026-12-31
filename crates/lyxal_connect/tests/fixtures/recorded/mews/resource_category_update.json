@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "resource_category_updates": [
+      {
+        "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+        "Names": {
+          "Value": {
+            "en-US": "Superior Double Room"
+          }
+        },
+        "Capacity": {
+          "Value": 3
+        },
+        "Ordering": {
+          "Value": 2
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/resourceCategories/update",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "ResourceCategoryUpdates": [
+        {
+          "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+          "Names": {
+            "Value": {
+              "en-US": "Superior Double Room"
+            }
+          },
+          "Capacity": {
+            "Value": 3
+          },
+          "Ordering": {
+            "Value": 2
+          }
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ResourceCategories": [
+        {
+          "Id": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "IsActive": true,
+          "Type": "Room",
+          "Classification": "StandardDouble",
+          "Names": {
+            "en-US": "Standard Double Room"
+          },
+          "ShortNames": {
+            "en-US": "SDBL"
+          },
+          "Descriptions": {
+            "en-US": "A standard room with a double bed."
+          },
+          "Ordering": 1,
+          "Capacity": 2,
+          "ExtraCapacity": 1,
+          "ExternalIdentifier": "STD-DBL",
+          "AccountingCategoryId": "90eff5aa-36b4-4689-80c0-ab3a00bb412e"
+        }
+      ]
+    }
+  },
+  "output": {
+    "ResourceCategories": [
+      {
+        "Id": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "IsActive": true,
+        "Type": "Room",
+        "Classification": "StandardDouble",
+        "Names": {
+          "en-US": "Standard Double Room"
+        },
+        "ShortNames": {
+          "en-US": "SDBL"
+        },
+        "Descriptions": {
+          "en-US": "A standard room with a double bed."
+        },
+        "Ordering": 1,
+        "Capacity": 2,
+        "ExtraCapacity": 1,
+        "ExternalIdentifier": "STD-DBL",
+        "AccountingCategoryId": "90eff5aa-36b4-4689-80c0-ab3a00bb412e"
+      }
+    ]
+  }
+}

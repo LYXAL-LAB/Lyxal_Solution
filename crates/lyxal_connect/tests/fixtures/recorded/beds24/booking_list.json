@@ -1,0 +1,259 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/bookings",
+    "query": {},
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "booking",
+      "count": 1,
+      "pages": {
+        "nextPageExists": true,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "id": 1,
+          "propertyId": 1,
+          "apiSourceId": 1,
+          "apiSource": "Airbnb.com",
+          "channel": "agoda",
+          "bookingGroup": {
+            "master": 1,
+            "ids": []
+          },
+          "masterId": 1234567,
+          "roomId": 1,
+          "unitId": 1,
+          "roomQty": 1,
+          "status": "confirmed",
+          "arrival": "2021-01-01",
+          "departure": "2021-01-05",
+          "numAdult": 1,
+          "numChild": 1,
+          "title": "exemple",
+          "firstName": "exemple",
+          "lastName": "exemple",
+          "email": "client@exemple.test",
+          "phone": "exemple",
+          "mobile": "exemple",
+          "fax": "exemple",
+          "company": "exemple",
+          "address": "exemple",
+          "city": "exemple",
+          "state": "exemple",
+          "postcode": "exemple",
+          "country": "Germany",
+          "country2": "DE",
+          "arrivalTime": "exemple",
+          "voucher": "exemple",
+          "comments": "exemple",
+          "notes": "exemple",
+          "message": "exemple",
+          "groupNote": "exemple",
+          "custom1": "exemple",
+          "custom2": "exemple",
+          "custom3": "exemple",
+          "custom4": "exemple",
+          "custom5": "exemple",
+          "custom6": "exemple",
+          "custom7": "exemple",
+          "custom8": "exemple",
+          "custom9": "exemple",
+          "custom10": "exemple",
+          "flagColor": "x",
+          "flagText": "exemple",
+          "lang": "en",
+          "price": 0,
+          "deposit": 0,
+          "tax": 0,
+          "commission": 0,
+          "refererEditable": "exemple",
+          "rateDescription": "exemple",
+          "invoiceeId": 1234567,
+          "stripeToken": "exemple",
+          "pcibookingToken": "exemple",
+          "apiMessage": "exemple",
+          "invoiceItems": [
+            {}
+          ],
+          "infoItems": [
+            {}
+          ],
+          "subStatus": "actionRequired",
+          "statusCode": 1,
+          "offerId": 1,
+          "referer": "exemple",
+          "reference": "exemple",
+          "apiReference": "exemple",
+          "allowChannelUpdate": "none",
+          "allowAutoAction": "disable",
+          "allowReview": "default",
+          "allowCancellation": {
+            "type": "propertyDefault",
+            "daysBeforeArrivalValue": 1
+          },
+          "bookingTime": "2026-01-15T10:00:00Z",
+          "modifiedTime": "2026-01-15T10:00:00Z",
+          "cancelTime": "2026-01-15T10:00:00Z",
+          "guests": [
+            {}
+          ],
+          "actions": {
+            "notifyGuest": false,
+            "notifyHost": false,
+            "assignBooking": false,
+            "checkAvailability": false,
+            "makeGroup": {},
+            "assignInvoiceNumber": false,
+            "assignInvoiceNumberInvoicee": 1,
+            "autoInvoiceItemCharge": false,
+            "deleteInvoice": false,
+            "allowWebhooks": false
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "bookings": [
+      {
+        "id": 1,
+        "propertyId": 1,
+        "apiSourceId": 1,
+        "apiSource": "Airbnb.com",
+        "channel": "agoda",
+        "bookingGroup": {
+          "master": 1,
+          "ids": []
+        },
+        "masterId": 1234567,
+        "roomId": 1,
+        "unitId": 1,
+        "roomQty": 1,
+        "status": "confirmed",
+        "arrival": "2021-01-01",
+        "departure": "2021-01-05",
+        "numAdult": 1,
+        "numChild": 1,
+        "title": "exemple",
+        "firstName": "exemple",
+        "lastName": "exemple",
+        "email": "client@exemple.test",
+        "phone": "exemple",
+        "mobile": "exemple",
+        "fax": "exemple",
+        "company": "exemple",
+        "address": "exemple",
+        "city": "exemple",
+        "state": "exemple",
+        "postcode": "exemple",
+        "country": "Germany",
+        "country2": "DE",
+        "arrivalTime": "exemple",
+        "voucher": "exemple",
+        "comments": "exemple",
+        "notes": "exemple",
+        "message": "exemple",
+        "groupNote": "exemple",
+        "custom1": "exemple",
+        "custom2": "exemple",
+        "custom3": "exemple",
+        "custom4": "exemple",
+        "custom5": "exemple",
+        "custom6": "exemple",
+        "custom7": "exemple",
+        "custom8": "exemple",
+        "custom9": "exemple",
+        "custom10": "exemple",
+        "flagColor": "x",
+        "flagText": "exemple",
+        "lang": "en",
+        "price": 0,
+        "deposit": 0,
+        "tax": 0,
+        "commission": 0,
+        "refererEditable": "exemple",
+        "rateDescription": "exemple",
+        "invoiceeId": 1234567,
+        "apiMessage": "exemple",
+        "invoiceItems": [
+          {}
+        ],
+        "infoItems": [
+          {}
+        ],
+        "subStatus": "actionRequired",
+        "statusCode": 1,
+        "offerId": 1,
+        "referer": "exemple",
+        "reference": "exemple",
+        "apiReference": "exemple",
+        "allowChannelUpdate": "none",
+        "allowAutoAction": "disable",
+        "allowReview": "default",
+        "allowCancellation": {
+          "type": "propertyDefault",
+          "daysBeforeArrivalValue": 1
+        },
+        "bookingTime": "2026-01-15T10:00:00Z",
+        "modifiedTime": "2026-01-15T10:00:00Z",
+        "cancelTime": "2026-01-15T10:00:00Z",
+        "guests": [
+          {}
+        ],
+        "actions": {
+          "notifyGuest": false,
+          "notifyHost": false,
+          "assignBooking": false,
+          "checkAvailability": false,
+          "makeGroup": {},
+          "assignInvoiceNumber": false,
+          "assignInvoiceNumberInvoicee": 1,
+          "autoInvoiceItemCharge": false,
+          "deleteInvoice": false,
+          "allowWebhooks": false
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

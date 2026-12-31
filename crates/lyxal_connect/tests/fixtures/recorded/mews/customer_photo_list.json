@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "customer_ids": [
+      "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+      "bccdafd1-3e44-439d-861f-341526b597a9"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/customerPhotos/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "CustomerIds": [
+        "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "bccdafd1-3e44-439d-861f-341526b597a9"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CustomerPhotos": [
+        {
+          "Id": "2e8b4c1d-9a3f-4f6e-b8d2-1c7a5e9f3d60",
+          "CustomerId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "CreatedUtc": "2026-09-14T09:12:33Z"
+        },
+        {
+          "Id": "6c1f2a9e-4b7d-4e2a-9c31-8d5f0e7a2b44",
+          "CustomerId": "bccdafd1-3e44-439d-861f-341526b597a9",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "CreatedUtc": "2026-09-21T16:45:08Z"
+        }
+      ],
+      "Cursor": "6c1f2a9e-4b7d-4e2a-9c31-8d5f0e7a2b44"
+    }
+  },
+  "output": {
+    "CustomerPhotos": [
+      {
+        "Id": "2e8b4c1d-9a3f-4f6e-b8d2-1c7a5e9f3d60",
+        "CustomerId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "CreatedUtc": "2026-09-14T09:12:33Z"
+      },
+      {
+        "Id": "6c1f2a9e-4b7d-4e2a-9c31-8d5f0e7a2b44",
+        "CustomerId": "bccdafd1-3e44-439d-861f-341526b597a9",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "CreatedUtc": "2026-09-21T16:45:08Z"
+      }
+    ],
+    "Cursor": "6c1f2a9e-4b7d-4e2a-9c31-8d5f0e7a2b44"
+  }
+}

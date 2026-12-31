@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": 1,
+    "source_id": 12345,
+    "sub_source_id": 67890,
+    "rules": [
+      {
+        "enabled": false,
+        "routeChildrenTypes": [
+          "TAX"
+        ],
+        "transactionTypes": [
+          {}
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/accounting/v1.0/folios/rules",
+    "query": {},
+    "body_json": {
+      "sourceId": 12345,
+      "subSourceId": 67890,
+      "rules": [
+        {
+          "enabled": false,
+          "routeChildrenTypes": [
+            "TAX"
+          ],
+          "transactionTypes": [
+            {}
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "propertyId": "exemple",
+      "sourceId": "exemple",
+      "sourceKind": "GROUP_PROFILE",
+      "subSourceId": "exemple",
+      "rules": [
+        {
+          "id": "exemple",
+          "enabled": false,
+          "folioId": "exemple",
+          "routeChildrenTypes": [
+            "TAX"
+          ],
+          "transactionTypes": [
+            {}
+          ]
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "propertyId": "exemple",
+    "sourceId": "exemple",
+    "sourceKind": "GROUP_PROFILE",
+    "subSourceId": "exemple",
+    "rules": [
+      {
+        "id": "exemple",
+        "enabled": false,
+        "folioId": "exemple",
+        "routeChildrenTypes": [
+          "TAX"
+        ],
+        "transactionTypes": [
+          {}
+        ]
+      }
+    ],
+    "success": true
+  }
+}

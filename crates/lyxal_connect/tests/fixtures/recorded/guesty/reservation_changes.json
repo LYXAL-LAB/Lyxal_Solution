@@ -1,0 +1,75 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "2026-01-01T00:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/reservations-v3/search",
+    "query": {
+      "sort": "lastUpdatedAt",
+      "limit": "100",
+      "skip": "0",
+      "filter[lastUpdatedAt][gte]": "2026-01-01T00:00:00.000Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "reservationId": "65aff36cbf774b59c718a0c7",
+          "status": "confirmed",
+          "guestId": "65aff36cbf774b59c718a0c8",
+          "checkInDateLocalized": "2026-02-01",
+          "checkOutDateLocalized": "2026-02-03",
+          "source": "manual",
+          "channel": "manual",
+          "createdAt": "2026-01-01T09:00:00.000Z",
+          "lastUpdatedAt": "2026-01-02T16:00:00.000Z",
+          "stay": [
+            {
+              "unitId": "65aff36cbf774b59c718a0c9"
+            }
+          ],
+          "notes": {
+            "guest": "Camille Exemple"
+          }
+        }
+      ],
+      "pagination": {
+        "skip": 0,
+        "limit": 100,
+        "hasMore": false
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "65aff36cbf774b59c718a0c7|2026-01-02T16:00:00.000Z",
+        "type": "reservation.updated",
+        "data": {
+          "id": "65aff36cbf774b59c718a0c7",
+          "guest_id": "65aff36cbf774b59c718a0c8",
+          "listing_id": "65aff36cbf774b59c718a0c9",
+          "status": "confirmed",
+          "source": "manual",
+          "channel": "manual",
+          "check_in": "2026-02-01",
+          "check_out": "2026-02-03",
+          "created_at": "2026-01-01T09:00:00.000Z",
+          "updated_at": "2026-01-02T16:00:00.000Z"
+        }
+      }
+    ],
+    "cursor": "2026-01-02T16:00:00.000Z"
+  }
+}

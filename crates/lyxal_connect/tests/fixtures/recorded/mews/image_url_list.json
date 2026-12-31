@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "images": [
+      {
+        "ImageId": "57a971a5-a335-48f4-8cd1-595245d1a876",
+        "Width": 200,
+        "Height": 150,
+        "ResizeMode": "Fit"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/images/getUrls",
+    "query": {},
+    "body_json": {
+      "Images": [
+        {
+          "ImageId": "57a971a5-a335-48f4-8cd1-595245d1a876",
+          "Width": 200,
+          "Height": 150,
+          "ResizeMode": "Fit"
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ImageUrls": [
+        {
+          "ImageId": "57a971a5-a335-48f4-8cd1-595245d1a876",
+          "Url": "https://cdn.demo.mews.li/Media/Image/57a971a5-a335-48f4-8cd1-595245d1a876?Mode=Fit&Width=200&Height=150"
+        }
+      ]
+    }
+  },
+  "output": {
+    "image_urls": [
+      {
+        "ImageId": "57a971a5-a335-48f4-8cd1-595245d1a876",
+        "Url": "https://cdn.demo.mews.li/Media/Image/57a971a5-a335-48f4-8cd1-595245d1a876?Mode=Fit&Width=200&Height=150"
+      }
+    ]
+  }
+}

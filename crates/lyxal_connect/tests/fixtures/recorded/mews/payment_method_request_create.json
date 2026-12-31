@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "account_id": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+    "expiration_utc": "2024-02-23T23:00:00Z",
+    "description": "Please provide a payment card to secure your reservation.",
+    "notes": "Sent via Connector API",
+    "payment_methods": [
+      "PaymentCard",
+      "SepaDirectDebit"
+    ],
+    "email": "john.smith@example.com",
+    "emails_to_send": [
+      "PaymentMethodRequestAdded"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/paymentMethodRequests/add",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+      "ExpirationUtc": "2024-02-23T23:00:00Z",
+      "Description": "Please provide a payment card to secure your reservation.",
+      "Notes": "Sent via Connector API",
+      "PaymentMethods": [
+        "PaymentCard",
+        "SepaDirectDebit"
+      ],
+      "Email": "john.smith@example.com",
+      "EmailsToSend": [
+        "PaymentMethodRequestAdded"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "PaymentMethodRequestId": "a5f5c82d-621a-4c8a-903b-1b0a9a23b71e"
+    }
+  },
+  "output": {
+    "PaymentMethodRequestId": "a5f5c82d-621a-4c8a-903b-1b0a9a23b71e"
+  }
+}

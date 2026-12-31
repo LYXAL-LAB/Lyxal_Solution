@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "chain_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+    ],
+    "customer_ids": [
+      "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+      "bccdafd1-3e44-439d-861f-341526b597a9"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-08-01T00:00:00Z",
+      "EndUtc": "2023-08-30T00:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/customers/getRelationships",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "ChainIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+      ],
+      "CustomerIds": [
+        "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "bccdafd1-3e44-439d-861f-341526b597a9"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-08-01T00:00:00Z",
+        "EndUtc": "2023-08-30T00:00:00Z"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CustomerRelationships": [
+        {
+          "CustomerId": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf5",
+          "RelatedCustomerId": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf6",
+          "Relationship": "Other",
+          "UpdatedUtc": "2023-08-01T12:00:00Z"
+        },
+        {
+          "CustomerId": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf6",
+          "RelatedCustomerId": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf5",
+          "Relationship": "Other",
+          "UpdatedUtc": "2023-08-01T12:00:00Z"
+        }
+      ],
+      "Cursor": null
+    }
+  },
+  "output": {
+    "CustomerRelationships": [
+      {
+        "CustomerId": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf5",
+        "RelatedCustomerId": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf6",
+        "Relationship": "Other",
+        "UpdatedUtc": "2023-08-01T12:00:00Z"
+      },
+      {
+        "CustomerId": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf6",
+        "RelatedCustomerId": "cbe8a32e-3eb7-4226-baf4-69455a0eeaf5",
+        "Relationship": "Other",
+        "UpdatedUtc": "2023-08-01T12:00:00Z"
+      }
+    ],
+    "Cursor": null
+  }
+}

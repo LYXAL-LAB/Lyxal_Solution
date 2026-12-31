@@ -1,0 +1,255 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur beds24 (lot P9 ; plan §17.56).
+# API v2 de Beds24 : réservations, messages, factures, disponibilités, prix, logements et canaux de
+# vente (Airbnb, Booking.com, Stripe).
+#
+# Description sans licence : non recopiée dans le dépôt.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/beds24 --spec <fichier>
+
+
+[connector]
+id = "beds24"
+version = "0.1.0"
+stability = "beta"
+categories = ["hospitality"]
+keep = ["account_whoami", "booking_changes"]
+documentation = "https://wiki.beds24.com/index.php/API_V2.0"
+base_url = "https://api.beds24.com/v2"
+
+[source]
+url = "https://api.beds24.com/v2/apiV2.yaml"
+download = "https://api.beds24.com/v2/apiV2.yaml"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md, téléchargée le 2026-12-30), lue pour les noms, chemins et schémas"
+
+# Lecture et écriture : jeton d'actualisation (« refresh token »), échangé contre un jeton de
+# 24 heures par un appel de connexion en GET, en-tête seulement ; il expire après 30 jours sans
+# usage. Lecture seule : jeton longue durée (« long life token »), 90 jours sans usage
+[auth]
+entries = [
+    { kind = "session", apply = "api_key_header", header = "token", parts = ["refresh_token"], login = { method = "GET", url = "https://api.beds24.com/v2/authentication/token", headers = [{ name = "refreshtoken", template = "{refresh_token}" }], token = "/token", expires_in = "/expiresIn", ttl_seconds = 82800 } },
+    { kind = "api_key_header", apply = "api_key_header", header = "token" },
+]
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[cases]
+auth = "session"
+
+# 100 crédits par compte en 5 minutes, un crédit au moins par appel
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# { success, type, code, error } : refus hors 2xx, ou « success » faux dans un 2xx. Une écriture
+# rend une liste d'un élément { success, errors, … }
+[errors]
+style = "success_code"
+code = "/success"
+success = true
+
+[errors.operations]
+booking_save = { style = "success_code", code = "/0/success", success = true }
+booking_message_save = { style = "success_code", code = "/0/success", success = true }
+calendar_update = { style = "success_code", code = "/0/success", success = true }
+fixed_price_save = { style = "success_code", code = "/0/success", success = true }
+property_save = { style = "success_code", code = "/0/success", success = true }
+airbnb_listing_connect = { style = "success_code", code = "/0/success", success = true }
+booking_com_report = { style = "success_code", code = "/0/success", success = true }
+
+# { success, type, count, pages: { nextPageExists, nextPageLink }, data } : numéro de page
+[pagination.default]
+style = "page_number"
+param = "page"
+has_more = "/pages/nextPageExists"
+items = "/data"
+
+[services.map]
+"Authentication" = "account"
+"Accounts" = "account"
+"Bookings" = "bookings"
+"Inventory" = "inventory"
+"Properties" = "properties"
+"Channels - settings" = "channels"
+"Channels - Airbnb" = "channels"
+"Channels - Booking.com" = "channels"
+"Channels - Stripe" = "payments"
+
+[services.labels.account]
+fr = "Compte"
+en = "Account"
+
+[services.labels.bookings]
+fr = "Réservations, messages et factures"
+en = "Bookings, messages and invoices"
+
+[services.labels.inventory]
+fr = "Disponibilités et prix"
+en = "Availability and prices"
+
+[services.labels.properties]
+fr = "Établissements et logements"
+en = "Properties and rooms"
+
+[services.labels.channels]
+fr = "Canaux de vente"
+en = "Sales channels"
+
+[services.labels.payments]
+fr = "Paiements Stripe"
+en = "Stripe payments"
+
+# Jetons des moyens de paiement d'une réservation (Stripe, PCI Booking)
+[secrets]
+redact = ["stripeToken", "pcibookingToken"]
+
+# Alerte de l'établissement : son en-tête propre porte souvent un mot de passe
+[secrets.operations]
+property_list = ["webhooks"]
+
+[exclude]
+"GET /authentication/setup" = "échange du code d'invitation contre un jeton d'actualisation : un secret ne passe pas par une opération déclarée"
+"GET /authentication/token" = "appel de connexion, tenu par lyxal_connect"
+"DELETE /authentication/token" = "reçoit le jeton d'actualisation ; il se révoque dans Beds24"
+"DELETE /properties" = "annoncée, pas encore servie (« Coming soon »)"
+"GET /properties/rooms" = "annoncée, pas encore servie (« Coming soon ») ; logements rendus avec leur établissement (includeAllRooms)"
+"DELETE /properties/rooms" = "annoncée, pas encore servie (« Coming soon »)"
+"DELETE /bookings" = "suppression définitive de plusieurs réservations, résultat par élément ; annuler passe par booking_save (status = cancelled)"
+"POST /channels/stripe" = "une même requête admet le numéro et le code d'une carte bancaire ; actions en version alpha"
+"GET /channels/settings" = "rend les adresses privées des calendriers iCal ; version alpha"
+"POST /channels/settings" = "réglages d'un canal de vente, formes multiples ; version alpha"
+"GET /authentication/details" = "adresses IP du nœud et de la liste blanche ; lu par account_whoami"
+"POST /accounts" = "solde, menus et pages du tableau de bord ; version alpha"
+"GET /organizations/users" = "annoncée, pas encore servie (« Coming soon »)"
+"POST Webhooks - bookings" = "forme de l'alerte envoyée par Beds24, pas une opération"
+
+# Un élément par écriture : Beds24 rend un résultat par élément dans un 201, refus compris
+[inputs]
+single_root = true
+# Heures en UTC, sans fuseau écrit : formes contrôlées par [inputs.patterns]
+# Téléphones : textes libres chez Beds24
+plain = ["modifiedFrom", "modifiedTo", "bookingTimeFrom", "bookingTimeTo", "phone", "mobile", "fax"]
+
+# Sans « read », la requête viserait tous les messages pour rien
+[inputs.required]
+booking_message_mark = ["read"]
+calendar_update = ["room_id", "calendar"]
+airbnb_listing_connect = ["action"]
+booking_com_report = ["booking_id", "action"]
+
+# Exigés à la création seulement : une modification ou une annulation ne donne que l'identifiant
+[inputs.not_required]
+booking_save = ["room_id", "arrival", "departure"]
+
+# Pays en deux lettres (maximum de la description), que l'exemple du service écrit en entier
+[cases.input.property_save]
+country = "AU"
+
+[cases.input.booking_save]
+email = "camille@exemple.test"
+first_name = "Camille"
+last_name = "Exemple"
+mobile = "0199000000"
+address = "1 rue de l'Exemple"
+city = "Lyon"
+state = "Rhône"
+postcode = "69000"
+country = "FR"
+
+# Moyens de paiement saisis avec une réservation : jamais par un connecteur
+[inputs.body_omitted]
+"POST /bookings" = ["stripeToken", "pcibookingToken"]
+# Alerte à adresse libre, qui peut recevoir le code d'une carte bancaire, et encaissement
+"POST /properties" = ["webhooks", "paymentGateways", "cardSettings"]
+
+[inputs.patterns]
+modifiedFrom = '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
+modifiedTo = '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
+bookingTimeFrom = '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
+bookingTimeTo = '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
+
+# Réservation, prix, message au voyageur, annonce publiée et litige chez un canal de vente
+[writes]
+sensitive = ["booking_save", "booking_message_save", "calendar_update", "fixed_price_save", "property_save", "airbnb_listing_connect", "booking_com_report"]
+
+
+[labels_fr]
+account_list = "Lister les comptes"
+airbnb_listing_connect = "Importer, relier ou détacher une annonce Airbnb"
+airbnb_listing_list = "Lister les annonces Airbnb"
+airbnb_review_list = "Lister les avis Airbnb"
+airbnb_user_list = "Lister les comptes Airbnb reliés"
+availability_list = "Lister les disponibilités par jour"
+booking_com_report = "Signaler une carte refusée, une absence ou une annulation à Booking.com"
+booking_com_review_list = "Lister les avis Booking.com"
+booking_invoice_list = "Lister les factures des réservations"
+booking_list = "Lister les réservations"
+booking_message_list = "Lister les messages des réservations"
+booking_message_mark = "Marquer les messages d'une sélection comme lus"
+booking_message_save = "Envoyer un message au voyageur ou le marquer comme lu"
+booking_save = "Créer, modifier ou annuler une réservation"
+calendar_list = "Lister les valeurs du calendrier par jour"
+calendar_update = "Modifier le calendrier d'un logement"
+fixed_price_list = "Lister les prix fixes"
+fixed_price_save = "Créer ou modifier un prix fixe"
+offer_list = "Lister les prix proposés pour un séjour"
+property_list = "Lister les établissements et leurs logements"
+property_save = "Créer ou modifier un établissement"
+stripe_charge_list = "Lister les paiements Stripe d'une réservation"
+stripe_payment_method_list = "Lister les moyens de paiement Stripe d'une réservation"
+unit_booking_list = "Lister les unités occupées par jour"
+
+[labels_en]
+account_list = "List accounts"
+airbnb_listing_connect = "Import, connect or disconnect an Airbnb listing"
+airbnb_listing_list = "List Airbnb listings"
+airbnb_review_list = "List Airbnb reviews"
+airbnb_user_list = "List connected Airbnb users"
+availability_list = "List availability by day"
+booking_com_report = "Report an invalid card, a no-show or a cancellation to Booking.com"
+booking_com_review_list = "List Booking.com reviews"
+booking_invoice_list = "List booking invoices"
+booking_list = "List bookings"
+booking_message_list = "List booking messages"
+booking_message_mark = "Mark the messages of a selection as read"
+booking_message_save = "Send a message to the guest or mark it as read"
+booking_save = "Create, update or cancel a booking"
+calendar_list = "List calendar values by day"
+calendar_update = "Update a room calendar"
+fixed_price_list = "List fixed prices"
+fixed_price_save = "Create or update a fixed price"
+offer_list = "List the offers for a stay"
+property_list = "List properties and their rooms"
+property_save = "Create or update a property"
+stripe_charge_list = "List the Stripe charges of a booking"
+stripe_payment_method_list = "List the Stripe payment methods of a booking"
+unit_booking_list = "List occupied units by day"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /accounts" = "account_list"
+"GET /bookings" = "booking_list"
+"GET /bookings/invoices" = "booking_invoice_list"
+"GET /bookings/messages" = "booking_message_list"
+"GET /channels/airbnb/listings" = "airbnb_listing_list"
+"GET /channels/airbnb/reviews" = "airbnb_review_list"
+"GET /channels/airbnb/users" = "airbnb_user_list"
+"GET /channels/booking/reviews" = "booking_com_review_list"
+"GET /channels/stripe/charges" = "stripe_charge_list"
+"GET /channels/stripe/paymentMethods" = "stripe_payment_method_list"
+"GET /inventory/fixedPrices" = "fixed_price_list"
+"GET /inventory/rooms/availability" = "availability_list"
+"GET /inventory/rooms/calendar" = "calendar_list"
+"GET /inventory/rooms/offers" = "offer_list"
+"GET /inventory/rooms/unitBookings" = "unit_booking_list"
+"GET /properties" = "property_list"
+"PATCH /bookings/messages" = "booking_message_mark"
+"POST /bookings" = "booking_save"
+"POST /bookings/messages" = "booking_message_save"
+"POST /channels/airbnb" = "airbnb_listing_connect"
+"POST /channels/booking" = "booking_com_report"
+"POST /inventory/fixedPrices" = "fixed_price_save"
+"POST /inventory/rooms/calendar" = "calendar_update"
+"POST /properties" = "property_save"
