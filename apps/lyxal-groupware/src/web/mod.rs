@@ -17,6 +17,7 @@ use axum::http::{header, HeaderMap, HeaderValue};
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 pub(crate) use body::Answers;
+use futures::future::BoxFuture;
 use lyxal_auth::models::ClientInfo;
 use lyxal_auth::services::{AppPasswordAttempt, AppProtocol};
 use lyxal_crypto::{SecretBytes, SecretString};
@@ -25,7 +26,7 @@ use lyxal_mail::net::{AccountGuard, AccountLimits};
 use lyxal_surreal::ToSql;
 use metrics::WebMetrics;
 use std::net::IpAddr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 use tokio_util::sync::CancellationToken;
 
@@ -48,6 +49,23 @@ pub(crate) struct Link {
     pub(crate) close: CancellationToken,
     /// Ses réponses longues.
     pub(crate) answers: Answers,
+    /// Ce qui la sert après HTTP.
+    pub(crate) upgraded: Upgraded,
+}
+
+/// Suite d'une connexion qui quitte HTTP (WebSocket), servie par la tâche de la connexion : elle
+/// garde ainsi ses places et sa mémoire, et finit avec elle.
+#[derive(Clone, Default)]
+pub(crate) struct Upgraded(Arc<Mutex<Option<BoxFuture<'static, ()>>>>);
+
+impl Upgraded {
+    pub(crate) fn set(&self, next: BoxFuture<'static, ()>) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(next);
+    }
+
+    pub(crate) fn take(&self) -> Option<BoxFuture<'static, ()>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).take()
+    }
 }
 
 /// Entrée d'un site : qui peut s'y connecter, et à quel rythme.
@@ -114,6 +132,13 @@ impl Door {
 
     /// Place d'une requête de la personne connectée `identity`, dans ses limites.
     pub(crate) fn limit(&self, identity: &str) -> Result<AccountGuard, Refused> {
+        let guard = self.place(identity)?;
+        self.metrics.count("logins.accepted", 1);
+        Ok(guard)
+    }
+
+    /// Comme [`Self::limit`], pour une requête d'une connexion déjà admise.
+    pub(crate) fn place(&self, identity: &str) -> Result<AccountGuard, Refused> {
         let guard = self.limits.acquire(identity).ok_or_else(|| {
             self.metrics.count("limited.concurrent", 1);
             Refused::Concurrent(RETRY_CONCURRENT)
@@ -122,7 +147,6 @@ impl Door {
             self.metrics.count("limited.requests", 1);
             return Err(Refused::Requests(delay));
         }
-        self.metrics.count("logins.accepted", 1);
         Ok(guard)
     }
 

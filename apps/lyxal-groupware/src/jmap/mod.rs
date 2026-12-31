@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! JMAP de l'hôte (README, §4 terdecies) : le courrier sur l'écoute HTTPS `super::net::https`,
-//! pour le seul nom `jmap.host`. HTTP seulement ; les méthodes sont dans `lyxal_mail::jmap`.
+//! pour le seul nom `jmap.host`. HTTP et WebSocket seulement ; les méthodes sont dans `lyxal_mail::jmap`.
 //!
 //! | Adresse | Rôle |
 //! | :--- | :--- |
@@ -9,11 +9,16 @@
 //! | `POST /jmap/api` | requête |
 //! | `POST /jmap/upload/<compte>/` | fichier téléversé |
 //! | `GET /jmap/download/<compte>/<contenu>/<nom>?type=` | contenu |
+//! | `GET /jmap/eventsource/?types=&closeafter=&ping=` | changements ([`event_source`]) |
+//! | `GET /jmap/ws/` | WebSocket ([`web_socket`]) |
 //!
 //! Connexion, limites et mémoire : `crate::web`. Un contenu téléchargé vient d'inconnus : il est
 //! toujours une pièce jointe, d'un type que le navigateur ne devine pas, dans un bac à sable.
 
 mod error;
+mod event_source;
+mod push;
+mod web_socket;
 
 use crate::config::JmapSection;
 use crate::error::JMAP_UNAVAILABLE;
@@ -28,13 +33,15 @@ use axum::response::{IntoResponse, Response};
 use error::JmapError;
 use futures::StreamExt;
 use lyxal_auth::services::AppProtocol;
+use lyxal_mail::changes::ChangeHub;
 use lyxal_mail::jmap::service::{
     request_weight, CoreLimits, JmapServer, JmapUrls, Meter, Request as JmapRequest, RequestError,
 };
 use lyxal_mail::jmap::{Download, MailJmap, MailParts};
 use lyxal_mail::login::MAILBOX_PERMISSION;
-use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget, MemoryClass};
+use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget, MemoryClass, MemoryReservation};
 use lyxal_surreal::SurrealPool;
+use push::{Kind, Push};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -45,6 +52,8 @@ const WELL_KNOWN: &str = "/.well-known/jmap";
 const API: &str = "/jmap/api";
 const DOWNLOAD: &str = "/jmap/download/";
 const UPLOAD: &str = "/jmap/upload/";
+const EVENT_SOURCE: &str = "/jmap/eventsource/";
+const WEB_SOCKET: &str = "/jmap/ws/";
 /// Un téléversement est coupé sans octet pendant ce temps…
 const UPLOAD_IDLE: Duration = Duration::from_secs(30);
 /// … et après ce temps en tout.
@@ -71,6 +80,7 @@ pub(crate) struct JmapSite {
     mail: MailJmap,
     /// Places de téléversement de chaque compte.
     uploads: Arc<AccountLimits>,
+    push: Push,
     metrics: Arc<WebMetrics>,
 }
 
@@ -78,6 +88,8 @@ pub(crate) struct JmapSite {
 enum Route<'a> {
     Session,
     Api,
+    EventSource,
+    WebSocket,
     Upload {
         account: &'a str,
     },
@@ -108,6 +120,8 @@ impl<'a> Route<'a> {
         match path {
             WELL_KNOWN => Some(Self::Session),
             API => Some(Self::Api),
+            EVENT_SOURCE => Some(Self::EventSource),
+            WEB_SOCKET => Some(Self::WebSocket),
             _ => None,
         }
     }
@@ -116,6 +130,8 @@ impl<'a> Route<'a> {
         match self {
             Self::Session => "session",
             Self::Api => "api",
+            Self::EventSource => "eventsource",
+            Self::WebSocket => "websocket",
             Self::Upload { .. } => "upload",
             Self::Download { .. } => "download",
         }
@@ -124,7 +140,9 @@ impl<'a> Route<'a> {
     fn method(&self) -> Method {
         match self {
             Self::Api | Self::Upload { .. } => Method::POST,
-            Self::Session | Self::Download { .. } => Method::GET,
+            Self::Session | Self::EventSource | Self::WebSocket | Self::Download { .. } => {
+                Method::GET
+            }
         }
     }
 }
@@ -149,6 +167,7 @@ impl JmapSite {
         logins: AppLogins,
         budget: MemoryBudget,
         parts: MailParts,
+        hub: ChangeHub,
     ) -> Self {
         let host = host.to_ascii_lowercase();
         let limits = CoreLimits {
@@ -161,13 +180,14 @@ impl JmapSite {
             api: format!("{base}{API}"),
             download: format!("{base}{DOWNLOAD}{{accountId}}/{{blobId}}/{{name}}?type={{type}}"),
             upload: format!("{base}{UPLOAD}{{accountId}}/"),
-            // Adresse exigée dans une session, servie par le sous-lot 12h
             event_source: format!(
-                "{base}/jmap/eventsource/?types={{types}}&closeafter={{closeafter}}&ping={{ping}}"
+                "{base}{EVENT_SOURCE}?types={{types}}&closeafter={{closeafter}}&ping={{ping}}"
             ),
+            web_socket: format!("wss://{host}{WEB_SOCKET}"),
         };
         let metrics = Arc::new(WebMetrics::new("JMAP", JMAP_UNAVAILABLE.code));
         Self {
+            push: Push::new(section, hub, budget.clone(), metrics.clone()),
             host,
             door: Door {
                 logins,
@@ -201,20 +221,28 @@ impl JmapSite {
     pub(crate) fn snapshot(&self) -> BTreeMap<String, u64> {
         let mut values = self.metrics.snapshot();
         values.extend(self.mail.snapshot());
+        values.extend(self.push.hub.snapshot());
+        values.insert("push.open".into(), self.push.open().into());
         values
     }
 
     /// Réponse à une requête en HTTPS pour ce site.
-    pub(crate) async fn respond(&self, request: Request, link: &Link) -> Response {
+    pub(crate) async fn respond(self: &Arc<Self>, request: Request, link: &Link) -> Response {
         let mut record = Record::new(self.metrics.clone(), request.method());
-        let (parts, body) = request.into_parts();
-        let Some(route) = Route::of(parts.uri.path()) else {
+        let path = request.uri().path().to_owned();
+        let Some(route) = Route::of(&path) else {
             return refuse(JmapError::NotFound, record);
         };
         record.route = route.name();
-        if parts.method != route.method() {
+        if request.method() != route.method() {
             return refuse(JmapError::Method(route.method()), record);
         }
+        match route {
+            Route::EventSource => return self.event_source(request, link, record).await,
+            Route::WebSocket => return self.web_socket(request, link, record).await,
+            _ => {}
+        }
+        let (parts, body) = request.into_parts();
         let (session, mut guard) = match self.door.admit(&parts.headers, link).await {
             Ok(admitted) => admitted,
             Err(refused) => return refuse(refused.into(), record),
@@ -228,7 +256,7 @@ impl JmapSite {
             // L'affectation libère la place des requêtes
             guard = place;
         }
-        let request = Request::from_parts(parts.clone(), body);
+        let request = Request::from_parts(parts, body);
         let answered = self.answer(&route, request, session, link, &mut record);
         match answered.await {
             Ok(reply) => send(reply, guard, record, link),
@@ -238,6 +266,53 @@ impl JmapSite {
                 }
                 refuse(error, record)
             }
+        }
+    }
+
+    async fn event_source(&self, request: Request, link: &Link, mut record: Record) -> Response {
+        let (parts, _) = request.into_parts();
+        let parameters = match event_source::parameters(&parts.uri) {
+            Ok(parameters) => parameters,
+            Err(error) => return refuse(error, record),
+        };
+        let headers = &parts.headers;
+        match self.follow(Kind::EventSource, headers, link).await {
+            Ok(opened) => {
+                record.status = StatusCode::OK.as_u16();
+                let (first, rest, guard) =
+                    self.events(opened, parameters, headers, link.close.clone());
+                let body = body::stream(first, rest, None, guard, record, &link.answers);
+                let mut response = Response::new(body);
+                let headers = response.headers_mut();
+                let kind = HeaderValue::from_static("text/event-stream");
+                headers.insert(header::CONTENT_TYPE, kind);
+                headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+                response
+            }
+            Err(error) => refuse(error, record),
+        }
+    }
+
+    async fn web_socket(
+        self: &Arc<Self>,
+        mut request: Request,
+        link: &Link,
+        mut record: Record,
+    ) -> Response {
+        let response = match web_socket::handshake(&request) {
+            Ok(response) => response,
+            Err(error) => return refuse(error, record),
+        };
+        let upgrade = hyper::upgrade::on(&mut request);
+        let (parts, _) = request.into_parts();
+        match self.follow(Kind::WebSocket, &parts.headers, link).await {
+            Ok(opened) => {
+                record.status = response.status().as_u16();
+                let socket = web_socket::run(self.clone(), opened, upgrade, link.clone(), record);
+                link.upgraded.set(Box::pin(socket));
+                response
+            }
+            Err(error) => refuse(error, record),
         }
     }
 
@@ -279,6 +354,8 @@ impl JmapSite {
                     content: Content::Text(text.into(), meter),
                 })
             }
+            // Servies avant d'arriver ici
+            Route::EventSource | Route::WebSocket => Err(JmapError::Failed),
             Route::Upload { account } => self.upload(user, account, request, record).await,
             Route::Download {
                 account,
@@ -329,7 +406,7 @@ impl JmapSite {
     async fn read(
         &self,
         request: Request,
-        mut reservation: lyxal_mail::net::MemoryReservation,
+        mut reservation: MemoryReservation,
         record: &mut Record,
     ) -> Result<(JmapRequest, Meter), JmapError> {
         if !is_json(request.headers()) {
@@ -345,6 +422,18 @@ impl JmapSite {
         )
         .await?;
         record.received = bytes.len() as u64;
+        self.parse(bytes, reservation, |server, bytes| Ok(server.parse(bytes)?))
+            .await
+    }
+
+    /// Analyse un texte reçu, compté par `reservation`, dans la même borne ; hors de la boucle
+    /// asynchrone s'il est long.
+    async fn parse<T: Send + 'static>(
+        &self,
+        bytes: Vec<u8>,
+        reservation: MemoryReservation,
+        parse: impl FnOnce(&JmapServer, &[u8]) -> Result<T, JmapError> + Send + 'static,
+    ) -> Result<(T, Meter), JmapError> {
         let mut meter = Meter::new(reservation);
         let received = meter.used();
         let server = self.server.clone();
@@ -355,7 +444,7 @@ impl JmapSite {
                 return Err(RequestError::Limit("maxSizeRequest").into());
             }
             meter.take(weight)?;
-            let request = server.parse(&bytes)?;
+            let request = parse(&server, &bytes)?;
             drop(bytes);
             meter.release_to(meter.used().saturating_sub(received).max(1));
             Ok((request, meter))
@@ -592,6 +681,9 @@ mod tests {
             ("/jmap/upload/a", None),
             ("/jmap/upload/a/b/", None),
             ("/jmap/upload//", None),
+            ("/jmap/eventsource/", Some("eventsource")),
+            ("/jmap/ws/", Some("websocket")),
+            ("/jmap/ws", None),
         ] {
             assert_eq!(Route::of(path).map(|route| route.name()), name, "{path}");
             assert!(serves(path));

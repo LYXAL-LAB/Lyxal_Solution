@@ -132,10 +132,41 @@ RETURN (SELECT VALUE etats0 FROM ONLY passe:ids) == { mailbox: (SELECT VALUE mod
 
 -- test: contrôle du titulaire : compte, organisation, adresse principale et taille d'un message rendus, compte absent : celui de la session
 -- en tant que: jean
-RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("jean")), tenant: auth_organization:alpha, name: "jean@alpha.test", max_message_bytes: 52428800, may_send: false, sieve: { max_scripts: 32, max_script_bytes: 65536, max_redirects: 3 } }
+RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("jean")), tenant: auth_organization:alpha, name: "jean@alpha.test", max_message_bytes: 52428800, may_send: false, default_quota_bytes: NONE, sieve: { max_scripts: 32, max_script_bytes: 65536, max_redirects: 3 } }
     AND fn::mail_account_scope({ account: fn::essai_id("jean") }).ok
     AND fn::mail_account_scope({ account: "auth_identity:jean" }).error.code == "MAIL_INVALID_PARAMETERS"
     AND fn::mail_jmap_states({ compte: 1 }).error.code == "MAIL_INVALID_PARAMETERS";
+
+-- test: relecture des notifications : colonnes des requêtes LIVE, mêmes numéros que ceux du titulaire, compte absent ou d'une autre organisation à sa place
+{
+    LET $jean = type::record(fn::essai_id("jean"));
+    LET $states = fn::mail_jmap_states({ account: <string> $jean }).data;
+    LET $quota = fn::mail_quota_get({ account: <string> $jean }).data;
+    LET $read = fn::mail_change_states({ accounts: [$jean, mail_account:absent] });
+    LET $row = $read.data.accounts[0];
+    LET $objects = $read.data.objects[0];
+    RETURN $read.ok AND array::len($read.data.accounts) == 1 AND object::keys($row) == ["id", "modseq", "quota_bytes", "states", "used_bytes"]
+        AND $row.id == $jean AND $row.used_bytes == $quota.used_bytes AND $row.modseq == $jean.modseq
+        AND $row.states.{ mailbox, email, thread, delivery } == $states.{ mailbox, email, thread, delivery }
+        AND ($quota.quota_bytes ?? 0) == ($row.quota_bytes ?? fn::mail_account_scope({ account: <string> $jean }).data.default_quota_bytes ?? 0)
+        AND ($objects == NONE OR ($objects.id == fn::mail_object_state_key($jean) AND $objects.{ identity, submission, vacation, sieve } == $states.{ identity, submission, vacation, sieve }));
+};
+
+-- test: relecture des notifications : limites et formes des paramètres
+RETURN fn::mail_change_states({ accounts: [] }).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_change_states({}).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_change_states({ accounts: ["mail_account:jean"] }).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_change_states({ accounts: [auth_identity:jean] }).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_change_states({ accounts: array::range(0..501).map(|$n| type::record("mail_account", $n)) }).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_change_states({ accounts: array::range(0..500).map(|$n| type::record("mail_account", $n)) }).data == { accounts: [], objects: [] };
+
+-- test: relecture des notifications refusée à une personne, titulaire et administrateur compris
+-- en tant que: jean
+RETURN fn::mail_change_states({ accounts: [type::record(fn::essai_id("jean"))] }).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: relecture des notifications refusée à l'administrateur
+-- en tant que: admin
+RETURN fn::mail_change_states({ accounts: [type::record(fn::essai_id("jean"))] }).error.code == "MAIL_PERMISSION_DENIED";
 
 -- test: dossiers lus : compteurs de JMAP, abonnement, état du compte
 -- en tant que: jean

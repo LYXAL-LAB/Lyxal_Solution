@@ -174,6 +174,7 @@ mod tests {
                 remote: std::net::Ipv4Addr::LOCALHOST.into(),
                 close: CancellationToken::new(),
                 answers: Answers::default(),
+                upgraded: crate::web::Upgraded::default(),
             };
             let answers = link.answers.clone();
             let (kept, limits, counted) = (budget.clone(), accounts.clone(), metrics.clone());

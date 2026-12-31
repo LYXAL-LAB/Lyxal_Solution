@@ -18,7 +18,8 @@
 //! `STAT` d'une boîte de 50 000 messages ≤ 2 s (authentification et photographie comprises),
 //! `RETR` de 10 Kio p95 ≤ 60 ms.
 
-use lyxal_mail::imap::{ChangeHub, ImapConfig};
+use lyxal_mail::changes::ChangeHub;
+use lyxal_mail::imap::ImapConfig;
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::pop3::Pop3Config;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};

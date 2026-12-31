@@ -17,9 +17,15 @@ use lyxal_mail_proto::jmap::core::method::{account_id, CoreMethod};
 use lyxal_mail_proto::jmap::core::pointer::resolve_references;
 pub use lyxal_mail_proto::jmap::core::request::{CoreLimits, Request};
 use lyxal_mail_proto::jmap::core::request::{CreatedIds, Invocation, Response};
-use lyxal_mail_proto::jmap::core::session::{Account, CoreCapability, Session, CORE};
+use lyxal_mail_proto::jmap::core::session::{
+    Account, CoreCapability, Session, WebSocketCapability, CORE, WEBSOCKET,
+};
 use lyxal_mail_proto::jmap::core::types::Id;
+pub use lyxal_mail_proto::jmap::core::websocket::{
+    ClientMessage, MessageError, Refusal, ResponseMessage, SUBPROTOCOL,
+};
 use lyxal_surreal::SurrealPool;
+use serde::Serialize;
 use serde_json::{Map, Value};
 
 use crate::net::MemoryReservation;
@@ -236,6 +242,8 @@ pub struct JmapUrls {
     pub upload: String,
     /// EventSource (gabarit).
     pub event_source: String,
+    /// WebSocket (`wss://`).
+    pub web_socket: String,
 }
 
 /// Serveur JMAP : services inscrits, bornes et adresses.
@@ -256,6 +264,11 @@ impl JmapSession {
     /// Objet session.
     pub fn session(&self) -> &Session {
         &self.session
+    }
+
+    /// Vrai si aucun service n'a de compte pour la personne.
+    pub fn is_empty(&self) -> bool {
+        self.scopes.is_empty()
     }
 }
 
@@ -285,9 +298,25 @@ impl JmapServer {
         Request::parse(body, &self.limits, &names)
     }
 
+    /// Lit un message WebSocket (RFC 8887 §4.3).
+    ///
+    /// # Errors
+    ///
+    /// Refus du message, à écrire en réponse.
+    pub fn parse_message(&self, text: &[u8]) -> Result<ClientMessage, MessageError> {
+        let served = self.capabilities();
+        let names: Vec<&str> = served.keys().copied().collect();
+        ClientMessage::parse(text, &self.limits, &names)
+    }
+
     fn capabilities(&self) -> BTreeMap<&'static str, Value> {
         let core = serde_json::to_value(CoreCapability::new(self.limits)).unwrap_or_default();
-        let mut served = BTreeMap::from([(CORE, core)]);
+        let web_socket = WebSocketCapability {
+            url: self.urls.web_socket.clone(),
+            supports_push: true,
+        };
+        let web_socket = serde_json::to_value(web_socket).unwrap_or_default();
+        let mut served = BTreeMap::from([(CORE, core), (WEBSOCKET, web_socket)]);
         for service in &self.services {
             served.extend(service.capabilities());
         }
@@ -350,6 +379,43 @@ impl JmapServer {
         request: Request,
         meter: &mut Meter,
     ) -> Result<Vec<u8>, MethodError> {
+        let response = self.execute(session, request, meter).await;
+        let text = write_json(&response, meter)?;
+        drop(response);
+        // Il ne reste que le texte
+        meter.release_to(text.capacity() as u64);
+        Ok(text)
+    }
+
+    /// Comme [`Self::run`], la réponse étant un message WebSocket pour la requête `request_id`.
+    ///
+    /// # Errors
+    ///
+    /// Comme [`Self::run`].
+    pub async fn run_message(
+        &self,
+        session: &JmapSession,
+        request: Request,
+        request_id: Option<&str>,
+        meter: &mut Meter,
+    ) -> Result<Vec<u8>, MethodError> {
+        let response = self.execute(session, request, meter).await;
+        let message = ResponseMessage {
+            request_id,
+            response: &response,
+        };
+        let text = write_json(&message, meter)?;
+        drop(response);
+        meter.release_to(text.capacity() as u64);
+        Ok(text)
+    }
+
+    async fn execute(
+        &self,
+        session: &JmapSession,
+        request: Request,
+        meter: &mut Meter,
+    ) -> Response {
         let using: BTreeSet<String> = request.using.into_iter().collect();
         let mut responses: Vec<Invocation> = Vec::with_capacity(request.method_calls.len());
         let returns_created = request.created_ids.is_some();
@@ -385,16 +451,11 @@ impl JmapServer {
                 responses.push(answer(&mut call, name.to_owned(), result, call_id));
             }
         }
-        let response = Response {
+        Response {
             method_responses: responses,
             created_ids: returns_created.then_some(created),
             session_state: session.session.state.clone(),
-        };
-        let text = write_json(&response, meter)?;
-        drop(response);
-        // Il ne reste que le texte
-        meter.release_to(text.capacity() as u64);
-        Ok(text)
+        }
     }
 
     async fn call(
@@ -468,7 +529,7 @@ fn answer(
 }
 
 /// Écrit la réponse, chaque agrandissement du texte étant réservé d'abord.
-fn write_json(response: &Response, meter: &mut Meter) -> Result<Vec<u8>, MethodError> {
+fn write_json(response: &impl Serialize, meter: &mut Meter) -> Result<Vec<u8>, MethodError> {
     struct Text<'m> {
         bytes: Vec<u8>,
         meter: &'m mut Meter,
@@ -594,6 +655,7 @@ mod tests {
             download: String::new(),
             upload: String::new(),
             event_source: String::new(),
+            web_socket: String::new(),
         };
         let server = JmapServer::new(vec![Arc::new(Notes)], CoreLimits::default(), urls);
         let user = SurrealPool::from(surrealdb::Surreal::<surrealdb::engine::any::Any>::init());

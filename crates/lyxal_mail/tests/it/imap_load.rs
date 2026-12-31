@@ -19,7 +19,8 @@
 
 use async_trait::async_trait;
 use bytes::Bytes;
-use lyxal_mail::imap::{ChangeHub, ImapConfig};
+use lyxal_mail::changes::ChangeHub;
+use lyxal_mail::imap::ImapConfig;
 use lyxal_mail::login::{LoginAttempt, LoginRefusal, MailAuthenticator, MailUser};
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::{Delivery, DeliveryFlags, MailStore};

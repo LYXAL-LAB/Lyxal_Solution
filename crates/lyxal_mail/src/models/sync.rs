@@ -6,7 +6,9 @@
 //! `fn::mail_email_query_changes`).
 
 // `Value` : nommé par le code dérivé des types aplatis (`flatten`)
-use lyxal_surreal::{SurrealValue, Value};
+use std::collections::HashMap;
+
+use lyxal_surreal::{SurrealValue, ToSql, Value};
 
 use super::content::ContentLocation;
 use super::message::{MessageEnvelope, SearchNode};
@@ -34,6 +36,8 @@ pub struct AccountScope {
     pub max_message_bytes: i64,
     /// La personne a le droit d'envoyer (`mail.send`).
     pub may_send: bool,
+    /// Limite de l'organisation, pour un compte sans limite propre.
+    pub default_quota_bytes: Option<i64>,
     /// Limites des scripts Sieve.
     pub sieve: SieveBounds,
 }
@@ -47,6 +51,114 @@ pub struct SieveBounds {
     pub max_script_bytes: i64,
     /// Redirections par message au plus.
     pub max_redirects: i64,
+}
+
+/// Paramètres de `fn::mail_change_states`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct ChangeStatesParams {
+    /// Comptes à relire, 500 au plus.
+    pub accounts: Vec<MailRecordId>,
+}
+
+/// États des messages d'un compte (`mail_account.states`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, SurrealValue)]
+pub struct MailStates {
+    /// Dossiers, compteurs compris.
+    pub mailbox: i64,
+    /// Messages.
+    pub email: i64,
+    /// Fils.
+    pub thread: i64,
+    /// Messages remis.
+    pub delivery: i64,
+}
+
+/// Numéros et volume d'un compte, reçus d'une requête `LIVE` ou relus. Une fiche supprimée peut
+/// arriver sans ses champs.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct AccountChange {
+    /// Numéro de modification du compte.
+    #[surreal(default)]
+    pub modseq: Option<i64>,
+    /// États JMAP de ses messages.
+    #[surreal(default)]
+    pub states: Option<MailStates>,
+    /// Octets pris.
+    #[surreal(default)]
+    pub used_bytes: Option<i64>,
+    /// Limite propre au compte.
+    #[surreal(default)]
+    pub quota_bytes: Option<i64>,
+}
+
+/// Numéros des autres objets d'un compte (`mail_object_state`).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct ObjectChange {
+    /// Identités d'envoi.
+    #[surreal(default)]
+    pub identity: Option<i64>,
+    /// Envois.
+    #[surreal(default)]
+    pub submission: Option<i64>,
+    /// Réponse d'absence.
+    #[surreal(default)]
+    pub vacation: Option<i64>,
+    /// Scripts Sieve.
+    #[surreal(default)]
+    pub sieve: Option<i64>,
+}
+
+/// Compte reçu d'une requête `LIVE` ou relu par `fn::mail_change_states`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct AccountChangeRow {
+    /// Compte.
+    pub id: MailRecordId,
+    /// Ses numéros.
+    #[surreal(flatten)]
+    pub change: AccountChange,
+}
+
+/// Fiche des autres objets d'un compte.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct ObjectChangeRow {
+    /// Fiche, à la clé du compte.
+    pub id: MailRecordId,
+    /// Ses numéros.
+    #[surreal(flatten)]
+    pub change: ObjectChange,
+}
+
+impl ObjectChangeRow {
+    /// Compte de la fiche.
+    pub fn account(&self) -> MailRecordId {
+        MailRecordId::new("mail_account", self.id.key.clone())
+    }
+}
+
+/// Résultat de `fn::mail_change_states`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct ChangeStates {
+    /// Comptes trouvés.
+    pub accounts: Vec<AccountChangeRow>,
+    /// Leurs autres objets, pour ceux qui en ont.
+    pub objects: Vec<ObjectChangeRow>,
+}
+
+impl ChangeStates {
+    /// Numéros de chaque compte trouvé, par `mail_account:<clé>`.
+    pub fn by_account(self) -> HashMap<String, (AccountChange, Option<ObjectChange>)> {
+        let mut found: HashMap<_, _> = self
+            .accounts
+            .into_iter()
+            .map(|row| (row.id.to_sql(), (row.change, None)))
+            .collect();
+        for row in self.objects {
+            if let Some((_, objects)) = found.get_mut(&row.account().to_sql()) {
+                *objects = Some(row.change);
+            }
+        }
+        found
+    }
 }
 
 /// États JMAP d'un compte : numéro de modification du dernier changement de chaque type.

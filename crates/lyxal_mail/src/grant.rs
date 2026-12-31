@@ -97,6 +97,7 @@ pub struct AccountGrant {
     name: Option<String>,
     max_message_bytes: u64,
     may_send: bool,
+    default_quota_bytes: Option<i64>,
     sieve: SieveBounds,
 }
 
@@ -130,6 +131,7 @@ impl AccountGrant {
             name: scope.name,
             max_message_bytes: u64::try_from(scope.max_message_bytes).unwrap_or_default(),
             may_send: scope.may_send,
+            default_quota_bytes: scope.default_quota_bytes,
             sieve: scope.sieve,
         })
     }
@@ -163,6 +165,11 @@ impl AccountGrant {
     /// envoi.
     pub fn may_send(&self) -> bool {
         self.may_send
+    }
+
+    /// Limite de l'organisation, pour un compte sans limite propre.
+    pub fn default_quota_bytes(&self) -> Option<i64> {
+        self.default_quota_bytes
     }
 
     /// Paramètres d'une lecture de tout le compte ([`MailStore::jmap_states`],

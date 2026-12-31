@@ -37,7 +37,7 @@ use lyxal_mail::login::{
 };
 use lyxal_mail::net::MailProtocol;
 use lyxal_mail::MailStore;
-use lyxal_surreal::SurrealPool;
+use lyxal_surreal::{SurrealPool, ToSql};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -135,6 +135,7 @@ impl AppLogins {
         Ok(UserSession {
             service: self.service.clone(),
             persons: self.persons.clone(),
+            renew_at: renew_at(&login),
             login,
             permissions: permissions.to_vec(),
             opened: None,
@@ -150,13 +151,16 @@ pub struct UserSession {
     login: AppPasswordLogin,
     /// Permissions du protocole, contrôlées de nouveau à chaque renouvellement.
     permissions: Vec<&'static str>,
-    opened: Option<Opened>,
+    /// Quand renouveler le jeton d'accès.
+    renew_at: Instant,
+    /// Client authentifié par ce jeton.
+    opened: Option<SurrealPool>,
 }
 
-/// Client authentifié par le jeton de l'utilisateur, et quand renouveler ce jeton.
-struct Opened {
-    client: SurrealPool,
-    renew_at: Instant,
+/// Quand renouveler un jeton reçu à l'instant.
+fn renew_at(login: &AppPasswordLogin) -> Instant {
+    let valid_for = Duration::from_secs(u64::try_from(login.expires_in).unwrap_or(0));
+    Instant::now() + valid_for.saturating_sub(RENEW_MARGIN)
 }
 
 impl UserSession {
@@ -165,21 +169,48 @@ impl UserSession {
         &self.login.session
     }
 
+    /// Mot de passe d'application de la session : `auth_app_password:<clé>`.
+    pub(crate) fn app_password(&self) -> String {
+        self.login.app_password.to_sql()
+    }
+
     /// Client SurrealDB au nom de l'utilisateur, jeton renouvelé avant son expiration. Un
     /// renouvellement en échec sera refait au prochain appel ; la session périmée n'est jamais
     /// rendue.
     pub async fn client(&mut self) -> Result<SurrealPool, LoginRefusal> {
-        if let Some(opened) = &self.opened {
-            if Instant::now() < opened.renew_at {
-                return Ok(opened.client.clone());
-            }
-            self.login = self.service.renew(&self.login).await.map_err(|error| {
+        if Instant::now() >= self.renew_at {
+            return self.renewed().await;
+        }
+        if let Some(client) = &self.opened {
+            return Ok(client.clone());
+        }
+        match self.connect().await {
+            // La base refuse aussi le jeton d'un accès révoqué : le renouvellement les distingue
+            Err(LoginRefusal::Unavailable) => self.renewed().await,
+            connected => connected,
+        }
+    }
+
+    /// Oublie le client, que le prochain appel rouvrira. La base compte les sessions ouvertes sur
+    /// la connexion commune aux personnes : une attente n'en garde pas.
+    pub(crate) fn release(&mut self) {
+        self.opened = None;
+    }
+
+    /// Comme [`Self::client`], avec un jeton neuf : les droits de la personne ont pu changer.
+    pub(crate) async fn renewed(&mut self) -> Result<SurrealPool, LoginRefusal> {
+        self.login =
+            self.service.renew(&self.login).await.map_err(|error| {
                 refused(&error, "renouvellement du jeton d'une session en échec")
             })?;
-            if !permitted(&self.login, &self.permissions) {
-                return Err(LoginRefusal::Forbidden);
-            }
+        if !permitted(&self.login, &self.permissions) {
+            return Err(LoginRefusal::Forbidden);
         }
+        self.renew_at = renew_at(&self.login);
+        self.connect().await
+    }
+
+    async fn connect(&mut self) -> Result<SurrealPool, LoginRefusal> {
         let session = self
             .persons
             .open(self.login.access_token.expose_secret())
@@ -189,11 +220,7 @@ impl UserSession {
                 LoginRefusal::Unavailable
             })?;
         let client = SurrealPool::from(session);
-        let valid_for = Duration::from_secs(u64::try_from(self.login.expires_in).unwrap_or(0));
-        self.opened = Some(Opened {
-            client: client.clone(),
-            renew_at: Instant::now() + valid_for.saturating_sub(RENEW_MARGIN),
-        });
+        self.opened = Some(client.clone());
         Ok(client)
     }
 }

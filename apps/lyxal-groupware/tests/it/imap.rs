@@ -7,7 +7,7 @@
 //! permis au mot de passe, permission `mail.mailbox.access`) ; session de l'utilisateur ouverte sous son jeton ; message déposé par
 //! `APPEND`, chiffré par le stockage de l'hôte, relu par `FETCH` ; démarrage refusé sans clé
 //! applicative avec une écoute `imap` ; veille (`IDLE`, sous-lot 8d) réveillée par la requête
-//! `LIVE` du worker `lyxal_mail:mail.imap_changes` de l'hôte ; mesures `/metrics`.
+//! `LIVE` du worker `lyxal_mail:mail.changes` de l'hôte ; mesures `/metrics`.
 
 use crate::mail_service::{test_master_key, MASTER_KEY_VAR};
 use crate::submission::{people, start, tls, Stream, APPLICATION_KEY_VAR, JEAN_LOGIN};
@@ -19,7 +19,7 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
 
 /// Client IMAP d'essai, en clair puis chiffré.
-struct Client {
+pub(crate) struct Client {
     stream: BufReader<Box<dyn Stream>>,
 }
 
@@ -33,7 +33,7 @@ impl Client {
         (client, greeting)
     }
 
-    async fn implicit(address: SocketAddr) -> (Self, String) {
+    pub(crate) async fn implicit(address: SocketAddr) -> (Self, String) {
         let stream = TcpStream::connect(address).await.expect("connexion");
         let mut client = Self {
             stream: BufReader::new(Box::new(tls(stream).await)),
@@ -52,7 +52,7 @@ impl Client {
     }
 
     /// Une ligne, littéraux compris.
-    async fn line(&mut self) -> String {
+    pub(crate) async fn line(&mut self) -> String {
         let mut text = String::new();
         loop {
             let mut line = String::new();
@@ -81,13 +81,13 @@ impl Client {
         }
     }
 
-    async fn send(&mut self, text: &str) {
+    pub(crate) async fn send(&mut self, text: &str) {
         let stream = self.stream.get_mut();
         stream.write_all(text.as_bytes()).await.expect("écriture");
         stream.flush().await.expect("écriture");
     }
 
-    async fn command(&mut self, tag: &str, command: &str) -> String {
+    pub(crate) async fn command(&mut self, tag: &str, command: &str) -> String {
         self.send(&format!("{tag} {command}\r\n")).await;
         let mut lines = Vec::new();
         loop {

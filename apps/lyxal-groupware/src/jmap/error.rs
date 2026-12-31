@@ -12,7 +12,7 @@ use crate::web::body::BodyError;
 use crate::web::{retry_after, Refused, CHALLENGE, RETRY_UNAVAILABLE};
 use axum::http::{header, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
-use lyxal_mail::jmap::service::{MethodError, MethodErrorKind, RequestError};
+use lyxal_mail::jmap::service::{MethodError, MethodErrorKind, Refusal, RequestError};
 use lyxal_mail::jmap::UploadError;
 use serde_json::json;
 use std::time::Duration;
@@ -46,6 +46,15 @@ pub(super) enum JmapError {
     Method(Method),
     /// Mémoire, base ou clés indisponibles.
     Unavailable,
+    /// Nœud plein de connexions de notification, ou trop occupé à en ouvrir ; attente demandée.
+    Busy(Duration),
+    /// Trop de connexions de notification pour ce compte ou cette personne : limite, et attente
+    /// demandée.
+    TooManyStreams(&'static str, Duration),
+    /// WebSocket demandé par un navigateur.
+    Origin,
+    /// Demande qui n'est pas une ouverture de WebSocket version 13 en HTTP/1.1.
+    Upgrade,
     /// Échec imprévu, déjà au journal.
     Failed,
 }
@@ -59,28 +68,58 @@ impl JmapError {
             | Self::UploadTooLarge => Some(JMAP_TOO_LARGE),
             Self::Request(_) | Self::Broken => Some(JMAP_BAD_REQUEST),
             Self::Unauthorized => Some(JMAP_UNAUTHORIZED),
-            Self::Concurrent(_) | Self::ConcurrentUpload(_) | Self::RateLimited(_) => {
-                Some(JMAP_RATE_LIMITED)
-            }
-            Self::Unavailable | Self::Failed => Some(JMAP_UNAVAILABLE),
-            Self::OverQuota | Self::Timeout | Self::NotFound | Self::Method(_) => None,
+            Self::Concurrent(_)
+            | Self::ConcurrentUpload(_)
+            | Self::RateLimited(_)
+            | Self::TooManyStreams(..) => Some(JMAP_RATE_LIMITED),
+            Self::Unavailable | Self::Busy(_) | Self::Failed => Some(JMAP_UNAVAILABLE),
+            Self::OverQuota
+            | Self::Timeout
+            | Self::NotFound
+            | Self::Method(_)
+            | Self::Origin
+            | Self::Upgrade => None,
         }
     }
 
-    fn status(&self) -> StatusCode {
+    pub(super) fn status(&self) -> StatusCode {
         match self {
             Self::Request(_) | Self::Broken => StatusCode::BAD_REQUEST,
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
-            Self::Concurrent(_) | Self::ConcurrentUpload(_) | Self::RateLimited(_) => {
-                StatusCode::TOO_MANY_REQUESTS
-            }
+            Self::Concurrent(_)
+            | Self::ConcurrentUpload(_)
+            | Self::RateLimited(_)
+            | Self::TooManyStreams(..) => StatusCode::TOO_MANY_REQUESTS,
             Self::OverQuota => StatusCode::INSUFFICIENT_STORAGE,
             Self::ResponseTooLarge | Self::UploadTooLarge => StatusCode::PAYLOAD_TOO_LARGE,
             Self::Timeout => StatusCode::REQUEST_TIMEOUT,
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::Method(_) => StatusCode::METHOD_NOT_ALLOWED,
-            Self::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
+            Self::Unavailable | Self::Busy(_) => StatusCode::SERVICE_UNAVAILABLE,
+            Self::Origin => StatusCode::FORBIDDEN,
+            Self::Upgrade => StatusCode::UPGRADE_REQUIRED,
             Self::Failed => StatusCode::INTERNAL_SERVER_ERROR,
+        }
+    }
+}
+
+impl JmapError {
+    /// Le même refus, dans un message WebSocket.
+    pub(super) fn refusal(&self) -> Refusal {
+        match self {
+            Self::Request(error) => Refusal::Request(*error),
+            Self::Concurrent(_) => Refusal::Request(RequestError::Limit("maxConcurrentRequests")),
+            _ => Refusal::Status(self.status().as_u16()),
+        }
+    }
+}
+
+impl From<Refusal> for JmapError {
+    fn from(refusal: Refusal) -> Self {
+        match refusal {
+            Refusal::Request(error) => Self::Request(error),
+            // Écrit par l'hôte seul, jamais lu d'un message
+            Refusal::Status(_) => Self::Failed,
         }
     }
 }
@@ -156,6 +195,7 @@ impl IntoResponse for JmapError {
             Self::Concurrent(_) => limit("maxConcurrentRequests"),
             Self::ConcurrentUpload(_) => limit("maxConcurrentUpload"),
             Self::UploadTooLarge => limit("maxSizeUpload"),
+            Self::TooManyStreams(name, _) => limit(name),
             _ => problem(
                 status,
                 &json!({
@@ -170,11 +210,20 @@ impl IntoResponse for JmapError {
             Self::Unauthorized => {
                 headers.insert(header::WWW_AUTHENTICATE, CHALLENGE);
             }
-            Self::Concurrent(delay) | Self::ConcurrentUpload(delay) | Self::RateLimited(delay) => {
+            Self::Concurrent(delay)
+            | Self::ConcurrentUpload(delay)
+            | Self::RateLimited(delay)
+            | Self::TooManyStreams(_, delay)
+            | Self::Busy(delay) => {
                 headers.insert(header::RETRY_AFTER, retry_after(delay));
             }
             Self::Unavailable => {
                 headers.insert(header::RETRY_AFTER, retry_after(RETRY_UNAVAILABLE));
+            }
+            Self::Upgrade => {
+                headers.insert(header::CONNECTION, HeaderValue::from_static("Upgrade"));
+                headers.insert(header::UPGRADE, HeaderValue::from_static("websocket"));
+                headers.insert(header::SEC_WEBSOCKET_VERSION, HeaderValue::from(13));
             }
             Self::Method(allowed) => {
                 if let Ok(allowed) = HeaderValue::from_str(allowed.as_str()) {
