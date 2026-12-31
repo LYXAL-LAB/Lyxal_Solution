@@ -159,7 +159,9 @@ pub(super) fn add_instance(
         return Err(ConvertError::invalid("recurrenceId"));
     }
     let last = view.objects.iter().filter_map(|one| one.trace.main.id);
-    let last = last.filter_map(|id| view.calendar.component(id)).next_back();
+    let last = last
+        .filter_map(|id| view.calendar.component(id))
+        .next_back();
     let last = last.ok_or_else(|| ConvertError::invalid(""))?.end();
     let lines = bare_event(wanted)?.into_iter();
     let lines = lines.map(|line| Edit::insert_after(last, line)).collect();
