@@ -88,7 +88,6 @@ class PagedLists(unittest.TestCase):
                 (directory / "services" / "a.json").write_text(json.dumps({"operations": [
                     {"id": "widget_list", "http": {"query": query}, **more}]}), encoding="utf-8")
                 (directory / "generate.toml").write_text(settings, encoding="utf-8")
-                self.assertEqual(check.reviews_left(directory), settings.count(check.TO_REVIEW))
                 return len(check.unlisted_pages(directory, directory))
 
         for name in ("after", "pageNumber", "page[after]", "startIndex", "continuation_token"):
@@ -99,7 +98,7 @@ class PagedLists(unittest.TestCase):
         self.assertEqual(failures({"after": "input.x"}, id="widget_get"), 0)
         self.assertEqual(failures({"after": "input.x"}, functions={"response": "fn::x"}), 0)
         self.assertEqual(failures({"after": "input.x"}, pagination={"style": "none"}), 1)
-        accepted = '[pagination.exceptions]\nwidget_list = "à examiner au lot F7"\n'
+        accepted = '[pagination.exceptions]\nwidget_list = "after est une date voulue par l'appelant"\n'
         self.assertEqual(failures({"after": "input.x"}, accepted), 0)
         self.assertEqual(failures({"limit": "input.x"}, accepted), 1)
 

@@ -187,6 +187,9 @@ redact = ["url", "urlExpiresAt", "urlExpiryTime", "downloadUrl", "downloadUrlExp
 
 # Un flux rend toujours un curseur : la fin de liste se lit dans hasNextPage
 [pagination.operations]
+asset_location_list = { style = "cursor_param", param = "startingAfter", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+asset_reefer_list = { style = "cursor_param", param = "startingAfter", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+trailer_assignment_list = { style = "cursor_param", param = "startingAfter", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
 document_type_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
 document_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
 form_submission_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
@@ -903,10 +906,6 @@ webhook_get = "Get a webhook"
 webhook_list = "List webhooks"
 
 # Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
-[pagination.exceptions]
-asset_location_list = "à examiner au lot F7"
-asset_reefer_list = "à examiner au lot F7"
-trailer_assignment_list = "à examiner au lot F7"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

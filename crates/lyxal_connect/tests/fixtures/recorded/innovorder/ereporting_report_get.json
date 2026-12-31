@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1,
+    "date": "2026-01-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/ereporting/reports",
+    "query": {
+      "restaurantId": "1",
+      "date": "2026-01-15"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "date": "2026-09-03",
+      "restaurantId": "123",
+      "reconciled": true,
+      "orders": [
+        {
+          "category": "SERVICES_VAT",
+          "currency": "EUR",
+          "total": 1234.5,
+          "taxAmount": 112.23,
+          "totalOrders": 87,
+          "taxDueDateTypeCode": "432",
+          "taxes": [
+            {
+              "taxRate": 10,
+              "taxAmount": 112.23,
+              "totalExclTax": 1122.27,
+              "totalInclTax": 1234.5
+            }
+          ]
+        }
+      ],
+      "payments": [
+        {
+          "paymentMethodId": "CreditCard",
+          "paymentMethodName": "Carte bancaire",
+          "currency": "EUR",
+          "taxRate": 10,
+          "taxAmount": 80.5,
+          "total": 885.5
+        }
+      ]
+    }
+  },
+  "output": {
+    "date": "2026-09-03",
+    "restaurantId": "123",
+    "reconciled": true,
+    "orders": [
+      {
+        "category": "SERVICES_VAT",
+        "currency": "EUR",
+        "total": 1234.5,
+        "taxAmount": 112.23,
+        "totalOrders": 87,
+        "taxDueDateTypeCode": "432",
+        "taxes": [
+          {
+            "taxRate": 10,
+            "taxAmount": 112.23,
+            "totalExclTax": 1122.27,
+            "totalInclTax": 1234.5
+          }
+        ]
+      }
+    ],
+    "payments": [
+      {
+        "paymentMethodId": "CreditCard",
+        "paymentMethodName": "Carte bancaire",
+        "currency": "EUR",
+        "taxRate": 10,
+        "taxAmount": 80.5,
+        "total": 885.5
+      }
+    ]
+  }
+}

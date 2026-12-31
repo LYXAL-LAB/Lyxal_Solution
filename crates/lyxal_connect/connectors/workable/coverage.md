@@ -100,7 +100,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `reviews` | `survey_answer_list` | `GET /surveys/{id}/answers` | read | offset_limit | json_pointer |
 | `reviews` | `survey_get` | `GET /surveys/{id}` | read | — | json_pointer |
 | `reviews` | `survey_list` | `GET /surveys` | read | offset_limit | json_pointer |
-| `reviews` | `survey_outcome_list` | `GET /surveys/{id}/outcomes` | read | — | json_pointer |
+| `reviews` | `survey_outcome_list` | `GET /surveys/{id}/outcomes` | read | offset_limit | json_pointer |
 | `reviews` | `survey_template_create` | `POST /surveys/templates` | write | — | json_pointer |
 | `reviews` | `survey_template_get` | `GET /surveys/templates/{id}` | read | — | json_pointer |
 | `reviews` | `survey_template_list` | `GET /surveys/templates` | read | offset_limit | json_pointer |

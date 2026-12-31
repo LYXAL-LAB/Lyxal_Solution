@@ -37,7 +37,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `organization` | `business_hours_get` | `GET /settings/business_hours` | read | — | json_pointer |
 | `organization` | `currency_get` | `GET /org/currencies/{currency}` | read | — | json_pointer |
 | `organization` | `currency_list` | `GET /org/currencies` | read | — | json_pointer |
-| `organization` | `holiday_list` | `GET /settings/holidays` | read | — | json_pointer |
+| `organization` | `holiday_list` | `GET /settings/holidays` | read | page_number | json_pointer |
 | `organization` | `profile_get` | `GET /settings/profiles/{id}` | read | — | json_pointer |
 | `organization` | `profile_list` | `GET /settings/profiles` | read | page_number | json_pointer |
 | `organization` | `role_get` | `GET /settings/roles/{role}` | read | — | json_pointer |

@@ -46,7 +46,7 @@
         AND ($call(401, [{ "$dataCode": "AccessTokenExpired" }])).error.details == { status: 401, provider_code: "AccessTokenExpired" };
 };
 
--- test: document_changes : premier passage, depuis le curseur, page suivante, dernière page, réponse sans date refusée
+-- test: document_changes : premier passage, depuis le curseur, page suivante relue depuis la dernière date rendue, dernière page, réponse sans date refusée
 -- en tant que: runner
 {
     LET $input_first = { resource: "sales_invoices" };
@@ -58,8 +58,12 @@
         AND ($ask($input_next, { page: 3 })).query == { attributes: "updated_at,date", updated_or_created_since: "2026-12-01T08:00:00Z", sort: "updated_at:asc", items_per_page: "100", page: "3" }
         AND ($ask($input_next, NONE)).headers == { "x-business": "f99d7e3bdd4ae1b27610e262261e1a53" }
         AND ($call($input_first, NONE, 40, [$row])).data == { output: { items: [{ key: "f1|2026-12-01T10:00:00Z", at: "2026-12-01T10:00:00Z", type: "sales_invoices", data: { id: "f1", resource: "sales_invoices", updated_at: "2026-12-01T10:00:00Z", date: "2026-11-30" } }], cursor: "2026-12-01T10:00:00Z" } }
-        AND ($call($input_next, NONE, 101, [$row])).data.next == { page: 2, top: "2026-12-01T10:00:00Z" }
+        AND ($call($input_next, NONE, 101, [$row])).data.next == { top: "2026-12-01T10:00:00Z", since: "2026-12-01T10:00:00Z", page: 1 }
+        AND ($call($input_next, { top: "2026-12-01T10:00:00Z", since: "2026-12-01T10:00:00Z", page: 1 }, 101, [$row])).data.next == { top: "2026-12-01T10:00:00Z", since: "2026-12-01T10:00:00Z", page: 2 }
+        AND ($ask($input_next, { top: "2026-12-01T10:00:00Z", since: "2026-12-01T10:00:00Z", page: 1 })).query.updated_or_created_since = "2026-12-01T10:00:00Z"
         AND ($call($input_next, NONE, 101, [$row])).data.output.cursor IS NONE
+        -- Ordre demandé non suivi : numéro de page, jamais un saut à la plus grande date
+        AND ($call($input_next, NONE, 101, [$row, object::extend($row, { id: "f2", updated_at: "2026-12-01T09:00:00Z" })])).data.next == { top: "2026-12-01T10:00:00Z", since: "2026-12-01T08:00:00Z", page: 2 }
         AND ($call($input_next, { page: 2, top: "2026-12-01T11:00:00Z" }, 101, [$row])).data.output.cursor = "2026-12-01T11:00:00Z"
         AND ($call($input_next, { page: 2 }, 101, [$row])).data.next IS NONE
         AND ($call($input_next, NONE, 0, [])).data == { output: { items: [], cursor: "2026-12-01T08:00:00Z" } }

@@ -294,7 +294,10 @@ Options de la pagination (lot F1) :
 * **Liste contrôlée** (lot P12) : `items`, sinon `output.pointer`, doit désigner une liste dans la réponse enregistrée de
   l'opération. Une opération `*_list` qui a une entrée de page (`after`, `before`, `cursor`, `offset`, `page`…) déclare
   sa suite. La CI refuse les deux cas sinon, sauf raison écrite dans `[pagination.exceptions]` des réglages :
-  `{ <opération> = "<raison>" }`. Elle compte et affiche les raisons « à examiner au lot F7 ».
+  `{ <opération> = "<raison>" }`.
+* **Déclencheur lu par date de modification** (lot F7) : un élément modifié pendant la lecture passe en fin de liste et décale
+  les numéros de page. La page suivante se relit depuis la dernière date rendue (borne comprise, doublons écartés par la clé) ; le
+  numéro n'avance que si la page entière porte cette date (`gitlab`, `sage_accounting`).
 * **`max_rank`** (`page_number`, `offset_limit` avec `size`, lot F5) : rang au-delà duquel le service
   refuse de lire (10 000 pour Opendatasoft). La page qui le dépasserait n'est pas demandée ; si elle
   pouvait exister, la sortie de l'appel porte `truncated: true`.

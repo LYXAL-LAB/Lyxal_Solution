@@ -260,9 +260,6 @@ def pointed(value, pointer: str):
 PAGE_INPUTS = {"after", "before", "cursor", "offset", "page", "page_number", "page_index", "page_token", "page_cursor",
                "skip", "start", "start_at", "start_index", "starting_after", "next_token", "next_page", "next_cursor",
                "from_id", "since_id", "continuation_token"}
-# Raison provisoire d'une liste dont la documentation n'a pas encore été relue, comptée à chaque passage ; le lot F7
-# la ramène à zéro et la retire
-TO_REVIEW = "à examiner au lot F7"
 # Raisons des connecteurs écrits à la main, qui n'ont pas de generate.toml
 WRITTEN_BY_HAND = {
     "moodle": {"assignment_submission_list": "before est la date de remise la plus récente demandée, pas une page : liste entière"},
@@ -296,12 +293,6 @@ def page_inputs(operation: dict) -> list[str]:
     http = operation.get("http") or {}
     walk({"query": http.get("query"), "body": http.get("body")})
     return sorted(bound & PAGE_INPUTS)
-
-
-def reviews_left(directory: Path) -> int:
-    """Listes dont la raison est encore `TO_REVIEW`."""
-    reasons = pagination_exceptions(directory)
-    return sum(reason == TO_REVIEW for reason in reasons.values()) if isinstance(reasons, dict) else 0
 
 
 def unlisted_pages(directory: Path, cases: Path | None = None) -> list[str]:
@@ -440,7 +431,6 @@ def main() -> int:
         )
     print(f"Paquets : {len(connectors)} acceptés attendus (dont {len(generated)} généré(s)), "
           f"{len(refused)} refus attendus, {len(packages_refused)} paquet(s) refusé(s) attendu(s), {len(accepted)} acceptés d'essai ; primitives du Core permises : {len(embedded)}.")
-    print(f"Listes à examiner au lot F7 : {sum(map(reviews_left, connectors))}.")
     print(f"Échecs : {len(failures)}.")
     for failure in failures:
         print(f"::error::{failure}")

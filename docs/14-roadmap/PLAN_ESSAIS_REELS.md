@@ -1147,7 +1147,7 @@ La ligne 🛑 toucherait de vraies personnes : on ne branche rien sans l'accord 
 | F27 | **Hostaway (locations saisonnières)** `hostaway` | La [page des prix](https://www.hostaway.com/pricing/), qui mène à une demande de démonstration. Objet : « Software company: test account for the public API ». Pas à pas ci-dessous | `Account ID`, `API key` | aucun choix : la clé ouvre tout le compte | 1 logement **non publié**, 2 réservations | non : Lyxal relit la liste | ✉️ 💶 prix non affiché | ✔ 30/12/2026 ; à vérifier : champs du formulaire |
 | F28 | **Lightspeed Restaurant (caisse de restaurant, K-Series)** `lightspeed_restaurant` | 🧪 Le [formulaire des partenaires](https://www.lightspeedhq.com/partners/partner-application/) : nom, courriel, entreprise, téléphone. Puis le [portail des développeurs](https://developer-portal.lsk-demo.app), ouvert aux partenaires acceptés. Pas à pas ci-dessous | `Client ID`, `Client Secret` de l'environnement d'**essai** | toutes celles que le portail propose ; adresse de retour | 1 établissement de démonstration, 2 ventes | non : Lyxal relit la liste | ✉️ premier contact sous 24 heures ouvrées ; coût non affiché | ✔ 31/12/2026 |
 | F29 | **TheFork (réservation de restaurant)** `thefork` | La [documentation](https://docs.thefork.io/B2B-API/introduction) ne donne pas de contact. Pas à pas ci-dessous. Objet : « B2B API access for a software editor » | `client_id`, `client_secret` ; numéro du restaurant d'essai | aucun choix : TheFork fixe l'accès | 1 restaurant d'essai, 2 réservations | non : Lyxal relit la liste | ✉️ contrat ; prix et délai non affichés | ◐ 31/12/2026 ; à vérifier : l'adresse de contact |
-| F30 | **Innovorder (caisse et commande en ligne)** `innovorder` | 🧪 Écrire à **support@innovorder.fr**. Objet : « Éditeur de logiciel : compte d'intégration de préproduction ». Pas à pas ci-dessous | identifiant et mot de passe d'intégration, **préproduction** | lecture et écriture : commandes, cartes, stocks, clients | 1 restaurant d'essai, 5 produits, 2 commandes | non : Lyxal relit la liste | ✉️ prix et délai non affichés | ◐ 31/12/2026 ; adresse trouvée chez [Chift](https://docs.chift.eu/help/connectors/pos/innovorder), à confirmer |
+| F30 | **Innovorder (caisse et commande en ligne)** `innovorder` | 🧪 Écrire à **support@innovorder.fr**. Objet : « Éditeur de logiciel : compte d'intégration de préproduction ». Pas à pas ci-dessous | identifiant et mot de passe d'intégration, **préproduction** | lecture et écriture : commandes, cartes, stocks, clients, réservations ; e-reporting et trésorerie en lecture | 1 restaurant d'essai, 5 produits, 2 commandes, 1 créneau de réservation | non : Lyxal relit la liste | ✉️ prix et délai non affichés | ◐ 31/12/2026 ; adresse trouvée chez [Chift](https://docs.chift.eu/help/connectors/pos/innovorder), à confirmer |
 | F31 | **Back Market (vente de produits reconditionnés)** `back_market` | 🧪 Écrire à l'éditeur par le [site](https://www.backmarket.fr/). Objet : « Éditeur de logiciel : compte vendeur de préproduction ». Pas à pas ci-dessous | jeton d'API de la **préproduction** ; plateforme | aucun choix à faire | 3 annonces, 2 commandes de test | non : Lyxal relit la liste | ✉️ prix et délai non affichés | ◐ 31/12/2026 ; à vérifier : l'adresse de contact |
 | F32 | **Lengow (toutes les places de marché)** `lengow` | Écrire par le [site](https://www.lengow.com/fr/). Objet : « Éditeur de logiciel : compte de démonstration avec accès API ». Pas à pas ci-dessous | `Access token`, `Secret` ; numéro du compte | aucun choix à faire | 1 catalogue de 3 produits, 2 commandes | non : Lyxal relit la liste | ✉️ abonnement ; prix non affiché | ◐ 31/12/2026 |
 | F33 | **Colissimo (La Poste)** `colissimo` | Une offre [Colissimo Entreprise](https://www.colissimo.entreprise.laposte.fr/). Pas de compte de test : 🛑 **contrat à décider par le CTO**. Pas à pas ci-dessous | clé de connexion aux Web Services ; « Environnement : `sandbox` » | aucun choix à faire | 2 adresses inventées, 1 étiquette « DEMO » | non : rien n'est relu | ✉️ 💶 contrat ; une étiquette d'essai n'est pas facturée | ✔ 31/12/2026 |
@@ -1575,7 +1575,7 @@ s'ajoutent au parcours commun)
 | WordPress | liens de la page suivante ; suppression à la corbeille ou définitive |
 | Magento | option « standalone Bearer tokens », à activer par Claude ; écriture dans une vue ou dans toutes ; annulation refusée |
 | OVHcloud | connexion par compte de service ; politique IAM nécessaire ; durée de la connexion |
-| Infomaniak | limite de 60 appels par minute ; fin des listes ; forme de trois listes ; droits du jeton |
+| Infomaniak | limite de 60 appels par minute ; fin des listes ; forme de trois listes ; droits du jeton ; adresses de courrier : curseur de la page suivante |
 | Mailgun | formulaires simples acceptés |
 | Mailjet | tri et pages ; fin des listes ; erreurs ; région États-Unis |
 | MailerLite | bornes des tailles de page |
@@ -1584,7 +1584,7 @@ s'ajoutent au parcours commun)
 | Jotform | forme des réponses ; débit |
 | Typeform | l'adresse européenne `api.typeform.eu` n'est pas proposée : à noter si le compte en dépend |
 | Grist | refus de certaines opérations par OAuth ; tables internes |
-| Trello | clé et jeton créés à la main, envoyés dans l'en-tête |
+| Trello | clé et jeton créés à la main, envoyés dans l'en-tête ; membres et espaces d'une entreprise : suite des trois listes |
 | Algolia | identifiant en minuscules ; serveurs de secours |
 | PostHog | listes de personnes et de groupes ; droits de la clé |
 | Hunter | toute la description, et le refus quand on va trop vite |
@@ -1593,7 +1593,7 @@ s'ajoutent au parcours commun)
 | Attio | attente demandée quand on va trop vite ; dix opérations sans droit documenté |
 | Bitly | connexion par application ; liens contenant une barre oblique |
 | Tally, Baserow, Dropcontact | rien de particulier : parcours commun |
-| Google | **en premier** : une liste vide (Gmail, Contacts, Drive), une connexion limitée à Sheets, le partage d'un fichier Drive ; puis droits du compte de service et suivi de l'agenda |
+| Google | **en premier** : une liste vide (Gmail, Contacts, Drive), une connexion limitée à Sheets, le partage d'un fichier Drive ; puis droits du compte de service et suivi de l'agenda ; calques d'un livre : jeton de la page suivante |
 | Slack | page suivante des listes |
 | Légifrance | bac à sable d'abord (adresse de l'API à confirmer), puis adresse et point de connexion de production |
 | Judilibre | rien de particulier : parcours commun |
@@ -1604,7 +1604,7 @@ s'ajoutent au parcours commun)
 | ClickUp | jeton OAuth ; tailles de page ; vues ; couleurs d'étiquettes |
 | Todoist | droits accordés |
 | Linear | coût des grandes requêtes ; débit |
-| Discord | débit |
+| Discord | débit ; exceptions d'un événement et demandes d'adhésion : ordre et taille des pages |
 | Webflow | droits sur les offres d'emploi et les redirections |
 | Zoho CRM | coupure de l'accès ; écran d'accord redemandé ; droit sur les étiquettes |
 | Mailchimp | signature du webhook ; première réponse du compte |
@@ -1616,7 +1616,7 @@ s'ajoutent au parcours commun)
 | Swan | refus rendus par la banque ; signature et contenu du webhook ; jeton de projet ou d'utilisateur ; fin des listes ; débit |
 | Bridge | connexion d'un utilisateur ; dernière page ; durée de la connexion |
 | SumUp | nom du compte marchand de la connexion ; fin de la liste des ventes ; droits ; erreurs ; débit |
-| HubSpot | opérations refusées par OAuth |
+| HubSpot | opérations refusées par OAuth ; auteurs, articles et étiquettes du blog : place du curseur |
 | GoCardless | nom du créancier de la connexion ; alerte de test reçue, une fausse refusée ; mandat puis prélèvement ; écriture répétée sans doublon |
 | Mollie | clé de test ; paiement payé puis remboursé ; forme et signature des alertes ; dernière page |
 | PayPal | connexion ; paiement vu par la relecture (**trois heures plus tard au moins**) ; date de fin rendue ; remboursement ; droits ouverts au compte |
@@ -1625,7 +1625,7 @@ s'ajoutent au parcours commun)
 | Square | échange du code de connexion ; renouvellement ; signature des alertes ; paiement noté « espèces », remboursement ; dernière page |
 | Shopify | le webhook se crée tout seul |
 | Pipedrive | droits ; nom obligatoire du webhook |
-| monday.com | échange du code de connexion ; coût des requêtes ; pages |
+| monday.com | échange du code de connexion ; coût des requêtes ; pages ; notifications : sens du curseur |
 | Intercom | listes séparées par des virgules ; suite d'une recherche |
 | Box | droits sur les hubs et les métadonnées ; listes répétées ; rang maximal |
 | Chargebee | regroupement des résultats |
@@ -1638,7 +1638,7 @@ s'ajoutent au parcours commun)
 | Abby | dernière page ; débit |
 | Twilio | réponses de vérification et de recherche de numéro |
 | SendGrid | pages suivantes en région Europe ; statistiques par catégorie ; clé restreinte |
-| Zendesk | droits fins |
+| Zendesk | droits fins ; journal d'audit : nom du paramètre de la page suivante |
 | Freshdesk | champs selon l'offre ; 50 appels par minute pendant l'essai |
 | Freshservice | toute la description ; taille des pages ; groupes avec approbation ; lieux |
 | Ringover | clé envoyée seule ; région États-Unis ; fin des listes ; grands numéros |
@@ -1658,7 +1658,7 @@ s'ajoutent au parcours commun)
 | noCRM.io | **toute la description** ; retrait d'un membre d'équipe ; 2 000 demandes par jour au plus |
 | VosFactures | **toute la description** ; code API en en-tête ; liste triée par date de modification ; documents « test » rangés à part ; débit |
 | Xero | société choisie à chaque appel ; contrôle de l'adresse du webhook ; dépôt d'un fichier ; fin des listes ; 60 appels par minute |
-| Sage Accounting | pays proposés à l'écran d'accord ; renouvellement toutes les 5 minutes ; date de modification des listes |
+| Sage Accounting | pays proposés à l'écran d'accord ; renouvellement toutes les 5 minutes ; date de modification des listes ; ordre de la liste et document modifié pendant la lecture, retrouvé une seule fois |
 | PandaDoc | adresse de la région européenne ; débit ; une clé Sandbox suffit |
 | PayFit | signature et forme des alertes |
 | Qonto | le « Staging token » est accepté à la connexion et à chaque appel ; le webhook se crée tout seul |
@@ -1679,10 +1679,10 @@ s'ajoutent au parcours commun)
 | Chift | signature des alertes ; débit ; création répétée sans doublon ; client et connexion fictifs |
 | MyUnisoft | **toute la description** ; clé refusée sans la clé de partenaire ; écriture retrouvée par son identifiant d'origine ; signature des alertes ; unité des dates |
 | Sage Active | **toute la description** ; clé d'abonnement ; tri et filtre par date de modification ; refus rendu dans une réponse réussie ; reconnexion mensuelle |
-| Jira | jeton à portées accepté ; jeton échu ; signature du webhook ; textes riches ; interrogation à la minute près |
+| Jira | jeton à portées accepté ; jeton échu ; signature du webhook ; textes riches ; interrogation à la minute près ; champs et transitions modifiables en lot : curseur de la page suivante |
 | Confluence | portées anciennes et nouvelles ensemble ; suite des listes ; téléchargement d'une pièce jointe |
 | Bitbucket | droits du jeton ; envoi d'un fichier ; signature du webhook |
-| GitLab | connexion par les adresses saisies ; signature et jeton du webhook ; fichiers dans des dossiers ; artefacts ; débit |
+| GitLab | connexion par les adresses saisies ; signature et jeton du webhook ; fichiers dans des dossiers ; artefacts ; débit ; ticket modifié pendant la lecture, retrouvé une seule fois |
 | Miro | ordre de la liste des tableaux ; envoi d'un fichier ; renouvellement |
 | Smartsheet | API ouverte pendant l'essai ; région ; lignes modifiées ; renouvellement |
 | Kizeo Forms | **toute la description** ; heure des modifications ; forme des listes |
@@ -1703,14 +1703,14 @@ s'ajoutent au parcours commun)
 | Teamtailor | page suivante ; droits de la clé |
 | Hibob | heure des congés ; champs absents faute de droit |
 | Mews | page suivante ; réservations modifiées jusqu'à la fin du jour |
-| Cloudbeds | heure et ordre des modifications ; réservations manquées par la relecture ; alerte reçue et son secret ; débit |
-| Guesty | API ouverte pendant l'essai ; liste des logements ; cinq connexions par jour ; signature des alertes |
+| Cloudbeds | heure et ordre des modifications ; réservations manquées par la relecture ; alerte reçue et son secret ; débit ; notes d'un groupe : forme et suite de la liste ; chambres bloquées : total rendu |
+| Guesty | API ouverte pendant l'essai ; liste des logements ; cinq connexions par jour ; signature des alertes ; vues, voyageurs et avis : forme et suite des listes |
 | Hostaway | **toute la description** ; heure des modifications ; première requête juste après la connexion |
 | Beds24 | crédits par lecture ; jeton renouvelé ; écriture d'une réservation |
 | Lightspeed Retail | ventes modifiées ; premier passage sans rien signaler ; jeton renouvelé ; débit ; moyens de paiement filtrés : une page vidée par le filtre, avec une borne nulle ou à zéro, alors que d'autres éléments restent (la liste s'arrêterait là) |
 | Lightspeed Restaurant | échange du code ; ventes fermées en retard ; pages de chaque famille |
 | TheFork | essai par une réservation inconnue ; heure des modifications ; débit du contrat |
-| Innovorder | **toute la description** ; durée d'une session ; ordre et heure des commandes modifiées |
+| Innovorder | **toute la description** ; durée d'une session ; ordre et heure des commandes modifiées ; réservations et notes des plats : forme et total des listes ; e-reporting ; rapport de trésorerie servi par un autre hôte, avec le même jeton |
 | HubRise | portée unique acceptée ; pages par en-tête ; ordre des commandes ; accès retiré |
 | Shippo | étiquette de test achetée puis relue ; achat refusé lu comme un refus ; ordre des étiquettes |
 | UPS | débit ; avertissements d'un succès ; étiquette de test ; compte expéditeur exigé ou non |
