@@ -1,16 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Cœur de JMAP (RFC 8620), neutre : aucun type du courrier n'y figure.
+//! Cœur de JMAP (RFC 8620), commun au courrier, aux agendas et aux contacts : aucun de leurs types
+//! n'y figure.
+//!
+//! * syntaxe, sans base, réseau ni horloge : requêtes, références, arguments communs, trames
+//!   WebSocket (RFC 8887), clé VAPID (RFC 9749) ;
+//! * [`memory`] : budget de mémoire du nœud, commun à tous ses protocoles ;
+//! * `service` (fonctionnalité `server`) : registre des services et exécution des requêtes.
 
 pub mod error;
 pub mod fields;
 pub mod filter;
 pub mod json;
+pub mod memory;
 pub mod method;
 pub mod patch;
 pub mod pointer;
 pub mod push;
 pub mod request;
+#[cfg(feature = "server")]
+pub mod service;
 pub mod session;
 pub mod types;
 pub mod websocket;

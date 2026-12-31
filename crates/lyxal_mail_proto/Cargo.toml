@@ -11,6 +11,8 @@ publish = false
 description = "Syntaxes du courrier de Lyxal OS, sans base ni logique métier (lecture MIME, syntaxes SMTP, IMAP et JMAP)"
 
 [dependencies]
+# Cœur de JMAP, syntaxe seule (AGPL-3.0-only).
+lyxal_jmap.workspace = true
 # Lecture MIME (Apache-2.0 OR MIT). `full_encoding` : jeux de caractères hérités à plusieurs
 # octets (Shift_JIS, GBK, Big5, EUC-KR...) par encoding_rs.
 mail-parser = { version = "=1.0.1", default-features = false, features = ["full_encoding"] }

@@ -140,7 +140,7 @@ impl<C> Filter<C> {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::Fields;
+    use crate::fields::Fields;
     use serde_json::json;
 
     fn parse(filter: Value) -> Result<Filter<u64>, MethodErrorKind> {

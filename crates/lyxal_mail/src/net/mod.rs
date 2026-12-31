@@ -9,14 +9,16 @@
 
 mod account;
 mod limit;
-mod memory;
 mod ratelimit;
 mod refusal;
 mod session;
 
 pub use account::{AccountGuard, AccountLimits};
 pub use limit::{ConnectionLimiter, InFlight};
-pub use memory::{MemoryBudget, MemoryClass, MemoryReservation, ReservationScope, MEMORY_GRANULE};
+// La mémoire d'une session est celle du nœud, commune à tous les protocoles
+pub use lyxal_jmap::memory::{
+    MemoryBudget, MemoryClass, MemoryExhausted, MemoryReservation, ReservationScope, MEMORY_GRANULE,
+};
 pub use ratelimit::{IpRateLimiter, WindowLimit, DEFAULT_MAX_TRACKED_NETWORKS};
 pub use refusal::{refusal_line, RefusalReason, REFUSAL_WRITE_TIMEOUT};
 pub use session::{

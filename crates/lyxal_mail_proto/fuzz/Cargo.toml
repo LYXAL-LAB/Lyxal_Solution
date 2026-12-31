@@ -3,7 +3,7 @@
 # imap_sequence_set, imap_search et imap_utf7 (lot 8), extract_pdf, extract_rtf, extract_zip,
 # extract_ooxml, extract_odf et extract_epub (sous-lot 9c), pop3_request (sous-lot 9e), sieve_compile
 # et sieve_run (sous-lot 10a), managesieve_request (sous-lot 10d), spam_analyze et spam_expr
-# (sous-lot 11a), jmap_request, jmap_reference, jmap_patch, jmap_filter et jmap_message
+# (sous-lot 11a), jmap_arguments, jmap_filter et jmap_message
 # (sous-lot 12b, dictionnaire jmap.dict), jmap_snippet (sous-lot 12d), sieve_absence (sous-lot
 # 12g) ; lancées
 # brièvement à leur création, longuement au lot 21 :
@@ -22,6 +22,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "=0.4.13"
+lyxal_jmap = { path = "../../lyxal_jmap" }
 lyxal_mail_proto = { path = ".." }
 mail-parser = { version = "=1.0.1", default-features = false, features = ["full_encoding"] }
 bumpalo = "3.20"
@@ -183,22 +184,8 @@ doc = false
 bench = false
 
 [[bin]]
-name = "jmap_request"
-path = "fuzz_targets/jmap_request.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "jmap_reference"
-path = "fuzz_targets/jmap_reference.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "jmap_patch"
-path = "fuzz_targets/jmap_patch.rs"
+name = "jmap_arguments"
+path = "fuzz_targets/jmap_arguments.rs"
 test = false
 doc = false
 bench = false

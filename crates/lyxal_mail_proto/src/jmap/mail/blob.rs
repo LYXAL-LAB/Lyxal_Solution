@@ -12,7 +12,7 @@
 
 use std::fmt;
 
-use crate::jmap::core::types::Id;
+use lyxal_jmap::types::Id;
 
 /// Numéros d'un chemin de partie au plus.
 pub const MAX_PART_PATH: usize = 64;

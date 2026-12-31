@@ -3,8 +3,8 @@
 //! Serveur JMAP du courrier (RFC 8620, 8621, 9425 et 9661), sans HTTP : l'hôte remet le corps d'une
 //! requête et la session de base de la personne, et reçoit le corps de la réponse.
 //!
-//! * [`service`] : registre et exécution, neutres ;
-//! * [`MailJmap`] : méthodes du courrier, contenus à télécharger et fichiers téléversés.
+//! Registre et exécution : [`lyxal_jmap::service`]. Ici, [`MailJmap`] : méthodes du courrier,
+//! contenus à télécharger et fichiers téléversés.
 //!
 //! Écrit pour Lyxal depuis les RFC. Un seul contrôle du titulaire par requête
 //! ([`AccountGrant::check`], au nom de la personne) ; toutes les opérations suivantes passent par la
@@ -24,7 +24,6 @@ mod objects;
 pub mod push;
 mod query;
 mod read;
-pub mod service;
 mod set;
 mod sieve;
 mod state;
@@ -37,12 +36,12 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::CoreMethod;
-use lyxal_mail_proto::jmap::core::request::CoreLimits;
-use lyxal_mail_proto::jmap::core::session::Account;
-use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::method::CoreMethod;
+use lyxal_jmap::request::CoreLimits;
+use lyxal_jmap::session::Account;
+use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::method::{
     MailCapability, MailMethod, SieveCapability, SieveServerCapability, SubmissionCapability, MAIL,
     QUOTA, SIEVE, SUBMISSION, VACATION_RESPONSE,
@@ -66,9 +65,9 @@ use crate::store::MailStore;
 
 pub use blob::Download;
 use error::{method_error, unreadable};
+use lyxal_jmap::service::{Call, JmapScope, JmapService};
 use metrics::SendingMetrics;
 use read::PreviewCache;
-use service::{Call, JmapScope, JmapService};
 pub use upload::UploadError;
 
 /// Cache d'aperçus d'un nœud, en octets (plan du lot 12, C4).

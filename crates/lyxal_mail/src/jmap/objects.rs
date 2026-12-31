@@ -4,14 +4,14 @@
 
 use std::collections::HashSet;
 
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::filter::Filter;
-use lyxal_mail_proto::jmap::core::method::{
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::filter::Filter;
+use lyxal_jmap::method::{
     project, read_sort, select_properties, ChangesArguments, ChangesResponse, GetArguments,
     GetResponse, QueryArguments, QueryChangesArguments, QueryResponse, UpdatedProperties,
 };
-use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::mailbox::{Mailbox, MailboxRights};
 use lyxal_mail_proto::jmap::mail::quota::{
     Quota, QuotaCondition, QuotaScope, QuotaSort, ResourceType,
@@ -19,11 +19,11 @@ use lyxal_mail_proto::jmap::mail::quota::{
 use lyxal_mail_proto::jmap::mail::thread::Thread;
 use serde_json::Value;
 
-use super::service::Meter;
 use super::state::{self, QuotaState};
 use super::{id, json_of, key, method_error, unreadable, MailScope};
 use crate::error::MailError;
 use crate::models::{AccountGetParams, JmapChanges, JmapMailbox, SyncPoint, ThreadGetParams};
+use lyxal_jmap::service::Meter;
 
 /// Changements rendus quand le client n'en borne pas le nombre : ce qu'un `/get` peut relire.
 const DEFAULT_CHANGES: i64 = 500;

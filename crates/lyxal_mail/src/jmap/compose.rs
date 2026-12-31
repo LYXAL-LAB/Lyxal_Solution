@@ -9,11 +9,11 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use bytes::Bytes;
+use lyxal_jmap::error::{MethodError, MethodErrorKind, SetError};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::method::{CopyArguments, CopyResponse};
+use lyxal_jmap::types::{Id, IdRef};
 use lyxal_mail_proto::imap::Flag;
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, SetError};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::{CopyArguments, CopyResponse};
-use lyxal_mail_proto::jmap::core::types::{Id, IdRef};
 use lyxal_mail_proto::jmap::mail::blob::{BlobRef, BlobSource, PartPath};
 use lyxal_mail_proto::jmap::mail::build::{BuildOptions, BUILD_OVERHEAD};
 use lyxal_mail_proto::jmap::mail::draft::EmailCreate;
@@ -28,12 +28,12 @@ use time::OffsetDateTime;
 use super::blob::Stored;
 use super::objects::count;
 use super::query::mailbox_record;
-use super::service::{Call, Meter};
 use super::set::{self, try_later, Failure, Writer, Written};
 use super::{id, json_of, method_error, unreadable, MailScope};
 use crate::mime::{datetime, message_params, DeliveryFlags};
 use crate::models::{EmailCreateParams, EmailPart, EmailRow, MailDatetime};
 use crate::net::MemoryClass;
+use lyxal_jmap::service::{Call, Meter};
 
 /// Message qui ne se lit pas (RFC 8621 §4.8).
 const INVALID_EMAIL: &str = "invalidEmail";

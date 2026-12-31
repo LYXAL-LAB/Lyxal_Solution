@@ -8,8 +8,8 @@ use std::collections::{BTreeSet, HashMap};
 use bytes::Bytes;
 use futures::stream::{self, BoxStream};
 use futures::StreamExt;
-use lyxal_mail_proto::jmap::core::error::MethodError;
-use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_jmap::error::MethodError;
+use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::blob::{BlobRef, BlobSource, PartPath};
 use lyxal_mail_proto::jmap::mail::body::{blob_part, part_content};
 use lyxal_mail_proto::jmap::mail::decode::PartDecoder;
@@ -19,13 +19,13 @@ use lyxal_surreal::{SurrealPool, ToSql};
 
 use super::email::BATCH;
 use super::read::Pieces;
-use super::service::Meter;
 use super::{id, method_error, unreadable, Inner, MailJmap, MailScope};
 use crate::error::{MailError, MailResult};
 use crate::imap::structure;
 use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{ContentLocation, EmailPart, EmailRow, UploadOpenParams};
 use crate::net::MemoryReservation;
+use lyxal_jmap::service::Meter;
 
 /// Fichiers téléversés lus ensemble : borne de `fn::mail_upload_open`.
 const MAX_UPLOADS: usize = 500;

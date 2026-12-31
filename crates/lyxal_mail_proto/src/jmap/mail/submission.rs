@@ -9,13 +9,13 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use super::address::addresses;
-use crate::jmap::core::error::{MethodError, SetError};
-use crate::jmap::core::fields::{Fields, FromJson};
-use crate::jmap::core::patch::PatchObject;
-use crate::jmap::core::types::{Id, IdRef, UtcDate};
 use crate::mime;
 use crate::smtp::xtext::{encode_utf8_addr_xtext, encode_xtext};
 use crate::smtp::{parse_command, Body, MailFrom, Mailbox, RcptTo, Request};
+use lyxal_jmap::error::{MethodError, SetError};
+use lyxal_jmap::fields::{Fields, FromJson};
+use lyxal_jmap::patch::PatchObject;
+use lyxal_jmap::types::{Id, IdRef, UtcDate};
 
 /// Refus propres à `EmailSubmission/set` : message qui ne peut partir tel quel, avec
 /// `properties`.
@@ -286,7 +286,7 @@ impl Envelope {
             }
             (None, Some(Some(date))) => {
                 // RFC 4865 renvoie à la RFC 3339 : tout décalage horaire est permis
-                let date = crate::jmap::core::types::Date::parse(date).ok_or_else(invalid)?;
+                let date = lyxal_jmap::types::Date::parse(date).ok_or_else(invalid)?;
                 let date = UtcDate::new(date.get()).ok_or_else(invalid)?;
                 Ok(Some(Release::At(date)))
             }
@@ -561,7 +561,7 @@ pub enum SubmissionSort {
 }
 
 impl SubmissionSort {
-    /// Lit une clé, pour [`crate::jmap::core::method::read_sort`]. La RFC nomme `sentAt` le tri de
+    /// Lit une clé, pour [`lyxal_jmap::method::read_sort`]. La RFC nomme `sentAt` le tri de
     /// la propriété `sendAt` (§7.3) : les deux noms sont admis.
     pub fn read(property: &str, _: &mut Fields) -> Option<Self> {
         match property {

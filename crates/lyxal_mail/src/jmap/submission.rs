@@ -10,15 +10,15 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::time::SystemTime;
 
 use bytes::Bytes;
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, SetError};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::filter::Filter;
-use lyxal_mail_proto::jmap::core::method::{
+use lyxal_jmap::error::{MethodError, MethodErrorKind, SetError};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::filter::Filter;
+use lyxal_jmap::method::{
     project, read_sort, select_properties, GetArguments, GetResponse, QueryArguments,
     QueryChangesArguments, QueryResponse, SetArguments, SetResponse, Sort,
 };
-use lyxal_mail_proto::jmap::core::patch::PatchObject;
-use lyxal_mail_proto::jmap::core::types::{Id, IdRef, UtcDate};
+use lyxal_jmap::patch::PatchObject;
+use lyxal_jmap::types::{Id, IdRef, UtcDate};
 use lyxal_mail_proto::jmap::mail::blob::PartPath;
 use lyxal_mail_proto::jmap::mail::build::BUILD_OVERHEAD;
 use lyxal_mail_proto::jmap::mail::identity::{Identity, FORBIDDEN_FROM};
@@ -37,9 +37,9 @@ use time::OffsetDateTime;
 
 use super::blob::Stored;
 use super::objects::count;
-use super::service::{Call, Meter};
 use super::set::{self, try_later, Failure, Writer, Written};
 use super::{id, json_of, key, method_error, state, unreadable, MailScope};
+use lyxal_jmap::service::{Call, Meter};
 
 use crate::delivery::ScanOutcome;
 use crate::error::MailError;

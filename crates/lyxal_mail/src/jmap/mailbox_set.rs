@@ -7,11 +7,11 @@
 
 use std::collections::HashMap;
 
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, SetError};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::{SetArguments, SetResponse};
-use lyxal_mail_proto::jmap::core::patch::PatchObject;
-use lyxal_mail_proto::jmap::core::types::{Id, IdRef};
+use lyxal_jmap::error::{MethodError, MethodErrorKind, SetError};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::method::{SetArguments, SetResponse};
+use lyxal_jmap::patch::PatchObject;
+use lyxal_jmap::types::{Id, IdRef};
 use lyxal_mail_proto::jmap::mail::mailbox::{
     on_destroy_remove_emails, Mailbox, MailboxCreate, MailboxUpdate,
 };
@@ -20,12 +20,12 @@ use serde_json::{json, Value};
 
 use super::objects::mailbox;
 use super::query::mailbox_record;
-use super::service::Call;
 use super::set::{self, try_later, Failure, Writer, Written};
 use super::{json_of, key, method_error, unreadable, MailScope};
 use crate::models::{
     JmapMailboxChange, JmapMailboxCreateParams, JmapMailboxDestroyParams, JmapMailboxUpdateParams,
 };
+use lyxal_jmap::service::Call;
 
 /// Dossiers du compte.
 type Tree = HashMap<Id, Mailbox>;

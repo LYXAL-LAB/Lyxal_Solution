@@ -13,13 +13,13 @@ use serde_json::{Map, Value};
 use super::address::addresses;
 use super::header::{clean_text, HeaderProperty};
 use crate::imap::{Flag, Keyword};
-use crate::jmap::core::error::{MethodError, MethodErrorKind, SetError};
-use crate::jmap::core::fields::{Fields, TrueSet};
-use crate::jmap::core::method::MAX_PROPERTIES;
-use crate::jmap::core::patch::PatchObject;
-use crate::jmap::core::request::{CoreLimits, CreatedIds};
-use crate::jmap::core::types::{Date, Id, IdRef, UtcDate};
 use crate::mime::{self, AddressEntry};
+use lyxal_jmap::error::{MethodError, MethodErrorKind, SetError};
+use lyxal_jmap::fields::{Fields, TrueSet};
+use lyxal_jmap::method::MAX_PROPERTIES;
+use lyxal_jmap::patch::PatchObject;
+use lyxal_jmap::request::{CoreLimits, CreatedIds};
+use lyxal_jmap::types::{Date, Id, IdRef, UtcDate};
 
 /// Mots-clés d'un message au plus.
 pub const MAX_KEYWORDS: usize = 1_000;
@@ -158,7 +158,7 @@ const METADATA_PROPERTIES: [EmailProperty; 7] = [
 
 impl EmailProperty {
     /// Propriétés à rendre par `Email/get`, `id` toujours, `requested` lu par
-    /// [`crate::jmap::core::method::GetArguments`].
+    /// [`lyxal_jmap::method::GetArguments`].
     ///
     /// # Errors
     ///
@@ -443,7 +443,7 @@ pub struct EmailImport {
 }
 
 /// Arguments d'`Email/import` (§4.8). La réponse est
-/// [`crate::jmap::core::method::CopyResponse`].
+/// [`lyxal_jmap::method::CopyResponse`].
 #[derive(Debug)]
 pub struct ImportArguments {
     /// État exigé.
@@ -669,8 +669,8 @@ fn change<T: PartialEq>(
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::FromJson;
     use crate::mime::{parse, MimeLimits};
+    use lyxal_jmap::fields::FromJson;
     use serde_json::json;
 
     fn fields(value: Value) -> Fields {

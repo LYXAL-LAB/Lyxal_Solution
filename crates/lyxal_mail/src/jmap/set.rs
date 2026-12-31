@@ -10,9 +10,9 @@
 use std::future::Future;
 use std::time::Duration;
 
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, SetError};
-use lyxal_mail_proto::jmap::core::method::SetResponse;
-use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_jmap::error::{MethodError, MethodErrorKind, SetError};
+use lyxal_jmap::method::SetResponse;
+use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::email::TOO_MANY_KEYWORDS;
 use lyxal_mail_proto::jmap::mail::identity::FORBIDDEN_FROM;
 use lyxal_mail_proto::jmap::mail::mailbox::{MAILBOX_HAS_CHILD, MAILBOX_HAS_EMAIL};
@@ -21,11 +21,11 @@ use lyxal_mail_proto::jmap::mail::submission::CANNOT_UNSEND;
 use lyxal_surreal::LyxalSurrealError;
 use tokio::time::Instant;
 
-use super::service::Call;
 use super::{method_error, state, MailScope};
 use crate::error::MailError;
 use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{JmapStates, SyncPoint};
+use lyxal_jmap::service::Call;
 
 /// Durée après laquelle aucun objet n'est commencé : la réponse part avant la fin du délai de la
 /// méthode.

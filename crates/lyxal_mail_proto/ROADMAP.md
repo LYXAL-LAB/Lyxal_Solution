@@ -22,8 +22,6 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 * **Tris `allInThreadHaveKeyword` et `someInThreadHaveKeyword`** d'`Email/query` : refusés
   (`unsupportedSort`), à ajouter si un client les demande.
-* **Cœur pour les agendas et les contacts** (lot 20) : `jmap::core` est prêt, leurs types restent à
-  écrire.
 * **Fuzzing** : cibles `jmap_*` lancées brièvement à leur création, longuement au lot 21.
 
 ## Rapports et politiques TLS : points ouverts (lot 7, réalisé)

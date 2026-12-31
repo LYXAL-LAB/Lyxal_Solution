@@ -4,7 +4,7 @@
 
 use serde::Serialize;
 
-use crate::jmap::core::types::Id;
+use lyxal_jmap::types::Id;
 
 /// Fil : ses messages visibles, du plus ancien au plus récent.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]

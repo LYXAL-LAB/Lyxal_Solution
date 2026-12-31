@@ -632,9 +632,9 @@ pub(super) fn truncate(value: &mut String, max: usize, is_html: bool) {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::{Fields, FromJson};
-    use crate::jmap::core::types::Id;
     use crate::jmap::mail::blob::BlobSource;
+    use lyxal_jmap::fields::{Fields, FromJson};
+    use lyxal_jmap::types::Id;
 
     fn part(kind: &str, name: &str, children: Vec<BodyPart>) -> BodyPart {
         let (kind, disposition) = match kind.split_once(';') {

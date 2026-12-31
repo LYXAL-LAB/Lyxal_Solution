@@ -6,9 +6,9 @@ use std::fmt;
 
 use serde::Serialize;
 
-use crate::jmap::core::error::{MethodError, SetError};
-use crate::jmap::core::fields::Fields;
-use crate::jmap::core::types::{Id, IdRef};
+use lyxal_jmap::error::{MethodError, SetError};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::types::{Id, IdRef};
 
 /// Droits de la personne sur un dossier.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -87,7 +87,7 @@ impl Mailbox {
         "myRights",
         "isSubscribed",
     ];
-    /// Propriétés posées par le serveur, pour [`crate::jmap::core::patch::PatchObject::changes`].
+    /// Propriétés posées par le serveur, pour [`lyxal_jmap::patch::PatchObject::changes`].
     pub const FIXED: [&'static str; 6] = [
         "id",
         "totalEmails",
@@ -185,7 +185,7 @@ impl fmt::Debug for MailboxUpdate {
 
 impl MailboxUpdate {
     /// Lit les propriétés changées, rendues par
-    /// [`crate::jmap::core::patch::PatchObject::changes`].
+    /// [`lyxal_jmap::patch::PatchObject::changes`].
     ///
     /// # Errors
     ///
@@ -273,7 +273,7 @@ pub enum MailboxSort {
 }
 
 impl MailboxSort {
-    /// Lit une clé, pour [`crate::jmap::core::method::read_sort`].
+    /// Lit une clé, pour [`lyxal_jmap::method::read_sort`].
     pub fn read(property: &str, _: &mut Fields) -> Option<Self> {
         match property {
             "sortOrder" => Some(Self::SortOrder),
@@ -311,9 +311,9 @@ pub fn on_destroy_remove_emails(fields: &mut Fields) -> bool {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::FromJson;
-    use crate::jmap::core::method::{project, select_properties};
-    use crate::jmap::core::patch::PatchObject;
+    use lyxal_jmap::fields::FromJson;
+    use lyxal_jmap::method::{project, select_properties};
+    use lyxal_jmap::patch::PatchObject;
     use serde_json::{json, Value};
 
     fn fields(value: Value) -> Fields {

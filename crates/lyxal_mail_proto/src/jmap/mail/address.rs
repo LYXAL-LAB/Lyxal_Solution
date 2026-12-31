@@ -8,8 +8,8 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use super::header::clean_text;
-use crate::jmap::core::fields::{Fields, FromJson};
 use crate::mime::{AddressEntry, MailAddress};
+use lyxal_jmap::fields::{Fields, FromJson};
 
 /// Adresse et nom affiché.
 #[derive(Clone, PartialEq, Eq, Serialize)]

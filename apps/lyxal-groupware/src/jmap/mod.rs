@@ -33,10 +33,10 @@ use axum::response::{IntoResponse, Response};
 use error::JmapError;
 use futures::StreamExt;
 use lyxal_auth::services::AppProtocol;
+use lyxal_jmap::error::RequestError;
+use lyxal_jmap::request::{CoreLimits, Request as JmapRequest};
+use lyxal_jmap::service::{request_weight, JmapServer, JmapUrls, Meter};
 use lyxal_mail::changes::ChangeHub;
-use lyxal_mail::jmap::service::{
-    request_weight, CoreLimits, JmapServer, JmapUrls, Meter, Request as JmapRequest, RequestError,
-};
 use lyxal_mail::jmap::{Download, MailJmap, MailParts};
 use lyxal_mail::login::MAILBOX_PERMISSION;
 use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget, MemoryClass, MemoryReservation};

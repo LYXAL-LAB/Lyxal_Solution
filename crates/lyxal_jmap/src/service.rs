@@ -9,26 +9,22 @@ use std::io;
 use std::sync::Arc;
 use std::time::Duration;
 
+use crate::error::{MethodError, MethodErrorKind, RequestError};
+use crate::fields::Fields;
+use crate::method::{account_id, CoreMethod};
+use crate::pointer::resolve_references;
+use crate::request::{CoreLimits, Request};
+use crate::request::{CreatedIds, Invocation, Response};
+use crate::session::{Account, CoreCapability, Session, WebSocketCapability, CORE, WEBSOCKET};
+use crate::types::Id;
+use crate::websocket::{ClientMessage, MessageError, ResponseMessage};
 use async_trait::async_trait;
 use futures::future::try_join_all;
-pub use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, RequestError};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::{account_id, CoreMethod};
-use lyxal_mail_proto::jmap::core::pointer::resolve_references;
-pub use lyxal_mail_proto::jmap::core::request::{CoreLimits, Request};
-use lyxal_mail_proto::jmap::core::request::{CreatedIds, Invocation, Response};
-use lyxal_mail_proto::jmap::core::session::{
-    Account, CoreCapability, Session, WebSocketCapability, CORE, WEBSOCKET,
-};
-use lyxal_mail_proto::jmap::core::types::Id;
-pub use lyxal_mail_proto::jmap::core::websocket::{
-    ClientMessage, MessageError, Refusal, ResponseMessage, SUBPROTOCOL,
-};
 use lyxal_surreal::SurrealPool;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use crate::net::MemoryReservation;
+use crate::memory::MemoryReservation;
 
 /// Durée d'une méthode au plus (plan du lot 12, §7.4).
 pub const METHOD_TIMEOUT: Duration = Duration::from_secs(30);
@@ -570,7 +566,7 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::panic)]
 
     use super::*;
-    use crate::net::{MemoryBudget, MemoryClass};
+    use crate::memory::{MemoryBudget, MemoryClass};
     use serde_json::json;
 
     const NOTES: &str = "urn:example:notes";

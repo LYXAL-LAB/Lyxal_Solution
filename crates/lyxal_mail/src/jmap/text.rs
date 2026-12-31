@@ -11,8 +11,8 @@ use std::ops::Range;
 
 use bytes::Bytes;
 use futures::{StreamExt, TryStreamExt};
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};
-use lyxal_mail_proto::jmap::core::fields::Fields;
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::fields::Fields;
 use lyxal_mail_proto::jmap::mail::body::BodyStructure;
 use lyxal_mail_proto::jmap::mail::highlight::Needles;
 use lyxal_mail_proto::jmap::mail::preview::plain_text;
@@ -28,12 +28,12 @@ use super::filter::{translate, Selection};
 use super::objects::{count, ids, texts};
 use super::query::{matching, EmailQuery, Found};
 use super::read::{length, merge, Pieces};
-use super::service::Meter;
 use super::{id, json_of, method_error, unreadable, MailScope};
 use crate::error::MailError;
 use crate::imap::structure;
 use crate::models::{AccountTexts, EmailPart, EmailQueryParams, EmailRow, FoundEmail};
 use crate::search::SearchIndex;
+use lyxal_jmap::service::Meter;
 
 /// Messages évalués ensemble (contrat de `fn::mail_email_query`).
 const NAMED: usize = 1_000;

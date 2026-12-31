@@ -7,9 +7,9 @@ use std::fmt;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::jmap::core::error::{MethodError, SetError};
-use crate::jmap::core::fields::Fields;
-use crate::jmap::core::types::{Id, IdRef};
+use lyxal_jmap::error::{MethodError, SetError};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::types::{Id, IdRef};
 
 /// Refus propres à `SieveScript/set` : script qui ne se compile pas.
 pub const INVALID_SIEVE: &str = "invalidSieve";
@@ -36,7 +36,7 @@ pub struct SieveScript {
 impl SieveScript {
     /// Propriétés rendues.
     pub const PROPERTIES: [&'static str; 4] = ["id", "name", "blobId", "isActive"];
-    /// Propriétés posées par le serveur, pour [`crate::jmap::core::patch::PatchObject::changes`].
+    /// Propriétés posées par le serveur, pour [`lyxal_jmap::patch::PatchObject::changes`].
     pub const FIXED: [&'static str; 2] = ["id", "isActive"];
 }
 
@@ -77,7 +77,7 @@ impl SieveScriptChange {
     }
 
     /// Lit les propriétés changées, rendues par
-    /// [`crate::jmap::core::patch::PatchObject::changes`].
+    /// [`lyxal_jmap::patch::PatchObject::changes`].
     ///
     /// # Errors
     ///
@@ -193,7 +193,7 @@ pub enum SieveSort {
 }
 
 impl SieveSort {
-    /// Lit une clé, pour [`crate::jmap::core::method::read_sort`].
+    /// Lit une clé, pour [`lyxal_jmap::method::read_sort`].
     pub fn read(property: &str, _: &mut Fields) -> Option<Self> {
         match property {
             "name" => Some(Self::Name),
@@ -207,7 +207,7 @@ impl SieveSort {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::FromJson;
+    use lyxal_jmap::fields::FromJson;
     use serde_json::json;
 
     fn fields(value: Value) -> Fields {

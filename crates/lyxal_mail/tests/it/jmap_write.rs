@@ -6,8 +6,9 @@
 use std::sync::Arc;
 
 use bytes::Bytes;
+use lyxal_jmap::request::CoreLimits;
+use lyxal_jmap::service::{JmapServer, JmapSession, JmapUrls, Meter};
 use lyxal_mail::content::MailContent;
-use lyxal_mail::jmap::service::{CoreLimits, JmapServer, JmapSession, JmapUrls, Meter};
 use lyxal_mail::jmap::{MailJmap, MailParts, UploadError};
 use lyxal_mail::net::{MemoryBudget, MemoryClass};
 use lyxal_surreal::SurrealPool;
