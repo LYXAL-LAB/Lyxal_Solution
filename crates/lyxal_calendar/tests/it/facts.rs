@@ -78,7 +78,7 @@ async fn a_secret_stays_secret_written_copied_moved_or_imported() {
     assert!(classes(&bench).await.contains(&"private".to_string()));
 }
 
-/// Copie d'un collègue, réponse rangée dans la réunion, échec d'envoi noté.
+/// Invitation neuve, réponse rangée dans la réunion, échec d'envoi noté.
 #[tokio::test(flavor = "multi_thread")]
 async fn a_secret_meeting_stays_secret_for_its_guests() {
     let (bench, anne, bruno) = team().await;
@@ -102,13 +102,13 @@ async fn a_secret_meeting_stays_secret_for_its_guests() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn a_secret_invitation_by_mail_stays_secret() {
+async fn an_update_by_mail_keeps_a_meeting_secret() {
     let (bench, _, bruno) = correspondents().await;
     let client = "client@ailleurs.test";
     let first = meeting(&["bruno@lyxal.test"]).replace("anne@lyxal.test", client);
-    assert_eq!(bruno.put(MEETING, &first).await.status, 201);
-    assert_eq!(classes(&bench).await, ["public"]);
-    let text = secret(&first)
+    assert_eq!(bruno.put(MEETING, &secret(&first)).await.status, 201);
+    assert_eq!(classes(&bench).await, ["secret"]);
+    let text = first
         .replace("SUMMARY", "SEQUENCE:1\r\nSUMMARY")
         .replace("BEGIN:VEVENT", "METHOD:REQUEST\r\nBEGIN:VEVENT");
     let id = RecordId::new("calendar_message", "courrier");
@@ -127,6 +127,8 @@ async fn a_secret_invitation_by_mail_stays_secret() {
     let outcome: Option<String> = answer.await.unwrap().take(2).unwrap();
     assert_eq!(outcome.as_deref(), Some("queued"));
     assert_eq!(bench.deliver().await, 1);
+    let text = read(&bruno, MEETING).await;
+    assert!(text.contains("SEQUENCE:1"), "{text}");
     assert_eq!(classes(&bench).await, ["secret"]);
 }
 

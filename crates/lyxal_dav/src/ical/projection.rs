@@ -147,7 +147,8 @@ fn is_transparent(component: &Component) -> bool {
 }
 
 /// Plusieurs lignes : la plus restrictive ; une ligne qui n'est pas du texte est illisible.
-fn classification(component: &Component) -> Classification {
+/// La plus restrictive ; illisible ou inconnue : privée (RFC 5545 §3.8.1.3).
+pub(crate) fn classification(component: &Component) -> Classification {
     let read = |entry: &Entry| {
         let text = entry
             .text()
