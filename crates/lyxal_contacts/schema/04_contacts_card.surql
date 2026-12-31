@@ -48,6 +48,12 @@ DEFINE FIELD OVERWRITE seq ON TABLE contacts_card
     ASSERT $value >= 1
     COMMENT "Numéro de la dernière modification dans le carnet (ETag avec l'époque)";
 
+DEFINE FIELD OVERWRITE create_seq ON TABLE contacts_card
+    TYPE int
+    DEFAULT $this.seq
+    ASSERT $value >= 1 AND $value <= $this.seq
+    COMMENT "Numéro de son arrivée dans le carnet actuel : ce qu'un client JMAP n'a pas encore reçu ; vérifié par la garde";
+
 DEFINE FIELD OVERWRITE size ON TABLE contacts_card
     TYPE int
     ASSERT $value >= 1

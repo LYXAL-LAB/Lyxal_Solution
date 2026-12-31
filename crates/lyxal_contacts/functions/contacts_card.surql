@@ -128,7 +128,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_move($params: object) {
     LET $refusal = IF $target IS NOT NONE { NONE } ELSE { fn::contacts_card_refusal($card, object::extend($draft, { seq: $to.book.seq + 1 })) };
     IF $refusal IS NOT NONE { RETURN fn::error_result($refusal, $p.language, {}); };
     IF $target IS NOT NONE { DELETE $target; };
-    LET $moved = (UPDATE ONLY $card.id SET book = $to.book.id, name = $p.to_name, seq = $count);
+    LET $moved = (UPDATE ONLY $card.id SET book = $to.book.id, name = $p.to_name, seq = $count, create_seq = IF $home = $away { $card.create_seq } ELSE { $count });
     IF $moved == NONE { THROW "CONTACTS_WRITE_FORBIDDEN"; };
     UPDATE type::record("contacts_body", record::id($card.id)) SET book = $to.book.id;
     RETURN fn::result_ok({ created: $target IS NONE, epoch: $to.book.epoch, seq: $moved.seq });

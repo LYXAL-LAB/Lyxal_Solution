@@ -32,13 +32,15 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) 
     -- L'objet quitte son agenda : supprimé, déplacé ou renommé
     IF $previous != NONE AND ($next == NONE OR $next.collection != $previous.collection OR $next.name != $previous.name) {
         LET $home = $previous.collection;
-        LET $name = $previous.name;
         LET $left = (SELECT id, tenant, seq, state FROM ONLY $home);
         IF $left != NONE AND $left.state = "active" AND record::exists($left.tenant) {
             LET $seq = IF $next != NONE AND $next.collection = $previous.collection { $next.seq } ELSE { $left.seq + 1 };
-            DELETE calendar_tombstone WHERE collection = $home AND name = $name;
-            CREATE calendar_tombstone CONTENT { tenant: $left.tenant, collection: $left.id, name: $previous.name, seq: $seq };
-            IF $next == NONE OR $next.collection != $previous.collection {
+            LET $leaves = $next == NONE OR $next.collection != $previous.collection;
+            CREATE calendar_tombstone CONTENT {
+                tenant: $left.tenant, collection: $left.id, name: $previous.name, seq: $seq,
+                object: IF $leaves { $previous.id } ELSE { NONE }, create_seq: IF $leaves { $previous.create_seq } ELSE { NONE }
+            };
+            IF $leaves {
                 UPDATE $left.id SET seq = $seq, object_count -= 1, total_size -= $previous.size;
             };
         };
@@ -47,10 +49,14 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) 
     LET $same = $previous != NONE AND $previous.collection = $next.collection;
     LET $place = $next.collection;
     LET $arriving = $next.name;
-    IF !$same OR $previous.name != $next.name { DELETE calendar_tombstone WHERE collection = $place AND name = $arriving; };
+    IF !$same OR $previous.name != $next.name {
+        -- Au plus une : le nom est unique. Sans object, elle ne dit plus rien
+        LET $stone = (SELECT id, object FROM ONLY calendar_tombstone WHERE collection = $place AND name = $arriving LIMIT 1);
+        IF $stone.object IS NOT NONE { UPDATE $stone.id SET name = NONE RETURN NONE; } ELSE IF $stone != NONE { DELETE $stone.id; };
+    };
     UPDATE $next.collection SET seq = $next.seq, object_count += IF $same { 0 } ELSE { 1 }, total_size += $next.size - IF $same { $previous.size } ELSE { 0 };
     RETURN NONE;
-} COMMENT "Interne : suites d'une écriture d'objet ($previous, $next) : numéro et compteurs de l'agenda, pierre tombale posée où il n'est plus et retirée où il arrive ; rappels à examiner. Sans effet dans un agenda en cours de suppression";
+} COMMENT "Interne : suites d'une écriture d'objet ($previous, $next) : numéro et compteurs de l'agenda, pierre tombale posée où il n'est plus, et son nom effacé où il arrive ; rappels à examiner. Sans effet dans un agenda en cours de suppression";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_turn_take($tenant: record<auth_organization>, $place: record) -> none {
     UPSERT type::record("calendar_turn", [$tenant, $place]) SET tenant = $tenant, place = $place, taken = (taken ?? 0) + 1 RETURN NONE;

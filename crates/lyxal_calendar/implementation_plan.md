@@ -1260,7 +1260,7 @@ Ceux du §14.8, sur les agendas : `tests/fixtures/ical`, corpus de fuzz existant
 | Fuzz `jscalendar_read` et `jscalendar_write` | mêmes exigences, `-timeout=5` ; budget réduit pour atteindre ses bords |
 | Mesures | événement ordinaire ≤ 100 µs, série de 500 exceptions ≤ 20 ms (§9.3), en version optimisée |
 
-### 15.6 Livraison et décisions validées par le CTO le 2026-12-30 (délégation)
+### 15.6 Livraison et décisions validées par le CTO les 2026-12-30 et 2026-12-31 (délégation)
 
 Taille estimée : 3 200 lignes hors essais. **En deux étapes poussées et relisibles** : 20f-1, lecture (texte → JSON),
 écrite ; 20f-2, écriture (éditions, création, exceptions), écrite. `README.md`, `ROADMAP.md` et `SOURCES.md` de `lyxal_dav` suivent.
@@ -1271,16 +1271,16 @@ Taille estimée : 3 200 lignes hors essais. **En deux étapes poussées et relis
 | Exceptions comparées par occurrence entière, copie du `VEVENT` de la série pour en créer une | seule façon de garder les lignes inconnues et le sens d'un patch |
 | Lignes ayant un équivalent refusées dans `iCalendar.properties` | sécurité des invitations |
 | `Task` et `Group` hors du lot | `Task` n'est que réservé par le brouillon -25, et JMAP rend des événements ; les tâches restent servies par CalDAV |
-| **À la réalisation du 20f-2** (à valider) : une exception neuve est rendue depuis l'objet complet de son occurrence, lignes inconnues et alarmes comprises, au lieu d'une copie du `VEVENT` | même texte utile, un seul chemin de rendu |
-| **Idem** : `iCalendar` absent de l'objet voulu est repris de l'objet lu | le client ne le voit pas : son absence ne dit pas « effacer » |
-| **Idem** : jour entier sans `duration` écrit `DURATION:P0D` ; `until` dans une heure sautée refusé s'il change la dernière date | l'iCalendar dirait une autre durée, ou une autre fin |
+| **À la réalisation du 20f-2** (validé le 2026-12-31) : une exception neuve est rendue depuis l'objet complet de son occurrence, lignes inconnues et alarmes comprises, au lieu d'une copie du `VEVENT` | même texte utile, un seul chemin de rendu |
+| **Idem** (validé le 2026-12-31) : `iCalendar` absent de l'objet voulu est repris de l'objet lu | le client ne le voit pas : son absence ne dit pas « effacer » |
+| **Idem** (validé le 2026-12-31) : jour entier sans `duration` écrit `DURATION:P0D` ; `until` dans une heure sautée refusé s'il change la dernière date | l'iCalendar dirait une autre durée, ou une autre fin |
 | UUID version 5 des brouillons non produits ; ceux reçus en `JSID` gardés | §4.2 : facultatifs, et SHA-1 absent de `lyxal_crypto` |
 
 Aucun code d'erreur, événement, fonction `lyxal_core` ni primitive de `lyxal_crypto` nouveau dans ces deux sous-lots :
 la validation de forme du JSON est celle d'un protocole, comme celle du XML de WebDAV ; les modules traduisent
 `ConvertError` en leurs codes au 20g et au 20i.
 
-## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **à valider par le CTO**
+## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation), 20g-1 lancé**
 
 Contacts : RFC 9610, relue pour ce plan. Agendas : ce sous-lot prépare leur synchronisation en base ; leurs méthodes
 restent au 20h (lecture) et au 20i (écriture). Partage (`shareWith`, RFC 9670) et push : 20j.
@@ -1297,7 +1297,7 @@ CardDAV : mêmes numéros, mêmes quotas, mêmes droits.
 | **20g-2** | contacts en lecture : `AddressBook/get`, `/changes`, `ContactCard/get`, `/changes`, `/query`, `/queryChanges`, photos à télécharger | 20g-1, 20d | M |
 | **20g-3** | contacts en écriture : `AddressBook/set`, `ContactCard/set`, `/copy`, photos téléversées | 20g-2 | M |
 
-**Seul le 20g-1 peut partir maintenant.** Une étiquette et un rapport par étape.
+**Seul le 20g-1 est lancé** ; les suivants attendent le 20d. Une étiquette et un rapport par étape.
 
 ### 16.2 Le défaut à corriger d'abord : suppressions perdues
 
@@ -1314,6 +1314,13 @@ garderait pour toujours une fiche qui n'existe plus. Le champ `object` / `card` 
 Un objet qui part et revient laisse ses pierres tombales : c'est elles qui disent si le client le connaissait.
 `fn::contacts_changes` et `fn::calendar_changes` ne rendent que les lignes qui ont un nom : **rien ne change pour DAV**.
 
+Mesuré avant le changement (`surreal` 3.3.4, vrai schéma, carnet et agenda de 10 000, 30 écritures, médiane) : une
+suppression 45 à 49 ms et la reprise d'un nom 38 à 46 ms sur RocksDB, contre 27 à 32 ms pour une autre écriture ;
+18 à 26 ms sur SurrealKV. La garde ne cherche plus de ligne à effacer là d'où part l'objet : un nom porté n'en a pas.
+
+**Précision du CTO** : ces lignes sans nom suivent la même purge et la même borne `floor` que les autres ; une fiche reprise
+dix fois sous le même nom ne laisse donc que des lignes bornées par la purge.
+
 ### 16.3 État et changements
 
 **Contacts et événements.** L'état est composé (§3.6), sans aucune écriture de plus. Pour chaque carnet visible :
@@ -1324,13 +1331,13 @@ qui ne l'a jamais reçu. Environ 20 caractères par carnet, 1 Kio pour 50.
 
 | Constat depuis l'état | Réponse |
 | :--- | :--- |
-| carnet connu du client, plus visible, d'une autre époque, ou état sous `floor` | `cannotCalculateChanges` |
+| carnet connu du client, plus visible, d'une autre époque, ou état sous `floor` (sauf si rien n'en a été reçu) | `cannotCalculateChanges` |
 | carnet absent de l'état | ses fiches sont « créées » |
 | fiche présente, `create_seq` au plus égal à `base` | « modifiée » |
-| fiche présente, arrivée depuis, avec une pierre tombale `create_seq` ≤ `base` dans un autre carnet du compte, ou dans le même | « modifiée » : elle a seulement changé de place |
+| fiche présente, arrivée depuis, avec une pierre tombale `create_seq` ≤ `base` < `seq` dans un carnet connu du compte | « modifiée » : elle a seulement changé de place. Sans `base` < `seq`, une fiche sortie du compte avant l'état du client puis revenue serait dite « modifiée » à qui ne l'a plus |
 | fiche présente, sinon | « créée » |
 | pierre tombale d'une fiche encore présente dans un carnet visible du compte | rien : la fiche est dite de l'autre côté |
-| pierre tombale, sinon | « supprimée », sauf si elle est arrivée après ce que le client a reçu |
+| pierre tombale, sinon | « supprimée » si l'une des pierres tombales de la fiche dans le compte dit que le client l'avait (`create_seq` ≤ numéro reçu, `seq` > `base`), rien sinon. Toutes, et non la seule de cette page : une fiche déplacée entre deux pages puis supprimée serait oubliée |
 
 **Carnets et agendas.** Leur état est la liste de leurs identifiants avec 8 caractères tirés de ce que la personne en
 voit (nom, description, rang, abonnement, droits). `AddressBook/changes` compare deux listes : exact même quand un partage
@@ -1343,9 +1350,16 @@ système au nom de `person`, ou la personne elle-même :
 
 | Fonction | Contrat |
 | :--- | :--- |
-| `fn::contacts_account_list`, `fn::calendar_account_list` | `{ person? }` → `[{ owner (NONE : carnet de l'organisation, propriétaire parti), books: [{ id, book, name, description, sort_order, subscribed, default, level, epoch, seq, floor, card_count }] }]`, partages jamais ouverts et ôtés de chez soi compris. Seul appel de contrôle d'une requête |
-| `fn::contacts_account_changes`, `fn::calendar_account_changes` | `{ books: [{ id, since, base }] (1 000 au plus), initial: [id], limit (500, au plus 5 000), person? }` → `{ created, updated, destroyed, reached: [{ id, seq }], more }`. Le droit de lire chaque carnet est relu |
-| `fn::contacts_card_find`, `fn::calendar_object_find` | `{ cards (1 à 500), content, max_bytes, person? }` → comme `_get_many`, par identifiant ; introuvable et interdit : même réponse. Tient lieu de `_contact_get_many` du §3.6 |
+| `fn::contacts_account_list`, `fn::calendar_account_list` | `{ person? }` → `[{ owner (NONE : carnet de l'organisation, propriétaire parti), name (son nom affiché, session système seule), books: [{ id, book, name, description, sort_order, subscribed, default, level, epoch, seq, floor, card_count }] }]`, partages jamais ouverts et ôtés de chez soi compris ; le compte de la personne d'abord, même vide. `sort_order` : agendas seulement jusqu'au 20g-2. Seul appel de contrôle d'une requête |
+| `fn::contacts_account_changes`, `fn::calendar_account_changes` | `{ books: [{ id, since, base }] (1 000 au plus), initial: [id], limit (500, au plus 5 000), person? }` → `{ created, updated, destroyed, reached: [{ id, seq }], more }`. Le droit de lire chaque carnet est relu. `reached` : carnets qui ont avancé. `<MODULE>_NOT_FOUND` : un carnet n'est plus lisible ; `<MODULE>_SYNC_TOKEN_EXPIRED` : sous `floor` ou numéro inconnu |
+| `fn::contacts_card_find`, `fn::calendar_object_find` | `{ cards (1 à 500), content, max_bytes, person? }` → `{ books: [{ id, level, epoch }], items: [{ id, book, card, content, sealed_key, too_long }] }` ; introuvable et interdit : même réponse, `id` seul. Agendas : `addresses` du propriétaire dans `books`, pour le masquage de l'hôte. Tient lieu de `_contact_get_many` du §3.6 |
+
+**Fonction nouvelle de `lyxal_auth`** (décision 6, contrat fixé avant de coder). Aucune ne convient :
+`fn::auth_organization_directory` cherche par mots et rend aussi l'adresse, `fn::auth_identity_get` rend tout.
+
+`fn::auth_member_names({ organization, identities (1 à 200) })` → `[{ identity, name }]`, dans l'ordre demandé.
+Session système seulement (`AUTH_PERMISSION_DENIED` sinon). `name` : prénom et nom, comme l'annuaire ; vide si la personne
+n'en a pas. Une personne inconnue, partie, suspendue ou d'une autre organisation est simplement absente : rien ne les distingue.
 
 20g-2 et 20g-3, `lyxal_contacts` seulement :
 
@@ -1475,6 +1489,18 @@ passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 | **5** | Photo pour une personne sans boîte de courrier | `data:` dans la fiche seulement : le téléversement appartient à `lyxal_mail` | téléversement neutre, hors de `lyxal_mail` : à voir au webmail |
 | **6** | Nom d'une personne qui partage un carnet | fonction publique de `lyxal_auth` limitée au nom, pour l'hôte, si aucune ne convient | `fn::auth_identity_get`, qui rend aussi identifiants et adresses : plus que nécessaire |
 | **7** | `ContactCard/queryChanges` | jamais calculé : le client refait sa recherche | calcul pour les seuls filtres par carnet |
+
+**Les sept recommandations sont validées (2026-12-31), avec ces précisions :**
+
+* **1** : purge et `floor` communs (§16.2), coût mesuré avant et après.
+* **4** (20g-2) : le refus se dit au client dans un texte clair, et une mesure compte ces refus, sans le terme cherché : elle
+  dira si l'index à jetons devient utile.
+* **6** : `fn::auth_member_names`, contrat au §16.4.
+* Chaque fonction nouvelle filtre par organisation **et** par personne, avec un essai « autre organisation ».
+* `_account_changes` : pages coupées pendant création, modification, suppression, reprise du nom et déplacement, toujours
+  comparées à une lecture entière.
+* Une écriture qui compte puis crée prend le tour (`contacts_turn`, `calendar_turn`). Le 20g-1 n'en ajoute aucune.
+* Les essais CardDAV et CalDAV existants ne changent pas.
 
 Points incertains : la date du 20d dépend du lot 12 ; aucun logiciel tiers de contacts JMAP n'est encore choisi
 pour les essais réels ; un UID écrit au même instant dans deux carnets du compte peut passer deux fois, cas déjà toléré

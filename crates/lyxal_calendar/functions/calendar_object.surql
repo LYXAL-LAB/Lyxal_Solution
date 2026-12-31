@@ -154,7 +154,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_move($params: object) {
     LET $refusal = IF $target IS NOT NONE AND $object.component IN $to.collection.components { NONE } ELSE { fn::calendar_object_refusal($object, object::extend($draft, { seq: $early, schedule_seq: IF $tag IS NONE { NONE } ELSE { $early } })) };
     IF $refusal IS NOT NONE { RETURN fn::error_result($refusal, $p.language, {}); };
     IF $target IS NOT NONE { DELETE $target; };
-    LET $moved = (UPDATE ONLY $object.id SET collection = $to.collection.id, name = $p.to_name, seq = $count, schedule_seq = $tag);
+    LET $moved = (UPDATE ONLY $object.id SET collection = $to.collection.id, name = $p.to_name, seq = $count, schedule_seq = $tag, create_seq = IF $home = $away { $object.create_seq } ELSE { $count });
     IF $moved == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
     UPDATE type::record("calendar_body", record::id($object.id)) SET collection = $to.collection.id;
     RETURN fn::result_ok({ created: $target IS NONE, epoch: $to.collection.epoch, seq: $moved.seq, schedule_seq: $moved.schedule_seq });
