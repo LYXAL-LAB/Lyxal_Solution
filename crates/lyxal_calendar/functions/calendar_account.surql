@@ -44,9 +44,11 @@ DEFINE FUNCTION OVERWRITE fn::calendar_account_list($params: object) {
     } AS calendar FROM array::concat($mine, fn::calendar_shared($person).filter(|$one| $one.collection != NONE AND fn::calendar_level_allows($one.level, "read"))) ORDER BY created_at);
     LET $owners = array::distinct(array::concat([$identity], $collections.owner));
     -- Noms lus par la session système seule
-    LET $names = IF $p.person IS NONE { [] } ELSE {
-        array::clump($owners.filter(|$owner| $owner IS NOT NONE), 200).map(|$some| fn::auth_member_names({ organization: <string> $tenant, identities: $some }).data ?? []).flatten()
+    LET $answers = IF $p.person IS NONE { [] } ELSE {
+        array::clump($owners.filter(|$owner| $owner IS NOT NONE), 200).map(|$some| fn::auth_member_names({ organization: <string> $tenant, identities: $some }))
     };
+    IF $answers.any(|$one| !$one.ok) { RETURN fn::error_result("CALENDAR_NAMES_UNAVAILABLE", $p.language, {}); };
+    LET $names = array::flatten($answers.data);
     RETURN fn::result_ok($owners.map(|$owner| {
         owner: $owner, name: $names.find(|$one| $one.identity = $owner).name, calendars: $collections.filter(|$one| $one.owner = $owner).calendar
     }));

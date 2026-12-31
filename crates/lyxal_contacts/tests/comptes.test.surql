@@ -277,3 +277,14 @@ UPDATE contacts_card:c6 SET seq = book.seq + 1, create_seq = 1;
     RETURN $purged.done > 10 AND array::len(SELECT VALUE id FROM contacts_tombstone) == 0 AND $b.floor == $seq
         AND $new.ok AND $old.error.code == "CONTACTS_SYNC_TOKEN_EXPIRED" AND $middle.error.code == "CONTACTS_SYNC_TOKEN_EXPIRED" AND $now.ok;
 };
+
+-- préparation: lecture des noms en panne
+{
+    DEFINE FUNCTION OVERWRITE fn::auth_member_names($params: object) { RETURN fn::error_result("AUTH_PERMISSION_DENIED", "fr", {}); };
+};
+
+-- test: noms illisibles : une erreur du module, sans personne nommée, jamais des comptes sans nom
+{
+    LET $all = fn::contacts_account_list({ person: { identity: "auth_identity:marie", tenant: "auth_organization:alpha" } });
+    RETURN !$all.ok AND $all.error.code == "CONTACTS_NAMES_UNAVAILABLE" AND !string::contains(<string> $all.error, "marie");
+};

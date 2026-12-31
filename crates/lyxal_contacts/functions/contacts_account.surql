@@ -42,9 +42,11 @@ DEFINE FUNCTION OVERWRITE fn::contacts_account_list($params: object) {
     } AS book FROM array::concat($mine, fn::contacts_shared($person)) ORDER BY created_at);
     LET $owners = array::distinct(array::concat([$identity], $books.owner));
     -- Noms lus par la session système seule
-    LET $names = IF $p.person IS NONE { [] } ELSE {
-        array::clump($owners.filter(|$owner| $owner IS NOT NONE), 200).map(|$some| fn::auth_member_names({ organization: <string> $tenant, identities: $some }).data ?? []).flatten()
+    LET $answers = IF $p.person IS NONE { [] } ELSE {
+        array::clump($owners.filter(|$owner| $owner IS NOT NONE), 200).map(|$some| fn::auth_member_names({ organization: <string> $tenant, identities: $some }))
     };
+    IF $answers.any(|$one| !$one.ok) { RETURN fn::error_result("CONTACTS_NAMES_UNAVAILABLE", $p.language, {}); };
+    LET $names = array::flatten($answers.data);
     RETURN fn::result_ok($owners.map(|$owner| {
         owner: $owner, name: $names.find(|$one| $one.identity = $owner).name, books: $books.filter(|$one| $one.owner = $owner).book
     }));
