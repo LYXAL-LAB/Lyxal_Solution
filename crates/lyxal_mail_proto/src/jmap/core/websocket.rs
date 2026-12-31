@@ -18,6 +18,8 @@ pub const SUBPROTOCOL: &str = "jmap";
 /// Taille d'un identifiant de requête, en octets. Il revient dans toute réponse, refus compris : sans
 /// borne, un refus pèserait autant que la requête.
 pub const MAX_REQUEST_ID: usize = 256;
+/// Longueur d'un `pushState` rendu par un client au plus : le serveur n'en écrit pas de plus longs.
+pub const MAX_PUSH_STATE: usize = 256;
 
 /// Message d'un client.
 #[derive(Clone, Debug, PartialEq)]
@@ -111,7 +113,12 @@ impl ClientMessage {
             Some("WebSocketPushEnable") => {
                 let mut fields = Fields::new(members);
                 let types = PushTypes::from_names(fields.nullable("dataTypes"));
-                let push_state = fields.nullable("pushState");
+                // Trop long pour venir de ce serveur : illisible, donc tout est annoncé
+                let push_state: Option<String> = fields.nullable("pushState");
+                let push_state = push_state.map(|state| match state.len() {
+                    0..=MAX_PUSH_STATE => state,
+                    _ => String::new(),
+                });
                 // Un membre inconnu est ignoré, comme dans une requête
                 fields.take_rest();
                 fields
@@ -300,6 +307,25 @@ mod tests {
         assert_eq!(kept.error, RequestError::UnknownCapability.into());
         let long = ask(MAX_REQUEST_ID + 1);
         assert_eq!(long.request_id, None);
+        assert_eq!(long.error, RequestError::NotRequest.into());
+    }
+
+    #[test]
+    fn ne_garde_ni_type_ni_etat_trop_long() {
+        let ask = |name: usize, state: usize| {
+            parse(&json!({
+                "@type": "WebSocketPushEnable",
+                "dataTypes": ["T".repeat(name)],
+                "pushState": "1".repeat(state)
+            }))
+        };
+        let kept = |answer| match answer {
+            Ok(ClientMessage::PushEnable { push_state, .. }) => push_state.map(|state| state.len()),
+            _ => None,
+        };
+        assert_eq!(kept(ask(64, MAX_PUSH_STATE)), Some(MAX_PUSH_STATE));
+        assert_eq!(kept(ask(64, MAX_PUSH_STATE + 1)), Some(0));
+        let long = ask(65, 1).unwrap_err();
         assert_eq!(long.error, RequestError::NotRequest.into());
     }
 

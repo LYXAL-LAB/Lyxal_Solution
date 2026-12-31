@@ -17,6 +17,8 @@ use super::types::{Id, UtcDate};
 
 /// Types de données au plus dans une liste de types.
 pub const MAX_TYPES: usize = 64;
+/// Longueur du nom d'un type au plus : la liste est gardée aussi longtemps que la connexion.
+pub const MAX_TYPE_NAME_BYTES: usize = 64;
 /// Longueur d'un texte d'abonnement (adresse, identifiant de l'appareil, code) au plus.
 pub const MAX_PUSH_TEXT_BYTES: usize = 2_048;
 
@@ -42,7 +44,9 @@ impl PushTypes {
         match names {
             None => Some(Self::All),
             Some(names) => {
-                (names.len() <= MAX_TYPES).then(|| Self::Only(names.into_iter().collect()))
+                let bounded = names.len() <= MAX_TYPES
+                    && names.iter().all(|name| name.len() <= MAX_TYPE_NAME_BYTES);
+                bounded.then(|| Self::Only(names.into_iter().collect()))
             }
         }
     }
@@ -425,6 +429,19 @@ mod tests {
             })
         );
         assert!(!format!("{verification:?}").contains("da1f"));
+    }
+
+    #[test]
+    fn refuse_une_liste_de_types_trop_longue() {
+        let read = |count: usize, length: usize| {
+            let names = (0..count).map(|number| format!("{number:0length$}"));
+            PushTypes::from_names(Some(names.collect()))
+        };
+        assert!(read(MAX_TYPES, MAX_TYPE_NAME_BYTES).is_some());
+        assert_eq!(read(MAX_TYPES + 1, 8), None);
+        assert_eq!(read(1, MAX_TYPE_NAME_BYTES + 1), None);
+        let long = "T".repeat(MAX_TYPE_NAME_BYTES + 1);
+        assert_eq!(EventSourceParameters::parse(&long, "no", "0"), None);
     }
 
     #[test]

@@ -2307,7 +2307,8 @@ message. Types : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `Ema
   réveille aussi les sessions IMAP.
 
 **Identifiant de requête du WebSocket** : 256 octets au plus. Il revient dans chaque réponse ; plus long, la
-requête est refusée (`notRequest`) sans le répéter.
+requête est refusée (`notRequest`) sans le répéter. Les types suivis (64 noms de 64 octets au plus) sont gardés
+dans la mémoire réservée de la connexion ; un `pushState` de plus de 256 octets est lu comme un état inconnu.
 
 **Pas de navigateur.** Un en-tête `Origin` est refusé sur le WebSocket (décision J3) : un navigateur
 l'envoie toujours, et enverrait le mot de passe gardé pour ce nom depuis la page de n'importe quel site.
