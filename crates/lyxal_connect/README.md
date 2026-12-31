@@ -62,7 +62,8 @@ Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara), le **lot P7** (connecteurs 3
 Wedof, Dendreo et Moodle), le **lot P8** (connecteurs Welcome to the Jungle, Teamtailor, Personio,
 Hibob, Recruitee et Workable), le **lot P9** (connecteurs Mews, Cloudbeds, Guesty, Hostaway et
 Beds24), le **lot P10** (connecteurs Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et
-HubRise) et le **lot P11** (connecteurs Shippo, Back Market, Lengow, UPS, eBay et Colissimo) ; la suite est dans
+HubRise), le **lot P11** (connecteurs Shippo, Back Market, Lengow, UPS, eBay et Colissimo) et le
+**lot P12** (connecteurs smsmode, La Growth Machine, systeme.io, Octopush, Batch et Customer.io) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2794,6 +2795,76 @@ passage. Ni UPS ni Colissimo n'offrent de liste à relire : aucun déclencheur.
 | 8 | eBay | Écritures en lot remplacées par des écritures d'un seul élément ; publicité et envois de fichiers laissés à un complément |
 | 9 | Colissimo | Environnement choisi par `config.environment`, production par défaut ; `generateToken` et services internes exclus |
 
+## Connecteurs du lot P12 : SMS, marketing et messages
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, essais SurrealQL dans `tests/connectors/`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale. Aucune description n'est recopiée :
+adresse et empreinte sont dans chaque `coverage.md`.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `smsmode` | deux OpenAPI de l'éditeur (SMS, gestion) | clé d'API (`x-api-key`) | 29, dont 17 lectures ; 1 écrite à la main |
+| `la_growth_machine` | OpenAPI de l'éditeur | clé d'API en `Bearer` | 63, dont 32 lectures ; 5 écrites à la main ; 12 exclues |
+| `systeme_io` | blocs OpenAPI des pages de la référence | clé d'API (`x-api-key`) | 172, dont 77 lectures ; 23 exclues |
+| `octopush` | blocs OpenAPI des pages de la référence | identifiant et clé d'API en deux en-têtes (`composite_key`) | 47, dont 18 lectures ; 8 exclues |
+| `batch` | OpenAPI de la plateforme par projet (2.14) | clé d'API et clé du projet (`composite_key`) | 28, dont 10 lectures ; 2 exclues |
+| `customer_io` | OpenAPI de l'éditeur (API App et Track) | clé privée d'un espace de travail en `Bearer` ; région `us` ou `eu` | 230, dont 123 lectures ; 50 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `smsmode` et `octopush` : chaque message est facturé. Octopush facture aussi la recherche d'un numéro (HLR, MNP).
+* `octopush` : le service ne signe pas ses alertes. Le déclencheur attend un secret dans l'en-tête `x-octopush-token`. Sans moyen
+  de l'ajouter dans le compte, le déclencheur ne sert pas.
+* `systeme_io` : le webhook se crée dans systeme.io, avec un secret choisi à la main, puis se colle dans Lyxal.
+* `batch` : la clé du projet n'est pas la clé d'une application. L'ancienne API par application, dont la clé est dans l'adresse,
+  n'est pas reprise. Une requête par seconde.
+* `customer_io` : la région est celle du compte et se choisit à la connexion. La clé attendue est une clé privée d'espace de travail,
+  pas une clé Track ni une clé de source.
+
+**Écritures sensibles.** Tout envoi de message, tout lancement de campagne, les transferts de crédit, les recherches facturées et
+les suppressions de personnes. La liste de chaque connecteur est dans son `coverage.md`. **Aucune clé d'idempotence n'est
+utilisée** : une écriture d'issue inconnue n'est jamais rejouée. Relire avant de recommencer, sinon un message peut partir deux fois.
+
+**Refus rendus dans un succès.** Les envois par lot de La Growth Machine, de Batch et de Customer.io rendent un refus élément par
+élément dans un 200. Ils sont remplacés par l'opération sur un seul élément. `profile_update` de Batch lit la liste de ses refus.
+
+**Secrets et données.** Jamais demandés ni rendus : codes à usage unique, jetons de session, clés d'API, liens d'aperçu publics,
+adresses de téléchargement signées, clés d'abonnement d'un navigateur. Les adresses de rappel ne sont ni saisies ni rendues.
+
+**Déclencheurs.** Les interrogations repartent du curseur et ne signalent rien au premier passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `smsmode` | `replies_polled` | réponses reçues, relues depuis une heure avant le curseur, toutes les 5 minutes |
+| `la_growth_machine` | `replies_polled` | réponses des prospects, toutes les 5 minutes |
+| `systeme_io` | `events` | webhook saisi, HMAC-SHA256 du corps (`x-webhook-signature`) |
+| `octopush` | `events` | webhook saisi, secret partagé (`x-octopush-token`) |
+| `batch` | `events`, `event_batches` | webhook saisi, secret partagé (`x-authorization`), un événement ou un lot |
+| `customer_io` | `events` | webhook saisi, HMAC-SHA256 de `v0:horodatage:corps` (`x-cio-signature`) |
+
+**Non confirmé sans compte réel** :
+
+* smsmode : fuseau des dates sans décalage ; heure d'arrivée d'une réponse tardive ; débit ;
+* La Growth Machine : ordre des conversations ; débit ;
+* systeme.io : forme de la signature ; débit ; champs effacés par `null` ;
+* Octopush : **en-tête personnalisé possible sur une adresse de rappel** ; forme des alertes ; débit ;
+* Batch : secret posé dans l'en-tête par Batch ; forme d'un lot d'événements ;
+* Customer.io : **une seule clé privée acceptée par les deux API (App et Track)** ; formes des listes du studio.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p12_messages`, `_systeme_io`, `_customer_io`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P12 (à valider par le CTO)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Générateur | Un corps offert seulement en `application/merge-patch+json` déclare ce type de contenu ; le code Rust d'exécution ne change pas |
+| 2 | Webhooks | Adresse de rappel d'un envoi jamais saisie ; création d'un webhook qui rend ou reçoit un secret exclue |
+| 3 | Lots | Envois dont une partie peut être refusée dans un 200 remplacés par l'opération sur un élément |
+| 4 | smsmode | Réponses lues par interrogation : les alertes du service ne sont pas signées |
+| 5 | Octopush | Secret partagé dans un en-tête exigé, faute de signature ; sous-comptes, transferts de crédit par jeton et codes à usage unique exclus |
+| 6 | Batch | API de la plateforme par projet seule ; téléchargement des exports exclu (redirection vers un hôte non documenté) |
+| 7 | Customer.io | API App et Track sous la clé privée ; API Pipelines, liens d'aperçu et envoi de fichiers exclus |
+
 ## Connecteurs du lot P9 : hôtellerie et location saisonnière
 
 Cinq connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie nouvelle `hospitality`. Aucun
@@ -4779,7 +4850,6 @@ Services étudiés au lot C7 quinquies **reportés** (ROADMAP, « Compléments d
 | Service | Raison du report |
 | :--- | :--- |
 | Mention | Documentation de l'API (`dev.mention.com`) en pages HTML ; aucune description lisible par machine |
-| Batch | Documentation en pages GitBook (Markdown) ; aucune description OpenAPI publiée |
 | Agorapulse, compléments | Médias d'une publication (adresse de téléversement signée : chemin Rust à écrire) ; webhooks `PUBLISHING_POST` et `INBOX_ITEM` (signature HMAC-SHA256 dans `X-Hook-Signature`, vérifiable par la vérification `hmac` existante) : la description ne décrit aucun point d'abonnement, déclencheur à écrire quand la forme est connue |
 | Mailjet, compléments | Webhooks d'événements (`eventcallbackurl`) : abonnement à tenir en Rust comme `brevo_webhook` (adresse de rappel portant le secret) ; Parse API ; Content API (`openapi-passport.yaml` : gabarits et images, jetons d'accès à exclure, envois multipart) ; API SMS (autre hôte, jeton Bearer) ; import CSV (API DATA) ; vérification de liste ; région des États-Unis en étiquette d'adresse ; déclencheurs par interrogation (`message_list`, `contact_list`) |
 | Front, compléments | Pièces jointes (multipart) et téléchargements binaires ; exports d'activité ; création et modification d'un canal ; API des canaux d'application (`channel-api`) et des modules d'extension ; webhooks d'application et de règle (signature `X-Front-Signature`) ; déclencheur par interrogation des événements (`event_list`) |
@@ -4808,7 +4878,7 @@ pagination sans liste d'éléments désignée.
 
 | Point | Décision |
 | :--- | :--- |
-| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Mention et Batch n'ont aucune description lisible par machine, Aircall et Crisp sont livrés au lot P2, Livestorm est livré au lot C7 septies, lemlist et Algolia au lot C7 sexies |
+| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Mention n'a aucune description lisible par machine, Aircall et Crisp sont livrés au lot P2, Batch au lot P12, Livestorm est livré au lot C7 septies, lemlist et Algolia au lot C7 sexies |
 | Catégories | Aucune catégorie nouvelle : `marketing` et `communication` (Agorapulse), `email` et `marketing` (Mailjet), `communication` (Front) |
 | Corrections du lot C7 quater | Faites par les réglages des trois connecteurs, versions gardées en `0.1.0` ; heuristiques du générateur corrigées dans un lot propre (lot F3) |
 | Générateur, cas d'une liste déclarée | Quand `[output.operations]` déclare le pointeur d'une liste paginée et que l'exemple de réponse n'y porte pas une liste (Infomaniak : `data` booléen), le cas enregistré y met une liste (l'objet d'exemple, sinon vide), noté dans le rapport ; essai unitaire ; aucun autre connecteur concerné |

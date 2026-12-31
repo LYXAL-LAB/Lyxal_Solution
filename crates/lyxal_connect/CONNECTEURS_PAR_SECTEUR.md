@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P12 à P24 ; P1 à P11 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P13 à P24 ; P1 à P12 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -69,7 +69,7 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Banque et paiement | qonto, bridge, swan, stripe, sumup, fintecture, alma, gocardless, mollie, paypal, payplug, stancer, square | P15 | Agicap, Mangopay |
 | Signature et documents | yousign, pandadoc | P14 | — |
 | Rendez-vous, formulaires | calendly, cal_com, acuity, typeform, tally, jotform | — | — |
-| SMS, téléphone, courriels | twilio, ringover, whatsapp, brevo, mailjet | P2, P12, P20 | — |
+| SMS, téléphone, courriels | twilio, ringover, whatsapp, brevo, mailjet, smsmode, octopush | P2, P20 | — |
 | Vérifier une entreprise | insee_sirene, inpi_rne, bodacc, recherche_entreprises | — | Pappers |
 
 **Manques du socle**, trouvés pendant cette étude :
@@ -327,7 +327,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 |---|---|---|
 | Clients, devis, factures, comptabilité | `axonaut`, `sellsy`, `abby`, `evoliz`, `pennylane`, `inqom`, `chorus_pro`, `dolibarr`, `odoo`, `sage_active`, `vosfactures`, `chift` | — |
 | Paiement en plusieurs fois, encaissement | `alma`, `sumup`, `stripe`, `qonto`, `fintecture`, `payplug`, `stancer`, `gocardless`, `mollie`, `paypal` | — |
-| Rendez-vous, rappels, téléphone | `google`, `microsoft`, `calendly`, `ringover`, `aircall`, `whatsapp`, `brevo` | smsmode |
+| Rendez-vous, rappels, téléphone | `google`, `microsoft`, `calendly`, `ringover`, `aircall`, `whatsapp`, `brevo`, `smsmode` | — |
 | Signature du bon de commande ou du contrat de location | `yousign` | Universign, Docusign, Goodflag |
 | Prix des carburants, rappels de produits, centres de contrôle technique et leurs prix | `data_economie` (jeux lus par leur identifiant) | — |
 | Consommation et CO₂ des véhicules neufs (jeu `ademe-car-labelling`, confirmé [V]) | `data_ademe` (jeu lu par son identifiant) | — |
@@ -551,7 +551,7 @@ C'est le secteur **le mieux couvert**. Livrés : github, linear, notion, scalewa
 |---|---|---|
 | Identité, dirigeants, procédures collectives du client professionnel | `recherche_entreprises`, `insee_sirene`, `inpi_rne`, `bodacc` | Pappers (accès à demander) |
 | Signature du devoir de conseil et du contrat | `yousign` | Universign, Docusign, Goodflag |
-| Prospection, relance, téléphone | `hubspot`, `brevo`, `lemlist`, `ringover`, `aircall`, `salesforce`, `nocrm`, `folk`, `close`, `whatsapp`, `calendly` | smsmode |
+| Prospection, relance, téléphone | `hubspot`, `brevo`, `lemlist`, `ringover`, `aircall`, `salesforce`, `nocrm`, `folk`, `close`, `whatsapp`, `calendly`, `smsmode`, `la_growth_machine` | — |
 | Prélèvement des primes, rapprochement | `stripe`, `qonto`, `bridge`, `fintecture`, `gocardless` | — |
 | Description du bâtiment à assurer | `rnb`, `bdnb`, `geoplateforme`, `data_ademe` (DPE) | — |
 | Droit | `legifrance`, `judilibre` | — |
@@ -652,7 +652,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 
 - **Commissaires de justice** : aucun logiciel avec source publique trouvé. Réponse : socle, signature, legifrance.
 - **Architectes** : voir §8 (Autodesk, BIMData).
-- **Agences de publicité** : voir §14 et les lots P12, P13, P20.
+- **Agences de publicité** : voir §14 et les lots P13, P20.
 - **Données publiques** : annuaire des avocats [V, fichier data.gouv.fr].
 - **Ordre** : lot P14 → demandes Septeo (avocats **et** notaires, un seul interlocuteur) et Wolters Kluwer → vétérinaires.
 

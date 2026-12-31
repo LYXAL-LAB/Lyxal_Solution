@@ -6216,7 +6216,7 @@ un « encore » ou un total, ou vont jusqu'à la page vide.
 | Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
 | Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
 
-### 17.60. Lot P12 : smsmode, Octopush, Systeme.io, Batch, La Growth Machine et Customer.io (en cours)
+### 17.60. Lot P12 : smsmode, Octopush, Systeme.io, Batch, La Growth Machine et Customer.io (fait)
 
 **But.** Six connecteurs de SMS et de marketing, dont quatre services français. Aucune table, aucun code d'erreur, aucune
 dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto`, ni le code Rust d'exécution ne changent. Aucun compte créé, aucune API
@@ -6233,7 +6233,7 @@ appelée avec des identifiants.
 
 **Déclencheurs.** Webhook saisi et signé quand il existe : `systeme_io` (HMAC-SHA256 du corps), `customer_io` (contenu
 `v0:horodatage:corps`), `batch` (secret partagé dans un en-tête, un événement ou un lot). Interrogation sinon : `smsmode`
-(réponses reçues), `la_growth_machine` (conversations), `octopush` si la documentation donne une date et un ordre.
+(réponses reçues), `la_growth_machine` (conversations). `octopush` ne date ni n'ordonne ses réponses : webhook saisi à secret partagé dans un en-tête.
 
 **Générateur.** Un corps décrit sous `application/merge-patch+json` (Systeme.io) est déclaré par l'en-tête `content-type` de
 l'opération, comme `application/vnd.api+json` ; le Rust l'envoie déjà tel quel.
@@ -6252,6 +6252,10 @@ enrichissement payant et suppression en masse.
 | Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
 | Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
 | Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Bilan.** 569 opérations : `smsmode` 29, `la_growth_machine` 63, `systeme_io` 172, `octopush` 47, `batch` 28, `customer_io` 230.
+Chacune a son cas enregistré, rejoué. Un essai du générateur couvre le merge-patch. Six fiches d'essais réels ajoutées
+(B37 à B40, E40, F34). Points non confirmés et décisions : `README.md`, « Connecteurs du lot P12 ».
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

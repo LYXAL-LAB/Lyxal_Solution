@@ -1737,6 +1737,12 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`ups`](connectors/ups/) | 8 services (généré ; recopiée dans `specs/ups/`) | `oauth2_client_credentials` ; étiquette `environment` | 31 générées | Aucun déclencheur |
 | [`ebay`](connectors/ebay/) | 11 services (généré ; non recopiée) | `session` sur un jeton de renouvellement, `oauth2_client_credentials` ; étiquette `environment` | 151 : 146 générées et 5 écrites à la main ; 9 exclues | Déclencheur `orders_polled` |
 | [`colissimo`](connectors/colissimo/) | 2 services (fonctions propres ; non recopiée) | `api_key_header` ; `config.environment` | 9 ; 8 exclues | Fichiers en plusieurs parties (`multipart`) ; aucun déclencheur |
+| [`smsmode`](connectors/smsmode/) | 3 services (généré ; non recopiée) | `api_key_header` | 29 : 28 générées et 1 écrite à la main | Déclencheur `replies_polled` |
+| [`la_growth_machine`](connectors/la_growth_machine/) | 13 services (généré ; non recopiée) | `bearer` | 63 : 58 générées et 5 écrites à la main ; 12 exclues | Déclencheur `replies_polled` |
+| [`systeme_io`](connectors/systeme_io/) | 16 services (généré ; non recopiée) | `api_key_header` | 172 générées ; 23 exclues | Modifications en merge-patch ; déclencheur `events` |
+| [`octopush`](connectors/octopush/) | 13 services (généré ; non recopiée) | `composite_key` | 47 générées ; 8 exclues | Déclencheur `events` à secret partagé |
+| [`batch`](connectors/batch/) | 8 services (généré ; non recopiée) | `composite_key` | 28 générées ; 2 exclues | Déclencheurs `events` et `event_batches` à secret partagé |
+| [`customer_io`](connectors/customer_io/) | 18 services (généré ; non recopiée) | `bearer` ; étiquette `region` | 230 générées ; 50 exclues | Deux hôtes par région ; déclencheur `events` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1838,7 +1844,8 @@ veille du curseur, 180 jours au plus) ; `cloudbeds` → `events` (`shared_token`
 `reservations_polled` et `beds24` → `bookings_polled` (relecture depuis dix minutes avant le curseur) ; `lightspeed_retail` et
 `lightspeed_restaurant` → `sales_polled` ; `thefork` → `reservations_polled` ; `innovorder` → `orders_polled` ; `hubrise` →
 `orders_polled` (commandes nouvelles seulement) ; `shippo` →
-`labels_polled` (étiquettes nouvelles) ; `back_market`, `lengow` et `ebay` → `orders_polled`.
+`labels_polled` (étiquettes nouvelles) ; `back_market`, `lengow` et `ebay` → `orders_polled` ;
+`smsmode` et `la_growth_machine` → `replies_polled` (réponses reçues).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).
