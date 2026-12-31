@@ -62,7 +62,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_smsmode_v0_reply_changes_response($p: o
     LET $items = array::map($replies, |$m| {
         key: $m.message.messageId,
         type: "message.received",
-        data: { message_id: $m.message.messageId, origin_message_id: $m.message.originMessageId, received_at: $m.at, from: $m.message.from, to: $m.message.recipient.to, text: $m.message.body.text, channel_id: $m.message.channel.channelId, ref_client: $m.message.refClient }
+        data: { message_id: $m.message.messageId, origin_message_id: $m.message.originMessageId, received_at: $m.at, from: $m.message.from, to: $m.message.recipient.to, text: $m.message.body.text, channel_id: $m.message.channel.channelId, ref_client: $m.message.refClient ?? NULL }
     });
     -- Le total du service finit la liste, une page peut être courte
     LET $page = $p.page.page ?? 1;
