@@ -15,90 +15,51 @@ use lyxal_mail_proto::jmap::mail::body::{blob_part, part_content};
 use lyxal_mail_proto::jmap::mail::decode::PartDecoder;
 use lyxal_mail_proto::mime::{self, BodyPart, MimeLimits};
 use lyxal_storage::ByteRange;
-use lyxal_surreal::{SurrealPool, ToSql};
+use lyxal_surreal::ToSql;
 
 use super::email::BATCH;
 use super::read::Pieces;
-use super::{id, method_error, unreadable, Inner, MailJmap, MailScope};
+use super::{id, method_error, unreadable, Inner, MailScope};
 use crate::error::{MailError, MailResult};
 use crate::imap::structure;
 use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{ContentLocation, EmailPart, EmailRow, UploadOpenParams};
-use crate::net::MemoryReservation;
-use lyxal_jmap::service::Meter;
+use lyxal_jmap::service::{Download, Meter};
 
 /// Fichiers téléversés lus ensemble : borne de `fn::mail_upload_open`.
 const MAX_UPLOADS: usize = 500;
 
-/// Contenu prêt à envoyer.
-pub struct Download {
-    /// Taille exacte, en octets.
-    pub size: u64,
-    /// Octets ; une erreur met fin au flux, jamais une fin normale.
-    pub content: BoxStream<'static, MailResult<Bytes>>,
-}
-
-impl MailJmap {
-    /// Contenu `blob` du compte `account`, au nom de la personne (`user` : sa session). `None` si
-    /// le compte n'est pas le sien ou si le contenu n'existe pas, sans distinction.
-    ///
-    /// # Errors
-    ///
-    /// Erreur de méthode : borne de mémoire, service indisponible, échec.
-    pub async fn download(
+impl MailScope {
+    /// Contenu `blob` du compte ; `None` s'il n'existe pas.
+    pub(super) async fn open_download(
         &self,
-        user: SurrealPool,
-        account: &str,
-        blob: &str,
-        mut meter: Meter,
+        blob: &Id,
+        meter: &mut Meter,
     ) -> Result<Option<Download>, MethodError> {
-        let Some((id, grant)) = self.grant(user.clone()).await? else {
+        let Some(blob) = BlobRef::parse(blob) else {
             return Ok(None);
         };
-        let blob = Id::new(blob).and_then(|blob| BlobRef::parse(&blob));
-        let Some(blob) = blob.filter(|_| id.as_str() == account) else {
-            return Ok(None);
-        };
-        let scope = self.scope(user, id, grant);
         if let BlobSource::Sieve { script, version } = &blob.source {
-            let text = scope.sieve_text(script, *version, &mut meter).await?;
+            let text = self.sieve_text(script, *version, meter).await?;
             return Ok(text.map(|text| {
                 let size = text.len() as u64;
                 let chunk = std::future::ready(Ok(Bytes::from(text)));
-                let content = stream::once(chunk).boxed();
                 Download {
                     size,
-                    content: hold(content, meter.into_reservation()),
+                    content: stream::once(chunk).boxed(),
                 }
             }));
         }
-        let stored = scope.stored(std::iter::once(&blob)).await?;
+        let stored = self.stored(std::iter::once(&blob)).await?;
         let Some(file) = stored.get(&blob.source) else {
             return Ok(None);
         };
-        self.0
-            .open_blob(file, &blob.part, &mut meter)
-            .await
-            .map(|opened| {
-                opened.map(|(size, content)| Download {
-                    size,
-                    content: hold(content, meter.into_reservation()),
-                })
-            })
+        let opened = self.mail.open_blob(file, &blob.part, meter).await?;
+        Ok(opened.map(|(size, content)| Download {
+            size,
+            content: content.map(|chunk| chunk.map_err(method_error)).boxed(),
+        }))
     }
-}
-
-/// Flux qui garde la mémoire réservée jusqu'à sa fin.
-fn hold(
-    content: BoxStream<'static, MailResult<Bytes>>,
-    reservation: MemoryReservation,
-) -> BoxStream<'static, MailResult<Bytes>> {
-    content
-        .map(move |chunk| {
-            let _held = &reservation;
-            chunk
-        })
-        .boxed()
 }
 
 /// Contenu rangé d'un compte : message, ou fichier téléversé.

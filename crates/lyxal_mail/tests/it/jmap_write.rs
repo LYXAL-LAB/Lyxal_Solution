@@ -158,9 +158,14 @@ impl Jmap {
     pub async fn text(&self, blob: &Value) -> Option<String> {
         let meter = Meter::new(self.budget.reservation(MemoryClass::Read, 32 << 20));
         let blob = blob.as_str().unwrap();
+        let session = self
+            .server
+            .open(self.user.clone())
+            .await
+            .expect("ouverture");
         let download = self
-            .mail
-            .download(self.user.clone(), &self.account, blob, meter)
+            .server
+            .download(&session, &self.account, blob, meter)
             .await
             .expect("téléchargement")?;
         let chunks: Vec<_> = futures::TryStreamExt::try_collect(download.content)

@@ -97,7 +97,7 @@ compare tous les carnets d'un compte : une fiche déplacée de l'un à l'autre e
 
 ### Recherche (`ContactsSearch`)
 
-Filtres et tris de la RFC 9610 §3.3, sans protocole : le JMAP du 20d les traduira. Une fiche est jugée d'abord sur
+Filtres et tris de la RFC 9610 §3.3, sans protocole : le JMAP du 20g-2 les traduira. Une fiche est jugée d'abord sur
 ce qui est en clair ; son texte n'est ouvert que si lui seul peut répondre.
 
 | Condition | Texte ouvert |
@@ -134,7 +134,7 @@ aux règles des agendas ([`lyxal_calendar`](../lyxal_calendar/README.md#import-d
 | :--- | :--- |
 | `ContactsStore` | appels typés des fonctions `fn::contacts_*` |
 | `ContactsDav` | magasin du moteur de `lyxal_dav` pour une personne |
-| `search::ContactsSearch` | recherche d'une personne dans les carnets qu'elle lit ; sans appelant avant le 20d |
+| `search::ContactsSearch` | recherche d'une personne dans les carnets qu'elle lit ; sans appelant avant le 20g-2 |
 | `ContactsImports` | range un fichier `.vcf` dans un carnet |
 | `ContactsMaintenance` | suppressions, carnets des personnes parties, textes rescellés après une rotation |
 | `ContactsModule` | module pour `lyxal_runtime` |

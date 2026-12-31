@@ -35,10 +35,9 @@ use futures::StreamExt;
 use lyxal_auth::services::AppProtocol;
 use lyxal_jmap::error::RequestError;
 use lyxal_jmap::request::{CoreLimits, Request as JmapRequest};
-use lyxal_jmap::service::{request_weight, JmapServer, JmapUrls, Meter};
+use lyxal_jmap::service::{request_weight, Download, JmapServer, JmapUrls, Meter};
 use lyxal_mail::changes::ChangeHub;
-use lyxal_mail::jmap::{Download, MailJmap, MailParts};
-use lyxal_mail::login::MAILBOX_PERMISSION;
+use lyxal_mail::jmap::{MailJmap, MailParts};
 use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget, MemoryClass, MemoryReservation};
 use lyxal_surreal::SurrealPool;
 use push::{Kind, Push};
@@ -185,6 +184,7 @@ impl JmapSite {
             ),
             web_socket: format!("wss://{host}{WEB_SOCKET}"),
         };
+        let server = JmapServer::new(vec![Arc::new(mail.clone())], limits, urls);
         let metrics = Arc::new(WebMetrics::new("JMAP", JMAP_UNAVAILABLE.code));
         Self {
             push: Push::new(section, hub, budget.clone(), metrics.clone()),
@@ -192,7 +192,7 @@ impl JmapSite {
             door: Door {
                 logins,
                 protocol: AppProtocol::Jmap,
-                permissions: vec![MAILBOX_PERMISSION],
+                permissions: server.permissions(),
                 limits: Arc::new(AccountLimits::new(
                     section.concurrent_requests_per_account,
                     section.requests_per_minute_per_account,
@@ -201,7 +201,7 @@ impl JmapSite {
             },
             budget,
             max_response_bytes: section.max_response_bytes,
-            server: Arc::new(JmapServer::new(vec![Arc::new(mail.clone())], limits, urls)),
+            server: Arc::new(server),
             mail,
             // La cadence est celle des requêtes, comptée à l'entrée
             uploads: Arc::new(AccountLimits::new(
@@ -471,19 +471,13 @@ impl JmapSite {
         mut headers: HeaderMap,
     ) -> Result<Reply, JmapError> {
         meter.take(STREAM_BYTES)?;
-        let mut found = self
-            .mail
-            .download(user, account, blob, meter)
-            .await?
-            .ok_or(JmapError::NotFound)?;
+        let opened = self.server.open(user).await?;
+        let found = self.server.download(&opened, account, blob, meter).await?;
+        let mut found = found.ok_or(JmapError::NotFound)?;
         let first = match found.content.next().await {
             Some(Ok(first)) => first,
-            Some(Err(error)) => {
-                tracing::error!(code = %error.code(), "JMAP : contenu illisible");
-                return Err(JmapError::Unavailable);
-            }
             None if found.size == 0 => Bytes::new(),
-            None => return Err(JmapError::Unavailable),
+            Some(Err(_)) | None => return Err(JmapError::Unavailable),
         };
         headers.insert(header::CONTENT_LENGTH, HeaderValue::from(found.size));
         Ok(Reply {
@@ -513,9 +507,9 @@ fn send(reply: Reply, guard: AccountGuard, mut record: Record, link: &Link) -> R
         Content::Blob(_, blob) if blob.size == 0 => Body::empty(),
         Content::Blob(first, blob) => {
             let rest = blob.content.map(|chunk| {
-                chunk.map_err(|error| {
-                    // Segment altéré ou fichier perdu : la réponse est coupée, jamais finie
-                    tracing::error!(code = %error.code(), "JMAP : téléchargement interrompu");
+                // Segment altéré ou fichier perdu : la réponse est coupée, jamais finie
+                chunk.map_err(|_| {
+                    tracing::error!("JMAP : téléchargement interrompu");
                     Cut::Failed
                 })
             });

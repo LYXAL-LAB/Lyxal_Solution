@@ -687,8 +687,8 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
   commun : `/jmap/` et `/.well-known/jmap` vont à JMAP, le reste à DAV.
 * **Découverte** (RFC 8620 §2.2) : avec `[dns.publish]`, `lyxal_mail` déclare pour chaque domaine de
   courrier actif `_jmap._tcp.<domaine>` : `SRV 0 1 443 <host>`.
-* **Connexion** : HTTP Basic, mot de passe d'application au protocole `jmap` et permission
-  `mail.mailbox.access` ; l'envoi demande aussi `mail.send`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
+* **Connexion** : HTTP Basic, mot de passe d'application au protocole `jmap` et permission d'un
+  service inscrit au moins, soit `mail.mailbox.access` pour le courrier, seul servi ; l'envoi demande aussi `mail.send`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
 * **Session** : le compte de courrier de la personne dans l'organisation du mot de passe ;
   aucun compte si elle n'en a pas.
 * **Téléversement** : chiffré et rangé en flux, corps limité à 50 000 000 octets (et à la taille d'un
