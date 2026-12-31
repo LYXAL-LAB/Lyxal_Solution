@@ -110,6 +110,16 @@ impl ContactsStore {
         self.call_fn("contacts_card_get_many", params).await
     }
 
+    /// `fn::contacts_card_find`.
+    pub(crate) async fn card_find(&self, params: CardFindParams) -> Call<CardTexts> {
+        self.call_fn("contacts_card_find", params).await
+    }
+
+    /// `fn::contacts_card_scan`.
+    pub(crate) async fn card_scan(&self, params: CardScanParams) -> Call<CardScan> {
+        self.call_fn("contacts_card_scan", params).await
+    }
+
     /// `fn::contacts_card_list`.
     pub async fn card_list(&self, params: CardListParams) -> Call<CardPage> {
         self.call_fn("contacts_card_list", params).await

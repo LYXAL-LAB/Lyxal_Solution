@@ -175,6 +175,8 @@ const VALUES: &[&str] = &[
     "urn:uuid:1",
     "http://a/",
     "data:image/png;base64,AAAA",
+    "data:image/png;base64,iVBORw0KGgpB",
+    "iVBORw0KGgpB",
     "data:a/b;c=d;base64,AAAA",
     "AAAA",
     "group",
@@ -261,6 +263,7 @@ fn some_uri() -> BoxedStrategy<Value> {
         "tel:+33",
         "urn:uuid:1",
         "data:image/png;base64,AAAA",
+        "data:image/png;base64,iVBORw0KGgpB",
     ])
 }
 
@@ -536,7 +539,10 @@ fn any_object() -> impl Strategy<Value = Object> {
                 Just(json!({ "urn:uuid:4": { "relation": { "friend": true } }, "Léa": {} }))
                     .boxed(),
             ),
-            ("example.com:z", maybe(vec![("a~/b", some_text())], vec![])),
+            (
+                "example.com:z/~1",
+                maybe(vec![("a~/b", some_text())], vec![]),
+            ),
         ],
     )
     .prop_map(object)

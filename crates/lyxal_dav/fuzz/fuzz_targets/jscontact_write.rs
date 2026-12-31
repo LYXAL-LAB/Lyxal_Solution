@@ -7,7 +7,7 @@
 
 use libfuzzer_sys::fuzz_target;
 use lyxal_dav::{
-    jscontact::{apply_patch, write_card, CardView},
+    jscontact::{apply_patch, write_card, CardPhotos, CardView},
     json::{ReadOptions, WriteOptions},
     vcard::parse_vcards,
     Limits,
@@ -41,6 +41,15 @@ fuzz_target!(|data: &[u8]| {
             continue;
         };
         let _ = read.value.edits(&wanted);
+        let mut photos = CardPhotos::new("f", Some(card));
+        let _ = photos.offer("a", text.to_vec());
+        let _ = photos.offer("b", b"GIF89a".to_vec());
+        let options = ReadOptions {
+            blobs: &photos,
+            ..ReadOptions::default()
+        };
+        let named = CardView::read(card, &options).expect("images illisibles");
+        let _ = named.value.public_edits(&wanted);
         let mut patched = read.value.object().clone();
         if apply_patch(&mut patched, &wanted).is_ok() {
             let _ = read.value.edits(&patched);

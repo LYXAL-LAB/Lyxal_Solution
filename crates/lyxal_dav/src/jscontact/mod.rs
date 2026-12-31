@@ -11,6 +11,7 @@ mod element;
 mod jcard;
 mod normal;
 mod orphans;
+mod photos;
 mod read;
 mod render;
 mod spec;
@@ -23,13 +24,14 @@ use crate::{
         WriteOptions,
     },
     text::Edit,
-    vcard::{parse_vcards, Vcard, ANNIVERSARY_LABEL},
+    vcard::{parse_vcards, Binary, Vcard, ANNIVERSARY_LABEL},
     Limits, Parsed,
 };
 use normal::{additions, normal};
+pub use photos::{image_type, CardPhotos, PhotoError, PhotoId, MAX_PHOTO_BYTES};
 use read::{Reading, Role, NAME};
 use serde_json::{json, Value};
-use std::collections::HashSet;
+use std::{borrow::Cow, collections::HashSet};
 use write::{Plan, Planner};
 
 /// Carte vue en JSContact.
@@ -58,21 +60,24 @@ fn text_limits() -> Limits {
     Limits::default()
 }
 
+/// Ce qui est remis de ce que le client n'a pas vu.
+#[derive(PartialEq)]
+enum Unseen {
+    /// Les lignes sans équivalent et les paramètres de tous les éléments gardés.
+    All,
+    /// Les paramètres des seuls éléments inchangés.
+    OfUnchanged,
+    /// Aucun paramètre.
+    Lines,
+}
+
 impl<'a> CardView<'a> {
     /// Lit une carte. Jusqu'à 0,1 s pour une très grosse : au-delà de 64 Kio, à appeler hors de la
     /// boucle asynchrone.
     pub fn read(card: &Vcard, options: &ReadOptions<'a>) -> Result<Parsed<Self>, ConvertError> {
         let mut diagnostics = Vec::new();
         let options = *options;
-        let mut card = card.clone();
-        // La conversion retire les caractères de contrôle : une ligne qu'ils cachaient peut à son
-        // tour demander une conversion.
-        for _ in 0..REWRITES {
-            if !card.needs_rewriting() && !card.has_hidden_names() {
-                break;
-            }
-            card = single(&card.rewritten())?;
-        }
+        let card = current(card)?.into_owned();
         let reading = read::read(&card, &options, &mut diagnostics)?;
         Ok(Parsed {
             value: Self {
@@ -149,6 +154,31 @@ impl<'a> CardView<'a> {
         }
     }
 
+    /// Comme [`Self::edits`], pour `wanted` tiré de [`Self::public_object`] par un client. Ce qu'il n'a
+    /// pas pu voir est gardé : les lignes sans équivalent, et les paramètres des éléments laissés sous
+    /// leur clé. Sans cela, renvoyer une collection entière les effacerait du texte. Des paramètres ne
+    /// sont perdus que s'ils ne peuvent plus s'écrire.
+    pub fn public_edits(&self, wanted: &Object) -> Result<Vec<Edit>, ConvertError> {
+        let edits = self.edits(&self.restored(wanted, Unseen::All));
+        edits
+            .or_else(|_| self.edits(&self.restored(wanted, Unseen::OfUnchanged)))
+            .or_else(|_| self.edits(&self.restored(wanted, Unseen::Lines)))
+    }
+
+    fn restored(&self, wanted: &Object, unseen: Unseen) -> Object {
+        let mut wanted = wanted.clone();
+        for (name, read) in self.object() {
+            if VCARD_PROPERTIES.contains(&name.as_str()) {
+                wanted.entry(name).or_insert_with(|| read.clone());
+            } else if let Some(wanted) = wanted.get_mut(name).filter(|_| unseen != Unseen::Lines) {
+                let shape = Shape::Object(&validate::CARD).child(name, read);
+                let changed = unseen == Unseen::All;
+                shape.restore(read, wanted, &VCARD_PROPERTIES, changed);
+            }
+        }
+        wanted
+    }
+
     /// Une propriété simple, un lien ou un anniversaire de mariage retiré emporte les lignes qui le
     /// répètent, si l'une d'elles prenait sa place. Vrai si une ligne est ainsi retirée.
     fn remove_repeated(&self, wanted: &mut Object) -> bool {
@@ -222,7 +252,7 @@ impl<'a> CardView<'a> {
         let mut plan = planner.plan()?;
         plan.remove(dropped);
         let (edits, read) = self.reread(&plan, wanted)?;
-        let missing = missing(wanted, &read)?;
+        let missing = self.missing(wanted, &read)?;
         if missing.is_empty() {
             return Ok(edits);
         }
@@ -232,7 +262,7 @@ impl<'a> CardView<'a> {
         self.identify(&mut plan, &missing);
         plan.extend(&missing);
         let (edits, read) = self.reread(&plan, wanted)?;
-        match self::missing(wanted, &read)?.first() {
+        match self.missing(wanted, &read)?.first() {
             None => Ok(edits),
             Some((path, _)) => Err(ConvertError::unwritable(&json::first_token(path))),
         }
@@ -265,6 +295,44 @@ impl<'a> CardView<'a> {
         }
     }
 
+    /// Ce que la relecture ne dit pas de l'objet voulu.
+    fn missing(
+        &self,
+        wanted: &Object,
+        read: &Reading,
+    ) -> Result<Vec<(String, Value)>, ConvertError> {
+        let (mut wanted, read) = settle(wanted, read);
+        self.name_files(&mut wanted);
+        additions(&wanted, &read).map_err(|name| ConvertError::unwritable(&name))
+    }
+
+    /// Un fichier donné en adresse `data:`, ou sous un autre identifiant, se relit sous celui que le
+    /// magasin donne à ses octets, avec le type qu'il y reconnaît.
+    fn name_files(&self, wanted: &mut Object) {
+        let blobs = self.options.blobs;
+        for collection in ["media", "cryptoKeys"] {
+            let elements = wanted.get_mut(collection).and_then(Value::as_object_mut);
+            let elements = elements.into_iter().flat_map(Object::values_mut);
+            for element in elements.filter_map(Value::as_object_mut) {
+                let text = |name: &str| element.get(name).and_then(Value::as_str);
+                let binary = match (text("uri"), text("blobId")) {
+                    (Some(uri), _) => Binary::from_data_uri(uri),
+                    (None, Some(id)) => json::write_content(blobs, id, text("mediaType")),
+                    (None, None) => None,
+                };
+                let Some((id, media_type)) = binary.and_then(|one| json::read_content(blobs, &one))
+                else {
+                    continue;
+                };
+                element.remove("uri");
+                element.insert("blobId".into(), id.into());
+                if let Some(media_type) = media_type {
+                    element.insert("mediaType".into(), media_type.into());
+                }
+            }
+        }
+    }
+
     fn reread(&self, plan: &Plan, wanted: &Object) -> Result<(Vec<Edit>, Reading), ConvertError> {
         let edits = if plan.is_empty() {
             Vec::new()
@@ -280,18 +348,26 @@ impl<'a> CardView<'a> {
     }
 }
 
+/// Carte que lit une vue, voir [`CardView::card`].
+fn current(card: &Vcard) -> Result<Cow<'_, Vcard>, ConvertError> {
+    let mut card = Cow::Borrowed(card);
+    // La conversion retire les caractères de contrôle : une ligne qu'ils cachaient peut à son tour
+    // demander une conversion.
+    for _ in 0..REWRITES {
+        if !card.needs_rewriting() && !card.has_hidden_names() {
+            break;
+        }
+        card = Cow::Owned(single(&card.rewritten())?);
+    }
+    Ok(card)
+}
+
 fn single(text: &str) -> Result<Vcard, ConvertError> {
     let mut cards = parse_vcards(text.as_bytes(), &text_limits())?.value;
     match (cards.pop(), cards.pop()) {
         (Some(card), None) => Ok(card),
         _ => Err(crate::DavFormatError::NotVcard.into()),
     }
-}
-
-/// Ce que la relecture ne dit pas de l'objet voulu.
-fn missing(wanted: &Object, read: &Reading) -> Result<Vec<(String, Value)>, ConvertError> {
-    let (wanted, read) = settle(wanted, read);
-    additions(&wanted, &read).map_err(|name| ConvertError::unwritable(&name))
 }
 
 /// Met d'accord les deux objets sur ce que le voisinage d'une ligne change, et non elle : nom de

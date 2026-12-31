@@ -188,6 +188,33 @@ impl Shape {
             other => other.clone(),
         }
     }
+
+    /// Remet dans `wanted` les propriétés de ces noms que `read` a et que [`Self::without`] en a
+    /// retirées ; celles que `wanted` a déjà sont gardées. `changed` : même là où le reste diffère.
+    pub fn restore(self, read: &Value, wanted: &mut Value, names: &[&str], changed: bool) {
+        let whole = changed || self.without(read, names) == *wanted;
+        match (read, wanted) {
+            (Value::Object(read), Value::Object(wanted)) => {
+                for (key, value) in read {
+                    if self.is_in(key, names) {
+                        if whole {
+                            wanted.entry(key).or_insert_with(|| value.clone());
+                        }
+                    } else if let Some(wanted) = wanted.get_mut(key) {
+                        let child = self.child(key, value);
+                        child.restore(value, wanted, names, changed);
+                    }
+                }
+            }
+            (Value::Array(read), Value::Array(wanted)) if read.len() == wanted.len() => {
+                for (value, wanted) in read.iter().zip(wanted) {
+                    let child = self.child("", value);
+                    child.restore(value, wanted, names, changed);
+                }
+            }
+            _ => {}
+        }
+    }
 }
 
 fn entries(value: &Value, valid: impl Fn(&str, &Value) -> bool) -> bool {

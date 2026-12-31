@@ -4,14 +4,17 @@
 
 use crate::support::{bench, card, Bench, Person};
 use lyxal_contacts::{
-    models::{AccountChangesParams, AccountListParams, BookMark, PersonRef},
+    models::{
+        Account, AccountChanges, AccountChangesParams, AccountListParams, BookMark, PersonRef,
+    },
     ContactsStore,
 };
+use lyxal_surreal::LyxalSurrealCall;
 use std::{
     collections::{BTreeMap, BTreeSet},
     time::{SystemTime, UNIX_EPOCH},
 };
-use surrealdb::types::{RecordId, SurrealValue};
+use surrealdb::types::{RecordId, SurrealValue, Value};
 
 const BOOKS: [&str; 4] = ["contacts", "b", "c", "d"];
 const NAMES: u64 = 5;
@@ -279,4 +282,83 @@ async fn clients_that_only_apply_the_answers_end_with_everything() {
     for seed in seeds {
         run(seed).await;
     }
+}
+
+/// Rang et description d'un carnet.
+#[derive(SurrealValue)]
+struct Ranked {
+    book: String,
+    sort_order: i64,
+    description: String,
+}
+
+/// Une réponse, telle quelle et par sa structure Rust : les mêmes champs, donc aucun de perdu.
+async fn same<P: SurrealValue + Clone + Send + 'static, T: SurrealValue + Send + 'static>(
+    store: &ContactsStore,
+    name: &'static str,
+    params: P,
+) -> T {
+    let raw: Value = store.call_fn(name, params.clone()).await.unwrap();
+    let typed: T = store.call_fn(name, params).await.unwrap();
+    let typed = typed.into_value();
+    assert_eq!(filled(raw), filled(typed.clone()), "{name}");
+    T::from_value(typed).unwrap()
+}
+
+/// Sans les champs absents, que la structure rend `NONE`.
+fn filled(value: Value) -> Value {
+    match value {
+        Value::Array(items) => {
+            let items: Vec<Value> = items.into_iter().map(filled).collect();
+            items.into_value()
+        }
+        Value::Object(fields) => {
+            let fields = fields
+                .into_iter()
+                .filter(|(_, value)| *value != Value::None);
+            let fields: BTreeMap<String, Value> =
+                fields.map(|(name, value)| (name, filled(value))).collect();
+            fields.into_value()
+        }
+        value => value,
+    }
+}
+
+#[tokio::test]
+async fn every_field_of_an_answer_is_read() {
+    let bench = bench().await;
+    let jean = bench.person("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    jean.put("contacts/a.vcf", &card("a", "Zoé")).await;
+    let params = Ranked {
+        book: "contacts".into(),
+        sort_order: 7,
+        description: "Équipe".into(),
+    };
+    let _: Value = jean
+        .books
+        .call_fn("contacts_book_update", params)
+        .await
+        .unwrap();
+
+    let host = ContactsStore::new(bench.client.clone());
+    let person = Some(PersonRef {
+        identity: "auth_identity:jean".into(),
+        tenant: "auth_organization:alpha".into(),
+    });
+    let params = AccountListParams {
+        person: person.clone(),
+    };
+    let accounts: Vec<Account> = same(&host, "contacts_account_list", params).await;
+    let first = &accounts[0].books[0];
+    assert_eq!(first.sort_order, 7);
+    assert_eq!(first.description.as_deref(), Some("Équipe"));
+
+    let params = AccountChangesParams {
+        initial: vec![first.id.clone()],
+        person,
+        ..Default::default()
+    };
+    let changes: AccountChanges = same(&host, "contacts_account_changes", params).await;
+    assert_eq!((changes.created.len(), changes.reached.len()), (1, 1));
 }

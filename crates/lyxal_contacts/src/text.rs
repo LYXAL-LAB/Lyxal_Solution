@@ -19,11 +19,11 @@ use uuid::Uuid;
 /// Au-delà, la lecture quitte la boucle asynchrone (règle de `lyxal_dav`).
 const INLINE_BYTES: usize = 64 * 1024;
 /// Bornes de `fn::contacts_card_put` : le reste n'est que dans le texte.
-const MAX_CHARS: usize = 255;
-const MAX_EMAILS: usize = 50;
+pub(crate) const MAX_CHARS: usize = 255;
+pub(crate) const MAX_EMAILS: usize = 50;
 const MAX_EMAIL: usize = 320;
-const MAX_MEMBERS: usize = 5_000;
-const MAX_UID: usize = 1_024;
+pub(crate) const MAX_MEMBERS: usize = 5_000;
+pub(crate) const MAX_UID: usize = 1_024;
 
 /// Fiche prête à ranger.
 pub(crate) struct CardText {
@@ -170,7 +170,7 @@ fn identified(card: &Vcard, uid: Uuid) -> Result<Vcard, CardCondition> {
 }
 
 /// `UID` sans `urn:uuid:` : une même fiche l'écrit ou non selon sa version.
-fn bare(uid: &str) -> String {
+pub(crate) fn bare(uid: &str) -> String {
     let uid = uid.trim();
     let scheme = uid.split_at_checked(9);
     let found = scheme.filter(|(scheme, _)| scheme.eq_ignore_ascii_case("urn:uuid:"));

@@ -45,6 +45,8 @@ pub struct AccountBook {
     pub name: String,
     /// Description.
     pub description: Option<String>,
+    /// Rang d'affichage.
+    pub sort_order: i64,
     /// Faux : ôté de chez soi.
     pub subscribed: bool,
     /// Carnet par défaut de la personne.

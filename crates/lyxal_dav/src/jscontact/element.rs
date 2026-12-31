@@ -152,9 +152,9 @@ pub(super) fn read(spec: &Spec, entry: &Entry, blobs: &dyn Blobs) -> Option<Buil
         Form::File => match entry.value() {
             Value::Binary(binary) if binary.byte_len() > 0 => {
                 match json::read_content(blobs, binary) {
-                    Some(id) => {
+                    Some((id, media_type)) => {
                         object.insert("blobId".into(), id.into());
-                        put(&mut object, "mediaType", binary.media_type());
+                        put(&mut object, "mediaType", media_type);
                     }
                     None => {
                         object.insert("uri".into(), binary.to_data_uri().into());

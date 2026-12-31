@@ -889,6 +889,18 @@ fn a_translation_of_an_element_named_like_a_property_stays() {
     assert!(text.contains(";LANGUAGE=fr;ALTID=1:c"), "{text}");
 }
 
+/// Une propriété sans ligne garde son nom, `/` et `~` compris : carte neuve ou modifiée.
+#[test]
+fn a_property_keeps_an_escaped_name() {
+    let card = v4("UID:u\nFN:x");
+    let mut wanted = view(&card).object().clone();
+    wanted.insert("example.com:a/b~1".into(), json!({ "c/d~": 1 }));
+    let edited = card.apply(view(&card).edits(&wanted).unwrap(), &Limits::default());
+    assert_eq!(view(&edited.unwrap().value).object(), &wanted);
+    let new = super::card(&created(&wanted).unwrap());
+    assert_eq!(view(&new).object(), &wanted);
+}
+
 /// Un chemin de traduction échappe `/` et `~` : la propriété qu'il nomme est bien trouvée.
 #[test]
 fn a_translation_reaches_an_escaped_name() {

@@ -309,7 +309,7 @@ logiciels d'agenda continuent de sonner de leur côté.
 | `fn::calendar_status_open`, `_apply` | événements où noter un échec ; son écriture (worker) |
 | `fn::calendar_inbox_list`, `_get`, `_delete` | boîte d'arrivée |
 | `fn::calendar_changes` | changements depuis un numéro |
-| `fn::calendar_account_list`, `_account_changes`, `fn::calendar_object_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire d'agendas), changements des événements d'un compte page à page, lecture de 500 objets ; un lecteur ne passe que par l'hôte, qui masque les événements privés |
+| `fn::calendar_account_list`, `_account_changes`, `fn::calendar_object_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire d'agendas), changements des événements d'un compte page à page, lecture de 500 objets ; un lecteur ne passe que par l'hôte, qui masque les événements privés. `CALENDAR_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms |
 | `fn::calendar_inbox_settings`, `_set` | agenda par défaut et heures de travail |
 | `fn::calendar_busy_people`, `fn::calendar_busy_texts`, `fn::calendar_busy_availability` | temps occupé et heures de travail d'un collègue (session système) |
 | `fn::calendar_settings_get`, `_set` | limites |
