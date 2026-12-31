@@ -615,7 +615,8 @@ async fn mesure_event() {
     let (bench, owner, jean) = jean().await;
     for rank in 0..1_000 {
         let name = format!("n{rank}");
-        let made = owner.put(&format!("agenda/{name}.ics"), &event(&name, "Chantier"));
+        let (address, text) = (format!("agenda/{name}.ics"), event(&name, "Chantier"));
+        let made = owner.put(&address, &text);
         assert_eq!(made.await.status, 201);
     }
     let id = jean.create(series("serie"), true).await.unwrap().object;
@@ -636,7 +637,8 @@ async fn mesure_event() {
         lap(&mut times[1]);
         jean.change(&id, vec![(day, title())], true).await.unwrap();
         lap(&mut times[2]);
-        let made = owner.put("agenda/n1.ics", &event("n1", &format!("Titre {rank}")));
+        let text = event("n1", &format!("Titre {rank}"));
+        let made = owner.put("agenda/n1.ics", &text);
         assert_eq!(made.await.status, 204);
         lap(&mut times[3]);
     }
