@@ -5495,7 +5495,7 @@ moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, 
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
 **Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste :
-les essais réels. La suite est le lot P7.
+les essais réels. La suite est le lot P7 (§17.51).
 
 Bilan : `kizeo_forms` (50 opérations), `yuman` (152), `synchroteam` (107), `dashdoc` (169), `mapotempo` (182) et
 `samsara` (268), soit 928, un cas enregistré par opération au moins. Catalogue : 166 connecteurs dont 8 d'essai,
@@ -5559,6 +5559,75 @@ changer avec la reprise du produit par Woop ; le nom du fichier de description d
 
 **Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p6`) ; compte extérieur de `samsara` ;
 trois essais du générateur.
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
+fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
+obtenue le 2026-12-30 (délégation).
+
+### 17.51. Lot P7 : 360Learning, Edusign, Wedof, Dendreo et Moodle (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P7 », « Décisions prises au lot P7 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P7 »). Aucune table, aucun code d'erreur, aucune
+dépendance nouveaux ; ni le format de paquet, ni le générateur, ni le Rust d'exécution, ni
+`lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste :
+Digiforma (un compte est nécessaire pour lire son schéma), les essais réels. La suite est le lot P8 (§17.53).
+
+Bilan : `learning360` (148 opérations), `edusign` (240), `wedof` (228), `dendreo` (85) et `moodle` (55), soit 756, un cas
+enregistré par opération au moins. Catalogue : 171 connecteurs dont 8 d'essai, 26 304 opérations déclarées.
+
+Décisions hors plan, **validées par le CTO le 2026-12-30** (délégation) :
+
+1. **Moodle, jeton** : Moodle le lit dans l'adresse ou dans le corps (`array_merge($_GET, $_POST)` dans
+   `webservice/rest/server.php`), jamais dans un en-tête. Il est posé par Rust dans le corps du formulaire (moyen
+   `api_key_form`, §17.54), jamais par une opération : il n'est pas dans le journal d'accès du serveur du client.
+2. **Moodle, paquet écrit à la main** : toutes les fonctions ont la même adresse et la même méthode, distinguées par un
+   paramètre ; le générateur nomme une opération par sa méthode et son chemin. 55 fonctions courantes, un objet par
+   appel ; mot de passe d'une personne créé et envoyé par Moodle.
+3. **Dendreo** : API V2 seulement. Contacts, créneaux, inscriptions et règlements n'existent que dans la V1, sans description
+   lisible par machine.
+4. **Dendreo et Wedof, alertes** : interrogation, faute de calcul de signature publié.
+5. **Wedof** : ajouté au lot à la demande du CTO. `GET /users/me` n'est jamais appelé (il rend les clés d'API du
+   compte) ; deux envois de fichier écrits à la main ; sept réponses de liste mal décrites corrigées à la génération.
+6. **Edusign** : liens et codes de signature exclus, car ils signent à la place d'une personne.
+7. **Catégorie** `training`, « Formation ».
+8. **Digiforma** : non fait, rien deviné.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
+`fn::validation_iso8601` dans les fonctions propres. Aucune manquante nouvelle.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_edusign_v0_school_whoami_*`, `_wedof_v0_organism_whoami_*`, `_moodle_v0_site_whoami_*` | « qui suis-je », sans adresse électronique ni clé |
+| `fn::connect_op_wedof_v0_registration_folder_changes_*`, `_certification_folder_changes_*`, `_dendreo_v0_action_de_formation_changes_*`, `_participant_changes_*`, `_moodle_v0_submission_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_moodle_v0_refused`, `_error`, `_call` (`$name`, `$fields`) | refus rendu dans un `200`, sans texte du site ; requête d'une fonction |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** :
+
+* **format** : page demandée dans le corps d'un `POST` (listes d'Edusign,
+  rendues entières) ;
+* **générateur** : opérations distinguées par un paramètre de requête ;
+* **`lyxal_core`**, **`lyxal_crypto`** : aucun besoin.
+
+**Risques** : un site Moodle n'ouvre que les fonctions
+choisies par son administrateur, un refus n'est donc pas une panne ; l'API V2 de Dendreo change encore ; plusieurs écritures de Wedof
+agissent sur un dossier CPF réel ; aucun service n'a de clé d'idempotence. Une liste longue à relire tient dans
+10 pages par passe ; la passe suivante reprend à la page gardée, rien n'est perdu.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p7`).
 
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
 liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
@@ -5730,6 +5799,130 @@ le catalogue reste « en cours », la sonde passe à « dégradé », l'activati
 toujours ; annonce et tâche écrites dans la même transaction, pour ne jamais annoncer sans lancer.
 
 **Validation CTO.** Points 1 à 7 et conditions a à g : obtenue le 2026-12-30 (délégation).
+
+### 17.53. Lot P8 : Welcome to the Jungle, Teamtailor, Personio, Hibob, Recruitee et Workable (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation), sauf HMAC-SHA512
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P8 », « Décisions prises au lot P8 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P8 »). Aucune table, aucun code d'erreur, aucun
+moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, ni le générateur, ni le Rust d'exécution, ni
+`lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la décision sur HMAC-SHA512 et les
+essais réels. La suite est le lot P9 (hôtellerie et location saisonnière).
+
+Bilan : `welcome_to_the_jungle` (33 opérations), `teamtailor` (197), `personio` (69), `hibob` (202), `recruitee` (227) et
+`workable` (101), soit 829, un cas enregistré par opération au moins. Catalogue : 177 connecteurs dont 8 d'essai, 27 133
+opérations déclarées.
+
+Décisions hors plan, validées par le CTO le 2026-12-30 (délégation) :
+
+1. **Descriptions converties** : Teamtailor (collection publique), Recruitee (une page) et Welcome to the Jungle (pages en texte)
+   n'ont pas d'OpenAPI. La description vient de leur documentation, sans ajout ; elle n'est pas recopiée dans le dépôt.
+2. **Personio** : API v2 seule. L'abonnement aux webhooks se crée hors du connecteur, car il reçoit un jeton et rend un
+   secret ; il est à confirmer aux essais réels.
+3. **Hibob** : webhooks signés en HMAC-SHA512, non offerts. Interrogation des demandes de congé à la place, validée.
+   **À décider par le CTO** : admettre HMAC-SHA512 en vérification dans `lyxal_crypto`. Aucun code d'ici là.
+4. **Workable** : webhooks non signés selon la documentation, non offerts. Interrogation des candidats.
+5. **Recruitee** : groupes du recrutement seuls ; 48 opérations laissées de côté, chacune avec sa raison.
+6. **Welcome to the Jungle** : un abonnement suit une offre, l'API ne listant les candidats que par offre.
+7. **Données personnelles** : un événement d'interrogation ne porte ni nom, ni adresse, ni motif d'absence.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
+`fn::validation_regex` dans les fonctions propres. Aucune manquante nouvelle.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_teamtailor_v0_company_whoami_*` | essai et « qui suis-je » : identifiant et nom de l'entreprise |
+| `fn::connect_op_teamtailor_v0_job_application_changes_*`, `_workable_v0_candidate_changes_*`, `_welcome_to_the_jungle_v0_candidate_changes_*`, `_hibob_v0_time_off_request_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_<id>_v0_error` (les quatre mêmes) | erreur du service en code `CONNECT_*`, sans son texte |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** :
+
+* **`lyxal_crypto`** : HMAC-SHA512 en vérification (Hibob) ;
+* **format** : plusieurs signatures dans un même en-tête (Personio pendant une rotation) ; curseur imbriqué dans le corps
+  (`pagination.cursor`, Hibob) ;
+* **`lyxal_core`** : aucun besoin.
+
+**Risques** : données très personnelles, à n'ouvrir qu'aux rôles RH du client ; une requête par seconde chez Workable et
+Hibob, donc de longues listes sont lentes ; Personio et Hibob rendent moins de champs quand un droit manque, sans erreur ; une
+date sans fuseau chez Hibob est lue en UTC, et la relecture d'un jour couvre l'écart.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p8`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
+fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
+obtenue le 2026-12-30 (délégation), sauf HMAC-SHA512, à décider.
+
+### 17.54. Corrections après les lots P7 et P8 (fait) — validé par le CTO le 2026-12-30 (délégation)
+
+**1. Interrogation : tout l'existant de la borne est retenu.** L'abonnement ne gardait que ses 500 dernières clés. Avec un
+curseur inclusif et plus de 500 éléments à la même date, les clés évincées revenaient comme des nouveautés. Le défaut
+était général.
+
+* Table `connect_poll_seen` : une ligne par clé, identifiant `[abonnement, clé]`, sans donnée de l'élément. Le champ `seen` de
+  l'abonnement disparaît.
+* Premier passage en deux lectures : la seconde part du curseur rendu par la première, sans rien signaler. Beaucoup de
+  connecteurs ne rendent aucun élément au premier passage puis relisent une borne inclusive : sans elle, l'existant de la borne
+  était signalé à la deuxième passe, même sous 500 éléments. La reprise d'un curseur refusé suit le même chemin.
+* Conséquences : un appel de plus par abonnement neuf ou curseur repris ; un changement survenu entre les deux lectures
+  (quelques secondes) est pris pour l'existant.
+* Purge : une clé que le service ne rend plus depuis 7 jours de passes réussies ; toutes celles d'un abonnement supprimé.
+  Celles d'un abonnement à l'arrêt sont gardées.
+* Écarté : ranger ces clés dans la boîte d'arrivée, marquées « déjà vues ». Sa purge suit l'âge du message : la borne d'un
+  service peu actif y serait oubliée, puis signalée. Il aurait fallu une seconde règle de purge et un filtre dans chaque
+  lecture.
+
+**2. Moyen `api_key_form`** (§17.51, point 1) : clé posée par Rust dans un champ du formulaire (`CONNECTORS.md`, §8). Le nom
+du champ est réservé, dans le paquet et à chaque requête ; un corps qui n'est pas un formulaire est refusé. `moodle` y passe,
+`api_key_query` n'y reste pas. Aucune primitive cryptographique. Preuve : `test_auth` (clé absente de l'adresse, des erreurs, du
+journal et de la fiche de la connexion).
+
+**3. Écritures sensibles** de `wedof` (132 relues), `edusign` (157) et `dendreo` (46) : état officiel d'un dossier, présence
+déclarée, envois aux apprenants, comptes, webhooks vers une adresse libre.
+
+**4. Cas de `jira`** : 146 réponses étaient un texte JSON, l'éditeur écrivant ainsi ses exemples. Le générateur les décode
+quand le schéma décrit un objet ou une liste. Seul `jira` est touché. Les corps **envoyés** étaient bons : leurs exemples sont
+des objets, et les trois opérations dont l'exemple est un texte (plans, `json-patch`) ne sont pas offertes.
+
+**5. Relecture du lot P8.**
+
+* `workable` : la signature d'une évaluation est retirée (`review_cycle_task_sign`) ; elle signe à la place d'une personne.
+* Écritures sensibles ajoutées : `hibob` 11, `personio` 3, `workable` 2, `welcome_to_the_jungle` 2, `teamtailor` 10,
+  `recruitee` 7. Vérifié à la source : l'exemple de Workable rend une demande de congé déjà `approved` ; un déplacement peut y
+  pourvoir une demande de recrutement avec un salaire ; créer ou modifier une offre peut la publier (Welcome to the Jungle,
+  Teamtailor) ; créer un candidat ou une candidature peut lui envoyer un courriel (Teamtailor).
+* Laissée hors liste : `application_create` de Personio. L'API ne dit pas si le candidat est prévenu ; l'aide de l'éditeur ne
+  cite que le formulaire et le courriel. À confirmer aux essais réels.
+* « token » : chez Personio, le jeton que nos alertes devraient présenter. Chez Recruitee, une valeur portée par un entretien,
+  une grille ou une lettre d'offre ; la page ne dit pas son usage, et ce n'est pas une suite de page. Tous deux sont retirés des
+  réponses et jamais demandés en entrée.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Identifiant composé `[abonnement, clé]` | Utilisé : lecture et écriture par identifiant, unicité sans index de plus |
+| Index | Utilisé : `seen_at`, pour la purge |
+| Transaction | Utilisée : clés notées, éléments rangés et curseur avancé dans la même écriture gardée par la génération |
+| Objet imbriqué (liste dans la fiche) | Retiré : borné, réécrit en entier à chaque page |
+| Relations | Non retenues : aucun parcours, une clé n'est lue que par son abonnement |
+| Durée de vie automatique d'une ligne | N'existe pas : purge par `connect.purge` |
+| Plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Sans objet |
+| Moyen `api_key_form`, écritures sensibles, générateur | Aucune donnée ni fonction SurrealQL nouvelle |
+
+**Core réutilisé** : contrôles existants de `fn::connect_poll_commit` ; aucun besoin nouveau.
 
 
 ## Annexe A — Décisions L1 à L32 en vigueur

@@ -1,0 +1,1160 @@
+{
+  "operations": [
+    {
+      "id": "course_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les cours",
+        "en": "List courses"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1,
+                        "max_value": 9007199254740991
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_get_courses",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "options": {
+              "ids": "input.ids"
+            }
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "courses"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "course_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des cours par texte",
+        "en": "Search courses by text"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100000
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_search_courses",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "criterianame": "search",
+            "criteriavalue": "input.search",
+            "page": "input.page",
+            "perpage": "input.per_page"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "course_lookup",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire des cours par nom court, numéro ou catégorie",
+        "en": "Get courses by short name, ID number or category"
+      },
+      "input": {
+        "fields": {
+          "field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "ids",
+                    "shortname",
+                    "idnumber",
+                    "category",
+                    "sectionid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_get_courses_by_field",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "field": "input.field",
+            "value": "input.value"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/courses",
+        "key": "courses"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "course_content_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les sections et les activités d'un cours",
+        "en": "Read the sections and activities of a course"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_get_contents",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courseid": "input.course_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "sections"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "course_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un cours",
+        "en": "Create a course"
+      },
+      "input": {
+        "fields": {
+          "fullname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "shortname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "idnumber": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "summary": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z][a-z0-9_]{0,20}$"
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "visible": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[a-z0-9_]{1,24})?$"
+                }
+              }
+            ]
+          },
+          "enable_completion": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_create_courses",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courses": [
+              {
+                "fullname": "input.fullname",
+                "shortname": "input.shortname",
+                "categoryid": "input.category_id",
+                "idnumber": "input.idnumber",
+                "summary": "input.summary",
+                "format": "input.format",
+                "startdate": "input.start_date",
+                "enddate": "input.end_date",
+                "visible": "input.visible",
+                "lang": "input.lang",
+                "enablecompletion": "input.enable_completion"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/0"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "course_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre à jour un cours",
+        "en": "Update a course"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "fullname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "shortname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "idnumber": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "summary": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z][a-z0-9_]{0,20}$"
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "visible": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[a-z0-9_]{1,24})?$"
+                }
+              }
+            ]
+          },
+          "enable_completion": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_update_courses",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courses": [
+              {
+                "id": "input.id",
+                "fullname": "input.fullname",
+                "shortname": "input.shortname",
+                "categoryid": "input.category_id",
+                "idnumber": "input.idnumber",
+                "summary": "input.summary",
+                "format": "input.format",
+                "startdate": "input.start_date",
+                "enddate": "input.end_date",
+                "visible": "input.visible",
+                "lang": "input.lang",
+                "enablecompletion": "input.enable_completion"
+              }
+            ]
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "course_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer des cours",
+        "en": "Delete courses"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1,
+                        "max_value": 9007199254740991
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_delete_courses",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courseids": "input.ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "course_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Dupliquer un cours (sans ses participants)",
+        "en": "Duplicate a course (without its participants)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "fullname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "shortname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "visible": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_duplicate_course",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courseid": "input.id",
+            "fullname": "input.fullname",
+            "shortname": "input.shortname",
+            "categoryid": "input.category_id",
+            "visible": "input.visible"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories de cours",
+        "en": "List course categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_get_categories",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "form": {}
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "category_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des catégories de cours",
+        "en": "Search course categories"
+      },
+      "input": {
+        "fields": {
+          "field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "ids",
+                    "name",
+                    "parent",
+                    "idnumber"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_get_categories",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "criteria": [
+              {
+                "key": "input.field",
+                "value": "input.value"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "category_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une catégorie de cours",
+        "en": "Create a course category"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "idnumber": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_create_categories",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "categories": [
+              {
+                "name": "input.name",
+                "parent": "input.parent_id",
+                "idnumber": "input.idnumber",
+                "description": "input.description"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/0"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "category_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre à jour une catégorie de cours",
+        "en": "Update a course category"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "idnumber": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_update_categories",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "categories": [
+              {
+                "id": "input.id",
+                "name": "input.name",
+                "parent": "input.parent_id",
+                "idnumber": "input.idnumber",
+                "description": "input.description"
+              }
+            ]
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "category_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une catégorie (ses cours sont déplacés)",
+        "en": "Delete a category (its courses are moved)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_parent_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_course_delete_categories",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "categories": [
+              {
+                "id": "input.id",
+                "newparent": "input.new_parent_id",
+                "recursive": 0
+              }
+            ]
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    }
+  ]
+}

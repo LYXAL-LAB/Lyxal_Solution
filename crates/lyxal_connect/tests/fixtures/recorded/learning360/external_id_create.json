@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "platform": "external catalog",
+    "target_id": "507f1f77bcf86cd799439011",
+    "target_type": "course",
+    "value": "945628-01"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/external-ids",
+    "query": {},
+    "body_json": {
+      "platform": "external catalog",
+      "targetId": "507f1f77bcf86cd799439011",
+      "targetType": "course",
+      "value": "945628-01"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "platform": "external catalog",
+      "targetId": "507f1f77bcf86cd799439011",
+      "targetType": "course",
+      "value": "945628-01",
+      "_id": "507f1f77bcf86cd799439011"
+    }
+  },
+  "output": {
+    "platform": "external catalog",
+    "targetId": "507f1f77bcf86cd799439011",
+    "targetType": "course",
+    "value": "945628-01",
+    "_id": "507f1f77bcf86cd799439011"
+  }
+}

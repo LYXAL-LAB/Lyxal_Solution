@@ -1,0 +1,125 @@
+{
+  "id": "personio",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.personio.name",
+    "description": "connect.personio.description"
+  },
+  "categories": [
+    "hr"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.personio.de/reference/introduction",
+  "hosts": {
+    "exact": [
+      "api.personio.de"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.personio.de",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://api.personio.de/v2/auth/token",
+      "client_auth": "client_secret_post"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "legal_entity_list"
+  },
+  "services": [
+    {
+      "id": "absences",
+      "labels": {
+        "fr": "Absences et jours fériés",
+        "en": "Absences and holidays"
+      }
+    },
+    {
+      "id": "attendances",
+      "labels": {
+        "fr": "Temps de travail",
+        "en": "Attendance"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets",
+        "en": "Projects"
+      }
+    },
+    {
+      "id": "compensations",
+      "labels": {
+        "fr": "Rémunérations",
+        "en": "Compensations"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents",
+        "en": "Documents"
+      }
+    },
+    {
+      "id": "organization",
+      "labels": {
+        "fr": "Entités, sites, équipes et métiers",
+        "en": "Entities, workplaces, teams and jobs"
+      }
+    },
+    {
+      "id": "people",
+      "labels": {
+        "fr": "Collaborateurs et contrats",
+        "en": "People and employments"
+      }
+    },
+    {
+      "id": "recruiting",
+      "labels": {
+        "fr": "Recrutement",
+        "en": "Recruiting"
+      }
+    },
+    {
+      "id": "reports",
+      "labels": {
+        "fr": "Rapports",
+        "en": "Reports"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-personio-webhook-signature",
+        "timestamp_header": "x-personio-webhook-timestamp",
+        "timestamp_unit": "iso8601",
+        "content": "timestamp.body"
+      },
+      "secret": "supplied",
+      "event_type": "/event_name",
+      "labels": {
+        "name": "connect.personio.events"
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/spi/v3/review-cycles/templates/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "get-test-template-1",
+      "title": "Get Test Template",
+      "updated_at": "2021-01-01T00:00:00.000Z",
+      "version": 1,
+      "questionnaire": {
+        "sections": [
+          {
+            "id": "section1",
+            "body": "Section 1: General Questions",
+            "questions": [
+              {
+                "id": "question1",
+                "body": "A question about performance",
+                "type": "star_rated"
+              },
+              {
+                "id": "question2",
+                "body": "Overall rating",
+                "type": "star_rated",
+                "metadata": {
+                  "mandatory": true,
+                  "semantic_type": "overall_rating"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "id": "get-test-template-1",
+    "title": "Get Test Template",
+    "updated_at": "2021-01-01T00:00:00.000Z",
+    "version": 1,
+    "questionnaire": {
+      "sections": [
+        {
+          "id": "section1",
+          "body": "Section 1: General Questions",
+          "questions": [
+            {
+              "id": "question1",
+              "body": "A question about performance",
+              "type": "star_rated"
+            },
+            {
+              "id": "question2",
+              "body": "Overall rating",
+              "type": "star_rated",
+              "metadata": {
+                "mandatory": true,
+                "semantic_type": "overall_rating"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

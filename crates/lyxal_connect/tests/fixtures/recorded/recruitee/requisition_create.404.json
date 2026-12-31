@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "requisition": {
+      "approval_flow_id": 229,
+      "title": "Test requisition"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/c/123/requisitions",
+    "query": {},
+    "body_json": {
+      "requisition": {
+        "approval_flow_id": 229,
+        "title": "Test requisition"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error_code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

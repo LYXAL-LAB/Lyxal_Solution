@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "email": "joal.duverly@example.com",
+    "from": "2026-10-01T00:00:00+02:00",
+    "to": "2026-10-31T23:59:59+01:00"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/emails:search",
+    "query": {},
+    "body_json": {
+      "email": "joal.duverly@example.com",
+      "from": "2026-10-01T00:00:00+02:00",
+      "to": "2026-10-31T23:59:59+01:00"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

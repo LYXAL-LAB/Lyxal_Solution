@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/c/123/candidates/1/parsed_cv",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "has_cover_letter": true,
+        "cv_url": null,
+        "cover_letter": "I am excited to apply for this role.",
+        "cv_text": "Senior engineer with 10 years of Elixir experience.",
+        "cv_parse_status": "ok"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "has_cover_letter": true,
+      "cover_letter": "I am excited to apply for this role.",
+      "cv_text": "Senior engineer with 10 years of Elixir experience.",
+      "cv_parse_status": "ok"
+    }
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple",
+    "title": "Sales in Paris, high salaries",
+    "steps": [
+      {
+        "id": "1",
+        "approver-ids": [
+          "1"
+        ]
+      },
+      {
+        "id": "2"
+      },
+      {
+        "approval-policy": "any",
+        "approver-ids": [
+          "1"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/job-offer-approval-flows/exemple",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "job-offer-approval-flows",
+        "id": "exemple",
+        "attributes": {
+          "title": "Sales in Paris, high salaries",
+          "steps": [
+            {
+              "id": "1",
+              "approver-ids": [
+                "1"
+              ]
+            },
+            {
+              "id": "2"
+            },
+            {
+              "approval-policy": "any",
+              "approver-ids": [
+                "1"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "12",
+        "type": "job-offer-approval-flows",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/job-offer-approval-flows/12"
+        },
+        "attributes": {
+          "title": "Sales in Paris, high salaries",
+          "is-default": false,
+          "steps": [
+            {
+              "id": "22",
+              "approval-policy": "any",
+              "approver-ids": [
+                "72"
+              ],
+              "is-editable": false
+            },
+            {
+              "id": "23",
+              "approval-policy": "all",
+              "approver-ids": [
+                "74"
+              ],
+              "is-editable": true
+            },
+            {
+              "id": "24",
+              "approval-policy": "any",
+              "approver-ids": [
+                "73"
+              ],
+              "is-editable": false
+            }
+          ],
+          "country": "France",
+          "max-salary": 6000,
+          "currency": "EUR",
+          "salary-time-unit": "monthly",
+          "compensation-type": "salary",
+          "main-company-only": false
+        },
+        "relationships": {
+          "location": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/relationships/location",
+              "related": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/location"
+            },
+            "data": {
+              "type": "locations",
+              "id": "14"
+            }
+          },
+          "department": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/relationships/department",
+              "related": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/department"
+            },
+            "data": {
+              "type": "departments",
+              "id": "14"
+            }
+          },
+          "role": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/relationships/role",
+              "related": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/role"
+            },
+            "data": null
+          },
+          "division": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/relationships/division",
+              "related": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/division"
+            },
+            "data": null
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "12",
+      "type": "job-offer-approval-flows",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/job-offer-approval-flows/12"
+      },
+      "attributes": {
+        "title": "Sales in Paris, high salaries",
+        "is-default": false,
+        "steps": [
+          {
+            "id": "22",
+            "approval-policy": "any",
+            "approver-ids": [
+              "72"
+            ],
+            "is-editable": false
+          },
+          {
+            "id": "23",
+            "approval-policy": "all",
+            "approver-ids": [
+              "74"
+            ],
+            "is-editable": true
+          },
+          {
+            "id": "24",
+            "approval-policy": "any",
+            "approver-ids": [
+              "73"
+            ],
+            "is-editable": false
+          }
+        ],
+        "country": "France",
+        "max-salary": 6000,
+        "currency": "EUR",
+        "salary-time-unit": "monthly",
+        "compensation-type": "salary",
+        "main-company-only": false
+      },
+      "relationships": {
+        "location": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/relationships/location",
+            "related": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/location"
+          },
+          "data": {
+            "type": "locations",
+            "id": "14"
+          }
+        },
+        "department": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/relationships/department",
+            "related": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/department"
+          },
+          "data": {
+            "type": "departments",
+            "id": "14"
+          }
+        },
+        "role": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/relationships/role",
+            "related": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/role"
+          },
+          "data": null
+        },
+        "division": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/relationships/division",
+            "related": "https://api.teamtailor.com/v1/job-offer-approval-flows/12/division"
+          },
+          "data": null
+        }
+      }
+    }
+  }
+}

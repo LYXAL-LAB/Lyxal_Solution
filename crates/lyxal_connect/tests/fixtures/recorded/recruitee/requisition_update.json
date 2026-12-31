@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "requisition_id": 1,
+    "requisition": {
+      "approval_request": {
+        "attachments": [
+          60
+        ],
+        "body_json": {
+          "doc": {
+            "content": [
+              {
+                "content": [
+                  {
+                    "text": "Hi, can you take a look at this requisition?",
+                    "type": "text"
+                  }
+                ],
+                "type": "paragraph"
+              }
+            ],
+            "type": "doc"
+          }
+        }
+      },
+      "status": "pending"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/c/123/requisitions/1",
+    "query": {},
+    "body_json": {
+      "requisition": {
+        "approval_request": {
+          "attachments": [
+            60
+          ],
+          "body_json": {
+            "doc": {
+              "content": [
+                {
+                  "content": [
+                    {
+                      "text": "Hi, can you take a look at this requisition?",
+                      "type": "text"
+                    }
+                  ],
+                  "type": "paragraph"
+                }
+              ],
+              "type": "doc"
+            }
+          }
+        },
+        "status": "pending"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

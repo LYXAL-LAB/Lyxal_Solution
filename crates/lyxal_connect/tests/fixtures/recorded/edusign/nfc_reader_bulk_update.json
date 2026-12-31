@@ -1,0 +1,139 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "updates": [
+      {
+        "id": 321,
+        "coordinates": {
+          "latitude": 48.8566,
+          "longitude": 2.3522
+        },
+        "classroom": "S3"
+      },
+      {
+        "id": 654,
+        "signingWindows": {
+          "courseStart": [
+            {
+              "minutes": 5,
+              "relativeTo": "before"
+            },
+            {
+              "minutes": 15,
+              "relativeTo": "after"
+            }
+          ],
+          "courseEnd": [
+            {
+              "minutes": 0,
+              "relativeTo": "after"
+            },
+            {
+              "minutes": 0,
+              "relativeTo": "after"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/nfc/batch-update",
+    "query": {},
+    "body_json": {
+      "updates": [
+        {
+          "id": 321,
+          "coordinates": {
+            "latitude": 48.8566,
+            "longitude": 2.3522
+          },
+          "classroom": "S3"
+        },
+        {
+          "id": 654,
+          "signingWindows": {
+            "courseStart": [
+              {
+                "minutes": 5,
+                "relativeTo": "before"
+              },
+              {
+                "minutes": 15,
+                "relativeTo": "after"
+              }
+            ],
+            "courseEnd": [
+              {
+                "minutes": 0,
+                "relativeTo": "after"
+              },
+              {
+                "minutes": 0,
+                "relativeTo": "after"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updated": [
+          {
+            "id": 321,
+            "updatedFields": [
+              "coordinates",
+              "classroom"
+            ]
+          },
+          {
+            "id": 654,
+            "updatedFields": [
+              "signingWindows"
+            ]
+          }
+        ]
+      },
+      "meta": {
+        "updatedAt": "2026-10-12T09:30:00.000Z",
+        "updatedCount": 2
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "updated": [
+        {
+          "id": 321,
+          "updatedFields": [
+            "coordinates",
+            "classroom"
+          ]
+        },
+        {
+          "id": 654,
+          "updatedFields": [
+            "signingWindows"
+          ]
+        }
+      ]
+    },
+    "meta": {
+      "updatedAt": "2026-10-12T09:30:00.000Z",
+      "updatedCount": 2
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemplexx",
+    "teacher_ids": [
+      "prof-abc123"
+    ]
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/v3/courses/exemplexx/teachers",
+    "query": {},
+    "body_json": {
+      "teacherIds": [
+        "prof-abc123"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "deletedCount": 2,
+      "message": "2 teacher(s) successfully removed from the course"
+    }
+  },
+  "output": {
+    "success": true,
+    "deletedCount": 2,
+    "message": "2 teacher(s) successfully removed from the course"
+  }
+}

@@ -1,0 +1,473 @@
+{
+  "operations": [
+    {
+      "id": "employer_metadata_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la description des champs des employeurs",
+        "en": "Get employer fields"
+      },
+      "input": {
+        "fields": {
+          "object_properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "employers",
+          "metadata",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "objectProperties": "input.object_properties",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "employer_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les employeurs",
+        "en": "Search employers"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "employers",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "employers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "work_location_metadata_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la description des champs des lieux de travail",
+        "en": "Get work location fields"
+      },
+      "input": {
+        "fields": {
+          "object_properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "employers",
+          "work-locations",
+          "metadata",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "objectProperties": "input.object_properties",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "work_location_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les lieux de travail",
+        "en": "Search work locations"
+      },
+      "input": {
+        "fields": {
+          "employer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "employers",
+          "input.employer_id",
+          "work-locations",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "work_locations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/attendanceSummary/employeeId",
+      "/attendanceSummary/dateRange",
+      "/attendanceSummary/hoursWorked",
+      "/attendanceSummary/payableHours"
+    ],
+    "filters": [
+      {
+        "fieldId": "/attendanceSummary/dateRange",
+        "operator": "equals",
+        "values": [
+          "2025-01-01",
+          "2025-01-31"
+        ]
+      },
+      {
+        "fieldId": "/attendanceSummary/employeeId",
+        "operator": "equals",
+        "values": [
+          "123456789"
+        ]
+      }
+    ],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/attendance/summaries/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/attendanceSummary/employeeId",
+        "/attendanceSummary/dateRange",
+        "/attendanceSummary/hoursWorked",
+        "/attendanceSummary/payableHours"
+      ],
+      "filters": [
+        {
+          "fieldId": "/attendanceSummary/dateRange",
+          "operator": "equals",
+          "values": [
+            "2025-01-01",
+            "2025-01-31"
+          ]
+        },
+        {
+          "fieldId": "/attendanceSummary/employeeId",
+          "operator": "equals",
+          "values": [
+            "123456789"
+          ]
+        }
+      ],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "objectType": "attendanceSummary",
+          "fields": {
+            "/attendanceSummary/employeeId": {
+              "value": "123456789"
+            },
+            "/attendanceSummary/dateRange": {
+              "value": [
+                "2025-01-01",
+                "2025-01-31"
+              ]
+            },
+            "/attendanceSummary/hoursWorked": {
+              "value": 168.5
+            },
+            "/attendanceSummary/payableHours": {
+              "value": 170
+            },
+            "/attendanceSummary/regularHours": {
+              "value": 160
+            },
+            "/attendanceSummary/overtimeHours": {
+              "value": 8.5
+            },
+            "/attendanceSummary/unpaidBreaks": {
+              "value": 1.5
+            },
+            "/attendanceSummary/workedRegularHours": {
+              "value": 155
+            }
+          }
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "summaries": [
+      {
+        "objectType": "attendanceSummary",
+        "fields": {
+          "/attendanceSummary/employeeId": {
+            "value": "123456789"
+          },
+          "/attendanceSummary/dateRange": {
+            "value": [
+              "2025-01-01",
+              "2025-01-31"
+            ]
+          },
+          "/attendanceSummary/hoursWorked": {
+            "value": 168.5
+          },
+          "/attendanceSummary/payableHours": {
+            "value": 170
+          },
+          "/attendanceSummary/regularHours": {
+            "value": 160
+          },
+          "/attendanceSummary/overtimeHours": {
+            "value": 8.5
+          },
+          "/attendanceSummary/unpaidBreaks": {
+            "value": 1.5
+          },
+          "/attendanceSummary/workedRegularHours": {
+            "value": 155
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

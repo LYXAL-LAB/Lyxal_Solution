@@ -1,0 +1,147 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "id": 1,
+    "disqualify_reason": {
+      "action_templates": [
+        {
+          "_destroy": true,
+          "data": {
+            "tags": [
+              "existing tag"
+            ]
+          },
+          "id": 1,
+          "kind": "add_tags"
+        },
+        {
+          "data": {
+            "offer_ids": [
+              726
+            ]
+          },
+          "id": 2,
+          "kind": "assign"
+        }
+      ],
+      "id": 58,
+      "name": "Updated reason"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/c/123/disqualify_reasons/1",
+    "query": {},
+    "body_json": {
+      "disqualify_reason": {
+        "action_templates": [
+          {
+            "_destroy": true,
+            "data": {
+              "tags": [
+                "existing tag"
+              ]
+            },
+            "id": 1,
+            "kind": "add_tags"
+          },
+          {
+            "data": {
+              "offer_ids": [
+                726
+              ]
+            },
+            "id": 2,
+            "kind": "assign"
+          }
+        ],
+        "id": 58,
+        "name": "Updated reason"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "disqualify_reason": {
+        "id": 58,
+        "name": "Updated reason",
+        "position": 3,
+        "action_templates": [
+          {
+            "data": {
+              "offer_ids": [
+                726
+              ],
+              "talent_pool_ids": []
+            },
+            "id": 2,
+            "kind": "assign",
+            "references": {
+              "offers": [
+                {
+                  "id": 726,
+                  "status": "draft",
+                  "title": "Best Offer",
+                  "location": ", ",
+                  "kind": "job",
+                  "slug": "best-offer371"
+                }
+              ],
+              "talent_pools": []
+            }
+          }
+        ],
+        "automation_ids": [
+          17
+        ]
+      }
+    }
+  },
+  "output": {
+    "disqualify_reason": {
+      "id": 58,
+      "name": "Updated reason",
+      "position": 3,
+      "action_templates": [
+        {
+          "data": {
+            "offer_ids": [
+              726
+            ],
+            "talent_pool_ids": []
+          },
+          "id": 2,
+          "kind": "assign",
+          "references": {
+            "offers": [
+              {
+                "id": 726,
+                "status": "draft",
+                "title": "Best Offer",
+                "location": ", ",
+                "kind": "job",
+                "slug": "best-offer371"
+              }
+            ],
+            "talent_pools": []
+          }
+        }
+      ],
+      "automation_ids": [
+        17
+      ]
+    }
+  }
+}

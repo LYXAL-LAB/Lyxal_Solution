@@ -1,0 +1,173 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/attendanceEntry/id",
+      "/attendanceEntry/employeeId",
+      "/attendanceEntry/clockInDate",
+      "/attendanceEntry/clockOutDate",
+      "/attendanceEntry/type",
+      "/attendanceEntry/clockInTime",
+      "/attendanceEntry/clockOutTime",
+      "/attendanceEntry/duration",
+      "/attendanceEntry/reasonCode",
+      "/attendanceEntry/notes",
+      "/attendanceEntry/projectId",
+      "/attendanceEntry/taskId"
+    ],
+    "filters": [
+      {
+        "fieldId": "/attendanceEntry/employeeId",
+        "operator": "equals",
+        "values": [
+          "3308236575481004065"
+        ]
+      },
+      {
+        "fieldId": "/attendanceEntry/clockInDate",
+        "operator": "from",
+        "values": [
+          "2026-01-01"
+        ]
+      },
+      {
+        "fieldId": "/attendanceEntry/clockInDate",
+        "operator": "to",
+        "values": [
+          "2026-01-30"
+        ]
+      }
+    ],
+    "limit": 100,
+    "include_human_readable": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/attendance/entries/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/attendanceEntry/id",
+        "/attendanceEntry/employeeId",
+        "/attendanceEntry/clockInDate",
+        "/attendanceEntry/clockOutDate",
+        "/attendanceEntry/type",
+        "/attendanceEntry/clockInTime",
+        "/attendanceEntry/clockOutTime",
+        "/attendanceEntry/duration",
+        "/attendanceEntry/reasonCode",
+        "/attendanceEntry/notes",
+        "/attendanceEntry/projectId",
+        "/attendanceEntry/taskId"
+      ],
+      "filters": [
+        {
+          "fieldId": "/attendanceEntry/employeeId",
+          "operator": "equals",
+          "values": [
+            "3308236575481004065"
+          ]
+        },
+        {
+          "fieldId": "/attendanceEntry/clockInDate",
+          "operator": "from",
+          "values": [
+            "2026-01-01"
+          ]
+        },
+        {
+          "fieldId": "/attendanceEntry/clockInDate",
+          "operator": "to",
+          "values": [
+            "2026-01-30"
+          ]
+        }
+      ],
+      "limit": 100,
+      "includeHumanReadable": false
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "objectType": "attendanceEntry",
+          "fields": {
+            "/attendanceEntry/id": {
+              "value": 987654321
+            },
+            "/attendanceEntry/employeeId": {
+              "value": "3308236575481004065"
+            },
+            "/attendanceEntry/clockInDate": {
+              "value": "2026-01-26"
+            },
+            "/attendanceEntry/type": {
+              "value": "work"
+            },
+            "/attendanceEntry/clockInTime": {
+              "value": "2026-01-26T16:00:00"
+            },
+            "/attendanceEntry/clockOutTime": {
+              "value": "2026-01-26T17:30:00"
+            },
+            "/attendanceEntry/projectId": {
+              "value": 1682
+            },
+            "/attendanceEntry/taskId": {
+              "value": 5
+            }
+          }
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "entries": [
+      {
+        "objectType": "attendanceEntry",
+        "fields": {
+          "/attendanceEntry/id": {
+            "value": 987654321
+          },
+          "/attendanceEntry/employeeId": {
+            "value": "3308236575481004065"
+          },
+          "/attendanceEntry/clockInDate": {
+            "value": "2026-01-26"
+          },
+          "/attendanceEntry/type": {
+            "value": "work"
+          },
+          "/attendanceEntry/clockInTime": {
+            "value": "2026-01-26T16:00:00"
+          },
+          "/attendanceEntry/clockOutTime": {
+            "value": "2026-01-26T17:30:00"
+          },
+          "/attendanceEntry/projectId": {
+            "value": 1682
+          },
+          "/attendanceEntry/taskId": {
+            "value": 5
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

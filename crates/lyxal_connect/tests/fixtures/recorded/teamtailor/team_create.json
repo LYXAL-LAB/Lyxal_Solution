@@ -1,0 +1,147 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "Product Development (Team)",
+    "emoji": "👩‍💻",
+    "main_company_all_departments": true,
+    "user": {
+      "data": {
+        "type": "users",
+        "id": "1"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/teams",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "teams",
+        "attributes": {
+          "name": "Product Development (Team)",
+          "emoji": "👩‍💻",
+          "main-company-all-departments": true
+        },
+        "relationships": {
+          "user": {
+            "data": {
+              "type": "users",
+              "id": "1"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "2",
+        "type": "teams",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/teams/2"
+        },
+        "attributes": {
+          "name": "Product Development (Team)",
+          "emoji": "👩‍💻",
+          "main-company-all-departments": true,
+          "no-department": false
+        },
+        "relationships": {
+          "user": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/teams/2/relationships/user",
+              "related": "https://api.teamtailor.com/v1/teams/2/user"
+            }
+          },
+          "users": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/teams/2/relationships/users",
+              "related": "https://api.teamtailor.com/v1/teams/2/users"
+            }
+          },
+          "departments": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/teams/2/relationships/departments",
+              "related": "https://api.teamtailor.com/v1/teams/2/departments"
+            }
+          },
+          "locations": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/teams/2/relationships/locations",
+              "related": "https://api.teamtailor.com/v1/teams/2/locations"
+            }
+          },
+          "roles": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/teams/2/relationships/roles",
+              "related": "https://api.teamtailor.com/v1/teams/2/roles"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "2",
+      "type": "teams",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/teams/2"
+      },
+      "attributes": {
+        "name": "Product Development (Team)",
+        "emoji": "👩‍💻",
+        "main-company-all-departments": true,
+        "no-department": false
+      },
+      "relationships": {
+        "user": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/teams/2/relationships/user",
+            "related": "https://api.teamtailor.com/v1/teams/2/user"
+          }
+        },
+        "users": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/teams/2/relationships/users",
+            "related": "https://api.teamtailor.com/v1/teams/2/users"
+          }
+        },
+        "departments": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/teams/2/relationships/departments",
+            "related": "https://api.teamtailor.com/v1/teams/2/departments"
+          }
+        },
+        "locations": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/teams/2/relationships/locations",
+            "related": "https://api.teamtailor.com/v1/teams/2/locations"
+          }
+        },
+        "roles": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/teams/2/relationships/roles",
+            "related": "https://api.teamtailor.com/v1/teams/2/roles"
+          }
+        }
+      }
+    }
+  }
+}

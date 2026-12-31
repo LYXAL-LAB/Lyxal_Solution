@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "id": 1,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/c/123/pipeline_templates/1/assigned_offers",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "limit": 1000,
+        "total_count": 1000,
+        "page": 1
+      },
+      "assigned_offers": [
+        {
+          "id": 2156,
+          "status": "draft",
+          "remote": false,
+          "title": "Best Offer",
+          "updated_at": "2026-12-15T09:42:43.193308Z",
+          "country_code": "PL",
+          "created_at": "2026-12-15T09:42:43.193308Z",
+          "city": "Poznań",
+          "state_code": "30",
+          "department": null,
+          "location_ids": [
+            190
+          ],
+          "slug": "best-offer636",
+          "hybrid": true,
+          "on_site": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "assigned_offers": [
+      {
+        "id": 2156,
+        "status": "draft",
+        "remote": false,
+        "title": "Best Offer",
+        "updated_at": "2026-12-15T09:42:43.193308Z",
+        "country_code": "PL",
+        "created_at": "2026-12-15T09:42:43.193308Z",
+        "city": "Poznań",
+        "state_code": "30",
+        "department": null,
+        "location_ids": [
+          190
+        ],
+        "slug": "best-offer636",
+        "hybrid": true,
+        "on_site": true
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

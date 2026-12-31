@@ -557,13 +557,30 @@ publication à chaud.
 
 | Famille | Valeurs |
 | :--- | :--- |
-| Authentification (`kind`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`, `composite_key`, `aws_sigv4`, `session` |
-| Application des identifiants (`apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `composite_key`, `aws_sigv4` (un moyen OAuth, `github_app_installation` ou `session` s'applique en `bearer`, ou en `api_key_header` avec `header` quand le fournisseur attend le jeton dans un autre en-tête : Shopify, `X-Shopify-Access-Token`) |
+| Authentification (`kind`) | `none`, `api_key_header`, `api_key_query`, `api_key_form`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`, `composite_key`, `aws_sigv4`, `session` |
+| Application des identifiants (`apply`) | `none`, `api_key_header`, `api_key_query`, `api_key_form`, `basic`, `bearer`, `composite_key`, `aws_sigv4` (un moyen OAuth, `github_app_installation` ou `session` s'applique en `bearer`, ou en `api_key_header` avec `header` quand le fournisseur attend le jeton dans un autre en-tête : Shopify, `X-Shopify-Access-Token`) |
 | Vérification d'un webhook | `hmac` (paramétré par `signature`, §14), `ed25519`, `rsa_sha256` (clé publique saisie), `shared_token` (aucune valeur « sans vérification ») |
 | Poignée de main | `POST` : `slack_url_verification`, `ms_graph_validation_token`, `google_channel_sync`, `zoom_url_validation`, `asana_hook_secret`, `notion_verification_token`, `webhook_id_ping` ; `GET` : `meta_hub_challenge`, `dropbox_challenge`, `twitter_crc` ; `HEAD` : `head_ok` |
 | Encodeur de corps | `mime_base64url` : `value: { from, to, cc, bcc, reply_to, subject, text, html, thread_id }` → message RFC 5322 fabriqué par `lettre`, corps JSON `{ raw, threadId }` (Gmail) ; `multipart_related` : `value: { metadata, content_base64, content_type }` → corps `multipart/related` (partie JSON des métadonnées sérialisée par Rust, contenu décodé) ; `form_brackets` : `value: { <nom>: valeur }` → corps `application/x-www-form-urlencoded` à crochets (Stripe : objets en `nom[clé]`, listes en `nom[0]`, valeurs absentes ou nulles omises, booléens `true` / `false` ; 8 niveaux et 4 096 champs au plus ; noms sans crochet ni caractère de contrôle) ; `multipart_form_data` : `value: { fields: { <nom>: texte }, file: { field, filename, content_type, content_base64 } }` → corps `multipart/form-data` (64 parties texte au plus, un fichier facultatif ; noms sans guillemet, barre oblique inverse ni caractère de contrôle). Séparations tirées par `OsRng` |
 | En-tête JSON | `json_headers` d'une déclaration ou d'une description : objet sérialisé par Rust (§5) |
 | Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook` (forme confirmée en B1 sur la spécification de GitHub : `name: web`, `config { url, content_type, secret, insecure_ssl }`, `events`, `active`), `brevo_webhook` (forme confirmée en B2 sur la spécification de Brevo : `POST webhooks` `{ url, description, events, type, auth { type: bearer, token } }` → `201 { id }`, `PUT webhooks/<id>` sans `type` → `204`, `DELETE webhooks/<id>`), `qonto_webhook_subscription` (forme corrigée en B3 sur la spécification de Qonto : `POST v2/webhook_subscriptions` `{ callback_url, types }` → `{ id, secret }`, `DELETE v2/webhook_subscriptions/<id>`), `pennylane_webhook_subscription` (forme confirmée en B3 : `POST webhook_subscriptions` `{ callback_url, events }` → `201 { id, secret }`), `shopify_webhook_subscription` (forme corrigée en B3 sur le schéma `2026-10` : mutation `webhookSubscriptionCreate` avec `topic` et `webhookSubscription { uri }`, `callbackUrl` étant déprécié) (§14) |
+
+Clé dans un champ de formulaire (`api_key_form`) : pour un service qui lit sa clé dans l'adresse ou
+dans le corps, jamais dans un en-tête (Moodle, `wstoken`). À préférer à `api_key_query` dès que le
+service lit la clé dans le corps : une adresse reste dans les journaux d'accès.
+
+```json
+{ "kind": "api_key_form", "apply": "api_key_form", "param": "wstoken" }
+```
+
+Rust ajoute le champ `param` au corps `application/x-www-form-urlencoded` à l'envoi. Règles du paquet :
+`param` de 1 à 64 lettres, chiffres, `_`, `-` ou `.` ; ce nom est réservé (refusé dans les entrées, les
+paramètres, le corps et la pagination) ; une opération appelée avec ce moyen a un corps `form` ou un
+encodeur `form_brackets` (formulaire vide `"form": {}` quand elle n'a pas de paramètre). Une opération
+est appelée avec lui quand `http.auth` le nomme, ou quand elle ne nomme aucun moyen et qu'il est le seul
+du connecteur. Dans un connecteur à plusieurs moyens, les autres opérations ne partent pas avec une
+connexion `api_key_form`. Les mêmes règles sont appliquées à chaque requête, fonctions propres
+comprises (`CONNECT_REQUEST_INVALID`, rien n'est envoyé).
 
 ### 8.1. Jeton de session (`session`, lot M1)
 
@@ -1638,6 +1655,17 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`dashdoc`](connectors/dashdoc/) | 8 services (généré ; non recopiée) | Jeton sous le gabarit `Token {token}` ; environnement `production` ou `sandbox` | 169 ; 7 exclues | Module payant ; déclencheur `events` |
 | [`mapotempo`](connectors/mapotempo/) | 7 services (généré depuis Swagger 2.0 ; non recopiée) | Clé personnelle posée telle quelle dans `Authorization` | 182 ; 29 exclues | Corps JSON à la place des formulaires décrits ; `ref:<référence>` à la place d'un identifiant ; aucun déclencheur |
 | [`samsara`](connectors/samsara/) | 9 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code sans PKCE ; région `eu`, `ca` ou `us` | 268 : 265 générées et 3 écrites à la main ; 184 exclues | Versions stables seulement ; déclencheurs `routes_polled` et `form_submissions_polled` |
+| [`learning360`](connectors/learning360/) | 9 services (généré ; non recopiée) | Identifiant et secret d'API échangés contre un jeton (`session`) ; région `eu` ou `us` | 148 : 145 générées et 3 écrites à la main ; 12 exclues | Déclencheur `events` (Standard Webhooks) |
+| [`edusign`](connectors/edusign/) | 13 services (généré ; non recopiée) | Clé en `Bearer` | 240 : 239 générées et 1 écrite à la main ; 13 exclues | Anciennes routes à refus rendu dans un `200` ; déclencheur `events` |
+| [`wedof`](connectors/wedof/) | 10 services (généré ; non recopiée) | Clé dans `x-api-key` | 228 : 223 générées et 5 écrites à la main ; 20 exclues | Dossiers CPF ; déclencheurs `registration_folders_polled` et `certification_folders_polled` |
+| [`dendreo`](connectors/dendreo/) | 7 services (généré ; non recopiée) | Clé et identifiant du compte (`composite_key`) | 85 : 83 générées et 2 écrites à la main | API V2 ; déclencheurs `actions_de_formation_polled` et `participants_polled` |
+| [`moodle`](connectors/moodle/) | 7 services (écrit à la main) | Jeton de service web (`api_key_form`) ; adresse saisie | 55 | Une seule adresse, fonction dans `wsfunction`, paramètres en formulaire à crochets ; refus rendus dans un `200` (`errorcode`) ; déclencheur `submissions_polled` |
+| [`welcome_to_the_jungle`](connectors/welcome_to_the_jungle/) | 3 services (généré ; non recopiée) | Jeton en `Bearer` | 33 : 32 générées et 1 écrite à la main ; 3 exclues | Déclencheur `candidates_polled` (une offre) |
+| [`teamtailor`](connectors/teamtailor/) | 9 services (généré ; non recopiée) | Clé sous le gabarit `Token token={token}` ; région `eu` ou `na` | 197 : 195 générées et 2 écrites à la main ; 2 exclues | JSON:API, en-tête `x-api-version` fixé ; déclencheur `job_applications_polled` |
+| [`personio`](connectors/personio/) | 10 services (généré ; non recopiée) | `oauth2_client_credentials` | 69 ; 6 exclues | API v2 ; déclencheur `events` |
+| [`hibob`](connectors/hibob/) | 9 services (généré ; non recopiée) | Utilisateur de service en `Basic` | 202 : 201 générées et 1 écrite à la main ; 32 exclues | Déclencheur `time_off_requests_polled` |
+| [`recruitee`](connectors/recruitee/) | 7 services (généré ; non recopiée) | Jeton personnel en `Bearer` ; étiquette `company` | 227 ; 48 exclues | Déclencheur `events` |
+| [`workable`](connectors/workable/) | 8 services (généré ; non recopiée) | Jeton en `Bearer` ; étiquette `subdomain` | 101 : 100 générées et 1 écrite à la main ; 6 exclues | Une requête par seconde ; déclencheur `candidates_polled` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1727,7 +1755,14 @@ grand `updated_at`) ; `miro` → `boards_polled` (tableaux d'une équipe, lus ju
 `form_data_polled` (saisies d'un formulaire triées par date de modification, relues depuis la veille du curseur) ;
 `yuman` → `workorders_polled` et `synchroteam` → `jobs_polled` (interventions, filtre au jour, relues depuis la veille du
 curseur jusqu'à lui) ; `samsara` → `routes_polled` et `form_submissions_polled` (curseur du fournisseur ou date de
-début).
+début) ; `learning360` → `events` (Standard Webhooks) ; `edusign` → `events` (`x-edusign-hmac`) ;
+`wedof` → `registration_folders_polled` et `certification_folders_polled`, `dendreo` → `actions_de_formation_polled` et
+`participants_polled` (tri par date de modification, repère de la première page) ; `moodle` → `submissions_polled` (devoirs choisis
+dans la configuration, `since` = plus grand `timemodified`) ; `personio` → `events` (`x-personio-webhook-signature`, contenu
+`timestamp.body`) ; `recruitee` → `events` (`x-recruitee-signature`) ; `welcome_to_the_jungle` → `candidates_polled` (une
+offre, relecture depuis la veille du curseur) ; `teamtailor` → `job_applications_polled` et `workable` →
+`candidates_polled` (relecture depuis dix minutes avant le curseur) ; `hibob` → `time_off_requests_polled` (relecture depuis la
+veille du curseur, 180 jours au plus).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).
@@ -1839,7 +1874,9 @@ Aucune clé de webhook (`verification`, `signature`, `handshake`, `subscription`
 `CONNECT_POLL_CONFIG_NOT_INPUT`.
 
 **Contrat de l'opération de liste.** La requête reçoit `input = config + { cursor }` (`cursor`
-absent au **premier passage**) et `page` comme toute opération. Au premier passage, elle demande
+absent au **premier passage**) et `page` comme toute opération. Un premier passage qui rend un
+`cursor` est aussitôt suivi d'une seconde lecture avec ce curseur, elle aussi silencieuse : ce que le
+service rend encore à la borne est noté comme déjà vu, quel qu'en soit le nombre. Au premier passage, elle demande
 seulement le curseur courant quand le service le permet (Gmail : `users.getProfile` rend
 l'`historyId`), sinon la liste complète (Agenda : synchronisation complète jusqu'au
 `nextSyncToken`) : rien de ce qu'elle rend n'est signalé. La sortie est `{ items, cursor }` :
@@ -1899,7 +1936,7 @@ abonnement neuf ; README, « Déclencheurs par interrogation ») : réservation 
 bail à génération, juste avant sa passe ; opération appelée au nom de l'auteur de
 l'abonnement, **une page à la fois** (10 pages au plus par passe, la suite à la passe suivante),
 avec le budget d'essais, les reprises et le renouvellement du jeton de toute exécution ; chaque
-page enregistrée par `fn::connect_poll_commit` (garde de génération) : éléments déjà vus écartés,
+page enregistrée par `fn::connect_poll_commit` (garde de génération) : éléments déjà vus écartés (`connect_poll_seen`, toutes les clés de la borne),
 nouveautés rangées dans la boîte d'arrivée et signalées en un lot par `connect.trigger.items`
 (identifiants seulement). Passe en échec : comptée, prochaine passe repoussée (intervalle doublé
 à chaque échec, 6 heures au plus).

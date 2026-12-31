@@ -1,0 +1,695 @@
+{
+  "operations": [
+    {
+      "id": "requisition_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une demande de recrutement",
+        "en": "Create a requisition"
+      },
+      "input": {
+        "fields": {
+          "requisition": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "approval_flow_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "requisitions"
+        ],
+        "body": {
+          "json": {
+            "requisition": "input.requisition"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_approved_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes de recrutement approuvées",
+        "en": "List approved requisitions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "requisitions",
+          "approved"
+        ]
+      },
+      "output": {
+        "pointer": "/requisitions",
+        "key": "approved"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une demande de recrutement",
+        "en": "Get a requisition"
+      },
+      "input": {
+        "fields": {
+          "requisition_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "requisitions",
+          "input.requisition_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "photo_thumb_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une demande de recrutement",
+        "en": "Update a requisition"
+      },
+      "input": {
+        "fields": {
+          "requisition_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "requisition": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "approval_request": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "attachments": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "body_json": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "doc": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "content": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "array_objects",
+                                                                "options": {
+                                                                  "allow_empty_objects": true
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "array_length",
+                                                                "options": {
+                                                                  "max_length": 1000
+                                                                }
+                                                              },
+                                                              {
+                                                                "rule": "each",
+                                                                "options": {
+                                                                  "pipeline": [
+                                                                    {
+                                                                      "rule": "is_object"
+                                                                    },
+                                                                    {
+                                                                      "rule": "max_serialized_length",
+                                                                      "options": {
+                                                                        "max_length": 65536
+                                                                      }
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          },
+                                                          "type": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "requisitions",
+          "input.requisition_id"
+        ],
+        "body": {
+          "json": {
+            "requisition": "input.requisition"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une demande de recrutement",
+        "en": "Delete a requisition"
+      },
+      "input": {
+        "fields": {
+          "requisition_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "requisitions",
+          "input.requisition_id"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver une demande de recrutement",
+        "en": "Archive a requisition"
+      },
+      "input": {
+        "fields": {
+          "requisition_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "requisitions",
+          "input.requisition_id",
+          "archive"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une demande de recrutement",
+        "en": "Cancel a requisition"
+      },
+      "input": {
+        "fields": {
+          "requisition_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "requisitions",
+          "input.requisition_id",
+          "cancel"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Dupliquer une demande de recrutement",
+        "en": "Duplicate a requisition"
+      },
+      "input": {
+        "fields": {
+          "requisition_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "requisitions",
+          "input.requisition_id",
+          "duplicate"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_follow",
+      "effect": "write",
+      "labels": {
+        "fr": "Suivre une demande de recrutement",
+        "en": "Follow a requisition"
+      },
+      "input": {
+        "fields": {
+          "requisition_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "requisitions",
+          "input.requisition_id",
+          "follow"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_offer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les offres d'une demande de recrutement",
+        "en": "List a requisition's jobs"
+      },
+      "input": {
+        "fields": {
+          "requisition_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "requisitions",
+          "input.requisition_id",
+          "offers"
+        ]
+      },
+      "output": {
+        "pointer": "/offers",
+        "key": "offers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer une demande de recrutement",
+        "en": "Restore a requisition"
+      },
+      "input": {
+        "fields": {
+          "requisition_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "requisitions",
+          "input.requisition_id",
+          "retrieve"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "requisition_unfollow",
+      "effect": "write",
+      "labels": {
+        "fr": "Ne plus suivre une demande de recrutement",
+        "en": "Unfollow a requisition"
+      },
+      "input": {
+        "fields": {
+          "requisition_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "requisitions",
+          "input.requisition_id",
+          "unfollow"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    }
+  ]
+}

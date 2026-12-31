@@ -1,0 +1,116 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "id",
+      "title",
+      "status",
+      "owner",
+      "isPrivate"
+    ],
+    "filters": [
+      {
+        "fieldId": "status",
+        "operator": "equals",
+        "values": [
+          "onTrack"
+        ]
+      }
+    ],
+    "limit": 25
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/goals/goals/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "id",
+        "title",
+        "status",
+        "owner",
+        "isPrivate"
+      ],
+      "filters": [
+        {
+          "fieldId": "status",
+          "operator": "equals",
+          "values": [
+            "onTrack"
+          ]
+        }
+      ],
+      "limit": 25
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "objectType": "goal",
+          "fields": {
+            "id": {},
+            "title": {},
+            "description": {},
+            "startDate": {},
+            "dueDate": {},
+            "typeId": {},
+            "category": {},
+            "status": {},
+            "progress": {},
+            "owner": {},
+            "isPrivate": {},
+            "alignedGoal": {},
+            "hasKeyResults": {},
+            "isActive": {},
+            "cycleId": {},
+            "weight": {}
+          }
+        }
+      ],
+      "responseMetadata": {
+        "totalCount": 1,
+        "pageSize": 1
+      },
+      "nextCursor": "exemple",
+      "errors": {}
+    }
+  },
+  "output": {
+    "goals": [
+      {
+        "objectType": "goal",
+        "fields": {
+          "id": {},
+          "title": {},
+          "description": {},
+          "startDate": {},
+          "dueDate": {},
+          "typeId": {},
+          "category": {},
+          "status": {},
+          "progress": {},
+          "owner": {},
+          "isPrivate": {},
+          "alignedGoal": {},
+          "hasKeyResults": {},
+          "isActive": {},
+          "cycleId": {},
+          "weight": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

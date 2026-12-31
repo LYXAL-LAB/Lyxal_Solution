@@ -357,6 +357,13 @@ impl ConnectorPackage {
                 &mut used,
                 &mut violations,
             );
+            for detail in crate::form_key::operation_problems(operation, &header.auth) {
+                violations.push(rule(
+                    "declaration",
+                    path,
+                    format!("{} : {detail}", operation.id),
+                ));
+            }
             // Hôte de base pris dans un choix fermé : les appels d'une connexion restent sur les
             // hôtes de sa valeur, une adresse propre à l'opération en prend donc un autre texte
             let own_base = operation.http.as_ref().and_then(|h| h.base_url.as_deref());
@@ -458,6 +465,7 @@ impl ConnectorPackage {
             for detail in crate::composite::auth_problems(index, auth, &header.address_labels)
                 .into_iter()
                 .chain(crate::session::auth_problems(index, auth))
+                .chain(crate::form_key::auth_problems(index, auth))
                 .chain(crate::signing::auth_problems(
                     index,
                     auth,

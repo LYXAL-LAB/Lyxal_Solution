@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/employer/id",
+      "/employer/legalName",
+      "/employer/country",
+      "/employer/employerStatus"
+    ],
+    "filters": [],
+    "limit": 50
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/employers/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/employer/id",
+        "/employer/legalName",
+        "/employer/country",
+        "/employer/employerStatus"
+      ],
+      "filters": [],
+      "limit": 50
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/employer/id": "879",
+          "/employer/legalName": "Tech Solutions Inc",
+          "/employer/country": "United States",
+          "/employer/employerStatus": "active"
+        },
+        {
+          "/employer/id": "880",
+          "/employer/legalName": "Acme Ltd",
+          "/employer/country": "United Kingdom",
+          "/employer/employerStatus": "active"
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "employers": [
+      {
+        "/employer/id": "879",
+        "/employer/legalName": "Tech Solutions Inc",
+        "/employer/country": "United States",
+        "/employer/employerStatus": "active"
+      },
+      {
+        "/employer/id": "880",
+        "/employer/legalName": "Acme Ltd",
+        "/employer/country": "United Kingdom",
+        "/employer/employerStatus": "active"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

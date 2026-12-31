@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "integration_id": "507f1f77bcf86cd799439011",
+    "input": [
+      {
+        "defaultLang": "bg",
+        "externalId": "l3ssup3rh3r0s",
+        "launchUrl": "https://player.mylearningplatform.com/launch/l3ssup3rh3r0s",
+        "name": "Machine Learning Crash Course",
+        "sources": [
+          {
+            "name": "Wikipedia"
+          }
+        ],
+        "subjects": [
+          "Machine Learning",
+          "IT"
+        ],
+        "description": "Learn the basics of machine learning.",
+        "duration": 45,
+        "imageUrl": "https://player.mylearningplatform.com/image/l3ssup3rh3r0s",
+        "mobileLaunchUrl": "https://player.mylearningplatform.com/mobile/launch/l3ssup3rh3r0s",
+        "authorId": "507f1f77bcf86cd799439011"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v2/bulk/integrations/507f1f77bcf86cd799439011/courses",
+    "query": {},
+    "body_json": {
+      "input": [
+        {
+          "defaultLang": "bg",
+          "externalId": "l3ssup3rh3r0s",
+          "launchUrl": "https://player.mylearningplatform.com/launch/l3ssup3rh3r0s",
+          "name": "Machine Learning Crash Course",
+          "sources": [
+            {
+              "name": "Wikipedia"
+            }
+          ],
+          "subjects": [
+            "Machine Learning",
+            "IT"
+          ],
+          "description": "Learn the basics of machine learning.",
+          "duration": 45,
+          "imageUrl": "https://player.mylearningplatform.com/image/l3ssup3rh3r0s",
+          "mobileLaunchUrl": "https://player.mylearningplatform.com/mobile/launch/l3ssup3rh3r0s",
+          "authorId": "507f1f77bcf86cd799439011"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "code": "not_found"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

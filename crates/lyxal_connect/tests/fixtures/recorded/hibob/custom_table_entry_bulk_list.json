@@ -1,0 +1,112 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "custom_table_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/bulk/people/custom-tables/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "employeeId": "3332883894235038486",
+          "values": [
+            {
+              "id": 1021262,
+              "changedBy": "3332883804594372000",
+              "column_1663598152485": 5185395,
+              "column_1663598024920": "2022-09-30",
+              "column_1663597992534": "Health insurance"
+            },
+            {
+              "id": 1021263,
+              "changedBy": "3332883804594372000",
+              "column_1663598152485": 5185396,
+              "column_1663598024920": "2023-03-15",
+              "column_1663597992534": "Gym membership"
+            }
+          ]
+        },
+        {
+          "employeeId": "3332883894235038487",
+          "values": [
+            {
+              "id": 1021301,
+              "changedBy": "3332883804594372001",
+              "column_1663598152485": 5185410,
+              "column_1663598024920": "2024-01-01",
+              "column_1663597992534": "Health insurance"
+            }
+          ]
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      },
+      "errors": {
+        "3332883894235038499": {
+          "error": "MISSING_PERMISSION",
+          "message": "You don't have permission to access data for employee with id 3332883894235038499"
+        }
+      }
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "employeeId": "3332883894235038486",
+        "values": [
+          {
+            "id": 1021262,
+            "changedBy": "3332883804594372000",
+            "column_1663598152485": 5185395,
+            "column_1663598024920": "2022-09-30",
+            "column_1663597992534": "Health insurance"
+          },
+          {
+            "id": 1021263,
+            "changedBy": "3332883804594372000",
+            "column_1663598152485": 5185396,
+            "column_1663598024920": "2023-03-15",
+            "column_1663597992534": "Gym membership"
+          }
+        ]
+      },
+      {
+        "employeeId": "3332883894235038487",
+        "values": [
+          {
+            "id": 1021301,
+            "changedBy": "3332883804594372001",
+            "column_1663598152485": 5185410,
+            "column_1663598024920": "2024-01-01",
+            "column_1663597992534": "Health insurance"
+          }
+        ]
+      }
+    ],
+    "response_metadata": {
+      "next_cursor": "jeton-exemple"
+    },
+    "errors": {
+      "3332883894235038499": {
+        "error": "MISSING_PERMISSION",
+        "message": "You don't have permission to access data for employee with id 3332883894235038499"
+      }
+    }
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

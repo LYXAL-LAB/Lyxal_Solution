@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "limit": 50,
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+    "id": "abc6fa09-d8fe-4de0-be03-f0a1d48df766,bbc6fa09-d8fe-4de0-be03-f0a1d48df766",
+    "absence_type_id": "cba6fa09-d8fe-4de0-be03-f0a1d48df766,bbb6fa09-d8fe-4de0-be03-f0a1d48df766",
+    "person_id": "123,456",
+    "starts_from_date_time_gte": "2023-01-01T12:00:00Z",
+    "starts_from_date_time_lte": "2023-01-01T12:00:00Z",
+    "ends_at_date_time_lte": "2023-01-01T12:00:00Z",
+    "ends_at_date_time_gte": "2023-01-01T12:00:00Z",
+    "updated_at_gte": "2023-01-01T12:00:00Z",
+    "updated_at_lte": "2023-01-01T12:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/absence-periods",
+    "query": {
+      "limit": "50",
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+      "id": "abc6fa09-d8fe-4de0-be03-f0a1d48df766,bbc6fa09-d8fe-4de0-be03-f0a1d48df766",
+      "absence_type.id": "cba6fa09-d8fe-4de0-be03-f0a1d48df766,bbb6fa09-d8fe-4de0-be03-f0a1d48df766",
+      "person.id": "123,456",
+      "starts_from.date_time.gte": "2023-01-01T12:00:00Z",
+      "starts_from.date_time.lte": "2023-01-01T12:00:00Z",
+      "ends_at.date_time.lte": "2023-01-01T12:00:00Z",
+      "ends_at.date_time.gte": "2023-01-01T12:00:00Z",
+      "updated_at.gte": "2023-01-01T12:00:00Z",
+      "updated_at.lte": "2023-01-01T12:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "title": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

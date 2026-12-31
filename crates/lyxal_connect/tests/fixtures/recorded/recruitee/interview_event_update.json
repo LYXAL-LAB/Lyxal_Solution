@@ -1,0 +1,424 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "id": 1,
+    "interview_event": {
+      "custom_name": "Updated event name",
+      "hide_candidates_names": true,
+      "interview_result_requests": [
+        {
+          "id": 21,
+          "interview_template_id": 101
+        }
+      ],
+      "kind": "call",
+      "note": "Private note",
+      "private": true,
+      "public_note": "Public note"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/c/123/interview/events/1",
+    "query": {},
+    "body_json": {
+      "interview_event": {
+        "custom_name": "Updated event name",
+        "hide_candidates_names": true,
+        "interview_result_requests": [
+          {
+            "id": 21,
+            "interview_template_id": 101
+          }
+        ],
+        "kind": "call",
+        "note": "Private note",
+        "private": true,
+        "public_note": "Public note"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "references": [
+        {
+          "id": 4681,
+          "type": "Admin",
+          "email": "personne@exemple.test",
+          "timezone": "Europe/London",
+          "first_name": "John",
+          "last_name": "Doe",
+          "has_avatar": false,
+          "initials": "JD",
+          "photo_normal_url": "tmp/bow/admins/4681/normal_avatar_5ft2dpb3cs5s.png",
+          "photo_thumb_url": "tmp/bow/admins/4681/thumb_avatar_5ft2dpb3cs5s.png",
+          "time_format24": true,
+          "anonymized_at": null
+        },
+        {
+          "id": 895,
+          "name": "John Doe",
+          "type": "Candidate",
+          "title": null,
+          "source": null,
+          "admin_id": null,
+          "emails": [
+            "personne@exemple.test"
+          ],
+          "updated_at": "2026-12-15T09:41:02.957752Z",
+          "referrer": null,
+          "has_avatar": true,
+          "initials": "JD",
+          "photo_thumb_url": null,
+          "created_at": "2026-12-15T09:41:02.957752Z",
+          "ratings": {},
+          "positive_ratings": null,
+          "ratings_count": 0,
+          "is_hired": false,
+          "is_anonymous": false,
+          "is_revealed": false,
+          "salutation": null,
+          "pending_result_request": false,
+          "upcoming_event": false,
+          "adminapp_url": "https://exemple.test/ats/dashboard/overview?candidate=895&company=2586",
+          "phones": [],
+          "example": false,
+          "invalid_emails": [],
+          "tasks_count": 0,
+          "viewed": false,
+          "ever_revealed_for_ids": [],
+          "last_message_at": null
+        },
+        {
+          "id": 884,
+          "position": 513,
+          "status": "draft",
+          "type": "Offer",
+          "remote": false,
+          "description": "<p>Elixir</p>\n",
+          "title": "Best Offer",
+          "location": "",
+          "kind": "job",
+          "requirements": "<ul>\n\t<li>Phoenix</li>\n</ul>\n",
+          "url": null,
+          "created_at": "2026-12-15T09:41:02.963564Z",
+          "department": null,
+          "lang_code": "en",
+          "department_id": null,
+          "recruiter_id": null,
+          "hiring_manager_id": null,
+          "slug": "best-offer552",
+          "hybrid": false,
+          "on_site": true,
+          "guid": "guid512",
+          "mailbox_email": null,
+          "pipeline_template_id": 3374,
+          "careers_job_page_layout_id": null,
+          "job_position_id": null,
+          "wysiwyg_editor": "redactor",
+          "highlight_html": "<p>Elixir</p>\n"
+        },
+        {
+          "id": 27241,
+          "name": "Referred",
+          "position": -3,
+          "type": "Stage",
+          "group": "applicants",
+          "category": "referred",
+          "updated_at": "2026-12-15T09:41:02.960591Z",
+          "created_at": "2026-12-15T09:41:02.960591Z",
+          "fair_evaluations_enabled": false,
+          "pipeline_template_id": 3374,
+          "locked": true,
+          "placements_count": null,
+          "time_limit": null,
+          "candidate_anonymization_enabled": false
+        },
+        {
+          "id": 101,
+          "name": "Interview template 1",
+          "position": 1,
+          "type": "InterviewTemplate",
+          "category": "Engineering",
+          "kind": "interview",
+          "token": "abcdef123456",
+          "info_title": "Interview preperation",
+          "info_description": "<p>Elixir Developer interview</p>\n",
+          "questions_count": null,
+          "has_skills_evaluation": null
+        }
+      ],
+      "interview_event": {
+        "scheduled": true,
+        "video_url": null,
+        "candidate_email": null,
+        "admin_id": 4681,
+        "offer_id": 884,
+        "reschedule_reason": null,
+        "old_timezone": null,
+        "admin_ids": [
+          4681
+        ],
+        "location": "Poznan",
+        "notify_config": {
+          "candidate_by_calendar": false,
+          "interviewers_by_calendar": false,
+          "candidate_by_email": false,
+          "interviewers_by_email": false
+        },
+        "meeting_capture_enabled": false,
+        "hide_candidates_names": false,
+        "yahoo_calendar_url": "https://calendar.yahoo.com/?st=20261215T094102Z&title=Updated+event+name&v=60&desc=Event+link%3A%0Ahttp%3A%2F%2Fcompany2232.recruitee.internal%3A3003%2Fv%2Fevents%2FaBcDeFg123474%0A%0A---------------------%0AInformation+for+the+candidate%3A%0AYou%27ve+been+invited+to+Phone+interview+about+the+Best+Offer+position+at+Test+Company.%0AInterviewers%3A+John+Doe%0A%0A---------------------%0AInformation+for+the+interviewers%3A%0AIf+you%27re+attending+this+meeting+as+an+interviewer%2C+you+can+view+the+candidate%27s+information+in+Recruitee.%0Ahttp%3A%2F%2Fapp.tellent.internal%3A3003%2Fats%2Fcandidates%3Fcandidate%3D895%0A&dur=0100&in_loc=Poznan",
+        "interview_meeting_rooms": [],
+        "private": true,
+        "created_at": "2026-12-15T09:41:02.980045Z",
+        "custom_name": "Updated event name",
+        "kind": "call",
+        "talent_pool_id": null,
+        "rescheduled_at": null,
+        "organizer_id": 4681,
+        "timezone": "Europe/Amsterdam",
+        "updated_at": "2026-12-15T09:41:02.991691Z",
+        "rescheduled_by": null,
+        "interview_result_requests": [
+          {
+            "id": 21,
+            "status": "pending",
+            "admin_id": 4681,
+            "candidate_id": 895,
+            "due_date": null,
+            "created_at": "2026-12-15T09:41:02.984464Z",
+            "offer_id": 884,
+            "talent_pool_id": null,
+            "stage_id": 27241,
+            "triggered": false,
+            "interview_event_id": 131,
+            "requester_id": 4681,
+            "interview_template_id": 101,
+            "requested_by": "John Doe"
+          }
+        ],
+        "starts_at": "2026-12-15T09:41:02.974457Z",
+        "event_candidate_attendees": [],
+        "stage_id": 27241,
+        "reminders": [],
+        "video_provider": null,
+        "can_send_meeting_capture_again": false,
+        "sync_url": "https://exemple.test/share/interview/events/aBcDeFg123474/sync",
+        "scheduler": "Admin",
+        "id": 131,
+        "exclude_candidate_from_attendees": false,
+        "event_attendees": [
+          {
+            "admin_id": 4681,
+            "response_status": "needs_action"
+          }
+        ],
+        "duration": 60,
+        "event_url": "https://exemple.test/v/events/aBcDeFg123474",
+        "rescheduler_id": null,
+        "old_starts_at": null,
+        "candidate_id": 895,
+        "meeting_capture_note_visibility": null,
+        "google_calendar_url": "https://www.google.com/calendar/render?location=Poznan&text=Updated+event+name&action=TEMPLATE&details=%3Cb%3EEvent+link%3C%2Fb%3E%3A%0Ahttp%3A%2F%2Fcompany2232.recruitee.internal%3A3003%2Fv%2Fevents%2FaBcDeFg123474%0A%0A%3Cb%3EInformation+for+the+candidate%3C%2Fb%3E%3A%0AYou%27ve+been+invited+to+Phone+interview+about+the+Best+Offer+position+at+Test+Company.%0AInterviewers%3A+John+Doe%0A%0A%3Cb%3EInformation+for+the+interviewers%3C%2Fb%3E%3A%0AIf+you%27re+attending+this+meeting+as+an+interviewer%2C+you+can+view+the+candidate%27s+information+in+Recruitee.%0Ahttp%3A%2F%2Fapp.tellent.internal%3A3003%2Fats%2Fcandidates%3Fcandidate%3D895%0A&dates=20261215T094102Z%2F20261215T104102Z",
+        "public_note": "Public note",
+        "interview_deferred_result_requests": [],
+        "rescheduled": false,
+        "note": "Private note",
+        "video": null
+      }
+    }
+  },
+  "output": {
+    "references": [
+      {
+        "id": 4681,
+        "type": "Admin",
+        "email": "personne@exemple.test",
+        "timezone": "Europe/London",
+        "first_name": "John",
+        "last_name": "Doe",
+        "has_avatar": false,
+        "initials": "JD",
+        "time_format24": true,
+        "anonymized_at": null
+      },
+      {
+        "id": 895,
+        "name": "John Doe",
+        "type": "Candidate",
+        "title": null,
+        "source": null,
+        "admin_id": null,
+        "emails": [
+          "personne@exemple.test"
+        ],
+        "updated_at": "2026-12-15T09:41:02.957752Z",
+        "referrer": null,
+        "has_avatar": true,
+        "initials": "JD",
+        "created_at": "2026-12-15T09:41:02.957752Z",
+        "ratings": {},
+        "positive_ratings": null,
+        "ratings_count": 0,
+        "is_hired": false,
+        "is_anonymous": false,
+        "is_revealed": false,
+        "salutation": null,
+        "pending_result_request": false,
+        "upcoming_event": false,
+        "adminapp_url": "https://exemple.test/ats/dashboard/overview?candidate=895&company=2586",
+        "phones": [],
+        "example": false,
+        "invalid_emails": [],
+        "tasks_count": 0,
+        "viewed": false,
+        "ever_revealed_for_ids": [],
+        "last_message_at": null
+      },
+      {
+        "id": 884,
+        "position": 513,
+        "status": "draft",
+        "type": "Offer",
+        "remote": false,
+        "description": "<p>Elixir</p>\n",
+        "title": "Best Offer",
+        "location": "",
+        "kind": "job",
+        "requirements": "<ul>\n\t<li>Phoenix</li>\n</ul>\n",
+        "url": null,
+        "created_at": "2026-12-15T09:41:02.963564Z",
+        "department": null,
+        "lang_code": "en",
+        "department_id": null,
+        "recruiter_id": null,
+        "hiring_manager_id": null,
+        "slug": "best-offer552",
+        "hybrid": false,
+        "on_site": true,
+        "guid": "guid512",
+        "pipeline_template_id": 3374,
+        "careers_job_page_layout_id": null,
+        "job_position_id": null,
+        "wysiwyg_editor": "redactor",
+        "highlight_html": "<p>Elixir</p>\n"
+      },
+      {
+        "id": 27241,
+        "name": "Referred",
+        "position": -3,
+        "type": "Stage",
+        "group": "applicants",
+        "category": "referred",
+        "updated_at": "2026-12-15T09:41:02.960591Z",
+        "created_at": "2026-12-15T09:41:02.960591Z",
+        "fair_evaluations_enabled": false,
+        "pipeline_template_id": 3374,
+        "locked": true,
+        "placements_count": null,
+        "time_limit": null,
+        "candidate_anonymization_enabled": false
+      },
+      {
+        "id": 101,
+        "name": "Interview template 1",
+        "position": 1,
+        "type": "InterviewTemplate",
+        "category": "Engineering",
+        "kind": "interview",
+        "info_title": "Interview preperation",
+        "info_description": "<p>Elixir Developer interview</p>\n",
+        "questions_count": null,
+        "has_skills_evaluation": null
+      }
+    ],
+    "interview_event": {
+      "scheduled": true,
+      "video_url": null,
+      "candidate_email": null,
+      "admin_id": 4681,
+      "offer_id": 884,
+      "reschedule_reason": null,
+      "old_timezone": null,
+      "admin_ids": [
+        4681
+      ],
+      "location": "Poznan",
+      "notify_config": {
+        "candidate_by_calendar": false,
+        "interviewers_by_calendar": false,
+        "candidate_by_email": false,
+        "interviewers_by_email": false
+      },
+      "meeting_capture_enabled": false,
+      "hide_candidates_names": false,
+      "interview_meeting_rooms": [],
+      "private": true,
+      "created_at": "2026-12-15T09:41:02.980045Z",
+      "custom_name": "Updated event name",
+      "kind": "call",
+      "talent_pool_id": null,
+      "rescheduled_at": null,
+      "organizer_id": 4681,
+      "timezone": "Europe/Amsterdam",
+      "updated_at": "2026-12-15T09:41:02.991691Z",
+      "rescheduled_by": null,
+      "interview_result_requests": [
+        {
+          "id": 21,
+          "status": "pending",
+          "admin_id": 4681,
+          "candidate_id": 895,
+          "due_date": null,
+          "created_at": "2026-12-15T09:41:02.984464Z",
+          "offer_id": 884,
+          "talent_pool_id": null,
+          "stage_id": 27241,
+          "triggered": false,
+          "interview_event_id": 131,
+          "requester_id": 4681,
+          "interview_template_id": 101,
+          "requested_by": "John Doe"
+        }
+      ],
+      "starts_at": "2026-12-15T09:41:02.974457Z",
+      "event_candidate_attendees": [],
+      "stage_id": 27241,
+      "reminders": [],
+      "video_provider": null,
+      "can_send_meeting_capture_again": false,
+      "scheduler": "Admin",
+      "id": 131,
+      "exclude_candidate_from_attendees": false,
+      "event_attendees": [
+        {
+          "admin_id": 4681,
+          "response_status": "needs_action"
+        }
+      ],
+      "duration": 60,
+      "rescheduler_id": null,
+      "old_starts_at": null,
+      "candidate_id": 895,
+      "meeting_capture_note_visibility": null,
+      "public_note": "Public note",
+      "interview_deferred_result_requests": [],
+      "rescheduled": false,
+      "note": "Private note",
+      "video": null
+    }
+  }
+}

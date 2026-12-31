@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/candidateLanguage/id",
+      "/candidateLanguage/language",
+      "/candidateLanguage/proficiency",
+      "/candidateLanguage/candidateId"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/candidate-languages/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/candidateLanguage/id",
+        "/candidateLanguage/language",
+        "/candidateLanguage/proficiency",
+        "/candidateLanguage/candidateId"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/candidateLanguage/id": 3001,
+          "/candidateLanguage/language": "English",
+          "/candidateLanguage/proficiency": "native",
+          "/candidateLanguage/candidateId": 7247347
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "languages": [
+      {
+        "/candidateLanguage/id": 3001,
+        "/candidateLanguage/language": "English",
+        "/candidateLanguage/proficiency": "native",
+        "/candidateLanguage/candidateId": 7247347
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

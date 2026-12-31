@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple",
+    "body_id": "candidate_screening",
+    "enabled": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/copilot-settings/exemple",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "copilot-settings",
+        "id": "exemple",
+        "attributes": {
+          "id": "candidate_screening",
+          "enabled": true
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "candidate_screening",
+        "type": "copilot-settings",
+        "attributes": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "candidate_screening",
+      "type": "copilot-settings",
+      "attributes": {
+        "enabled": true
+      }
+    }
+  }
+}

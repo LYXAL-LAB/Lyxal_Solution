@@ -1,0 +1,766 @@
+{
+  "operations": [
+    {
+      "id": "enrolment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Inscrire une personne à un cours",
+        "en": "Enrol a user in a course"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "suspended": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "enrol_manual_enrol_users",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "enrolments": [
+              {
+                "roleid": "input.role_id",
+                "userid": "input.user_id",
+                "courseid": "input.course_id",
+                "timestart": "input.start_date",
+                "timeend": "input.end_date",
+                "suspend": "input.suspended"
+              }
+            ]
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "enrolment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Désinscrire une personne d'un cours",
+        "en": "Unenrol a user from a course"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "enrol_manual_unenrol_users",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "enrolments": [
+              {
+                "userid": "input.user_id",
+                "courseid": "input.course_id"
+              }
+            ]
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "enrolment_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les méthodes d'inscription d'un cours",
+        "en": "List the enrolment methods of a course"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_enrol_get_course_enrolment_methods",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courseid": "input.course_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "methods"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "enrolled_user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes inscrites à un cours",
+        "en": "List the users enrolled in a course"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "default": 0
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_enrol_get_enrolled_users",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courseid": "input.course_id",
+            "options": [
+              {
+                "name": "limitfrom",
+                "value": "input.offset"
+              },
+              {
+                "name": "limitnumber",
+                "value": "input.limit"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "users"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "user_course_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les cours d'une personne",
+        "en": "List the courses of a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_enrol_get_users_courses",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "userid": "input.user_id",
+            "returnusercount": 0
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "courses"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "role_assign",
+      "effect": "write",
+      "labels": {
+        "fr": "Attribuer un rôle à une personne",
+        "en": "Assign a role to a user"
+      },
+      "input": {
+        "fields": {
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "system",
+                    "coursecat",
+                    "course",
+                    "module",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "instance_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_role_assign_roles",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "assignments": [
+              {
+                "roleid": "input.role_id",
+                "userid": "input.user_id",
+                "contextlevel": "input.level",
+                "instanceid": "input.instance_id"
+              }
+            ]
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "role_unassign",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un rôle à une personne",
+        "en": "Unassign a role from a user"
+      },
+      "input": {
+        "fields": {
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "system",
+                    "coursecat",
+                    "course",
+                    "module",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "instance_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_role_unassign_roles",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "unassignments": [
+              {
+                "roleid": "input.role_id",
+                "userid": "input.user_id",
+                "contextlevel": "input.level",
+                "instanceid": "input.instance_id"
+              }
+            ]
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "course_completion_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'achèvement d'un cours par une personne",
+        "en": "Get the completion of a course by a user"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_completion_get_course_completion_status",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courseid": "input.course_id",
+            "userid": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "activity_completion_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'achèvement des activités d'un cours par une personne",
+        "en": "Get the completion of the activities of a course by a user"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_completion_get_activities_completion_status",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courseid": "input.course_id",
+            "userid": "input.user_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/statuses",
+        "key": "activities"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "activity_completion_override",
+      "effect": "write",
+      "labels": {
+        "fr": "Forcer l'achèvement d'une activité pour une personne",
+        "en": "Override the completion of an activity for a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "module_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "completed": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_completion_override_activity_completion_status",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "userid": "input.user_id",
+            "cmid": "input.module_id",
+            "newstate": "input.completed"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    }
+  ]
+}

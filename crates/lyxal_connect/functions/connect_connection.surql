@@ -90,7 +90,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
             tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }], required: true },
             connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
             major: { pipeline: [{ rule: "integer", options: { min_value: 0, max_value: 9999 } }] },
-            auth_mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4", "session"], case_sensitive: true } }], required: true },
+            auth_mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "api_key_header", "api_key_query", "api_key_form", "basic", "bearer", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4", "session"], case_sensitive: true } }], required: true },
             label: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 120 } }], required: true },
             visibility: { pipeline: [{ rule: "enum", options: { allowed: ["private", "organization", "roles"], case_sensitive: true } }], default: "private" },
             roles: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 20 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] } }], default: [] },

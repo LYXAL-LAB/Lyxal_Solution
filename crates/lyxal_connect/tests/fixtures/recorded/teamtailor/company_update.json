@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "<insert your company uuid>",
+    "name": "Acme Corp",
+    "manager": {
+      "data": {
+        "type": "users",
+        "id": "1"
+      }
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/company",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "companies",
+        "attributes": {
+          "name": "Acme Corp"
+        },
+        "relationships": {
+          "manager": {
+            "data": {
+              "type": "users",
+              "id": "1"
+            }
+          }
+        },
+        "id": "<insert your company uuid>"
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "ZPXFT2VMtr8",
+        "type": "companies",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/companies/ZPXFT2VMtr8"
+        },
+        "attributes": {
+          "locale": "en",
+          "website": "",
+          "name": "Acme Corp"
+        },
+        "relationships": {
+          "manager": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/companies/ZPXFT2VMtr8/relationships/manager",
+              "related": "https://api.teamtailor.com/v1/companies/ZPXFT2VMtr8/manager"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "ZPXFT2VMtr8",
+      "type": "companies",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/companies/ZPXFT2VMtr8"
+      },
+      "attributes": {
+        "locale": "en",
+        "website": "",
+        "name": "Acme Corp"
+      },
+      "relationships": {
+        "manager": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/companies/ZPXFT2VMtr8/relationships/manager",
+            "related": "https://api.teamtailor.com/v1/companies/ZPXFT2VMtr8/manager"
+          }
+        }
+      }
+    }
+  }
+}

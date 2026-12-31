@@ -1,0 +1,114 @@
+{
+  "id": "hibob",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.hibob.name",
+    "description": "connect.hibob.description"
+  },
+  "categories": [
+    "hr"
+  ],
+  "stability": "beta",
+  "documentation": "https://apidocs.hibob.com/reference/getting-started-with-bob-api",
+  "hosts": {
+    "exact": [
+      "api.hibob.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.hibob.com/v1",
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "named_list_list"
+  },
+  "services": [
+    {
+      "id": "people",
+      "labels": {
+        "fr": "Collaborateurs et champs",
+        "en": "People and fields"
+      }
+    },
+    {
+      "id": "tables",
+      "labels": {
+        "fr": "Contrats, salaires et tables du dossier",
+        "en": "Employment, salaries and employee tables"
+      }
+    },
+    {
+      "id": "attendance",
+      "labels": {
+        "fr": "Temps de travail et projets",
+        "en": "Attendance and projects"
+      }
+    },
+    {
+      "id": "timeoff",
+      "labels": {
+        "fr": "Absences et congés",
+        "en": "Time off"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents, rapports et tâches",
+        "en": "Documents, reports and tasks"
+      }
+    },
+    {
+      "id": "goals",
+      "labels": {
+        "fr": "Objectifs et compétences",
+        "en": "Goals and skills"
+      }
+    },
+    {
+      "id": "hiring",
+      "labels": {
+        "fr": "Recrutement",
+        "en": "Hiring"
+      }
+    },
+    {
+      "id": "planning",
+      "labels": {
+        "fr": "Postes, métiers et effectifs",
+        "en": "Positions, jobs and workforce planning"
+      }
+    },
+    {
+      "id": "organization",
+      "labels": {
+        "fr": "Employeurs et lieux de travail",
+        "en": "Employers and work locations"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "time_off_requests_polled",
+      "kind": "polling",
+      "operation": "time_off_request_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.hibob.time_off_requests_polled"
+      }
+    }
+  ]
+}

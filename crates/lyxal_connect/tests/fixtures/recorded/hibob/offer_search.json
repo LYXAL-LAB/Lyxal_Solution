@@ -1,0 +1,101 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/offer/id",
+      "/offer/applicationId",
+      "/offer/jobOpeningId",
+      "/offer/candidateId",
+      "/offer/status"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/offers/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/offer/id",
+        "/offer/applicationId",
+        "/offer/jobOpeningId",
+        "/offer/candidateId",
+        "/offer/status"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/offer/id": 13001,
+          "/offer/applicationId": 7247348,
+          "/offer/jobOpeningId": 7247345,
+          "/offer/candidateId": 7247347,
+          "/offer/status": "approved",
+          "/offer/startDate": "2024-10-01",
+          "/offer/salary": {
+            "value": 100000,
+            "currency": "USD"
+          },
+          "/offer/fieldConfig": [
+            {
+              "fieldId": "salary",
+              "isDisplayedInForm": true
+            },
+            {
+              "fieldId": "startDate",
+              "isDisplayedInForm": true
+            }
+          ],
+          "/offer/createdAt": "2024-08-20T16:00:00Z"
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "offers": [
+      {
+        "/offer/id": 13001,
+        "/offer/applicationId": 7247348,
+        "/offer/jobOpeningId": 7247345,
+        "/offer/candidateId": 7247347,
+        "/offer/status": "approved",
+        "/offer/startDate": "2024-10-01",
+        "/offer/salary": {
+          "value": 100000,
+          "currency": "USD"
+        },
+        "/offer/fieldConfig": [
+          {
+            "fieldId": "salary",
+            "isDisplayedInForm": true
+          },
+          {
+            "fieldId": "startDate",
+            "isDisplayedInForm": true
+          }
+        ],
+        "/offer/createdAt": "2024-08-20T16:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

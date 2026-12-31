@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "external_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/certificationFolders/tagBatch",
+    "query": {},
+    "body_json": {
+      "externalIds": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": {
+        "success": [
+          {
+            "externalId": "exemple",
+            "tags": []
+          }
+        ],
+        "failed": [
+          {
+            "externalId": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "result": {
+      "success": [
+        {
+          "externalId": "exemple",
+          "tags": []
+        }
+      ],
+      "failed": [
+        {
+          "externalId": "exemple"
+        }
+      ]
+    }
+  }
+}

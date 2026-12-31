@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_form",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "field": "parent",
+    "value": "3"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_course_get_categories",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "criteria[0][key]": "parent",
+      "criteria[0][value]": "3",
+      "wstoken": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 5,
+        "name": "Chantier",
+        "parent": 3,
+        "coursecount": 2
+      }
+    ]
+  },
+  "output": {
+    "categories": [
+      {
+        "id": 5,
+        "name": "Chantier",
+        "parent": 3,
+        "coursecount": 2
+      }
+    ]
+  }
+}

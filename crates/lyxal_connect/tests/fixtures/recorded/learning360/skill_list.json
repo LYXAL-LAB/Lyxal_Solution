@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/skills",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://app.360learning.com/api/v2/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "_id": "SKI1234567890123abcDE",
+        "name": "Releases and deployments",
+        "parents": [
+          {
+            "_id": "SKI9876543213456abcDE",
+            "externalId": "477e108e-60b5-4908-856e-aa123e133921"
+          }
+        ],
+        "status": "published",
+        "translations": [
+          {
+            "lang": "fr",
+            "translatedFields": {}
+          }
+        ],
+        "externalId": "5d9b7bf9-47bf-40ca-b670-2a2a80d992da",
+        "description": "Did the user already release the software on the production environment?",
+        "libraryId": "6b14f596-b5dd-40bf-af4c-a4270487a3c4",
+        "createdAt": "2024-01-01T10:00:00.000Z",
+        "updatedAt": "2024-01-02T08:00:00.000Z"
+      }
+    ]
+  },
+  "output": [
+    {
+      "_id": "SKI1234567890123abcDE",
+      "name": "Releases and deployments",
+      "parents": [
+        {
+          "_id": "SKI9876543213456abcDE",
+          "externalId": "477e108e-60b5-4908-856e-aa123e133921"
+        }
+      ],
+      "status": "published",
+      "translations": [
+        {
+          "lang": "fr",
+          "translatedFields": {}
+        }
+      ],
+      "externalId": "5d9b7bf9-47bf-40ca-b670-2a2a80d992da",
+      "description": "Did the user already release the software on the production environment?",
+      "libraryId": "6b14f596-b5dd-40bf-af4c-a4270487a3c4",
+      "createdAt": "2024-01-01T10:00:00.000Z",
+      "updatedAt": "2024-01-02T08:00:00.000Z"
+    }
+  ],
+  "next": {
+    "url": "https://app.360learning.com/api/v2/page-2"
+  }
+}

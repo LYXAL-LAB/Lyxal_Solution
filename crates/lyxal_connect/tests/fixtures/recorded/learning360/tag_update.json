@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "tag_id": "507f1f77bcf86cd799439011",
+    "is_main": false,
+    "name": "Onboarding",
+    "external_id": "1743_ab"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v2/tags/507f1f77bcf86cd799439011",
+    "query": {},
+    "body_json": {
+      "isMain": false,
+      "name": "Onboarding",
+      "externalId": "1743_ab"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "isMain": false,
+      "_id": "507f1f77bcf86cd799439011",
+      "name": "Onboarding",
+      "externalId": "1743_ab"
+    }
+  },
+  "output": {
+    "isMain": false,
+    "_id": "507f1f77bcf86cd799439011",
+    "name": "Onboarding",
+    "externalId": "1743_ab"
+  }
+}

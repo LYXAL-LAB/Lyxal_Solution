@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "cursor": "2026-12-01T09:30:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/spi/v3/candidates",
+    "query": {
+      "limit": "100",
+      "updated_after": "2026-12-01T09:20:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "candidates": [
+        {
+          "id": "ce4da98",
+          "name": "Personne Exemple",
+          "firstname": "Personne",
+          "lastname": "Exemple",
+          "headline": "Responsable",
+          "account": {
+            "subdomain": "exemple",
+            "name": "Exemple"
+          },
+          "job": {
+            "shortcode": "GROOV005",
+            "title": "Office Manager"
+          },
+          "stage": "Interview",
+          "disqualified": false,
+          "disqualification_reason": null,
+          "sourced": false,
+          "profile_url": "https://exemple.workable.com/backend/jobs/1/candidates/2",
+          "email": "personne@exemple.test",
+          "domain": "exemple.test",
+          "created_at": "2026-11-26T00:00:00Z",
+          "updated_at": "2026-12-01T10:00:00Z"
+        }
+      ],
+      "paging": {}
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "ce4da98|2026-12-01T10:00:00Z",
+        "type": "candidate.updated",
+        "data": {
+          "id": "ce4da98",
+          "job": "GROOV005",
+          "stage": "Interview",
+          "disqualified": false,
+          "sourced": false,
+          "created_at": "2026-11-26T00:00:00Z",
+          "updated_at": "2026-12-01T10:00:00Z"
+        }
+      }
+    ],
+    "cursor": "2026-12-01T10:00:00Z"
+  }
+}

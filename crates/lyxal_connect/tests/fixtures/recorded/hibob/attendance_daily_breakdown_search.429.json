@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/dailyBreakdown/employeeId",
+      "/dailyBreakdown/date",
+      "/dailyBreakdown/hoursWorked",
+      "/dailyBreakdown/payableHours"
+    ],
+    "filters": [
+      {
+        "fieldId": "/dailyBreakdown/date",
+        "operator": "from",
+        "values": [
+          "2025-01-15"
+        ]
+      },
+      {
+        "fieldId": "/dailyBreakdown/date",
+        "operator": "to",
+        "values": [
+          "2025-01-15"
+        ]
+      },
+      {
+        "fieldId": "/dailyBreakdown/employeeId",
+        "operator": "equals",
+        "values": [
+          "123456789"
+        ]
+      }
+    ],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/attendance/daily-breakdown/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/dailyBreakdown/employeeId",
+        "/dailyBreakdown/date",
+        "/dailyBreakdown/hoursWorked",
+        "/dailyBreakdown/payableHours"
+      ],
+      "filters": [
+        {
+          "fieldId": "/dailyBreakdown/date",
+          "operator": "from",
+          "values": [
+            "2025-01-15"
+          ]
+        },
+        {
+          "fieldId": "/dailyBreakdown/date",
+          "operator": "to",
+          "values": [
+            "2025-01-15"
+          ]
+        },
+        {
+          "fieldId": "/dailyBreakdown/employeeId",
+          "operator": "equals",
+          "values": [
+            "123456789"
+          ]
+        }
+      ],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "key": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

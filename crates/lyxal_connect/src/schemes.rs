@@ -17,6 +17,7 @@ pub const AUTH: &[&str] = &[
     "none",
     "api_key_header",
     "api_key_query",
+    "api_key_form",
     "basic",
     "bearer",
     "oauth2_code",
@@ -29,11 +30,13 @@ pub const AUTH: &[&str] = &[
 ];
 /// Façons d'appliquer les identifiants à une requête (`apply` des données ; [`crate::client`]) :
 /// les moyens qui obtiennent un jeton (`oauth2_*`, `github_app_installation`, `session`)
-/// l'appliquent en `bearer` ; `composite_key` et `aws_sigv4` ne s'appliquent qu'à leur propre moyen.
+/// l'appliquent en `bearer` ; `composite_key`, `aws_sigv4` et `api_key_form` ne s'appliquent qu'à
+/// leur propre moyen.
 pub const APPLY: &[&str] = &[
     "none",
     "api_key_header",
     "api_key_query",
+    "api_key_form",
     "basic",
     "bearer",
     "composite_key",

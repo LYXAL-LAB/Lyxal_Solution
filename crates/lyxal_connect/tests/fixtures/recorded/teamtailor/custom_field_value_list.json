@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/custom-field-values",
+    "query": {},
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1",
+          "type": "custom-field-values",
+          "links": {
+            "self": "https://api.teamtailor.com/v1/custom-field-values/1"
+          },
+          "attributes": {
+            "field-type": "CustomField::MultiSelect",
+            "value": [
+              "1"
+            ]
+          },
+          "relationships": {
+            "custom-field": {
+              "links": {
+                "self": "https://api.teamtailor.com/v1/custom-field-values/1/relationships/custom-field",
+                "related": "https://api.teamtailor.com/v1/custom-field-values/1/custom-field"
+              }
+            },
+            "owner": {
+              "links": {
+                "self": "https://api.teamtailor.com/v1/custom-field-values/1/relationships/owner",
+                "related": "https://api.teamtailor.com/v1/custom-field-values/1/owner"
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "record-count": 1,
+        "page-count": 1
+      },
+      "links": {
+        "first": "https://api.teamtailor.com/v1/custom-field-values?page%5Bnumber%5D=1&page%5Bsize%5D=10",
+        "last": "https://api.teamtailor.com/v1/custom-field-values?page%5Bnumber%5D=1&page%5Bsize%5D=10",
+        "next": "https://api.teamtailor.com/v1/page-2"
+      }
+    }
+  },
+  "output": {
+    "custom_field_values": [
+      {
+        "id": "1",
+        "type": "custom-field-values",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/custom-field-values/1"
+        },
+        "attributes": {
+          "field-type": "CustomField::MultiSelect",
+          "value": [
+            "1"
+          ]
+        },
+        "relationships": {
+          "custom-field": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/custom-field-values/1/relationships/custom-field",
+              "related": "https://api.teamtailor.com/v1/custom-field-values/1/custom-field"
+            }
+          },
+          "owner": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/custom-field-values/1/relationships/owner",
+              "related": "https://api.teamtailor.com/v1/custom-field-values/1/owner"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.teamtailor.com/v1/page-2"
+  }
+}

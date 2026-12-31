@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "offer_letter_template_id": 4,
+    "offer_letter": {
+      "placement_id": 1187
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/c/123/offer_letters",
+    "query": {},
+    "body_json": {
+      "offer_letter_template_id": 4,
+      "offer_letter": {
+        "placement_id": 1187
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error_code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/audit-events/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "1",
+        "type": "audit-events",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/audit-events/1"
+        },
+        "attributes": {
+          "action": "update",
+          "actor-id": 7,
+          "actor-label": "jane.doe@example.com",
+          "actor-type": "user",
+          "changes": [
+            {
+              "field": "title",
+              "label": "Title",
+              "visible": true,
+              "old-and-new": true,
+              "from": "Developer",
+              "to": "Senior developer"
+            },
+            {
+              "field": "body",
+              "label": "Body",
+              "visible": false,
+              "old-and-new": true,
+              "from": null,
+              "to": null
+            }
+          ],
+          "description": null,
+          "entry-client": "web_app",
+          "ip-address": "192.0.2.10",
+          "source-id": 42,
+          "source-label": "Senior developer",
+          "source-type": "job",
+          "timestamp": "2026-11-16T10:15:00.000+01:00"
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "1",
+      "type": "audit-events",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/audit-events/1"
+      },
+      "attributes": {
+        "action": "update",
+        "actor-id": 7,
+        "actor-label": "jane.doe@example.com",
+        "actor-type": "user",
+        "changes": [
+          {
+            "field": "title",
+            "label": "Title",
+            "visible": true,
+            "old-and-new": true,
+            "from": "Developer",
+            "to": "Senior developer"
+          },
+          {
+            "field": "body",
+            "label": "Body",
+            "visible": false,
+            "old-and-new": true,
+            "from": null,
+            "to": null
+          }
+        ],
+        "description": null,
+        "entry-client": "web_app",
+        "ip-address": "192.0.2.10",
+        "source-id": 42,
+        "source-label": "Senior developer",
+        "source-type": "job",
+        "timestamp": "2026-11-16T10:15:00.000+01:00"
+      }
+    }
+  }
+}

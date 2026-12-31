@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple",
+    "name": "Updated name"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/custom-fields/exemple",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "custom-fields",
+        "id": "exemple",
+        "attributes": {
+          "name": "Updated name"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "1",
+        "type": "custom-fields",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/custom-fields/1"
+        },
+        "attributes": {
+          "api-name": "email",
+          "name": "Updated name",
+          "field-type": "CustomField::Email",
+          "created-at": "2020-11-04T10:16:06.960+01:00",
+          "updated-at": "2020-12-15T13:55:41.273+01:00"
+        },
+        "relationships": {
+          "custom-field-values": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/custom-fields/1/relationships/custom-field-values",
+              "related": "https://api.teamtailor.com/v1/custom-fields/1/custom-field-values"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "1",
+      "type": "custom-fields",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/custom-fields/1"
+      },
+      "attributes": {
+        "api-name": "email",
+        "name": "Updated name",
+        "field-type": "CustomField::Email",
+        "created-at": "2020-11-04T10:16:06.960+01:00",
+        "updated-at": "2020-12-15T13:55:41.273+01:00"
+      },
+      "relationships": {
+        "custom-field-values": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/custom-fields/1/relationships/custom-field-values",
+            "related": "https://api.teamtailor.com/v1/custom-fields/1/custom-field-values"
+          }
+        }
+      }
+    }
+  }
+}

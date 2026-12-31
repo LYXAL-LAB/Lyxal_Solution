@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "employee_id": "exemple",
+    "items": [
+      {
+        "objectType": "attendanceEntry",
+        "fields": {
+          "/attendanceEntry/id": {
+            "value": 12345
+          },
+          "/attendanceEntry/reportingMethod": {
+            "value": "startEnd"
+          },
+          "/attendanceEntry/clockInTime": {
+            "value": "2026-01-23T09:15:00"
+          },
+          "/attendanceEntry/clockOutTime": {
+            "value": "2026-01-23T16:30:00"
+          }
+        }
+      },
+      {
+        "objectType": "attendanceEntry",
+        "fields": {
+          "/attendanceEntry/id": {
+            "value": 12346
+          },
+          "/attendanceEntry/notes": {
+            "value": "Updated notes"
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/attendance/employees/exemple/entries",
+    "query": {},
+    "body_json": {
+      "items": [
+        {
+          "objectType": "attendanceEntry",
+          "fields": {
+            "/attendanceEntry/id": {
+              "value": 12345
+            },
+            "/attendanceEntry/reportingMethod": {
+              "value": "startEnd"
+            },
+            "/attendanceEntry/clockInTime": {
+              "value": "2026-01-23T09:15:00"
+            },
+            "/attendanceEntry/clockOutTime": {
+              "value": "2026-01-23T16:30:00"
+            }
+          }
+        },
+        {
+          "objectType": "attendanceEntry",
+          "fields": {
+            "/attendanceEntry/id": {
+              "value": 12346
+            },
+            "/attendanceEntry/notes": {
+              "value": "Updated notes"
+            }
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

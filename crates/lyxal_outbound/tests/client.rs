@@ -288,6 +288,59 @@ async fn fixed_calls_carry_the_user_agent_the_auth_and_the_body() {
 }
 
 #[tokio::test]
+async fn a_form_key_travels_in_the_body_only() {
+    let fake = Fake::start(vec![
+        Reply::status(503),
+        Reply::json(200, "{}"),
+        Reply::json(200, "{}"),
+    ])
+    .await;
+    let http = client(fast(3));
+    let url = fake.url("/webservice?fonction=lire");
+    let key = secret("clé & secrète");
+    let auth = || Auth::ApiKeyForm {
+        name: "wstoken",
+        key: &key,
+    };
+    let read = |body: Body| {
+        OutboundRequest::new("lecture", Method::POST, Destination::Fixed(&url))
+            .effect(Effect::Read)
+            .auth(auth())
+            .body(body)
+    };
+    // À chaque essai d'une lecture reprise, une seule fois, et avec un formulaire vide
+    http.send(read(Body::form(&[("cours", "a b")])))
+        .await
+        .expect("réponse");
+    http.send(read(Body::form(&[]))).await.expect("réponse");
+    let seen = fake.seen();
+    assert_eq!(seen.len(), 3);
+    for request in &seen {
+        assert_eq!(request.target, "/webservice?fonction=lire");
+        assert_eq!(request.form()["wstoken"], "clé & secrète");
+    }
+    assert_eq!(seen[1].form()["cours"], "a b");
+    assert_eq!(seen[1].form().len(), 2);
+    assert_eq!(seen[2].form().len(), 1);
+    // Sans formulaire, ou nom déjà pris : refusé avant l'envoi, sans la clé dans l'erreur
+    let taken = fake.url("/webservice?wstoken=autre");
+    let refused = [
+        read(Body::json(&serde_json::json!({ "a": 1 })).expect("corps")),
+        read(Body::form(&[("wstoken", "autre")])),
+        OutboundRequest::new("lecture", Method::GET, Destination::Fixed(&url)).auth(auth()),
+        OutboundRequest::new("lecture", Method::POST, Destination::Fixed(&taken))
+            .effect(Effect::Read)
+            .auth(auth())
+            .body(Body::form(&[])),
+    ];
+    for request in refused {
+        let error = http.send(request).await.expect_err("refusée");
+        assert!(!format!("{error:?} {error}").contains("secrète"));
+    }
+    assert_eq!(fake.seen().len(), 3);
+}
+
+#[tokio::test]
 async fn reads_are_retried_on_rate_limits_server_errors_and_custom_classes() {
     let fake = Fake::start(vec![
         Reply::status(429).header("retry-after", "0"),

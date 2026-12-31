@@ -1,0 +1,115 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/calendarEvent/id",
+      "/calendarEvent/name",
+      "/calendarEvent/startDate",
+      "/calendarEvent/endDate",
+      "/calendarEvent/eventType",
+      "/calendarEvent/siteId"
+    ],
+    "filters": [
+      {
+        "fieldId": "/calendarEvent/startDate",
+        "operator": "from",
+        "values": [
+          "2024-01-01"
+        ]
+      },
+      {
+        "fieldId": "/calendarEvent/startDate",
+        "operator": "to",
+        "values": [
+          "2024-01-31"
+        ]
+      }
+    ],
+    "limit": 50
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/timeoff/calendars/events/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/calendarEvent/id",
+        "/calendarEvent/name",
+        "/calendarEvent/startDate",
+        "/calendarEvent/endDate",
+        "/calendarEvent/eventType",
+        "/calendarEvent/siteId"
+      ],
+      "filters": [
+        {
+          "fieldId": "/calendarEvent/startDate",
+          "operator": "from",
+          "values": [
+            "2024-01-01"
+          ]
+        },
+        {
+          "fieldId": "/calendarEvent/startDate",
+          "operator": "to",
+          "values": [
+            "2024-01-31"
+          ]
+        }
+      ],
+      "limit": 50
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/calendarEvent/id": "exemple",
+          "/calendarEvent/name": "exemple",
+          "/calendarEvent/startDate": "exemplexxx",
+          "/calendarEvent/endDate": "exemplexxx",
+          "/calendarEvent/datePortion": "exemple",
+          "/calendarEvent/eventSource": "public_library",
+          "/calendarEvent/eventType": "public_holiday",
+          "/calendarEvent/isWorkingDay": false,
+          "/calendarEvent/siteId": "exemple",
+          "/calendarEvent/calendarId": "exemple",
+          "/calendarEvent/coverImage": "exemple",
+          "/calendarEvent/visibility": "exemple"
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "exemple"
+      }
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "/calendarEvent/id": "exemple",
+        "/calendarEvent/name": "exemple",
+        "/calendarEvent/startDate": "exemplexxx",
+        "/calendarEvent/endDate": "exemplexxx",
+        "/calendarEvent/datePortion": "exemple",
+        "/calendarEvent/eventSource": "public_library",
+        "/calendarEvent/eventType": "public_holiday",
+        "/calendarEvent/isWorkingDay": false,
+        "/calendarEvent/siteId": "exemple",
+        "/calendarEvent/calendarId": "exemple",
+        "/calendarEvent/coverImage": "exemple",
+        "/calendarEvent/visibility": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

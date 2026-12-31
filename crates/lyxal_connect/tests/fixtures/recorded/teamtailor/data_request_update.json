@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple",
+    "message_subject": "Your data",
+    "message_body": "Hi Jane, here is a copy of the data we store about you.",
+    "status": "approved"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/data-requests/exemple",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "data-requests",
+        "id": "exemple",
+        "attributes": {
+          "message-subject": "Your data",
+          "message-body": "Hi Jane, here is a copy of the data we store about you.",
+          "status": "approved"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "3c326f54-ca8f-4a70-8d75-03c6ee07c433",
+        "type": "data-requests",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433"
+        },
+        "attributes": {
+          "status": "pending",
+          "admin-initiated": false,
+          "tables": [
+            "profile_information",
+            "job_applications",
+            "messages"
+          ],
+          "message-subject": "Your data",
+          "message-body": "Hi Jane, here is a copy of the data we store about you.",
+          "created-at": "2026-11-12T10:15:42.318+01:00",
+          "handled-at": "2026-11-13T09:52:06.140+01:00",
+          "download-url": null
+        },
+        "relationships": {
+          "candidate": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433/relationships/candidate",
+              "related": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433/candidate"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "3c326f54-ca8f-4a70-8d75-03c6ee07c433",
+      "type": "data-requests",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433"
+      },
+      "attributes": {
+        "status": "pending",
+        "admin-initiated": false,
+        "tables": [
+          "profile_information",
+          "job_applications",
+          "messages"
+        ],
+        "message-subject": "Your data",
+        "message-body": "Hi Jane, here is a copy of the data we store about you.",
+        "created-at": "2026-11-12T10:15:42.318+01:00",
+        "handled-at": "2026-11-13T09:52:06.140+01:00"
+      },
+      "relationships": {
+        "candidate": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433/relationships/candidate",
+            "related": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433/candidate"
+          }
+        }
+      }
+    }
+  }
+}

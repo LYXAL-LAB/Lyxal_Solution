@@ -1,0 +1,101 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "id",
+      "title",
+      "measureType",
+      "currentValue",
+      "target",
+      "startValue",
+      "dueDate"
+    ],
+    "filters": [
+      {
+        "fieldId": "goalId",
+        "operator": "equals",
+        "values": [
+          "123"
+        ]
+      }
+    ],
+    "limit": 50
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/goals/goals/key-results/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "id",
+        "title",
+        "measureType",
+        "currentValue",
+        "target",
+        "startValue",
+        "dueDate"
+      ],
+      "filters": [
+        {
+          "fieldId": "goalId",
+          "operator": "equals",
+          "values": [
+            "123"
+          ]
+        }
+      ],
+      "limit": 50
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "objectType": "keyResult",
+          "fields": {
+            "id": {},
+            "title": {},
+            "goalId": {},
+            "measureType": {},
+            "target": {},
+            "startValue": {},
+            "dueDate": {},
+            "currentValue": {},
+            "currency": {},
+            "currencySymbol": {},
+            "progress": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "key_results": [
+      {
+        "objectType": "keyResult",
+        "fields": {
+          "id": {},
+          "title": {},
+          "goalId": {},
+          "measureType": {},
+          "target": {},
+          "startValue": {},
+          "dueDate": {},
+          "currentValue": {},
+          "currency": {},
+          "currencySymbol": {},
+          "progress": {}
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,482 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/job-templates/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "15",
+        "type": "job-templates",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/job-templates/15"
+        },
+        "attributes": {
+          "template-name": "Store manager",
+          "template-instructions": "Use this template for store manager jobs.",
+          "default-template": false,
+          "title": "Store manager",
+          "body": "<p>You lead the store team and own the daily results.</p>",
+          "pitch": "Lead a team of 20 in one of our stores.",
+          "language-code": "en",
+          "tags": [
+            "stores"
+          ],
+          "internal": false,
+          "pinned": false,
+          "apply-button-text": null,
+          "external-application-url": null,
+          "name-requirement": "optional",
+          "resume-requirement": "optional",
+          "additional-files-requirement": "optional",
+          "cover-letter-requirement": "optional",
+          "phone-requirement": "required",
+          "candidate-location-requirement": "off",
+          "remote-status": "none",
+          "employment-type": "fully",
+          "employment-level": "none",
+          "min-salary": 3200,
+          "max-salary": 3800,
+          "currency": "EUR",
+          "salary-time-unit": "monthly",
+          "compensation-type": null,
+          "stages": [
+            {
+              "id": "44",
+              "name": "Inbox",
+              "stage-type": "inbox",
+              "interview-kit-ids": [],
+              "triggers": [
+                {
+                  "id": "14",
+                  "type": "message",
+                  "delay-job-for": 0,
+                  "delay-job-for-unit": "minutes",
+                  "on-reject": false,
+                  "cancel-on-move": null,
+                  "cancel-on-reject": null,
+                  "hide-on-stage": false,
+                  "ignore-sourced": null,
+                  "ignore-internal": false,
+                  "custom-name": null,
+                  "proceed-stage-id": null,
+                  "data": {
+                    "body": "<p>We will get back to you within a week.</p>",
+                    "subject": "Thanks for applying"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "45",
+              "name": "Phone screen",
+              "stage-type": "screening",
+              "interview-kit-ids": [],
+              "triggers": [
+                {
+                  "id": "15",
+                  "type": "smart-schedule",
+                  "delay-job-for": 0,
+                  "delay-job-for-unit": "minutes",
+                  "on-reject": false,
+                  "cancel-on-move": null,
+                  "cancel-on-reject": null,
+                  "hide-on-stage": false,
+                  "ignore-sourced": null,
+                  "ignore-internal": false,
+                  "custom-name": null,
+                  "proceed-stage-id": "46",
+                  "data": {
+                    "platform": "email",
+                    "fallback_platform": "not_set",
+                    "duration": 30,
+                    "from_time": "09:00",
+                    "start_interval": 30,
+                    "summary": "Phone screen",
+                    "time_zone": "Europe/Paris",
+                    "timeframe": 14,
+                    "to_time": "17:00",
+                    "user_ids": [
+                      "81"
+                    ],
+                    "weekdays": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "46",
+              "name": "Interview",
+              "stage-type": "interview",
+              "interview-kit-ids": [
+                "4"
+              ],
+              "triggers": [
+                {
+                  "id": "16",
+                  "type": "todo",
+                  "delay-job-for": 1440,
+                  "delay-job-for-unit": "days",
+                  "on-reject": false,
+                  "cancel-on-move": null,
+                  "cancel-on-reject": null,
+                  "hide-on-stage": false,
+                  "ignore-sourced": null,
+                  "ignore-internal": false,
+                  "custom-name": null,
+                  "proceed-stage-id": null,
+                  "data": {
+                    "todos": [
+                      {
+                        "value": "Send the interview notes",
+                        "assignee_id": "81",
+                        "days_from_now": 2
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "47",
+              "name": "Hired",
+              "stage-type": "hired",
+              "interview-kit-ids": [],
+              "triggers": [
+                {
+                  "id": "17",
+                  "type": "tag",
+                  "delay-job-for": 0,
+                  "delay-job-for-unit": "minutes",
+                  "on-reject": false,
+                  "cancel-on-move": null,
+                  "cancel-on-reject": null,
+                  "hide-on-stage": false,
+                  "ignore-sourced": null,
+                  "ignore-internal": false,
+                  "custom-name": null,
+                  "proceed-stage-id": null,
+                  "data": {
+                    "tags": [
+                      "hired"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "questions": [
+            {
+              "id": "4",
+              "question-id": "4",
+              "mandatory": true,
+              "is-qualifying": true
+            }
+          ],
+          "scorecard": [
+            {
+              "id": "4",
+              "scorecard-criterium-id": "4",
+              "weight": 50
+            }
+          ],
+          "hiring-team-user-ids": [
+            "81"
+          ],
+          "custom-field-values": [
+            {
+              "id": "4",
+              "custom-field-id": "4",
+              "value": "CC-1042"
+            }
+          ],
+          "created-at": "2026-11-14T15:22:45.411+01:00",
+          "updated-at": "2026-11-14T15:22:45.483+01:00"
+        },
+        "relationships": {
+          "department": {
+            "data": {
+              "type": "departments",
+              "id": "15"
+            }
+          },
+          "role": {
+            "data": {
+              "type": "roles",
+              "id": "4"
+            }
+          },
+          "division": {
+            "data": null
+          },
+          "locations": {
+            "data": [
+              {
+                "type": "locations",
+                "id": "15"
+              }
+            ]
+          },
+          "recruiter": {
+            "data": {
+              "type": "users",
+              "id": "80"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "15",
+      "type": "job-templates",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/job-templates/15"
+      },
+      "attributes": {
+        "template-name": "Store manager",
+        "template-instructions": "Use this template for store manager jobs.",
+        "default-template": false,
+        "title": "Store manager",
+        "body": "<p>You lead the store team and own the daily results.</p>",
+        "pitch": "Lead a team of 20 in one of our stores.",
+        "language-code": "en",
+        "tags": [
+          "stores"
+        ],
+        "internal": false,
+        "pinned": false,
+        "apply-button-text": null,
+        "external-application-url": null,
+        "name-requirement": "optional",
+        "resume-requirement": "optional",
+        "additional-files-requirement": "optional",
+        "cover-letter-requirement": "optional",
+        "phone-requirement": "required",
+        "candidate-location-requirement": "off",
+        "remote-status": "none",
+        "employment-type": "fully",
+        "employment-level": "none",
+        "min-salary": 3200,
+        "max-salary": 3800,
+        "currency": "EUR",
+        "salary-time-unit": "monthly",
+        "compensation-type": null,
+        "stages": [
+          {
+            "id": "44",
+            "name": "Inbox",
+            "stage-type": "inbox",
+            "interview-kit-ids": [],
+            "triggers": [
+              {
+                "id": "14",
+                "type": "message",
+                "delay-job-for": 0,
+                "delay-job-for-unit": "minutes",
+                "on-reject": false,
+                "cancel-on-move": null,
+                "cancel-on-reject": null,
+                "hide-on-stage": false,
+                "ignore-sourced": null,
+                "ignore-internal": false,
+                "custom-name": null,
+                "proceed-stage-id": null,
+                "data": {
+                  "body": "<p>We will get back to you within a week.</p>",
+                  "subject": "Thanks for applying"
+                }
+              }
+            ]
+          },
+          {
+            "id": "45",
+            "name": "Phone screen",
+            "stage-type": "screening",
+            "interview-kit-ids": [],
+            "triggers": [
+              {
+                "id": "15",
+                "type": "smart-schedule",
+                "delay-job-for": 0,
+                "delay-job-for-unit": "minutes",
+                "on-reject": false,
+                "cancel-on-move": null,
+                "cancel-on-reject": null,
+                "hide-on-stage": false,
+                "ignore-sourced": null,
+                "ignore-internal": false,
+                "custom-name": null,
+                "proceed-stage-id": "46",
+                "data": {
+                  "platform": "email",
+                  "fallback_platform": "not_set",
+                  "duration": 30,
+                  "from_time": "09:00",
+                  "start_interval": 30,
+                  "summary": "Phone screen",
+                  "time_zone": "Europe/Paris",
+                  "timeframe": 14,
+                  "to_time": "17:00",
+                  "user_ids": [
+                    "81"
+                  ],
+                  "weekdays": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "46",
+            "name": "Interview",
+            "stage-type": "interview",
+            "interview-kit-ids": [
+              "4"
+            ],
+            "triggers": [
+              {
+                "id": "16",
+                "type": "todo",
+                "delay-job-for": 1440,
+                "delay-job-for-unit": "days",
+                "on-reject": false,
+                "cancel-on-move": null,
+                "cancel-on-reject": null,
+                "hide-on-stage": false,
+                "ignore-sourced": null,
+                "ignore-internal": false,
+                "custom-name": null,
+                "proceed-stage-id": null,
+                "data": {
+                  "todos": [
+                    {
+                      "value": "Send the interview notes",
+                      "assignee_id": "81",
+                      "days_from_now": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "47",
+            "name": "Hired",
+            "stage-type": "hired",
+            "interview-kit-ids": [],
+            "triggers": [
+              {
+                "id": "17",
+                "type": "tag",
+                "delay-job-for": 0,
+                "delay-job-for-unit": "minutes",
+                "on-reject": false,
+                "cancel-on-move": null,
+                "cancel-on-reject": null,
+                "hide-on-stage": false,
+                "ignore-sourced": null,
+                "ignore-internal": false,
+                "custom-name": null,
+                "proceed-stage-id": null,
+                "data": {
+                  "tags": [
+                    "hired"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "4",
+            "question-id": "4",
+            "mandatory": true,
+            "is-qualifying": true
+          }
+        ],
+        "scorecard": [
+          {
+            "id": "4",
+            "scorecard-criterium-id": "4",
+            "weight": 50
+          }
+        ],
+        "hiring-team-user-ids": [
+          "81"
+        ],
+        "custom-field-values": [
+          {
+            "id": "4",
+            "custom-field-id": "4",
+            "value": "CC-1042"
+          }
+        ],
+        "created-at": "2026-11-14T15:22:45.411+01:00",
+        "updated-at": "2026-11-14T15:22:45.483+01:00"
+      },
+      "relationships": {
+        "department": {
+          "data": {
+            "type": "departments",
+            "id": "15"
+          }
+        },
+        "role": {
+          "data": {
+            "type": "roles",
+            "id": "4"
+          }
+        },
+        "division": {
+          "data": null
+        },
+        "locations": {
+          "data": [
+            {
+              "type": "locations",
+              "id": "15"
+            }
+          ]
+        },
+        "recruiter": {
+          "data": {
+            "type": "users",
+            "id": "80"
+          }
+        }
+      }
+    }
+  }
+}

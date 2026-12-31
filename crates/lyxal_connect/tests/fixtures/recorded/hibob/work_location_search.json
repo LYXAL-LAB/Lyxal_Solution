@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "employer_id": "exemple",
+    "fields": [
+      "/workLocation/id",
+      "/workLocation/name",
+      "/workLocation/type",
+      "/workLocation/status"
+    ],
+    "filters": [],
+    "limit": 50
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/employers/exemple/work-locations/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/workLocation/id",
+        "/workLocation/name",
+        "/workLocation/type",
+        "/workLocation/status"
+      ],
+      "filters": [],
+      "limit": 50
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/workLocation/id": "200",
+          "/workLocation/name": "London HQ",
+          "/workLocation/type": "Public",
+          "/workLocation/status": "Active"
+        },
+        {
+          "/workLocation/id": "201",
+          "/workLocation/name": "Remote — UK",
+          "/workLocation/type": "Remote",
+          "/workLocation/status": "Active"
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "work_locations": [
+      {
+        "/workLocation/id": "200",
+        "/workLocation/name": "London HQ",
+        "/workLocation/type": "Public",
+        "/workLocation/status": "Active"
+      },
+      {
+        "/workLocation/id": "201",
+        "/workLocation/name": "Remote — UK",
+        "/workLocation/type": "Remote",
+        "/workLocation/status": "Active"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "cursor": "2026-12-01T09:30:00.5"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/timeoff/requests/changes",
+    "query": {
+      "since": "2026-11-30T09:30:00Z",
+      "includePending": "true"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "changes": [
+        {
+          "changeType": "Created",
+          "employeeId": "2834366722494955760",
+          "employeeDisplayName": "Personne Exemple",
+          "employeeEmail": "personne@exemple.test",
+          "requestId": 42,
+          "originalRequestId": null,
+          "previousRequestId": null,
+          "policyTypeDisplayName": "Congés",
+          "type": "days",
+          "createdOn": "2026-12-01T10:00:00.25",
+          "durationUnit": "days",
+          "totalDuration": 2,
+          "totalCost": 2,
+          "startDate": "2026-12-21",
+          "endDate": "2026-12-22",
+          "startPortion": "all_day",
+          "endPortion": "all_day"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "42|Created|2026-12-01T10:00:00.25",
+        "type": "time_off_request.created",
+        "data": {
+          "id": 42,
+          "original_id": null,
+          "previous_id": null,
+          "employee_id": "2834366722494955760",
+          "change": "Created",
+          "start_date": "2026-12-21",
+          "end_date": "2026-12-22",
+          "start_portion": "all_day",
+          "end_portion": "all_day",
+          "duration_unit": "days",
+          "total_duration": 2,
+          "created_on": "2026-12-01T10:00:00.25"
+        }
+      }
+    ],
+    "cursor": "2026-12-01T10:00:00.25"
+  }
+}

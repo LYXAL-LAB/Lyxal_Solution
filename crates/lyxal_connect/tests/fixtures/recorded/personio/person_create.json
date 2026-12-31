@@ -1,0 +1,173 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "email": "personne@exemple.test",
+    "first_name": "John",
+    "preferred_name": "Dr. Smith",
+    "last_name": "Smith",
+    "gender": "MALE",
+    "language_code": "de",
+    "custom_attributes": [
+      {
+        "id": "laptop_serial_number",
+        "value": "123-456"
+      },
+      {
+        "id": "customer_offices",
+        "value": [
+          "Munich center",
+          "Munich train station"
+        ]
+      }
+    ],
+    "employments": [
+      {
+        "supervisor": {
+          "id": "4223"
+        },
+        "office": {
+          "id": "231"
+        },
+        "org_units": [
+          {
+            "type": "team",
+            "id": "523"
+          },
+          {
+            "type": "department",
+            "id": "943"
+          }
+        ],
+        "legal_entity": {
+          "id": "465"
+        },
+        "job": {
+          "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "position": {
+          "title": "Senior Account Manager"
+        },
+        "status": "ACTIVE",
+        "employment_start_date": "2024-01-01",
+        "type": "INTERNAL",
+        "contract_end_date": "2024-12-31",
+        "probation_end_date": "2024-03-31",
+        "weekly_working_hours": 37.5,
+        "cost_centers": [
+          {
+            "id": "653",
+            "weight": 100
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/persons",
+    "query": {},
+    "body_json": {
+      "email": "personne@exemple.test",
+      "first_name": "John",
+      "preferred_name": "Dr. Smith",
+      "last_name": "Smith",
+      "gender": "MALE",
+      "language_code": "de",
+      "custom_attributes": [
+        {
+          "id": "laptop_serial_number",
+          "value": "123-456"
+        },
+        {
+          "id": "customer_offices",
+          "value": [
+            "Munich center",
+            "Munich train station"
+          ]
+        }
+      ],
+      "employments": [
+        {
+          "supervisor": {
+            "id": "4223"
+          },
+          "office": {
+            "id": "231"
+          },
+          "org_units": [
+            {
+              "type": "team",
+              "id": "523"
+            },
+            {
+              "type": "department",
+              "id": "943"
+            }
+          ],
+          "legal_entity": {
+            "id": "465"
+          },
+          "job": {
+            "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "position": {
+            "title": "Senior Account Manager"
+          },
+          "status": "ACTIVE",
+          "employment_start_date": "2024-01-01",
+          "type": "INTERNAL",
+          "contract_end_date": "2024-12-31",
+          "probation_end_date": "2024-03-31",
+          "weekly_working_hours": 37.5,
+          "cost_centers": [
+            {
+              "id": "653",
+              "weight": 100
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "3003",
+      "employments": [
+        {
+          "id": "c85d978e-1104-4762-be94-c868525eef45"
+        }
+      ],
+      "_meta": {
+        "links": {
+          "self": {
+            "href": "https://api.personio.de/v2/persons/3003"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "3003",
+    "employments": [
+      {
+        "id": "c85d978e-1104-4762-be94-c868525eef45"
+      }
+    ],
+    "_meta": {
+      "links": {
+        "self": {
+          "href": "https://api.personio.de/v2/persons/3003"
+        }
+      }
+    }
+  }
+}

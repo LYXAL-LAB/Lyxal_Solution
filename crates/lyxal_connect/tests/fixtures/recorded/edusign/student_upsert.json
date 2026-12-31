@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "students": [
+      {}
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/students/batch-upsert",
+    "query": {},
+    "body_json": {
+      "students": [
+        {}
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "succeeded": [
+          {}
+        ],
+        "failed": [
+          {
+            "inputIndex": 2,
+            "error": {
+              "code": "exemple",
+              "message": "exemple"
+            },
+            "externalReferenceId": "exemple"
+          }
+        ]
+      },
+      "meta": {
+        "total": 2,
+        "createdCount": 2,
+        "updatedCount": 2,
+        "failureCount": 2,
+        "processedAt": "exemple"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "succeeded": [
+        {}
+      ],
+      "failed": [
+        {
+          "inputIndex": 2,
+          "error": {
+            "code": "exemple",
+            "message": "exemple"
+          },
+          "externalReferenceId": "exemple"
+        }
+      ]
+    },
+    "meta": {
+      "total": 2,
+      "createdCount": 2,
+      "updatedCount": 2,
+      "failureCount": 2,
+      "processedAt": "exemple"
+    }
+  }
+}

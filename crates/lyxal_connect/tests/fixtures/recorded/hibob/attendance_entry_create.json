@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "items": [
+      {
+        "objectType": "attendanceEntry",
+        "fields": {
+          "/attendanceEntry/employeeId": {
+            "value": "3308236575481004065"
+          },
+          "/attendanceEntry/type": {
+            "value": "work"
+          },
+          "/attendanceEntry/reportingMethod": {
+            "value": "startEnd"
+          },
+          "/attendanceEntry/clockInTime": {
+            "value": "2026-01-26T16:00:00"
+          },
+          "/attendanceEntry/clockOutTime": {
+            "value": "2026-01-26T17:30:00"
+          },
+          "/attendanceEntry/projectId": {
+            "value": 1682
+          },
+          "/attendanceEntry/taskId": {
+            "value": 5
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/attendance/entries",
+    "query": {},
+    "body_json": {
+      "items": [
+        {
+          "objectType": "attendanceEntry",
+          "fields": {
+            "/attendanceEntry/employeeId": {
+              "value": "3308236575481004065"
+            },
+            "/attendanceEntry/type": {
+              "value": "work"
+            },
+            "/attendanceEntry/reportingMethod": {
+              "value": "startEnd"
+            },
+            "/attendanceEntry/clockInTime": {
+              "value": "2026-01-26T16:00:00"
+            },
+            "/attendanceEntry/clockOutTime": {
+              "value": "2026-01-26T17:30:00"
+            },
+            "/attendanceEntry/projectId": {
+              "value": 1682
+            },
+            "/attendanceEntry/taskId": {
+              "value": 5
+            }
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ids": [
+        1
+      ]
+    }
+  },
+  "output": {
+    "ids": [
+      1
+    ]
+  }
+}

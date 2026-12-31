@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "from_date": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/spi/v3/timeoff/requests",
+    "query": {
+      "from_date": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_count": 1000,
+      "requests": [
+        {
+          "id": "135b",
+          "employee_id": "4d3",
+          "from_date": "2024-04-04T00:00:00.000",
+          "to_date": "2024-04-12T00:00:00.000",
+          "formatted_period": "04 April 2024 - 12 April 2024",
+          "state": "approved",
+          "requesting_total": 7,
+          "timeoff_tracking_unit": "half_days",
+          "half_days": [],
+          "updated_by": "Dan Snow",
+          "updated_at": "2024-04-04T09:58:08.724Z",
+          "category_name": "Paid time off ",
+          "pending_approvals": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "requests": [
+      {
+        "id": "135b",
+        "employee_id": "4d3",
+        "from_date": "2024-04-04T00:00:00.000",
+        "to_date": "2024-04-12T00:00:00.000",
+        "formatted_period": "04 April 2024 - 12 April 2024",
+        "state": "approved",
+        "requesting_total": 7,
+        "timeoff_tracking_unit": "half_days",
+        "half_days": [],
+        "updated_by": "Dan Snow",
+        "updated_at": "2024-04-04T09:58:08.724Z",
+        "category_name": "Paid time off ",
+        "pending_approvals": []
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

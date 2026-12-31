@@ -110,7 +110,7 @@ impl OAuthTokens {
 
 /// Identifiants saisis par une personne pour une connexion par clé, Basic ou Bearer.
 pub enum StaticCredentials {
-    /// Clé d'API (`api_key_header`, `api_key_query`).
+    /// Clé d'API (`api_key_header`, `api_key_query`, `api_key_form`).
     ApiKey(SecretString),
     /// Identifiant et mot de passe (`basic`).
     Basic {
@@ -153,8 +153,10 @@ impl StaticCredentials {
     pub fn accepts(&self, auth_mode: &str) -> bool {
         matches!(
             (self, auth_mode),
-            (Self::ApiKey(_), "api_key_header" | "api_key_query")
-                | (Self::Basic { .. }, "basic")
+            (
+                Self::ApiKey(_),
+                "api_key_header" | "api_key_query" | "api_key_form"
+            ) | (Self::Basic { .. }, "basic")
                 | (Self::Bearer(_), "bearer")
                 | (
                     Self::Composite(_),
@@ -682,7 +684,9 @@ mod tests {
     #[test]
     fn static_credentials_match_their_mode() {
         let key = StaticCredentials::ApiKey(SecretString::new("k".into()).expect("clé"));
-        assert!(key.accepts("api_key_header") && !key.accepts("bearer"));
+        assert!(
+            key.accepts("api_key_header") && key.accepts("api_key_form") && !key.accepts("bearer")
+        );
         assert_eq!(key.kind(), "api_key");
         assert_eq!(format!("{key:?}"), "StaticCredentials::ApiKey([REDACTED])");
         assert_eq!(

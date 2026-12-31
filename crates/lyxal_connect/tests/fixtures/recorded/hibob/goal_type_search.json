@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "id",
+      "name",
+      "category",
+      "order"
+    ],
+    "limit": 50
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/goals/goal-types/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "id",
+        "name",
+        "category",
+        "order"
+      ],
+      "limit": 50
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "objectType": "goalType",
+          "fields": {
+            "id": {
+              "value": 1
+            },
+            "name": {
+              "value": "Performance Goal"
+            },
+            "category": {
+              "value": "Company"
+            },
+            "order": {
+              "value": 1
+            },
+            "hierarchyLevel": {
+              "value": 1
+            }
+          }
+        }
+      ],
+      "responseMetadata": {
+        "totalCount": 2,
+        "pageSize": 50
+      },
+      "nextCursor": "c2",
+      "errors": null
+    }
+  },
+  "output": {
+    "goal_types": [
+      {
+        "objectType": "goalType",
+        "fields": {
+          "id": {
+            "value": 1
+          },
+          "name": {
+            "value": "Performance Goal"
+          },
+          "category": {
+            "value": "Company"
+          },
+          "order": {
+            "value": 1
+          },
+          "hierarchyLevel": {
+            "value": 1
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

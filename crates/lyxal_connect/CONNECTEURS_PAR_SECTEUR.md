@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P7 à P24 ; P1 à P6 sont livrés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P9 à P24 ; P1 à P8 sont livrés, Digiforma excepté) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -17,9 +17,9 @@
 ## En bref
 
 - Les **22 sections** de la nouvelle nomenclature ont une réponse, découpées en 28 fiches de métiers.
-- **114 services** avec une source technique ouverte manquent aux lots P1 à P24, dont **27 indispensables** à leur métier, plus une quarantaine pour l'agriculture, l'automobile et l'assurance (dont 14 indispensables, quelques-uns communs aux deux comptes). Quelques-uns étaient déjà cités dans les accès à demander ou la deuxième vague, sans source vérifiée.
+- **113 services** avec une source technique ouverte manquent aux lots P1 à P24, dont **26 indispensables** à leur métier, plus une quarantaine pour l'agriculture, l'automobile et l'assurance (dont 14 indispensables, quelques-uns communs aux deux comptes). Quelques-uns étaient déjà cités dans les accès à demander ou la deuxième vague, sans source vérifiée.
 - **Le vrai blocage français** : coiffure, pharmacie, notaires, syndics, crèches, aide à domicile, campings et industrie travaillent avec des logiciels **sans documentation publique**. Là, il faut des accords, pas du code.
-- **Meilleur gain immédiat** : Wedof, Apimo, Billetweb, BeezUP et Trackdéchets.
+- **Meilleur gain immédiat** : Apimo, Billetweb, BeezUP et Trackdéchets.
 
 ## 1. Le cadre : la nomenclature de l'Insee
 
@@ -65,7 +65,7 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Vente et relation client | hubspot, pipedrive, zoho_crm, sellsy, axonaut, attio, brevo, odoo, dolibarr, salesforce, folk, close, nocrm | P18 | — |
 | Comptabilité et facturation | pennylane, evoliz, abby, inqom, quickbooks, axonaut, sage_active, vosfactures, myunisoft, chift | — | Cegid, EBP, Sage 50/100, Tiime |
 | Facturation électronique | chorus_pro, pennylane, evoliz, abby | connecteur générique XP Z12-013 | fichiers AFNOR |
-| Paie, RH, recrutement | payfit, lucca, factorial, bamboohr, taleez | P8 | **Silae**, Skello, Combo, Swile, Edenred |
+| Paie, RH, recrutement | payfit, lucca, factorial, bamboohr, taleez, welcome_to_the_jungle, teamtailor, personio, hibob, recruitee, workable | — | **Silae**, Skello, Combo, Swile, Edenred |
 | Banque et paiement | qonto, bridge, swan, stripe, sumup, fintecture, alma, gocardless, mollie, paypal, payplug, stancer, square | P15 | Agicap, Mangopay |
 | Signature et documents | yousign, pandadoc | P14 | — |
 | Rendez-vous, formulaires | calendly, cal_com, acuity, typeform, tally, jotform | — | — |
@@ -711,14 +711,13 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 
 **Métiers** : organismes de formation, CFA, écoles privées, collèges et lycées, écoles supérieures, formateurs indépendants, soutien scolaire.
 
-- **Livrés** : la_bonne_alternance, livestorm, zoom, google (Classroom compris), jours_feries, yousign, helloasso.
-- **Planifiés** : Digiforma, Dendreo, Edusign, 360Learning, Moodle (P7). Digiforma : plus de 5 500 organismes [S, sites tiers].
+- **Livrés** : la_bonne_alternance, livestorm, zoom, google (Classroom compris), jours_feries, yousign, helloasso, learning360, edusign, wedof, dendreo, moodle.
+- **Planifiés** : Digiforma (reste du P7, compte nécessaire). Digiforma : plus de 5 500 organismes [S, sites tiers].
 
 **Organismes de formation et CFA**
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
-| **Wedof** | AP | **Dossiers CPF (Mon Compte Formation), certifications, passage vers France Compétences** ; aucun chiffre trouvé | [V] `www.wedof.fr/api/doc.json` (OpenAPI 3.0) | clé `X-API-KEY` | 243 op. | Compte pour essayer | I |
 | **TalentLMS** | PD NG, Z474 | Cours en ligne ; aucun chiffre trouvé pour la France | [V] document PDF de l'API | [S] clé en Basic | à compter | Description à écrire | U |
 | **Rise Up** | 0/5 | Formation en entreprise, éditeur français ; aucun chiffre trouvé | [V] `docs.api.riseup.ai` (Postman) | [S] connexion d'application | à compter | Conversion Postman (A9) | U |
 | **Klaxoon** | PD | Ateliers et animation, éditeur français ; aucun chiffre trouvé | [V] `developers.klaxoon.com/klaxoon/llms.txt` | [S] OAuth 2.0 | ~40 pages | Description à réunir | U |
@@ -733,7 +732,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 | Accès à demander | Métier, usage | Constat |
 |---|---|---|
 | **OPCO — « API Convergence »** | Envoyer contrats d'apprentissage, pièces et factures aux **11 OPCO** avec une seule norme | [V] article détaillé : la documentation est hébergée par le portail commun <https://www.cfadock.fr> ; page `api.cfadock.fr` avec connexion. [S] clé par OPCO et par CFA. **Indispensable aux CFA** |
-| **EDOF / Mon Compte Formation** (Caisse des Dépôts) | Dossiers CPF | **Aucune API publique officielle trouvée.** Site injoignable d'ici. Wedof est la voie documentée |
+| **EDOF / Mon Compte Formation** (Caisse des Dépôts) | Dossiers CPF | **Aucune API publique officielle trouvée.** Site injoignable d'ici. Wedof (`wedof`, livré) est la voie documentée |
 | **Ypareo** (Ymag, Septeo) | Gestion des CFA ; plus de 2 500 clients [S, page d'un partenaire] | Une clé se crée dans le logiciel [S] ; pas de documentation publique |
 | **Pronote, Pronote Campus** (Index Éducation, Docaposte) | Vie scolaire ; 90 % des collèges et lycées publics (éditeur) [V] | API web de Pronote Campus citée dans la plaquette de l'éditeur [S] ; pas de référence publique. Ne pas utiliser les bibliothèques non officielles de Pronote |
 | **École Directe, Charlemagne** (Aplim) | Établissements privés ; aucun chiffre trouvé | [V] pas de documentation publique |
@@ -742,9 +741,9 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 
 - **Qualiopi** : il n'existe pas d'API de certification trouvée. La **liste publique des organismes de formation**, avec leur certification, est un fichier ouvert [V, data.gouv.fr] ; de même pour les répertoires RNCP et RS [V].
 - **Données publiques** : annuaire des écoles et calendrier scolaire (data.education.gouv.fr [V]), par le générique.
-- **Logiciels libres** : Moodle (P7), Chamilo, Canvas LMS.
+- **Logiciels libres** : Moodle (livré), Chamilo, Canvas LMS.
 - **Écarté** : la description de Pix (497 op.) est ouverte, mais ce sont surtout des routes internes de son site.
-- **Ordre** : P7 → **Wedof** → demande CFADock → génériques → Ypareo et Index Éducation.
+- **Ordre** : compte Digiforma → demande CFADock → génériques → Ypareo et Index Éducation.
 
 ## 23. R — Santé
 
@@ -905,7 +904,7 @@ L'ordre est un **jugement** fondé sur trois critères : ce qui est faisable **s
 |---|---|---|---|
 | 1 | **Socle, connecteurs génériques** (§2) | Déjà presque écrits ; servent une dizaine de secteurs | Opendatasoft et Data Fair livrés ; reste VIES |
 | 2 | **Commerce** (§9) | PrestaShop (19,3 % des boutiques) livré ; beaucoup de sources ouvertes | P3, P10, puis BeezUP, Octopia, Loyverse |
-| 3 | **Formation** (§22) | Demandé par le CTO ; Wedof ouvre les dossiers CPF | P7, Wedof ; demande CFADock |
+| 3 | **Formation** (§22) | Demandé par le CTO ; P7 et Wedof (dossiers CPF) livrés | Compte Digiforma, demande CFADock |
 | 4 | **Immobilier** (§18) | Apimo est faisable tout de suite, contrairement à ce qu'on pensait | Apimo, DossierFacile |
 | 5 | **Restauration** (§13) | Rien de livré ; Koust et Deliverect documentés | P10, Koust, Deliverect |
 | 6 | **Culture et événements** (§25) | Trois services français, petits et ouverts | Billetweb, Pass Culture, OpenAgenda |

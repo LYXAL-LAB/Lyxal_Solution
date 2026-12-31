@@ -1,0 +1,353 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/attendance/projects/metadata",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "project",
+          "displayName": "The Project Object",
+          "fields": [
+            {
+              "id": "/project/id",
+              "type": {
+                "dataType": "entity_id"
+              },
+              "propertiesValues": {
+                "displayName": {
+                  "value": "ID"
+                },
+                "description": {
+                  "value": ""
+                },
+                "isRequired": {
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "/project/name",
+              "type": {
+                "dataType": "text"
+              },
+              "propertiesValues": {
+                "displayName": {
+                  "value": "Name"
+                },
+                "description": {
+                  "value": "The name of the project"
+                },
+                "isRequired": {
+                  "value": true
+                }
+              }
+            },
+            {
+              "id": "/project/description",
+              "type": {
+                "dataType": "text"
+              },
+              "propertiesValues": {
+                "displayName": {
+                  "value": "Description"
+                },
+                "description": {
+                  "value": "The description of the project"
+                },
+                "isRequired": {
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "/project/billable",
+              "type": {
+                "dataType": "boolean"
+              },
+              "propertiesValues": {
+                "displayName": {
+                  "value": "Billable"
+                },
+                "description": {
+                  "value": "Whether the project is billable (mandatory when tracking by project)"
+                },
+                "isRequired": {
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "/project/status",
+              "type": {
+                "dataType": "text"
+              },
+              "propertiesValues": {
+                "displayName": {
+                  "value": "Status"
+                },
+                "description": {
+                  "value": "Project status (active/archived) - read-only, use dedicated endpoints to change"
+                },
+                "isRequired": {
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "/project/clientReference",
+              "type": {
+                "dataType": "objectReference",
+                "typeData": {
+                  "referenceId": "projectClient"
+                }
+              },
+              "propertiesValues": {
+                "displayName": {
+                  "value": "Client Reference"
+                },
+                "description": {
+                  "value": "Associated client ID"
+                },
+                "isRequired": {
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "/project/taskIds",
+              "type": {
+                "dataType": "json"
+              },
+              "propertiesValues": {
+                "displayName": {
+                  "value": "Task IDs"
+                },
+                "description": {
+                  "value": "Associated task IDs (mandatory when tracking by tasks)"
+                },
+                "isRequired": {
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "/project/projectOwners",
+              "type": {
+                "dataType": "json",
+                "typeData": {}
+              },
+              "propertiesValues": {
+                "displayName": {
+                  "value": "Project owners"
+                },
+                "description": {
+                  "value": "Array of employee ID strings for the project owners. Available when Project owners are defined for the project. These are employees that have Project Overview access to the project."
+                },
+                "isRequired": {
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "/project/field_591",
+              "type": {
+                "dataType": "number"
+              },
+              "propertiesValues": {
+                "displayName": {
+                  "value": "Budget"
+                },
+                "description": {
+                  "value": "Project budget amount"
+                },
+                "isRequired": {
+                  "value": false
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "metadata": [
+      {
+        "id": "project",
+        "displayName": "The Project Object",
+        "fields": [
+          {
+            "id": "/project/id",
+            "type": {
+              "dataType": "entity_id"
+            },
+            "propertiesValues": {
+              "displayName": {
+                "value": "ID"
+              },
+              "description": {
+                "value": ""
+              },
+              "isRequired": {
+                "value": false
+              }
+            }
+          },
+          {
+            "id": "/project/name",
+            "type": {
+              "dataType": "text"
+            },
+            "propertiesValues": {
+              "displayName": {
+                "value": "Name"
+              },
+              "description": {
+                "value": "The name of the project"
+              },
+              "isRequired": {
+                "value": true
+              }
+            }
+          },
+          {
+            "id": "/project/description",
+            "type": {
+              "dataType": "text"
+            },
+            "propertiesValues": {
+              "displayName": {
+                "value": "Description"
+              },
+              "description": {
+                "value": "The description of the project"
+              },
+              "isRequired": {
+                "value": false
+              }
+            }
+          },
+          {
+            "id": "/project/billable",
+            "type": {
+              "dataType": "boolean"
+            },
+            "propertiesValues": {
+              "displayName": {
+                "value": "Billable"
+              },
+              "description": {
+                "value": "Whether the project is billable (mandatory when tracking by project)"
+              },
+              "isRequired": {
+                "value": false
+              }
+            }
+          },
+          {
+            "id": "/project/status",
+            "type": {
+              "dataType": "text"
+            },
+            "propertiesValues": {
+              "displayName": {
+                "value": "Status"
+              },
+              "description": {
+                "value": "Project status (active/archived) - read-only, use dedicated endpoints to change"
+              },
+              "isRequired": {
+                "value": false
+              }
+            }
+          },
+          {
+            "id": "/project/clientReference",
+            "type": {
+              "dataType": "objectReference",
+              "typeData": {
+                "referenceId": "projectClient"
+              }
+            },
+            "propertiesValues": {
+              "displayName": {
+                "value": "Client Reference"
+              },
+              "description": {
+                "value": "Associated client ID"
+              },
+              "isRequired": {
+                "value": false
+              }
+            }
+          },
+          {
+            "id": "/project/taskIds",
+            "type": {
+              "dataType": "json"
+            },
+            "propertiesValues": {
+              "displayName": {
+                "value": "Task IDs"
+              },
+              "description": {
+                "value": "Associated task IDs (mandatory when tracking by tasks)"
+              },
+              "isRequired": {
+                "value": false
+              }
+            }
+          },
+          {
+            "id": "/project/projectOwners",
+            "type": {
+              "dataType": "json",
+              "typeData": {}
+            },
+            "propertiesValues": {
+              "displayName": {
+                "value": "Project owners"
+              },
+              "description": {
+                "value": "Array of employee ID strings for the project owners. Available when Project owners are defined for the project. These are employees that have Project Overview access to the project."
+              },
+              "isRequired": {
+                "value": false
+              }
+            }
+          },
+          {
+            "id": "/project/field_591",
+            "type": {
+              "dataType": "number"
+            },
+            "propertiesValues": {
+              "displayName": {
+                "value": "Budget"
+              },
+              "description": {
+                "value": "Project budget amount"
+              },
+              "isRequired": {
+                "value": false
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

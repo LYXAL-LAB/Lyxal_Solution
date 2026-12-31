@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "input": [
+      {
+        "externalId": "ff583381-f8b5-477e-a24d-947aa55f407b",
+        "name": "Product manager",
+        "description": "The product manager is responsible for the design, development, and lifecycle management of products to meet customer needs and business objectives.",
+        "parentExternalId": "477e108e-60b5-4908-856e-aa123e133921"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v2/bulk/skills/jobs",
+    "query": {},
+    "body_json": {
+      "input": [
+        {
+          "externalId": "ff583381-f8b5-477e-a24d-947aa55f407b",
+          "name": "Product manager",
+          "description": "The product manager is responsible for the design, development, and lifecycle management of products to meet customer needs and business objectives.",
+          "parentExternalId": "477e108e-60b5-4908-856e-aa123e133921"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

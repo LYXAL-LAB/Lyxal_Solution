@@ -9,7 +9,7 @@
 -- ConnectClient (au nom de l'auteur de l'abonnement, curseur remis en entrée cursor, une page
 -- à la fois), puis remet chaque page à fn::connect_poll_commit : déduplication déclarée (clé ou
 -- horodatage comparé au repère fixé au début de la passe, plus grand horodatage de la passe
--- promu à sa fin ; fenêtre des clés vues), nouveautés rangées dans la boîte d'arrivée et
+-- promu à sa fin ; clés déjà vues dans connect_poll_seen), nouveautés rangées dans la boîte d'arrivée et
 -- signalées par connect.trigger.items, curseur gardé à la fin de la passe, garde de génération.
 -- Premier passage : curseur pris sans rien signaler. Curseur refusé par le fournisseur : repris
 -- neuf (événement connect.trigger.cursor_reset).
@@ -43,7 +43,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_view($row: object) -> object {
         created_at: $row.created_at,
         updated_at: $row.updated_at
     };
-} COMMENT "Interne : vue d'un abonnement d'interrogation (sans le curseur du fournisseur, la page en cours ni la fenêtre des clés vues)";
+} COMMENT "Interne : vue d'un abonnement d'interrogation (sans le curseur du fournisseur, ni la page en cours)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_poll_trigger (interne)
@@ -117,7 +117,6 @@ DEFINE FUNCTION OVERWRITE fn::connect_trigger_subscribe($params: object) {
         config_key: $config_key,
         dedup: $polling.trigger.dedup,
         interval_seconds: $p.interval_seconds ?? $polling.trigger.interval_seconds ?? 300,
-        seen: [],
         next_run_at: time::now(),
         subscriber: $p.subscriber,
         created_by: $caller.actor
@@ -266,15 +265,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_claim($params: object) {
 -- fn::connect_poll_items (interne)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::connect_poll_items($row: object, $items: array) -> object {
+DEFINE FUNCTION OVERWRITE fn::connect_poll_items($row: object, $items: array, $known: array) -> object {
     -- Doublons d'un même lot : la première occurrence d'une clé seulement
     LET $keys = array::map($items, |$i| $i.key);
     LET $unique = array::filter(array::map($items, |$i, $n| IF array::find_index($keys, $i.key) = $n { $i } ELSE { NONE }), |$i| $i IS NOT NONE);
-    LET $seen = $row.seen ?? [];
     LET $timestamp = $row.dedup = "timestamp";
-    LET $fresh = array::filter($unique, |$i| $i.key NOT IN $seen
-        AND (!$timestamp OR $row.high_water IS NONE OR ($i.at IS NOT NONE AND <datetime> $i.at >= $row.high_water)));
-    LET $window = array::concat($seen, array::complement(array::map($unique, |$i| $i.key), $seen));
+    LET $unknown = array::filter($unique, |$i| $i.key NOT IN $known);
+    LET $fresh = array::filter($unknown, |$i| !$timestamp OR $row.high_water IS NONE OR ($i.at IS NOT NONE AND <datetime> $i.at >= $row.high_water));
     LET $stamps = array::filter(array::map($unique, |$i| IF $i.at IS NONE { NONE } ELSE { <datetime> $i.at }), |$d| $d IS NOT NONE);
     -- Plus grand horodatage de la passe : accumulé à part, le repère high_water reste fixe
     -- jusqu'à la fin de la passe (une page plus ancienne d'une réponse triée des plus récents
@@ -282,11 +279,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_items($row: object, $items: array) ->
     LET $pass_stamps = array::filter(array::concat($stamps, [$row.pass_high_water]), |$d| $d IS NOT NONE);
     RETURN {
         fresh: $fresh,
-        seen: array::slice($window, math::max([0, array::len($window) - 500])),
-        pass_high_water: IF array::len($pass_stamps) = 0 { NONE } ELSE { array::max($pass_stamps) },
-        duplicates: array::len($items) - array::len($fresh)
+        unknown: array::map($unknown, |$i| $i.key),
+        pass_high_water: IF array::len($pass_stamps) = 0 { NONE } ELSE { array::max($pass_stamps) }
     };
-} COMMENT "Interne (fn::connect_poll_commit) : déduplication déclarée d'un lot ($items de { key, at, type, data }) pour un abonnement ($row) : première occurrence d'une clé dans le lot ; clé absente de la fenêtre des 500 dernières clés vues ; en mode timestamp, horodatage au moins égal au repère high_water (fixé au début de la passe). { fresh, seen (fenêtre mise à jour), pass_high_water (plus grand horodatage de la passe en cours, ce lot compris), duplicates }";
+} COMMENT "Interne (fn::connect_poll_commit) : déduplication déclarée d'un lot ($items de { key, at, type, data }) pour un abonnement ($row), $known étant les clés du lot déjà vues (connect_poll_seen) : première occurrence d'une clé dans le lot ; clé jamais vue ; en mode timestamp, horodatage au moins égal au repère high_water (fixé au début de la passe). { fresh, unknown (clés à noter comme vues), pass_high_water (plus grand horodatage de la passe en cours, ce lot compris) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_poll_commit
@@ -343,9 +339,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_commit($params: object) {
     IF array::len($refused) > 0 { RETURN fn::connect_invalid($params, { items: $refused }); };
     LET $items = array::map($checks, |$c| $c.value);
     IF $row.dedup = "timestamp" AND array::any($items, |$i| $i.at IS NONE) { RETURN fn::connect_invalid($params, { items: ["CONNECT_POLL_TIMESTAMP_REQUIRED"] }); };
-    LET $outcome = fn::connect_poll_items($row, $items);
-    -- Premier passage : rien n'est signalé (L21) ; ensuite, éléments déjà rangés écartés
-    -- (fenêtre de clés dépassée)
+    -- Éléments du lot déjà vus par l'abonnement (connect_poll_seen, lecture par identifiant)
+    LET $poll_key = record::id($row.id);
+    LET $known = (SELECT id, seen_at FROM array::map(array::distinct($items.key), |$key| type::record("connect_poll_seen", [$poll_key, $key])));
+    LET $outcome = fn::connect_poll_items($row, $items, array::map($known, |$k| record::id($k.id)[1]));
+    -- Premier passage : rien n'est signalé (L21) ; ensuite, éléments encore dans la boîte
+    -- d'arrivée écartés (index unique)
     LET $primed = $row.primed_at IS NOT NONE;
     LET $candidates = IF $primed { $outcome.fresh } ELSE { [] };
     LET $stored = IF array::len($candidates) = 0 { [] } ELSE {
@@ -355,27 +354,36 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_commit($params: object) {
     LET $ids = array::map($emit, |$i| type::record("connect_inbox", fn::connect_new_key()));
     LET $seq = $row.batch_seq + IF array::len($emit) > 0 { 1 } ELSE { 0 };
     LET $finished = $p.done AND $p.page IS NONE;
+    -- Premier passage en deux lectures : la première donne le curseur, la seconde relit depuis ce
+    -- curseur, toujours sans rien signaler ; un service dont le curseur est inclusif, ou relu un
+    -- jour en arrière, rend alors une fois tout l'existant qu'il rendrait à la passe suivante
+    LET $baseline = $finished AND !$primed AND $row.cursor IS NONE AND $p.cursor IS NOT NONE;
+    LET $ended = $p.done AND !$baseline;
     LET $updated = (UPDATE ONLY $row.id SET
-        seen = $outcome.seen,
         -- Repère promu à la fin de la passe complète seulement
         high_water = IF $finished AND $outcome.pass_high_water IS NOT NONE AND (high_water IS NONE OR $outcome.pass_high_water > high_water) { $outcome.pass_high_water } ELSE { high_water },
         pass_high_water = IF $finished { NONE } ELSE { $outcome.pass_high_water },
         page = $p.page,
         cursor = IF $finished AND $p.cursor IS NOT NONE { $p.cursor } ELSE { cursor },
-        primed_at = IF !$primed AND $finished { $now } ELSE { primed_at },
+        primed_at = IF !$primed AND $finished AND !$baseline { $now } ELSE { primed_at },
         items_total = items_total + array::len($emit),
         batch_seq = $seq,
         batch = IF array::len($emit) > 0 { { seq: $seq, count: array::len($emit), inbox: array::map($ids, |$id| <string> $id) } } ELSE { batch },
-        failures = IF $p.done { 0 } ELSE { failures },
-        last_error_code = IF $p.done { NONE } ELSE { last_error_code },
-        last_success_at = IF $p.done { $now } ELSE { last_success_at },
+        failures = IF $ended { 0 } ELSE { failures },
+        last_error_code = IF $ended { NONE } ELSE { last_error_code },
+        last_success_at = IF $ended { $now } ELSE { last_success_at },
         -- Passe inachevée (page suivante gardée) : reprise à la prochaine exécution de la tâche
-        next_run_at = IF !$p.done { next_run_at } ELSE IF $p.page IS NOT NONE { $now } ELSE { $now + duration::from_secs($row.interval_seconds) },
-        claim_until = IF $p.done { NONE } ELSE { $now + $p.lease },
-        claim_node = IF $p.done { NONE } ELSE { claim_node }
+        next_run_at = IF !$ended { next_run_at } ELSE IF $p.page IS NOT NONE { $now } ELSE { $now + duration::from_secs($row.interval_seconds) },
+        claim_until = IF $ended { NONE } ELSE { $now + $p.lease },
+        claim_node = IF $ended { NONE } ELSE { claim_node }
         WHERE claim_generation = $p.generation
         RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_POLL_FENCED", $p.language, { poll: $row.id }); };
+    IF array::len($outcome.unknown) > 0 {
+        INSERT INTO connect_poll_seen array::map($outcome.unknown, |$key| { id: type::record("connect_poll_seen", [$poll_key, $key]), poll: $row.id, seen_at: $now });
+    };
+    LET $stale = array::map(array::filter($known, |$k| $k.seen_at < $now - 1d), |$k| $k.id);
+    IF array::len($stale) > 0 { UPDATE $stale SET seen_at = $now; };
     IF array::len($emit) > 0 {
         INSERT INTO connect_inbox array::map($emit, |$i, $n| {
             id: $ids[$n],
@@ -399,7 +407,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_commit($params: object) {
         failures: $updated.failures,
         next_run_at: $updated.next_run_at
     });
-} COMMENT "Session système (tâche connect.poll) : enregistre une page d'une passe réservée ({ poll, generation (garde : réservation reprise ou échue, CONNECT_POLL_FENCED), items (500 au plus : { key, at (ISO 8601, exigé en déduplication timestamp), type, data (objet, 64 Kio au plus) }), cursor (curseur du fournisseur, gardé à la fin de la passe), page (page suivante : passe à reprendre), done (fin de la passe : réservation libérée, prochaine passe fixée), reset (curseur refusé par le fournisseur : curseur et premier passage remis à zéro, événement connect.trigger.cursor_reset), error (code de la passe en échec : compté, prochaine passe repoussée), lease }). Déduplication déclarée par le déclencheur (fn::connect_poll_items ; en mode timestamp, repère high_water fixe pendant la passe, plus grand horodatage de ses pages promu à sa fin) ; premier passage : rien n'est signalé ; ensuite, nouveautés rangées dans la boîte d'arrivée (source : l'abonnement) et signalées en un lot par l'événement connect.trigger.items. { poll, emitted, inbox, duplicates, primed, failures, next_run_at }";
+} COMMENT "Session système (tâche connect.poll) : enregistre une page d'une passe réservée ({ poll, generation (garde : réservation reprise ou échue, CONNECT_POLL_FENCED), items (500 au plus : { key, at (ISO 8601, exigé en déduplication timestamp), type, data (objet, 64 Kio au plus) }), cursor (curseur du fournisseur, gardé à la fin de la passe), page (page suivante : passe à reprendre), done (fin de la passe : réservation libérée, prochaine passe fixée), reset (curseur refusé par le fournisseur : curseur et premier passage remis à zéro, événement connect.trigger.cursor_reset), error (code de la passe en échec : compté, prochaine passe repoussée), lease }). Déduplication déclarée par le déclencheur (fn::connect_poll_items ; en mode timestamp, repère high_water fixe pendant la passe, plus grand horodatage de ses pages promu à sa fin) ; éléments déjà vus lus et notés dans connect_poll_seen, sans plafond ; premier passage : rien n'est signalé, et quand il rend un curseur, la réservation est gardée (primed faux) pour une seconde lecture depuis ce curseur, muette elle aussi (existant rendu par un curseur inclusif) ; ensuite, nouveautés rangées dans la boîte d'arrivée (source : l'abonnement) et signalées en un lot par l'événement connect.trigger.items. { poll, emitted, inbox, duplicates, primed, failures, next_run_at }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_poll_write_allowed (interne, garde de la table)
@@ -421,9 +429,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_write_allowed($old_row: option<object
     RETURN $connection != NONE AND $connection.tenant == $new_row.tenant
         AND $new_row.created_by = fn::connect_caller().actor
         AND $new_row.cursor IS NONE AND $new_row.page IS NONE AND $new_row.primed_at IS NONE
-        AND array::len($new_row.seen) = 0 AND $new_row.high_water IS NONE AND $new_row.pass_high_water IS NONE
+        AND $new_row.high_water IS NONE AND $new_row.pass_high_water IS NONE
         AND $new_row.claim_node IS NONE AND $new_row.claim_until IS NONE AND $new_row.claim_generation = 0
         AND $new_row.failures = 0 AND $new_row.items_total = 0 AND $new_row.batch IS NONE AND $new_row.batch_seq = 0
         AND $new_row.cursor_resets = 0 AND $new_row.last_run_at IS NONE AND $new_row.last_success_at IS NONE
         AND $new_row.next_run_at <= time::now() + 1m;
-} COMMENT "Interne (garde de connect_poll_state, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) suit les fonctions publiques : création par fn::connect_trigger_subscribe (connexion de la même organisation, auteur = appelant, sans curseur, page, fenêtre, réservation, compteur ni lot, première passe due tout de suite) ; modification par fn::connect_trigger_update (intervalle et prochaine passe seulement, prochaine passe inchangée ou recalculée depuis la dernière passe réussie)";
+} COMMENT "Interne (garde de connect_poll_state, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) suit les fonctions publiques : création par fn::connect_trigger_subscribe (connexion de la même organisation, auteur = appelant, sans curseur, page, réservation, compteur ni lot, première passe due tout de suite) ; modification par fn::connect_trigger_update (intervalle et prochaine passe seulement, prochaine passe inchangée ou recalculée depuis la dernière passe réussie)";

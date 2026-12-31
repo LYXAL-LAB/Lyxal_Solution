@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "candidate_id": 1,
+    "interview_event": {
+      "duration": "90",
+      "interview_room_bookings": [
+        {
+          "interview_meeting_room_id": 77
+        },
+        {
+          "interview_meeting_room_id": 78
+        }
+      ],
+      "kind": "meeting",
+      "starts_at": "2017-08-25T11:30:32",
+      "timezone": "UTC"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/c/123/interview/candidates/1/events",
+    "query": {},
+    "body_json": {
+      "interview_event": {
+        "duration": "90",
+        "interview_room_bookings": [
+          {
+            "interview_meeting_room_id": 77
+          },
+          {
+            "interview_meeting_room_id": 78
+          }
+        ],
+        "kind": "meeting",
+        "starts_at": "2017-08-25T11:30:32",
+        "timezone": "UTC"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error_code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,94 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "533e7206-f4a3-11ed-9c8b-436fad0b82d1",
+    "occurred_at_gte": "2023-01-01T12:00:00.000Z",
+    "occurred_at_lte": "2023-01-01T13:00:00.000Z",
+    "event_name": "person.updated",
+    "limit": 100,
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/webhooks/533e7206-f4a3-11ed-9c8b-436fad0b82d1/events",
+    "query": {
+      "occurred_at.gte": "2023-01-01T12:00:00.000Z",
+      "occurred_at.lte": "2023-01-01T13:00:00.000Z",
+      "event_name": "person.updated",
+      "limit": "100",
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "company_id": "121315",
+          "occurred_at": "2023-01-01T12:51:00.000Z",
+          "payload": {
+            "person": {
+              "id": "343536"
+            }
+          },
+          "meta": {},
+          "event_name": "person.created"
+        },
+        {
+          "company_id": "121315",
+          "occurred_at": "2023-01-01T12:03:00.000Z",
+          "payload": {
+            "person": {
+              "id": "783123"
+            }
+          },
+          "meta": {},
+          "event_name": "person.created"
+        }
+      ],
+      "_meta": {
+        "links": {
+          "next": {
+            "href": "https://api.personio.de/v2/webhooks/533e7206-f4a3-11ed-9c8b-436fad0b82d1/events?cursor=cur_ZXZlbnRfaWQ9MDFKRFFBU0NBUjRDQkZTUUZEMEJUMlFQMVAmaWQ9MDE5MzZlYTktZjdjZC1jOTFjLTA1NDItODVjOGNhNTk1ZTVkJmxpbWl0PTEmb2NjdXJyZWRfYXQ9MjAyNC0xMS0yN1QxNzozMDozMS42MTFa"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "company_id": "121315",
+        "occurred_at": "2023-01-01T12:51:00.000Z",
+        "payload": {
+          "person": {
+            "id": "343536"
+          }
+        },
+        "meta": {},
+        "event_name": "person.created"
+      },
+      {
+        "company_id": "121315",
+        "occurred_at": "2023-01-01T12:03:00.000Z",
+        "payload": {
+          "person": {
+            "id": "783123"
+          }
+        },
+        "meta": {},
+        "event_name": "person.created"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.personio.de/v2/webhooks/533e7206-f4a3-11ed-9c8b-436fad0b82d1/events?cursor=cur_ZXZlbnRfaWQ9MDFKRFFBU0NBUjRDQkZTUUZEMEJUMlFQMVAmaWQ9MDE5MzZlYTktZjdjZC1jOTFjLTA1NDItODVjOGNhNTk1ZTVkJmxpbWl0PTEmb2NjdXJyZWRfYXQ9MjAyNC0xMS0yN1QxNzozMDozMS42MTFa"
+  }
+}

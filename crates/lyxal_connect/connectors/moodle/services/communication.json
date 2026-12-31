@@ -1,0 +1,341 @@
+{
+  "operations": [
+    {
+      "id": "message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message Moodle à une personne",
+        "en": "Send a Moodle message to a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_message_send_instant_messages",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "messages": [
+              {
+                "touserid": "input.user_id",
+                "text": "input.text"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/0"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "calendar_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements de l'agenda",
+        "en": "List calendar events"
+      },
+      "input": {
+        "fields": {
+          "course_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1,
+                        "max_value": 9007199254740991
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_calendar_get_calendar_events",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "events": {
+              "courseids": "input.course_ids"
+            },
+            "options": {
+              "userevents": 0,
+              "siteevents": 0,
+              "timestart": "input.start_date",
+              "timeend": "input.end_date"
+            }
+          }
+        }
+      },
+      "output": {
+        "pointer": "/events",
+        "key": "events"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "calendar_event_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un événement d'agenda dans un cours",
+        "en": "Create a calendar event in a course"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_calendar_create_calendar_events",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "events": [
+              {
+                "name": "input.name",
+                "description": "input.description",
+                "courseid": "input.course_id",
+                "eventtype": "course",
+                "timestart": "input.start_date",
+                "timeduration": "input.duration"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/events/0"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "calendar_event_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un événement de l'agenda",
+        "en": "Delete a calendar event"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "repeats": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ],
+            "default": 0
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_calendar_delete_calendar_events",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "events": [
+              {
+                "eventid": "input.id",
+                "repeat": "input.repeats"
+              }
+            ]
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    }
+  ]
+}

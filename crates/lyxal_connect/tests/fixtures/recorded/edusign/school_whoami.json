@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/school",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ID": "ecole-exemple",
+      "NAME": "École Exemple",
+      "CITY": "Paris",
+      "WEBHOOKS": [
+        {
+          "type": "on_course_created",
+          "url": "https://exemple.test/edusign"
+        }
+      ]
+    }
+  },
+  "output": {
+    "account_id": "ecole-exemple",
+    "account_label": "École Exemple"
+  }
+}

@@ -1,0 +1,3040 @@
+{
+  "operations": [
+    {
+      "id": "school_daily_course_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les cours du jour d'un établissement",
+        "en": "Get a school's daily courses"
+      },
+      "input": {
+        "fields": {
+          "school_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "school",
+          "daily-courses",
+          "input.school_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les administrateurs",
+        "en": "Get all users"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "users"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "user_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un administrateur",
+        "en": "Create a user"
+      },
+      "input": {
+        "fields": {
+          "creator_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "feature_permissions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "audience_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "public",
+                    "private"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "audience": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 40
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "users"
+        ],
+        "body": {
+          "json": {
+            "CREATOR_NAME": "input.creator_name",
+            "NAME": "input.name",
+            "EMAIL": "input.email",
+            "PHONE": "input.phone",
+            "PERMISSIONS": "input.permissions",
+            "FEATURE_PERMISSIONS": "input.feature_permissions",
+            "AUDIENCE_TYPE": "input.audience_type",
+            "audience": "input.audience"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un administrateur",
+        "en": "Get a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "user_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un administrateur",
+        "en": "Delete a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "user_permission_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les droits d'un administrateur",
+        "en": "Update a user's feature and audience settings"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "feature_permissions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "audience_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "public",
+                    "private"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "audience": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 40
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "users",
+          "input.user_id",
+          "permissions"
+        ],
+        "body": {
+          "json": {
+            "FEATURE_PERMISSIONS": "input.feature_permissions",
+            "AUDIENCE_TYPE": "input.audience_type",
+            "audience": "input.audience"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "classroom_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les salles",
+        "en": "[BETA] List classrooms"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "classrooms"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "classrooms"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "classroom_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une salle",
+        "en": "[BETA] Create a new classroom"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "external_reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ]
+          },
+          "link_to": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "classrooms"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "externalReferenceId": "input.external_reference_id",
+            "externalReferenceType": "input.external_reference_type",
+            "linkTo": "input.link_to"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "classroom_by_reference_id_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une salle par sa référence externe",
+        "en": "[BETA] Update a classroom by external reference ID"
+      },
+      "input": {
+        "fields": {
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "body_external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "link_to": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "classrooms",
+          "by-reference-id",
+          "input.external_reference_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "externalReferenceId": "input.body_external_reference_id",
+            "externalReferenceType": "input.external_reference_type",
+            "linkTo": "input.link_to"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "classroom_by_reference_id_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une salle par sa référence externe",
+        "en": "[BETA] Delete a classroom by external reference ID"
+      },
+      "input": {
+        "fields": {
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "classrooms",
+          "by-reference-id",
+          "input.external_reference_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "classroom_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une salle",
+        "en": "[BETA] Update a classroom"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "link_to": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "classrooms",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "externalReferenceId": "input.external_reference_id",
+            "externalReferenceType": "input.external_reference_type",
+            "linkTo": "input.link_to"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "classroom_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une salle",
+        "en": "[BETA] Delete a classroom"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "classrooms",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "connector_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entrées du journal des connecteurs",
+        "en": "[BETA] List connector logs"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "error",
+                    "success",
+                    "pending"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "connectors",
+          "logs"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "externalReferenceId": "input.external_reference_id",
+          "status": "input.status",
+          "sortOrder": "input.sort_order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "logs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "nfc_reader_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bornes NFC",
+        "en": "[BETA] List NFC tags"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "tag_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -9007199254740991,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "nfc"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "tagNumber": "input.tag_number"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "nfc"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "nfc_reader_bulk_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier des bornes NFC en lot",
+        "en": "[BETA] Update multiple NFC tags"
+      },
+      "input": {
+        "fields": {
+          "updates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 9007199254740991
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "coordinates": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "latitude": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number",
+                                              "options": {
+                                                "min_value": -90,
+                                                "max_value": 90
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "longitude": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number",
+                                              "options": {
+                                                "min_value": -180,
+                                                "max_value": 180
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "classroom": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "signingWindows": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "courseStart": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "courseEnd": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "nfc",
+          "batch-update"
+        ],
+        "body": {
+          "json": {
+            "updates": "input.updates"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "nfc_reader_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une borne NFC",
+        "en": "[BETA] Update an NFC tag"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "coordinates": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "latitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number",
+                            "options": {
+                              "min_value": -90,
+                              "max_value": 90
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "longitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number",
+                            "options": {
+                              "min_value": -180,
+                              "max_value": 180
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "classroom": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "signing_windows": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "courseStart": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "minutes": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 0,
+                                                "max_value": 120
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "relativeTo": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "before",
+                                                  "after"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "courseEnd": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "minutes": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 0,
+                                                "max_value": 120
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "relativeTo": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "before",
+                                                  "after"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "nfc",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "coordinates": "input.coordinates",
+            "classroom": "input.classroom",
+            "signingWindows": "input.signing_windows"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "school_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'établissement",
+        "en": "[BETA] Get a school by ID"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "school"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "school_setting_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de l'établissement",
+        "en": "[BETA] Get the authenticated school settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "school",
+          "settings"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "school_setting_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages de l'établissement",
+        "en": "[BETA] Partially update the authenticated school settings"
+      },
+      "input": {
+        "fields": {
+          "professor_student_visible_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 100
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "qr_code_access_policy": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "openingOffsetMinutes": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -120,
+                              "max_value": 120
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "closingOffsetMinutes": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -120,
+                              "max_value": 120
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "startClosingOffsetMinutes": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -120,
+                              "max_value": 120
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "endOpeningOffsetMinutes": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -120,
+                              "max_value": 120
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "organization_website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 80
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "en",
+                    "it",
+                    "es"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 40
+                }
+              }
+            ]
+          },
+          "provider_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 55
+                }
+              }
+            ]
+          },
+          "street_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 26
+                }
+              }
+            ]
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 40
+                }
+              }
+            ]
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "luhn",
+                "options": {
+                  "min_length": 14,
+                  "max_length": 14
+                }
+              }
+            ]
+          },
+          "contact_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 60
+                }
+              }
+            ]
+          },
+          "email_for_lists": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "email_send_invoices": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "email_reply_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "logo_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags_prof_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reason_for_absence_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "early_departure_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "delays_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "company_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "individual_comment_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "horodatage_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "duration_on_attendance_sheets": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "professor_can_add_students": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "professor_can_create_student": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "professor_can_create_course": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "professor_can_justify_absence": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "student_can_justify_absence": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "professor_email_signature_forgotten": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "disable_time_limit_to_sign_email": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "automatic_lock_completed_courses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "dont_archive_unsigned_courses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ask_justify_absence_after_course": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "attendance_report_show_summary": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "attendance_report_show_attendance": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "attendance_report_show_justified_absences": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "attendance_report_show_unjustified_absences": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "attendance_report_show_awaiting_signature": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "attendance_report_show_late": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "attendance_report_show_early_departures": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "attendance_report_event_learner_is_present": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "formation_type": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 3
+                }
+              }
+            ]
+          },
+          "delay_to_send_justify_absence": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "absence_record_frequency": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "auto_send_sign_email_course_start": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "professor": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "student": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "professor_signature_methods": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "qrcode": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "code": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "mass": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "automatic_resend_surveys_emails": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "delay": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ]
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "custom_attendance_sheet": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "header": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 10000
+                            }
+                          }
+                        ]
+                      },
+                      "footer": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 10000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "school",
+          "settings"
+        ],
+        "body": {
+          "json": {
+            "professorStudentVisibleFields": "input.professor_student_visible_fields",
+            "qrCodeAccessPolicy": "input.qr_code_access_policy",
+            "organizationWebsite": "input.organization_website",
+            "name": "input.name",
+            "language": "input.language",
+            "timezone": "input.timezone",
+            "providerNumber": "input.provider_number",
+            "streetAddress": "input.street_address",
+            "city": "input.city",
+            "postalCode": "input.postal_code",
+            "country": "input.country",
+            "phone": "input.phone",
+            "email": "input.email",
+            "siret": "input.siret",
+            "contactEmail": "input.contact_email",
+            "emailForLists": "input.email_for_lists",
+            "emailSendInvoices": "input.email_send_invoices",
+            "emailReplyTo": "input.email_reply_to",
+            "logoOnPdf": "input.logo_on_pdf",
+            "tagsOnPdf": "input.tags_on_pdf",
+            "tagsProfOnPdf": "input.tags_prof_on_pdf",
+            "reasonForAbsenceOnPdf": "input.reason_for_absence_on_pdf",
+            "earlyDepartureOnPdf": "input.early_departure_on_pdf",
+            "delaysOnPdf": "input.delays_on_pdf",
+            "companyOnPdf": "input.company_on_pdf",
+            "individualCommentOnPdf": "input.individual_comment_on_pdf",
+            "horodatageOnPdf": "input.horodatage_on_pdf",
+            "durationOnAttendanceSheets": "input.duration_on_attendance_sheets",
+            "professorCanAddStudents": "input.professor_can_add_students",
+            "professorCanCreateStudent": "input.professor_can_create_student",
+            "professorCanCreateCourse": "input.professor_can_create_course",
+            "professorCanJustifyAbsence": "input.professor_can_justify_absence",
+            "studentCanJustifyAbsence": "input.student_can_justify_absence",
+            "professorEmailSignatureForgotten": "input.professor_email_signature_forgotten",
+            "disableTimeLimitToSignEmail": "input.disable_time_limit_to_sign_email",
+            "automaticLockCompletedCourses": "input.automatic_lock_completed_courses",
+            "dontArchiveUnsignedCourses": "input.dont_archive_unsigned_courses",
+            "askJustifyAbsenceAfterCourse": "input.ask_justify_absence_after_course",
+            "attendanceReportShowSummary": "input.attendance_report_show_summary",
+            "attendanceReportShowAttendance": "input.attendance_report_show_attendance",
+            "attendanceReportShowJustifiedAbsences": "input.attendance_report_show_justified_absences",
+            "attendanceReportShowUnjustifiedAbsences": "input.attendance_report_show_unjustified_absences",
+            "attendanceReportShowAwaitingSignature": "input.attendance_report_show_awaiting_signature",
+            "attendanceReportShowLate": "input.attendance_report_show_late",
+            "attendanceReportShowEarlyDepartures": "input.attendance_report_show_early_departures",
+            "attendanceReportEventLearnerIsPresent": "input.attendance_report_event_learner_is_present",
+            "formationType": "input.formation_type",
+            "delayToSendJustifyAbsence": "input.delay_to_send_justify_absence",
+            "absenceRecordFrequency": "input.absence_record_frequency",
+            "autoSendSignEmailCourseStart": "input.auto_send_sign_email_course_start",
+            "professorSignatureMethods": "input.professor_signature_methods",
+            "automaticResendSurveysEmails": "input.automatic_resend_surveys_emails",
+            "customAttendanceSheet": "input.custom_attendance_sheet"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subject_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les matières",
+        "en": "[BETA] Get all subjects with filters"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "period_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "subjects"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "search": "input.search",
+          "periodName": "input.period_name"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "subjects"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subject_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une matière",
+        "en": "Create a new subject"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "period_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "external_reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "subjects"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "periodName": "input.period_name",
+            "externalReferenceId": "input.external_reference_id",
+            "externalReferenceType": "input.external_reference_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subject_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une matière",
+        "en": "[BETA] Get a subject by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "subjects",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subject_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une matière",
+        "en": "[BETA] Update a subject"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "period_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "external_reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "subjects",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "periodName": "input.period_name",
+            "externalReferenceId": "input.external_reference_id",
+            "externalReferenceType": "input.external_reference_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subject_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une matière",
+        "en": "[BETA] Delete a subject"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "subjects",
+          "input.id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un administrateur",
+        "en": "[BETA] Update a school user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 90
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 128
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^@ ]+@[^@ ]+$"
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ANALYST",
+                    "USER",
+                    "ADMIN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "photo_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "users",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "email": "input.email",
+            "phone": "input.phone",
+            "role": "input.role",
+            "photoUrl": "input.photo_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les webhooks",
+        "en": "[BETA] List all registered webhooks with optional filters"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_student_sign",
+                    "on_student_attendance_status_changed",
+                    "on_teacher_sign",
+                    "on_student_created",
+                    "on_student_edited",
+                    "on_student_deleted",
+                    "on_group_created",
+                    "on_group_edited",
+                    "on_group_deleted",
+                    "on_teacher_created",
+                    "on_teacher_edited",
+                    "on_teacher_deleted",
+                    "on_course_created",
+                    "on_course_edited",
+                    "on_course_deleted",
+                    "on_course_locked",
+                    "on_course_archived",
+                    "on_course_unlocked",
+                    "on_course_unarchived",
+                    "on_training_archived",
+                    "on_training_student_added",
+                    "on_training_unarchived",
+                    "on_external_archived",
+                    "on_external_unarchived",
+                    "on_external_edited",
+                    "on_document_completed",
+                    "on_document_participant_signed",
+                    "on_document_refused",
+                    "on_document_cancelled",
+                    "on_document_sent",
+                    "on_document_with_signature_sent",
+                    "on_document_without_signature_sent",
+                    "on_group_unremoved",
+                    "on_student_unremoved",
+                    "on_student_archived",
+                    "on_student_unarchived",
+                    "on_student_excluded_from_course",
+                    "on_student_delay_recorded",
+                    "on_teacher_unremoved",
+                    "on_zoom_meeting_created",
+                    "on_survey_answer",
+                    "on_survey_sent",
+                    "on_scheduled_survey_sent",
+                    "on_email_invalid",
+                    "on_justified_absence",
+                    "on_request_justified_absence",
+                    "on_abscence_report_generated",
+                    "cron_midnight",
+                    "on_app_parameters_changed",
+                    "on_course_start",
+                    "on_course_end",
+                    "on_training_started",
+                    "on_training_ended",
+                    "on_document_expired"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "app_project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "webhooks"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "action": "input.action",
+          "appProjectId": "input.app_project_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "webhooks"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un webhook",
+        "en": "[BETA] Register a webhook"
+      },
+      "input": {
+        "fields": {
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_student_sign",
+                    "on_student_attendance_status_changed",
+                    "on_teacher_sign",
+                    "on_student_created",
+                    "on_student_edited",
+                    "on_student_deleted",
+                    "on_group_created",
+                    "on_group_edited",
+                    "on_group_deleted",
+                    "on_teacher_created",
+                    "on_teacher_edited",
+                    "on_teacher_deleted",
+                    "on_course_created",
+                    "on_course_edited",
+                    "on_course_deleted",
+                    "on_course_locked",
+                    "on_course_archived",
+                    "on_course_unlocked",
+                    "on_course_unarchived",
+                    "on_training_archived",
+                    "on_training_student_added",
+                    "on_training_unarchived",
+                    "on_external_archived",
+                    "on_external_unarchived",
+                    "on_external_edited",
+                    "on_document_completed",
+                    "on_document_participant_signed",
+                    "on_document_refused",
+                    "on_document_cancelled",
+                    "on_document_sent",
+                    "on_document_with_signature_sent",
+                    "on_document_without_signature_sent",
+                    "on_group_unremoved",
+                    "on_student_unremoved",
+                    "on_student_archived",
+                    "on_student_unarchived",
+                    "on_student_excluded_from_course",
+                    "on_student_delay_recorded",
+                    "on_teacher_unremoved",
+                    "on_zoom_meeting_created",
+                    "on_survey_answer",
+                    "on_survey_sent",
+                    "on_scheduled_survey_sent",
+                    "on_email_invalid",
+                    "on_justified_absence",
+                    "on_request_justified_absence",
+                    "on_abscence_report_generated",
+                    "cron_midnight",
+                    "on_app_parameters_changed",
+                    "on_course_start",
+                    "on_course_end",
+                    "on_training_started",
+                    "on_training_ended",
+                    "on_document_expired"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "webhooks"
+        ],
+        "body": {
+          "json": {
+            "action": "input.action",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un webhook",
+        "en": "[BETA] Update a registered webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_student_sign",
+                    "on_student_attendance_status_changed",
+                    "on_teacher_sign",
+                    "on_student_created",
+                    "on_student_edited",
+                    "on_student_deleted",
+                    "on_group_created",
+                    "on_group_edited",
+                    "on_group_deleted",
+                    "on_teacher_created",
+                    "on_teacher_edited",
+                    "on_teacher_deleted",
+                    "on_course_created",
+                    "on_course_edited",
+                    "on_course_deleted",
+                    "on_course_locked",
+                    "on_course_archived",
+                    "on_course_unlocked",
+                    "on_course_unarchived",
+                    "on_training_archived",
+                    "on_training_student_added",
+                    "on_training_unarchived",
+                    "on_external_archived",
+                    "on_external_unarchived",
+                    "on_external_edited",
+                    "on_document_completed",
+                    "on_document_participant_signed",
+                    "on_document_refused",
+                    "on_document_cancelled",
+                    "on_document_sent",
+                    "on_document_with_signature_sent",
+                    "on_document_without_signature_sent",
+                    "on_group_unremoved",
+                    "on_student_unremoved",
+                    "on_student_archived",
+                    "on_student_unarchived",
+                    "on_student_excluded_from_course",
+                    "on_student_delay_recorded",
+                    "on_teacher_unremoved",
+                    "on_zoom_meeting_created",
+                    "on_survey_answer",
+                    "on_survey_sent",
+                    "on_scheduled_survey_sent",
+                    "on_email_invalid",
+                    "on_justified_absence",
+                    "on_request_justified_absence",
+                    "on_abscence_report_generated",
+                    "cron_midnight",
+                    "on_app_parameters_changed",
+                    "on_course_start",
+                    "on_course_end",
+                    "on_training_started",
+                    "on_training_ended",
+                    "on_document_expired"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2048
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "webhooks",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "action": "input.action",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "[BETA] Delete a registered webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "school_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'établissement Edusign connecté (qui suis-je)",
+        "en": "Read the connected Edusign school (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "disqualify_reason": {
+      "action_templates": [
+        {
+          "data": {
+            "tags": [
+              "vick"
+            ]
+          },
+          "kind": "add_tags"
+        }
+      ],
+      "name": "Reason 1",
+      "position": 1
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/c/123/disqualify_reasons",
+    "query": {},
+    "body_json": {
+      "disqualify_reason": {
+        "action_templates": [
+          {
+            "data": {
+              "tags": [
+                "vick"
+              ]
+            },
+            "kind": "add_tags"
+          }
+        ],
+        "name": "Reason 1",
+        "position": 1
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "disqualify_reason": {
+        "id": 39,
+        "name": "Reason 1",
+        "position": 1,
+        "action_templates": [
+          {
+            "data": {
+              "tags": [
+                "vick"
+              ]
+            },
+            "id": 50,
+            "kind": "add_tags",
+            "references": []
+          }
+        ],
+        "automation_ids": [
+          11
+        ]
+      }
+    }
+  },
+  "output": {
+    "disqualify_reason": {
+      "id": 39,
+      "name": "Reason 1",
+      "position": 1,
+      "action_templates": [
+        {
+          "data": {
+            "tags": [
+              "vick"
+            ]
+          },
+          "id": 50,
+          "kind": "add_tags",
+          "references": []
+        }
+      ],
+      "automation_ids": [
+        11
+      ]
+    }
+  }
+}

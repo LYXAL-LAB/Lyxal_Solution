@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_form",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_webservice_get_site_info",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "wstoken": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "sitename": "Formation Exemple",
+      "username": "service.lyxal",
+      "userid": 2,
+      "siteurl": "https://moodle.example",
+      "userprivateaccesskey": "motif-exemple"
+    }
+  },
+  "output": {
+    "account_id": "https://moodle.example|2",
+    "account_label": "Formation Exemple"
+  }
+}

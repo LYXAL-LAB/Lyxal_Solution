@@ -132,7 +132,7 @@ pub struct ConnectionCreateParams {
     pub connector: String,
     /// Version majeure (la plus haute en service si absente).
     pub major: Option<i64>,
-    /// Moyen : `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`,
+    /// Moyen : `none`, `api_key_header`, `api_key_query`, `api_key_form`, `basic`, `bearer`,
     /// `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`,
     /// `composite_key`, `aws_sigv4`.
     pub auth_mode: String,

@@ -1,0 +1,145 @@
+{
+  "id": "edusign",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.edusign.name",
+    "description": "connect.edusign.description"
+  },
+  "categories": [
+    "training",
+    "signature"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.edusign.com/docs/overview",
+  "hosts": {
+    "exact": [
+      "ext.edusign.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://ext.edusign.fr",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 8
+  },
+  "test": {
+    "operation": "school_whoami"
+  },
+  "whoami": {
+    "operation": "school_whoami"
+  },
+  "services": [
+    {
+      "id": "absences",
+      "labels": {
+        "fr": "Absences et présences",
+        "en": "Absences and attendance"
+      }
+    },
+    {
+      "id": "assessments",
+      "labels": {
+        "fr": "Évaluations",
+        "en": "Assessments"
+      }
+    },
+    {
+      "id": "courses",
+      "labels": {
+        "fr": "Cours et pièces jointes",
+        "en": "Courses and attachments"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents à signer",
+        "en": "Documents to sign"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Événements",
+        "en": "Events"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes",
+        "en": "Groups"
+      }
+    },
+    {
+      "id": "content",
+      "labels": {
+        "fr": "Actualités et base de connaissances",
+        "en": "News and knowledge base"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages",
+        "en": "Messages"
+      }
+    },
+    {
+      "id": "people",
+      "labels": {
+        "fr": "Formateurs, intervenants et entreprises",
+        "en": "Teachers, externals and companies"
+      }
+    },
+    {
+      "id": "school",
+      "labels": {
+        "fr": "Établissement et réglages",
+        "en": "School and settings"
+      }
+    },
+    {
+      "id": "students",
+      "labels": {
+        "fr": "Apprenants",
+        "en": "Students"
+      }
+    },
+    {
+      "id": "surveys",
+      "labels": {
+        "fr": "Questionnaires",
+        "en": "Surveys"
+      }
+    },
+    {
+      "id": "trainings",
+      "labels": {
+        "fr": "Formations",
+        "en": "Trainings"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-edusign-hmac"
+      },
+      "secret": "supplied",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.edusign.events"
+      }
+    }
+  ]
+}

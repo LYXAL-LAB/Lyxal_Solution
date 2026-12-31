@@ -1,0 +1,178 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "goal_id": 1,
+    "items": [
+      {
+        "objectType": "keyResult",
+        "fields": {
+          "keyResultId": {
+            "value": 123
+          },
+          "title": {
+            "value": "Updated Key Result Title"
+          },
+          "target": {
+            "value": 150
+          }
+        }
+      },
+      {
+        "objectType": "keyResult",
+        "fields": {
+          "keyResultId": {
+            "value": 124
+          },
+          "measureType": {
+            "value": "currency"
+          },
+          "target": {
+            "value": 10000
+          },
+          "startValue": {
+            "value": 25000
+          },
+          "currency": {
+            "value": "USD"
+          },
+          "currencySymbol": {
+            "value": "$"
+          }
+        }
+      },
+      {
+        "objectType": "keyResult",
+        "fields": {
+          "keyResultId": {
+            "value": 125
+          },
+          "title": {
+            "value": "Combined metadata update"
+          },
+          "target": {
+            "value": 200
+          },
+          "startValue": {
+            "value": 50
+          },
+          "dueDate": {
+            "value": "2025-12-31"
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/goals/goals/1/key-results",
+    "query": {},
+    "body_json": {
+      "items": [
+        {
+          "objectType": "keyResult",
+          "fields": {
+            "keyResultId": {
+              "value": 123
+            },
+            "title": {
+              "value": "Updated Key Result Title"
+            },
+            "target": {
+              "value": 150
+            }
+          }
+        },
+        {
+          "objectType": "keyResult",
+          "fields": {
+            "keyResultId": {
+              "value": 124
+            },
+            "measureType": {
+              "value": "currency"
+            },
+            "target": {
+              "value": 10000
+            },
+            "startValue": {
+              "value": 25000
+            },
+            "currency": {
+              "value": "USD"
+            },
+            "currencySymbol": {
+              "value": "$"
+            }
+          }
+        },
+        {
+          "objectType": "keyResult",
+          "fields": {
+            "keyResultId": {
+              "value": 125
+            },
+            "title": {
+              "value": "Combined metadata update"
+            },
+            "target": {
+              "value": 200
+            },
+            "startValue": {
+              "value": 50
+            },
+            "dueDate": {
+              "value": "2025-12-31"
+            }
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "goalId": 456,
+      "results": [
+        {
+          "keyResultId": 123,
+          "success": true
+        },
+        {
+          "keyResultId": 124,
+          "success": true
+        },
+        {
+          "keyResultId": 125,
+          "success": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "success": true,
+    "goalId": 456,
+    "results": [
+      {
+        "keyResultId": 123,
+        "success": true
+      },
+      {
+        "keyResultId": 124,
+        "success": true
+      },
+      {
+        "keyResultId": 125,
+        "success": true
+      }
+    ]
+  }
+}

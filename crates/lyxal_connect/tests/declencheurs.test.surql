@@ -38,7 +38,7 @@
     LET $registered = fn::connect_definition_register({
         token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, bundle: "liasse",
         functions: $begin_pkg.functions, data: $begin_pkg.header, operations: $begin_pkg.profiles,
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"], signature: ["http_signature_rsa_sha256"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "api_key_form", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "api_key_form", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"], signature: ["http_signature_rsa_sha256"] }
     });
     IF !$begin_package.ok OR !array::all($begin_operations) OR !$registered.ok { THROW "PREPARATION_REFUSEE"; };
     CREATE connect_connection:echo CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", owner: auth_identity:admin, label: "Écho", secret_path: "connect/connections/echo/credentials", state: "active", created_by: "system" };
@@ -56,7 +56,7 @@
     RETURN $created.ok AND $created.data.trigger = "changes" AND $created.data.dedup = "key" AND $created.data.interval_seconds = 300
         AND !$created.data.primed AND $created.data.next_run_at <= time::now() AND $created.data.config == { list: "commandes" }
         AND $created.data.created_by = "auth_identity:admin" AND $created.data.subscriber == { module: "lyxal_automation", ref: "flux-1" }
-        AND $created.data.cursor IS NONE AND $created.data.seen IS NONE
+        AND $created.data.cursor IS NONE
         AND fn::connect_trigger_list({ tenant: "auth_organization:alpha" }).data.total = 1
         AND fn::connect_trigger_list({ tenant: "auth_organization:alpha", connection: "connect_connection:privee" }).data.total = 0;
 };
@@ -138,13 +138,18 @@ RETURN fn::connect_poll_claim({ node: "n1" }).error.code == "CONNECT_PERMISSION_
         AND fn::connect_poll_claim({}).error.code = "CONNECT_INVALID_PARAMETERS";
 };
 
--- test: premier passage (curseur courant pris) : rien n'est signalé, clés gardées dans la fenêtre
+-- test: premier passage : curseur courant pris, réservation gardée pour la seconde lecture ; rien n'est signalé, clés notées comme vues
 {
     LET $poll = (SELECT VALUE changes FROM ONLY passe:p);
     LET $first = fn::connect_poll_commit({ poll: $poll, generation: 1, cursor: "c1", items: [{ key: "a", type: "created", data: { id: "a" } }] });
+    LET $between = (SELECT * FROM ONLY <record> $poll);
+    -- Seconde lecture, depuis le curseur : l'existant qu'un curseur inclusif rend encore
+    LET $again = fn::connect_poll_commit({ poll: $poll, generation: 1, cursor: "c1", items: [{ key: "a", data: { id: "a" } }, { key: "a2", data: { id: "a2" } }] });
     LET $row = (SELECT * FROM ONLY <record> $poll);
-    RETURN $first.ok AND $first.data.emitted = 0 AND $first.data.primed AND $first.data.duplicates = 1
-        AND $row.cursor = "c1" AND $row.seen == ["a"] AND $row.claim_until IS NONE AND $row.next_run_at > time::now() + 4m
+    RETURN $first.ok AND $first.data.emitted = 0 AND !$first.data.primed AND $first.data.duplicates = 1
+        AND $between.cursor = "c1" AND $between.claim_until > time::now() AND $between.primed_at IS NONE AND $between.last_success_at IS NONE
+        AND $again.ok AND $again.data.emitted = 0 AND $again.data.primed
+        AND $row.cursor = "c1" AND (SELECT VALUE record::id(id)[1] FROM connect_poll_seen WHERE poll = $row.id ORDER BY id) == ["a", "a2"] AND $row.claim_until IS NONE AND $row.next_run_at > time::now() + 4m
         AND count(SELECT id FROM connect_inbox) = 0 AND count(SELECT id FROM event_outbox WHERE event_type = "connect.trigger.items") = 0
         AND fn::connect_poll_commit({ poll: $poll, generation: 1, cursor: "c1" }).error.code = "CONNECT_POLL_FENCED";
 };
@@ -361,9 +366,10 @@ RETURN (SELECT VALUE interval_seconds FROM ONLY <record> (SELECT VALUE changes F
     LET $reset = fn::connect_poll_commit({ poll: $poll, generation: $g, reset: true });
     LET $row = (SELECT * FROM ONLY <record> $poll);
     LET $baseline = fn::connect_poll_commit({ poll: $poll, generation: $g, cursor: "neuf", items: [{ key: "f", data: {} }] });
+    LET $second = fn::connect_poll_commit({ poll: $poll, generation: $g, cursor: "neuf", items: [{ key: "f", data: {} }, { key: "a", data: {} }] });
     LET $warning = (SELECT VALUE payload FROM event_outbox WHERE event_type = "connect.trigger.cursor_reset");
     RETURN $reset.ok AND !$reset.data.primed AND $row.cursor IS NONE AND $row.primed_at IS NONE AND $row.claim_until > time::now() AND $row.cursor_resets = 1
-        AND $baseline.ok AND $baseline.data.emitted = 0 AND $baseline.data.primed
+        AND $baseline.ok AND $baseline.data.emitted = 0 AND !$baseline.data.primed AND $second.data.emitted = 0 AND $second.data.primed
         AND array::len($warning) = 1 AND $warning[0].code = "CONNECT_POLL_CURSOR_INVALID" AND $warning[0].poll = <string> $poll;
 };
 
@@ -434,14 +440,14 @@ UPDATE <record> (SELECT VALUE changes FROM ONLY passe:p) SET next_run_at = time:
 RETURN (SELECT VALUE [cursor, claim_generation > 90] FROM ONLY <record> (SELECT VALUE changes FROM ONLY passe:p)) == ["neuf", false];
 
 -- test: garde interne de création, vue et déclencheur polling
-RETURN fn::connect_poll_write_allowed(NONE, { tenant: auth_organization:alpha, connection: connect_connection:echo, created_by: "system", seen: [], claim_generation: 0, failures: 0, items_total: 0, batch_seq: 0, cursor_resets: 0, next_run_at: time::now() })
-    AND !fn::connect_poll_write_allowed(NONE, { tenant: auth_organization:beta, connection: connect_connection:echo, created_by: "system", seen: [], claim_generation: 0, failures: 0, items_total: 0, batch_seq: 0, cursor_resets: 0, next_run_at: time::now() })
-    AND fn::connect_poll_view({ id: connect_poll_state:x, cursor: "secret", seen: ["a"], primed_at: time::now() }).primed
+RETURN fn::connect_poll_write_allowed(NONE, { tenant: auth_organization:alpha, connection: connect_connection:echo, created_by: "system", claim_generation: 0, failures: 0, items_total: 0, batch_seq: 0, cursor_resets: 0, next_run_at: time::now() })
+    AND !fn::connect_poll_write_allowed(NONE, { tenant: auth_organization:beta, connection: connect_connection:echo, created_by: "system", claim_generation: 0, failures: 0, items_total: 0, batch_seq: 0, cursor_resets: 0, next_run_at: time::now() })
+    AND fn::connect_poll_view({ id: connect_poll_state:x, cursor: "secret", primed_at: time::now() }).primed
     AND fn::connect_poll_view({ id: connect_poll_state:x, cursor: "secret" }).cursor IS NONE
     AND fn::connect_poll_trigger(fn::connect_definition_current("test_echo", 0), "changes").reference = "test_echo@0/changes_list"
     AND fn::connect_poll_trigger(fn::connect_definition_current("test_echo", 0), "event") IS NONE
     AND fn::connect_poll_trigger(NONE, "changes") IS NONE
-    AND fn::connect_poll_items({ seen: ["a"], dedup: "key" }, [{ key: "a" }, { key: "b" }, { key: "b" }]).fresh == [{ key: "b" }];
+    AND fn::connect_poll_items({ dedup: "key" }, [{ key: "a" }, { key: "b" }, { key: "b" }], ["a"]).fresh == [{ key: "b" }];
 
 -- test: déclencheur polling mal déclaré : refusé à l'enregistrement (opération, déduplication, entrée cursor, configuration, champs de webhook)
 {
@@ -522,6 +528,50 @@ RETURN fn::connect_webhook_teardown_list({ connection: "connect_connection:quitt
     RETURN $cleaned.ok AND fn::connect_webhook_teardown_list({ connection: "connect_connection:quitte" }).error.code = "CONNECT_CONNECTION_STATE_INVALID"
         AND fn::connect_webhook_call_prepare({ webhook: "connect_webhook:abonne", teardown: true }).error.code = "CONNECT_CONNECTION_STATE_INVALID"
         AND fn::connect_webhook_teardown_list({ connection: "connect_connection:absente" }).error.code = "CONNECT_CONNECTION_NOT_FOUND";
+};
+
+-- test: 501 puis 1 200 éléments d'une même date (curseur inclusif) : rien au premier passage ni à la passe suivante, un seul signalé pour un vrai nouvel élément, même après un curseur repris neuf
+{
+    FOR $total IN [501, 1200] {
+        LET $poll = type::record("connect_poll_state", "masse" + <string> $total);
+        CREATE $poll CONTENT { tenant: auth_organization:alpha, connection: connect_connection:echo, connector: "test_echo", major: 0, trigger: "changes",
+            config: { list: "m" }, config_key: "m" + <string> $total, dedup: "key", interval_seconds: 300, next_run_at: time::now(), created_by: "auth_identity:admin" };
+        LET $lots = array::clump(array::map(array::range(0, $total), |$n| { key: "saisie-" + <string> $n + "|2026-12-01 10:00:00", at: "2026-12-01T10:00:00Z", data: {} }), 500);
+        -- Lecture complète de l'existant : un lot de 500 par enregistrement, curseur au dernier
+        LET $g1 = fn::connect_poll_claim({ node: "n1", poll: <string> $poll }).data.items[0].generation;
+        LET $silent = array::map(array::concat($lots, $lots), |$lot, $n| fn::connect_poll_commit({ poll: <string> $poll, generation: $g1, items: $lot,
+            cursor: "2026-12-01 10:00:00", done: ($n + 1) % array::len($lots) = 0 }));
+        LET $g2 = fn::connect_poll_claim({ node: "n1", poll: <string> $poll }).data.items[0].generation;
+        LET $next = array::map($lots, |$lot, $n| fn::connect_poll_commit({ poll: <string> $poll, generation: $g2, items: $lot,
+            cursor: "2026-12-01 10:00:00", done: $n + 1 = array::len($lots) }));
+        LET $g3 = fn::connect_poll_claim({ node: "n1", poll: <string> $poll }).data.items[0].generation;
+        LET $reset = fn::connect_poll_commit({ poll: <string> $poll, generation: $g3, reset: true });
+        LET $again = array::map(array::concat($lots, $lots), |$lot, $n| fn::connect_poll_commit({ poll: <string> $poll, generation: $g3, items: $lot,
+            cursor: "2026-12-01 10:00:00", done: ($n + 1) % array::len($lots) = 0 }));
+        LET $g4 = fn::connect_poll_claim({ node: "n1", poll: <string> $poll }).data.items[0].generation;
+        LET $real = array::map(array::concat([[{ key: "nouvelle|2026-12-01 10:00:00", at: "2026-12-01T10:00:00Z", data: {} }]], $lots), |$lot, $n| fn::connect_poll_commit({
+            poll: <string> $poll, generation: $g4, items: $lot, cursor: "2026-12-01 10:00:00", done: $n = array::len($lots) }));
+        UPSERT type::record("passe", "masse" + <string> $total) SET emitted = [math::sum($silent.data.emitted), math::sum($next.data.emitted), math::sum($again.data.emitted), math::sum($real.data.emitted)],
+            ok = array::all(array::flatten([$silent, $next, [$reset], $again, $real]).ok), noted = count(SELECT id FROM connect_poll_seen WHERE poll = $poll);
+    };
+    RETURN (SELECT emitted, ok, noted FROM ONLY passe:masse501) == { emitted: [0, 0, 0, 1], ok: true, noted: 502 }
+        AND (SELECT emitted, ok, noted FROM ONLY passe:masse1200) == { emitted: [0, 0, 0, 1], ok: true, noted: 1201 };
+};
+
+-- test: purge des éléments vus : plus rendus pendant 7 jours de passes réussies ou abonnement supprimé ; abonnement à l'arrêt : gardés ; élément encore rendu : date rafraîchie
+{
+    UPDATE connect_poll_state:masse501 SET last_success_at = time::now() - 20d;
+    DELETE connect_poll_state:masse1200;
+    UPDATE connect_poll_seen SET seen_at = time::now() - 10d WHERE poll IN [connect_poll_state:masse501, connect_poll_state:masse1200];
+    LET $stopped = fn::connect_purge_due({ limit: 5000 }).data.poll_seen;
+    UPDATE connect_poll_state:masse501 SET last_success_at = time::now(), next_run_at = time::now();
+    LET $g = fn::connect_poll_claim({ node: "n1", poll: "connect_poll_state:masse501" }).data.items[0].generation;
+    LET $seen = fn::connect_poll_commit({ poll: "connect_poll_state:masse501", generation: $g, items: [{ key: "saisie-7|2026-12-01 10:00:00", data: {} }] });
+    LET $running = fn::connect_purge_due({ limit: 5000 }).data.poll_seen;
+    LET $left = (SELECT VALUE record::id(id)[1] FROM connect_poll_seen WHERE poll = connect_poll_state:masse501);
+    DELETE connect_poll_state:masse501;
+    DELETE connect_poll_seen WHERE poll = connect_poll_state:masse501;
+    RETURN $stopped = 1201 AND $seen.data.emitted = 0 AND $running = 501 AND $left == ["saisie-7|2026-12-01 10:00:00"];
 };
 
 -- préparation: écritures des abonnements d'interrogation refusées par la table

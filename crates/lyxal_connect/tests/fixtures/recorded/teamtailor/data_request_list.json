@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/data-requests",
+    "query": {},
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "3c326f54-ca8f-4a70-8d75-03c6ee07c433",
+          "type": "data-requests",
+          "links": {
+            "self": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433"
+          },
+          "attributes": {
+            "status": "pending",
+            "admin-initiated": false,
+            "tables": [
+              "profile_information",
+              "job_applications",
+              "messages"
+            ],
+            "message-subject": null,
+            "message-body": null,
+            "created-at": "2026-11-12T10:15:42.318+01:00",
+            "handled-at": null,
+            "download-url": null
+          },
+          "relationships": {
+            "candidate": {
+              "links": {
+                "self": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433/relationships/candidate",
+                "related": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433/candidate"
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "record-count": 1,
+        "page-count": 1
+      },
+      "links": {
+        "first": "https://api.teamtailor.com/v1/data-requests?filter%5Badmin-initiated%5D=false&filter%5Bstatus%5D=pending&page%5Bnumber%5D=1&page%5Bsize%5D=10",
+        "last": "https://api.teamtailor.com/v1/data-requests?filter%5Badmin-initiated%5D=false&filter%5Bstatus%5D=pending&page%5Bnumber%5D=1&page%5Bsize%5D=10",
+        "next": "https://api.teamtailor.com/v1/page-2"
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "id": "3c326f54-ca8f-4a70-8d75-03c6ee07c433",
+        "type": "data-requests",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433"
+        },
+        "attributes": {
+          "status": "pending",
+          "admin-initiated": false,
+          "tables": [
+            "profile_information",
+            "job_applications",
+            "messages"
+          ],
+          "message-subject": null,
+          "message-body": null,
+          "created-at": "2026-11-12T10:15:42.318+01:00",
+          "handled-at": null
+        },
+        "relationships": {
+          "candidate": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433/relationships/candidate",
+              "related": "https://api.teamtailor.com/v1/data-requests/3c326f54-ca8f-4a70-8d75-03c6ee07c433/candidate"
+            }
+          }
+        }
+      }
+    ],
+    "meta": {
+      "record-count": 1,
+      "page-count": 1
+    },
+    "links": {
+      "first": "https://api.teamtailor.com/v1/data-requests?filter%5Badmin-initiated%5D=false&filter%5Bstatus%5D=pending&page%5Bnumber%5D=1&page%5Bsize%5D=10",
+      "last": "https://api.teamtailor.com/v1/data-requests?filter%5Badmin-initiated%5D=false&filter%5Bstatus%5D=pending&page%5Bnumber%5D=1&page%5Bsize%5D=10",
+      "next": "https://api.teamtailor.com/v1/page-2"
+    }
+  },
+  "next": {
+    "url": "https://api.teamtailor.com/v1/page-2"
+  }
+}

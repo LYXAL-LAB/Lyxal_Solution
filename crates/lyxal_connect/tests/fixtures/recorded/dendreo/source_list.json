@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "account": "account-essai"
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/sources",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "of": "account-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "name": "qui sed",
+          "status": true,
+          "order": 39
+        },
+        {
+          "name": "sint voluptatem",
+          "status": true,
+          "order": 83
+        }
+      ],
+      "links": {
+        "first": "/?page=1",
+        "last": null,
+        "prev": null,
+        "next": "https://api.dendreo.com/page-2"
+      },
+      "meta": {
+        "current_page": 1,
+        "current_page_url": "/?page=1",
+        "from": 1,
+        "path": "/",
+        "per_page": 15,
+        "to": 2
+      }
+    }
+  },
+  "output": {
+    "sources": [
+      {
+        "name": "qui sed",
+        "status": true,
+        "order": 39
+      },
+      {
+        "name": "sint voluptatem",
+        "status": true,
+        "order": 83
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.dendreo.com/page-2"
+  }
+}

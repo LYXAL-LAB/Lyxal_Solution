@@ -1,0 +1,69 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/evaluationScorecardTemplate/id",
+      "/evaluationScorecardTemplate/title",
+      "/evaluationScorecardTemplate/status",
+      "/evaluationScorecardTemplate/createdAt",
+      "/evaluationScorecardTemplate/createdBy"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/evaluation-scorecard-templates/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/evaluationScorecardTemplate/id",
+        "/evaluationScorecardTemplate/title",
+        "/evaluationScorecardTemplate/status",
+        "/evaluationScorecardTemplate/createdAt",
+        "/evaluationScorecardTemplate/createdBy"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/evaluationScorecardTemplate/id": 12001,
+          "/evaluationScorecardTemplate/title": "Engineering Scorecard",
+          "/evaluationScorecardTemplate/status": "active",
+          "/evaluationScorecardTemplate/createdAt": "2024-01-15T09:00:00Z",
+          "/evaluationScorecardTemplate/createdBy": 2730269
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "scorecard_templates": [
+      {
+        "/evaluationScorecardTemplate/id": 12001,
+        "/evaluationScorecardTemplate/title": "Engineering Scorecard",
+        "/evaluationScorecardTemplate/status": "active",
+        "/evaluationScorecardTemplate/createdAt": "2024-01-15T09:00:00Z",
+        "/evaluationScorecardTemplate/createdBy": 2730269
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}
