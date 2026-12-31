@@ -6161,6 +6161,10 @@ de `generateLabel` n'est pas documentée : les deux sont lues.
 **Fait autrement que prévu.** eBay : l'autorisation par code n'est pas offerte (nom de redirection `RuName` à la place de l'adresse de
 retour) ; un jeton de renouvellement du vendeur la remplace. Colissimo : environnement d'essai ajouté (`config.environment`).
 
+**Bilan.** 307 opérations : `shippo` 58, `back_market` 37, `lengow` 21, `ups` 31, `ebay` 151, `colissimo` 9 ; un cas enregistré
+par opération, quatre déclencheurs par interrogation. UPS : ses longueurs minimales et ses maximums de nombres, démentis par ses
+propres exemples (« 03 » sous une longueur de 3), ne sont pas repris. Reste : les essais réels.
+
 **À décider par le CTO** : décisions 3 à 9 du `README.md` (« Décisions prises au lot P11 »).
 
 **Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex` et

@@ -48,7 +48,7 @@
         $read({ label: $file })
     ];
     RETURN $nested.data.output == { parcel_number: "6A1", partner_parcel_number: "p", documents: { label: $file, cn23: $file }, warnings: ["12"] }
-        AND $root.data.output.parcel_number = "6A2" AND $root.data.output.partner_parcel_number IS NONE
+        AND $root.data.output.parcel_number = "6A2" AND $root.data.output.partner_parcel_number IS NULL
         AND array::all($invalid, |$r| $r.error.code = "CONNECT_RESPONSE_INVALID");
 };
 

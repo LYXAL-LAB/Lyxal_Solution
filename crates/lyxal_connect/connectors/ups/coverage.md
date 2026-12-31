@@ -4,7 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : UPS, version `2026-12-31` (OpenAPI 3.0.3)
-* Empreinte de la spécification : `sha256:d7e3b74e80077964d037004ae389a1aaa2309961b3f6bfb1a117c6e657b22417`
+* Empreinte de la spécification : `sha256:bb174afee8949dabd9e1ba83057534e157d1f853c92f9c586cd3bef3d287c59e`
 * Source : https://github.com/UPS-API/api-documentation (lue le 2026-12-31 ; treize descriptions réunies, recopiées compressées, sans carte bancaire ni jeton de remise protégée dans les entrées)
 * Licence de la spécification : MIT, recopiée avec le texte de la licence dans crates/lyxal_connect/specs/ups/LICENSE
 * Version du connecteur : `0.1.0`

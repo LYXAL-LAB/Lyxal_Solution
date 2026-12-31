@@ -87,7 +87,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_colissimo_v0_label_create_response($p: 
     LET $number = fn::validation_required_string($made.parcelNumber, 1, 64);
     IF !$number.valid { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: $p.response.status }); };
     LET $partner = fn::validation_required_string($made.parcelNumberPartner, 1, 128);
-    RETURN fn::result_ok({ output: { parcel_number: $number.value, partner_parcel_number: IF $partner.valid { $partner.value } ELSE { NONE }, documents: $read.data.documents, warnings: $read.data.warnings } });
+    RETURN fn::result_ok({ output: { parcel_number: $number.value, partner_parcel_number: IF $partner.valid { $partner.value } ELSE { NULL }, documents: $read.data.documents, warnings: $read.data.warnings } });
 } COMMENT "Colissimo POST /generateLabel : lit la réponse (numéro du colis, étiquette exigée, déclaration douanière et facture s'il y en a, par nom)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_colissimo_v0_label_get_request($p: object) -> object {
@@ -118,7 +118,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_colissimo_v0_handover_sheet_create_resp
     LET $read = fn::connect_op_colissimo_v0_documents($p);
     IF !$read.ok { RETURN $read; };
     LET $header = $read.data.infos.bordereauHeader;
-    RETURN fn::result_ok({ output: { number: IF type::is_int($header.bordereauNumber) { $header.bordereauNumber } ELSE { NONE }, parcel_count: IF type::is_int($header.numberOfParcels) { $header.numberOfParcels } ELSE { NONE }, documents: $read.data.documents, warnings: $read.data.warnings } });
+    RETURN fn::result_ok({ output: { number: IF type::is_int($header.bordereauNumber) { $header.bordereauNumber } ELSE { NULL }, parcel_count: IF type::is_int($header.numberOfParcels) { $header.numberOfParcels } ELSE { NULL }, documents: $read.data.documents, warnings: $read.data.warnings } });
 } COMMENT "Colissimo POST /generateBordereauByParcelsNumbers : lit la réponse (numéro du bordereau, nombre de colis, document ; ni société ni adresse)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_colissimo_v0_international_product_get_request($p: object) -> object {
