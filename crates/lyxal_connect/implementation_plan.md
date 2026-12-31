@@ -5962,15 +5962,15 @@ jour.
 **Essais.** `test_auth` (formulaire : valeur absente de l'adresse, des erreurs, du journal et de la réponse ; déclarations
 refusées) ; contrôle du paquet ; `lyxal_outbound` (JSON, formulaire, `GET`) ; cas rejoués de `mews` (JSON) et `beds24` (`GET`).
 
-### 17.56. Lot P9 : Mews, Cloudbeds, Guesty, Hostaway et Beds24 (fait) — décisions hors plan 4 à 9 à valider par le CTO
+### 17.56. Lot P9 : Mews, Cloudbeds, Guesty, Hostaway et Beds24 (fait) — validé par le CTO le 2026-12-31 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P9 », « Décisions prises au lot P9 »),
 `CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P9 »). Aucune table, aucun code d'erreur, aucune dépendance
 nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Les deux ajouts de moyens sont au §17.55. Aucun compte créé, aucune
 API appelée avec des identifiants.
 
-**Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste : la validation des décisions 4 à 9 et les
-essais réels. La suite est le lot P10 (caisse et restauration).
+**Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste : les essais
+réels. La suite est le lot P10 (caisse et restauration).
 
 Bilan : `mews` (204 opérations), `cloudbeds` (277), `guesty` (335), `hostaway` (108) et `beds24` (26), soit 950, un cas
 enregistré par opération au moins. Catalogue : 182 connecteurs dont 8 d'essai, 28 084 opérations déclarées.
@@ -5978,7 +5978,7 @@ enregistré par opération au moins. Catalogue : 182 connecteurs dont 8 d'essai,
 **Validé par le CTO le 2026-12-30 (délégation)** : 1. Mews par `body_key` ; 2. Beds24 en écriture, connexion en `GET` ; 3. Smoobu
 non réalisé, sa signature de requête restant une décision cryptographique du CTO.
 
-Décisions hors plan, **à valider par le CTO** :
+**Validé par le CTO le 2026-12-31 (délégation)** :
 
 4. **Catégorie `hospitality`** ajoutée au catalogue, avec ses libellés français et anglais.
 5. **Cloudbeds** : clé d'API seule. Laissées de côté : API des agences en ligne, de la place de marché, des moyens de
@@ -6026,10 +6026,10 @@ Hostaway sans fuseau : le curseur est la valeur rendue par le service, jamais co
 
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la liste blanche.
 Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du fournisseur recopié. Événements :
-inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation CTO : points 1 à 3 obtenus, **4 à 9 à
-obtenir**.
+inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation CTO : points 1 à 3 obtenus le 2026-12-30,
+4 à 9 le 2026-12-31 (délégation).
 
-### 17.57. Corrections après la relecture des lots P7 et P8 (fait) — demandées par le coordinateur le 2026-12-31
+### 17.57. Corrections après la relecture des lots P7 et P8 (fait) — validé par le CTO le 2026-12-31 (délégation)
 
 | Défaut | Constat | Correction |
 | :--- | :--- | :--- |

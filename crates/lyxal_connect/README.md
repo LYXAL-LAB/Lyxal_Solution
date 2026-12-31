@@ -2700,7 +2700,7 @@ comparaison n'a été faite. Tout vient de la documentation des éditeurs.
 
 **Essais.** Cas rejoués (`recorded_cases_lot_p9`), un fichier SurrealQL par connecteur.
 
-## Décisions prises au lot P9 (points 1 à 3 validés, les autres à valider par le CTO)
+## Décisions prises au lot P9 (validées par le CTO les 2026-12-30 et 2026-12-31, délégation)
 
 | N° | Sujet | Décision |
 | :-: | :--- | :--- |
