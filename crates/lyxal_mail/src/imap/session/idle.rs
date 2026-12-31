@@ -266,7 +266,7 @@ impl ImapSession {
         };
         match user.user.store().await {
             Ok(store) => Ok(Some(store)),
-            Err(LoginRefusal::Unavailable) => Ok(None),
+            Err(LoginRefusal::Unavailable | LoginRefusal::Full) => Ok(None),
             Err(refusal) => {
                 self.auth_log(refusal.as_str());
                 self.user = None;

@@ -350,7 +350,7 @@ async fn faults_are_named_and_close_only_when_they_must() {
     };
     assert_eq!(
         [&limit["type"], &limit["status"], &limit["requestId"]],
-        [&json!("about:blank"), &json!(429), &json!("c")]
+        [&json!("about:blank"), &json!(429), &Value::Null]
     );
     assert_eq!(get(&jean, "/.well-known/jmap", "").await.status, 429);
 
@@ -371,6 +371,42 @@ async fn faults_are_named_and_close_only_when_they_must() {
     drop(socket);
     eventually("faute comptée", || host.metric("push.ended.fault") == 1).await;
     eventually("places rendues", || host.metric("push.open") == 0).await;
+    eventually("mémoire rendue", || host.memory() == 0).await;
+    host.stop().await;
+}
+
+/// Des messages illisibles épuisent la cadence comme les autres ; au-delà, plus rien n'est lu, et
+/// chaque refus rend sa place parmi les requêtes simultanées.
+#[tokio::test]
+async fn unreadable_messages_count() {
+    let extra = "requests_per_minute_per_account = 20\nconcurrent_requests_per_account = 2\n";
+    let host = Host::start("jmap_push_unreadable", extra).await;
+    let jean = host.jean();
+    let mut socket = connect(&host, &jean.headers, &[]).await.unwrap();
+    let mut kinds = Vec::new();
+    for number in 0..30 {
+        if number % 2 == 0 {
+            socket.send(Message::text("{")).await.unwrap();
+        } else {
+            let unknown =
+                json!({ "@type": "Request", "id": "a", "using": ["urn:x"], "methodCalls": [] });
+            say(&mut socket, &unknown).await;
+        }
+        let refusal = hear(&mut socket).await;
+        assert_eq!(refusal["@type"], "RequestError", "{refusal}");
+        kinds.push(refusal["status"].as_u64().unwrap());
+    }
+    // L'ouverture a compté pour une
+    assert_eq!(kinds, [vec![400; 19], vec![429; 11]].concat());
+    say(&mut socket, &call("b", json!([["Core/echo", {}, "0"]]))).await;
+    let refusal = hear(&mut socket).await;
+    assert_eq!(
+        [&refusal["type"], &refusal["status"], &refusal["requestId"]],
+        [&json!("about:blank"), &json!(429), &Value::Null]
+    );
+    assert_eq!(host.metric("limited.requests"), 12);
+    assert_eq!(host.metric("limited.concurrent"), 0);
+    drop(socket);
     eventually("mémoire rendue", || host.memory() == 0).await;
     host.stop().await;
 }

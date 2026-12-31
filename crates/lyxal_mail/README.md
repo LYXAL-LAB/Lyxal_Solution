@@ -2297,7 +2297,7 @@ message. Types : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `Ema
   un seul contrôle réussi (jamais deux sessions d'un même mot de passe : l'une peut être révoquée sans
   l'autre) ; un refus n'est jamais partagé. Seize contrôles au plus à la fois par nœud.
 * **Aucune session de base gardée** : la connexion en demande une à chaque contrôle et à chaque requête.
-  SurrealDB en accepte 256 par connexion de l'hôte (`apps/lyxal-groupware/docs/PRODUCTION-CHECKLIST.md`).
+  Leur nombre est borné par nœud (`lyxal_host::persons`) ; une connexion IMAP garde la sienne.
 * **Requête `LIVE` perdue** : rouverte à part, contrôlée chaque minute par `INFO FOR TABLE`. Tant qu'il en
   manque une, et une fois après sa réouverture, le worker relit les seuls comptes suivis, par lots de
   500, toutes les 30 s. Sonde « dégradé » après une minute ; connexions fermées après 5 minutes sans
@@ -2322,7 +2322,7 @@ Essais : `tests/it/jmap_push.rs` (neuf types, suites tirées au hasard, requête
 
 | Mesure (1 000 connexions, base RocksDB, binaire optimisé, machine partagée à 4 cœurs) | EventSource | WebSocket |
 | :--- | :-: | :-: |
-| Écriture → notification reçue, 50 écritures par seconde, p50 / p95 / max (objectif p95 500 ms) | 124 / 139 / 219 ms | 127 ms en p50 ; p95 à refaire |
+| Écriture → notification reçue, 50 écritures par seconde, p50 / p95 / max (objectif p95 500 ms) | 124 / 139 / 219 ms | 125 / 138 / 178 ms |
 | Écriture d'un compte, p50 / p95 (19 / 37 ms sans connexion) | 22 / 37 ms | 23 / 40 ms |
 | Nœud au repos, contrôles compris (objectif 5 % d'un cœur ; 0,9 % sans connexion) | 3,8 % | 3,6 % |
 | Mémoire résidente / réservée par connexion (objectif 100 Kio résidents) | 89 / 128 Kio | — / 128 Kio |
@@ -2814,7 +2814,7 @@ ses paragraphes, « plan du lot 8, §n »).
 **Authentification commune** (`login`, décision I6) : `MailAuthenticator` (fourni par l'hôte :
 mots de passe d'application de `lyxal_auth`), `MailUser` (store SurrealDB **au nom de
 l'utilisateur**, jeton renouvelé), `LoginAttempt` (identifiants, adresse réelle, protocole, nom
-du logiciel donné par `ID`), `LoginRefusal` (`invalid`, `forbidden`, `locked`, `unavailable`) ;
+du logiciel donné par `ID`), `LoginRefusal` (`invalid`, `forbidden`, `locked`, `unavailable`, `full` : plus de place sur le nœud) ;
 permission exigée par protocole (`required_permission` : `mail.send` pour le dépôt,
 `mail.mailbox.access` pour IMAP, POP3 et ManageSieve). Le protocole de la tentative est contrôlé
 par `lyxal_auth` contre ceux choisis à la création du mot de passe d'application (`smtp` pour

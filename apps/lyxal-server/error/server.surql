@@ -166,6 +166,33 @@ IF !record::exists(error_definition:SERVER_TELEMETRY_INIT_FAILED) THEN (
     }
 ) END;
 
+IF !record::exists(error_definition:SERVER_PERSON_SESSIONS_FULL) THEN (
+    CREATE error_definition:SERVER_PERSON_SESSIONS_FULL CONTENT {
+        code: "SERVER_PERSON_SESSIONS_FULL",
+        module: "server",
+        domain: "database",
+        category: "dependency",
+        severity: "error",
+        message: "Too many open sessions on this server, try again later",
+        default_language: "fr",
+        http_status: 503,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Trop de sessions ouvertes sur ce nœud",
+                description: "Toutes les places des sessions des personnes sont prises sur les connexions de ce nœud à la base.",
+                resolution: "Réessayer plus tard ; ajouter un nœud ou relever database.person_connections."
+            },
+            en: {
+                label: "Too many open sessions on this node",
+                description: "Every place for people's sessions is taken on this node's connections to the database.",
+                resolution: "Try again later; add a node or raise database.person_connections."
+            }
+        }
+    }
+) END;
+
 IF !record::exists(error_definition:SERVER_AUTH_DISABLED) THEN (
     CREATE error_definition:SERVER_AUTH_DISABLED CONTENT {
         code: "SERVER_AUTH_DISABLED",

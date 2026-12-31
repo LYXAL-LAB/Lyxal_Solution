@@ -21,13 +21,13 @@ use tokio::net::TcpStream;
 const SCRIPT: &str = "require \"fileinto\";\r\nif header :contains \"subject\" \"facture\" {\r\n  fileinto \"Factures\";\r\n}\r\n";
 
 /// Client ManageSieve d'essai, en clair puis chiffré.
-struct Client {
+pub(crate) struct Client {
     stream: BufReader<Box<dyn Stream>>,
 }
 
 impl Client {
     /// Connexion et accueil (capacités puis `OK`).
-    async fn connect(address: SocketAddr) -> (Self, Vec<String>) {
+    pub(crate) async fn connect(address: SocketAddr) -> (Self, Vec<String>) {
         let stream = TcpStream::connect(address).await.expect("connexion");
         let mut client = Self {
             stream: BufReader::new(Box::new(stream)),
@@ -37,7 +37,7 @@ impl Client {
     }
 
     /// `STARTTLS`, poignée de main, puis capacités renvoyées.
-    async fn start_tls(mut self) -> (Self, Vec<String>) {
+    pub(crate) async fn start_tls(mut self) -> (Self, Vec<String>) {
         let lines = self.command("STARTTLS").await;
         assert_eq!(lines, ["OK \"Begin TLS negotiation now.\""]);
         let inner = self.stream.into_inner();
@@ -95,7 +95,7 @@ impl Client {
         self.response().await
     }
 
-    async fn authenticate(&mut self, password: &str) -> Vec<String> {
+    pub(crate) async fn authenticate(&mut self, password: &str) -> Vec<String> {
         let initial =
             base64::engine::general_purpose::STANDARD.encode(format!("\0{JEAN_LOGIN}\0{password}"));
         self.command(&format!("AUTHENTICATE \"PLAIN\" \"{initial}\""))

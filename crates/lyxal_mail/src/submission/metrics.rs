@@ -17,6 +17,7 @@ pub struct SubmissionMetrics {
     auth_forbidden: AtomicU64,
     auth_locked: AtomicU64,
     auth_unavailable: AtomicU64,
+    auth_full: AtomicU64,
     auth_malformed: AtomicU64,
     tls_required: AtomicU64,
     auth_required: AtomicU64,
@@ -41,6 +42,7 @@ impl SubmissionMetrics {
                 LoginRefusal::Forbidden => &self.auth_forbidden,
                 LoginRefusal::Locked => &self.auth_locked,
                 LoginRefusal::Unavailable => &self.auth_unavailable,
+                LoginRefusal::Full => &self.auth_full,
             },
             1,
         );
@@ -87,6 +89,7 @@ impl SubmissionMetrics {
                 "auth_refused.unavailable".to_string(),
                 load(&self.auth_unavailable),
             ),
+            ("auth_refused.full".to_string(), load(&self.auth_full)),
             (
                 "auth_refused.malformed".to_string(),
                 load(&self.auth_malformed),

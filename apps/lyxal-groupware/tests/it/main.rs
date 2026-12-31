@@ -33,6 +33,7 @@ mod mail_service;
 mod managesieve;
 mod mta_sts;
 mod outbound;
+mod person_sessions;
 mod pop3;
 mod pop3test;
 mod proposals;

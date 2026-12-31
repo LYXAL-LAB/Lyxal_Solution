@@ -61,6 +61,7 @@ async fn run_inner() -> Result<(), GroupwareError> {
     let prepare = http::prepare(&config, certificates.as_ref())?;
     let started = runtime::start(&config, &database, listeners, https, certificates).await?;
     let runtime = started.runtime.clone();
+    let persons = database.persons().clone();
     let router = http::router(
         HostHealth::new(
             health.clone(),
@@ -70,6 +71,7 @@ async fn run_inner() -> Result<(), GroupwareError> {
             Duration::from_secs(config.database.connect_timeout_seconds),
         ),
         started.mail.clone(),
+        persons,
     );
     health.set("http", HealthState::Healthy, None).await;
     health.set("groupware", HealthState::Healthy, None).await;

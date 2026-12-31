@@ -8,7 +8,7 @@
 //! ```
 //!
 //! `LYXAL_PUSH_ACCOUNTS` comptes (1 000) de `LYXAL_PUSH_STREAMS` connexions chacun (1), par
-//! EventSource puis WebSocket. Les clients sont dans un autre processus (même binaire, essai
+//! EventSource puis WebSocket (`LYXAL_PUSH_KIND` : un seul des deux). Les clients sont dans un autre processus (même binaire, essai
 //! `load_clients`) : mémoire et processeur mesurés sont ceux du nœud. `LYXAL_SURREAL_PID` : processus
 //! de la base, dont le processeur est relevé à part.
 
@@ -403,7 +403,11 @@ async fn jmap_push_load() {
     println!("écriture sans connexion : {}", percentiles(times));
 
     let imaps = host.started.mail.local_addrs("imaps")[0];
+    let only = std::env::var("LYXAL_PUSH_KIND").ok();
     for kind in ["eventsource", "websocket"] {
+        if only.as_deref().is_some_and(|only| only != kind) {
+            continue;
+        }
         println!("-- {kind}");
         calm().await;
         let (before, _) = usage("self");

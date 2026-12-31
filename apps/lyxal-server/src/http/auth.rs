@@ -21,6 +21,7 @@ use lyxal_auth::{AuthError, CodeProof, IssuedTokens, LoginActions, LoginOutcome,
 use lyxal_connect::ConnectError;
 use lyxal_crypto::SecretString;
 use lyxal_error::{LyxalError, LyxalResult};
+use lyxal_host::persons::{PersonSession, PersonSessionError};
 use lyxal_i18n::{accept_language, I18nStore, LocaleResolveParams};
 use lyxal_notification::NotificationError;
 use lyxal_scheduler::SchedulerError;
@@ -31,8 +32,6 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::net::SocketAddr;
 use std::sync::Arc;
-use surrealdb::engine::any::Any;
-use surrealdb::Surreal;
 
 /// Routes `/auth/*`.
 pub fn routes() -> Router<AppContext> {
@@ -468,13 +467,13 @@ pub(super) async fn caller(
 }
 
 /// Appelant du jeton d'accès et session SurrealDB à son nom : jeton contrôlé (signature,
-/// révocation, expiration, version des droits), puis session ouverte par ce jeton sur la connexion
-/// sans compte de l'hôte. Les fonctions SurrealQL et les permissions des tables décident ensuite des droits ;
+/// révocation, expiration, version des droits), puis session ouverte par ce jeton sur une connexion
+/// sans compte de l'hôte (panne : `503`, sans mettre en doute le jeton). Les fonctions SurrealQL et les permissions des tables décident ensuite des droits ;
 /// la session système de l'hôte n'est jamais utilisée.
 pub(super) async fn caller_session(
     context: &AppContext,
     headers: &HeaderMap,
-) -> Result<(SessionCaller, Surreal<Any>), ApiError> {
+) -> Result<(SessionCaller, PersonSession), ApiError> {
     let host = host(context)?;
     let caller = caller(&host, headers).await?;
     let token = headers
@@ -489,7 +488,17 @@ pub(super) async fn caller_session(
         .await
         .map_err(|error| {
             tracing::warn!(error = %error, "session SurrealDB de l'appelant refusée");
-            ApiError::Auth(AuthError::Rejected("AUTH_SESSION_REQUIRED"))
+            match error {
+                PersonSessionError::Refused(_) => {
+                    ApiError::Auth(AuthError::Rejected("AUTH_SESSION_REQUIRED"))
+                }
+                PersonSessionError::Full => ApiError::Server(ServerError::PersonSessionsFull),
+                PersonSessionError::Unavailable(_) | PersonSessionError::Timeout => {
+                    ApiError::Server(ServerError::Database {
+                        message: error.to_string(),
+                    })
+                }
+            }
         })?;
     Ok((caller, session))
 }

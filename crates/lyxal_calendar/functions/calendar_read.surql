@@ -69,13 +69,15 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
     LET $id = $found.collection.id;
     LET $previous_name = $p.after ?? "";
     LET $kinds = $p.components ?? ["VEVENT", "VTODO", "VJOURNAL"];
+    LET $room = $p.limit + 1;
     LET $rows = IF $p.from IS NONE AND $p.until IS NONE {
-        (SELECT * FROM calendar_object WHERE collection = $id AND name > $previous_name AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
+        -- L'index rend les noms dans l'ordre ; avec ORDER BY, LIMIT ne bornerait pas la lecture
+        (SELECT * FROM calendar_object WITH INDEX calendar_object_name WHERE collection = $id AND name > $previous_name AND component IN $kinds LIMIT $room)
     } ELSE {
         LET $from = $p.from ?? d"0001-01-01T00:00:00Z";
         LET $until = $p.until ?? d"9999-12-31T23:59:59Z";
         -- Index des fins imposé : une période récente ne relit pas les années passées
-        (SELECT * FROM calendar_object WITH INDEX calendar_object_ends WHERE collection = $id AND ends_at >= $from AND starts_at <= $until AND name > $previous_name AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
+        (SELECT * FROM calendar_object WITH INDEX calendar_object_ends WHERE collection = $id AND ends_at >= $from AND starts_at <= $until AND name > $previous_name AND component IN $kinds ORDER BY name LIMIT $room)
     };
     RETURN fn::result_ok({ epoch: $found.collection.epoch, level: $found.level, items: fn::calendar_objects_project(array::slice($rows, 0, $p.limit)), more: array::len($rows) > $p.limit });
 } COMMENT "Objets d'un agenda, triés par nom ({ calendar, after (dernier nom reçu), from et until (chacun facultatif : ceux qui peuvent toucher cette période, bornes comprises ; les occurrences se jugent sur le texte), components, limit }) : { epoch, level, items, more }. Droit : écrire dans l'agenda, ou session système au nom de person ({ identity, tenant })";
@@ -103,8 +105,12 @@ DEFINE FUNCTION OVERWRITE fn::calendar_changes($params: object) {
     IF ($p.epoch IS NOT NONE AND $p.epoch != $collection.epoch) OR (!$p.initial AND ($p.epoch IS NONE OR $p.since < $collection.floor)) OR $p.since > $until OR $until > $collection.seq {
         RETURN fn::error_result("CALENDAR_SYNC_TOKEN_EXPIRED", $p.language, {});
     };
-    LET $present = (SELECT * FROM calendar_object WHERE collection = $collection.id AND seq > $p.since AND seq <= $until ORDER BY seq LIMIT $p.limit + 1);
-    LET $gone = IF $p.initial { [] } ELSE { (SELECT name, seq FROM calendar_tombstone WHERE collection = $collection.id AND seq > $p.since AND seq <= $until AND name IS NOT NONE ORDER BY seq LIMIT $p.limit + 1) };
+    LET $id = $collection.id;
+    LET $since = $p.since;
+    LET $room = $p.limit + 1;
+    -- L'index rend les numéros dans l'ordre ; avec ORDER BY, LIMIT ne bornerait pas la lecture
+    LET $present = (SELECT * FROM calendar_object WITH INDEX calendar_object_seq WHERE collection = $id AND seq > $since AND seq <= $until LIMIT $room);
+    LET $gone = IF $p.initial { [] } ELSE { (SELECT name, seq FROM calendar_tombstone WITH INDEX calendar_tombstone_seq WHERE collection = $id AND seq > $since AND seq <= $until AND name IS NOT NONE LIMIT $room) };
     LET $all = array::concat((SELECT name, seq, $this AS object FROM fn::calendar_objects_project($present)), $gone);
     LET $sorted = (SELECT * FROM $all ORDER BY seq);
     -- Un renommage laisse deux lignes au même numéro : la page ne les sépare pas

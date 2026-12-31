@@ -38,6 +38,9 @@ pub enum ServerError {
     #[error("journalisation non initialisée : {message}")]
     Telemetry { message: String },
 
+    #[error("toutes les places des sessions des personnes sont prises")]
+    PersonSessionsFull,
+
     #[error("authentification désactivée : clé applicative ou auth.public_url absente")]
     AuthDisabled,
 
@@ -131,6 +134,15 @@ const TELEMETRY_INIT_FAILED: ServerErrorInfo = ServerErrorInfo {
     label: "Journalisation non initialisée",
 };
 
+const PERSON_SESSIONS_FULL: ServerErrorInfo = ServerErrorInfo {
+    code: "SERVER_PERSON_SESSIONS_FULL",
+    category: "dependency",
+    http_status: 503,
+    retryable: true,
+    message: "Too many open sessions on this server, try again later",
+    label: "Trop de sessions ouvertes sur ce nœud",
+};
+
 const AUTH_DISABLED: ServerErrorInfo = ServerErrorInfo {
     code: "SERVER_AUTH_DISABLED",
     category: "dependency",
@@ -166,6 +178,7 @@ pub const SERVER_ERROR_CATALOG: &[ServerErrorInfo] = &[
     BIND_FAILED,
     SHUTDOWN_SIGNAL_FAILED,
     TELEMETRY_INIT_FAILED,
+    PERSON_SESSIONS_FULL,
     AUTH_DISABLED,
     COMMAND_FAILED,
     INVALID_REQUEST,
@@ -193,6 +206,7 @@ impl ServerError {
             Self::Bind { .. } => BIND_FAILED,
             Self::ShutdownSignal { .. } => SHUTDOWN_SIGNAL_FAILED,
             Self::Telemetry { .. } => TELEMETRY_INIT_FAILED,
+            Self::PersonSessionsFull => PERSON_SESSIONS_FULL,
             Self::AuthDisabled => AUTH_DISABLED,
             Self::CommandFailed { .. } => COMMAND_FAILED,
             Self::InvalidRequest { .. } => INVALID_REQUEST,

@@ -29,7 +29,7 @@ use super::metrics::Pop3Metrics;
 use super::Shared;
 use crate::error::MailError;
 use crate::grant::MailboxGrant;
-use crate::login::{LoginAttempt, LoginRefusal, MailUser};
+use crate::login::{LoginAttempt, LoginRefusal, MailUser, TOO_MANY_SESSIONS};
 use crate::models::{
     AccountGetParams, ExpungeParams, FlagsSetParams, MailboxListParams, MessageKeysParams,
     MessageListParams, MessageTarget,
@@ -791,6 +791,10 @@ impl Pop3Session {
                 );
                 Flow::Continue
             }
+            LoginRefusal::Full => {
+                self.reply_err(Some(ResponseCode::SysTemp), TOO_MANY_SESSIONS);
+                Flow::Continue
+            }
         }
     }
 
@@ -822,6 +826,7 @@ impl Pop3Session {
                 self.reply_err(Some(ResponseCode::SysTemp), "Temporarily unavailable.");
                 Err(Flow::Continue)
             }
+            Err(refusal @ LoginRefusal::Full) => Err(self.login_failed(refusal)),
             Err(refusal) => {
                 self.auth_log(refusal.as_str());
                 self.reply_err(Some(ResponseCode::Auth), "Authentication no longer valid.");

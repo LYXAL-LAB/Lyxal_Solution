@@ -18,6 +18,7 @@ use crate::net::https::{HttpsSockets, HttpsWorker, Sites};
 use crate::net::{MailNet, PolicyService};
 use crate::services::{self, MailHost};
 use lyxal_host::database::Database;
+use lyxal_host::persons::PersonSessionsWorker;
 use lyxal_mail::jmap::MailParts;
 use lyxal_mail::net::{MailProtocol, MemoryBudget, SessionHandler};
 use lyxal_runtime::lock::SurrealInstallationLeaseManager;
@@ -204,6 +205,11 @@ async fn start_inner(
             runtime.register_worker(Arc::new(imports))?;
         }
     }
+    // Connexions des sessions des personnes, sondées avec les modules
+    runtime.register_worker(Arc::new(PersonSessionsWorker::new(
+        ModuleId::new(lyxal_auth::MODULE_ID),
+        database.persons().clone(),
+    )?))?;
     for worker in mail.workers()? {
         runtime.register_worker(worker)?;
     }
