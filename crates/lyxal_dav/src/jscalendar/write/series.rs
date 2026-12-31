@@ -17,7 +17,7 @@ use crate::{
         kept::ICALENDAR,
         trace::{SeriesTrace, Trace},
     },
-    json::{ConvertError, JsonLimit, Object},
+    json::{first_token, ConvertError, JsonLimit, Object},
     recur::{rule::Rule, starts::RuleStarts},
     text::{ContentLine, LineId},
     tz::{time_zone_component, Zone},
@@ -405,7 +405,7 @@ impl<'w> Writer<'w, '_> {
             .new
             .keys()
             .cloned()
-            .chain(patch.keys().map(|path| super::wanted::top(path)))
+            .chain(patch.keys().map(|path| first_token(path)))
             .filter(|name| ![RULE, OVERRIDES].contains(&name.as_str()))
             .collect();
         self.spend(names.len() + patch.len())?;

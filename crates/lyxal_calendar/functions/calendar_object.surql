@@ -13,6 +13,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_store($collection: object, $previo
     LET $seq = $collection.seq + 1;
     LET $next = {
         tenant: $collection.tenant, collection: $collection.id, name: $p.name, uid: $p.uid, component: $p.component, seq: $seq,
+        create_seq: IF $previous.component = $p.component { $previous.create_seq } ELSE { $seq },
         schedule_seq: IF !$p.scheduling { NONE } ELSE IF $p.answers == true { $previous.schedule_seq ?? $seq } ELSE { $seq },
         size: $p.size, starts_at: $p.starts_at, ends_at: $p.ends_at, recurring: $p.recurring, alarm: $p.alarm
     };
@@ -154,7 +155,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_move($params: object) {
     LET $refusal = IF $target IS NOT NONE AND $object.component IN $to.collection.components { NONE } ELSE { fn::calendar_object_refusal($object, object::extend($draft, { seq: $early, schedule_seq: IF $tag IS NONE { NONE } ELSE { $early } })) };
     IF $refusal IS NOT NONE { RETURN fn::error_result($refusal, $p.language, {}); };
     IF $target IS NOT NONE { DELETE $target; };
-    LET $moved = (UPDATE ONLY $object.id SET collection = $to.collection.id, name = $p.to_name, seq = $count, schedule_seq = $tag);
+    LET $moved = (UPDATE ONLY $object.id SET collection = $to.collection.id, name = $p.to_name, seq = $count, schedule_seq = $tag, create_seq = IF $home = $away { $object.create_seq } ELSE { $count });
     IF $moved == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
     UPDATE type::record("calendar_body", record::id($object.id)) SET collection = $to.collection.id;
     RETURN fn::result_ok({ created: $target IS NONE, epoch: $to.collection.epoch, seq: $moved.seq, schedule_seq: $moved.schedule_seq });

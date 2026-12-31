@@ -36,7 +36,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_view` | ce qu'une personne en voit : adresse, nom, description, couleur, ordre, transparence, propriétés DAV inconnues |
 | `calendar_object` | événement, tâche ou note : nom, UID, sorte, numéro, taille, bornes de temps |
 | `calendar_body` | texte iCalendar chiffré par `lyxal_crypto` et sa clé scellée ; la base ne lit ni titre ni lieu |
-| `calendar_tombstone` | objets supprimés, pour la synchronisation |
+| `calendar_tombstone` | objets supprimés, déplacés ou renommés, par nom (CalDAV) et par identifiant (JMAP) |
 | `calendar_message` | invitation, réponse ou annulation : destinataire (aucun pour un courrier à envoyer, dont l'adresse est dans le texte chiffré), reçu par courrier ou non, sorte, texte chiffré, état de la remise |
 | `calendar_inbox` | réglages de la boîte d'arrivée d'une personne : agenda par défaut, heures de travail chiffrées |
 | `calendar_message_day` | messages envoyés par une personne en un jour |
@@ -53,6 +53,12 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
   (`fn::calendar_sync_reset`, après une restauration de la base) périme ETag et jetons d'avant.
 * **Garde.** Numéro suivant, limites, compteurs et pierres tombales sont tenus par un événement de la
   base, dans la transaction de l'écriture, d'où qu'elle vienne.
+* **Synchronisation par identifiant (JMAP).** Un objet garde le numéro de son arrivée dans son agenda (`create_seq`) ;
+  une pierre tombale dit aussi quel identifiant est parti et ce numéro. Quand le nom est repris, le nom de la pierre
+  tombale est effacé, pas la ligne : CalDAV n'en voit rien, un client par identifiant apprend encore la
+  suppression. Les lignes sans nom suivent la même purge et la même borne. `fn::calendar_account_changes`
+  compare tous les agendas d'un compte : déplacé de l'un à l'autre, un objet est modifié. Seuls les
+  événements y sont : devenu une tâche ou une note, un événement est supprimé pour ce client.
 * **États attendus.** Une écriture reçoit dans `expected` ce que l'appelant a lu et le relit d'abord ; un
   écart rend `CALENDAR_CHANGED` sans rien écrire.
 * **Suppression d'un agenda.** Il disparaît et son adresse se libère aussitôt ; ses objets sont effacés
@@ -303,6 +309,7 @@ logiciels d'agenda continuent de sonner de leur côté.
 | `fn::calendar_status_open`, `_apply` | événements où noter un échec ; son écriture (worker) |
 | `fn::calendar_inbox_list`, `_get`, `_delete` | boîte d'arrivée |
 | `fn::calendar_changes` | changements depuis un numéro |
+| `fn::calendar_account_list`, `_account_changes`, `fn::calendar_object_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire d'agendas), changements des événements d'un compte page à page, lecture de 500 objets ; un lecteur ne passe que par l'hôte, qui masque les événements privés |
 | `fn::calendar_inbox_settings`, `_set` | agenda par défaut et heures de travail |
 | `fn::calendar_busy_people`, `fn::calendar_busy_texts`, `fn::calendar_busy_availability` | temps occupé et heures de travail d'un collègue (session système) |
 | `fn::calendar_settings_get`, `_set` | limites |
@@ -493,7 +500,7 @@ Lyxal. Chaque élément porté est inscrit dans [`SOURCES.md`](SOURCES.md).
 | :- | :--- |
 | 16 — CalDAV | Création du module : agendas, événements, recherche par période, lecture groupée, propriétés Apple |
 | 18 — Planification | iTIP / iMIP : invitations internes et par e-mail, réponses, contre-propositions |
-| 20 — JMAP agendas et contacts | Import (20b) et rappels (20c), réalisés, comme l'adresse `.ics` (20a) ; JSCalendar, méthodes JMAP |
+| 20 — JMAP agendas et contacts | Import (20b) et rappels (20c), réalisés, comme l'adresse `.ics` (20a), JSCalendar et le socle de synchronisation (20g-1) ; méthodes JMAP |
 | 21, 22 — Durcissement, essais réels, clôture | Conformité, essais sur appareils réels, audit |
 
 Prérequis : lots 1 (mots de passe d'application, réalisé), 3 (hôte), 14 et 15 (`lyxal_dav`) ;

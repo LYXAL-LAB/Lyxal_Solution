@@ -216,7 +216,7 @@ pub(super) fn alarm(out: &mut Renderer<'_>, name: &str, value: &Json) -> Result<
 pub(super) fn duration(text: &str) -> Option<Value> {
     match Value::read(ValueType::Duration, text).0 {
         Value::Duration(mut value) => {
-            let mixed = value.days + value.hours + value.minutes + value.seconds > 0;
+            let mixed = [value.days, value.hours, value.minutes, value.seconds] != [0; 4];
             if mixed && value.weeks > 0 {
                 value.days = value.weeks.checked_mul(7)?.checked_add(value.days)?;
                 value.weeks = 0;

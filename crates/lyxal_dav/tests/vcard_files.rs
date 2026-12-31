@@ -256,6 +256,27 @@ fn the_displayed_name_never_lies_about_its_absence() {
 }
 
 #[test]
+fn the_projection_gives_names_and_dates_to_sort_by() {
+    let of = |version: &str, lines: &str| {
+        let card = card(version, &format!("FN:x\nUID:1\n{lines}"));
+        let found = card.value.projection();
+        let dates = [found.created, found.updated].map(|at| at.map(|at| at.to_string()));
+        (found.given, found.surname, dates)
+    };
+    let text = |text: &str| Some(text.to_string());
+    let (given, surname, dates) = of(
+        "4.0",
+        "N:Garcia,Lopez;Ana, Maria ;;;;Lopez;\nCREATED:20200102T030405Z\nREV:20210102T030405Z",
+    );
+    assert_eq!((given, surname), (text("Ana Maria"), text("Garcia")));
+    let expected = [text("2020-01-02T03:04:05Z"), text("2021-01-02T03:04:05Z")];
+    assert_eq!(dates, expected);
+    // Sans `N`, ou sans l'heure entière : rien n'est deviné
+    assert_eq!(of("3.0", "REV:2021-01"), (None, None, [None, None]));
+    assert_eq!(of("3.0", "N:;;;;"), (None, None, [None, None]));
+}
+
+#[test]
 fn a_kind_the_server_does_not_know_is_a_person() {
     let kind = |lines: &str| {
         card("3.0", &format!("FN:x\nUID:1\n{lines}"))
@@ -265,7 +286,9 @@ fn a_kind_the_server_does_not_know_is_a_person() {
     };
     assert_eq!(kind("X-ABShowAs:COMPANY"), CardKind::Org);
     assert_eq!(kind("KIND:Location"), CardKind::Location);
-    assert_eq!(kind("KIND:application"), CardKind::Individual);
+    assert_eq!(kind("KIND:application"), CardKind::Application);
+    assert_eq!(kind("KIND:device").as_str(), "device");
+    assert_eq!(kind("KIND:robot").as_str(), "individual");
     assert_eq!(
         kind("KIND:org\nX-ADDRESSBOOKSERVER-KIND:group"),
         CardKind::Org

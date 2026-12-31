@@ -70,7 +70,7 @@ RETURN fn::contacts_import_options_check({}).value == { on_duplicate: "skip", si
     AND fn::contacts_import_issue_check({ rank: 1, code: "CONTACTS_IMPORT_SIMILAR" }).valid AND !fn::contacts_import_issue_check({ rank: 0, code: "CONTACTS_X" }).valid
     AND !fn::contacts_import_issue_check({ rank: 1, code: "Élodie Martin" }).valid
     AND fn::contacts_import_item_check(fn::essai_contact("x", {})).valid
-    AND [{ kind: "org" }, { sealed_key: "clair" }, { display_name: NONE }, { nom: 1 }, { size: 0 }, { emails: [1] }].all(|$bad| !fn::contacts_import_item_check(fn::essai_contact("x", $bad)).valid)
+    AND [{ kind: "robot" }, { sealed_key: "clair" }, { display_name: NONE }, { nom: 1 }, { size: 0 }, { emails: [1] }].all(|$bad| !fn::contacts_import_item_check(fn::essai_contact("x", $bad)).valid)
     AND fn::contacts_person_check(fn::essai_qui("jean")).value.identity == auth_identity:jean AND !fn::contacts_person_check({ identity: "auth_identity:jean" }).valid;
 
 -- test: où une personne peut importer : son carnet ; ni celui d'un étranger, ni sans droit, ni dans une autre organisation

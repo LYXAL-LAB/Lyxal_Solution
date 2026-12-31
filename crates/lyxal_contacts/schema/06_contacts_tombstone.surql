@@ -4,7 +4,8 @@
 -- MODULE : lyxal_contacts
 -- RÔLE   : Contacts supprimés, pour la synchronisation
 -- ============================================================================
--- Une par nom, retirée si le nom renaît. Écrites par la garde des contacts seule ; oubliées après
+-- Une par départ. Le nom sert à CardDAV : effacé, et non la ligne, quand il renaît ; card sert à JMAP, qui
+-- sinon garderait pour toujours un contact supprimé. Écrites par la garde des contacts seule ; oubliées après
 -- tombstone_retention_days par la maintenance, qui avance alors floor.
 
 DEFINE TABLE OVERWRITE contacts_tombstone
@@ -34,9 +35,18 @@ DEFINE FIELD OVERWRITE book ON TABLE contacts_tombstone
     COMMENT "Carnet";
 
 DEFINE FIELD OVERWRITE name ON TABLE contacts_tombstone
-    TYPE string
+    TYPE option<string>
+    COMMENT "Nom du contact disparu (CardDAV) ; absent une fois le nom repris";
+
+DEFINE FIELD OVERWRITE card ON TABLE contacts_tombstone
+    TYPE option<record<contacts_card>>
     READONLY
-    COMMENT "Nom du contact disparu";
+    COMMENT "Ce qui a quitté le carnet (JMAP) ; absent pour un simple renommage";
+
+DEFINE FIELD OVERWRITE create_seq ON TABLE contacts_tombstone
+    TYPE option<int>
+    READONLY
+    COMMENT "Son numéro d'arrivée dans le carnet : dit si un client l'avait reçu";
 
 DEFINE FIELD OVERWRITE seq ON TABLE contacts_tombstone
     TYPE int
@@ -49,6 +59,8 @@ DEFINE FIELD OVERWRITE created_at ON TABLE contacts_tombstone
     READONLY
     COMMENT "Suppression : point de départ de la conservation";
 
+-- Plusieurs lignes sans nom y tiennent
 DEFINE INDEX OVERWRITE contacts_tombstone_name ON TABLE contacts_tombstone FIELDS book, name UNIQUE;
 DEFINE INDEX OVERWRITE contacts_tombstone_seq ON TABLE contacts_tombstone FIELDS book, seq;
+DEFINE INDEX OVERWRITE contacts_tombstone_card ON TABLE contacts_tombstone FIELDS card;
 DEFINE INDEX OVERWRITE contacts_tombstone_created ON TABLE contacts_tombstone FIELDS created_at;

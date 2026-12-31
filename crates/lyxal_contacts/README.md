@@ -19,7 +19,7 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
 | `contacts_view` | ce qu'une personne en voit : adresse, nom, description, propriétés DAV inconnues |
 | `contacts_card` | fiche : nom, UID, sorte, nom affiché, organisation, adresses électroniques, membres d'un groupe, numéro, taille |
 | `contacts_body` | fiche entière, chiffrée par `lyxal_secrets::SealedTexts` |
-| `contacts_tombstone` | fiches supprimées, pour la synchronisation |
+| `contacts_tombstone` | fiches supprimées, déplacées ou renommées, par nom (CardDAV) et par identifiant (JMAP) |
 | `contacts_access` | partages : relation personne, rôle ou organisation → carnet, avec un niveau |
 | `contacts_import` | suivi d'un fichier importé : état, comptes, rang et code des 100 premiers éléments signalés ; ni fichier, ni nom ; 30 jours |
 | `contacts_turn` | tour de création par personne (carnets) ou par carnet (partages) : des créations simultanées s'y heurtent, donc un plafond compté n'est jamais dépassé |
@@ -62,6 +62,7 @@ lit en lit tout. Un carnet partagé avec toute l'organisation sert d'annuaire co
 | `fn::contacts_shared_list`, `_set` | carnets reçus ; ôter de chez soi ou remontrer |
 | `fn::contacts_card_put`, `_delete`, `_move` | écritures d'une fiche |
 | `fn::contacts_card_get_many`, `_list`, `fn::contacts_changes` | lectures par noms, par page, depuis un numéro |
+| `fn::contacts_account_list`, `_account_changes`, `fn::contacts_card_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire de carnets), changements d'un compte page à page, lecture de 500 fiches |
 | `fn::contacts_complete` | destinataires proposés au fil de la frappe |
 | `fn::contacts_known` | une adresse est-elle dans un carnet que la personne voit (invitations reçues par courrier) |
 | `fn::contacts_settings_get`, `_set` | limites et annuaire |
@@ -70,6 +71,12 @@ lit en lit tout. Un carnet partagé avec toute l'organisation sert d'annuaire co
 | `fn::contacts_import_get` | suivi, pour la personne qui a remis le fichier |
 | `fn::contacts_purge`, `fn::contacts_sync_reset` | maintenance |
 | `fn::contacts_key_reseal_list`, `fn::contacts_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
+
+**Synchronisation par identifiant (JMAP).** Une fiche garde le numéro de son arrivée dans son carnet (`create_seq`) ;
+une pierre tombale dit aussi quel identifiant est parti et ce numéro. Quand le nom est repris, le nom de la pierre
+tombale est effacé, pas la ligne : CardDAV n'en voit rien, un client par identifiant apprend encore la
+suppression. Les lignes sans nom suivent la même purge et la même borne. `fn::contacts_account_changes`
+compare tous les carnets d'un compte : une fiche déplacée de l'un à l'autre est modifiée.
 
 Événements, sans nom, UID ni adresse : `contacts.book.created`, `.updated`, `.deleted`,
 `contacts.card.changed`, `contacts.import.finished` (comptes), `contacts.access.granted`, `.revoked`.

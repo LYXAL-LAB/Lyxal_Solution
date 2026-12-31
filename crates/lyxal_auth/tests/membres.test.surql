@@ -216,6 +216,19 @@ RETURN fn::auth_organization_member_check({ organization: "auth_organization:gam
 -- en tant que: lecteur
 fn::auth_organization_directory({ organization: "auth_organization:annuaire", search: "elo" }).error.code == "AUTH_PERMISSION_DENIED";
 
+-- test: noms affichés : membres actifs de l'organisation seulement, sans nom vide, rien d'autre
+{
+    LET $ask = |$people: array, $where: string| fn::auth_member_names({ organization: $where, identities: $people.map(|$name| type::record("auth_identity", $name)) });
+    LET $here = $ask(["an_b", "an_a", "inconnue", "an_c"], "auth_organization:annuaire");
+    LET $away = $ask(["an_a"], "auth_organization:voisine");
+    LET $none = $ask([], "auth_organization:annuaire");
+    RETURN $here.data == [{ identity: auth_identity:an_a, name: "Élodie an_a" }] AND $away.data == [] AND $none.error.code == "AUTH_INVALID_PARAMETERS";
+};
+
+-- test: noms affichés réservés à la session système, même avec la lecture des membres
+-- en tant que: lecteur
+RETURN fn::auth_member_names({ organization: "auth_organization:annuaire", identities: [auth_identity:an_a] }).error.code == "AUTH_PERMISSION_DENIED";
+
 -- test: adresses vérifiées d'un membre, et membres de ces adresses ; suspendu, étranger ou non vérifié : personne
 {
     DELETE auth_address WHERE identity IN [auth_identity:an_a, auth_identity:an_b, auth_identity:an_c];

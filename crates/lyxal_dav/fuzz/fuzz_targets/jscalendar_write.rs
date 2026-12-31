@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Objet JSON quelconque, écrit en événement neuf, posé sur un agenda ou appliqué comme patch :
-//! accepté ou refusé, jamais un arrêt. Changer le seul titre réussit toujours. Entrée : un agenda
+//! accepté ou refusé, jamais un arrêt. Changer le seul titre et ajouter une propriété au nom à
+//! échapper réussit toujours, et se relit. Entrée : un agenda
 //! facultatif, puis l'objet, qui commence à la première ligne ouvrant une accolade.
 #![no_main]
 
@@ -14,6 +15,8 @@ use lyxal_dav::{
     Budget, DavFormatError, Limits,
 };
 use serde_json::{Map, Value};
+
+const EXTENSION: &str = "example.org:a/b~c~1";
 
 fuzz_target!(|data: &[u8]| {
     let start = if data.first() == Some(&b'{') {
@@ -45,10 +48,22 @@ fuzz_target!(|data: &[u8]| {
     for (rank, one) in read.value.objects().iter().enumerate().take(4) {
         let mut titled = one.object().clone();
         titled.insert("title".into(), "Titre".into());
+        titled.insert(EXTENSION.into(), 1.into());
         match read.value.edits(rank, &titled, &mut Budget::default()) {
+            Ok(edits) => {
+                let Ok(after) = parsed.value.apply(edits, &Limits::default()) else {
+                    continue;
+                };
+                let zones = ZoneResolver::for_calendar(&after.value, &Zone::Utc);
+                let mut budget = Budget::default();
+                let after = EventView::read(&after.value, &zones, &mut budget, &options);
+                if let Ok(after) = after {
+                    let one = after.value.objects().get(rank).expect("événement perdu");
+                    assert_eq!(one.object().get(EXTENSION), Some(&1.into()), "propriété perdue");
+                }
+            }
             // Un agenda déjà aux bornes n'a pas de place pour une ligne de plus.
-            Ok(_)
-            | Err(
+            Err(
                 ConvertError::TooLarge { .. }
                 | ConvertError::Format(DavFormatError::TooLarge { .. }),
             ) => {}

@@ -24,7 +24,7 @@ pub struct Card {
     pub name: String,
     /// `UID`.
     pub uid: String,
-    /// `individual` ou `group`.
+    /// `individual`, `group`, `org`, `location`, `device` ou `application`.
     pub kind: String,
     /// Nom affiché, ou vide.
     pub display_name: String,
@@ -169,6 +169,10 @@ pub(crate) struct CardPutParams {
     pub(crate) uid: String,
     pub(crate) kind: String,
     pub(crate) display_name: String,
+    pub(crate) given: Option<String>,
+    pub(crate) surname: Option<String>,
+    pub(crate) card_created: Option<ContactsDatetime>,
+    pub(crate) card_updated: Option<ContactsDatetime>,
     pub(crate) organization: Option<String>,
     pub(crate) emails: Vec<String>,
     pub(crate) members: Vec<String>,
@@ -249,7 +253,7 @@ pub struct SuggestedMember {
 pub struct Suggestion {
     /// `contact`, ou `directory` : personne de l'organisation.
     pub source: String,
-    /// `individual` ou `group`.
+    /// `individual`, `group`, `org`, `location`, `device` ou `application`.
     pub kind: String,
     /// Nom affiché.
     pub display_name: String,

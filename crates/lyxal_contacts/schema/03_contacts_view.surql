@@ -70,6 +70,16 @@ DEFINE FIELD OVERWRITE hidden ON TABLE contacts_view
     DEFAULT false
     COMMENT "Carnet partagé que la personne a ôté de chez elle";
 
+DEFINE FIELD OVERWRITE sort_order ON TABLE contacts_view
+    TYPE int
+    DEFAULT 0
+    ASSERT $value >= 0 AND $value <= 2147483647
+    COMMENT "Ordre d'affichage : le plus petit d'abord";
+
+DEFINE FIELD OVERWRITE default_at ON TABLE contacts_view
+    TYPE option<datetime>
+    COMMENT "Choisi comme carnet par défaut : la date la plus récente l'emporte ; une seule ligne à écrire, donc jamais deux carnets par défaut";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE contacts_view
     TYPE datetime
     DEFAULT time::now()

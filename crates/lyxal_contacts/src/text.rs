@@ -34,6 +34,10 @@ pub(crate) struct CardText {
     pub(crate) uid: String,
     pub(crate) kind: &'static str,
     pub(crate) display_name: String,
+    pub(crate) given: Option<String>,
+    pub(crate) surname: Option<String>,
+    pub(crate) created: Option<ContactsDatetime>,
+    pub(crate) updated: Option<ContactsDatetime>,
     pub(crate) organization: Option<String>,
     pub(crate) emails: Vec<String>,
     pub(crate) members: Vec<String>,
@@ -99,8 +103,12 @@ impl CardText {
         let group = found.kind == CardKind::Group;
         Ok(Self {
             uid,
-            kind: if group { "group" } else { "individual" },
+            kind: found.kind.as_str(),
             display_name: cut(&found.display_name),
+            given: found.given.as_deref().map(cut),
+            surname: found.surname.as_deref().map(cut),
+            created: found.created.and_then(datetime),
+            updated: found.updated.and_then(datetime),
             organization: found.organization.as_deref().map(cut),
             emails: {
                 let emails = found.emails.iter().map(|one| one.as_str());

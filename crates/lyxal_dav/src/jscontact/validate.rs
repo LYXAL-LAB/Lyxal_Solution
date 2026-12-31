@@ -5,7 +5,8 @@
 
 use super::element::is_utc;
 use crate::json::{
-    apply_patch, types, ConvertError, JsonLimit, JsonLimits, Kind, Object, Shape, Type,
+    apply_patch, parse_pointer, types, ConvertError, JsonLimit, JsonLimits, Kind, Object, Shape,
+    Type,
 };
 use serde_json::Value;
 
@@ -181,7 +182,7 @@ fn localizations(card: &Object, limits: &JsonLimits) -> Result<(), ConvertError>
         if language.is_empty() || !tag || forbidden {
             return Err(invalid());
         }
-        let mut translated = touched(card, patch);
+        let mut translated = touched(card, patch, limits);
         // Mille langues d'un très long nom feraient mille copies.
         copied += translated.values().map(size).sum::<usize>();
         if copied > 4 * limits.max_nodes {
@@ -200,29 +201,29 @@ fn localizations(card: &Object, limits: &JsonLimits) -> Result<(), ConvertError>
 
 /// Seules propriétés que le patch touche : une carte de mille éléments n'est pas recopiée pour
 /// chaque langue.
-fn touched(card: &Object, patch: &Object) -> Object {
+fn touched(card: &Object, patch: &Object, limits: &JsonLimits) -> Object {
     let mut part = Object::new();
     for path in patch.keys() {
-        let tokens: Vec<&str> = path.split('/').collect();
-        let (Some(name), Some(key)) = (tokens.first(), tokens.get(1)) else {
+        let path = parse_pointer(path, limits).unwrap_or_default();
+        let [name, key, ..] = path.as_slice() else {
             continue;
         };
-        let Some(value) = card.get(*name) else {
+        let Some(value) = card.get(name) else {
             continue;
         };
         let element = value
             .as_object()
             .filter(|_| is_map(name))
-            .map(|map| map.get(*key));
+            .map(|map| map.get(key));
         match element {
             Some(element) => {
-                let map = part.entry(*name).or_insert_with(|| Object::new().into());
+                let map = part.entry(name).or_insert_with(|| Object::new().into());
                 if let (Some(map), Some(element)) = (map.as_object_mut(), element) {
-                    map.entry(*key).or_insert_with(|| element.clone());
+                    map.entry(key).or_insert_with(|| element.clone());
                 }
             }
             None => {
-                part.entry(*name).or_insert_with(|| value.clone());
+                part.entry(name).or_insert_with(|| value.clone());
             }
         }
     }

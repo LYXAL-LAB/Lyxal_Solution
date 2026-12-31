@@ -20,6 +20,14 @@ WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
 THEN {
     LET $refusal = IF $after == NONE { NONE } ELSE { fn::contacts_card_refusal($before, $after) };
     IF $refusal IS NOT NONE { THROW $refusal; };
+    -- Numéro d'arrivée : celui de l'écriture qui l'a fait entrer dans son carnet
+    LET $arrival = IF $after == NONE { NONE } ELSE IF $before != NONE AND $before.book = $after.book { $before.create_seq } ELSE { $after.seq };
+    IF $after.create_seq != $arrival { THROW "CONTACTS_WRITE_FORBIDDEN"; };
+    -- Un UID seul chez le propriétaire se cherche dans tous ses carnets : une arrivée à la fois
+    IF $after.alone AND $before.book != $after.book {
+        LET $owner = $after.book.owner;
+        IF $owner IS NOT NONE { fn::contacts_turn_take($after.tenant, $owner); };
+    };
     fn::contacts_card_apply($before, $after);
 };
 

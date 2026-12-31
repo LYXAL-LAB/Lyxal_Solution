@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Comptes d'une personne et leurs changements, par identifiant.
+
+use super::{AccessLevel, ContactsRecordId, PersonRef};
+use lyxal_surreal::SurrealValue;
+use std::fmt;
+
+/// Paramètres de `fn::contacts_account_list`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct AccountListParams {
+    /// Pour la session de l'hôte.
+    pub person: Option<PersonRef>,
+}
+
+/// Compte : les carnets d'un même propriétaire que la personne lit.
+#[derive(Clone, SurrealValue)]
+pub struct Account {
+    /// Propriétaire (`None` : personne supprimée).
+    pub owner: Option<ContactsRecordId>,
+    /// Son nom affiché ; rendu à la session de l'hôte seulement.
+    pub name: Option<String>,
+    /// Carnets, par date de création.
+    pub books: Vec<AccountBook>,
+}
+
+/// N'écrit pas le nom.
+impl fmt::Debug for Account {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Account")
+            .field("owner", &self.owner)
+            .field("books", &self.books)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Carnet d'un compte.
+#[derive(Clone, SurrealValue)]
+pub struct AccountBook {
+    /// Identifiant.
+    pub id: ContactsRecordId,
+    /// Segment de son adresse ; absent : partage jamais ouvert.
+    pub book: Option<String>,
+    /// Nom affiché.
+    pub name: String,
+    /// Description.
+    pub description: Option<String>,
+    /// Faux : ôté de chez soi.
+    pub subscribed: bool,
+    /// Carnet par défaut de la personne.
+    pub default: bool,
+    /// Niveau de la personne.
+    pub level: AccessLevel,
+    /// Époque des numéros.
+    pub epoch: String,
+    /// Dernier numéro.
+    pub seq: i64,
+    /// Numéro sous lequel des suppressions sont oubliées.
+    pub floor: i64,
+    /// Contacts.
+    pub card_count: i64,
+}
+
+/// N'écrit ni le nom, ni l'adresse, ni la description.
+impl fmt::Debug for AccountBook {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("AccountBook")
+            .field("id", &self.id)
+            .field("level", &self.level)
+            .field("seq", &self.seq)
+            .field("floor", &self.floor)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Ce qu'un client a reçu d'un carnet.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct BookMark {
+    /// Carnet.
+    pub id: ContactsRecordId,
+    /// Numéro reçu.
+    pub since: i64,
+    /// Numéro au début de la suite de pages ; égal à `since` hors d'une suite, 0 pour un carnet neuf.
+    pub base: i64,
+}
+
+/// Paramètres de `fn::contacts_account_changes`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct AccountChangesParams {
+    /// Carnets déjà reçus, 1 000 au plus.
+    pub books: Vec<BookMark>,
+    /// Carnets dont rien n'a été reçu. Avec `books` : tous ceux du compte.
+    pub initial: Vec<ContactsRecordId>,
+    /// Lignes lues au plus : 1 à 5 000, 500 par défaut.
+    pub limit: Option<i64>,
+    /// Pour la session de l'hôte.
+    pub person: Option<PersonRef>,
+}
+
+/// Numéro atteint dans un carnet.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct BookReached {
+    /// Carnet.
+    pub id: ContactsRecordId,
+    /// Prochain `since`.
+    pub seq: i64,
+}
+
+/// Changements d'un compte.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct AccountChanges {
+    /// Contacts arrivés dans le compte.
+    pub created: Vec<ContactsRecordId>,
+    /// Contacts modifiés, renommés ou déplacés dans le compte.
+    pub updated: Vec<ContactsRecordId>,
+    /// Contacts supprimés ou sortis du compte.
+    pub destroyed: Vec<ContactsRecordId>,
+    /// Carnets qui ont avancé.
+    pub reached: Vec<BookReached>,
+    /// Il en reste : rappeler avec les mêmes `base`.
+    pub more: bool,
+}

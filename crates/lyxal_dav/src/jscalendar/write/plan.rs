@@ -494,13 +494,10 @@ impl<'c> Plan<'c> {
         changed: &BTreeSet<&str>,
     ) -> Result<()> {
         for role in &trace.loose {
-            let stays = parse_pointer(role, self.options.limits)
-                .is_some_and(|place| json::find(new, &place).is_some());
-            let (true, true, Some((_, key))) = (
-                changed.contains(collection(role)),
-                stays,
-                role.split_once('/'),
-            ) else {
+            let place = parse_pointer(role, self.options.limits);
+            let place = place.filter(|place| json::find(new, place).is_some());
+            let (true, Some([_, key, ..])) = (changed.contains(collection(role)), place.as_deref())
+            else {
                 continue;
             };
             if let Some(child) = trace.children.get(role) {

@@ -10,7 +10,7 @@ use super::{
 };
 use crate::{
     ical::Entry,
-    json::{apply_patch, find, parse_pointer, JsonLimits, Object, Type},
+    json::{apply_patch, find, first_token, parse_pointer, JsonLimits, Object, Type},
     DiagnosticKind,
 };
 use serde_json::Value as Json;
@@ -79,10 +79,10 @@ pub(super) fn apply<'c>(
         let mut extended = object.clone();
         let applied = apply_patch(&mut extended, &patch, limits).is_ok();
         let valid = |path: &String| {
-            let name = path.split('/').next().unwrap_or_default();
+            let name = first_token(path);
             extended
-                .get(name)
-                .is_some_and(|value| kind.accepts(name, value))
+                .get(&name)
+                .is_some_and(|value| kind.accepts(&name, value))
         };
         if applied && patch.keys().all(valid) {
             *object = extended;

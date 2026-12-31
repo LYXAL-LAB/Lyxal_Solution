@@ -888,3 +888,19 @@ fn a_translation_of_an_element_named_like_a_property_stays() {
         .to_string();
     assert!(text.contains(";LANGUAGE=fr;ALTID=1:c"), "{text}");
 }
+
+/// Un chemin de traduction échappe `/` et `~` : la propriété qu'il nomme est bien trouvée.
+#[test]
+fn a_translation_reaches_an_escaped_name() {
+    let card = v4("UID:u\nFN:x\nJSPROP;JSPTR=\"example.com:a~1b~0\":{\"c\":1}");
+    let view = view(&card);
+    let mut wanted = view.object().clone();
+    assert_eq!(wanted["example.com:a/b~"], json!({ "c": 1 }));
+    wanted.insert(
+        "localizations".into(),
+        json!({ "fr": { "example.com:a~1b~0/c": 2 } }),
+    );
+    let edited = card.apply(view.edits(&wanted).unwrap(), &Limits::default());
+    let edited = edited.unwrap().value;
+    assert_eq!(super::view(&edited).object(), &wanted);
+}

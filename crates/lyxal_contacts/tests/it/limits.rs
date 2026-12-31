@@ -3,8 +3,8 @@
 //! Plafonds tenus sous des créations simultanées.
 
 use crate::support::bench;
-use lyxal_contacts::models::{AccessGrantParams, AccessLevel, BookCreateParams};
-use lyxal_surreal::LyxalSurrealError;
+use lyxal_contacts::models::{AccessGrantParams, AccessLevel, BookCreateParams, CardWritten};
+use lyxal_surreal::{ConflictReplay, LyxalSurrealCall, LyxalSurrealError, SurrealValue};
 use std::future::Future;
 use tokio::task::JoinSet;
 
@@ -83,4 +83,57 @@ async fn simultaneous_shares_stop_at_the_limit() {
         async move { store.access_grant(params).await }
     })
     .await;
+}
+
+/// Fiche écrite en exigeant un `UID` seul chez le propriétaire.
+#[derive(Clone, SurrealValue)]
+struct AloneParams {
+    book: String,
+    name: String,
+    card: String,
+    uid: String,
+    kind: String,
+    display_name: String,
+    size: i64,
+    content: surrealdb::types::Bytes,
+    sealed_key: String,
+    unique_uid: bool,
+}
+
+/// La même fiche ajoutée au même instant dans deux carnets : une seule reste.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn simultaneous_cards_of_one_uid_leave_one() {
+    let bench = bench().await;
+    let jean = bench.person("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    for n in 0..4 {
+        let params = BookCreateParams {
+            book: format!("b{n}"),
+            ..Default::default()
+        };
+        jean.books.book_create(params).await.unwrap();
+    }
+    for turn in 0..20 {
+        one_passes(4, "CONTACTS_UID_EXISTS", |n| {
+            let store = jean.books.clone();
+            let params = AloneParams {
+                book: format!("b{n}"),
+                name: format!("{turn}.vcf"),
+                card: format!("contacts_card:c{turn}x{n}"),
+                uid: format!("u{turn}"),
+                kind: "individual".into(),
+                display_name: "Zoé".into(),
+                size: 1,
+                content: vec![0].into(),
+                sealed_key: "enc:v2:essai:QUJD".into(),
+                unique_uid: true,
+            };
+            async move {
+                let replay = ConflictReplay::new(8);
+                let written = store.call_fn_replayed(replay, "contacts_card_put", params);
+                written.await.map(|done: CardWritten| done)
+            }
+        })
+        .await;
+    }
 }

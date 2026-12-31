@@ -4,6 +4,7 @@
 //! texte ne les écrit pas dans `Debug`.
 
 mod access;
+mod account;
 mod book;
 mod card;
 mod import;
@@ -13,6 +14,10 @@ mod types;
 pub use access::{
     Access, AccessGrantParams, AccessGranted, AccessLevel, AccessListParams, AccessRevokeParams,
     AccessRevoked, SharedBook, SharedListParams, SharedSet, SharedSetParams,
+};
+pub use account::{
+    Account, AccountBook, AccountChanges, AccountChangesParams, AccountListParams, BookMark,
+    BookReached,
 };
 pub use book::{
     Book, BookCreateParams, BookDeleteParams, BookDeleted, BookGetParams, BookListParams, BookPage,

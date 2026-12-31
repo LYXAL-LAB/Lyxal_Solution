@@ -103,7 +103,7 @@
 -- test: refus : taille, entrées
 -- en tant que: jean
 RETURN fn::essai_put("a", "gros.vcf", { size: 1048577 }).error.code == "CONTACTS_CARD_TOO_LARGE"
-    AND [{ sealed_key: "en clair" }, { kind: "org" }, { size: 0 }, { emails: [1] }, { emails: "a@b.test" }, { display_name: NONE }, { content: "texte" }, { name: "a/b" }]
+    AND [{ sealed_key: "en clair" }, { kind: "robot" }, { size: 0 }, { emails: [1] }, { emails: "a@b.test" }, { display_name: NONE }, { content: "texte" }, { name: "a/b" }]
         .all(|$bad| fn::essai_put("a", "x.vcf", $bad).error.code == "CONTACTS_INVALID_PARAMETERS");
 
 -- test: autre personne : introuvable, aucune fiche ni texte visibles
