@@ -8,11 +8,12 @@
 
 use lyxal_dav::{
     ical::parse_calendar,
-    jscalendar::EventView,
-    json::ReadOptions,
+    jscalendar::{write_event, EventView},
+    json::{ReadOptions, WriteOptions},
     tz::{Zone, ZoneResolver},
     Budget, Limits,
 };
+use serde_json::{Map, Value};
 use std::time::Instant;
 
 fn show(name: &str, runs: usize, events: &str) {
@@ -24,27 +25,59 @@ fn show(name: &str, runs: usize, events: &str) {
         .unwrap()
         .value;
     let paris = Zone::iana("Europe/Paris").unwrap();
+    let zones = ZoneResolver::for_calendar(&calendar, &paris);
+    let options = ReadOptions::default();
     let mut objects = String::new();
+    let reading = median(runs, || {
+        let read = EventView::read(&calendar, &zones, &mut Budget::default(), &options);
+        objects = match read {
+            Ok(read) => format!("{} objets", read.value.objects().len()),
+            Err(error) => format!("refusé ({error:?})"),
+        };
+    });
+    let mut line = format!("{name}, {} octets, {objects} : lu en {reading}", text.len());
+    if let Ok(read) = EventView::read(&calendar, &zones, &mut Budget::default(), &options) {
+        let view = read.value;
+        let mut change = |what: &str, change: &dyn Fn(&mut Map<String, Value>)| {
+            let mut wanted = view.objects()[0].object().clone();
+            change(&mut wanted);
+            let mut found = String::new();
+            let time = median(runs, || {
+                found = match view.edits(0, &wanted, &mut Budget::default()) {
+                    Ok(edits) => format!("{} éditions", edits.len()),
+                    Err(error) => format!("refusé ({error:?})"),
+                };
+            });
+            line += &format!("\n    {what} : {time}, {found}");
+        };
+        change("titre", &|one| {
+            one.insert("title".into(), "Titre neuf".into());
+        });
+        change("fuseau", &|one| {
+            one.insert("timeZone".into(), "America/New_York".into());
+        });
+        let public = view.objects()[0].public_object();
+        let mut found = 0;
+        let time = median(runs, || {
+            let text = write_event(&public, &WriteOptions::default(), &mut Budget::default());
+            found = text.map_or(0, |text| text.len());
+        });
+        line += &format!("\n    écrit neuf : {time}, {found} octets");
+    }
+    println!("{line}");
+}
+
+/// Médiane et 95e centile.
+fn median(runs: usize, mut run: impl FnMut()) -> String {
     let mut times: Vec<_> = (0..runs)
         .map(|_| {
             let start = Instant::now();
-            let zones = ZoneResolver::for_calendar(&calendar, &paris);
-            let mut budget = Budget::default();
-            let read = EventView::read(&calendar, &zones, &mut budget, &ReadOptions::default());
-            let time = start.elapsed();
-            objects = match read {
-                Ok(read) => format!("{} objets", read.value.objects().len()),
-                Err(error) => format!("refusé ({error:?})"),
-            };
-            time
+            run();
+            start.elapsed()
         })
         .collect();
     times.sort();
-    let (half, most) = (times[runs / 2], times[runs * 95 / 100]);
-    println!(
-        "{name}, {} octets : {half:?} / {most:?}, {objects}",
-        text.len()
-    );
+    format!("{:?} / {:?}", times[runs / 2], times[runs * 95 / 100])
 }
 
 fn event(lines: &str) -> String {
@@ -57,7 +90,7 @@ fn many(count: usize, line: impl Fn(usize) -> String) -> String {
 
 #[test]
 #[ignore = "mesure, en version optimisée"]
-fn reading() {
+fn reading_and_writing() {
     let usual = "DTSTAMP:20260101T000000Z\nCREATED:20260101T000000Z\nSUMMARY:Réunion de chantier\n\
         LOCATION:Bureau\nDESCRIPTION:Ordre du jour\\nCompte rendu\nSTATUS:CONFIRMED\nSEQUENCE:2\n\
         ORGANIZER;CN=Zoé:mailto:zoe@example.org\nATTENDEE;CN=Zoé;PARTSTAT=ACCEPTED:mailto:zoe@example.org\n\

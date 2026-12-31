@@ -22,7 +22,7 @@ use crate::{
     tz::Zone,
 };
 use serde_json::Value as Json;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 
 pub(super) struct Comparison<'w> {
     pub wanted: &'w Wanted<'w>,
@@ -38,7 +38,7 @@ impl Comparison<'_> {
     pub fn check(&self) -> Result<()> {
         let (old, new) = (self.wanted.old, &self.wanted.new);
         same(new, self.read)?;
-        self.kept(new, self.read)?;
+        self.kept(new, self.read, None)?;
         self.hints(old, new)?;
         let refused = || ConvertError::unwritable(OVERRIDES);
         // Rien ne reste d'une exception retirée.
@@ -81,14 +81,17 @@ impl Comparison<'_> {
         };
         let (_, read) = result.occurrences(key, &names, None, read)?;
         same(&wanted, &read)?;
-        self.kept(&wanted, &read)
+        self.kept(&wanted, &read, Some(&self.wanted.new))
     }
 
-    /// Aucune ligne gardée ne manque.
-    fn kept(&self, wanted: &Object, read: &Object) -> Result<()> {
+    /// Aucune ligne gardée ne manque. Une exception neuve n'a pas celles de sa série qu'une autre
+    /// propriété dit déjà.
+    fn kept(&self, wanted: &Object, read: &Object, series: Option<&Object>) -> Result<()> {
         let found = all_kept(read);
+        let series = series.map(all_kept).unwrap_or_default();
         for (place, wanted) in all_kept(wanted) {
             let read = found.iter().find(|(other, _)| *other == place);
+            let series = series.iter().find(|(other, _)| *other == place);
             let kind = match top(&place).as_str() {
                 "participants" => Kind::Person,
                 "locations" => Kind::Place,
@@ -96,18 +99,22 @@ impl Comparison<'_> {
                 _ => Kind::Event,
             };
             for name in ["properties", "components"] {
-                let list = |kept: &Object| -> Vec<Json> {
-                    let list = kept.get(name).and_then(Json::as_array);
-                    list.cloned().unwrap_or_default()
+                let read = read.map_or(&[][..], |(_, read)| list(read, name));
+                let said = |line: &Json| {
+                    name == "properties"
+                        && is_reserved(kind, line)
+                        && series.is_some_and(|(_, series)| list(series, name).contains(line))
                 };
-                let mut rest = read.map(|(_, read)| list(read)).unwrap_or_default();
-                rest.extend(self.dropped.iter().cloned());
-                for line in list(wanted) {
-                    match rest.iter().position(|one| same_line(one, &line)) {
+                if list(wanted, name) == read {
+                    continue;
+                }
+                let mut rest: VecDeque<&Json> = read.iter().chain(self.dropped).collect();
+                for line in list(wanted, name) {
+                    match rest.iter().position(|one| same_line(one, line)) {
                         Some(place) => {
-                            rest.swap_remove(place);
+                            rest.remove(place);
                         }
-                        None if name == "properties" && is_reserved(kind, &line) => {}
+                        None if said(line) => {}
                         None => return Err(ConvertError::unwritable(ICALENDAR)),
                     }
                 }
@@ -138,6 +145,11 @@ impl Comparison<'_> {
         }
         Ok(())
     }
+}
+
+fn list<'o>(kept: &'o Object, name: &str) -> &'o [Json] {
+    let list = kept.get(name).and_then(Json::as_array);
+    list.map_or(&[], Vec::as_slice)
 }
 
 /// Lignes jCal de même sens : la casse d'un nom ne compte pas.

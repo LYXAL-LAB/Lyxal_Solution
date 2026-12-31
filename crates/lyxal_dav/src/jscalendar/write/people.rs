@@ -77,7 +77,8 @@ pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
             || DETAILS.iter().any(|name| person.contains_key(*name));
         // Ce que `ORGANIZER`, ou un composant seul, dit déjà.
         let is_plain = |name: &String| match name.as_str() {
-            "@type" | "calendarAddress" | "name" => true,
+            "@type" | "name" => true,
+            "calendarAddress" => !is_owner || uri == text(object, ORGANIZER),
             "isOwner" | "email" => is_owner,
             "sentBy" => is_owner && text(person, name) == sender,
             name => !LINE.contains(&name),

@@ -462,6 +462,26 @@ fn an_invitation_cannot_be_smuggled() {
         });
         assert_eq!(refused, "unwritable iCalendar", "{line}");
     }
+    let line = json!(["attendee", {}, "cal-address", "mailto:a@example.org"]);
+    let hidden = json!({"@type": "ICalComponent", "name": "vevent", "properties": [line]});
+    let refused = refusal(&weekly("", ""), |one| {
+        one["recurrenceOverrides"] = json!({"2026-03-09T10:00:00": {"iCalendar": hidden}});
+    });
+    assert_eq!(refused, "unwritable iCalendar");
+    let mut person = hidden.clone();
+    person["name"] = json!("participant");
+    person["properties"] = json!([[
+        "calendar-address",
+        {},
+        "cal-address",
+        "mailto:b@example.org"
+    ]]);
+    let refused = refusal(&one, |one| {
+        one["participants"] = json!({
+            "a": {"@type": "Participant", "calendarAddress": "mailto:a@example.org", "iCalendar": person}
+        });
+    });
+    assert_eq!(refused, "unwritable iCalendar");
     let component = refusal(&one, |one| {
         one["iCalendar"]["components"] = json!([["valarm", [], []]]);
     });
