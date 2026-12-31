@@ -98,7 +98,7 @@ class PagedLists(unittest.TestCase):
         self.assertEqual(failures({"after": "input.x"}, id="widget_get"), 0)
         self.assertEqual(failures({"after": "input.x"}, functions={"response": "fn::x"}), 0)
         self.assertEqual(failures({"after": "input.x"}, pagination={"style": "none"}), 1)
-        accepted = '[pagination.exceptions]\nwidget_list = "after est une date voulue par l'appelant"\n'
+        accepted = '[pagination.exceptions]\nwidget_list = "after est une date, pas une page"\n'
         self.assertEqual(failures({"after": "input.x"}, accepted), 0)
         self.assertEqual(failures({"limit": "input.x"}, accepted), 1)
 

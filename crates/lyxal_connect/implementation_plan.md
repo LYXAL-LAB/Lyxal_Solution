@@ -6347,19 +6347,20 @@ n'avance que si la page entière porte la même date. `sage_accounting` garde au
 demandé, que la documentation ne garantit pas. Le parcours par clé de GitLab n'est pas pris : le filtre par date suffit et vaut
 pour les sites plus anciens.
 
-**3. Innovorder.** Les 53 points d'accès des guides, ni couverts ni exclus au lot P10, sont triés : 17 couverts, 36 exclus avec leur
-raison. Deux lectures des notes des plats, décrites en tableau seulement, sont ajoutées : 19 opérations nouvelles, trois services.
+**3. Innovorder.** Les 53 points d'accès des guides, ni couverts ni exclus au lot P10, sont triés : 16 couverts, 37 exclus avec leur
+raison. Deux lectures des notes des plats, décrites en tableau seulement, sont ajoutées : 18 opérations nouvelles, trois services.
 
 | Service | Opérations |
 | :--- | :--- |
 | `reservations` | réservations d'un restaurant (liste ; confirmer, annuler, pointer), règles, créneaux |
 | `guests` | messages aux convives (liste, lecture, brouillon, modification, publication), notes des plats |
-| `reports` | e-reporting d'une journée, clôtures de caisse et leurs commandes, rapport de trésorerie |
+| `reports` | e-reporting d'une journée, clôtures de caisse et leurs commandes |
 
 Exclus : écrans et paiements du convive (son propre jeton), jetons de session à usage unique, mise en service de l'application, crédit
 de solde déjà offert par `balance_transaction_create`, export e-reporting (jusqu'à 150 secondes, un appel en a 30). La bibliothèque
 de plats et l'édition des menus de la semaine, décrites par une ligne de tableau sans corps ni réponse, ne sont pas reprises. Le rapport
-de trésorerie est servi par un autre hôte d'Innovorder, nommé dans sa documentation et ajouté aux hôtes déclarés.
+de trésorerie est exclu : un hôte de production à part le sert, sans adresse de préproduction documentée, et le contrôle du paquet
+refuse à raison qu'une connexion de préproduction y envoie son jeton.
 
 Préparation de la description (dossier hors du dépôt) : celle du §17.60, puis les titres des guides sous `/guest-app/`,
 `/v1/ereporting/`, `/reports/treasury` et `/customers/transactions` ; les paramètres et réponses donnés en prose (listes des

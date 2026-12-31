@@ -34,9 +34,6 @@ operation = "account_whoami"
 [cases]
 auth = "session"
 
-[cases.replace]
-"INRAE IDF - NEWREST" = "Restaurant Exemple"
-
 # Description demandée seulement pour le motif OTHER : vide dans l'exemple du service
 [cases.input.order_cancel]
 cancellation_reason = "OTHER"
@@ -54,10 +51,6 @@ integers = ["offset"]
 # Taille toujours envoyée : le rang des commandes avance d'elle (step_by_size)
 [inputs.defaults.order_list]
 limit = 100
-
-# Toujours vrai pour recevoir le rapport en JSON
-[inputs.defaults.treasury_report_get]
-export_json = true
 
 # Code choisi par le convive : jamais demandé ici
 [inputs.body_omitted]
@@ -436,7 +429,7 @@ envelope = ["status", "code", "message"]
 "POST /areas/{areaId}/consumption_modes/{consumptionModeId}" = "plan de salle, zones et horaires : à modifier dans Innovorder"
 "DELETE /areas/{areaId}/consumption_modes/{consumptionModeId}" = "plan de salle, zones et horaires : à modifier dans Innovorder"
 
-# Guides : application des convives, e-reporting, trésorerie (lot F7)
+# Guides : application des convives, e-reporting (lot F7)
 "GET /guest-app/reservations/deployments/{deploymentId}/restaurants/{restaurantId}/slots" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
 "POST /guest-app/reservations" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
 "GET /guest-app/reservations/deployments/{deploymentId}" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
@@ -472,6 +465,7 @@ envelope = ["status", "code", "message"]
 "POST /guest-app/admin/deployments/{deploymentId}/atlas-sync" = "mise en service de l'application des convives : à faire dans Innovorder"
 "GET /guest-app/brands/{brandId}/status" = "mise en service de l'application des convives : à faire dans Innovorder"
 "POST /customers/transactions" = "crédit d'un solde repris par balance_transaction_create (POST /transactions/ewallet)"
+"GET /reports/treasury" = "servi par un hôte de production à part, sans adresse de préproduction documentée : le jeton d'une préproduction partirait en production"
 "GET /v1/ereporting/export" = "mêmes chiffres que ereporting_report_get, en un fichier qui peut demander 150 secondes : au-delà du délai d'un appel (30 secondes)"
 
 [labels_fr]
@@ -611,7 +605,6 @@ dish_rating_summary_list = "Lister les notes moyennes des plats"
 ereporting_report_get = "Lire le rapport e-reporting d'une journée"
 ereporting_closure_list = "Lister les clôtures de caisse d'une journée"
 ereporting_closure_order_list = "Lister les commandes d'une clôture de caisse"
-treasury_report_get = "Lire le rapport de trésorerie d'une période"
 
 [labels_en]
 address_create = "Create a customer address"
@@ -750,7 +743,6 @@ dish_rating_summary_list = "List average dish ratings"
 ereporting_report_get = "Get the e-reporting report of a day"
 ereporting_closure_list = "List the cash register closures of a day"
 ereporting_closure_order_list = "List the orders of a cash register closure"
-treasury_report_get = "Get the treasury report of a period"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -819,7 +811,6 @@ treasury_report_get = "Get the treasury report of a period"
 "GET /pricing_rules" = "pricing_rule_list"
 "GET /pricing_rules/{pricingRuleId}" = "pricing_rule_get"
 "GET /promocodes" = "coupon_list"
-"GET /reports/treasury" = "treasury_report_get"
 "GET /restaurants/{restaurantId}" = "restaurant_get"
 "GET /restaurants/{restaurantId}/kitchen_display" = "kitchen_display_get"
 "GET /restaurants/{restaurantId}/legal" = "restaurant_legal_get"

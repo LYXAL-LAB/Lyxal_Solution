@@ -2638,7 +2638,7 @@ compte créé, aucune API appelée avec des identifiants : essais réels à l'é
 | `lightspeed_retail` (X-Series) | blocs OpenAPI de la référence réunis, non recopiés (adresse et empreinte) | OAuth 2.0 par code, ou jeton personnel ; boutique en étiquette d'adresse | 196, dont 102 lectures ; 2 écrites à la main ; 22 exclues |
 | `lightspeed_restaurant` (K-Series) | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | OAuth 2.0 par code ; environnement de production ou d'essai | 72, dont 50 lectures ; 2 écrites à la main ; 18 exclues |
 | `thefork` | OpenAPI des pages de l'éditeur réunies, non recopiées (adresse et empreinte) | connexion d'application (`oauth2_client_credentials`, champ `audience`) | 17, dont 12 lectures ; 2 écrites à la main ; 6 exclues |
-| `innovorder` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | identifiant et mot de passe d'intégration (`session`) ; production ou préproduction | 139, dont 85 lectures ; 2 écrites à la main ; 303 exclues |
+| `innovorder` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | identifiant et mot de passe d'intégration (`session`) ; production ou préproduction | 138, dont 84 lectures ; 2 écrites à la main ; 304 exclues |
 | `hubrise` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | OAuth 2.0 par code, jeton en `X-Access-Token` | 62, dont 39 lectures ; 2 écrites à la main ; 2 exclues |
 
 **À savoir avant de proposer un connecteur à un client.**
@@ -2880,7 +2880,7 @@ qui offrent une entrée de page sans suite déclarée (plan §17.60).
   suivante repart de la dernière date rendue. Reste une limite : plus de 100 éléments de la même date, à la milliseconde pour GitLab
   et à la seconde pour Sage, sont lus par numéro de page.
 * **`innovorder`.** Trois services de plus : réservations d'un restaurant, messages et notes des convives, rapports comptables
-  (e-reporting d'une journée, clôtures de caisse, trésorerie). Confirmer ou annuler une réservation, supprimer un créneau et publier
+  (e-reporting d'une journée, clôtures de caisse et leurs commandes). Confirmer ou annuler une réservation, supprimer un créneau et publier
   un message sont des écritures sensibles : le convive les voit. Les notes des plats portent le nom du convive.
 * **Dans Innovorder**, le numéro de l'application des convives (`deployment_id`) se lit dans le back-office : aucune opération n'en
   donne la liste. Réservations, messages et notes demandent un compte de l'enseigne, pas d'un restaurant. Un restaurant fermé ne rend
@@ -2893,14 +2893,14 @@ qui offrent une entrée de page sans suite déclarée (plan §17.60).
   (trois listes du blog), `google` (`books_layer_list`), `guesty` (vues, voyageurs, avis), `cloudbeds` (`group_note_list`) ;
 * `sage_accounting` : ordre de la liste triée par `updated_at` ;
 * `innovorder` : place des éléments et du total de `reservation_list` et de `dish_rating_list`, décrits en prose ; réponses des règles et
-  des créneaux, non décrites ; rapport de trésorerie accepté avec le jeton de la même session.
+  des créneaux, non décrites.
 
 ## Décisions prises au lot F7 (à valider par le CTO)
 
 | N° | Sujet | Décision |
 | :-: | :--- | :--- |
 | 1 | Déclencheurs de `gitlab` et `sage_accounting` | Page suivante relue depuis la dernière date rendue, plutôt que le parcours par clé de GitLab : même règle pour les deux, sites anciens compris |
-| 2 | Innovorder, trésorerie | Hôte `io-data-platform-prod-9666874309.europe-west1.run.app` ajouté aux hôtes déclarés : il est nommé dans la documentation d'Innovorder, qui n'en donne aucun pour la préproduction. Le jeton de la session lui est envoyé pour cette seule lecture |
+| 2 | Innovorder, trésorerie | Rapport exclu : il est servi par un hôte de production à part, sans adresse de préproduction documentée, et le jeton d'une préproduction y partirait. À reprendre si Innovorder donne cette adresse |
 | 3 | Innovorder, export e-reporting | Exclu : jusqu'à 150 secondes, alors qu'un appel s'arrête à 30. Les mêmes chiffres se lisent jour par jour |
 
 ## Connecteurs du lot P9 : hôtellerie et location saisonnière

@@ -8,7 +8,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Source : https://developers.innovorder.io/llms-full.txt (référence du 2026-12-23 lue le 2026-12-31, ramenée à OpenAPI depuis ses exemples)
 * Licence de la spécification : aucune : non recopiée dans le dépôt (empreinte dans coverage.md)
 * Version du connecteur : `0.1.0`
-* Opérations : 137 générées, 303 exclues
+* Opérations : 136 générées, 304 exclues
 
 ## Opérations couvertes
 
@@ -106,7 +106,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `reports` | `ereporting_closure_list` | `GET /v1/ereporting/closures` | read | — | json_pointer |
 | `reports` | `ereporting_closure_order_list` | `GET /v1/ereporting/closures/{closureId}/orders` | read | cursor_param | json_pointer |
 | `reports` | `ereporting_report_get` | `GET /v1/ereporting/reports` | read | — | json_pointer |
-| `reports` | `treasury_report_get` | `GET /reports/treasury` | read | — | json_pointer |
 | `reservations` | `reservation_list` | `GET /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}` | read | offset_limit | json_pointer |
 | `reservations` | `reservation_rule_get` | `GET /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/settings` | read | — | json_pointer |
 | `reservations` | `reservation_rule_update` | `PUT /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/settings` | write | — | json_pointer |
@@ -286,6 +285,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `GET /promotional_banners/restaurant/{restaurantId}/active` | présentation des commandes en ligne et des bornes : à régler dans Innovorder | réglages |
 | `GET /report_generation` | fichier envoyé ou rendu, ou adresse de téléchargement signée | réglages |
 | `GET /report_generation/{reportGenerationId}/signed-url` | fichier envoyé ou rendu, ou adresse de téléchargement signée | réglages |
+| `GET /reports/treasury` | servi par un hôte de production à part, sans adresse de préproduction documentée : le jeton d'une préproduction partirait en production | réglages |
 | `GET /restaurants` | ancienne forme : version 2 reprise | réglages |
 | `GET /restaurants/v2/list` | subventions et droits d'admission : à régler dans Innovorder | réglages |
 | `GET /restaurants/{restaurantId}/attendance` | autre forme de lecture d'une commande | réglages |
@@ -469,10 +469,10 @@ Première génération (version `0.1.0`, spécification `2026-12-23`).
 ## Points à relire
 
 - [x] `auth` : moyens session : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai account_whoami ; « qui suis-je » account_whoami
-- [x] `cases` : order_cancel : entrées du cas fixées par les réglages (cancellation_reason, cancellation_reason_description) ; textes d'exemple remplacés par des textes fictifs ([cases.replace]) : 1
+- [x] `cases` : order_cancel : entrées du cas fixées par les réglages (cancellation_reason, cancellation_reason_description)
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
 - [x] `i18n` : clés lyxal_i18n connect.innovorder.name, connect.innovorder.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
-- [x] `inputs` : POST /brands/{brandId}/customers : propriétés du corps non reprises (réglages [inputs.body_omitted]) : confirmPassword, password ; order_create.cart[].steps[].products[] : objet de plus de 4 niveaux, taille sérialisée bornée ; order_list.limit : valeur par défaut 100 (réglages [inputs.defaults]) ; order_list.offset : texte de la spécification lu comme un entier (réglages [inputs] integers) ; order_list.phone_number : règle phone déduite du nom ; treasury_report_get.export_json : valeur par défaut true (réglages [inputs.defaults])
+- [x] `inputs` : POST /brands/{brandId}/customers : propriétés du corps non reprises (réglages [inputs.body_omitted]) : confirmPassword, password ; order_create.cart[].steps[].products[] : objet de plus de 4 niveaux, taille sérialisée bornée ; order_list.limit : valeur par défaut 100 (réglages [inputs.defaults]) ; order_list.offset : texte de la spécification lu comme un entier (réglages [inputs] integers) ; order_list.phone_number : règle phone déduite du nom
 - [x] `license` : licence de la spécification : aucune : non recopiée dans le dépôt (empreinte dans coverage.md)
 - [x] `output` : 10 succès dont la description ne dit pas le contenu, rendus tels quels sauf une page HTML (output.format any) : communication_publish, communication_update, dish_rating_summary_list, reservation_rule_get, reservation_rule_update, reservation_slot_create, reservation_slot_delete, reservation_slot_list, reservation_slot_update, reservation_status_update ; ereporting_closure_list : réponse entière (date à côté de closures)
 - [x] `pagination` : 6 listes sans maximum connu de taille de page, terminées sur une page vide : balance_history_list, balance_transaction_list, category_list, loyalty_card_list, product_list, step_list ; address_list : liste sans pagination reconnue (none) ; brand_pickup_point_list : liste sans pagination reconnue (none) ; consumption_mode_list : liste sans pagination reconnue (none) ; coupon_list : liste sans pagination reconnue (none) ; customer_metadata_get : liste sans pagination reconnue (none) ; entrance_fee_list : liste sans pagination reconnue (none) ; grant_list : liste sans pagination reconnue (none) ; kitchen_ticket_list : liste sans pagination reconnue (none) ; menu_list : liste sans pagination reconnue (none) ; payment_method_list : liste sans pagination reconnue (none) ; pos_device_list : liste sans pagination reconnue (none) ; pricing_rule_list : liste sans pagination reconnue (none) ; restaurant_group_list : liste sans pagination reconnue (none) ; restaurant_list : liste sans pagination reconnue (none) ; restaurant_pickup_point_list : liste sans pagination reconnue (none) ; shift_list : liste sans pagination reconnue (none) ; sku_list : liste sans pagination reconnue (none) ; table_layout_list : liste sans pagination reconnue (none) ; tag_list : liste sans pagination reconnue (none) ; transaction_reason_list : liste sans pagination reconnue (none)
