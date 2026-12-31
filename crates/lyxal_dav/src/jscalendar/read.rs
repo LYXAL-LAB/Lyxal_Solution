@@ -8,7 +8,9 @@ use super::{
     event::{self, length_text, when, zone_said},
     kept::{add, path, Kept},
     overrides::patch,
-    rule, EventObject, FixedDates,
+    rule,
+    trace::SeriesTrace,
+    EventObject, FixedDates,
 };
 use crate::{
     ical::{
@@ -127,7 +129,9 @@ fn read_series<'c>(
     let masters = series.masters.iter().map(|master| master.event.id);
     let overrides = series.overrides.iter().map(|one| one.event.id);
     let undated = series.undated.iter().map(|(id, _)| *id);
-    let privacy = reader.privacy(masters.chain(overrides).chain(undated));
+    let all: Vec<ComponentId> = masters.chain(overrides).chain(undated).collect();
+    let privacy = reader.privacy(all.iter().copied());
+    let known = objects.len();
     let first = series
         .masters
         .first()
@@ -163,6 +167,9 @@ fn read_series<'c>(
     }
     for (id, component) in alone {
         objects.push((*id, read_undated(reader, *id, component, privacy)));
+    }
+    for (_, object) in objects.iter_mut().skip(known) {
+        object.trace.all.clone_from(&all);
     }
 }
 
@@ -204,9 +211,14 @@ fn read_undated<'c>(
         }
         draft.kept.line(entry);
     }
+    let (object, main) = draft.finish(false);
     EventObject {
-        object: draft.finish(false),
+        object,
         fixed,
+        trace: SeriesTrace {
+            main,
+            ..SeriesTrace::default()
+        },
     }
 }
 
@@ -248,9 +260,14 @@ fn read_alone<'c>(
         draft.put("recurrenceIdTimeZone", zone);
     }
     extra_dates(&mut draft, component);
+    let (object, main) = draft.finish(false);
     Some(EventObject {
-        object: draft.finish(false),
+        object,
         fixed: exception.following.then_some(FixedDates::ThisAndFuture),
+        trace: SeriesTrace {
+            main,
+            ..SeriesTrace::default()
+        },
     })
 }
 
@@ -339,11 +356,16 @@ fn read_master<'c>(
     let mut draft = reader.draft(*id, component, privacy);
     let unknown = has_unknown_start(reader, master);
     let named = when(reader, &mut draft, component, &master.event, unknown);
-    let mut object = draft.finish(false);
+    let (mut object, main) = draft.finish(false);
+    let mut trace = SeriesTrace {
+        main,
+        ..SeriesTrace::default()
+    };
     if !master.recurring {
         return Some(EventObject {
             object,
             fixed: None,
+            trace,
         });
     }
     let mut dates = Dates {
@@ -392,25 +414,29 @@ fn read_master<'c>(
         following |= exception.following;
         object.insert("start".into(), key.as_str().into());
         let max_path = reader.options.limits.max_path_bytes;
-        let patch = patch(
-            &object,
-            &wanted.finish(false),
-            max_path,
-            reader.context.budget,
-        );
+        let (wanted, found) = wanted.finish(false);
+        trace.exceptions.insert(key.clone(), found);
+        let patch = patch(&object, &wanted, max_path, reader.context.budget);
         dates.overrides.insert(key, patch.into());
     }
     object.insert("start".into(), dates::show(start, unknown).local.into());
-    read_excluded(reader, component, &mut dates);
+    read_excluded(reader, component, &mut dates, &mut trace);
     let length = object.get("duration").cloned();
-    read_dates(reader, component, master, length.as_ref(), &mut dates);
+    read_dates(
+        reader,
+        component,
+        master,
+        length.as_ref(),
+        &mut dates,
+        &mut trace,
+    );
     if let Some(rule) = rule {
         object.insert("recurrenceRule".into(), rule.into());
     }
     if !dates.overrides.is_empty() {
         object.insert(OVERRIDES.into(), dates.overrides.into());
     }
-    add(&mut object, dates.kept);
+    add(&mut object, &mut trace.main, dates.kept);
     let fixed = if !dates.exact {
         Some(FixedDates::ExtraRules)
     } else if following {
@@ -418,7 +444,11 @@ fn read_master<'c>(
     } else {
         (!all_named).then_some(FixedDates::UnknownZone)
     };
-    Some(EventObject { object, fixed })
+    Some(EventObject {
+        object,
+        fixed,
+        trace,
+    })
 }
 
 /// Première règle lisible ; les autres lignes sont gardées.
@@ -461,16 +491,23 @@ fn parse(entry: &Entry) -> Option<Rule> {
 }
 
 /// Dates retirées. Une exception l'emporte sur elles.
-fn read_excluded<'c>(reader: &mut Reader<'c, '_>, component: &'c Component, dates: &mut Dates<'_>) {
+fn read_excluded<'c>(
+    reader: &mut Reader<'c, '_>,
+    component: &'c Component,
+    dates: &mut Dates<'_>,
+    trace: &mut SeriesTrace,
+) {
     for entry in component.entries_named(&Property::Exdate) {
         let mut said = true;
-        for value in entry.values() {
+        for (rank, value) in entry.values().iter().enumerate() {
             let Some(date) = reader.context.moment(entry, value) else {
                 said = false;
                 continue;
             };
             said &= dates.has_key(&date);
             let key = dates.key(&reader.context, &date);
+            let place = entry.line().map(|line| (key.clone(), line, rank));
+            trace.excluded.extend(place);
             dates
                 .overrides
                 .entry(key)
@@ -489,10 +526,11 @@ fn read_dates<'c>(
     master: &Master<'c>,
     series_length: Option<&Json>,
     dates: &mut Dates<'_>,
+    trace: &mut SeriesTrace,
 ) {
     for entry in component.entries_named(&Property::Rdate) {
         let mut said = true;
-        for value in entry.values() {
+        for (rank, value) in entry.values().iter().enumerate() {
             let Some(added) = read_added(&mut reader.context, dates.start, entry, value) else {
                 said = false;
                 continue;
@@ -502,11 +540,16 @@ fn read_dates<'c>(
                 said = false;
                 continue;
             }
+            let place = |key: &str| entry.line().map(|line| (key.to_string(), line, rank));
             let day = added.start.local.div_euclid(crate::civil::DAY);
             if master.excluded_days.contains(&day) && !dates.start.date_only {
+                let hidden = in_series(&reader.context, dates.start, &added.start);
+                let hidden = dates::show(&hidden, dates.unknown).local;
+                trace.added.extend(place(&hidden));
                 continue;
             }
             let key = dates.key(&reader.context, &added.start);
+            trace.added.extend(place(&key));
             // La date écrite en premier compte, avec ou sans durée propre.
             if dates.overrides.contains_key(&key) {
                 continue;

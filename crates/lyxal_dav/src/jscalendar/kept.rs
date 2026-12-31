@@ -2,7 +2,7 @@
 
 //! Propriété `iCalendar` (`ICalComponent`) : ce que JSCalendar ne sait pas dire d'un composant.
 
-use super::jcal;
+use super::{jcal, trace::Trace};
 use crate::{
     ical::{Calendar, Component, ComponentId, Entry},
     json::{escape_token, jcal_params, JsonLimits, Object},
@@ -26,6 +26,7 @@ pub(super) struct Kept {
     components: Vec<Json>,
     converted: Object,
     max_path: usize,
+    pub trace: Trace,
 }
 
 impl Kept {
@@ -36,6 +37,7 @@ impl Kept {
             components: Vec::new(),
             converted: Object::new(),
             max_path: limits.max_path_bytes,
+            trace: Trace::default(),
         }
     }
 
@@ -44,6 +46,7 @@ impl Kept {
         let line = jcal::property(entry);
         let said = line.is_some();
         self.properties.extend(line);
+        self.trace.extras.extend(entry.line().filter(|_| said));
         said
     }
 
@@ -51,11 +54,14 @@ impl Kept {
     pub fn component(&mut self, calendar: &Calendar, id: ComponentId, component: &Component) {
         self.components
             .push(jcal::component(calendar, id, component));
+        self.trace.components.push(id);
     }
 
     /// Paramètres d'une ligne convertie que le JSON ne dit pas, `said` mis à part.
     pub fn params(&mut self, path: String, entry: &Entry, said: &[&str]) {
-        if !rest(entry, said).is_empty() {
+        if rest(entry, said).is_empty() {
+            self.converted_line(path, entry);
+        } else {
             self.source(path, entry, None, said);
         }
     }
@@ -68,11 +74,17 @@ impl Kept {
             return;
         }
         let origin = origin(entry, kind, rest(entry, said));
-        self.converted.insert(path, origin);
+        self.converted.insert(path.clone(), origin);
+        self.converted_line(path, entry);
+    }
+
+    fn converted_line(&mut self, path: String, entry: &Entry) {
+        let line = entry.line().map(|line| (path, line));
+        self.trace.lines.extend(line);
     }
 
     /// `ICalComponent` ; `None` s'il ne dit rien, sauf si `always`.
-    pub fn finish(self, always: bool) -> Option<Json> {
+    pub fn finish(self, always: bool) -> (Option<Json>, Trace) {
         let mut out = Object::new();
         if !self.converted.is_empty() {
             out.insert(CONVERTED.into(), self.converted.into());
@@ -85,17 +97,22 @@ impl Kept {
                 out.insert(name.into(), list.into());
             }
         }
-        (always || !out.is_empty()).then(|| {
+        let kept = (always || !out.is_empty()).then(|| {
             out.insert("@type".into(), "ICalComponent".into());
             out.insert("name".into(), self.name.into());
             out.into()
-        })
+        });
+        (kept, self.trace)
     }
 }
 
 /// Ajoute à un objet fini ce que la lecture de la série a gardé.
-pub(super) fn add(object: &mut Object, more: Kept) {
-    let Some(more) = more.finish(false) else {
+pub(super) fn add(object: &mut Object, trace: &mut Trace, more: Kept) {
+    let (more, found) = more.finish(false);
+    trace.lines.extend(found.lines);
+    trace.extras.extend(found.extras);
+    trace.components.extend(found.components);
+    let Some(more) = more else {
         return;
     };
     let Some(Json::Object(kept)) = object.get_mut(ICALENDAR) else {
@@ -116,7 +133,7 @@ pub(super) fn add(object: &mut Object, more: Kept) {
 }
 
 /// Paramètres que rien d'autre ne dit.
-fn rest(entry: &Entry, said: &[&str]) -> Object {
+pub(super) fn rest(entry: &Entry, said: &[&str]) -> Object {
     let is_said = |param: &&Param| {
         let mut names = ["VALUE", "JSID"].iter().chain(said);
         names.any(|name| param.is(name))

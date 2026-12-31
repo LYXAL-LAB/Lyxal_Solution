@@ -25,6 +25,7 @@ fn files(folder: &Path, extension: Option<&str>) -> Vec<PathBuf> {
 /// Agendas lus, et ceux dont les dates ont été comparées.
 fn check_files(paths: &[PathBuf]) -> (usize, usize) {
     let (mut read, mut compared) = (0, 0);
+    let mut failed = Vec::new();
     for path in paths {
         // Un fuzz en cours remplace ses entrées.
         let Ok(bytes) = std::fs::read(path) else {
@@ -35,9 +36,12 @@ fn check_files(paths: &[PathBuf]) -> (usize, usize) {
         };
         read += 1;
         let result = std::panic::catch_unwind(|| check(&parsed.value));
-        assert!(result.is_ok(), "{}", path.display());
+        if result.is_err() {
+            failed.push(path);
+        }
         compared += usize::from(result.unwrap_or_default());
     }
+    assert!(failed.is_empty(), "{failed:#?}");
     (read, compared)
 }
 

@@ -9,7 +9,7 @@ use crate::{
 use serde_json::Value as Json;
 
 /// Propriétés qu'un patch ne change pas (§4.3.5) : celles de la série valent pour l'exception.
-const SERIES_ONLY: [&str; 13] = [
+pub(super) const SERIES_ONLY: [&str; 13] = [
     "@type",
     "method",
     "organizerCalendarAddress",

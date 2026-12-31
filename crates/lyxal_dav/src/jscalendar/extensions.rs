@@ -3,8 +3,9 @@
 //! `JSPROP` : propriétés JSCalendar qu'aucune ligne iCalendar ne sait dire (§4.2.5).
 
 use super::{
-    draft::filled,
+    draft::{filled, Draft},
     read::Reader,
+    trace::Trace,
     validate::{EVENT, PARTICIPANT},
 };
 use crate::{
@@ -51,22 +52,28 @@ const RESERVED: [&str; 24] = [
 /// ensemble qui ne s'applique pas l'est tout entier. Une propriété déjà lue l'emporte.
 pub(super) fn apply<'c>(
     reader: &mut Reader<'c, '_>,
-    object: &mut Object,
+    draft: &mut Draft,
     lines: &[&'c Entry],
     kind: &Type,
 ) {
+    let Draft { object, kept, .. } = draft;
+    let (mut found, mut ignored) = (Vec::new(), Vec::new());
     let limits = reader.options.limits;
     let mut patch = Object::new();
     let mut broken = None;
     for entry in lines {
         match read(entry, object, kind, limits) {
-            Some((path, _)) if patch.contains_key(&path) => broken = Some(*entry),
-            Some((path, Some(value))) if patch.len() < limits.max_extensions => {
-                patch.insert(path, value);
+            Some((path, Some(value)))
+                if patch.len() < limits.max_extensions && !patch.contains_key(&path) =>
+            {
+                patch.insert(path.clone(), value);
+                found.extend(entry.line().map(|line| (path, line)));
+                continue;
             }
-            Some((_, None)) => {}
+            Some((path, None)) if !patch.contains_key(&path) => {}
             _ => broken = Some(*entry),
         }
+        ignored.extend(entry.line());
     }
     if !patch.is_empty() {
         let mut extended = object.clone();
@@ -81,8 +88,14 @@ pub(super) fn apply<'c>(
             *object = extended;
         } else {
             broken = broken.or(lines.first().copied());
+            ignored.extend(found.drain(..).map(|(_, line)| line));
         }
     }
+    kept.trace = Trace {
+        applied: found,
+        ignored,
+        ..std::mem::take(&mut kept.trace)
+    };
     if let Some(entry) = broken {
         reader
             .context
@@ -112,7 +125,7 @@ fn read(
     Some((pointer.into(), value))
 }
 
-fn is_reserved(path: &[String], kind: &Type) -> bool {
+pub(super) fn is_reserved(path: &[String], kind: &Type) -> bool {
     let path: Vec<&str> = path.iter().map(String::as_str).collect();
     let attendee = |name: &str| PARTICIPANT.field(name).is_some() || name == "@type";
     if kind.name == EVENT.name {

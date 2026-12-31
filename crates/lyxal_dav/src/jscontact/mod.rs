@@ -19,7 +19,8 @@ mod write;
 
 use crate::{
     json::{
-        self, check_received, ConvertError, JsonLimits, Object, ReadOptions, Shape, WriteOptions,
+        self, check_received, widened, ConvertError, JsonLimits, Object, ReadOptions, Shape,
+        WriteOptions,
     },
     text::Edit,
     vcard::{parse_vcards, Vcard, ANNIVERSARY_LABEL},
@@ -275,34 +276,6 @@ impl<'a> CardView<'a> {
             ..self.options
         };
         Ok((edits, read::read(&card, &options, &mut Vec::new())?))
-    }
-}
-
-/// Une carte lue peut dire plus que ce qu'un client a le droit d'envoyer de neuf : elle ne bloque
-/// pas sa propre modification.
-fn widened(limits: &JsonLimits, read: &Object) -> JsonLimits {
-    let size: usize = read
-        .iter()
-        .map(|(name, value)| name.len() + bytes(value))
-        .sum();
-    JsonLimits {
-        max_received_bytes: limits
-            .max_received_bytes
-            .max(size + limits.max_received_bytes),
-        ..limits.clone()
-    }
-}
-
-/// Octets des textes et des clés ; l'imbrication d'un objet lu est bornée.
-fn bytes(value: &Value) -> usize {
-    match value {
-        Value::String(text) => text.len(),
-        Value::Array(items) => items.iter().map(bytes).sum(),
-        Value::Object(fields) => fields
-            .iter()
-            .map(|(name, value)| name.len() + bytes(value))
-            .sum(),
-        Value::Null | Value::Bool(_) | Value::Number(_) => 0,
     }
 }
 

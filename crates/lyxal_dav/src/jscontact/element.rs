@@ -14,7 +14,7 @@ use super::{
     },
 };
 use crate::{
-    json::{self, Blobs, ConvertError, Object, Rejected, Shape},
+    json::{self, Blobs, ConvertError, Object, Shape},
     text::Param,
     vcard::{is_uri, Binary, Entry, PartialDate, Property, Value, ValueType},
 };
@@ -509,7 +509,7 @@ pub(super) fn write(
             Some(id) => {
                 let media_type = str_of(element, "mediaType");
                 let content = json::write_content(blobs, id, media_type);
-                let unknown = || ConvertError::UnknownBlob(Rejected::new(spec.top()));
+                let unknown = || ConvertError::unknown_blob(spec.top());
                 Some(Value::Binary(content.ok_or_else(unknown)?))
             }
             None => written_uri(element, "uri").map(|value| match value {

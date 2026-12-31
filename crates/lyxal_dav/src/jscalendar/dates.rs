@@ -51,7 +51,7 @@ pub(super) fn is_unknown(context: &Context<'_, '_>, entry: &Entry) -> bool {
 }
 
 /// Nom IANA d'un fuseau.
-fn zone_name(zone: &Zone) -> Option<String> {
+pub(super) fn zone_name(zone: &Zone) -> Option<String> {
     match zone {
         Zone::Utc => Some(UTC.into()),
         Zone::Iana(zone) => zone.iana_name().map(str::to_string),

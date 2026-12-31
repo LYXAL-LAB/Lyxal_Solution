@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! JSCalendar 2.0 (`draft-ietf-calext-jscalendarbis-25`) et iCalendar, selon
-//! `draft-ietf-calext-jscalendar-icalendar-33` (écrit pour Lyxal) : lecture des `VEVENT`.
+//! `draft-ietf-calext-jscalendar-icalendar-33` (écrit pour Lyxal) : `VEVENT` seulement.
 //!
-//! Le texte iCalendar fait foi. Les dates viennent de [`crate::recur`] : le JSON dit les mêmes
+//! Le texte iCalendar fait foi : un événement modifié en JSON garde toutes les lignes que la
+//! modification ne vise pas. Les dates viennent de [`crate::recur`] : le JSON dit les mêmes
 //! occurrences que l'agenda, ou dit qu'il ne les montre pas toutes ([`EventObject::fixed_dates`]).
 
 mod alarm;
@@ -19,20 +20,34 @@ mod people;
 mod places;
 mod read;
 mod rule;
+mod trace;
 mod validate;
+mod write;
 
 use crate::{
     ical::Calendar,
-    json::{check_rendered, ConvertError, JsonLimit, Object, ReadOptions, Shape},
-    tz::ZoneResolver,
+    json::{check_rendered, ConvertError, JsonLimit, Object, ReadOptions, Shape, WriteOptions},
+    text::Edit,
+    tz::{Zone, ZoneResolver},
     Budget, Parsed,
 };
 use kept::ICALENDAR;
 
 /// Événements d'un texte, vus en JSCalendar.
-#[derive(Debug, Clone)]
-pub struct EventView {
+#[derive(Clone)]
+pub struct EventView<'a> {
+    calendar: &'a Calendar,
+    default_zone: Zone,
+    options: ReadOptions<'a>,
     objects: Vec<EventObject>,
+}
+
+impl std::fmt::Debug for EventView<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EventView")
+            .field("objects", &self.objects)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Un événement : une série et ses exceptions, ou une exception reçue sans sa série. `Debug`
@@ -41,6 +56,7 @@ pub struct EventView {
 pub struct EventObject {
     object: Object,
     fixed: Option<FixedDates>,
+    trace: trace::SeriesTrace,
 }
 
 /// Pourquoi l'objet ne montre pas toutes les dates de la série. Seul le reste (titre, lieu,
@@ -66,16 +82,16 @@ impl std::fmt::Debug for EventObject {
     }
 }
 
-impl EventView {
+impl<'a> EventView<'a> {
     /// Lit les `VEVENT` d'un agenda, dans l'ordre du texte ; aucun objet s'il n'y en a pas.
     ///
     /// Un budget épuisé est une erreur, jamais un résultat partiel. Au-delà de 64 Kio de texte, à
     /// appeler hors de la boucle asynchrone.
     pub fn read(
-        calendar: &Calendar,
-        zones: &ZoneResolver<'_>,
+        calendar: &'a Calendar,
+        zones: &ZoneResolver<'a>,
         budget: &mut Budget,
-        options: &ReadOptions<'_>,
+        options: &ReadOptions<'a>,
     ) -> Result<Parsed<Self>, ConvertError> {
         let read = read::read(calendar, zones, budget, options);
         if budget.is_exhausted() {
@@ -92,6 +108,9 @@ impl EventView {
         }
         Ok(Parsed {
             value: Self {
+                calendar,
+                default_zone: zones.default_zone().clone(),
+                options: *options,
                 objects: read.value,
             },
             diagnostics: read.diagnostics,
@@ -103,6 +122,33 @@ impl EventView {
     pub fn objects(&self) -> &[EventObject] {
         &self.objects
     }
+
+    /// Éditions de l'agenda qui font dire `wanted` à l'objet de ce rang : l'objet complet modifié,
+    /// ou l'objet public. Un `iCalendar` absent n'est pas touché. Vide si rien ne change.
+    ///
+    /// Tout ou rien : le texte produit est relu, et la première propriété qu'il dirait autrement
+    /// est refusée. Des dates figées ([`EventObject::fixed_dates`]) le restent. `updated` et
+    /// `sequence` sont l'affaire de l'appelant.
+    ///
+    /// À appeler hors de la boucle asynchrone au-delà de 64 Kio.
+    pub fn edits(
+        &self,
+        object: usize,
+        wanted: &Object,
+        budget: &mut Budget,
+    ) -> Result<Vec<Edit>, ConvertError> {
+        write::edits(self, object, wanted, budget, false)
+    }
+}
+
+/// Agenda d'un événement neuf : le `VEVENT`, ses exceptions et ses fuseaux. `start` est exigé ;
+/// l'appelant pose `updated`, que la RFC 5545 exige aussi.
+pub fn write_event(
+    wanted: &Object,
+    options: &WriteOptions<'_>,
+    budget: &mut Budget,
+) -> Result<String, ConvertError> {
+    write::write_event(wanted, options, budget)
 }
 
 impl EventObject {

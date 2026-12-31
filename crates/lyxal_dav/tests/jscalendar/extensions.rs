@@ -8,7 +8,8 @@ const START: &str = "DTSTART:20260101T100000Z\nSUMMARY:x\n";
 
 /// Objet, et vrai si une ligne a été écartée.
 fn extended(lines: &str) -> (Object, bool) {
-    let (view, kinds) = read(&event(&format!("{START}{lines}"))).unwrap();
+    let calendar = event(&format!("{START}{lines}"));
+    let (view, kinds) = read(&calendar).unwrap();
     let broken = kinds.contains(&DiagnosticKind::InvalidExtensions);
     (view.objects()[0].object().clone(), broken)
 }

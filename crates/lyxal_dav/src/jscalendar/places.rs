@@ -8,6 +8,7 @@ use super::{
     kept::path,
     links::link,
     read::Reader,
+    trace::Trace,
     validate::LOCATION,
 };
 use crate::{
@@ -94,11 +95,11 @@ pub(super) fn read<'c>(
     }
     for (id, child) in children {
         let (key, place) = detailed_place(reader, draft, id, child);
-        let named = place.get("name").and_then(Json::as_str);
+        let named = place.0.get("name").and_then(Json::as_str);
         if named.is_some() && named == main_name.as_deref() && !draft.object.contains_key(MAIN) {
             draft.put(MAIN, key.as_str());
         }
-        draft.insert(LOCATIONS, &key, place);
+        draft.child(LOCATIONS, &key, place);
     }
 }
 
@@ -129,9 +130,10 @@ fn detailed_place<'c>(
     event: &mut Draft,
     id: ComponentId,
     component: &'c Component,
-) -> (String, Object) {
+) -> (String, (Object, Trace)) {
     let calendar = reader.context.calendar;
     let mut draft = Draft::new("Location", "vlocation", reader.options.limits);
+    draft.kept.trace.id = Some(id);
     let mut types = Vec::new();
     let mut extensions = Vec::new();
     let has_coordinates = find(component, "COORDINATES").and_then(filled).is_some();
@@ -193,7 +195,7 @@ fn detailed_place<'c>(
     for (id, child) in calendar.children(id) {
         draft.kept.component(calendar, id, child);
     }
-    extensions::apply(reader, &mut draft.object, &extensions, &LOCATION);
+    extensions::apply(reader, &mut draft, &extensions, &LOCATION);
     let name = draft
         .object
         .get("name")

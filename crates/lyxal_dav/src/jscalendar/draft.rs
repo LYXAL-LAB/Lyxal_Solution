@@ -2,7 +2,10 @@
 
 //! Objet en construction : un événement, un lieu, un participant ou une alarme.
 
-use super::kept::{Kept, ICALENDAR};
+use super::{
+    kept::{path, Kept, ICALENDAR},
+    trace::Trace,
+};
 use crate::{
     ical::{Component, Entry, Property, Value},
     json::{is_id, JsonLimits, Object},
@@ -48,16 +51,32 @@ impl Draft {
             return key.into();
         }
         if is_free(&derived) {
+            if wanted.is_some() {
+                self.loose(collection, &derived);
+            }
             return derived;
         }
         let rank = self.ranks.entry((collection, derived.clone())).or_insert(1);
-        loop {
+        let key = loop {
             *rank += 1;
             let key = format!("{derived}-{rank}");
             if is_free(&key) {
-                return key;
+                break key;
             }
-        }
+        };
+        self.loose(collection, &key);
+        key
+    }
+
+    fn loose(&mut self, collection: &str, key: &str) {
+        self.kept.trace.loose.push(path(&[collection, key]));
+    }
+
+    /// Élément tiré d'un composant.
+    pub fn child(&mut self, collection: &str, key: &str, (value, trace): (Object, Trace)) {
+        let place = path(&[collection, key]);
+        self.kept.trace.children.insert(place, trace);
+        self.insert(collection, key, value);
     }
 
     /// Collection, créée au besoin.
@@ -76,12 +95,13 @@ impl Draft {
     }
 
     /// Objet fini ; `always` : dit de quel composant il vient, même si rien n'en est gardé.
-    pub fn finish(self, always: bool) -> Object {
+    pub fn finish(self, always: bool) -> (Object, Trace) {
         let mut object = self.object;
-        if let Some(kept) = self.kept.finish(always) {
+        let (kept, trace) = self.kept.finish(always);
+        if let Some(kept) = kept {
             object.insert(ICALENDAR.into(), kept);
         }
-        object
+        (object, trace)
     }
 }
 

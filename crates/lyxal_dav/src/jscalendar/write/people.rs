@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Participants : `ORGANIZER` pour l'organisateur, `ATTENDEE` pour les autres, `PARTICIPANT` pour
+//! ce que ces lignes ne savent pas dire.
+
+use super::{
+    elements::{elements, text},
+    render::{identified, listed, says_text, Child, Kind, Renderer, Result},
+};
+use crate::{
+    address::Address,
+    ical::{Entry, Property, Value},
+    jscalendar::{
+        kept::{path, ICALENDAR},
+        people::{identity, KINDS, ORGANIZER, PARTICIPANTS, ROLES, STATUSES},
+    },
+    json::{derived_id, ConvertError, Object},
+    percent::Encoded,
+    text::Param,
+};
+use serde_json::Value as Json;
+
+/// Dit par un composant `PARTICIPANT`.
+const DETAILS: [&str; 4] = ["description", "descriptionContentType", "links", ICALENDAR];
+/// Dit par un `ATTENDEE`.
+const LINE: [&str; 13] = [
+    "calendarAddress",
+    "name",
+    "email",
+    "sentBy",
+    "kind",
+    "role",
+    "participationStatus",
+    "expectReply",
+    "isOwner",
+    "delegatedFrom",
+    "delegatedTo",
+    "memberOf",
+    "@type",
+];
+
+/// Ligne d'une adresse, et ce qui l'identifie.
+pub(super) fn address(property: Property, uri: &str) -> Option<(Entry, String)> {
+    let entry = Entry::new(property, Value::Uri(uri.into()));
+    let (_, identity) = identity(&entry)?;
+    Some((entry, identity))
+}
+
+pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
+    let refused = || ConvertError::unwritable(PARTICIPANTS);
+    let sender = text(object, "sentBy");
+    let organizer = match text(object, ORGANIZER) {
+        Some(uri) => {
+            let found = address(Property::Organizer, uri);
+            Some(found.ok_or_else(|| ConvertError::unwritable(ORGANIZER))?)
+        }
+        None if sender.is_some() => return Err(ConvertError::unwritable("sentBy")),
+        None => None,
+    };
+    let mut owner = None;
+    let all = object.get(PARTICIPANTS);
+    for (key, person) in all.into_iter().flat_map(elements) {
+        let place = path(&[PARTICIPANTS, key]);
+        let source = path(&[PARTICIPANTS, key, "calendarAddress"]);
+        let uri = text(person, "calendarAddress");
+        let found = match uri {
+            Some(uri) => Some(address(Property::Attendee, uri).ok_or_else(refused)?),
+            None => None,
+        };
+        let identity = found.as_ref().map(|(_, identity)| identity.as_str());
+        let organizes = organizer.as_ref().map(|(_, one)| one.as_str());
+        let is_owner = identity.is_some() && identity == organizes;
+        let known = out.trace.children.get(&place);
+        let has_child = known.is_some()
+            || identity.is_none()
+            || DETAILS.iter().any(|name| person.contains_key(*name));
+        // Ce que `ORGANIZER`, ou un composant seul, dit déjà.
+        let is_plain = |name: &String| match name.as_str() {
+            "@type" | "calendarAddress" | "name" => true,
+            "isOwner" | "email" => is_owner,
+            "sentBy" => is_owner && text(person, name) == sender,
+            name => !LINE.contains(&name),
+        };
+        let plain = person.keys().all(is_plain);
+        let has_line =
+            found.is_some() && (out.trace.has(&source) || !plain || !(is_owner || known.is_some()));
+        if !has_line && !plain {
+            return Err(refused());
+        }
+        let own_name = known.is_some_and(|known| known.has("name"));
+        if let Some((entry, identity)) = found.filter(|_| has_line) {
+            let entry = attendee(entry, person, is_owner, own_name)?;
+            let entry = identified(entry, key, &derived_id("ATTENDEE", &identity));
+            out.line(&source, &source, entry);
+        }
+        if is_owner && owner.is_none() {
+            owner = Some((key, person, has_line));
+        }
+        if has_child {
+            let mut details = person.clone();
+            let named = (has_line || is_owner) && !own_name;
+            details.retain(|name, _| match name.as_str() {
+                "calendarAddress" => true,
+                "name" => !named,
+                name => !LINE.contains(&name),
+            });
+            let derived = match uri.and_then(|uri| address(Property::Attendee, uri)) {
+                Some((_, identity)) => derived_id("ATTENDEE", &identity),
+                None => derived_id("PARTICIPANT", text(person, "name").unwrap_or_default()),
+            };
+            let child = Child {
+                kind: Kind::Person,
+                object: details,
+                key: key.into(),
+                derived,
+                uid: None,
+            };
+            out.out.children.insert(place, child);
+        } else {
+            out.unsaid(&[PARTICIPANTS, key], person, &LINE)?;
+        }
+    }
+    if let Some((mut entry, identity)) = organizer {
+        if let Some((key, person, has_line)) = owner {
+            entry = common(entry, person)?;
+            if !has_line {
+                entry = identified(entry, key, &derived_id("ATTENDEE", &identity));
+            }
+        }
+        if let Some(sender) = sender {
+            entry = sent_by(entry, sender).ok_or_else(|| ConvertError::unwritable("sentBy"))?;
+        }
+        out.line(ORGANIZER, ORGANIZER, entry);
+    }
+    Ok(())
+}
+
+fn common(mut entry: Entry, person: &Object) -> Result<Entry> {
+    let refused = || ConvertError::unwritable(PARTICIPANTS);
+    if let Some(name) = text(person, "name") {
+        entry = entry.with_param(Param::new("CN", name));
+    }
+    if let Some(email) = text(person, "email") {
+        Address::new(email).ok_or_else(refused)?;
+        entry = entry.with_param(Param::new("EMAIL", email));
+    }
+    if let Some(sender) = text(person, "sentBy") {
+        entry = sent_by(entry, sender).ok_or_else(refused)?;
+    }
+    Ok(entry)
+}
+
+fn sent_by(entry: Entry, sender: &str) -> Option<Entry> {
+    Address::new(sender)?;
+    let (local, domain) = sender.rsplit_once('@')?;
+    let uri = format!("mailto:{}@{}", Encoded(local), Encoded(domain));
+    Some(entry.with_param(Param::new("SENT-BY", uri)))
+}
+
+fn attendee(entry: Entry, person: &Object, is_owner: bool, own_name: bool) -> Result<Entry> {
+    let mut entry = common(entry, person)?;
+    if own_name {
+        entry = entry.without_param("CN");
+    }
+    for (param, name, table) in [
+        ("CUTYPE", "kind", KINDS.as_slice()),
+        ("ROLE", "role", ROLES.as_slice()),
+        ("PARTSTAT", "participationStatus", STATUSES.as_slice()),
+    ] {
+        let Some(value) = text(person, name) else {
+            continue;
+        };
+        let known = table.iter().find(|(_, known)| *known == value);
+        let (word, _) = known.ok_or_else(|| ConvertError::unwritable(PARTICIPANTS))?;
+        entry = entry.with_param(Param::new(param, *word));
+    }
+    let is = |name: &str| person.get(name) == Some(&Json::Bool(true));
+    for (param, set) in [
+        ("RSVP", is("expectReply")),
+        ("OWNER", is("isOwner") && !is_owner),
+    ] {
+        if set {
+            entry = entry.with_param(Param::new(param, "TRUE"));
+        }
+    }
+    for (param, name) in [
+        ("DELEGATED-FROM", "delegatedFrom"),
+        ("DELEGATED-TO", "delegatedTo"),
+        ("MEMBER", "memberOf"),
+    ] {
+        entry = listed(entry, param, person.get(name), false);
+    }
+    Ok(entry)
+}
+
+/// Propriété d'un `PARTICIPANT`.
+pub(super) fn component(out: &mut Renderer<'_>, name: &str, value: &Json) -> Result<()> {
+    let refused = || ConvertError::unwritable(PARTICIPANTS);
+    let entry = match name {
+        "name" => {
+            let mut object = Object::new();
+            object.insert("name".into(), value.clone());
+            if !says_text(&object, "name") {
+                return Ok(());
+            }
+            let name = value.as_str().ok_or_else(refused)?;
+            Entry::new(Property::Summary, Value::Text(name.into()))
+        }
+        "calendarAddress" => {
+            let uri = value.as_str().ok_or_else(refused)?;
+            Entry::new(Property::CalendarAddress, Value::Uri(uri.into()))
+        }
+        _ => return out.extension(path(&[name]), value),
+    };
+    out.line(name, name, entry);
+    Ok(())
+}

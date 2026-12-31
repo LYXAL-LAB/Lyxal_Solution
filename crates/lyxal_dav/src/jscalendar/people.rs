@@ -22,22 +22,22 @@ use crate::{
 use serde_json::Value as Json;
 use std::collections::HashMap;
 
-const PARTICIPANTS: &str = "participants";
-const ORGANIZER: &str = "organizerCalendarAddress";
+pub(super) const PARTICIPANTS: &str = "participants";
+pub(super) const ORGANIZER: &str = "organizerCalendarAddress";
 
-const KINDS: [(&str, &str); 4] = [
+pub(super) const KINDS: [(&str, &str); 4] = [
     ("INDIVIDUAL", "individual"),
     ("GROUP", "group"),
     ("RESOURCE", "resource"),
     ("ROOM", "location"),
 ];
-const ROLES: [(&str, &str); 4] = [
+pub(super) const ROLES: [(&str, &str); 4] = [
     ("CHAIR", "chair"),
     ("REQ-PARTICIPANT", "required"),
     ("OPT-PARTICIPANT", "optional"),
     ("NON-PARTICIPANT", "informational"),
 ];
-const STATUSES: [(&str, &str); 5] = [
+pub(super) const STATUSES: [(&str, &str); 5] = [
     ("NEEDS-ACTION", "needs-action"),
     ("ACCEPTED", "accepted"),
     ("DECLINED", "declined"),
@@ -83,7 +83,7 @@ pub(super) fn read<'c>(
 }
 
 /// Adresse écrite, et ce qui l'identifie.
-fn identity(entry: &Entry) -> Option<(String, String)> {
+pub(super) fn identity(entry: &Entry) -> Option<(String, String)> {
     let uri = filled(entry)?;
     let identity = entry.address().map(|address| address.as_str().to_string());
     let identity = identity.unwrap_or_else(|| uri.trim().to_string());
@@ -242,6 +242,7 @@ fn detailed<'c>(
         }
     }
     let mut draft = Draft::new("Participant", "participant", reader.options.limits);
+    draft.kept.trace.id = Some(id);
     let is_attendee = known.is_some();
     if let Some(person) = known {
         draft.object = person;
@@ -290,7 +291,7 @@ fn detailed<'c>(
     for (id, child) in calendar.children(id) {
         draft.kept.component(calendar, id, child);
     }
-    extensions::apply(reader, &mut draft.object, &extensions, &PARTICIPANT);
+    extensions::apply(reader, &mut draft, &extensions, &PARTICIPANT);
     let key = found.unwrap_or_else(|| {
         let derived = match &identity {
             Some((_, (_, identity))) => derived_id("ATTENDEE", identity),
@@ -304,5 +305,5 @@ fn detailed<'c>(
     if let Some((_, (_, identity))) = identity {
         keys.insert(identity, key.clone());
     }
-    event.insert(PARTICIPANTS, &key, draft.finish(true));
+    event.child(PARTICIPANTS, &key, draft.finish(true));
 }

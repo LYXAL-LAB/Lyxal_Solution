@@ -9,6 +9,7 @@ use super::{
     extensions,
     places::component_key,
     read::Reader,
+    trace::Trace,
     validate::ALERT,
 };
 use crate::{
@@ -51,7 +52,7 @@ pub(super) fn read(reader: &mut Reader<'_, '_>, event: &mut Draft, id: Component
     }
     for (key, id, child, entry, trigger) in alarms {
         let alarm = alarm(reader, &keys, id, child, entry, trigger);
-        event.insert(ALERTS, &key, alarm);
+        event.child(ALERTS, &key, alarm);
     }
 }
 
@@ -83,9 +84,10 @@ fn alarm<'c>(
     component: &'c Component,
     first: &'c Entry,
     trigger: Json,
-) -> Object {
+) -> (Object, Trace) {
     let calendar = reader.context.calendar;
     let mut draft = Draft::new("Alert", "valarm", reader.options.limits);
+    draft.kept.trace.id = Some(id);
     draft.put("trigger", trigger);
     let mut extensions = Vec::new();
     for entry in component.entries() {
@@ -138,6 +140,6 @@ fn alarm<'c>(
     for (id, child) in calendar.children(id) {
         draft.kept.component(calendar, id, child);
     }
-    extensions::apply(reader, &mut draft.object, &extensions, &ALERT);
+    extensions::apply(reader, &mut draft, &extensions, &ALERT);
     draft.finish(false)
 }

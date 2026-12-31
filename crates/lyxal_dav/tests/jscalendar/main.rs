@@ -10,6 +10,7 @@ mod draft33;
 mod elements;
 mod extensions;
 mod random;
+mod write;
 
 use common::{calendar, event, paris};
 use lyxal_dav::{
@@ -25,7 +26,7 @@ use std::collections::BTreeSet;
 
 type Object = Map<String, Value>;
 
-fn read(calendar: &Calendar) -> Result<(EventView, Vec<DiagnosticKind>), ConvertError> {
+fn read(calendar: &Calendar) -> Result<(EventView<'_>, Vec<DiagnosticKind>), ConvertError> {
     let zones = ZoneResolver::for_calendar(calendar, &paris());
     let read = EventView::read(
         calendar,
@@ -37,7 +38,7 @@ fn read(calendar: &Calendar) -> Result<(EventView, Vec<DiagnosticKind>), Convert
     Ok((read.value, kinds))
 }
 
-fn view(calendar: &Calendar) -> EventView {
+fn view(calendar: &Calendar) -> EventView<'_> {
     read(calendar).unwrap().0
 }
 
@@ -278,12 +279,14 @@ fn check(calendar: &Calendar) -> bool {
                 .unwrap_or_else(|error| panic!("{error:?} : {patch:#?}\n{text}"));
         }
     }
+    let window = common::window("1990-01-01T00:00:00Z", "2032-01-01T00:00:00Z");
+    write::titles(calendar, &view);
+    write::copies(calendar, &view, &window);
     let fixed = view.objects().iter().any(|one| one.fixed_dates().is_some());
     if fixed || has_lost_exception(calendar) || has_nameless_events(calendar) {
         return false;
     }
     let rebuilt = rebuilt(&view);
-    let window = common::window("1990-01-01T00:00:00Z", "2032-01-01T00:00:00Z");
     let (Some(before), Some(after)) = (
         occurrences(calendar, &window),
         occurrences(&rebuilt, &window),

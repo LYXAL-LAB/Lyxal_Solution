@@ -33,6 +33,7 @@ pub(super) fn read<'c>(
         .budget
         .spend(component.entries().len() as u64);
     let mut draft = Draft::new("Event", "vevent", reader.options.limits);
+    draft.kept.trace.id = Some(id);
     draft.put("version", "2.0");
     draft.put("uid", uid);
     let method = envelope(reader, &mut draft, id);
@@ -153,7 +154,7 @@ pub(super) fn read<'c>(
             draft.kept.component(calendar, id, child);
         }
     }
-    extensions::apply(reader, &mut draft.object, &extensions, &EVENT);
+    extensions::apply(reader, &mut draft, &extensions, &EVENT);
     draft
 }
 
