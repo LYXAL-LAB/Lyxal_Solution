@@ -2780,13 +2780,13 @@ passage. Ni UPS ni Colissimo n'offrent de liste à relire : aucun déclencheur.
 
 **Essais.** Cas rejoués (`recorded_cases_lot_p11_marketplaces`, `_ups`, `_ebay`), un fichier SurrealQL par connecteur.
 
-## Décisions prises au lot P11 (points 1 et 2 validés par le CTO le 2026-12-31, délégation ; les autres à valider)
+## Décisions prises au lot P11 (validées par le CTO le 2026-12-31, délégation)
 
 | N° | Sujet | Décision |
 | :-: | :--- | :--- |
 | 1 | Curseur | Un curseur `next` égal à celui de la page demandée, dans une page non vide, est refusé (`CONNECT_RESPONSE_INVALID`) |
 | 2 | `output.format: "multipart"` | Réponse en plusieurs parties lue en Rust, bornée, à tout statut |
-| 3 | `7bit` et `8bit` | Refusés comme encodage d'une partie : seuls `binary` et `base64` sont admis, un en-tête absent vaut `binary` |
+| 3 | `7bit` et `8bit` | Admis comme encodage d'une partie, contenu tel quel comme `binary` (valeur par défaut de la RFC 2045 ; des serveurs SOAP écrivent `8bit`) ; `quoted-printable` et tout autre refusés |
 | 4 | Shippo | Jeton d'API seul ; adresse de l'étiquette rendue ; webhooks et comptes de transporteur en écriture exclus |
 | 5 | Back Market | Jeton du back-office, déjà encodé ; `User-Agent` propre à chaque marchand non composé (besoin signalé) |
 | 6 | UPS | Aucun déclencheur ni essai de connexion ; cartes bancaires retirées ; interception et enlèvement sensibles |

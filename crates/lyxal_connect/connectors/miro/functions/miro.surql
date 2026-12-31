@@ -79,9 +79,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_miro_v0_board_changes_response($p: obje
         data: { id: $b.id, name: $b.name, created_at: $b.createdAt, modified_at: $b.modifiedAt }
     });
     LET $top = time::format(array::max(array::concat([<datetime> ($p.page.top ?? $since)], array::map($boards, |$b| <datetime> $b.modifiedAt))), "%Y-%m-%dT%H:%M:%SZ");
-    LET $seen = ($p.page.offset ?? 0) + array::len($boards);
-    IF array::len($boards) = 50 AND $seen < 500 {
+    -- Rang demandé, jamais le nombre reçu : le total du service finit la liste, une page peut être courte
+    LET $seen = ($p.page.offset ?? 0) + 50;
+    LET $total = $p.response.body.total;
+    LET $more = IF type::is_int($total) { $seen < $total } ELSE { array::len($boards) = 50 };
+    IF !$first AND $more AND $seen < 500 {
         RETURN fn::result_ok({ output: { items: $items }, next: { offset: $seen, top: $top } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
-} COMMENT "Miro GET /v2/boards : lit la réponse (tableaux modifiés depuis le curseur : clé = tableau et date de modification, type board.created ou board.updated ; curseur = date la plus récente, sur la dernière page ; page suivante = { offset, top } tant qu'une page est pleine, 500 tableaux au plus ; premier passage : curseur seul)" PERMISSIONS FULL;
+} COMMENT "Miro GET /v2/boards : lit la réponse (tableaux modifiés depuis le curseur : clé = tableau et date de modification, type board.created ou board.updated ; curseur = date la plus récente, sur la dernière page ; page suivante = { offset, top } tant que total n'est pas atteint, 500 tableaux au plus ; premier passage : curseur seul)" PERMISSIONS FULL;

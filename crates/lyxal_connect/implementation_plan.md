@@ -6147,7 +6147,7 @@ liste. Validé par le CTO le 2026-12-31 (délégation).
 
 * lecture dans un seul fichier Rust à part, sans dépendance nouvelle, règles partagées avec l'écriture `multipart_*` ; rien de `lyxal_mail_proto` ;
 * séparateur de 1 à 70 caractères (RFC 2046), 8 parties, 16 en-têtes et 8 Kio d'en-têtes par partie, séparateur final exigé, lecture
-  linéaire ; `base64` et `binary` seuls encodages admis ;
+  linéaire ; `7bit`, `8bit` et `binary` rendus tels quels, `base64` décodé, tout autre encodage refusé ;
 * limite de taille sur les octets décodés **et** sur la forme Base64 rendue, temps mesuré à la limite ;
 * mêmes règles quel que soit le statut : le code d'une erreur rendue en plusieurs parties est lu ;
 * `output.redact` avant toute fonction SurrealQL ; noms et types des parties contrôlés et bornés, jamais au journal ;
@@ -6165,7 +6165,44 @@ retour) ; un jeton de renouvellement du vendeur la remplace. Colissimo : environ
 par opération, quatre déclencheurs par interrogation. UPS : ses longueurs minimales et ses maximums de nombres, démentis par ses
 propres exemples (« 03 » sous une longueur de 3), ne sont pas repris. Reste : les essais réels.
 
-**À décider par le CTO** : décisions 3 à 9 du `README.md` (« Décisions prises au lot P11 »).
+**Décisions 3 à 9 du `README.md`** (« Décisions prises au lot P11 ») : validées par le CTO le 2026-12-31 (délégation), la 3
+changée — `7bit` et `8bit` admis, contenu tel quel.
+
+**Besoin cryptographique signalé : signature des messages d'eBay** (« Digital Signatures for APIs », lu le 2026-12-31 ; rien n'est
+écrit). Exigée pour les vendeurs de l'Union européenne et du Royaume-Uni sur toute l'API Finances, `issueRefund` de l'API
+Fulfillment et les remboursements de l'API Post-Order.
+
+* Algorithme : signature de messages HTTP de la RFC 9421, au choix de l'application **Ed25519** (EdDSA, courbe edwards25519) ou
+  RSASSA-PKCS1-v1_5 avec SHA-256 (clé choisie à sa création par l'API Key Management).
+* Texte signé : base de signature de la RFC 9421 §2.5 sur `"content-digest" "x-ebay-signature-key" "@method" "@path" "@authority"`
+  avec `created` (secondes) ; sans corps, `content-digest` est omis. En-têtes envoyés : `Content-Digest: sha-256=:…:` (RFC 9530),
+  `x-ebay-signature-key` (la clé publique en JWE rendue par eBay, recopiée telle quelle : aucun déchiffrement chez nous),
+  `Signature-Input` et `Signature: sig1=:…:`.
+* **`lyxal_crypto` suffit** : `Ed25519SigningKey::import_pkcs8` (eBay rend la clé privée en PKCS#8) puis `sign`, et `sha256` pour
+  l'empreinte du corps ; aucune primitive à ajouter. À faire, sur décision : le schéma RFC 9421 dans `lyxal_outbound`, à côté de
+  `auth::http_signature` (brouillon plus ancien, `rsa-sha256`, texte et en-têtes différents), sa déclaration dans `request_signature`
+  et le rangement de la clé et du JWE dans `lyxal_secrets`. La clé privée n'est rendue qu'une fois par eBay.
+* À confirmer aux essais réels : la lecture par `aws-lc-rs` d'une clé PKCS#8 d'eBay sans clé publique jointe (version 1), et l'écart
+  d'horloge admis sur `created`.
+
+**Reprise : fin d'une liste sur une page courte.** Toutes les fonctions propres ont été relues. Une page de moins d'éléments que
+la limite n'est la dernière que si le service le dit.
+
+| Connecteur | Ce que dit la source | Suite |
+| :--- | :--- | :--- |
+| `miro` `board_changes` | `total` : « If the value of the `total` parameter is higher than the value of the `size`… there are more results » (description OpenAPI) | `total`, rang avancé de la limite |
+| `cloudbeds` `reservation_changes` | `total` de `getReservations`, déjà suivi par `reservation_list` | `total` |
+| `synchroteam` `job_changes` | `recordsTotal`, « total number of records available » (documentation publique) | `recordsTotal` |
+| `gitlab` `issue_changes`, `merge_request_changes` | en-têtes `Link` (`rel="next"`) et `x-next-page` ; certains absents sur GitLab.com (documentation REST) | `Link`, sinon `x-next-page` |
+| `dolibarr` `record_list` | une fiche illisible est sautée après la lecture ; `pagination_data` rend `page_count` (code source, versions 24.0 et `develop`) | `page_count`, sinon page pleine (`bankaccounts`, `boms`, `mos` et versions qui l'ignorent) |
+| `brevo` `email_event_changes`, `vosfactures` `invoice_changes`, `prestashop` `webservice_record_list` | ni total, ni suite, ni page courte annoncés | inchangé |
+| `jotform` listes de réponses | `resultSet.count` est le nombre de la page, aucun total | inchangé |
+| `quickbooks` `record_list` | `maxResults` est le nombre de la page ; total par une seconde requête `count(*)` seulement | inchangé |
+| `smartsheet` `sheet_row_changes` | `totalRowCount` compte toute la feuille, pas les lignes filtrées par `rowsModifiedSince` | inchangé |
+| `innovorder`, `hubrise` | corrigés dans la PR du lot P10 | — |
+
+Un total ou un en-tête absent de la réponse laisse la règle de la page pleine. Les autres fonctions propres suivent déjà un curseur,
+un « encore » ou un total, ou vont jusqu'à la page vide.
 
 **Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex` et
 `fn::validation_iso8601` dans les fonctions propres.

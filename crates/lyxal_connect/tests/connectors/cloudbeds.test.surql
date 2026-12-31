@@ -44,6 +44,16 @@
         AND $ask({ cursor: "2026-01-01 00:00:00", property_ids: "1,2" }, { number: 2, top: "2026-01-02 00:00:00" }) == { sortByRecent: "true", pageSize: "100", pageNumber: "2", modifiedFrom: "2026-01-01 00:00:00", propertyID: "1,2" };
 };
 
+-- test: reservation_changes : total annoncé : une page courte n'est pas la dernière, une page pleine peut l'être
+-- en tant que: runner
+{
+    LET $row = { reservationID: "a", dateModified: "2026-01-04 00:00:00", status: "confirmed" };
+    LET $read = |$size: int, $total: int, $page: any| (fn::connect_op_cloudbeds_v0_reservation_changes_response({ response: { status: 200, headers: {}, body: { success: true, data: array::repeat($row, $size), total: $total } }, input: { cursor: "2026-01-02 00:00:00" }, page: $page, language: "fr" })).data;
+    RETURN ($read(97, 130, NONE)).next == { number: 2, top: "2026-01-04 00:00:00" }
+        AND ($read(30, 130, { number: 2, top: "2026-01-04 00:00:00" })).next IS NONE
+        AND ($read(100, 100, NONE)).next IS NONE AND ($read(100, 100, NONE)).output.cursor = "2026-01-04 00:00:00";
+};
+
 -- test: reservation_changes : premier passage sans rien signaler ; page pleine suivie en gardant la date la plus récente ; curseur à la dernière ; aucun nom
 -- en tant que: runner
 {

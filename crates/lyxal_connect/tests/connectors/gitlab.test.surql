@@ -76,6 +76,18 @@
         AND ($read($full, 9)).next IS NONE AND ($read($full, 9)).output.cursor = "2026-01-15T11:00:00.000Z";
 };
 
+-- test: issue_changes : page suivante lue dans les en-têtes : une page courte n'est pas la dernière, une page pleine peut l'être
+-- en tant que: runner
+{
+    LET $row = { id: 2, iid: 2, title: "Isolation", state: "opened", created_at: "2026-01-15T11:00:00.000Z", updated_at: "2026-01-15T11:00:00.000Z" };
+    LET $read = |$size: int, $headers: object| (fn::connect_op_gitlab_v0_issue_changes_response({ response: { status: 200, headers: $headers, body: array::repeat($row, $size) }, input: { project_id: "4", cursor: "2026-01-15T10:00:00.000Z" }, language: "fr" })).data;
+    LET $first = "<https://gitlab.example/api/v4/projects/4/issues?page=1>; rel=\"first\"";
+    RETURN ($read(97, { link: $first + ", <https://gitlab.example/api/v4/projects/4/issues?page=2>; rel=\"next\"" })).next == { top: "2026-01-15T11:00:00.000Z", count: 1 }
+        AND ($read(97, { "x-next-page": "2" })).next == { top: "2026-01-15T11:00:00.000Z", count: 1 }
+        AND ($read(100, { link: $first })).next IS NONE AND ($read(100, { "x-next-page": "" })).next IS NONE
+        AND ($read(100, { link: $first })).output.cursor = "2026-01-15T11:00:00.000Z";
+};
+
 -- test: date et aides de l'interrogation : même requête et même lecture pour les deux listes
 -- en tant que: runner
 {

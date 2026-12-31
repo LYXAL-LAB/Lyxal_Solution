@@ -433,7 +433,8 @@ douaniers rendus avec leur numéro. Le nom d'une partie vient de `Content-Dispos
 de `Content-ID` sans ses chevrons, sinon de son rang (`part_2`) ; mêmes règles que les noms d'un
 formulaire envoyé. Bornes : séparation de 1 à 70 caractères de la RFC 2046, 16 en-têtes et 8 Kio
 d'en-têtes par partie, 4 Mio de fichiers décodés **et** 4 Mio une fois en Base64 (soit 3 Mio de
-fichiers en tout), `content-transfer-encoding` absent, `binary` ou `base64` seulement. Séparateur
+fichiers en tout), `content-transfer-encoding` absent, `7bit`, `8bit` ou `binary` (contenu tel
+quel) ou `base64`, tout autre refusé (`quoted-printable` compris). Séparateur
 final absent (réponse tronquée), nom répété, partie JSON illisible, autre type de réponse ou succès
 sans corps : `CONNECT_RESPONSE_INVALID`, sans citer ni nom ni type reçu ; pour une écriture, l'issue
 est inconnue et l'appel n'est pas rejoué. La lecture est la même à tous les statuts : le code d'un

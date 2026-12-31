@@ -86,11 +86,16 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_changes_response($p: object, 
         }
     });
     LET $count = ($p.page.count ?? 0) + 1;
-    IF array::len($list) >= 100 AND $count < 10 {
+    -- Page suivante annoncée par les en-têtes (Link, sinon x-next-page) : une page peut être courte
+    LET $headers = $p.response.headers;
+    LET $more = IF type::is_string($headers.link) { string::contains($headers.link, "rel=\"next\"") }
+        ELSE IF type::is_string($headers["x-next-page"]) { $headers["x-next-page"] != "" }
+        ELSE { array::len($list) >= 100 };
+    IF $more AND $count < 10 {
         RETURN fn::result_ok({ output: { items: $items }, next: { top: $top, count: $count } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
-} COMMENT "GitLab GET /api/v4/projects/{id}/issues ou /merge_requests : lit la réponse (éléments modifiés depuis le curseur : clé = numéro et date de modification, type created ou updated ; curseur = date la plus récente, sur la dernière page ; page suivante = { top, count } après une page pleine, 10 pages au plus ; premier passage : curseur seul)" PERMISSIONS FULL;
+} COMMENT "GitLab GET /api/v4/projects/{id}/issues ou /merge_requests : lit la réponse (éléments modifiés depuis le curseur : clé = numéro et date de modification, type created ou updated ; curseur = date la plus récente, sur la dernière page ; page suivante = { top, count } quand les en-têtes en annoncent une, 10 pages au plus ; premier passage : curseur seul)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_issue_changes_request($p: object) -> object {
     RETURN fn::connect_op_gitlab_v0_changes_request($p, "issues");

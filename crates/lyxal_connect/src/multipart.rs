@@ -228,7 +228,14 @@ impl PartHeaders {
         let decoded;
         let content = match self.encoding.as_deref() {
             None => content,
-            Some(name) if name.eq_ignore_ascii_case("binary") => content,
+            // Contenu tel quel : ces trois noms disent seulement quels octets y paraissent (RFC 2045 §6.2)
+            Some(name)
+                if ["binary", "7bit", "8bit"]
+                    .iter()
+                    .any(|plain| name.eq_ignore_ascii_case(plain)) =>
+            {
+                content
+            }
             Some(name) if name.eq_ignore_ascii_case("base64") => {
                 decoded = decode_base64(content)?;
                 decoded.as_slice()
@@ -377,6 +384,15 @@ mod tests {
                 "part_4": binary("sans en-tête".as_bytes(), "application/octet-stream")
             }))
         );
+        // `7bit` et `8bit` : contenu tel quel, comme `binary`, octets hors ASCII compris
+        for encoding in ["7bit", "8bit", "8BIT"] {
+            let part = format!("Content-Transfer-Encoding: {encoding}\r\n\r\né=41\r\n");
+            assert_eq!(
+                read(&body(&[&part]), TYPE),
+                Ok(json!({ "part_1": binary("é=41\r\n".as_bytes(), "application/octet-stream") })),
+                "{encoding}"
+            );
+        }
         // Préambule, bourrage et épilogue ignorés ; séparation non citée
         let mut framed = b"preambule\r\n--b  \r\n\r\nx\r\n--b--".to_vec();
         assert!(read(&framed, "Multipart/Related; type=a/b; boundary=b").is_ok());
@@ -442,7 +458,7 @@ mod tests {
             "Content-Type: pdf\r\n\r\nx",
             "Content-Type: application/json\r\n\r\n{\"a\":",
             "Content-Transfer-Encoding: quoted-printable\r\n\r\nx",
-            "Content-Transfer-Encoding: 8bit\r\n\r\nx",
+            "Content-Transfer-Encoding: x-uuencode\r\n\r\nx",
             "Content-Transfer-Encoding: base64\r\n\r\n!!",
             "Content-Transfer-Encoding: base64\r\n\r\nYQ===",
         ] {
