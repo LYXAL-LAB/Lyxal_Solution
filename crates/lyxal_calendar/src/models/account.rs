@@ -3,8 +3,8 @@
 //! Comptes d'une personne et leurs changements, par identifiant.
 
 use super::{
-    AccessLevel, Availability, CalendarBytes, CalendarDatetime, CalendarRecordId, PersonRef,
-    StoredProperty,
+    AccessLevel, Availability, CalendarBytes, CalendarDatetime, CalendarObject, CalendarRecordId,
+    PersonRef, PersonalValues, SealedBytes, StoredProperty,
 };
 use lyxal_surreal::SurrealValue;
 use std::fmt;
@@ -249,12 +249,40 @@ pub(crate) struct FoundCalendar {
     pub(crate) addresses: Vec<String>,
 }
 
+/// Valeurs personnelles rangées.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct FoundPersonal {
+    pub(crate) id: CalendarRecordId,
+    pub(crate) seq: i64,
+    pub(crate) content: CalendarBytes,
+    pub(crate) sealed_key: String,
+}
+
+/// Paramètres de `fn::calendar_personal_set`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct PersonalSetParams {
+    pub(crate) object: String,
+    pub(crate) values: PersonalValues,
+    pub(crate) person: Option<PersonRef>,
+}
+
+/// Valeurs personnelles écrites.
+#[derive(Debug, Clone, SurrealValue)]
+pub(crate) struct PersonalWritten {
+    pub(crate) seq: i64,
+}
+
 /// Objet demandé par son identifiant ; sans agenda : inconnu, interdit ou secret.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct FoundEvent {
     pub(crate) collection: Option<CalendarRecordId>,
+    pub(crate) object: Option<CalendarObject>,
     pub(crate) content: Option<CalendarBytes>,
     pub(crate) sealed_key: Option<String>,
+    /// Version que les invités ont, pour qui écrit.
+    pub(crate) announced: Option<SealedBytes>,
+    /// Ce que la personne a posé sur l'événement d'un autre.
+    pub(crate) personal: Option<FoundPersonal>,
     /// Vrai si le texte aurait dépassé `max_bytes` ; dernier de la réponse.
     pub(crate) too_long: Option<bool>,
 }

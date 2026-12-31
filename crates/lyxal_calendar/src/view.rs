@@ -13,7 +13,7 @@ use serde_json::Value;
 use std::borrow::Cow;
 
 /// Valeurs propres à chaque personne : celles du propriétaire ne regardent que lui.
-const PERSONAL: [&str; 5] = [
+pub(crate) const PERSONAL: [&str; 5] = [
     "alerts",
     "color",
     "freeBusyStatus",

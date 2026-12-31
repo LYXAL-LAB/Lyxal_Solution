@@ -25,7 +25,7 @@ use tokio::sync::Notify;
 pub use incoming::{ReceivedMailConsumer, MAIL_RECEIVED_HANDLER, MAIL_RECEIVED_SUBSCRIPTION};
 pub use mail::InvitationMail;
 pub use outcome::{MailOutcomeConsumer, MAIL_OUTCOME_HANDLER, MAIL_SUBSCRIPTIONS};
-pub(crate) use outgoing::{Invitations, Planned};
+pub(crate) use outgoing::{Given, Invitations, Planned};
 pub(crate) use worker::new_object;
 pub use worker::CalendarScheduleWorker;
 

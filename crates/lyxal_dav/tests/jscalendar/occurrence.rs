@@ -404,7 +404,7 @@ fn dates_without_their_series_come_and_go() {
     second.insert("timeZone".into(), "Asia/Tokyo".into());
 
     let both = view(&calendar).add_instance(&second, &mut Budget::default());
-    let both = both.unwrap();
+    let both = both.map_err(|error| match error { ConvertError::Invalid(one) => one.property().to_string(), other => other.to_string() }).unwrap();
     let seen = view(&both);
     let keys: Vec<_> = seen.objects().iter().map(EventObject::instance).collect();
     let expected = ["20270111T090000", "20270118T090000"].map(|text| Some(key(text)));

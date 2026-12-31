@@ -30,7 +30,7 @@ use lyxal_crypto::blake3_hex;
 use serde_json::{Map, Value};
 
 /// Objet JSON.
-pub(crate) type Object = Map<String, Value>;
+pub type Object = Map<String, Value>;
 
 /// Identifiant d'un élément (`Id`, RFC 9553 §1.4.1).
 pub(crate) fn is_id(text: &str) -> bool {

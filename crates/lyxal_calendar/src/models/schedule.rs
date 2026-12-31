@@ -3,14 +3,16 @@
 //! Invitations. Ces types portent des adresses et des textes chiffrés : aucun n'a
 //! `Debug`.
 
-use super::{CalendarBytes, CalendarDatetime, CalendarRecordId, ObjectFacts, PersonRef};
+use super::{
+    CalendarBytes, CalendarDatetime, CalendarPlace, CalendarRecordId, ObjectFacts, PersonRef,
+};
 use lyxal_surreal::SurrealValue;
 
 /// Paramètres de `fn::calendar_schedule_context`.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct ScheduleContextParams {
     pub(crate) person: PersonRef,
-    pub(crate) calendar: Option<String>,
+    pub(crate) calendar: Option<CalendarPlace>,
 }
 
 /// Au nom de qui un agenda invite.

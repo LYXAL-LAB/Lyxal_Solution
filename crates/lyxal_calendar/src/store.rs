@@ -137,6 +137,12 @@ impl CalendarStore {
         self.call_fn("calendar_object_find", params).await
     }
 
+    /// `fn::calendar_personal_set`.
+    pub(crate) async fn personal_set(&self, params: PersonalSetParams) -> Call<PersonalWritten> {
+        self.call_fn_replayed(REPLAY, "calendar_personal_set", params)
+            .await
+    }
+
     /// `fn::calendar_object_put`.
     pub(crate) async fn object_put(&self, params: ObjectPutParams) -> Call<ObjectWritten> {
         self.call_fn_replayed(REPLAY, "calendar_object_put", params)

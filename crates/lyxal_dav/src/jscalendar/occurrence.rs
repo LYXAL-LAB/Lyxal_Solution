@@ -69,8 +69,14 @@ impl FromStr for RecurrenceKey {
 
 impl RecurrenceKey {
     /// `LocalDateTime` : la clé de `recurrenceOverrides`.
-    fn local(self) -> String {
+    pub fn local(self) -> String {
         dates::local_text(civil::seconds(self.0))
+    }
+
+    /// Date que dit une clé de `recurrenceOverrides`.
+    pub fn from_local(text: &str) -> Option<Self> {
+        let seconds = super::write::dates::local(text)?;
+        Some(Self(civil::date_time(seconds)))
     }
 }
 

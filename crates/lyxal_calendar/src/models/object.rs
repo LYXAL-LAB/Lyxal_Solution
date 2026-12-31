@@ -3,7 +3,8 @@
 //! Objets d'un agenda.
 
 use super::{
-    AccessLevel, CalendarBytes, CalendarDatetime, CalendarRecordId, ExpectedEntry, OutgoingMessage,
+    AccessLevel, CalendarBytes, CalendarDatetime, CalendarPlace, CalendarRecordId, ExpectedEntry,
+    OutgoingMessage,
 };
 use lyxal_surreal::SurrealValue;
 use std::fmt;
@@ -40,6 +41,12 @@ pub struct CalendarObject {
     pub ends_at: CalendarDatetime,
     /// Répétition.
     pub recurring: bool,
+    /// Octets de la version que les invités ont, si ce n'est pas celle-ci ; 0 : ils n'en ont pas.
+    pub announced: Option<i64>,
+    /// Brouillon.
+    pub draft: Option<bool>,
+    /// `public`, `private` ou `secret`.
+    pub privacy: String,
     /// Création.
     pub created_at: CalendarDatetime,
     /// Dernier changement.
@@ -73,12 +80,21 @@ pub struct ObjectGetParams {
     pub person: Option<PersonRef>,
 }
 
+/// Texte chiffré et sa clé.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct SealedBytes {
+    pub(crate) content: CalendarBytes,
+    pub(crate) sealed_key: String,
+}
+
 /// Objet demandé par son nom.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct FoundObject {
     pub(crate) object: Option<CalendarObject>,
     pub(crate) content: Option<CalendarBytes>,
     pub(crate) sealed_key: Option<String>,
+    /// Version que les invités ont, pour qui écrit.
+    pub(crate) announced: Option<SealedBytes>,
     /// Vrai si le texte aurait dépassé `max_bytes` ; dernier de la réponse.
     pub(crate) too_long: Option<bool>,
 }
@@ -194,10 +210,21 @@ pub(crate) struct ObjectFacts {
     pub(crate) updated: Option<CalendarDatetime>,
 }
 
+/// Ce qu'une personne pose pour elle seule sur l'événement d'un autre.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct PersonalValues {
+    pub(crate) personal: String,
+    /// Numéro lu ; absent : elle n'avait rien.
+    pub(crate) expected: Option<i64>,
+    pub(crate) size: i64,
+    pub(crate) content: CalendarBytes,
+    pub(crate) sealed_key: String,
+}
+
 /// Paramètres de `fn::calendar_object_put`.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct ObjectPutParams {
-    pub(crate) calendar: String,
+    pub(crate) calendar: CalendarPlace,
     pub(crate) name: String,
     pub(crate) object: String,
     pub(crate) uid: String,
@@ -214,6 +241,12 @@ pub(crate) struct ObjectPutParams {
     pub(crate) scheduling: bool,
     pub(crate) messages: Vec<OutgoingMessage>,
     pub(crate) settles: Vec<SettledProposals>,
+    /// `held` ou `sent`.
+    pub(crate) invitations: Option<String>,
+    pub(crate) draft: Option<bool>,
+    pub(crate) to_calendar: Option<CalendarPlace>,
+    pub(crate) unique_uid: bool,
+    pub(crate) values: Option<PersonalValues>,
     pub(crate) person: Option<PersonRef>,
 }
 
@@ -233,7 +266,7 @@ pub struct ObjectWritten {
 /// Paramètres de `fn::calendar_object_delete`.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct ObjectDeleteParams {
-    pub(crate) calendar: String,
+    pub(crate) calendar: CalendarPlace,
     pub(crate) name: String,
     pub(crate) expected: Vec<ExpectedEntry>,
     pub(crate) messages: Vec<OutgoingMessage>,

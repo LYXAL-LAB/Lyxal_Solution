@@ -22,7 +22,9 @@ pub use account::{
     Account, AccountCalendar, AccountChanges, AccountChangesParams, AccountListParams,
     CalendarMark, CalendarReached, EventPage, EventRef, EventRow, ObjectScanParams, ScanMark,
 };
-pub(crate) use account::{EventFindParams, FoundCalendar, FoundEvents};
+pub(crate) use account::{
+    EventFindParams, FoundCalendar, FoundEvents, FoundPersonal, PersonalSetParams, PersonalWritten,
+};
 pub use collection::{
     Availability, Calendar, CalendarCreateParams, CalendarDeleteParams, CalendarDeleted,
     CalendarGetParams, CalendarHomeParams, CalendarListParams, CalendarPage, CalendarSummary,
@@ -50,7 +52,8 @@ pub use object::{
     ObjectListParams, ObjectMoveParams, ObjectPage, ObjectWritten, PersonRef,
 };
 pub(crate) use object::{
-    FoundObject, FoundObjects, ObjectDeleteParams, ObjectFacts, ObjectPutParams, SettledProposals,
+    FoundObject, FoundObjects, ObjectDeleteParams, ObjectFacts, ObjectPutParams, PersonalValues,
+    SealedBytes, SettledProposals,
 };
 pub(crate) use reminder::{
     AlarmClaimParams, AlarmCommitParams, AlarmCommitted, AlarmFailParams, AlarmFailed, AlarmPage,
@@ -74,4 +77,4 @@ pub use settings::{
     CalendarLimits, CalendarSettings, PurgeParams, PurgeStep, SettingsGetParams, SettingsSetParams,
     SyncResetParams,
 };
-pub use types::{CalendarBytes, CalendarDatetime, CalendarRecordId};
+pub use types::{CalendarBytes, CalendarDatetime, CalendarPlace, CalendarRecordId};

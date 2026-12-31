@@ -2,7 +2,7 @@
 
 //! Agendas.
 
-use super::{AccessLevel, CalendarDatetime, CalendarRecordId};
+use super::{AccessLevel, CalendarDatetime, CalendarPlace, CalendarRecordId};
 use lyxal_surreal::SurrealValue;
 use std::fmt;
 
@@ -78,7 +78,7 @@ pub struct Calendar {
 #[derive(Clone, Default, SurrealValue)]
 pub struct ExpectedEntry {
     /// Agenda.
-    pub calendar: String,
+    pub calendar: CalendarPlace,
     /// Objet ; absent : l'agenda lui-même.
     pub name: Option<String>,
     /// Rien à cette adresse.

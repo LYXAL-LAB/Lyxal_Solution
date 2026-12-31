@@ -185,7 +185,8 @@ mod tests {
             assert_eq!(filter.judge(&mut |answer| *answer), answer, "{filter:?}");
         }
         let number = |one: &i32| (*one > 1).then_some(*one);
-        let nested = All(vec![Any(vec![is(3)]), All(vec![is(1), is(2)])]);
+        let one = Filter::Is;
+        let nested = All(vec![Any(vec![one(3)]), All(vec![one(1), one(2)])]);
         assert_eq!(nested.required(&number), Some(2));
         assert!(nested.contains(&|one| *one == 3) && !nested.contains(&|one| *one == 4));
     }

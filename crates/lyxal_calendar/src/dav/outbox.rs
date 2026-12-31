@@ -62,7 +62,7 @@ impl CalendarDav {
         let mut round = 0;
         loop {
             round += 1;
-            let error = match self.invitations().propose(asked).await {
+            let error = match self.writer().invitations().propose(asked).await {
                 Ok(done) => {
                     if matches!(done, Proposed::Sent { .. }) {
                         self.signal.ring();

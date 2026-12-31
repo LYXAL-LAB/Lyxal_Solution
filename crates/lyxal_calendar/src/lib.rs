@@ -26,6 +26,7 @@ mod schedule;
 pub mod search;
 mod store;
 mod view;
+mod writer;
 
 use lyxal_secrets::{FileKeys, SealedTexts};
 

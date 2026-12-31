@@ -160,6 +160,16 @@ impl<'a> EventView<'a> {
     }
 }
 
+/// Vrai si une propriété connue d'un événement peut avoir cette valeur.
+pub fn is_valid(name: &str, value: &serde_json::Value) -> bool {
+    validate::EVENT.field(name).is_some() && validate::EVENT.accepts(name, value)
+}
+
+/// Vrai si un objet porte `iCalendar`, à quelque niveau que ce soit.
+pub fn has_icalendar(object: &Object) -> bool {
+    public(object) != *object
+}
+
 /// Agenda d'un événement neuf : le `VEVENT`, ses exceptions et ses fuseaux. `start` est exigé ;
 /// l'appelant pose `updated`, que la RFC 5545 exige aussi.
 pub fn write_event(
