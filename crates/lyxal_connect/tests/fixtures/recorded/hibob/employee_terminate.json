@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "identifier": "exemple",
+    "termination_date": "2025-09-23",
+    "termination_reason": "Redundant",
+    "reason_type": "End of Contract",
+    "notice_period": {
+      "unit": "days",
+      "length": 30
+    },
+    "last_day_of_work": "2025-09-22"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/employees/exemple/terminate",
+    "query": {},
+    "body_json": {
+      "terminationDate": "2025-09-23",
+      "terminationReason": "Redundant",
+      "reasonType": "End of Contract",
+      "noticePeriod": {
+        "unit": "days",
+        "length": 30
+      },
+      "lastDayOfWork": "2025-09-22"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

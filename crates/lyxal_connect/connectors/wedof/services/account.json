@@ -1,0 +1,2371 @@
+{
+  "operations": [
+    {
+      "id": "connection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les connexions aux financeurs",
+        "en": "List funder connections"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "connections"
+        ],
+        "query": {
+          "siret": "input.siret"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dashboard_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tableaux de bord",
+        "en": "List dashboards"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dashboards"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dashboard_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un tableau de bord",
+        "en": "Create a dashboard"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "today",
+                    "currentWeek",
+                    "rollingWeek",
+                    "currentMonth",
+                    "rollingMonth",
+                    "previousMonth",
+                    "currentYear",
+                    "rollingYear",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "cards": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 15
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "cardId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "size": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "small",
+                                      "medium",
+                                      "large"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "height": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "compact",
+                                      "normal"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "config": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "dashboards"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "shared": "input.shared",
+            "period": "input.period",
+            "since": "input.since",
+            "until": "input.until",
+            "cards": "input.cards"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dashboard_catalog_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le catalogue des cartes de tableau de bord",
+        "en": "Get the catalog of dashboard cards"
+      },
+      "input": {
+        "fields": {
+          "filter_values": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dashboards",
+          "catalog"
+        ],
+        "query": {
+          "filterValues": "input.filter_values"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dashboard_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un tableau de bord",
+        "en": "Get a dashboard"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[a-zA-Z0-9_-]{1,80}"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dashboards",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dashboard_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un tableau de bord",
+        "en": "Update a dashboard"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[a-zA-Z0-9_-]{1,80}"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shared": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "today",
+                    "currentWeek",
+                    "rollingWeek",
+                    "currentMonth",
+                    "rollingMonth",
+                    "previousMonth",
+                    "currentYear",
+                    "rollingYear",
+                    "custom"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "until": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "cards": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "cardId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "size": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "small",
+                                      "medium",
+                                      "large"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "height": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "compact",
+                                      "normal"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "config": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "dashboards",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "shared": "input.shared",
+            "period": "input.period",
+            "since": "input.since",
+            "until": "input.until",
+            "cards": "input.cards"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dashboard_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un tableau de bord",
+        "en": "Delete a dashboard"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "[a-zA-Z0-9_-]{1,80}"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "dashboards",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les organismes",
+        "en": "List organizations"
+      },
+      "input": {
+        "fields": {
+          "organism_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "certif_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "partner_certifier_siret": {
+            "pipeline": [
+              {
+                "rule": "luhn",
+                "options": {
+                  "min_length": 14,
+                  "max_length": 14
+                }
+              }
+            ]
+          },
+          "reseller": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "false",
+                    "true"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_training_organism": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "false",
+                    "true"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_certifier_organism": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "false",
+                    "true"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "siret"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisms"
+        ],
+        "query": {
+          "organismType": "input.organism_type",
+          "externalId": "input.external_id",
+          "certifInfo": "input.certif_info",
+          "partnerCertifierSiret": "input.partner_certifier_siret",
+          "reseller": "input.reseller",
+          "isTrainingOrganism": "input.is_training_organism",
+          "isCertifierOrganism": "input.is_certifier_organism",
+          "query": "input.query",
+          "sort": "input.sort",
+          "order": "input.order",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_current_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'organisme de la clé",
+        "en": "Get the organization of the key"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisms",
+          "me"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un organisme",
+        "en": "Get an organization"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisms",
+          "input.siret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un organisme",
+        "en": "Update an organization"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "urls": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "agreement": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vat": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    5.5,
+                    20
+                  ]
+                }
+              }
+            ]
+          },
+          "cdc_client_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cdc_contract_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linked_in_page_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_color_scheme": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subcontractor_alert_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "organisms",
+          "input.siret"
+        ],
+        "body": {
+          "json": {
+            "emails": "input.emails",
+            "phones": "input.phones",
+            "urls": "input.urls",
+            "address": "input.address",
+            "postalCode": "input.postal_code",
+            "city": "input.city",
+            "agreement": "input.agreement",
+            "vat": "input.vat",
+            "cdcClientId": "input.cdc_client_id",
+            "cdcContractId": "input.cdc_contract_id",
+            "linkedInPageUrl": "input.linked_in_page_url",
+            "customColorScheme": "input.custom_color_scheme",
+            "subcontractorAlertEnabled": "input.subcontractor_alert_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_cpf_catalog_export_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler l'export du catalogue EDOF",
+        "en": "Cancel the export of the EDOF catalog"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "organisms",
+          "input.siret",
+          "cancelExportCpfCatalogXml"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_collective_procedure_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les procédures collectives d'un organisme",
+        "en": "List the insolvency proceedings of an organization"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisms",
+          "input.siret",
+          "collectiveProcedures"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_cpf_catalog_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état de l'import du catalogue EDOF",
+        "en": "Get the import status of the EDOF catalog"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisms",
+          "input.siret",
+          "cpfCatalogUploadStatus"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_cpf_catalog_export",
+      "effect": "write",
+      "labels": {
+        "fr": "Exporter le catalogue EDOF au format XML Lhéo",
+        "en": "Export the EDOF catalog as Lhéo XML"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "organisms",
+          "input.siret",
+          "exportCpfCatalogXml"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_subcontractor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sous-traitants",
+        "en": "List subcontractors"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cpf_status_state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "years": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "siret",
+                    "cpfStatusState",
+                    "years"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisms",
+          "input.siret",
+          "subcontractors"
+        ],
+        "query": {
+          "query": "input.query",
+          "cpfStatusState": "input.cpf_status_state",
+          "years": "input.years",
+          "limit": "input.limit",
+          "page": "input.page",
+          "sort": "input.sort",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_subcontractor_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des sous-traitants",
+        "en": "Add subcontractors"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sirets": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "years": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "organisms",
+          "input.siret",
+          "subcontractors"
+        ],
+        "body": {
+          "json": {
+            "siret": "input.body_siret",
+            "sirets": "input.sirets",
+            "years": "input.years"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_subcontractor_export",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les sous-traitants (CSV)",
+        "en": "Export subcontractors (CSV)"
+      },
+      "input": {
+        "fields": {
+          "year": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{4}"
+                }
+              }
+            ]
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisms",
+          "input.siret",
+          "subcontractors",
+          "export"
+        ],
+        "query": {
+          "year": "input.year"
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_subcontractor_statistic_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les statistiques des sous-traitants",
+        "en": "Get the statistics of subcontractors"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisms",
+          "input.siret",
+          "subcontractors",
+          "stats"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_subcontractor_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un sous-traitant",
+        "en": "Get a subcontractor"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "subcontractor_siret": {
+            "pipeline": [
+              {
+                "rule": "luhn",
+                "options": {
+                  "min_length": 14,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{14}"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organisms",
+          "input.siret",
+          "subcontractors",
+          "input.subcontractor_siret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_subcontractor_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un sous-traitant",
+        "en": "Remove a subcontractor"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "subcontractor_siret": {
+            "pipeline": [
+              {
+                "rule": "luhn",
+                "options": {
+                  "min_length": 14,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{14}"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organisms",
+          "input.siret",
+          "subcontractors",
+          "input.subcontractor_siret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_subcontractor_year_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les années d'activité d'un sous-traitant",
+        "en": "Update the years of activity of a subcontractor"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "subcontractor_siret": {
+            "pipeline": [
+              {
+                "rule": "luhn",
+                "options": {
+                  "min_length": 14,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d{14}"
+                }
+              }
+            ],
+            "required": true
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "organisms",
+          "input.siret",
+          "subcontractors",
+          "input.subcontractor_siret",
+          "years"
+        ],
+        "body": {
+          "json": {
+            "year": "input.year",
+            "active": "input.active"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'abonnement Wedof",
+        "en": "Get the Wedof subscription"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscriptions",
+          "me"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les webhooks",
+        "en": "List webhooks"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webhooks"
+        ],
+        "query": {
+          "enabled": "input.enabled",
+          "order": "input.order",
+          "siret": "input.siret",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page"
+      },
+      "max_pages": 100,
+      "output": {
+        "redact": [
+          "secret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un webhook",
+        "en": "Create a webhook"
+      },
+      "input": {
+        "fields": {
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ignore_ssl": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webhooks"
+        ],
+        "query": {
+          "siret": "input.siret"
+        },
+        "body": {
+          "json": {
+            "url": "input.url",
+            "events": "input.events",
+            "enabled": "input.enabled",
+            "ignoreSsl": "input.ignore_ssl"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "secret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements des webhooks",
+        "en": "List webhook events"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webhooks-events"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un webhook",
+        "en": "Get a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "secret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un webhook",
+        "en": "Update a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ignore_ssl": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "webhooks",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "events": "input.events",
+            "enabled": "input.enabled",
+            "ignoreSsl": "input.ignore_ssl"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "secret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "Delete a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_delivery_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les envois d'un webhook",
+        "en": "List the deliveries of a webhook"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webhooks",
+          "input.id",
+          "deliveries"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_delivery_retry",
+      "effect": "write",
+      "labels": {
+        "fr": "Rejouer un envoi de webhook",
+        "en": "Retry a webhook delivery"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_delivery": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webhooks",
+          "input.id",
+          "delivery",
+          "input.id_delivery",
+          "retry"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_disable",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver un webhook",
+        "en": "Disable a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webhooks",
+          "input.id",
+          "disable"
+        ]
+      },
+      "output": {
+        "redact": [
+          "secret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_enable",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer un webhook",
+        "en": "Enable a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webhooks",
+          "input.id",
+          "enable"
+        ]
+      },
+      "output": {
+        "redact": [
+          "secret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "organism_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'organisme Wedof connecté (qui suis-je)",
+        "en": "Read the connected Wedof organization (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

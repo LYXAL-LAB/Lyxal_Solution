@@ -1,0 +1,1290 @@
+{
+  "operations": [
+    {
+      "id": "assessment_submission_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rendus d'évaluations",
+        "en": "List assessment submissions"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "student_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "assessment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ]
+          },
+          "submission_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "todo",
+                    "done",
+                    "not_handed_in"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "has_score": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_feedback": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "submitted_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "submitted_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "assessment-submissions"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "studentId": "input.student_id",
+          "assessmentId": "input.assessment_id",
+          "submissionStatus": "input.submission_status",
+          "hasScore": "input.has_score",
+          "hasFeedback": "input.has_feedback",
+          "submittedAfter": "input.submitted_after",
+          "submittedBefore": "input.submitted_before"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "assessment_submissions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_submission_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un rendu d'évaluation",
+        "en": "Create assessment submission"
+      },
+      "input": {
+        "fields": {
+          "student_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "assessment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "submission_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "todo",
+                    "done",
+                    "not_handed_in"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "submitted_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "score": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "feedback": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "external_reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "assessment-submissions"
+        ],
+        "body": {
+          "json": {
+            "studentId": "input.student_id",
+            "assessmentId": "input.assessment_id",
+            "submissionStatus": "input.submission_status",
+            "submittedAt": "input.submitted_at",
+            "score": "input.score",
+            "feedback": "input.feedback",
+            "externalReferenceId": "input.external_reference_id",
+            "externalReferenceType": "input.external_reference_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_submission_by_assessment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rendus d'une évaluation",
+        "en": "Get assessment submissions by assessment"
+      },
+      "input": {
+        "fields": {
+          "assessment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "assessment-submissions",
+          "assessment",
+          "input.assessment_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_submission_upsert",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier les rendus d'évaluations",
+        "en": "Batch upsert assessment submissions"
+      },
+      "input": {
+        "fields": {
+          "assessment_submissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "assessmentSubmissionId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ]
+                            },
+                            "externalReferenceId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 128
+                                  }
+                                }
+                              ]
+                            },
+                            "externalReferenceType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 30
+                                  }
+                                }
+                              ]
+                            },
+                            "studentId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ]
+                            },
+                            "studentExternalReferenceId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 128
+                                  }
+                                }
+                              ]
+                            },
+                            "assessmentId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ]
+                            },
+                            "assessmentExternalReferenceId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 128
+                                  }
+                                }
+                              ]
+                            },
+                            "submissionStatus": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "todo",
+                                      "done",
+                                      "not_handed_in"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "submittedAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ]
+                            },
+                            "score": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "feedback": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "assessment-submissions",
+          "batch-upsert"
+        ],
+        "body": {
+          "json": {
+            "assessmentSubmissions": "input.assessment_submissions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_submission_by_student_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rendus d'un apprenant",
+        "en": "Get assessment submissions by student"
+      },
+      "input": {
+        "fields": {
+          "student_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "assessment-submissions",
+          "student",
+          "input.student_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_submission_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un rendu d'évaluation",
+        "en": "Get assessment submission by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "assessment-submissions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_submission_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un rendu d'évaluation",
+        "en": "Update assessment submission"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "submission_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "todo",
+                    "done",
+                    "not_handed_in"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "submitted_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "score": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "feedback": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "external_reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "assessment-submissions",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "submissionStatus": "input.submission_status",
+            "submittedAt": "input.submitted_at",
+            "score": "input.score",
+            "feedback": "input.feedback",
+            "externalReferenceId": "input.external_reference_id",
+            "externalReferenceType": "input.external_reference_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_submission_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un rendu d'évaluation",
+        "en": "Delete assessment submission"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "assessment-submissions",
+          "input.id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les évaluations",
+        "en": "[BETA] List assessments"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ]
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "external_reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "grading_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "numerical",
+                    "alphanumerical"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "assessments"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "search": "input.search",
+          "subjectId": "input.subject_id",
+          "startDateTime": "input.start_date_time",
+          "endDateTime": "input.end_date_time",
+          "externalReferenceId": "input.external_reference_id",
+          "externalReferenceType": "input.external_reference_type",
+          "name": "input.name",
+          "gradingType": "input.grading_type"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "assessments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une évaluation",
+        "en": "Create assessment"
+      },
+      "input": {
+        "fields": {
+          "grading_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "numerical",
+                    "alphanumerical"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "max_score": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "subject_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ]
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "external_reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "assessments"
+        ],
+        "body": {
+          "json": {
+            "gradingType": "input.grading_type",
+            "name": "input.name",
+            "startDateTime": "input.start_date_time",
+            "endDateTime": "input.end_date_time",
+            "maxScore": "input.max_score",
+            "weight": "input.weight",
+            "subjectId": "input.subject_id",
+            "externalReferenceId": "input.external_reference_id",
+            "externalReferenceType": "input.external_reference_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une évaluation",
+        "en": "[BETA] Get assessment by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "assessments",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une évaluation",
+        "en": "[BETA] Update assessment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "grading_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "numerical",
+                    "alphanumerical"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "end_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "max_score": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "subject_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "external_reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 30
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "assessments",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "gradingType": "input.grading_type",
+            "name": "input.name",
+            "startDateTime": "input.start_date_time",
+            "endDateTime": "input.end_date_time",
+            "maxScore": "input.max_score",
+            "weight": "input.weight",
+            "subjectId": "input.subject_id",
+            "externalReferenceId": "input.external_reference_id",
+            "externalReferenceType": "input.external_reference_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "assessment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une évaluation",
+        "en": "[BETA] Delete assessment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "assessments",
+          "input.id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

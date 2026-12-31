@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/reject-reasons/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "11",
+        "type": "reject-reasons",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/reject-reasons/11"
+        },
+        "attributes": {
+          "reason": "Not a fit",
+          "rejected-by-company": true
+        },
+        "relationships": {
+          "job-applications": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/reject-reasons/11/relationships/job-applications",
+              "related": "https://api.teamtailor.com/v1/reject-reasons/11/job-applications"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "11",
+      "type": "reject-reasons",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/reject-reasons/11"
+      },
+      "attributes": {
+        "reason": "Not a fit",
+        "rejected-by-company": true
+      },
+      "relationships": {
+        "job-applications": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/reject-reasons/11/relationships/job-applications",
+            "related": "https://api.teamtailor.com/v1/reject-reasons/11/job-applications"
+          }
+        }
+      }
+    }
+  }
+}

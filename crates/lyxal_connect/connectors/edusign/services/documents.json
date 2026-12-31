@@ -1,0 +1,1831 @@
+{
+  "operations": [
+    {
+      "id": "document_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les documents à signer",
+        "en": "Get all documents"
+      },
+      "input": {
+        "fields": {
+          "get_html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "recipient_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "documents"
+        ],
+        "query": {
+          "getHTML": "input.get_html",
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "recipientId": "input.recipient_id",
+          "state": "input.state",
+          "createdAfter": "input.created_after",
+          "createdBefore": "input.created_before"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "offset",
+        "start": 0,
+        "items": "/result/documents"
+      },
+      "max_pages": 100,
+      "output": {
+        "redact": [
+          "DOCUMENT_SIGNATURE_CODES",
+          "SIGNATORY_TOKEN",
+          "SIGNATORY_URL",
+          "VALIDATION_CODE",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un document à signer",
+        "en": "Create a document using base64"
+      },
+      "input": {
+        "fields": {
+          "directory_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "training_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "redirection_link_once_signed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "signature_validation_method": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sign_with_order": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attached_documents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "send_custom_document_email": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "send_custom_signature_reminder_email": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "interval": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "send_custom_email_when_document_completed": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "carbon_copy": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "admin_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "array_objects",
+                      "options": {
+                        "allow_empty_objects": true
+                      }
+                    },
+                    {
+                      "rule": "array_length",
+                      "options": {
+                        "max_length": 1000
+                      }
+                    },
+                    {
+                      "rule": "each",
+                      "options": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "category": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "student",
+                                            "external",
+                                            "professor"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "document": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "base64": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4000000
+                            }
+                          },
+                          {
+                            "rule": "base64",
+                            "options": {
+                              "url_safe": false,
+                              "require_padding": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_document_to_sign_by_email": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "send_document_by_email_when_completed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "documents"
+        ],
+        "body": {
+          "json": {
+            "directoryId": "input.directory_id",
+            "trainingId": "input.training_id",
+            "redirectionLinkOnceSigned": "input.redirection_link_once_signed",
+            "signatureValidationMethod": "input.signature_validation_method",
+            "signWithOrder": "input.sign_with_order",
+            "expirationDate": "input.expiration_date",
+            "attachedDocuments": "input.attached_documents",
+            "sendCustomDocumentEmail": "input.send_custom_document_email",
+            "sendCustomSignatureReminderEmail": "input.send_custom_signature_reminder_email",
+            "sendCustomEmailWhenDocumentCompleted": "input.send_custom_email_when_document_completed",
+            "carbonCopy": "input.carbon_copy",
+            "admin_id": "input.admin_id",
+            "recipients": "input.recipients",
+            "inputs": "input.inputs",
+            "document": "input.document",
+            "sendDocumentToSignByEmail": "input.send_document_to_sign_by_email",
+            "sendDocumentByEmailWhenCompleted": "input.send_document_by_email_when_completed"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "signatureLink"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_directory_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers de documents",
+        "en": "Get all directories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "documents",
+          "directories"
+        ]
+      },
+      "output": {
+        "redact": [
+          "DOCUMENT_SIGNATURE_CODES",
+          "SIGNATORY_TOKEN",
+          "SIGNATORY_URL",
+          "VALIDATION_CODE",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_directory_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un dossier de documents",
+        "en": "Get a directory by ID"
+      },
+      "input": {
+        "fields": {
+          "directory_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "documents",
+          "directories",
+          "input.directory_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de documents",
+        "en": "Get all templates"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "documents",
+          "templates"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de document",
+        "en": "Get a template by Document ID"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "documents",
+          "templates",
+          "input.template_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_template_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un modèle de document",
+        "en": "Delete a document template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "documents",
+          "templates",
+          "input.template_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_to_sign_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un document à signer pour le modifier",
+        "en": "Get document to sign by ID for editing"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "documents",
+          "to-sign",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_to_sign_input_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les champs d'un document à signer",
+        "en": "Update document inputs"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "documents",
+          "to-sign",
+          "input.id",
+          "inputs"
+        ],
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_to_sign_regenerate",
+      "effect": "write",
+      "labels": {
+        "fr": "Produire à nouveau un document à signer",
+        "en": "Regenerate document with new inputs"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "documents",
+          "to-sign",
+          "input.id",
+          "regenerate"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un document à signer",
+        "en": "Get a document by ID"
+      },
+      "input": {
+        "fields": {
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "documents",
+          "input.document_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "DOCUMENT_SIGNATURE_CODES",
+          "SIGNATORY_TOKEN",
+          "SIGNATORY_URL",
+          "VALIDATION_CODE",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un document à signer",
+        "en": "Archive a document"
+      },
+      "input": {
+        "fields": {
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "documents",
+          "input.document_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_source_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le modèle d'un document",
+        "en": "Get template by document ID"
+      },
+      "input": {
+        "fields": {
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "documents",
+          "input.document_id",
+          "template"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_from_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un document à partir d'un modèle",
+        "en": "Create a Document Using an Existing Template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "directory_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "training_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "redirection_link_once_signed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "signature_validation_method": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sign_with_order": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attached_documents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "send_custom_document_email": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "send_custom_signature_reminder_email": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "interval": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "send_custom_email_when_document_completed": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "carbon_copy": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "admin": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "inputs": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "array_objects",
+                      "options": {
+                        "allow_empty_objects": true
+                      }
+                    },
+                    {
+                      "rule": "array_length",
+                      "options": {
+                        "max_length": 1000
+                      }
+                    },
+                    {
+                      "rule": "each",
+                      "options": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "category": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "student",
+                                            "external",
+                                            "professor"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_document_to_sign_by_email": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "send_document_by_email_when_completed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "documents",
+          "input.template_id"
+        ],
+        "body": {
+          "json": {
+            "directoryId": "input.directory_id",
+            "trainingId": "input.training_id",
+            "redirectionLinkOnceSigned": "input.redirection_link_once_signed",
+            "signatureValidationMethod": "input.signature_validation_method",
+            "signWithOrder": "input.sign_with_order",
+            "expirationDate": "input.expiration_date",
+            "attachedDocuments": "input.attached_documents",
+            "sendCustomDocumentEmail": "input.send_custom_document_email",
+            "sendCustomSignatureReminderEmail": "input.send_custom_signature_reminder_email",
+            "sendCustomEmailWhenDocumentCompleted": "input.send_custom_email_when_document_completed",
+            "carbonCopy": "input.carbon_copy",
+            "admin": "input.admin",
+            "recipients": "input.recipients",
+            "sendDocumentToSignByEmail": "input.send_document_to_sign_by_email",
+            "sendDocumentByEmailWhenCompleted": "input.send_document_by_email_when_completed"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "signatureLink"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "document_template_import",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer des modèles de documents",
+        "en": "[BETA] Import a public document template into your school"
+      },
+      "input": {
+        "fields": {
+          "public_template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 28
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "document-templates",
+          "import"
+        ],
+        "body": {
+          "json": {
+            "publicTemplateId": "input.public_template_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_template_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les modèles de documents",
+        "en": "[BETA] Search document templates"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "document-templates:search"
+        ],
+        "body": {
+          "json": {
+            "page": "input.page",
+            "limit": "input.limit"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_to_sign_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un document à signer",
+        "en": "[BETA] Cancel a signature request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 9,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "documents-to-sign",
+          "input.id",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "reason": "input.reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_to_sign_remind",
+      "effect": "write",
+      "labels": {
+        "fr": "Relancer les signataires d'un document",
+        "en": "[BETA] Remind the pending signers of a document"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 9,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "admin_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 9,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "documents-to-sign",
+          "input.id",
+          "reminders"
+        ],
+        "body": {
+          "json": {
+            "adminId": "input.admin_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "public_document_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles publics de documents",
+        "en": "[BETA] List public document templates"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "public-document-templates"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "public_document_templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

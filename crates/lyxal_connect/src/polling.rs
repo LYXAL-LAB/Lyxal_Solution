@@ -13,8 +13,9 @@
 //!    renouvellement du jeton de `ConnectClient` ;
 //! 3. chaque page remise à `fn::connect_poll_commit` (garde de génération) : déduplication
 //!    déclarée, nouveautés rangées dans la boîte d'arrivée et signalées par
-//!    `connect.trigger.items`, premier passage sans rien signaler, curseur gardé à la fin de la
-//!    passe ; au-delà de [`PAGES_PER_PASS`] pages, la page suivante est gardée et la passe
+//!    `connect.trigger.items`, curseur gardé à la fin de la passe ; premier passage en deux
+//!    lectures sans rien signaler (le curseur, puis ce que le service rend depuis ce curseur :
+//!    l'existant d'un curseur inclusif n'est donc jamais pris pour une nouveauté) ; au-delà de [`PAGES_PER_PASS`] pages, la page suivante est gardée et la passe
 //!    reprise à l'exécution suivante ;
 //! 4. curseur refusé par le fournisseur (`CONNECT_POLL_CURSOR_INVALID`) : remis à zéro
 //!    (`reset`, événement `connect.trigger.cursor_reset`) puis premier passage refait aussitôt ;
@@ -393,7 +394,11 @@ impl PollHandler {
                     generation: item.generation,
                     items: Some(items),
                     // Curseur gardé à la fin de la passe seulement
-                    cursor: if more.is_none() { next_cursor } else { None },
+                    cursor: if more.is_none() {
+                        next_cursor.clone()
+                    } else {
+                        None
+                    },
                     page: more.clone().map(SurrealValue::into_value),
                     done: Some(done),
                     lease: Some(LEASE.into()),
@@ -401,6 +406,12 @@ impl PollHandler {
                 })
                 .await;
             match committed {
+                // Premier passage : curseur pris, seconde lecture depuis lui, muette elle aussi
+                Ok(committed) if more.is_none() && !committed.primed => {
+                    cursor = next_cursor;
+                    page = None;
+                    continue;
+                }
                 Ok(committed) => emitted += committed.emitted,
                 Err(Pass::Failed) => {
                     // Éléments refusés par le contrôle de la base : réponse hors contrat

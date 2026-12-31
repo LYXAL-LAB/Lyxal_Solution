@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple",
+    "body_id": "nps",
+    "enabled": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/features/exemple",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "features",
+        "id": "exemple",
+        "attributes": {
+          "id": "nps",
+          "enabled": true
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "transparent_recruiting",
+        "type": "features",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/features/transparent_recruiting"
+        },
+        "attributes": {
+          "name": "Transparent recruiting",
+          "enabled": true,
+          "allowed-actions": [
+            "enable",
+            "disable"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "transparent_recruiting",
+      "type": "features",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/features/transparent_recruiting"
+      },
+      "attributes": {
+        "name": "Transparent recruiting",
+        "enabled": true,
+        "allowed-actions": [
+          "enable",
+          "disable"
+        ]
+      }
+    }
+  }
+}

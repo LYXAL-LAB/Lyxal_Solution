@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_form",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "course_id": 12,
+    "name": "Équipe A",
+    "description": "Matin"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_group_create_groups",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "groups[0][courseid]": "12",
+      "groups[0][name]": "Équipe A",
+      "groups[0][description]": "Matin",
+      "wstoken": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 9,
+        "courseid": 12,
+        "name": "Équipe A",
+        "description": "",
+        "idnumber": ""
+      }
+    ]
+  },
+  "output": {
+    "id": 9,
+    "courseid": 12,
+    "name": "Équipe A",
+    "description": "",
+    "idnumber": ""
+  }
+}

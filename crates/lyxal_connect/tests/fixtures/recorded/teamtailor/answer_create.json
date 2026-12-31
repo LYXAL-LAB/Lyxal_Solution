@@ -1,0 +1,147 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "choices": [
+      3,
+      4
+    ],
+    "question": {
+      "data": {
+        "id": "1",
+        "type": "questions"
+      }
+    },
+    "candidate": {
+      "data": {
+        "id": "1",
+        "type": "candidates"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/answers",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "answers",
+        "attributes": {
+          "choices": [
+            3,
+            4
+          ]
+        },
+        "relationships": {
+          "question": {
+            "data": {
+              "id": "1",
+              "type": "questions"
+            }
+          },
+          "candidate": {
+            "data": {
+              "id": "1",
+              "type": "candidates"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "7",
+        "type": "answers",
+        "links": {
+          "authenticated-video-url": "https://api.teamtailor.com/v1/answers/7/authenticated-video-url",
+          "self": "https://api.teamtailor.com/v1/answers/7"
+        },
+        "attributes": {
+          "boolean": null,
+          "choices": [
+            3,
+            4
+          ],
+          "updated-at": "2020-12-14T14:37:10.156+01:00",
+          "range": null,
+          "text": null,
+          "video-token": ""
+        },
+        "relationships": {
+          "question": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/answers/7/relationships/question",
+              "related": "https://api.teamtailor.com/v1/answers/7/question"
+            }
+          },
+          "candidate": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/answers/7/relationships/candidate",
+              "related": "https://api.teamtailor.com/v1/answers/7/candidate"
+            }
+          },
+          "upload": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/answers/7/relationships/upload",
+              "related": "https://api.teamtailor.com/v1/answers/7/upload"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "7",
+      "type": "answers",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/answers/7"
+      },
+      "attributes": {
+        "boolean": null,
+        "choices": [
+          3,
+          4
+        ],
+        "updated-at": "2020-12-14T14:37:10.156+01:00",
+        "range": null,
+        "text": null
+      },
+      "relationships": {
+        "question": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/answers/7/relationships/question",
+            "related": "https://api.teamtailor.com/v1/answers/7/question"
+          }
+        },
+        "candidate": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/answers/7/relationships/candidate",
+            "related": "https://api.teamtailor.com/v1/answers/7/candidate"
+          }
+        },
+        "upload": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/answers/7/relationships/upload",
+            "related": "https://api.teamtailor.com/v1/answers/7/upload"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,5902 @@
+{
+  "operations": [
+    {
+      "id": "deduction_bulk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les retenues de plusieurs collaborateurs",
+        "en": "List the deductions of several employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "people",
+          "deduction"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "employeeIds": "input.employee_ids",
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "deduction"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "dependent_bulk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes à charge de plusieurs collaborateurs",
+        "en": "List the dependents of several employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "people",
+          "dependents"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "employeeIds": "input.employee_ids",
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "dependents"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "employment_bulk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contrats de plusieurs collaborateurs",
+        "en": "List the employment history of several employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "people",
+          "employment"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "employeeIds": "input.employee_ids",
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "employment"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "entitlement_bulk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avantages de plusieurs collaborateurs",
+        "en": "List the entitlements of several employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "people",
+          "entitlement"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "employeeIds": "input.employee_ids",
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "entitlement"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "equity_grant_bulk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les attributions d'actions de plusieurs collaborateurs",
+        "en": "List the equity grants of several employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "people",
+          "equities"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "employeeIds": "input.employee_ids",
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "equities"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "lifecycle_bulk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les statuts successifs de plusieurs collaborateurs",
+        "en": "List the lifecycle history of several employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "people",
+          "lifecycle"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "employeeIds": "input.employee_ids",
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "lifecycle"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "right_to_work_bulk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les droits au travail de plusieurs collaborateurs",
+        "en": "List the right to work entries of several employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "people",
+          "right-to-work"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "employeeIds": "input.employee_ids",
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "right_to_work"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "salary_bulk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les salaires de plusieurs collaborateurs",
+        "en": "List the salaries of several employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "people",
+          "salaries"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "employeeIds": "input.employee_ids",
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "salaries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "variable_payment_bulk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rémunérations variables de plusieurs collaborateurs",
+        "en": "List the variable payments of several employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "people",
+          "variable"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "employeeIds": "input.employee_ids",
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "variable"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "work_bulk_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les postes occupés par plusieurs collaborateurs",
+        "en": "List the work history of several employees"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employee_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "people",
+          "work"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "employeeIds": "input.employee_ids",
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "work"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "payroll_history_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'historique de paie des collaborateurs",
+        "en": "List the payroll history of employees"
+      },
+      "input": {
+        "fields": {
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "show_inactive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payroll",
+          "history"
+        ],
+        "query": {
+          "department": "input.department",
+          "showInactive": "input.show_inactive"
+        }
+      },
+      "output": {
+        "pointer": "/employees",
+        "key": "history"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "actual_payment_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les versements réels",
+        "en": "Search actual payments"
+      },
+      "input": {
+        "fields": {
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagination": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "limit": {
+                        "pipeline": [
+                          {
+                            "rule": "number",
+                            "options": {
+                              "min_value": 1,
+                              "max_value": 200
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cursor": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "actual-payments",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "filters": "input.filters",
+            "pagination": "input.pagination",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "bank_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes bancaires d'un collaborateur",
+        "en": "List the bank accounts of an employee"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "people",
+          "input.id",
+          "bank-accounts"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "bank_account_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un compte bancaire d'un collaborateur",
+        "en": "Create an employee's bank account"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bank_account_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Checking",
+                    "Savings"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "routing_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bank_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "branch_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bic_or_swift": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "iban": {
+            "pipeline": [
+              {
+                "rule": "iban"
+              }
+            ]
+          },
+          "allocation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "percent",
+                    "amount",
+                    "remaining"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "use_for_bonus": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "bank-accounts"
+        ],
+        "body": {
+          "json": {
+            "bankAccountType": "input.bank_account_type",
+            "routingNumber": "input.routing_number",
+            "accountNickname": "input.account_nickname",
+            "accountNumber": "input.account_number",
+            "bankName": "input.bank_name",
+            "branchAddress": "input.branch_address",
+            "bicOrSwift": "input.bic_or_swift",
+            "iban": "input.iban",
+            "allocation": "input.allocation",
+            "amount": "input.amount",
+            "useForBonus": "input.use_for_bonus"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "bank_account_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un compte bancaire d'un collaborateur",
+        "en": "Update an employee's bank account"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "bank_account_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Checking",
+                    "Savings"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "routing_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bank_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "branch_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bic_or_swift": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "iban": {
+            "pipeline": [
+              {
+                "rule": "iban"
+              }
+            ]
+          },
+          "allocation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "percent",
+                    "amount",
+                    "remaining"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "use_for_bonus": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "people",
+          "input.id",
+          "bank-accounts",
+          "input.entry_id"
+        ],
+        "body": {
+          "json": {
+            "bankAccountType": "input.bank_account_type",
+            "routingNumber": "input.routing_number",
+            "accountNickname": "input.account_nickname",
+            "accountNumber": "input.account_number",
+            "bankName": "input.bank_name",
+            "branchAddress": "input.branch_address",
+            "bicOrSwift": "input.bic_or_swift",
+            "iban": "input.iban",
+            "allocation": "input.allocation",
+            "amount": "input.amount",
+            "useForBonus": "input.use_for_bonus"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "bank_account_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un compte bancaire d'un collaborateur",
+        "en": "Delete an employee's bank account"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "bank-accounts",
+          "input.entry_id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "deduction_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une retenue",
+        "en": "Create a deduction"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "deduction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "deduction"
+        ],
+        "body": {
+          "json": {
+            "effectiveDate": "input.effective_date",
+            "deduction": "input.deduction",
+            "amount": "input.amount",
+            "endDate": "input.end_date",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "deduction_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une retenue",
+        "en": "Update a deduction"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "deduction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "people",
+          "input.id",
+          "deduction",
+          "input.entry_id"
+        ],
+        "body": {
+          "json": {
+            "effectiveDate": "input.effective_date",
+            "deduction": "input.deduction",
+            "amount": "input.amount",
+            "endDate": "input.end_date",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "deduction_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une retenue",
+        "en": "Delete a deduction"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "deduction",
+          "input.entry_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "dependent_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une personne à charge",
+        "en": "Create a dependent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "surname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "birth_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "dependents"
+        ],
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "surname": "input.surname",
+            "birthDate": "input.birth_date",
+            "gender": "input.gender",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "dependent_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une personne à charge",
+        "en": "Update a dependent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "surname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "birth_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "people",
+          "input.id",
+          "dependents",
+          "input.entry_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "firstName": "input.first_name",
+            "surname": "input.surname",
+            "birthDate": "input.birth_date",
+            "gender": "input.gender",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "dependent_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une personne à charge",
+        "en": "Delete a dependent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "dependents",
+          "input.entry_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "employment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contrats d'un collaborateur",
+        "en": "List the employment history of an employee"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "people",
+          "input.id",
+          "employment"
+        ],
+        "query": {
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "employment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une ligne de contrat",
+        "en": "Create an employment entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "personal_working_pattern_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "actual_working_pattern": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "standard_working_pattern": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "standard_working_pattern_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "working_pattern": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "site_working_pattern": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "workingPatternType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "days": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "sunday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "monday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "tuesday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "wednesday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "thursday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "friday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "saturday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "hoursPerDay": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "workingPatternId": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "hours_in_day_not_worked": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "weekly_hours": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "fte": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "calendar_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contract": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "salary_pay_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "active_effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "is_current": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_be_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "modification_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "creation_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "flsa_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "change": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "changedBy": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "changedById": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "employment"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "reason": "input.reason",
+            "effectiveDate": "input.effective_date",
+            "personalWorkingPatternType": "input.personal_working_pattern_type",
+            "actualWorkingPattern": "input.actual_working_pattern",
+            "standardWorkingPattern": "input.standard_working_pattern",
+            "standardWorkingPatternId": "input.standard_working_pattern_id",
+            "workingPattern": "input.working_pattern",
+            "siteWorkingPattern": "input.site_working_pattern",
+            "hoursInDayNotWorked": "input.hours_in_day_not_worked",
+            "weeklyHours": "input.weekly_hours",
+            "fte": "input.fte",
+            "calendarName": "input.calendar_name",
+            "calendarId": "input.calendar_id",
+            "contract": "input.contract",
+            "type": "input.type",
+            "salaryPayType": "input.salary_pay_type",
+            "endEffectiveDate": "input.end_effective_date",
+            "activeEffectiveDate": "input.active_effective_date",
+            "isCurrent": "input.is_current",
+            "canBeDeleted": "input.can_be_deleted",
+            "modificationDate": "input.modification_date",
+            "CreationDate": "input.creation_date",
+            "flsaCode": "input.flsa_code",
+            "change": "input.change"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "employment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une ligne de contrat",
+        "en": "Update an employment entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "personal_working_pattern_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "actual_working_pattern": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "standard_working_pattern": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "standard_working_pattern_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "working_pattern": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "site_working_pattern": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "workingPatternType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "days": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "sunday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "monday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "tuesday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "wednesday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "thursday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "friday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "saturday": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "hoursPerDay": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "workingPatternId": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "hours_in_day_not_worked": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "weekly_hours": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "fte": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "calendar_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contract": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "salary_pay_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "active_effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "is_current": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_be_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "modification_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "creation_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "flsa_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "change": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "changedBy": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "changedById": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "people",
+          "input.id",
+          "employment",
+          "input.entry_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "reason": "input.reason",
+            "effectiveDate": "input.effective_date",
+            "personalWorkingPatternType": "input.personal_working_pattern_type",
+            "actualWorkingPattern": "input.actual_working_pattern",
+            "standardWorkingPattern": "input.standard_working_pattern",
+            "standardWorkingPatternId": "input.standard_working_pattern_id",
+            "workingPattern": "input.working_pattern",
+            "siteWorkingPattern": "input.site_working_pattern",
+            "hoursInDayNotWorked": "input.hours_in_day_not_worked",
+            "weeklyHours": "input.weekly_hours",
+            "fte": "input.fte",
+            "calendarName": "input.calendar_name",
+            "calendarId": "input.calendar_id",
+            "contract": "input.contract",
+            "type": "input.type",
+            "salaryPayType": "input.salary_pay_type",
+            "endEffectiveDate": "input.end_effective_date",
+            "activeEffectiveDate": "input.active_effective_date",
+            "isCurrent": "input.is_current",
+            "canBeDeleted": "input.can_be_deleted",
+            "modificationDate": "input.modification_date",
+            "CreationDate": "input.creation_date",
+            "flsaCode": "input.flsa_code",
+            "change": "input.change"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "employment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une ligne de contrat",
+        "en": "Delete an employment entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "employment",
+          "input.entry_id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "entitlement_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un avantage",
+        "en": "Create an entitlement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "entitlement": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "entitlement"
+        ],
+        "body": {
+          "json": {
+            "effectiveDate": "input.effective_date",
+            "entitlement": "input.entitlement",
+            "amount": "input.amount",
+            "endDate": "input.end_date",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "entitlement_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un avantage",
+        "en": "Update an entitlement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "entitlement": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "people",
+          "input.id",
+          "entitlement",
+          "input.entry_id"
+        ],
+        "body": {
+          "json": {
+            "effectiveDate": "input.effective_date",
+            "entitlement": "input.entitlement",
+            "amount": "input.amount",
+            "endDate": "input.end_date",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "entitlement_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un avantage",
+        "en": "Delete an entitlement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "entitlement",
+          "input.entry_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "equity_grant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les attributions d'actions d'un collaborateur",
+        "en": "List the equity grants of an employee"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "people",
+          "input.id",
+          "equities"
+        ],
+        "query": {
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "equity_grant_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une attribution d'actions",
+        "en": "Create an equity grant"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "equity_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "vesting_commencement_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "consent_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "grant_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "option_expiration": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "exercise_price": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "vesting_term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tax_plan": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "special_terms": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "grant_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "vesting_schedule": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "grant_number": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "grant_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "grant_amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "change": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "changedBy": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "changedById": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "equities"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "quantity": "input.quantity",
+            "equityType": "input.equity_type",
+            "vestingCommencementDate": "input.vesting_commencement_date",
+            "consentNumber": "input.consent_number",
+            "grantDate": "input.grant_date",
+            "optionExpiration": "input.option_expiration",
+            "exercisePrice": "input.exercise_price",
+            "vestingTerm": "input.vesting_term",
+            "taxPlan": "input.tax_plan",
+            "specialTerms": "input.special_terms",
+            "grantType": "input.grant_type",
+            "vestingSchedule": "input.vesting_schedule",
+            "grantNumber": "input.grant_number",
+            "grantStatus": "input.grant_status",
+            "grantAmount": "input.grant_amount",
+            "change": "input.change",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "equity_grant_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une attribution d'actions",
+        "en": "Update an equity grant"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "equity_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "vesting_commencement_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "consent_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "grant_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "option_expiration": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "exercise_price": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "vesting_term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tax_plan": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "special_terms": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "grant_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "vesting_schedule": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "grant_number": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "grant_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "grant_amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "change": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "changedBy": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "changedById": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "people",
+          "input.id",
+          "equities",
+          "input.entry_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "quantity": "input.quantity",
+            "equityType": "input.equity_type",
+            "vestingCommencementDate": "input.vesting_commencement_date",
+            "consentNumber": "input.consent_number",
+            "grantDate": "input.grant_date",
+            "optionExpiration": "input.option_expiration",
+            "exercisePrice": "input.exercise_price",
+            "vestingTerm": "input.vesting_term",
+            "taxPlan": "input.tax_plan",
+            "specialTerms": "input.special_terms",
+            "grantType": "input.grant_type",
+            "vestingSchedule": "input.vesting_schedule",
+            "grantNumber": "input.grant_number",
+            "grantStatus": "input.grant_status",
+            "grantAmount": "input.grant_amount",
+            "change": "input.change",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "equity_grant_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une attribution d'actions",
+        "en": "Delete an equity grant"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "equities",
+          "input.entry_id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "lifecycle_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les statuts successifs d'un collaborateur",
+        "en": "List the lifecycle history of an employee"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "people",
+          "input.id",
+          "lifecycle"
+        ],
+        "query": {
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "right_to_work_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un droit au travail",
+        "en": "Create a right to work entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "issued_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "valid_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "application_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "right-to-work"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "documentId": "input.document_id",
+            "expirationDate": "input.expiration_date",
+            "number": "input.number",
+            "issuedBy": "input.issued_by",
+            "validFrom": "input.valid_from",
+            "applicationDate": "input.application_date",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "right_to_work_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un droit au travail",
+        "en": "Update a right to work entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "issued_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "valid_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "application_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "people",
+          "input.id",
+          "right-to-work",
+          "input.entry_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "type": "input.type",
+            "documentId": "input.document_id",
+            "expirationDate": "input.expiration_date",
+            "number": "input.number",
+            "issuedBy": "input.issued_by",
+            "validFrom": "input.valid_from",
+            "applicationDate": "input.application_date",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "right_to_work_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un droit au travail",
+        "en": "Delete a right to work entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "right-to-work",
+          "input.entry_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "salary_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les salaires d'un collaborateur",
+        "en": "List the salaries of an employee"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "people",
+          "input.id",
+          "salaries"
+        ],
+        "query": {
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "salary_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une ligne de salaire",
+        "en": "Create a salary entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "can_be_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "work_change_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "change": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "changedBy": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "changedById": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "pay_frequency": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "creation_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "is_current": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "modification_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "active_effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "base": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "pay_period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "salaries"
+        ],
+        "body": {
+          "json": {
+            "canBeDeleted": "input.can_be_deleted",
+            "workChangeType": "input.work_change_type",
+            "change": "input.change",
+            "payFrequency": "input.pay_frequency",
+            "creationDate": "input.creation_date",
+            "isCurrent": "input.is_current",
+            "modificationDate": "input.modification_date",
+            "id": "input.body_id",
+            "endEffectiveDate": "input.end_effective_date",
+            "activeEffectiveDate": "input.active_effective_date",
+            "customColumns": "input.custom_columns",
+            "base": "input.base",
+            "payPeriod": "input.pay_period",
+            "effectiveDate": "input.effective_date"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "salary_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une ligne de salaire",
+        "en": "Delete a salary entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "salaries",
+          "input.entry_id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "training_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formations suivies par un collaborateur",
+        "en": "List the training records of an employee"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "people",
+          "input.id",
+          "training"
+        ],
+        "query": {
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "training_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une formation suivie",
+        "en": "Create a training record"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cost": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "frequency": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "training"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "name": "input.name",
+            "description": "input.description",
+            "cost": "input.cost",
+            "status": "input.status",
+            "frequency": "input.frequency",
+            "startDate": "input.start_date",
+            "endDate": "input.end_date",
+            "documentId": "input.document_id",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "training_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une formation suivie",
+        "en": "Delete a training record"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "training",
+          "input.entry_id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "variable_payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rémunérations variables d'un collaborateur",
+        "en": "List the variable payments of an employee"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "people",
+          "input.id",
+          "variable"
+        ],
+        "query": {
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "variable_payment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une rémunération variable",
+        "en": "Create a variable payment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "variable_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "department_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "individual_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "variable"
+        ],
+        "body": {
+          "json": {
+            "effectiveDate": "input.effective_date",
+            "amount": "input.amount",
+            "variableType": "input.variable_type",
+            "paymentPeriod": "input.payment_period",
+            "companyPercent": "input.company_percent",
+            "departmentPercent": "input.department_percent",
+            "individualPercent": "input.individual_percent",
+            "reason": "input.reason",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "variable_payment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une rémunération variable",
+        "en": "Update a variable payment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "variable_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_period": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "department_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "individual_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "people",
+          "input.id",
+          "variable",
+          "input.entry_id"
+        ],
+        "body": {
+          "json": {
+            "effectiveDate": "input.effective_date",
+            "amount": "input.amount",
+            "variableType": "input.variable_type",
+            "paymentPeriod": "input.payment_period",
+            "companyPercent": "input.company_percent",
+            "departmentPercent": "input.department_percent",
+            "individualPercent": "input.individual_percent",
+            "reason": "input.reason",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "variable_payment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une rémunération variable",
+        "en": "Delete a variable payment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "variable",
+          "input.entry_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "work_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les postes occupés par un collaborateur",
+        "en": "List the work history of an employee"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "people",
+          "input.id",
+          "work"
+        ],
+        "query": {
+          "includeArchived": "input.include_archived"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "work_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une ligne de poste",
+        "en": "Create a work entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "site": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reports_to": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "surname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "displayName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "people",
+          "input.id",
+          "work"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "reason": "input.reason",
+            "effectiveDate": "input.effective_date",
+            "title": "input.title",
+            "department": "input.department",
+            "site": "input.site",
+            "siteId": "input.site_id",
+            "reportsTo": "input.reports_to",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "work_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une ligne de poste",
+        "en": "Update a work entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "site": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reports_to": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "surname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "displayName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "custom_columns": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "people",
+          "input.id",
+          "work",
+          "input.entry_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id",
+            "reason": "input.reason",
+            "effectiveDate": "input.effective_date",
+            "title": "input.title",
+            "department": "input.department",
+            "site": "input.site",
+            "siteId": "input.site_id",
+            "reportsTo": "input.reports_to",
+            "customColumns": "input.custom_columns"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "work_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une ligne de poste",
+        "en": "Delete a work entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "people",
+          "input.id",
+          "work",
+          "input.entry_id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    }
+  ]
+}

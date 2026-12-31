@@ -1,0 +1,131 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "classroom_id": "507f1f77bcf86cd799439011",
+    "classroom_slot_id": "507f1f77bcf86cd799439011",
+    "name": "My awesome classroom slot",
+    "location": "https://meet.google.com/kdf-zkfz-hje",
+    "max_capacity": 10,
+    "reported_duration": 1,
+    "trainer_ids": [
+      "507f1f77bcf86cd799439011"
+    ],
+    "timezone": "Europe/Paris",
+    "waitlist_mode": "attributedByTrainer"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v2/classrooms/507f1f77bcf86cd799439011/slots/507f1f77bcf86cd799439011",
+    "query": {},
+    "body_json": {
+      "name": "My awesome classroom slot",
+      "location": "https://meet.google.com/kdf-zkfz-hje",
+      "maxCapacity": 10,
+      "reportedDuration": 1,
+      "trainerIds": [
+        "507f1f77bcf86cd799439011"
+      ],
+      "timezone": "Europe/Paris",
+      "waitlistMode": "attributedByTrainer"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "startDate": "2026-01-15T10:00:00Z",
+      "endDate": "2026-01-15T10:00:00Z",
+      "reportedDuration": 1,
+      "selfRegistration": {},
+      "virtual": false,
+      "maxCapacity": 10,
+      "_id": "507f1f77bcf86cd799439011",
+      "classroomId": "507f1f77bcf86cd799439011",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "name": "My awesome classroom slot",
+      "location": "https://meet.google.com/kdf-zkfz-hje",
+      "trainerIds": [
+        "507f1f77bcf86cd799439011"
+      ],
+      "mediaIds": [
+        "507f1f77bcf86cd799439011"
+      ],
+      "modifiedAt": "2026-01-15T10:00:00Z",
+      "timezone": "Europe/Paris",
+      "webinarProvider": "Microsoft Teams",
+      "hideAttendees": false,
+      "context": {
+        "_id": "507f1f77bcf86cd799439011",
+        "type": "path"
+      }
+    }
+  },
+  "output": {
+    "startDate": "2026-01-15T10:00:00Z",
+    "endDate": "2026-01-15T10:00:00Z",
+    "reportedDuration": 1,
+    "selfRegistration": {},
+    "virtual": false,
+    "maxCapacity": 10,
+    "_id": "507f1f77bcf86cd799439011",
+    "classroomId": "507f1f77bcf86cd799439011",
+    "createdAt": "2026-01-15T10:00:00Z",
+    "name": "My awesome classroom slot",
+    "location": "https://meet.google.com/kdf-zkfz-hje",
+    "trainerIds": [
+      "507f1f77bcf86cd799439011"
+    ],
+    "mediaIds": [
+      "507f1f77bcf86cd799439011"
+    ],
+    "modifiedAt": "2026-01-15T10:00:00Z",
+    "timezone": "Europe/Paris",
+    "webinarProvider": "Microsoft Teams",
+    "hideAttendees": false,
+    "context": {
+      "_id": "507f1f77bcf86cd799439011",
+      "type": "path"
+    }
+  }
+}

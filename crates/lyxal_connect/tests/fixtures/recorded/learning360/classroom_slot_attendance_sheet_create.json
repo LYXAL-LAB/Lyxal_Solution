@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "classroom_slot_id": "507f1f77bcf86cd799439011",
+    "name": "First day afternoon"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/classroom-slots/507f1f77bcf86cd799439011/attendance-sheets",
+    "query": {},
+    "body_json": {
+      "name": "First day afternoon"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

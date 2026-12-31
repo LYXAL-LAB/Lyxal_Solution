@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "position_id": 2,
+    "items": [
+      {
+        "objectType": "positionOpening",
+        "fields": {
+          "/positionOpening/positionOpeningName": {
+            "value": "SWE Opening"
+          },
+          "/positionOpening/expectedStartDate": {
+            "value": "2025-04-30"
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/workforce-planning/positions/2/position-openings",
+    "query": {},
+    "body_json": {
+      "items": [
+        {
+          "objectType": "positionOpening",
+          "fields": {
+            "/positionOpening/positionOpeningName": {
+              "value": "SWE Opening"
+            },
+            "/positionOpening/expectedStartDate": {
+              "value": "2025-04-30"
+            }
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 2,
+      "positionOpeningId": 2
+    }
+  },
+  "output": {
+    "id": 2,
+    "positionOpeningId": 2
+  }
+}

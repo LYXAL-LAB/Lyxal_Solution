@@ -1,0 +1,111 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple",
+    "consent_expiration": 365
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/data-privacy-settings/exemple",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "data-privacy-settings",
+        "id": "exemple",
+        "attributes": {
+          "consent-expiration": 365
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "102",
+        "type": "data-privacy-settings",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/data-privacy-settings/102"
+        },
+        "attributes": {
+          "countries": [
+            "FR",
+            "BE"
+          ],
+          "is-default": false,
+          "auto-send-initial": true,
+          "auto-send-renewal": false,
+          "auto-send-extend": true,
+          "consent-expiration": 365,
+          "sourced-referred-reminder": 0,
+          "created-at": "2026-11-14T15:19:08.847+01:00",
+          "updated-at": "2026-11-14T15:19:09.766+01:00"
+        },
+        "relationships": {
+          "privacy-managers": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/data-privacy-settings/102/relationships/privacy-managers",
+              "related": "https://api.teamtailor.com/v1/data-privacy-settings/102/privacy-managers"
+            },
+            "data": [
+              {
+                "type": "users",
+                "id": "4002"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "102",
+      "type": "data-privacy-settings",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/data-privacy-settings/102"
+      },
+      "attributes": {
+        "countries": [
+          "FR",
+          "BE"
+        ],
+        "is-default": false,
+        "auto-send-initial": true,
+        "auto-send-renewal": false,
+        "auto-send-extend": true,
+        "consent-expiration": 365,
+        "sourced-referred-reminder": 0,
+        "created-at": "2026-11-14T15:19:08.847+01:00",
+        "updated-at": "2026-11-14T15:19:09.766+01:00"
+      },
+      "relationships": {
+        "privacy-managers": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/data-privacy-settings/102/relationships/privacy-managers",
+            "related": "https://api.teamtailor.com/v1/data-privacy-settings/102/privacy-managers"
+          },
+          "data": [
+            {
+              "type": "users",
+              "id": "4002"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

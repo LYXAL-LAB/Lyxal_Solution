@@ -1,0 +1,216 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "review_cycle_id": "exemple",
+    "id": "exemple",
+    "action": "submit",
+    "rating": 4,
+    "answers": [
+      {
+        "question_id": "2501297d-e22b-5f57-bbeb-21490ee0c212",
+        "answer": "Delivered three major projects on time."
+      },
+      {
+        "question_id": "2501297b-1920-5e4c-b21b-fc3caf56b195",
+        "choices": [
+          "4"
+        ]
+      },
+      {
+        "question_id": "2501297b-1920-5e4c-b21b-fc3caf56b335",
+        "choices": [
+          "4"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/spi/v3/review-cycles/exemple/reviews/exemple",
+    "query": {},
+    "body_json": {
+      "action": "submit",
+      "rating": 4,
+      "answers": [
+        {
+          "question_id": "2501297d-e22b-5f57-bbeb-21490ee0c212",
+          "answer": "Delivered three major projects on time."
+        },
+        {
+          "question_id": "2501297b-1920-5e4c-b21b-fc3caf56b195",
+          "choices": [
+            "4"
+          ]
+        },
+        {
+          "question_id": "2501297b-1920-5e4c-b21b-fc3caf56b335",
+          "choices": [
+            "4"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "review": {
+        "id": "4d4",
+        "type": "manager",
+        "status": "ready",
+        "master_template_id": "1001",
+        "follower_template_id": null,
+        "update_form_url": "/spi/v3/review-cycles/4d3/tasks/4d3/forms/manager",
+        "state": "submitted",
+        "submit_deadline": "2024-11-20T00:00:00.000Z",
+        "share_deadline": "2024-11-25T00:00:00.000Z",
+        "write_url": null
+      },
+      "questionnaire": {
+        "template_id": "2",
+        "overall_rating": 4,
+        "sections": [
+          {
+            "id": "2501299e-4332-59e9-8979-93bdc5aceaa9",
+            "name": "<p>Goals</p>",
+            "rating": 4,
+            "questions": [
+              {
+                "id": "2501297d-e22b-5f57-bbeb-21490ee0c212",
+                "body": "<p>What progress has the employee made toward their goals?</p>",
+                "position": 0,
+                "section_id": "2501299e-4332-59e9-8979-93bdc5aceaa9",
+                "answer": "Delivered three major projects on time.",
+                "type": "paragraph"
+              },
+              {
+                "id": "2501297b-1920-5e4c-b21b-fc3caf56b195",
+                "body": "<p>Section Rating</p>",
+                "position": 1,
+                "section_id": "2501299e-4332-59e9-8979-93bdc5aceaa9",
+                "answer": null,
+                "type": "numeric_rated",
+                "metadata": {
+                  "mandatory": true,
+                  "semantic_type": "section_rating",
+                  "rating_options": {}
+                },
+                "choices": [
+                  "4"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "25012984-7b5b-57df-86ce-43d640f23610",
+            "name": "<p>Overall rating</p>",
+            "rating": null,
+            "questions": [
+              {
+                "id": "2501297b-1920-5e4c-b21b-fc3caf56b335",
+                "body": "<p>Overall rating</p>",
+                "position": 0,
+                "section_id": "25012984-7b5b-57df-86ce-43d640f23610",
+                "answer": null,
+                "type": "numeric_rated",
+                "metadata": {
+                  "mandatory": true,
+                  "semantic_type": "overall_rating",
+                  "rating_options": {}
+                },
+                "choices": [
+                  "4"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "review": {
+      "id": "4d4",
+      "type": "manager",
+      "status": "ready",
+      "master_template_id": "1001",
+      "follower_template_id": null,
+      "update_form_url": "/spi/v3/review-cycles/4d3/tasks/4d3/forms/manager",
+      "state": "submitted",
+      "submit_deadline": "2024-11-20T00:00:00.000Z",
+      "share_deadline": "2024-11-25T00:00:00.000Z",
+      "write_url": null
+    },
+    "questionnaire": {
+      "template_id": "2",
+      "overall_rating": 4,
+      "sections": [
+        {
+          "id": "2501299e-4332-59e9-8979-93bdc5aceaa9",
+          "name": "<p>Goals</p>",
+          "rating": 4,
+          "questions": [
+            {
+              "id": "2501297d-e22b-5f57-bbeb-21490ee0c212",
+              "body": "<p>What progress has the employee made toward their goals?</p>",
+              "position": 0,
+              "section_id": "2501299e-4332-59e9-8979-93bdc5aceaa9",
+              "answer": "Delivered three major projects on time.",
+              "type": "paragraph"
+            },
+            {
+              "id": "2501297b-1920-5e4c-b21b-fc3caf56b195",
+              "body": "<p>Section Rating</p>",
+              "position": 1,
+              "section_id": "2501299e-4332-59e9-8979-93bdc5aceaa9",
+              "answer": null,
+              "type": "numeric_rated",
+              "metadata": {
+                "mandatory": true,
+                "semantic_type": "section_rating",
+                "rating_options": {}
+              },
+              "choices": [
+                "4"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "25012984-7b5b-57df-86ce-43d640f23610",
+          "name": "<p>Overall rating</p>",
+          "rating": null,
+          "questions": [
+            {
+              "id": "2501297b-1920-5e4c-b21b-fc3caf56b335",
+              "body": "<p>Overall rating</p>",
+              "position": 0,
+              "section_id": "25012984-7b5b-57df-86ce-43d640f23610",
+              "answer": null,
+              "type": "numeric_rated",
+              "metadata": {
+                "mandatory": true,
+                "semantic_type": "overall_rating",
+                "rating_options": {}
+              },
+              "choices": [
+                "4"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

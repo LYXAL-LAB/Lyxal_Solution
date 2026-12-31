@@ -1,0 +1,135 @@
+{
+  "id": "wedof",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.wedof.name",
+    "description": "connect.wedof.description"
+  },
+  "categories": [
+    "training"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.wedof.fr/api/doc/",
+  "hosts": {
+    "exact": [
+      "www.wedof.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://www.wedof.fr/api",
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-api-key"
+    }
+  ],
+  "test": {
+    "operation": "organism_whoami"
+  },
+  "whoami": {
+    "operation": "organism_whoami"
+  },
+  "services": [
+    {
+      "id": "registration_folders",
+      "labels": {
+        "fr": "Dossiers de formation",
+        "en": "Registration folders"
+      }
+    },
+    {
+      "id": "certification_folders",
+      "labels": {
+        "fr": "Dossiers de certification",
+        "en": "Certification folders"
+      }
+    },
+    {
+      "id": "certifications",
+      "labels": {
+        "fr": "Certifications et partenaires",
+        "en": "Certifications and partners"
+      }
+    },
+    {
+      "id": "juries",
+      "labels": {
+        "fr": "Sessions de jury",
+        "en": "Jury sessions"
+      }
+    },
+    {
+      "id": "attendees",
+      "labels": {
+        "fr": "Apprenants et émargement",
+        "en": "Attendees and attendance"
+      }
+    },
+    {
+      "id": "trainings",
+      "labels": {
+        "fr": "Formations et sessions",
+        "en": "Trainings and sessions"
+      }
+    },
+    {
+      "id": "billing",
+      "labels": {
+        "fr": "Factures et paiements",
+        "en": "Invoices and payments"
+      }
+    },
+    {
+      "id": "contracts",
+      "labels": {
+        "fr": "Contrats d'apprentissage",
+        "en": "Working contracts"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages et activités",
+        "en": "Messages and activities"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Organisme et réglages",
+        "en": "Organization and settings"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "registration_folders_polled",
+      "kind": "polling",
+      "operation": "registration_folder_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.wedof.registration_folders_polled"
+      }
+    },
+    {
+      "id": "certification_folders_polled",
+      "kind": "polling",
+      "operation": "certification_folder_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.wedof.certification_folders_polled"
+      }
+    }
+  ]
+}

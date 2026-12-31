@@ -47,6 +47,7 @@ pub const CONNECT_TABLES: &[&str] = &[
     "connect_connection",
     "connect_oauth_session",
     "connect_webhook",
+    "connect_poll_seen",
     "connect_poll_state",
     "connect_inbox",
     "connect_audit",

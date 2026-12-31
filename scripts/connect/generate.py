@@ -5857,6 +5857,27 @@ class Generator:
                 values[field_name] = [url] if many else url
         return values
 
+    def decoded_example(self, operation: Operation, model: dict, text: str):
+        """Exemple de réponse que la description écrit en texte JSON (Jira) alors que son schéma
+        décrit un objet ou une liste : la valeur décodée ; illisible : réponse synthétisée. Le texte
+        d'une réponse que le schéma décrit comme un texte est gardé. Rend (valeur, synthétisée)."""
+        schema, _, _ = self.spec.flatten(operation.response_schema or {})
+        kind = schema.get("type")
+        kinds = set(kind if isinstance(kind, list) else [kind] if kind else [])
+        structured = bool(kinds & {"object", "array"}) or (not kinds and bool(schema.get("properties") or schema.get("items")))
+        if not structured and kinds:
+            return text, False
+        try:
+            value = json.loads(text)
+        except ValueError:
+            value = None
+        if isinstance(value, (dict, list)):
+            return value, False
+        if not structured:
+            return text, False
+        self.ctx.note("cases", f"{model['name']} : exemple de réponse en texte illisible : réponse synthétisée")
+        return synthesize(self.spec, operation.response_schema, "", 0, full=True), True
+
     def response_body(self, operation: Operation, model: dict):
         media = operation.response_media
         synthesized = False
@@ -5869,6 +5890,8 @@ class Generator:
             synthesized = True
         else:
             body = {}
+        if isinstance(body, str) and not synthesized:
+            body, synthesized = self.decoded_example(operation, model, body)
         pagination = model["pagination"] or {}
         output = model["output"] or {}
         if output.get("pointer") and not isinstance(body, dict):

@@ -1,0 +1,157 @@
+{
+  "id": "learning360",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.learning360.name",
+    "description": "connect.learning360.description"
+  },
+  "categories": [
+    "training"
+  ],
+  "stability": "beta",
+  "documentation": "https://360learning.readme.io/docs/introduction",
+  "hosts": {
+    "exact": [
+      "app.360learning.com",
+      "app.us.360learning.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{region.app}/api/v2",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "hosts": {
+        "eu": {
+          "app": "app.360learning.com"
+        },
+        "us": {
+          "app": "app.us.360learning.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "parts": [
+        "client_id",
+        "client_secret"
+      ],
+      "login": {
+        "url": "https://{region.app}/api/v2/oauth2/token",
+        "body": {
+          "json": {
+            "grant_type": "client_credentials",
+            "client_id": "secret.client_id",
+            "client_secret": "secret.client_secret"
+          }
+        },
+        "token": "/access_token",
+        "expires_in": "/expires_in",
+        "ttl_seconds": 3600
+      }
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 10
+  },
+  "test": {
+    "operation": "group_list"
+  },
+  "services": [
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes",
+        "en": "Groups"
+      }
+    },
+    {
+      "id": "integrations",
+      "labels": {
+        "fr": "Intégrations et identifiants externes",
+        "en": "Integrations and external IDs"
+      }
+    },
+    {
+      "id": "operations",
+      "labels": {
+        "fr": "Traitements en lot",
+        "en": "Bulk operations"
+      }
+    },
+    {
+      "id": "skills",
+      "labels": {
+        "fr": "Compétences et besoins de formation",
+        "en": "Skills and learning needs"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs et certificats",
+        "en": "Users and certificates"
+      }
+    },
+    {
+      "id": "classrooms",
+      "labels": {
+        "fr": "Classes, créneaux et présences",
+        "en": "Classrooms, slots and attendance"
+      }
+    },
+    {
+      "id": "courses",
+      "labels": {
+        "fr": "Cours, projets et étiquettes",
+        "en": "Courses, projects and tags"
+      }
+    },
+    {
+      "id": "paths",
+      "labels": {
+        "fr": "Parcours et sessions",
+        "en": "Paths and sessions"
+      }
+    },
+    {
+      "id": "customization",
+      "labels": {
+        "fr": "Champs et liens personnalisés",
+        "en": "Custom fields and links"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "webhook-signature",
+        "id_header": "webhook-id",
+        "timestamp_header": "webhook-timestamp",
+        "content": "id.timestamp.body",
+        "encoding": "base64",
+        "secret_encoding": "base64",
+        "secret_prefix": "whsec_",
+        "list": {
+          "form": "versioned",
+          "signature": "v1"
+        }
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "webhook-id"
+      ],
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.learning360.events"
+      }
+    }
+  ]
+}

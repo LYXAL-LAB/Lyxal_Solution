@@ -1,0 +1,568 @@
+{
+  "operations": [
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les webhooks",
+        "en": "List webhooks"
+      },
+      "input": {
+        "fields": {
+          "enabled_events": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ENABLED",
+                    "DISABLED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks"
+        ],
+        "query": {
+          "enabled_events": "input.enabled_events",
+          "status": "input.status",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "webhooks",
+        "redact": [
+          "custom_headers",
+          "token",
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un webhook",
+        "en": "Get a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "custom_headers",
+          "token",
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "Delete a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "webhook_activity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remises d'un webhook",
+        "en": "List the delivery activity of a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "completed_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "completed_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "event_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_delivered": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "redelivery_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id",
+          "activity"
+        ],
+        "query": {
+          "completed_at.gte": "input.completed_at_gte",
+          "completed_at.lte": "input.completed_at_lte",
+          "event_name": "input.event_name",
+          "is_delivered": "input.is_delivered",
+          "redelivery_id": "input.redelivery_id",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "activity"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "webhook_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements d'un webhook",
+        "en": "List the events of a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "occurred_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "occurred_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "event_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id",
+          "events"
+        ],
+        "query": {
+          "occurred_at.gte": "input.occurred_at_gte",
+          "occurred_at.lte": "input.occurred_at_lte",
+          "event_name": "input.event_name",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "webhook_ping_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un événement d'essai « ping »",
+        "en": "Send a ping event"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id",
+          "ping"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "webhook_redeliver",
+      "effect": "write",
+      "labels": {
+        "fr": "Renvoyer les événements d'un webhook",
+        "en": "Redeliver the events of a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id",
+          "redelivery"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "webhook_test_event_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un événement d'essai à contenu choisi",
+        "en": "Send a test event with a custom payload"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "event_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payload_data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id",
+          "test-event"
+        ],
+        "body": {
+          "json": {
+            "event_name": "input.event_name",
+            "payload_data": "input.payload_data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    }
+  ]
+}

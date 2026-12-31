@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "survey": {
+      "title": "Satisfaction survey",
+      "pages": [
+        {
+          "elements": [
+            {
+              "type": "radiogroup",
+              "title": "Would you recommend this training?",
+              "isRequired": true,
+              "choices": [
+                {
+                  "value": "Yes",
+                  "text": "Yes"
+                },
+                {
+                  "value": "No",
+                  "text": "No"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "anonymous": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/survey-templates",
+    "query": {},
+    "body_json": {
+      "survey": {
+        "title": "Satisfaction survey",
+        "pages": [
+          {
+            "elements": [
+              {
+                "type": "radiogroup",
+                "title": "Would you recommend this training?",
+                "isRequired": true,
+                "choices": [
+                  {
+                    "value": "Yes",
+                    "text": "Yes"
+                  },
+                  {
+                    "value": "No",
+                    "text": "No"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "anonymous": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "exemple",
+        "externalReferenceId": "exemple"
+      },
+      "meta": {
+        "type": "created",
+        "createdAt": "2026-01-15T10:00:00Z"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "exemple",
+      "externalReferenceId": "exemple"
+    },
+    "meta": {
+      "type": "created",
+      "createdAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

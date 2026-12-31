@@ -1,0 +1,298 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "id": 1,
+    "pipeline_template_id": 1,
+    "stage": {
+      "action_templates": [
+        {
+          "data": {
+            "body_json": {
+              "doc": {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "text": "remind me!",
+                        "type": "text"
+                      }
+                    ],
+                    "type": "paragraph"
+                  }
+                ],
+                "type": "doc"
+              }
+            },
+            "visibility": {
+              "admin_ids": [],
+              "level": "public",
+              "role_ids": []
+            }
+          },
+          "kind": "add_note"
+        },
+        {
+          "data": {
+            "body_html": "hello there, general kenobi",
+            "from_kind": "admin_performing_action",
+            "send_after_at_hour": 10,
+            "send_after_at_minute": 11,
+            "send_after_days": 3,
+            "send_at_timezone": "UTC",
+            "subject": "Subject",
+            "visibility": {
+              "admin_ids": [],
+              "level": "public",
+              "role_ids": []
+            }
+          },
+          "kind": "send_email"
+        }
+      ],
+      "id": 47190,
+      "name": "Stage 1a",
+      "position": 1
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/c/123/pipeline_templates/1/stages/1",
+    "query": {},
+    "body_json": {
+      "stage": {
+        "action_templates": [
+          {
+            "data": {
+              "body_json": {
+                "doc": {
+                  "content": [
+                    {
+                      "content": [
+                        {
+                          "text": "remind me!",
+                          "type": "text"
+                        }
+                      ],
+                      "type": "paragraph"
+                    }
+                  ],
+                  "type": "doc"
+                }
+              },
+              "visibility": {
+                "admin_ids": [],
+                "level": "public",
+                "role_ids": []
+              }
+            },
+            "kind": "add_note"
+          },
+          {
+            "data": {
+              "body_html": "hello there, general kenobi",
+              "from_kind": "admin_performing_action",
+              "send_after_at_hour": 10,
+              "send_after_at_minute": 11,
+              "send_after_days": 3,
+              "send_at_timezone": "UTC",
+              "subject": "Subject",
+              "visibility": {
+                "admin_ids": [],
+                "level": "public",
+                "role_ids": []
+              }
+            },
+            "kind": "send_email"
+          }
+        ],
+        "id": 47190,
+        "name": "Stage 1a",
+        "position": 1
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "stage": {
+        "id": 47190,
+        "name": "Stage 1a",
+        "position": 1,
+        "group": "active",
+        "category": "none",
+        "updated_at": "2026-12-15T09:42:24.038062Z",
+        "created_at": "2026-12-15T09:42:24.009740Z",
+        "fair_evaluations_enabled": false,
+        "action_templates": [
+          {
+            "data": {
+              "text": null,
+              "body": null,
+              "visibility": {
+                "admin_ids": [],
+                "level": "public",
+                "role_ids": []
+              },
+              "body_html": "<p>remind me!</p>",
+              "body_json": {
+                "doc": {
+                  "content": [
+                    {
+                      "content": [
+                        {
+                          "text": "remind me!",
+                          "type": "text"
+                        }
+                      ],
+                      "type": "paragraph"
+                    }
+                  ],
+                  "type": "doc"
+                }
+              }
+            },
+            "id": 136,
+            "kind": "add_note",
+            "references": []
+          },
+          {
+            "data": {
+              "signature": true,
+              "from": null,
+              "to_recruiter": false,
+              "to_hiring_manager": false,
+              "subject": "Subject",
+              "visibility": {
+                "admin_ids": [],
+                "level": "public",
+                "role_ids": []
+              },
+              "body_html": "hello there, general kenobi",
+              "attachment_ids": [],
+              "send_at_timezone": "UTC",
+              "bcc_admin_ids": [],
+              "bcc_candidate": false,
+              "bcc_hiring_manager": false,
+              "bcc_recruiter": false,
+              "cc_admin_ids": [],
+              "cc_candidate": false,
+              "cc_hiring_manager": false,
+              "cc_recruiter": false,
+              "from_kind": "admin_performing_action",
+              "send_after_at_hour": 10,
+              "send_after_at_minute": 11,
+              "send_after_days": 3,
+              "to_admin_ids": [],
+              "to_candidate": true
+            },
+            "id": 137,
+            "kind": "send_email",
+            "references": []
+          }
+        ],
+        "pipeline_template_id": 5817,
+        "locked": false,
+        "placements_count": null,
+        "time_limit": null,
+        "candidate_anonymization_enabled": false,
+        "automation_ids": []
+      }
+    }
+  },
+  "output": {
+    "stage": {
+      "id": 47190,
+      "name": "Stage 1a",
+      "position": 1,
+      "group": "active",
+      "category": "none",
+      "updated_at": "2026-12-15T09:42:24.038062Z",
+      "created_at": "2026-12-15T09:42:24.009740Z",
+      "fair_evaluations_enabled": false,
+      "action_templates": [
+        {
+          "data": {
+            "text": null,
+            "body": null,
+            "visibility": {
+              "admin_ids": [],
+              "level": "public",
+              "role_ids": []
+            },
+            "body_html": "<p>remind me!</p>",
+            "body_json": {
+              "doc": {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "text": "remind me!",
+                        "type": "text"
+                      }
+                    ],
+                    "type": "paragraph"
+                  }
+                ],
+                "type": "doc"
+              }
+            }
+          },
+          "id": 136,
+          "kind": "add_note",
+          "references": []
+        },
+        {
+          "data": {
+            "signature": true,
+            "from": null,
+            "to_recruiter": false,
+            "to_hiring_manager": false,
+            "subject": "Subject",
+            "visibility": {
+              "admin_ids": [],
+              "level": "public",
+              "role_ids": []
+            },
+            "body_html": "hello there, general kenobi",
+            "attachment_ids": [],
+            "send_at_timezone": "UTC",
+            "bcc_admin_ids": [],
+            "bcc_candidate": false,
+            "bcc_hiring_manager": false,
+            "bcc_recruiter": false,
+            "cc_admin_ids": [],
+            "cc_candidate": false,
+            "cc_hiring_manager": false,
+            "cc_recruiter": false,
+            "from_kind": "admin_performing_action",
+            "send_after_at_hour": 10,
+            "send_after_at_minute": 11,
+            "send_after_days": 3,
+            "to_admin_ids": [],
+            "to_candidate": true
+          },
+          "id": 137,
+          "kind": "send_email",
+          "references": []
+        }
+      ],
+      "pipeline_template_id": 5817,
+      "locked": false,
+      "placements_count": null,
+      "time_limit": null,
+      "candidate_anonymization_enabled": false,
+      "automation_ids": []
+    }
+  }
+}

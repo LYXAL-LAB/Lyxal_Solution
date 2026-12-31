@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "person_id": "5678",
+    "email": "personne@exemple.test",
+    "first_name": "John",
+    "preferred_name": "Dr. Smith",
+    "last_name": "Smith",
+    "gender": "MALE",
+    "language_code": "de",
+    "custom_attributes": [
+      {
+        "id": "laptop_serial_number",
+        "value": "123-456"
+      },
+      {
+        "id": "customer_offices",
+        "value": [
+          "Munich center",
+          "Munich train station"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/persons/5678",
+    "query": {},
+    "body_json": {
+      "email": "personne@exemple.test",
+      "first_name": "John",
+      "preferred_name": "Dr. Smith",
+      "last_name": "Smith",
+      "gender": "MALE",
+      "language_code": "de",
+      "custom_attributes": [
+        {
+          "id": "laptop_serial_number",
+          "value": "123-456"
+        },
+        {
+          "id": "customer_offices",
+          "value": [
+            "Munich center",
+            "Munich train station"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

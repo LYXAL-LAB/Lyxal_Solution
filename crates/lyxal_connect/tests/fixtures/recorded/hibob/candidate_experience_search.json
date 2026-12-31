@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/candidateExperience/id",
+      "/candidateExperience/title",
+      "/candidateExperience/company",
+      "/candidateExperience/industry",
+      "/candidateExperience/startDate"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/candidate-experiences/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/candidateExperience/id",
+        "/candidateExperience/title",
+        "/candidateExperience/company",
+        "/candidateExperience/industry",
+        "/candidateExperience/startDate"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/candidateExperience/id": 2001,
+          "/candidateExperience/title": "Senior Software Engineer",
+          "/candidateExperience/company": "Acme Corp",
+          "/candidateExperience/industry": "Technology",
+          "/candidateExperience/startDate": "2020-07-01",
+          "/candidateExperience/endDate": null,
+          "/candidateExperience/isCurrent": true,
+          "/candidateExperience/candidateId": 7247347
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "experiences": [
+      {
+        "/candidateExperience/id": 2001,
+        "/candidateExperience/title": "Senior Software Engineer",
+        "/candidateExperience/company": "Acme Corp",
+        "/candidateExperience/industry": "Technology",
+        "/candidateExperience/startDate": "2020-07-01",
+        "/candidateExperience/endDate": null,
+        "/candidateExperience/isCurrent": true,
+        "/candidateExperience/candidateId": 7247347
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "operations": [
+    {
+      "id": "working_contract_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contrats d'apprentissage",
+        "en": "List apprenticeship contracts"
+      },
+      "input": {
+        "fields": {
+          "registration_folder_external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "certif_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "financer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{14}$"
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_id_deca": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workingContracts"
+        ],
+        "query": {
+          "registrationFolderExternalId": "input.registration_folder_external_id",
+          "certifInfo": "input.certif_info",
+          "state": "input.state",
+          "financer": "input.financer",
+          "siret": "input.siret",
+          "type": "input.type",
+          "externalIdDeca": "input.external_id_deca",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "working_contract_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un contrat d'apprentissage",
+        "en": "Create an apprenticeship contract"
+      },
+      "input": {
+        "fields": {
+          "registration_folder_external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "11",
+                    "21",
+                    "22",
+                    "23",
+                    "31",
+                    "32",
+                    "33",
+                    "34",
+                    "35",
+                    "36",
+                    "37",
+                    "38"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "financer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "opcoCfaAtlas",
+                    "opcoCfaAfdas",
+                    "opcoCfaEp",
+                    "opcoCfaMobilites",
+                    "opcoCfaAkto",
+                    "opcoCfaOcapiat",
+                    "opcoCfaUniformation",
+                    "opcoCfa2i",
+                    "opcoCfaConstructys",
+                    "opcoCfaSante",
+                    "opcoCfaOpcommerce"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "signed_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workingContracts"
+        ],
+        "body": {
+          "json": {
+            "registrationFolderExternalId": "input.registration_folder_external_id",
+            "type": "input.type",
+            "startDate": "input.start_date",
+            "endDate": "input.end_date",
+            "financer": "input.financer",
+            "signedDate": "input.signed_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "working_contract_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un contrat d'apprentissage",
+        "en": "Get an apprenticeship contract"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workingContracts",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "working_contract_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contrat d'apprentissage",
+        "en": "Delete an apprenticeship contract"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "workingContracts",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "working_contract_raw_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les données de l'OPCO d'un contrat d'apprentissage",
+        "en": "Get the OPCO data of an apprenticeship contract"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workingContracts",
+          "input.id",
+          "raw"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

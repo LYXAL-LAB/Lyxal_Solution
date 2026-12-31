@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "time_entries": [
+      {
+        "employee_id": "exemple",
+        "clock_in_time": "exemple",
+        "clock_out_time": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/spi/v3/time-tracking/time-entries",
+    "query": {},
+    "body_json": {
+      "time_entries": [
+        {
+          "employee_id": "exemple",
+          "clock_in_time": "exemple",
+          "clock_out_time": "exemple"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "uuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "employee_id": "3fc9a811",
+        "clock_in_time": "2024-01-15T09:00:00.000Z",
+        "clock_out_time": "2024-01-15T17:30:00.000Z",
+        "note": "Regular shift"
+      }
+    ]
+  },
+  "output": [
+    {
+      "uuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "employee_id": "3fc9a811",
+      "clock_in_time": "2024-01-15T09:00:00.000Z",
+      "clock_out_time": "2024-01-15T17:30:00.000Z",
+      "note": "Regular shift"
+    }
+  ]
+}

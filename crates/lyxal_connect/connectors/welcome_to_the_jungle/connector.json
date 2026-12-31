@@ -1,0 +1,84 @@
+{
+  "id": "welcome_to_the_jungle",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.welcome_to_the_jungle.name",
+    "description": "connect.welcome_to_the_jungle.description"
+  },
+  "categories": [
+    "hr"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.welcomekit.co/",
+  "hosts": {
+    "exact": [
+      "www.welcomekit.co"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://www.welcomekit.co/api/v1/external",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_current_get"
+  },
+  "services": [
+    {
+      "id": "jobs",
+      "labels": {
+        "fr": "Offres d'emploi, bureaux et départements",
+        "en": "Jobs, offices and departments"
+      }
+    },
+    {
+      "id": "candidates",
+      "labels": {
+        "fr": "Candidats",
+        "en": "Candidates"
+      }
+    },
+    {
+      "id": "company",
+      "labels": {
+        "fr": "Entreprise et marque employeur",
+        "en": "Company and employer branding"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "candidates_polled",
+      "kind": "polling",
+      "operation": "candidate_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "job_reference": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z_-]{1,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.welcome_to_the_jungle.candidates_polled"
+      }
+    }
+  ]
+}

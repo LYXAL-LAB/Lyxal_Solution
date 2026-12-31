@@ -948,7 +948,7 @@ fn auth_refused(edit: impl FnOnce(&mut Value)) -> Vec<Violation> {
 fn catalog_auth_modes_declare_their_parts_headers_service_and_region() {
     let files = files_from_bundle(TEST_AUTH.bundle).expect("liasse de test_auth");
     let package = ConnectorPackage::check(files, Some("test_auth")).expect("test_auth");
-    assert_eq!(package.operations.len(), 2);
+    assert_eq!(package.operations.len(), 3);
     let refused = |detail: &str, edit: Box<dyn FnOnce(&mut Value)>| {
         let violations = auth_refused(edit);
         assert!(
@@ -1321,4 +1321,66 @@ fn an_authorization_code_mode_needs_an_external_account_source() {
         .find(|package| package.id == "http")
         .expect("http");
     ConnectorPackage::from_bundle(generic.bundle, Some("http")).expect("http");
+}
+
+#[test]
+fn a_form_key_is_reserved_and_needs_forms() {
+    let edited = |file: &str, edit: &dyn Fn(&mut Value)| {
+        let mut files = files_from_bundle(TEST_AUTH.bundle).expect("liasse de test_auth");
+        edit_json(&mut files, file, edit);
+        ConnectorPackage::check(files, Some("test_auth"))
+    };
+    let mode = 7;
+    let operation = 2;
+    let service = "services/account.json";
+    // Corps qui n'est pas un formulaire
+    for body in [
+        json!({ "json": { "text": "input.text" } }),
+        json!({ "encoder": "multipart_form_data", "value": { "fields": { "text": "input.text" } } }),
+    ] {
+        let violations = edited(service, &|s| {
+            s["operations"][operation]["http"]["body"] = body.clone();
+        })
+        .expect_err("corps refusé");
+        assert!(
+            has(
+                &violations,
+                "declaration",
+                "formulaire (form ou form_brackets)"
+            ),
+            "{violations:?}"
+        );
+    }
+    // Champ de la clé repris par l'opération : paramètre, corps, entrée
+    let taken: [&dyn Fn(&mut Value); 3] = [
+        &|s| s["operations"][operation]["http"]["query"] = json!({ "wstoken": "x" }),
+        &|s| s["operations"][operation]["http"]["body"] = json!({ "form": { "wstoken": "x" } }),
+        &|s| {
+            let field = s["operations"][operation]["input"]["fields"]["text"].clone();
+            s["operations"][operation]["input"]["fields"]["wstoken"] = field;
+        },
+    ];
+    for edit in taken {
+        let violations = edited(service, edit).expect_err("champ refusé");
+        assert!(
+            has(&violations, "declaration", "wstoken : champ réservé"),
+            "{violations:?}"
+        );
+    }
+    // Moyen : champ absent, autre façon de s'appliquer
+    for (field, value) in [("param", Value::Null), ("apply", json!("bearer"))] {
+        assert!(edited("connector.json", &|h| h["auth"][mode][field] =
+            value.clone())
+        .is_err());
+    }
+    // Seul moyen du connecteur : toutes les opérations sont des formulaires
+    let violations = edited("connector.json", &|h| {
+        let own = h["auth"][mode].clone();
+        h["auth"] = json!([own]);
+    })
+    .expect_err("opérations sans formulaire");
+    assert!(
+        has(&violations, "declaration", "me_get : http.body"),
+        "{violations:?}"
+    );
 }

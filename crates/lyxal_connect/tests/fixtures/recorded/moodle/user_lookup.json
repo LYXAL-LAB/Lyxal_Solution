@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_form",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "field": "email",
+    "values": [
+      "apprenant@exemple.test"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_user_get_users_by_field",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "field": "email",
+      "values[0]": "apprenant@exemple.test",
+      "wstoken": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 7,
+        "username": "apprenant.exemple",
+        "firstname": "Camille",
+        "lastname": "Exemple",
+        "email": "apprenant@exemple.test"
+      }
+    ]
+  },
+  "output": {
+    "users": [
+      {
+        "id": 7,
+        "username": "apprenant.exemple",
+        "firstname": "Camille",
+        "lastname": "Exemple",
+        "email": "apprenant@exemple.test"
+      }
+    ]
+  }
+}

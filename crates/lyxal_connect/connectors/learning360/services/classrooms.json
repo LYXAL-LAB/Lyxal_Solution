@@ -1,0 +1,2474 @@
+{
+  "operations": [
+    {
+      "id": "classroom_slot_attendance_sheet_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les feuilles d'émargement d'un créneau",
+        "en": "List all attendance sheets"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "attendance-sheets"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_attendance_sheet_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une feuille d'émargement d'un créneau",
+        "en": "Create an attendance sheet"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "attendance-sheets"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_attendance_sheet_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une feuille d'émargement d'un créneau",
+        "en": "Replace an attendance sheet"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attendance_sheet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "attendance-sheets",
+          "input.attendance_sheet_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_attendance_sheet_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une feuille d'émargement d'un créneau",
+        "en": "Delete an attendance sheet"
+      },
+      "input": {
+        "fields": {
+          "attendance_sheet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "attendance-sheets",
+          "input.attendance_sheet_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_attendance_sheet_attendance_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les présences d'une feuille d'émargement",
+        "en": "List all attendances"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attendance_sheet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "attendance-sheets",
+          "input.attendance_sheet_id",
+          "attendances"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_registration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les inscriptions à un créneau de classe",
+        "en": "List all registrations in a classroom slot"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attendance_last_updated_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "attendance_last_updated_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "has_attended_eq": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "modified_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "modified_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "user_id_eq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "user_id_ne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "status_eq": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "archived",
+                    "published"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "registrations"
+        ],
+        "query": {
+          "attendanceLastUpdated[lt]": "input.attendance_last_updated_lt",
+          "attendanceLastUpdated[gte]": "input.attendance_last_updated_gte",
+          "createdAt[lt]": "input.created_at_lt",
+          "createdAt[gte]": "input.created_at_gte",
+          "hasAttended[eq]": "input.has_attended_eq",
+          "modifiedAt[lt]": "input.modified_at_lt",
+          "modifiedAt[gte]": "input.modified_at_gte",
+          "userId[eq]": "input.user_id_eq",
+          "userId[ne]": "input.user_id_ne",
+          "status[eq]": "input.status_eq"
+        },
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_registration_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'inscription d'une personne à un créneau de classe",
+        "en": "Edit a classroom slot registration"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "slot_registration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "has_attended": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "rsvp": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "going": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "registrations",
+          "input.slot_registration_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "hasAttended": "input.has_attended",
+            "rsvp": "input.rsvp"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_registration_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer l'inscription d'une personne à un créneau de classe",
+        "en": "Unregister a user from a classroom slot"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "slot_registration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "registrations",
+          "input.slot_registration_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_register",
+      "effect": "write",
+      "labels": {
+        "fr": "Inscrire une personne à un créneau de classe",
+        "en": "Register a user to a classroom slot"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "registrations",
+          "input.user_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_waitlist_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la liste d'attente d'un créneau de classe",
+        "en": "List all waitlist requests in a classroom slot"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "waitlist"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_waitlist_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une personne à la liste d'attente d'un créneau",
+        "en": "Add a user to a classroom slot waitlist"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "waitlist",
+          "input.user_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_waitlist_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une personne de la liste d'attente d'un créneau",
+        "en": "Remove a user from a classroom slot waitlist"
+      },
+      "input": {
+        "fields": {
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "classroom-slots",
+          "input.classroom_slot_id",
+          "waitlist",
+          "input.user_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les classes",
+        "en": "List all classrooms"
+      },
+      "input": {
+        "fields": {
+          "group_id_eq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "group_id_ne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "modified_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "modified_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "classrooms"
+        ],
+        "query": {
+          "groupId[eq]": "input.group_id_eq",
+          "groupId[ne]": "input.group_id_ne",
+          "createdAt[lt]": "input.created_at_lt",
+          "createdAt[gte]": "input.created_at_gte",
+          "modifiedAt[lt]": "input.modified_at_lt",
+          "modifiedAt[gte]": "input.modified_at_gte"
+        },
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une classe",
+        "en": "Create a classroom"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "media_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-fA-F0-9]{24}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "training_objective": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "classrooms"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "groupId": "input.group_id",
+            "name": "input.name",
+            "mediaIds": "input.media_ids",
+            "message": "input.message",
+            "trainingObjective": "input.training_objective"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_registration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les inscriptions à toutes les classes",
+        "en": "List all registrations"
+      },
+      "input": {
+        "fields": {
+          "attendance_last_updated_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "attendance_last_updated_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "has_attended_eq": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "modified_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "modified_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "user_id_eq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "user_id_ne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "status_eq": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "archived",
+                    "published"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "classroom_id_eq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "classroom_id_ne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "classroom_slot_id_eq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "classroom_slot_id_ne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "classrooms",
+          "registrations"
+        ],
+        "query": {
+          "attendanceLastUpdated[lt]": "input.attendance_last_updated_lt",
+          "attendanceLastUpdated[gte]": "input.attendance_last_updated_gte",
+          "createdAt[lt]": "input.created_at_lt",
+          "createdAt[gte]": "input.created_at_gte",
+          "hasAttended[eq]": "input.has_attended_eq",
+          "modifiedAt[lt]": "input.modified_at_lt",
+          "modifiedAt[gte]": "input.modified_at_gte",
+          "userId[eq]": "input.user_id_eq",
+          "userId[ne]": "input.user_id_ne",
+          "status[eq]": "input.status_eq",
+          "classroomId[eq]": "input.classroom_id_eq",
+          "classroomId[ne]": "input.classroom_id_ne",
+          "classroomSlotId[eq]": "input.classroom_slot_id_eq",
+          "classroomSlotId[ne]": "input.classroom_slot_id_ne"
+        },
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une classe",
+        "en": "Retrieve a classroom"
+      },
+      "input": {
+        "fields": {
+          "classroom_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "classrooms",
+          "input.classroom_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une classe",
+        "en": "Edit a classroom"
+      },
+      "input": {
+        "fields": {
+          "classroom_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "media_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-fA-F0-9]{24}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "training_objective": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "classrooms",
+          "input.classroom_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "mediaIds": "input.media_ids",
+            "message": "input.message",
+            "trainingObjective": "input.training_objective"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_registration_by_classroom_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les inscriptions d'une classe",
+        "en": "List all registrations in a classroom"
+      },
+      "input": {
+        "fields": {
+          "classroom_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attendance_last_updated_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "attendance_last_updated_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "has_attended_eq": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "modified_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "modified_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "user_id_eq": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "user_id_ne": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "status_eq": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "archived",
+                    "published"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "classrooms",
+          "input.classroom_id",
+          "registrations"
+        ],
+        "query": {
+          "attendanceLastUpdated[lt]": "input.attendance_last_updated_lt",
+          "attendanceLastUpdated[gte]": "input.attendance_last_updated_gte",
+          "createdAt[lt]": "input.created_at_lt",
+          "createdAt[gte]": "input.created_at_gte",
+          "hasAttended[eq]": "input.has_attended_eq",
+          "modifiedAt[lt]": "input.modified_at_lt",
+          "modifiedAt[gte]": "input.modified_at_gte",
+          "userId[eq]": "input.user_id_eq",
+          "userId[ne]": "input.user_id_ne",
+          "status[eq]": "input.status_eq"
+        },
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les créneaux d'une classe",
+        "en": "List all slots in a classroom"
+      },
+      "input": {
+        "fields": {
+          "classroom_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "modified_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "modified_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "classrooms",
+          "input.classroom_id",
+          "slots"
+        ],
+        "query": {
+          "createdAt[lt]": "input.created_at_lt",
+          "createdAt[gte]": "input.created_at_gte",
+          "modifiedAt[lt]": "input.modified_at_lt",
+          "modifiedAt[gte]": "input.modified_at_gte"
+        },
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un créneau de classe",
+        "en": "Add a slot to a classroom"
+      },
+      "input": {
+        "fields": {
+          "classroom_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "reported_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "self_registration": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "virtual": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "max_capacity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[a-fA-F0-9]{24}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "path"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "trainer_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-fA-F0-9]{24}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "media_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-fA-F0-9]{24}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "with_waitlist": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "waitlist_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attributedByTrainer",
+                    "firstComeFirstServed",
+                    "priorityOrder"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "hide_attendees": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "classrooms",
+          "input.classroom_id",
+          "slots"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "startDate": "input.start_date",
+            "endDate": "input.end_date",
+            "reportedDuration": "input.reported_duration",
+            "selfRegistration": "input.self_registration",
+            "virtual": "input.virtual",
+            "maxCapacity": "input.max_capacity",
+            "name": "input.name",
+            "context": "input.context",
+            "location": "input.location",
+            "trainerIds": "input.trainer_ids",
+            "mediaIds": "input.media_ids",
+            "timezone": "input.timezone",
+            "authorId": "input.author_id",
+            "withWaitlist": "input.with_waitlist",
+            "waitlistMode": "input.waitlist_mode",
+            "hideAttendees": "input.hide_attendees"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un créneau de classe",
+        "en": "Edit a classroom slot"
+      },
+      "input": {
+        "fields": {
+          "classroom_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_capacity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "notification": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "reported_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "trainer_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-fA-F0-9]{24}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "virtual": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_waitlist": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "waitlist_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attributedByTrainer",
+                    "firstComeFirstServed",
+                    "priorityOrder"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "hide_attendees": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "classrooms",
+          "input.classroom_id",
+          "slots",
+          "input.classroom_slot_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "startDate": "input.start_date",
+            "endDate": "input.end_date",
+            "location": "input.location",
+            "maxCapacity": "input.max_capacity",
+            "notification": "input.notification",
+            "reportedDuration": "input.reported_duration",
+            "trainerIds": "input.trainer_ids",
+            "timezone": "input.timezone",
+            "virtual": "input.virtual",
+            "withWaitlist": "input.with_waitlist",
+            "waitlistMode": "input.waitlist_mode",
+            "hideAttendees": "input.hide_attendees"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "classroom_slot_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un créneau de classe",
+        "en": "Remove a slot from a classroom"
+      },
+      "input": {
+        "fields": {
+          "classroom_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "classroom_slot_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "classrooms",
+          "input.classroom_id",
+          "slots",
+          "input.classroom_slot_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

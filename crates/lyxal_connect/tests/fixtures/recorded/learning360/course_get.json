@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "course_id": "507f1f77bcf86cd799439011"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/courses/507f1f77bcf86cd799439011",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "Employee Onboarding",
+      "sourceLang": "bg",
+      "authorId": "507f1f77bcf86cd799439011",
+      "groupId": "507f1f77bcf86cd799439011",
+      "coAuthorIds": [
+        "507f1f77bcf86cd799439011"
+      ],
+      "description": "This course will teach you how to onboard a new employee!",
+      "duration": "60",
+      "_id": "507f1f77bcf86cd799439011",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "defaultLang": "bg",
+      "modifiedAt": "2026-01-15T10:00:00Z",
+      "status": "archived",
+      "translations": [
+        {
+          "lang": "fr",
+          "published": false,
+          "translatorIds": [
+            "507f1f77bcf86cd799439011"
+          ],
+          "translatedFields": {
+            "name": "Accueil des employés",
+            "description": "Ce module vous apprend à intégrer un nouveau collaborateur !"
+          }
+        }
+      ],
+      "type": "elearning standard",
+      "externalPlatform": "Udemy",
+      "currentVersionNumber": 1,
+      "collaborativeLearning": false
+    }
+  },
+  "output": {
+    "name": "Employee Onboarding",
+    "sourceLang": "bg",
+    "authorId": "507f1f77bcf86cd799439011",
+    "groupId": "507f1f77bcf86cd799439011",
+    "coAuthorIds": [
+      "507f1f77bcf86cd799439011"
+    ],
+    "description": "This course will teach you how to onboard a new employee!",
+    "duration": "60",
+    "_id": "507f1f77bcf86cd799439011",
+    "createdAt": "2026-01-15T10:00:00Z",
+    "defaultLang": "bg",
+    "modifiedAt": "2026-01-15T10:00:00Z",
+    "status": "archived",
+    "translations": [
+      {
+        "lang": "fr",
+        "published": false,
+        "translatorIds": [
+          "507f1f77bcf86cd799439011"
+        ],
+        "translatedFields": {
+          "name": "Accueil des employés",
+          "description": "Ce module vous apprend à intégrer un nouveau collaborateur !"
+        }
+      }
+    ],
+    "type": "elearning standard",
+    "externalPlatform": "Udemy",
+    "currentVersionNumber": 1,
+    "collaborativeLearning": false
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "533e7206-f4a3-11ed-9c8b-436fad0b82d1",
+    "completed_at_gte": "2023-01-01T12:00:00.000Z",
+    "completed_at_lte": "2023-01-01T13:00:00.000Z",
+    "event_name": "person.updated",
+    "is_delivered": false,
+    "redelivery_id": "2da86fee-6e01-488b-9071-e6ad49a33c80",
+    "limit": 100,
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/webhooks/533e7206-f4a3-11ed-9c8b-436fad0b82d1/activity",
+    "query": {
+      "completed_at.gte": "2023-01-01T12:00:00.000Z",
+      "completed_at.lte": "2023-01-01T13:00:00.000Z",
+      "event_name": "person.updated",
+      "is_delivered": "false",
+      "redelivery_id": "2da86fee-6e01-488b-9071-e6ad49a33c80",
+      "limit": "100",
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "completed_at": "2023-01-01T12:51:00.000Z",
+          "event_name": "person.updated",
+          "is_delivered": true,
+          "attempts": 1,
+          "status_code": 201,
+          "redelivery_id": "2da86fee-6e01-488b-9071-e6ad49a33c80"
+        },
+        {
+          "completed_at": "2023-01-01T12:03:00.000Z",
+          "event_name": "person.updated",
+          "is_delivered": false,
+          "attempts": 2,
+          "status_code": 503,
+          "redelivery_id": null
+        }
+      ],
+      "_meta": {
+        "links": {
+          "next": {
+            "href": "https://api.personio.de/v2/webhooks/533e7206-f4a3-11ed-9c8b-436fad0b82d1/activity?cursor=cur_AKbEjPZsArTP07gbhAaIUILluT52MvY7aab1jJTR3PgwQZ1BzQjplnq8"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "activity": [
+      {
+        "completed_at": "2023-01-01T12:51:00.000Z",
+        "event_name": "person.updated",
+        "is_delivered": true,
+        "attempts": 1,
+        "status_code": 201,
+        "redelivery_id": "2da86fee-6e01-488b-9071-e6ad49a33c80"
+      },
+      {
+        "completed_at": "2023-01-01T12:03:00.000Z",
+        "event_name": "person.updated",
+        "is_delivered": false,
+        "attempts": 2,
+        "status_code": 503,
+        "redelivery_id": null
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.personio.de/v2/webhooks/533e7206-f4a3-11ed-9c8b-436fad0b82d1/activity?cursor=cur_AKbEjPZsArTP07gbhAaIUILluT52MvY7aab1jJTR3PgwQZ1BzQjplnq8"
+  }
+}

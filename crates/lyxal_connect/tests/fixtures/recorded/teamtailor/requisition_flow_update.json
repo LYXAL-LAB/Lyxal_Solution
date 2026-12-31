@@ -1,0 +1,233 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple",
+    "title": "Sales in Paris, high salaries",
+    "steps": [
+      {
+        "id": "1",
+        "approver-ids": [
+          "1"
+        ]
+      },
+      {
+        "id": "2"
+      },
+      {
+        "approval-policy": "any",
+        "approver-ids": [
+          "1"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/requisition-flows/exemple",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "requisition-flows",
+        "id": "exemple",
+        "attributes": {
+          "title": "Sales in Paris, high salaries",
+          "steps": [
+            {
+              "id": "1",
+              "approver-ids": [
+                "1"
+              ]
+            },
+            {
+              "id": "2"
+            },
+            {
+              "approval-policy": "any",
+              "approver-ids": [
+                "1"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "8",
+        "type": "requisition-flows",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/requisition-flows/8"
+        },
+        "attributes": {
+          "title": "Sales in Paris, high salaries",
+          "is-default": false,
+          "steps": [
+            {
+              "id": "14",
+              "approval-policy": "any",
+              "approver-ids": [
+                "61"
+              ],
+              "is-editable": false
+            },
+            {
+              "id": "15",
+              "approval-policy": "all",
+              "approver-ids": [
+                "63"
+              ],
+              "is-editable": true
+            },
+            {
+              "id": "16",
+              "approval-policy": "any",
+              "approver-ids": [
+                "62"
+              ],
+              "is-editable": false
+            }
+          ],
+          "country": "France",
+          "max-salary": 6000,
+          "currency": "EUR",
+          "salary-time-unit": "monthly",
+          "compensation-type": "salary",
+          "main-company-only": false
+        },
+        "relationships": {
+          "location": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/requisition-flows/8/relationships/location",
+              "related": "https://api.teamtailor.com/v1/requisition-flows/8/location"
+            },
+            "data": {
+              "type": "locations",
+              "id": "11"
+            }
+          },
+          "department": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/requisition-flows/8/relationships/department",
+              "related": "https://api.teamtailor.com/v1/requisition-flows/8/department"
+            },
+            "data": {
+              "type": "departments",
+              "id": "11"
+            }
+          },
+          "role": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/requisition-flows/8/relationships/role",
+              "related": "https://api.teamtailor.com/v1/requisition-flows/8/role"
+            },
+            "data": null
+          },
+          "division": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/requisition-flows/8/relationships/division",
+              "related": "https://api.teamtailor.com/v1/requisition-flows/8/division"
+            },
+            "data": null
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "8",
+      "type": "requisition-flows",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/requisition-flows/8"
+      },
+      "attributes": {
+        "title": "Sales in Paris, high salaries",
+        "is-default": false,
+        "steps": [
+          {
+            "id": "14",
+            "approval-policy": "any",
+            "approver-ids": [
+              "61"
+            ],
+            "is-editable": false
+          },
+          {
+            "id": "15",
+            "approval-policy": "all",
+            "approver-ids": [
+              "63"
+            ],
+            "is-editable": true
+          },
+          {
+            "id": "16",
+            "approval-policy": "any",
+            "approver-ids": [
+              "62"
+            ],
+            "is-editable": false
+          }
+        ],
+        "country": "France",
+        "max-salary": 6000,
+        "currency": "EUR",
+        "salary-time-unit": "monthly",
+        "compensation-type": "salary",
+        "main-company-only": false
+      },
+      "relationships": {
+        "location": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/requisition-flows/8/relationships/location",
+            "related": "https://api.teamtailor.com/v1/requisition-flows/8/location"
+          },
+          "data": {
+            "type": "locations",
+            "id": "11"
+          }
+        },
+        "department": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/requisition-flows/8/relationships/department",
+            "related": "https://api.teamtailor.com/v1/requisition-flows/8/department"
+          },
+          "data": {
+            "type": "departments",
+            "id": "11"
+          }
+        },
+        "role": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/requisition-flows/8/relationships/role",
+            "related": "https://api.teamtailor.com/v1/requisition-flows/8/role"
+          },
+          "data": null
+        },
+        "division": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/requisition-flows/8/relationships/division",
+            "related": "https://api.teamtailor.com/v1/requisition-flows/8/division"
+          },
+          "data": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "id": 1,
+    "interview_event": {
+      "candidate_message": {
+        "body_html": "<b>Phone Interview</b>",
+        "subject": "Phone Interview"
+      },
+      "interviewers_message": {
+        "bcc": [
+          {
+            "email": "personne@exemple.test"
+          }
+        ],
+        "body_html": "<b>Phone Interview</b>",
+        "cc": [
+          {
+            "email_provider_id": 342
+          }
+        ],
+        "subject": "Phone Interview",
+        "to": [
+          {
+            "email_provider_id": 518
+          },
+          {
+            "email": "personne@exemple.test"
+          }
+        ]
+      },
+      "notify_candidate": true,
+      "notify_interviewers": true
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/c/123/interview/events/1/schedule",
+    "query": {},
+    "body_json": {
+      "interview_event": {
+        "candidate_message": {
+          "body_html": "<b>Phone Interview</b>",
+          "subject": "Phone Interview"
+        },
+        "interviewers_message": {
+          "bcc": [
+            {
+              "email": "personne@exemple.test"
+            }
+          ],
+          "body_html": "<b>Phone Interview</b>",
+          "cc": [
+            {
+              "email_provider_id": 342
+            }
+          ],
+          "subject": "Phone Interview",
+          "to": [
+            {
+              "email_provider_id": 518
+            },
+            {
+              "email": "personne@exemple.test"
+            }
+          ]
+        },
+        "notify_candidate": true,
+        "notify_interviewers": true
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "references": [
+        {
+          "id": 4748,
+          "type": "Admin",
+          "email": "personne@exemple.test",
+          "timezone": "Europe/London",
+          "first_name": "John",
+          "last_name": "Doe",
+          "has_avatar": false,
+          "initials": "JD",
+          "photo_normal_url": "tmp/bow/admins/4748/normal_avatar_mndod7fom1af.png",
+          "photo_thumb_url": "tmp/bow/admins/4748/thumb_avatar_mndod7fom1af.png",
+          "time_format24": true,
+          "anonymized_at": null
+        },
+        {
+          "id": 919,
+          "name": "John Doe",
+          "type": "Candidate",
+          "title": null,
+          "source": null,
+          "admin_id": null,
+          "emails": [
+            "personne@exemple.test"
+          ],
+          "updated_at": "2026-12-15T09:41:03.979369Z",
+          "referrer": null,
+          "has_avatar": true,
+          "initials": "JD",
+          "photo_thumb_url": null,
+          "created_at": "2026-12-15T09:41:03.979369Z",
+          "ratings": {},
+          "positive_ratings": null,
+          "ratings_count": 0,
+          "is_hired": false,
+          "is_anonymous": false,
+          "is_revealed": false,
+          "salutation": null,
+          "pending_result_request": false,
+          "upcoming_event": false,
+          "adminapp_url": "https://exemple.test/ats/dashboard/overview?candidate=919&company=2612",
+          "phones": [],
+          "example": false,
+          "invalid_emails": [],
+          "tasks_count": 0,
+          "viewed": false,
+          "ever_revealed_for_ids": [],
+          "last_message_at": null
+        },
+        {
+          "id": 908,
+          "position": 42,
+          "status": "draft",
+          "type": "TalentPool",
+          "description": "<p>What a description!</p>",
+          "title": "Best Talent Pool",
+          "created_at": "2026-12-15T09:41:03.981391Z",
+          "department": null,
+          "department_id": null,
+          "slug": "best-talent-pool583",
+          "guid": "talent-pool-guid41"
+        },
+        {
+          "id": 112,
+          "name": "Elixir Developer",
+          "position": 83,
+          "type": "InterviewTemplate",
+          "category": "Engineering",
+          "kind": "interview",
+          "token": "abcdef123456",
+          "info_title": "Interview preperation",
+          "info_description": "<p>Elixir Developer interview</p>\n",
+          "questions_count": null,
+          "has_skills_evaluation": null
+        }
+      ],
+      "interview_event": {
+        "scheduled": true,
+        "video_url": null,
+        "candidate_email": null,
+        "admin_id": 4748,
+        "offer_id": null,
+        "reschedule_reason": null,
+        "old_timezone": null,
+        "admin_ids": [
+          4748
+        ],
+        "location": "Poznan",
+        "notify_config": {
+          "candidate_by_calendar": false,
+          "interviewers_by_calendar": true,
+          "candidate_by_email": true,
+          "interviewers_by_email": true
+        },
+        "meeting_capture_enabled": false,
+        "hide_candidates_names": false,
+        "yahoo_calendar_url": "https://calendar.yahoo.com/?st=20261217T094103Z&title=Meeting++-+John+Doe&v=60&desc=Event+link%3A%0Ahttp%3A%2F%2Fcompany2272.recruitee.internal%3A3003%2Fv%2Fevents%2FaBcDeFg123492%0A%0A---------------------%0AInformation+for+the+candidate%3A%0AYou%27ve+been+invited+to+Meeting+at+Test+Company.%0AInterviewers%3A+John+Doe%0A%0A---------------------%0AInformation+for+the+interviewers%3A%0AIf+you%27re+attending+this+meeting+as+an+interviewer%2C+you+can+view+the+candidate%27s+information+in+Recruitee.%0Ahttp%3A%2F%2Fapp.tellent.internal%3A3003%2Fats%2Fcandidates%3Fcandidate%3D919%0A&dur=0100&in_loc=Poznan",
+        "interview_meeting_rooms": [],
+        "private": false,
+        "created_at": "2026-12-15T09:41:03.989625Z",
+        "custom_name": null,
+        "kind": "meeting",
+        "talent_pool_id": 908,
+        "rescheduled_at": null,
+        "organizer_id": 4748,
+        "timezone": "Europe/Amsterdam",
+        "updated_at": "2026-12-15T09:41:03.999379Z",
+        "rescheduled_by": null,
+        "interview_result_requests": [
+          {
+            "id": 31,
+            "status": "pending",
+            "admin_id": 4748,
+            "candidate_id": 919,
+            "due_date": null,
+            "created_at": "2026-12-15T09:41:03.993958Z",
+            "offer_id": null,
+            "talent_pool_id": 908,
+            "stage_id": null,
+            "triggered": false,
+            "interview_event_id": 155,
+            "requester_id": null,
+            "interview_template_id": 112,
+            "requested_by": null
+          }
+        ],
+        "starts_at": "2026-12-17T09:41:03.984694Z",
+        "event_candidate_attendees": [],
+        "stage_id": null,
+        "reminders": [],
+        "video_provider": null,
+        "can_send_meeting_capture_again": false,
+        "sync_url": "https://exemple.test/share/interview/events/aBcDeFg123492/sync",
+        "scheduler": "Admin",
+        "id": 155,
+        "exclude_candidate_from_attendees": false,
+        "event_attendees": [
+          {
+            "admin_id": 4748,
+            "response_status": "needs_action"
+          }
+        ],
+        "duration": 60,
+        "event_url": "https://exemple.test/v/events/aBcDeFg123492",
+        "rescheduler_id": null,
+        "old_starts_at": null,
+        "candidate_id": 919,
+        "meeting_capture_note_visibility": null,
+        "google_calendar_url": "https://www.google.com/calendar/render?location=Poznan&text=Meeting++-+John+Doe&action=TEMPLATE&details=%3Cb%3EEvent+link%3C%2Fb%3E%3A%0Ahttp%3A%2F%2Fcompany2272.recruitee.internal%3A3003%2Fv%2Fevents%2FaBcDeFg123492%0A%0A%3Cb%3EInformation+for+the+candidate%3C%2Fb%3E%3A%0AYou%27ve+been+invited+to+Meeting+at+Test+Company.%0AInterviewers%3A+John+Doe%0A%0A%3Cb%3EInformation+for+the+interviewers%3C%2Fb%3E%3A%0AIf+you%27re+attending+this+meeting+as+an+interviewer%2C+you+can+view+the+candidate%27s+information+in+Recruitee.%0Ahttp%3A%2F%2Fapp.tellent.internal%3A3003%2Fats%2Fcandidates%3Fcandidate%3D919%0A&dates=20261217T094103Z%2F20261217T104103Z",
+        "public_note": null,
+        "interview_deferred_result_requests": [],
+        "rescheduled": false,
+        "note": null,
+        "video": null
+      }
+    }
+  },
+  "output": {
+    "references": [
+      {
+        "id": 4748,
+        "type": "Admin",
+        "email": "personne@exemple.test",
+        "timezone": "Europe/London",
+        "first_name": "John",
+        "last_name": "Doe",
+        "has_avatar": false,
+        "initials": "JD",
+        "time_format24": true,
+        "anonymized_at": null
+      },
+      {
+        "id": 919,
+        "name": "John Doe",
+        "type": "Candidate",
+        "title": null,
+        "source": null,
+        "admin_id": null,
+        "emails": [
+          "personne@exemple.test"
+        ],
+        "updated_at": "2026-12-15T09:41:03.979369Z",
+        "referrer": null,
+        "has_avatar": true,
+        "initials": "JD",
+        "created_at": "2026-12-15T09:41:03.979369Z",
+        "ratings": {},
+        "positive_ratings": null,
+        "ratings_count": 0,
+        "is_hired": false,
+        "is_anonymous": false,
+        "is_revealed": false,
+        "salutation": null,
+        "pending_result_request": false,
+        "upcoming_event": false,
+        "adminapp_url": "https://exemple.test/ats/dashboard/overview?candidate=919&company=2612",
+        "phones": [],
+        "example": false,
+        "invalid_emails": [],
+        "tasks_count": 0,
+        "viewed": false,
+        "ever_revealed_for_ids": [],
+        "last_message_at": null
+      },
+      {
+        "id": 908,
+        "position": 42,
+        "status": "draft",
+        "type": "TalentPool",
+        "description": "<p>What a description!</p>",
+        "title": "Best Talent Pool",
+        "created_at": "2026-12-15T09:41:03.981391Z",
+        "department": null,
+        "department_id": null,
+        "slug": "best-talent-pool583",
+        "guid": "talent-pool-guid41"
+      },
+      {
+        "id": 112,
+        "name": "Elixir Developer",
+        "position": 83,
+        "type": "InterviewTemplate",
+        "category": "Engineering",
+        "kind": "interview",
+        "info_title": "Interview preperation",
+        "info_description": "<p>Elixir Developer interview</p>\n",
+        "questions_count": null,
+        "has_skills_evaluation": null
+      }
+    ],
+    "interview_event": {
+      "scheduled": true,
+      "video_url": null,
+      "candidate_email": null,
+      "admin_id": 4748,
+      "offer_id": null,
+      "reschedule_reason": null,
+      "old_timezone": null,
+      "admin_ids": [
+        4748
+      ],
+      "location": "Poznan",
+      "notify_config": {
+        "candidate_by_calendar": false,
+        "interviewers_by_calendar": true,
+        "candidate_by_email": true,
+        "interviewers_by_email": true
+      },
+      "meeting_capture_enabled": false,
+      "hide_candidates_names": false,
+      "interview_meeting_rooms": [],
+      "private": false,
+      "created_at": "2026-12-15T09:41:03.989625Z",
+      "custom_name": null,
+      "kind": "meeting",
+      "talent_pool_id": 908,
+      "rescheduled_at": null,
+      "organizer_id": 4748,
+      "timezone": "Europe/Amsterdam",
+      "updated_at": "2026-12-15T09:41:03.999379Z",
+      "rescheduled_by": null,
+      "interview_result_requests": [
+        {
+          "id": 31,
+          "status": "pending",
+          "admin_id": 4748,
+          "candidate_id": 919,
+          "due_date": null,
+          "created_at": "2026-12-15T09:41:03.993958Z",
+          "offer_id": null,
+          "talent_pool_id": 908,
+          "stage_id": null,
+          "triggered": false,
+          "interview_event_id": 155,
+          "requester_id": null,
+          "interview_template_id": 112,
+          "requested_by": null
+        }
+      ],
+      "starts_at": "2026-12-17T09:41:03.984694Z",
+      "event_candidate_attendees": [],
+      "stage_id": null,
+      "reminders": [],
+      "video_provider": null,
+      "can_send_meeting_capture_again": false,
+      "scheduler": "Admin",
+      "id": 155,
+      "exclude_candidate_from_attendees": false,
+      "event_attendees": [
+        {
+          "admin_id": 4748,
+          "response_status": "needs_action"
+        }
+      ],
+      "duration": 60,
+      "rescheduler_id": null,
+      "old_starts_at": null,
+      "candidate_id": 919,
+      "meeting_capture_note_visibility": null,
+      "public_note": null,
+      "interview_deferred_result_requests": [],
+      "rescheduled": false,
+      "note": null,
+      "video": null
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/evaluation/id",
+      "/evaluation/type",
+      "/evaluation/evaluatorId",
+      "/evaluation/name",
+      "/evaluation/status"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/evaluations/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/evaluation/id",
+        "/evaluation/type",
+        "/evaluation/evaluatorId",
+        "/evaluation/name",
+        "/evaluation/status"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/evaluation/id": 11001,
+          "/evaluation/type": "scorecard",
+          "/evaluation/evaluatorId": 2730269,
+          "/evaluation/name": "Technical Evaluation",
+          "/evaluation/status": "submitted",
+          "/evaluation/recommendation": "yes",
+          "/evaluation/score": 4.5,
+          "/evaluation/applicationId": 7247348,
+          "/evaluation/createdAt": "2024-08-16T14:30:00Z"
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "evaluations": [
+      {
+        "/evaluation/id": 11001,
+        "/evaluation/type": "scorecard",
+        "/evaluation/evaluatorId": 2730269,
+        "/evaluation/name": "Technical Evaluation",
+        "/evaluation/status": "submitted",
+        "/evaluation/recommendation": "yes",
+        "/evaluation/score": 4.5,
+        "/evaluation/applicationId": 7247348,
+        "/evaluation/createdAt": "2024-08-16T14:30:00Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

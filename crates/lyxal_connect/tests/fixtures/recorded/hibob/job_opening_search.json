@@ -1,0 +1,101 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/jobOpening/id",
+      "/jobOpening/title",
+      "/jobOpening/status",
+      "/jobOpening/department",
+      "/jobOpening/siteId",
+      "/jobOpening/createdAt"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/job-openings/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/jobOpening/id",
+        "/jobOpening/title",
+        "/jobOpening/status",
+        "/jobOpening/department",
+        "/jobOpening/siteId",
+        "/jobOpening/createdAt"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/jobOpening/id": 7247345,
+          "/jobOpening/title": "Product Design Team Lead",
+          "/jobOpening/status": "open",
+          "/jobOpening/department": "Product Design",
+          "/jobOpening/employmentType": "Permanent",
+          "/jobOpening/siteId": 2520833,
+          "/jobOpening/pipelineId": 9203,
+          "/jobOpening/createdAt": "2024-07-03T12:00:19.041337917Z",
+          "/jobOpening/applicationFormId": 7247341,
+          "/jobOpening/jobMarketingStatus": "live",
+          "/jobOpening/statusHistory": [
+            {
+              "date": "2024-07-03T12:00:19.041337917Z",
+              "status": "draft"
+            },
+            {
+              "date": "2024-07-03T12:00:19.111259154Z",
+              "status": "open"
+            }
+          ]
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "job_openings": [
+      {
+        "/jobOpening/id": 7247345,
+        "/jobOpening/title": "Product Design Team Lead",
+        "/jobOpening/status": "open",
+        "/jobOpening/department": "Product Design",
+        "/jobOpening/employmentType": "Permanent",
+        "/jobOpening/siteId": 2520833,
+        "/jobOpening/pipelineId": 9203,
+        "/jobOpening/createdAt": "2024-07-03T12:00:19.041337917Z",
+        "/jobOpening/applicationFormId": 7247341,
+        "/jobOpening/jobMarketingStatus": "live",
+        "/jobOpening/statusHistory": [
+          {
+            "date": "2024-07-03T12:00:19.041337917Z",
+            "status": "draft"
+          },
+          {
+            "date": "2024-07-03T12:00:19.111259154Z",
+            "status": "open"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

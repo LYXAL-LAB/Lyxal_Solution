@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_form",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "id": 9,
+    "name": "Équipe B"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_group_update_groups",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "groups[0][id]": "9",
+      "groups[0][name]": "Équipe B",
+      "wstoken": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": null
+  },
+  "output": null
+}

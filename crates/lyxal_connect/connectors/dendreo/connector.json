@@ -1,0 +1,128 @@
+{
+  "id": "dendreo",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.dendreo.name",
+    "description": "connect.dendreo.description"
+  },
+  "categories": [
+    "training"
+  ],
+  "stability": "beta",
+  "documentation": "https://api.dendreo.com/docs-api/v2/",
+  "hosts": {
+    "exact": [
+      "api.dendreo.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.dendreo.com",
+  "auth": [
+    {
+      "kind": "composite_key",
+      "apply": "composite_key",
+      "parts": [
+        "api_key",
+        "account"
+      ],
+      "headers": [
+        {
+          "name": "authorization",
+          "template": "Bearer {api_key}"
+        },
+        {
+          "name": "of",
+          "template": "{account}"
+        }
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "centre_de_formation_list"
+  },
+  "services": [
+    {
+      "id": "training",
+      "labels": {
+        "fr": "Actions de formation",
+        "en": "Training actions"
+      }
+    },
+    {
+      "id": "catalog",
+      "labels": {
+        "fr": "Catalogue",
+        "en": "Catalog"
+      }
+    },
+    {
+      "id": "participants",
+      "labels": {
+        "fr": "Participants",
+        "en": "Participants"
+      }
+    },
+    {
+      "id": "places",
+      "labels": {
+        "fr": "Centres et salles",
+        "en": "Centers and rooms"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Entreprises et suivi commercial",
+        "en": "Companies and sales"
+      }
+    },
+    {
+      "id": "billing",
+      "labels": {
+        "fr": "Facturation et financement",
+        "en": "Billing and funding"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "actions_de_formation_polled",
+      "kind": "polling",
+      "operation": "action_de_formation_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.dendreo.actions_de_formation_polled"
+      }
+    },
+    {
+      "id": "participants_polled",
+      "kind": "polling",
+      "operation": "participant_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.dendreo.participants_polled"
+      }
+    }
+  ]
+}

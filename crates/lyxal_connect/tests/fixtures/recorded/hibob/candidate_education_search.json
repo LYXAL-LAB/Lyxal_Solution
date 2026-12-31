@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/candidateEducation/id",
+      "/candidateEducation/school",
+      "/candidateEducation/fieldOfStudy",
+      "/candidateEducation/degree",
+      "/candidateEducation/startDate"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/candidate-educations/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/candidateEducation/id",
+        "/candidateEducation/school",
+        "/candidateEducation/fieldOfStudy",
+        "/candidateEducation/degree",
+        "/candidateEducation/startDate"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/candidateEducation/id": 1001,
+          "/candidateEducation/school": "MIT",
+          "/candidateEducation/fieldOfStudy": "Computer Science",
+          "/candidateEducation/degree": "Bachelor of Science",
+          "/candidateEducation/startDate": "2016-09-01",
+          "/candidateEducation/endDate": "2020-06-15",
+          "/candidateEducation/candidateId": 7247347,
+          "/candidateEducation/applicationId": 7247348
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "educations": [
+      {
+        "/candidateEducation/id": 1001,
+        "/candidateEducation/school": "MIT",
+        "/candidateEducation/fieldOfStudy": "Computer Science",
+        "/candidateEducation/degree": "Bachelor of Science",
+        "/candidateEducation/startDate": "2016-09-01",
+        "/candidateEducation/endDate": "2020-06-15",
+        "/candidateEducation/candidateId": 7247347,
+        "/candidateEducation/applicationId": 7247348
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/documents/to-sign/exemple/regenerate",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "result": {
+        "url": "https://edusign.s3.amazonaws.com/regenerated.pdf",
+        "hash": "abc123def456"
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "result": {
+      "url": "https://edusign.s3.amazonaws.com/regenerated.pdf",
+      "hash": "abc123def456"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/spi/v3/employees/orgchart",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "2fce",
+        "name": "Jane Boss",
+        "avatar_url": "https://officedroid-hris.s3.amazonaws.com/avatars/jane.jpeg",
+        "content": {
+          "id": "2fce",
+          "name": "Jane Boss",
+          "avatar": "https://officedroid-hris.s3.amazonaws.com/avatars/jane.jpeg",
+          "initials": "JB",
+          "title": "VP Engineering",
+          "state": "published",
+          "department": "Engineering",
+          "entity": "Acme Corp",
+          "email": "personne@exemple.test",
+          "employee_number": "EMP001",
+          "hire_date": "2021-10-08T00:00:00.000Z",
+          "division": "Product",
+          "manager": "John CEO"
+        },
+        "parent_id": "2fbc",
+        "direct_reports_count": 3
+      },
+      {
+        "id": "2fb6",
+        "name": "Bob Lead",
+        "avatar_url": "https://officedroid-hris.s3.amazonaws.com/avatars/bob.jpeg",
+        "content": {
+          "id": "2fb6",
+          "name": "Bob Lead",
+          "avatar": "https://officedroid-hris.s3.amazonaws.com/avatars/bob.jpeg",
+          "initials": "BL",
+          "title": "Tech Lead",
+          "state": "published",
+          "department": "Engineering",
+          "entity": "Acme Corp",
+          "email": "personne@exemple.test",
+          "employee_number": "EMP042",
+          "hire_date": "2022-06-17T00:00:00.000Z",
+          "division": "Product",
+          "manager": "Jane Boss"
+        },
+        "parent_id": "2fce",
+        "direct_reports_count": 0
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": "2fce",
+      "name": "Jane Boss",
+      "content": {
+        "id": "2fce",
+        "name": "Jane Boss",
+        "initials": "JB",
+        "title": "VP Engineering",
+        "state": "published",
+        "department": "Engineering",
+        "entity": "Acme Corp",
+        "email": "personne@exemple.test",
+        "employee_number": "EMP001",
+        "hire_date": "2021-10-08T00:00:00.000Z",
+        "division": "Product",
+        "manager": "John CEO"
+      },
+      "parent_id": "2fbc",
+      "direct_reports_count": 3
+    },
+    {
+      "id": "2fb6",
+      "name": "Bob Lead",
+      "content": {
+        "id": "2fb6",
+        "name": "Bob Lead",
+        "initials": "BL",
+        "title": "Tech Lead",
+        "state": "published",
+        "department": "Engineering",
+        "entity": "Acme Corp",
+        "email": "personne@exemple.test",
+        "employee_number": "EMP042",
+        "hire_date": "2022-06-17T00:00:00.000Z",
+        "division": "Product",
+        "manager": "Jane Boss"
+      },
+      "parent_id": "2fce",
+      "direct_reports_count": 0
+    }
+  ]
+}

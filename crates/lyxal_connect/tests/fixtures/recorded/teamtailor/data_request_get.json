@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/data-requests/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "031e0bf0-3ccc-4fc4-be40-1aeb17bd88c9",
+        "type": "data-requests",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/data-requests/031e0bf0-3ccc-4fc4-be40-1aeb17bd88c9"
+        },
+        "attributes": {
+          "status": "ready",
+          "admin-initiated": true,
+          "tables": [
+            "profile_information",
+            "job_applications",
+            "messages"
+          ],
+          "message-subject": null,
+          "message-body": null,
+          "created-at": "2026-11-12T14:02:11.507+01:00",
+          "handled-at": "2026-11-12T14:02:19.884+01:00",
+          "download-url": "https://acme.teamtailor.com/data_request/download_archive?key=SIGNED_ARCHIVE_KEY"
+        },
+        "relationships": {
+          "candidate": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/data-requests/031e0bf0-3ccc-4fc4-be40-1aeb17bd88c9/relationships/candidate",
+              "related": "https://api.teamtailor.com/v1/data-requests/031e0bf0-3ccc-4fc4-be40-1aeb17bd88c9/candidate"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "031e0bf0-3ccc-4fc4-be40-1aeb17bd88c9",
+      "type": "data-requests",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/data-requests/031e0bf0-3ccc-4fc4-be40-1aeb17bd88c9"
+      },
+      "attributes": {
+        "status": "ready",
+        "admin-initiated": true,
+        "tables": [
+          "profile_information",
+          "job_applications",
+          "messages"
+        ],
+        "message-subject": null,
+        "message-body": null,
+        "created-at": "2026-11-12T14:02:11.507+01:00",
+        "handled-at": "2026-11-12T14:02:19.884+01:00"
+      },
+      "relationships": {
+        "candidate": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/data-requests/031e0bf0-3ccc-4fc4-be40-1aeb17bd88c9/relationships/candidate",
+            "related": "https://api.teamtailor.com/v1/data-requests/031e0bf0-3ccc-4fc4-be40-1aeb17bd88c9/candidate"
+          }
+        }
+      }
+    }
+  }
+}

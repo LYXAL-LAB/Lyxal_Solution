@@ -1,0 +1,1309 @@
+{
+  "operations": [
+    {
+      "id": "budget_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les budgets",
+        "en": "List budgets"
+      },
+      "input": {
+        "fields": {
+          "filter_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_budget_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_action_de_formation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_devis_detail_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_module": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_lap": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_heure_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_laf": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_lmf": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_intitule": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_refacturable": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_expense_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_formateur_facture_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_categorie_operation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "budgets"
+        ],
+        "query": {
+          "filter[id]": "input.filter_id",
+          "filter[id_budget_type]": "input.filter_id_budget_type",
+          "filter[id_action_de_formation]": "input.filter_id_action_de_formation",
+          "filter[devis_detail_id]": "input.filter_devis_detail_id",
+          "filter[id_module]": "input.filter_id_module",
+          "filter[id_lap]": "input.filter_id_lap",
+          "filter[id_heure_type]": "input.filter_id_heure_type",
+          "filter[id_laf]": "input.filter_id_laf",
+          "filter[id_lmf]": "input.filter_id_lmf",
+          "filter[type]": "input.filter_type",
+          "filter[intitule]": "input.filter_intitule",
+          "filter[refacturable]": "input.filter_refacturable",
+          "filter[parent_id]": "input.filter_parent_id",
+          "filter[expense_id]": "input.filter_expense_id",
+          "filter[formateur_facture_id]": "input.filter_formateur_facture_id",
+          "filter[categorie_operation]": "input.filter_categorie_operation",
+          "filter[created_at]": "input.filter_created_at",
+          "filter[updated_at]": "input.filter_updated_at",
+          "include": "input.include",
+          "sort": "input.sort",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "budgets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "budget_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un budget",
+        "en": "Create a budget"
+      },
+      "input": {
+        "fields": {
+          "id_action_de_formation": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "intitule": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "depense",
+                    "recette",
+                    "recette_hors_bpf"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "prix_unitaire": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "nb": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "tva": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "2.1",
+                    "2.5",
+                    "3",
+                    "3.7",
+                    "4",
+                    "5",
+                    "5.5",
+                    "6",
+                    "7.7",
+                    "8.1",
+                    "8.5",
+                    "10",
+                    "11",
+                    "13",
+                    "13.5",
+                    "16",
+                    "17",
+                    "19",
+                    "20",
+                    "21",
+                    "23"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id_lap": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "refacturable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "categorie_operation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "services",
+                    "biens"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refacturable_prix_coutant": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "prix_unitaire_depense": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "budgets"
+        ],
+        "body": {
+          "json": {
+            "id_action_de_formation": "input.id_action_de_formation",
+            "intitule": "input.intitule",
+            "type": "input.type",
+            "prix_unitaire": "input.prix_unitaire",
+            "nb": "input.nb",
+            "tva": "input.tva",
+            "id_lap": "input.id_lap",
+            "refacturable": "input.refacturable",
+            "categorie_operation": "input.categorie_operation",
+            "refacturable_prix_coutant": "input.refacturable_prix_coutant",
+            "prix_unitaire_depense": "input.prix_unitaire_depense"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "budget_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un budget",
+        "en": "Get a budget"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "budgets",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "budget_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un budget",
+        "en": "Update a budget"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id_action_de_formation": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "intitule": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "depense",
+                    "recette",
+                    "recette_hors_bpf"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "prix_unitaire": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "nb": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "tva": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "2.1",
+                    "2.5",
+                    "3",
+                    "3.7",
+                    "4",
+                    "5",
+                    "5.5",
+                    "6",
+                    "7.7",
+                    "8.1",
+                    "8.5",
+                    "10",
+                    "11",
+                    "13",
+                    "13.5",
+                    "16",
+                    "17",
+                    "19",
+                    "20",
+                    "21",
+                    "23"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id_lap": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "refacturable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "categorie_operation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "services",
+                    "biens"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refacturable_prix_coutant": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "prix_unitaire_depense": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "budgets",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "id_action_de_formation": "input.id_action_de_formation",
+            "intitule": "input.intitule",
+            "type": "input.type",
+            "prix_unitaire": "input.prix_unitaire",
+            "nb": "input.nb",
+            "tva": "input.tva",
+            "id_lap": "input.id_lap",
+            "refacturable": "input.refacturable",
+            "categorie_operation": "input.categorie_operation",
+            "refacturable_prix_coutant": "input.refacturable_prix_coutant",
+            "prix_unitaire_depense": "input.prix_unitaire_depense"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "budget_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un budget",
+        "en": "Delete a budget"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "budgets",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "facture_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les factures",
+        "en": "List invoices"
+      },
+      "input": {
+        "fields": {
+          "filter_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_numero_complet": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_entreprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_participant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_opca": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_statut_facturation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_action_de_formation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id_centre_de_formation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "facture",
+                    "avoir"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_echue_non_reglee": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "filter_date_emission": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_date_paiement": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_date_echeance": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_trashed": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "with",
+                    "only"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "factures"
+        ],
+        "query": {
+          "filter[id]": "input.filter_id",
+          "filter[numero_complet]": "input.filter_numero_complet",
+          "filter[id_entreprise]": "input.filter_id_entreprise",
+          "filter[participant_id]": "input.filter_participant_id",
+          "filter[id_opca]": "input.filter_id_opca",
+          "filter[id_parent]": "input.filter_id_parent",
+          "filter[statut_facturation]": "input.filter_statut_facturation",
+          "filter[id_action_de_formation]": "input.filter_id_action_de_formation",
+          "filter[id_centre_de_formation]": "input.filter_id_centre_de_formation",
+          "filter[type]": "input.filter_type",
+          "filter[echue_non_reglee]": "input.filter_echue_non_reglee",
+          "filter[date_emission]": "input.filter_date_emission",
+          "filter[date_paiement]": "input.filter_date_paiement",
+          "filter[date_echeance]": "input.filter_date_echeance",
+          "filter[trashed]": "input.filter_trashed",
+          "filter[created_at]": "input.filter_created_at",
+          "filter[updated_at]": "input.filter_updated_at",
+          "include": "input.include",
+          "sort": "input.sort",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "factures",
+        "redact": [
+          "extranet_autologin_url",
+          "extranet_code",
+          "ical_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "facture_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une facture",
+        "en": "Get an invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "factures",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        }
+      },
+      "output": {
+        "redact": [
+          "extranet_autologin_url",
+          "extranet_code",
+          "ical_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "financeur_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les financeurs",
+        "en": "List funders"
+      },
+      "input": {
+        "fields": {
+          "filter_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_raison_sociale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_trashed": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "with",
+                    "only"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "financeurs"
+        ],
+        "query": {
+          "filter[id]": "input.filter_id",
+          "filter[raison_sociale]": "input.filter_raison_sociale",
+          "filter[trashed]": "input.filter_trashed",
+          "include": "input.include",
+          "sort": "input.sort",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "financeurs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "financeur_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un financeur",
+        "en": "Get a funder"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "financeurs",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "financeur_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un financeur",
+        "en": "Update a funder"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "compte_client": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "compte_client_auxiliaire": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numero_comptable_adf": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "financeurs",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "compte_client": "input.compte_client",
+            "compte_client_auxiliaire": "input.compte_client_auxiliaire",
+            "numero_comptable_adf": "input.numero_comptable_adf"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_form",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "quiz_id": 51,
+    "user_id": 7
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "mod_quiz_get_user_best_grade",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "quizid": "51",
+      "userid": "7",
+      "wstoken": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "hasgrade": true,
+      "grade": 8,
+      "warnings": []
+    }
+  },
+  "output": {
+    "hasgrade": true,
+    "grade": 8,
+    "warnings": []
+  }
+}

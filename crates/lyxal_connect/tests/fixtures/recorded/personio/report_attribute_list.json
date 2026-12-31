@@ -1,0 +1,121 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/reports/attributes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "name": "headcount",
+          "display": "Headcount",
+          "description": "Total number of active employees",
+          "data_type": "decimal",
+          "filtering": false,
+          "segmenting": false
+        },
+        {
+          "name": "fte",
+          "display": "FTE",
+          "description": "Value of full time employees",
+          "data_type": "decimal",
+          "filtering": false,
+          "segmenting": false
+        },
+        {
+          "name": "children",
+          "display": "Children",
+          "description": "Count of an employee's children",
+          "data_type": "integer",
+          "filtering": true,
+          "segmenting": false
+        },
+        {
+          "name": "employment_type",
+          "data_type": "option",
+          "display": "Employment Type",
+          "description": "Specifies if an employee is internally or externally employed",
+          "filtering": true,
+          "segmenting": true
+        },
+        {
+          "name": "first_name",
+          "data_type": "string",
+          "display": "First Name",
+          "description": "First name of employee",
+          "filtering": false,
+          "segmenting": false
+        }
+      ],
+      "_meta": {
+        "domains": [
+          "employee",
+          "recruiting"
+        ],
+        "links": {
+          "next": {
+            "href": "https://api.personio.de/page-2"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "attributes": [
+      {
+        "name": "headcount",
+        "display": "Headcount",
+        "description": "Total number of active employees",
+        "data_type": "decimal",
+        "filtering": false,
+        "segmenting": false
+      },
+      {
+        "name": "fte",
+        "display": "FTE",
+        "description": "Value of full time employees",
+        "data_type": "decimal",
+        "filtering": false,
+        "segmenting": false
+      },
+      {
+        "name": "children",
+        "display": "Children",
+        "description": "Count of an employee's children",
+        "data_type": "integer",
+        "filtering": true,
+        "segmenting": false
+      },
+      {
+        "name": "employment_type",
+        "data_type": "option",
+        "display": "Employment Type",
+        "description": "Specifies if an employee is internally or externally employed",
+        "filtering": true,
+        "segmenting": true
+      },
+      {
+        "name": "first_name",
+        "data_type": "string",
+        "display": "First Name",
+        "description": "First name of employee",
+        "filtering": false,
+        "segmenting": false
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.personio.de/page-2"
+  }
+}

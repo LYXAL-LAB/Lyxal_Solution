@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_form",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "role_id": 3,
+    "user_id": 7,
+    "level": "course",
+    "instance_id": 12
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_role_unassign_roles",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "unassignments[0][roleid]": "3",
+      "unassignments[0][userid]": "7",
+      "unassignments[0][contextlevel]": "course",
+      "unassignments[0][instanceid]": "12",
+      "wstoken": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": null
+  },
+  "output": null
+}

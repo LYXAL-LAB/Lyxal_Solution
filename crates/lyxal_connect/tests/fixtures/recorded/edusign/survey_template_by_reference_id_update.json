@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "external_reference_id": "exemple",
+    "survey": {
+      "title": "Updated satisfaction survey",
+      "pages": [
+        {
+          "elements": [
+            {
+              "type": "radiogroup",
+              "title": "Would you recommend this training?",
+              "isRequired": true,
+              "choices": [
+                {
+                  "value": "Yes",
+                  "text": "Yes"
+                },
+                {
+                  "value": "No",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "type": "comment",
+              "title": "Anything to add?"
+            }
+          ]
+        }
+      ]
+    },
+    "anonymous": false,
+    "body_external_reference_id": "crm-123",
+    "external_reference_type": "hubspot"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v3/survey-templates/by-reference-id/exemple",
+    "query": {},
+    "body_json": {
+      "survey": {
+        "title": "Updated satisfaction survey",
+        "pages": [
+          {
+            "elements": [
+              {
+                "type": "radiogroup",
+                "title": "Would you recommend this training?",
+                "isRequired": true,
+                "choices": [
+                  {
+                    "value": "Yes",
+                    "text": "Yes"
+                  },
+                  {
+                    "value": "No",
+                    "text": "No"
+                  }
+                ]
+              },
+              {
+                "type": "comment",
+                "title": "Anything to add?"
+              }
+            ]
+          }
+        ]
+      },
+      "anonymous": false,
+      "externalReferenceId": "crm-123",
+      "externalReferenceType": "hubspot"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "exemple",
+        "externalReferenceId": "exemple"
+      },
+      "meta": {
+        "type": "updated",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "exemple",
+      "externalReferenceId": "exemple"
+    },
+    "meta": {
+      "type": "updated",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

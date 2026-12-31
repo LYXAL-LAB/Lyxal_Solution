@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "items": [
+      {
+        "objectType": "projectTask",
+        "fields": {
+          "/projectTask/name": {
+            "value": "UI polish"
+          },
+          "/projectTask/billable": {
+            "value": true
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/attendance/project-tasks",
+    "query": {},
+    "body_json": {
+      "items": [
+        {
+          "objectType": "projectTask",
+          "fields": {
+            "/projectTask/name": {
+              "value": "UI polish"
+            },
+            "/projectTask/billable": {
+              "value": true
+            }
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ids": [
+        123
+      ]
+    }
+  },
+  "output": {
+    "ids": [
+      123
+    ]
+  }
+}

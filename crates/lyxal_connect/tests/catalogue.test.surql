@@ -27,7 +27,7 @@
     UPDATE auth_session:perime SET authenticated_at = time::now() - 2h;
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
     CREATE passe:schemes CONTENT {
-        auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"],
+        auth: ["none", "api_key_header", "api_key_query", "api_key_form", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "api_key_form", "basic", "bearer", "composite_key", "aws_sigv4"],
         verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"],
         handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"],
         encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"],

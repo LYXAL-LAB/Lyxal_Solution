@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "account": "account-essai"
+    }
+  },
+  "input": {
+    "id": 1,
+    "email": "jean.dupont@example.com",
+    "nom": "Dupont",
+    "prenom": "Jean",
+    "telephone": "+33612345678",
+    "fonction": "Directeur",
+    "civilite": "M.",
+    "niveau": 20,
+    "niveaux": [
+      {
+        "id_centre_de_formation": 2,
+        "niveau": -1
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/administrateurs/1",
+    "query": {},
+    "body_json": {
+      "email": "jean.dupont@example.com",
+      "nom": "Dupont",
+      "prenom": "Jean",
+      "telephone": "+33612345678",
+      "fonction": "Directeur",
+      "civilite": "M.",
+      "niveau": 20,
+      "niveaux": [
+        {
+          "id_centre_de_formation": 2,
+          "niveau": -1
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "of": "account-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "civilite": "Dr",
+        "nom": "Pages",
+        "prenom": "Raymond",
+        "nom_complet": "Pages Raymond",
+        "niveau": 40,
+        "fonction": "Géodésien",
+        "email": "raymond.pages_89365@test.test",
+        "telephone": "+3305 35 49 13 11",
+        "date_derniere_connexion": "2026-04-28 21:41:15",
+        "use_email": false,
+        "use_signature": true,
+        "default_cdf_id": false,
+        "unread_notifications_count": 10,
+        "created_at": null,
+        "id_add": null,
+        "updated_at": null,
+        "id_edit": null,
+        "deleted_at": null,
+        "id_delete": null
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "civilite": "Dr",
+      "nom": "Pages",
+      "prenom": "Raymond",
+      "nom_complet": "Pages Raymond",
+      "niveau": 40,
+      "fonction": "Géodésien",
+      "email": "raymond.pages_89365@test.test",
+      "telephone": "+3305 35 49 13 11",
+      "date_derniere_connexion": "2026-04-28 21:41:15",
+      "use_email": false,
+      "use_signature": true,
+      "default_cdf_id": false,
+      "unread_notifications_count": 10,
+      "created_at": null,
+      "id_add": null,
+      "updated_at": null,
+      "id_edit": null,
+      "deleted_at": null,
+      "id_delete": null
+    }
+  }
+}

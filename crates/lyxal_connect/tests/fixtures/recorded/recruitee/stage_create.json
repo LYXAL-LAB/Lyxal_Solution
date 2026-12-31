@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "company": "123"
+  },
+  "input": {
+    "pipeline_template_id": 1,
+    "stage": {
+      "action_templates": [
+        {
+          "data": {
+            "body_json": {
+              "doc": {
+                "content": [
+                  {
+                    "content": [
+                      {
+                        "text": "remind me!",
+                        "type": "text"
+                      }
+                    ],
+                    "type": "paragraph"
+                  }
+                ],
+                "type": "doc"
+              }
+            },
+            "visibility": {
+              "admin_ids": [],
+              "level": "public",
+              "role_ids": []
+            }
+          },
+          "kind": "add_note"
+        }
+      ],
+      "category": "invalid",
+      "group": "active",
+      "name": "Limbo",
+      "position": 1
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/c/123/pipeline_templates/1/stages",
+    "query": {},
+    "body_json": {
+      "stage": {
+        "action_templates": [
+          {
+            "data": {
+              "body_json": {
+                "doc": {
+                  "content": [
+                    {
+                      "content": [
+                        {
+                          "text": "remind me!",
+                          "type": "text"
+                        }
+                      ],
+                      "type": "paragraph"
+                    }
+                  ],
+                  "type": "doc"
+                }
+              },
+              "visibility": {
+                "admin_ids": [],
+                "level": "public",
+                "role_ids": []
+              }
+            },
+            "kind": "add_note"
+          }
+        ],
+        "category": "invalid",
+        "group": "active",
+        "name": "Limbo",
+        "position": 1
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

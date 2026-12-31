@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/candidate/id",
+      "/candidate/firstName",
+      "/candidate/lastName",
+      "/candidate/email",
+      "/candidate/phone"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/candidates/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/candidate/id",
+        "/candidate/firstName",
+        "/candidate/lastName",
+        "/candidate/email",
+        "/candidate/phone"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/candidate/id": 7247347,
+          "/candidate/firstName": "Jane",
+          "/candidate/lastName": "Doe",
+          "/candidate/email": "personne@exemple.test",
+          "/candidate/phone": "+1-555-0100",
+          "/candidate/title": "Senior Engineer",
+          "/candidate/socialMediaLinkedIn": "https://linkedin.com/in/janedoe"
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "candidates": [
+      {
+        "/candidate/id": 7247347,
+        "/candidate/firstName": "Jane",
+        "/candidate/lastName": "Doe",
+        "/candidate/email": "personne@exemple.test",
+        "/candidate/phone": "+1-555-0100",
+        "/candidate/title": "Senior Engineer",
+        "/candidate/socialMediaLinkedIn": "https://linkedin.com/in/janedoe"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "title": "Certificate of Completion",
+    "group_id": "507f1f77bcf86cd799439011",
+    "body_html": "<p>This certificate ensures [person_first_name] [person_last_name] received a certificate on [path_title] <br> This certificate was delivered by Training Organization <br> Contact: training@organization.com </p>",
+    "authenticity_verification_url_wording": "You can also find this document on the Internet at the following address: [authenticity_verification_url]",
+    "background_image_id": "507f1f77bcf86cd799439011",
+    "logo_image_id": "507f1f77bcf86cd799439011",
+    "reference_number_wording": "Reference number: [reference_number]",
+    "subtitle": "Certificate topic",
+    "validity_period_wording": "This certificate is valid for a period of [validity_period] months"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/certificate-outlines",
+    "query": {},
+    "body_json": {
+      "title": "Certificate of Completion",
+      "groupId": "507f1f77bcf86cd799439011",
+      "bodyHtml": "<p>This certificate ensures [person_first_name] [person_last_name] received a certificate on [path_title] <br> This certificate was delivered by Training Organization <br> Contact: training@organization.com </p>",
+      "authenticityVerificationUrlWording": "You can also find this document on the Internet at the following address: [authenticity_verification_url]",
+      "backgroundImageId": "507f1f77bcf86cd799439011",
+      "logoImageId": "507f1f77bcf86cd799439011",
+      "referenceNumberWording": "Reference number: [reference_number]",
+      "subtitle": "Certificate topic",
+      "validityPeriodWording": "This certificate is valid for a period of [validity_period] months"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "title": "Certificate of Completion",
+      "groupId": "507f1f77bcf86cd799439011",
+      "_id": "507f1f77bcf86cd799439011",
+      "createdAt": "2026-01-15T10:00:00Z"
+    }
+  },
+  "output": {
+    "title": "Certificate of Completion",
+    "groupId": "507f1f77bcf86cd799439011",
+    "_id": "507f1f77bcf86cd799439011",
+    "createdAt": "2026-01-15T10:00:00Z"
+  }
+}

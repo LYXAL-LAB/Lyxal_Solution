@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/skills/powers",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://app.360learning.com/api/v2/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "_id": "POW1710749206766wgc0",
+        "externalId": "SKI17085916596770pzz",
+        "skillId": "SKI17080760942940q3d",
+        "skillExternalId": "SKI17080760942940q3d",
+        "userId": "642edc18862a6c95d80d0ea1",
+        "createdAt": "2024-04-17T16:32:39.347Z",
+        "updatedAt": "2024-09-30T16:56:39.911Z",
+        "status": "toAssess",
+        "qualifiers": [
+          {}
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "_id": "POW1710749206766wgc0",
+      "externalId": "SKI17085916596770pzz",
+      "skillId": "SKI17080760942940q3d",
+      "skillExternalId": "SKI17080760942940q3d",
+      "userId": "642edc18862a6c95d80d0ea1",
+      "createdAt": "2024-04-17T16:32:39.347Z",
+      "updatedAt": "2024-09-30T16:56:39.911Z",
+      "status": "toAssess",
+      "qualifiers": [
+        {}
+      ]
+    }
+  ],
+  "next": {
+    "url": "https://app.360learning.com/api/v2/page-2"
+  }
+}

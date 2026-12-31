@@ -1,0 +1,129 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "certif_info": "exemple",
+    "siret": "12345678900012",
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/certifications/exemple/partners/12345678900012/audits/exemple/generateReport",
+    "query": {},
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 2,
+      "state": "pendingComputation",
+      "result": "compliant",
+      "startDate": "2026-01-15T10:00:00Z",
+      "endDate": "2026-01-15T10:00:00Z",
+      "notes": "exemple",
+      "evaluatedCriterias": [
+        {
+          "code": "trainingsAverageRating",
+          "scope": "trainingsAverageRating",
+          "title": "Évaluation moyenne",
+          "value": "2",
+          "advice": "Effectuer des relances de satisfaction",
+          "severity": "majeure",
+          "operation": "lte",
+          "parameter": "4",
+          "compliance": "compliant",
+          "scopeTitle": "Évaluation moyenne",
+          "operationTitle": "doit être supérieur ou égal à"
+        }
+      ],
+      "_links": {
+        "self": {
+          "href": "/api/certifications/*certifInfo*/partners/*siretPartner*/audits/*certificationPartnerAuditId*"
+        },
+        "complete": {
+          "href": "/api/certifications/*certifInfo*/partners/*siretPartner*/audits/*certificationPartnerAuditId*/complete"
+        },
+        "certificationPartnerAuditTemplate": {
+          "href": "/api/certificationPartnerAuditTemplates/*certificationPartnerAuditTemplateId*",
+          "name": "exemple"
+        },
+        "certification": {
+          "href": "/api/certifications/*certifInfo*",
+          "name": "exemple",
+          "certifInfo": "exemple",
+          "externalId": "exemple",
+          "id": 2,
+          "enabled": false
+        },
+        "partner": {
+          "href": "/api/organisms/*siretPartner*",
+          "name": "exemple",
+          "siret": "exemple"
+        },
+        "certifier": {
+          "href": "/api/organisms/*siretCertifier*",
+          "name": "exemple",
+          "siret": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": 2,
+    "state": "pendingComputation",
+    "result": "compliant",
+    "startDate": "2026-01-15T10:00:00Z",
+    "endDate": "2026-01-15T10:00:00Z",
+    "notes": "exemple",
+    "evaluatedCriterias": [
+      {
+        "code": "trainingsAverageRating",
+        "scope": "trainingsAverageRating",
+        "title": "Évaluation moyenne",
+        "value": "2",
+        "advice": "Effectuer des relances de satisfaction",
+        "severity": "majeure",
+        "operation": "lte",
+        "parameter": "4",
+        "compliance": "compliant",
+        "scopeTitle": "Évaluation moyenne",
+        "operationTitle": "doit être supérieur ou égal à"
+      }
+    ],
+    "_links": {
+      "self": {
+        "href": "/api/certifications/*certifInfo*/partners/*siretPartner*/audits/*certificationPartnerAuditId*"
+      },
+      "complete": {
+        "href": "/api/certifications/*certifInfo*/partners/*siretPartner*/audits/*certificationPartnerAuditId*/complete"
+      },
+      "certificationPartnerAuditTemplate": {
+        "href": "/api/certificationPartnerAuditTemplates/*certificationPartnerAuditTemplateId*",
+        "name": "exemple"
+      },
+      "certification": {
+        "href": "/api/certifications/*certifInfo*",
+        "name": "exemple",
+        "certifInfo": "exemple",
+        "externalId": "exemple",
+        "id": 2,
+        "enabled": false
+      },
+      "partner": {
+        "href": "/api/organisms/*siretPartner*",
+        "name": "exemple",
+        "siret": "exemple"
+      },
+      "certifier": {
+        "href": "/api/organisms/*siretCertifier*",
+        "name": "exemple",
+        "siret": "exemple"
+      }
+    }
+  }
+}

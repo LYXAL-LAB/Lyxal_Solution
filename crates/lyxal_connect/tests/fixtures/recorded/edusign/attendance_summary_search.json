@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "group_id": "grp-apprentis-2026",
+    "include_sub_groups": true,
+    "course_start_from": "2026-09-01T00:00:00Z",
+    "course_start_to": "2026-09-30T23:59:59Z",
+    "sort_by": "attendanceRate"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/attendance-summaries:search",
+    "query": {},
+    "body_json": {
+      "groupId": "grp-apprentis-2026",
+      "includeSubGroups": true,
+      "courseStartFrom": "2026-09-01T00:00:00Z",
+      "courseStartTo": "2026-09-30T23:59:59Z",
+      "sortBy": "attendanceRate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "student": {
+            "id": "exemple",
+            "firstName": "exemple",
+            "lastName": "exemple",
+            "externalReferenceId": "exemple",
+            "isArchived": true
+          },
+          "endedCourses": 2,
+          "present": 2,
+          "late": 2,
+          "leftEarly": 2,
+          "excluded": 2,
+          "absent": 2,
+          "absentJustified": 2,
+          "absentUnjustified": 2,
+          "pending": 2,
+          "upcomingCourses": 2,
+          "plannedMinutes": 2,
+          "attendedMinutes": 2,
+          "absentUnjustifiedMinutes": 2,
+          "attendanceRate": 1,
+          "recentAbsences": [
+            {
+              "courseId": "exemple",
+              "courseName": "exemple",
+              "start": "2026-01-15T10:00:00Z",
+              "justified": false
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "total": 2,
+        "limit": 2,
+        "page": 2,
+        "offset": 2,
+        "pageCount": 2,
+        "hasPrevPage": false,
+        "hasNextPage": false
+      }
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "student": {
+          "id": "exemple",
+          "firstName": "exemple",
+          "lastName": "exemple",
+          "externalReferenceId": "exemple",
+          "isArchived": true
+        },
+        "endedCourses": 2,
+        "present": 2,
+        "late": 2,
+        "leftEarly": 2,
+        "excluded": 2,
+        "absent": 2,
+        "absentJustified": 2,
+        "absentUnjustified": 2,
+        "pending": 2,
+        "upcomingCourses": 2,
+        "plannedMinutes": 2,
+        "attendedMinutes": 2,
+        "absentUnjustifiedMinutes": 2,
+        "attendanceRate": 1,
+        "recentAbsences": [
+          {
+            "courseId": "exemple",
+            "courseName": "exemple",
+            "start": "2026-01-15T10:00:00Z",
+            "justified": false
+          }
+        ]
+      }
+    ],
+    "pagination": {
+      "total": 2,
+      "limit": 2,
+      "page": 2,
+      "offset": 2,
+      "pageCount": 2,
+      "hasPrevPage": false,
+      "hasNextPage": false
+    }
+  }
+}

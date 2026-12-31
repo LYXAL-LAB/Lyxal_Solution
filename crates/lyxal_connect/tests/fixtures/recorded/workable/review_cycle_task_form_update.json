@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "review_cycle_id": "exemple",
+    "id": "exemple",
+    "review_type": "self",
+    "questionnaire": {
+      "sections": [
+        {
+          "body": "Goals",
+          "position": 0,
+          "questions": [
+            {
+              "body": "What progress has the employee made toward their goals?",
+              "position": 0,
+              "type": "paragraph"
+            },
+            {
+              "body": "Overall rating",
+              "position": 1,
+              "type": "star_rated",
+              "metadata": {
+                "mandatory": true,
+                "semantic_type": "overall_rating"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/spi/v3/review-cycles/exemple/tasks/exemple/forms/self",
+    "query": {},
+    "body_json": {
+      "questionnaire": {
+        "sections": [
+          {
+            "body": "Goals",
+            "position": 0,
+            "questions": [
+              {
+                "body": "What progress has the employee made toward their goals?",
+                "position": 0,
+                "type": "paragraph"
+              },
+              {
+                "body": "Overall rating",
+                "position": 1,
+                "type": "star_rated",
+                "metadata": {
+                  "mandatory": true,
+                  "semantic_type": "overall_rating"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reviews": [
+        {
+          "id": "4d6",
+          "type": "manager",
+          "status": "ready",
+          "master_template_id": "3001",
+          "follower_template_id": "spi-manager-follower-template",
+          "update_form_url": "/spi/v3/review-cycles/4d6/tasks/4d4/forms/manager"
+        }
+      ],
+      "status": "ready"
+    }
+  },
+  "output": {
+    "reviews": [
+      {
+        "id": "4d6",
+        "type": "manager",
+        "status": "ready",
+        "master_template_id": "3001",
+        "follower_template_id": "spi-manager-follower-template",
+        "update_form_url": "/spi/v3/review-cycles/4d6/tasks/4d4/forms/manager"
+      }
+    ],
+    "status": "ready"
+  }
+}

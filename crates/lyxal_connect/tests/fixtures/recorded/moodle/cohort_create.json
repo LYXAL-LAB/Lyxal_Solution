@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_form",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "name": "Nouveaux arrivants",
+    "idnumber": "COH-4",
+    "category_field": "system",
+    "category_value": "0"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_cohort_create_cohorts",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "cohorts[0][categorytype][type]": "system",
+      "cohorts[0][categorytype][value]": "0",
+      "cohorts[0][name]": "Nouveaux arrivants",
+      "cohorts[0][idnumber]": "COH-4",
+      "wstoken": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 4,
+        "name": "Nouveaux arrivants",
+        "idnumber": "COH-4",
+        "visible": true
+      }
+    ]
+  },
+  "output": {
+    "id": 4,
+    "name": "Nouveaux arrivants",
+    "idnumber": "COH-4",
+    "visible": true
+  }
+}

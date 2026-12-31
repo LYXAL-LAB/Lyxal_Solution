@@ -1,0 +1,174 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "template_id": "exemple",
+    "directory_id": "rxyyciia12fq213",
+    "training_id": "rxyyciia12fqyup",
+    "redirection_link_once_signed": "https://your-redirect-url.com",
+    "signature_validation_method": "email",
+    "sign_with_order": false,
+    "expiration_date": "2021-01-01T00:00:00",
+    "attached_documents": [
+      {
+        "name": "Document1",
+        "url": "https://document1-url.com"
+      },
+      {
+        "name": "Document2",
+        "url": "https://document2-url.com"
+      }
+    ],
+    "send_custom_document_email": {
+      "subject": "Custom Subject",
+      "body": "Custom Body"
+    },
+    "send_custom_signature_reminder_email": {
+      "subject": "Reminder Subject",
+      "body": "Reminder Body",
+      "amount": 3,
+      "interval": 24
+    },
+    "send_custom_email_when_document_completed": {
+      "subject": "Completion Subject",
+      "body": "Completion Body"
+    },
+    "recipients": [
+      [
+        {
+          "category": "student",
+          "id": "apprenant-001"
+        }
+      ]
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/documents/exemple",
+    "query": {},
+    "body_json": {
+      "directoryId": "rxyyciia12fq213",
+      "trainingId": "rxyyciia12fqyup",
+      "redirectionLinkOnceSigned": "https://your-redirect-url.com",
+      "signatureValidationMethod": "email",
+      "signWithOrder": false,
+      "expirationDate": "2021-01-01T00:00:00",
+      "attachedDocuments": [
+        {
+          "name": "Document1",
+          "url": "https://document1-url.com"
+        },
+        {
+          "name": "Document2",
+          "url": "https://document2-url.com"
+        }
+      ],
+      "sendCustomDocumentEmail": {
+        "subject": "Custom Subject",
+        "body": "Custom Body"
+      },
+      "sendCustomSignatureReminderEmail": {
+        "subject": "Reminder Subject",
+        "body": "Reminder Body",
+        "amount": 3,
+        "interval": 24
+      },
+      "sendCustomEmailWhenDocumentCompleted": {
+        "subject": "Completion Subject",
+        "body": "Completion Body"
+      },
+      "recipients": [
+        [
+          {
+            "category": "student",
+            "id": "apprenant-001"
+          }
+        ]
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "result": {
+        "documentsSuccess": 2,
+        "directoryId": "ghefkergbergkethgz",
+        "documents": [
+          {
+            "id": "hgegregethgnegehjge",
+            "signatureLinks": [
+              {
+                "signatoryId": "rhtekfgehgekr",
+                "signatoryEmail": "john.doe@ecole.fr",
+                "signatureLink": "https://static.edusign.com/documents/?documentId=hgegregethgnegehjge&token=854x1b3b-a112-3158-8f92-bc9bf9545e5a"
+              },
+              {
+                "signatoryId": "r5oppiecwxd13paj",
+                "signatoryEmail": "jane.doe@ecole.fr",
+                "signatureLink": "https://static.edusign.com/documents/?documentId=hgegregethgnegehjge&token=4377eaf2-5366-4ae2-b87x-69ddcbe6g428"
+              }
+            ]
+          },
+          {
+            "id": "ghefekgerhgerhge",
+            "signatureLinks": [
+              {
+                "signatoryId": "rhtekfgehgekr",
+                "signatoryEmail": "john.doe@ecole.fr",
+                "signatureLink": "https://static.edusign.com/documents/?documentId=ghefekgerhgerhge&token=df4f1b9d-afa5-4d5a-bf5a-5f43cf542dd8"
+              },
+              {
+                "signatoryId": "cr8apy17yl82675",
+                "signatoryEmail": "luke.doe@ecole.fr",
+                "signatureLink": "https://static.edusign.com/documents/?documentId=ghefekgerhgerhge&token=54e1c522-deb9-4c75-bfd4-b32ea66694cf"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "result": {
+      "documentsSuccess": 2,
+      "directoryId": "ghefkergbergkethgz",
+      "documents": [
+        {
+          "id": "hgegregethgnegehjge",
+          "signatureLinks": [
+            {
+              "signatoryId": "rhtekfgehgekr",
+              "signatoryEmail": "john.doe@ecole.fr"
+            },
+            {
+              "signatoryId": "r5oppiecwxd13paj",
+              "signatoryEmail": "jane.doe@ecole.fr"
+            }
+          ]
+        },
+        {
+          "id": "ghefekgerhgerhge",
+          "signatureLinks": [
+            {
+              "signatoryId": "rhtekfgehgekr",
+              "signatoryEmail": "john.doe@ecole.fr"
+            },
+            {
+              "signatoryId": "cr8apy17yl82675",
+              "signatoryEmail": "luke.doe@ecole.fr"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_form",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "course_id": 12
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_group_get_course_groups",
+      "moodlewsrestformat": "json"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "courseid": "12",
+      "wstoken": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 9,
+        "courseid": 12,
+        "name": "Équipe A",
+        "description": "",
+        "idnumber": "",
+        "enrolmentkey": "motif-exemple"
+      }
+    ]
+  },
+  "output": {
+    "groups": [
+      {
+        "id": 9,
+        "courseid": 12,
+        "name": "Équipe A",
+        "description": "",
+        "idnumber": ""
+      }
+    ]
+  }
+}

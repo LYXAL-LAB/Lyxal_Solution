@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "training_id": 2,
+    "indicative_duration": 2,
+    "total_tva_ttc": 2,
+    "teaching_method": 0
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/trainingActions",
+    "query": {},
+    "body_json": {
+      "trainingId": 2,
+      "indicativeDuration": 2,
+      "totalTvaTTC": 2,
+      "teachingMethod": 0
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "externalId": "exemple",
+      "indicativeDuration": 2,
+      "totalTvaTTC": 2,
+      "trainingTitle": "exemple",
+      "dataProvider": "exemple",
+      "isCertificationFeesIncluded": false,
+      "additionalFees": 2,
+      "additionalFeesDetails": "exemple",
+      "conditionsPrerequisitesDetails": "exemple",
+      "lastUpdate": "2026-01-15T10:00:00Z",
+      "_links": {
+        "self": {
+          "href": "/api/trainingActions/*externalIdTrainingAction*"
+        },
+        "sessions": {
+          "href": "/api/sessions?trainingActionId=*externalIdTrainingAction*"
+        },
+        "evaluations": {
+          "href": "/api/evaluations?trainingActionId=*externalIdTrainingAction*"
+        },
+        "training": {
+          "href": "/api/trainings/*externalIdTraining*"
+        },
+        "certification": {
+          "href": "/api/certifications/*certifInfo*",
+          "name": "exemple",
+          "certifInfo": "exemple",
+          "externalId": "exemple",
+          "id": 2,
+          "enabled": false,
+          "type": "exemple",
+          "allowPartialSkillSets": false
+        }
+      }
+    }
+  },
+  "output": {
+    "externalId": "exemple",
+    "indicativeDuration": 2,
+    "totalTvaTTC": 2,
+    "trainingTitle": "exemple",
+    "dataProvider": "exemple",
+    "isCertificationFeesIncluded": false,
+    "additionalFees": 2,
+    "additionalFeesDetails": "exemple",
+    "conditionsPrerequisitesDetails": "exemple",
+    "lastUpdate": "2026-01-15T10:00:00Z",
+    "_links": {
+      "self": {
+        "href": "/api/trainingActions/*externalIdTrainingAction*"
+      },
+      "sessions": {
+        "href": "/api/sessions?trainingActionId=*externalIdTrainingAction*"
+      },
+      "evaluations": {
+        "href": "/api/evaluations?trainingActionId=*externalIdTrainingAction*"
+      },
+      "training": {
+        "href": "/api/trainings/*externalIdTraining*"
+      },
+      "certification": {
+        "href": "/api/certifications/*certifInfo*",
+        "name": "exemple",
+        "certifInfo": "exemple",
+        "externalId": "exemple",
+        "id": 2,
+        "enabled": false,
+        "type": "exemple",
+        "allowPartialSkillSets": false
+      }
+    }
+  }
+}

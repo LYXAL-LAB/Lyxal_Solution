@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "exemple",
+    "body": {
+      "occurred_at.gte": "2024-05-23T00:00:00Z",
+      "occurred_at.lte": "2024-05-30T13:59:59Z",
+      "event_name": "person.updated"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/webhooks/exemple/redelivery",
+    "query": {},
+    "body_json": {
+      "occurred_at.gte": "2024-05-23T00:00:00Z",
+      "occurred_at.lte": "2024-05-30T13:59:59Z",
+      "event_name": "person.updated"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "redelivery_id": "2da86fee-6e01-488b-9071-e6ad49a33c80",
+      "earliest_occurred_at": "2024-05-28T11:17:30Z",
+      "latest_occurred_at": "2024-05-29T12:00:25Z",
+      "total": 12
+    }
+  },
+  "output": {
+    "redelivery_id": "2da86fee-6e01-488b-9071-e6ad49a33c80",
+    "earliest_occurred_at": "2024-05-28T11:17:30Z",
+    "latest_occurred_at": "2024-05-29T12:00:25Z",
+    "total": 12
+  }
+}

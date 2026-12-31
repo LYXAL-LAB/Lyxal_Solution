@@ -1,0 +1,138 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "start_date": "2020-01-01",
+    "end_date": "2020-01-30",
+    "person_id": "1,2,3",
+    "legal_entity_id": "1,2,3",
+    "limit": 100,
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/compensations",
+    "query": {
+      "start_date": "2020-01-01",
+      "end_date": "2020-01-30",
+      "person.id": "1,2,3",
+      "legal_entity.id": "1,2,3",
+      "limit": "100",
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "id": "1",
+          "person": {
+            "id": "100"
+          },
+          "legal_entity": {
+            "id": "1000"
+          },
+          "type": {
+            "name": "Fitnessstudiobeitrag",
+            "category": "ONE_TIME"
+          },
+          "amount": {
+            "value": 3000,
+            "currency": "EUR"
+          },
+          "interval": "ONE_TIME",
+          "effective_from": "2022-10-01",
+          "weekly_working_hours": null,
+          "full_time_weekly_working_hours": null
+        },
+        {
+          "id": "2",
+          "person": {
+            "id": "200"
+          },
+          "legal_entity": {
+            "id": "2000"
+          },
+          "type": {
+            "name": "Gehalt",
+            "category": "FIXED_SALARY"
+          },
+          "amount": {
+            "value": 2000,
+            "currency": "EUR"
+          },
+          "interval": "MONTHLY",
+          "effective_from": "2022-10-01",
+          "weekly_working_hours": 40,
+          "full_time_weekly_working_hours": 40
+        }
+      ],
+      "_meta": {
+        "links": {
+          "self": {
+            "href": "https://api.personio.de/v2/compensations"
+          },
+          "next": {
+            "href": "https://api.personio.de/page-2"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "compensations": [
+      {
+        "id": "1",
+        "person": {
+          "id": "100"
+        },
+        "legal_entity": {
+          "id": "1000"
+        },
+        "type": {
+          "name": "Fitnessstudiobeitrag",
+          "category": "ONE_TIME"
+        },
+        "amount": {
+          "value": 3000,
+          "currency": "EUR"
+        },
+        "interval": "ONE_TIME",
+        "effective_from": "2022-10-01",
+        "weekly_working_hours": null,
+        "full_time_weekly_working_hours": null
+      },
+      {
+        "id": "2",
+        "person": {
+          "id": "200"
+        },
+        "legal_entity": {
+          "id": "2000"
+        },
+        "type": {
+          "name": "Gehalt",
+          "category": "FIXED_SALARY"
+        },
+        "amount": {
+          "value": 2000,
+          "currency": "EUR"
+        },
+        "interval": "MONTHLY",
+        "effective_from": "2022-10-01",
+        "weekly_working_hours": 40,
+        "full_time_weekly_working_hours": 40
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.personio.de/page-2"
+  }
+}

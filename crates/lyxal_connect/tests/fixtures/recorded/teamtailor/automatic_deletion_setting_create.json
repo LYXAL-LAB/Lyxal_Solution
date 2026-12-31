@@ -1,0 +1,203 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "countries": [
+      "DE"
+    ],
+    "gdpr_consent_activated": true,
+    "gdpr_consent_days": 30,
+    "send_confirmation_on_gdpr_consent": true,
+    "message_template_for_gdpr_consents": {
+      "data": {
+        "type": "message-templates",
+        "id": "1"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/automatic-deletion-settings",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "automatic-deletion-settings",
+        "attributes": {
+          "countries": [
+            "DE"
+          ],
+          "gdpr-consent-activated": true,
+          "gdpr-consent-days": 30,
+          "send-confirmation-on-gdpr-consent": true
+        },
+        "relationships": {
+          "message-template-for-gdpr-consents": {
+            "data": {
+              "type": "message-templates",
+              "id": "1"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "203",
+        "type": "automatic-deletion-settings",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203"
+        },
+        "attributes": {
+          "countries": [
+            "DE"
+          ],
+          "is-default": false,
+          "inactive-candidates-activated": false,
+          "inactive-candidates-days": null,
+          "send-confirmation-on-inactive-candidate": false,
+          "missing-purpose-candidates-activated": false,
+          "missing-purpose-candidates-days": null,
+          "send-confirmation-on-missing-purpose-candidate": false,
+          "removal-requests-activated": false,
+          "removal-requests-days": null,
+          "send-confirmation-on-removal-request": false,
+          "gdpr-consent-activated": true,
+          "gdpr-consent-days": 30,
+          "send-confirmation-on-gdpr-consent": true,
+          "rejected-job-applications-activated": false,
+          "rejected-job-applications-days": null,
+          "send-confirmation-on-rejected-job-application": false,
+          "exclude-hired-candidates-activated": false,
+          "exclude-candidate-with-signed-documents": true
+        },
+        "relationships": {
+          "message-template-for-inactive-candidates": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/relationships/message-template-for-inactive-candidates",
+              "related": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/message-template-for-inactive-candidates"
+            },
+            "data": null
+          },
+          "message-template-for-missing-purpose-candidates": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/relationships/message-template-for-missing-purpose-candidates",
+              "related": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/message-template-for-missing-purpose-candidates"
+            },
+            "data": null
+          },
+          "message-template-for-removal-requests": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/relationships/message-template-for-removal-requests",
+              "related": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/message-template-for-removal-requests"
+            },
+            "data": null
+          },
+          "message-template-for-gdpr-consents": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/relationships/message-template-for-gdpr-consents",
+              "related": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/message-template-for-gdpr-consents"
+            },
+            "data": {
+              "type": "message-templates",
+              "id": "3001"
+            }
+          },
+          "message-template-for-rejected-job-applications": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/relationships/message-template-for-rejected-job-applications",
+              "related": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/message-template-for-rejected-job-applications"
+            },
+            "data": null
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "203",
+      "type": "automatic-deletion-settings",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203"
+      },
+      "attributes": {
+        "countries": [
+          "DE"
+        ],
+        "is-default": false,
+        "inactive-candidates-activated": false,
+        "inactive-candidates-days": null,
+        "send-confirmation-on-inactive-candidate": false,
+        "missing-purpose-candidates-activated": false,
+        "missing-purpose-candidates-days": null,
+        "send-confirmation-on-missing-purpose-candidate": false,
+        "removal-requests-activated": false,
+        "removal-requests-days": null,
+        "send-confirmation-on-removal-request": false,
+        "gdpr-consent-activated": true,
+        "gdpr-consent-days": 30,
+        "send-confirmation-on-gdpr-consent": true,
+        "rejected-job-applications-activated": false,
+        "rejected-job-applications-days": null,
+        "send-confirmation-on-rejected-job-application": false,
+        "exclude-hired-candidates-activated": false,
+        "exclude-candidate-with-signed-documents": true
+      },
+      "relationships": {
+        "message-template-for-inactive-candidates": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/relationships/message-template-for-inactive-candidates",
+            "related": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/message-template-for-inactive-candidates"
+          },
+          "data": null
+        },
+        "message-template-for-missing-purpose-candidates": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/relationships/message-template-for-missing-purpose-candidates",
+            "related": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/message-template-for-missing-purpose-candidates"
+          },
+          "data": null
+        },
+        "message-template-for-removal-requests": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/relationships/message-template-for-removal-requests",
+            "related": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/message-template-for-removal-requests"
+          },
+          "data": null
+        },
+        "message-template-for-gdpr-consents": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/relationships/message-template-for-gdpr-consents",
+            "related": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/message-template-for-gdpr-consents"
+          },
+          "data": {
+            "type": "message-templates",
+            "id": "3001"
+          }
+        },
+        "message-template-for-rejected-job-applications": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/relationships/message-template-for-rejected-job-applications",
+            "related": "https://api.teamtailor.com/v1/automatic-deletion-settings/203/message-template-for-rejected-job-applications"
+          },
+          "data": null
+        }
+      }
+    }
+  }
+}

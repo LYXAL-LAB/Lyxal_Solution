@@ -1,0 +1,1196 @@
+{
+  "operations": [
+    {
+      "id": "employee_calendar_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les calendriers des collaborateurs",
+        "en": "Search employee calendars"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/employeeCalendar/employeeId",
+                          "/employeeCalendar/calendarId",
+                          "/employeeCalendar/calendarName",
+                          "/employeeCalendar/source",
+                          "/employeeCalendar/siteId"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/employeeCalendar/employeeId",
+                                      "/employeeCalendar/calendarId",
+                                      "/employeeCalendar/siteId",
+                                      "/employeeCalendar/source"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "calendars",
+          "employees",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "calendars"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "calendar_event_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les événements des calendriers",
+        "en": "Search calendar events"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/calendarEvent/id",
+                          "/calendarEvent/name",
+                          "/calendarEvent/startDate",
+                          "/calendarEvent/endDate",
+                          "/calendarEvent/datePortion",
+                          "/calendarEvent/eventSource",
+                          "/calendarEvent/eventType",
+                          "/calendarEvent/isWorkingDay",
+                          "/calendarEvent/siteId",
+                          "/calendarEvent/calendarId",
+                          "/calendarEvent/coverImage",
+                          "/calendarEvent/visibility"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 2
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/calendarEvent/startDate",
+                                      "/calendarEvent/calendarId",
+                                      "/calendarEvent/eventType",
+                                      "/calendarEvent/siteId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "calendars",
+          "events",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_balance_adjust",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajuster le solde d'absence d'un collaborateur",
+        "en": "Adjust an employee's time off balance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "adjustment_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "balance",
+                    "daysUsed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "policy_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "effective_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "employees",
+          "input.id",
+          "adjustments"
+        ],
+        "body": {
+          "json": {
+            "adjustmentType": "input.adjustment_type",
+            "policyType": "input.policy_type",
+            "effectiveDate": "input.effective_date",
+            "amount": "input.amount",
+            "reason": "input.reason"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le solde d'absence d'un collaborateur",
+        "en": "Get an employee's time off balance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "policy_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "employees",
+          "input.id",
+          "balance"
+        ],
+        "query": {
+          "policyType": "input.policy_type",
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_request_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une demande d'absence",
+        "en": "Create a time off request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "employees",
+          "input.id",
+          "requests"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_request_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une demande d'absence",
+        "en": "Get a time off request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_daily_durations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "employees",
+          "input.id",
+          "requests",
+          "input.request_id"
+        ],
+        "query": {
+          "includeDailyDurations": "input.include_daily_durations"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_request_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une demande d'absence",
+        "en": "Cancel a time off request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "timeoff",
+          "employees",
+          "input.id",
+          "requests",
+          "input.request_id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_today_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les absents du jour",
+        "en": "List who is out today"
+      },
+      "input": {
+        "fields": {
+          "today": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_hourly": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "outtoday"
+        ],
+        "query": {
+          "today": "input.today",
+          "includeHourly": "input.include_hourly",
+          "includePrivate": "input.include_private",
+          "siteId": "input.site_id"
+        }
+      },
+      "output": {
+        "pointer": "/outs",
+        "key": "outtoday"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_policy_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle d'absence",
+        "en": "Get a time off policy"
+      },
+      "input": {
+        "fields": {
+          "policy_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "policies"
+        ],
+        "query": {
+          "policyName": "input.policy_name"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_policy_name_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les noms des règles d'absence",
+        "en": "List time off policy names"
+      },
+      "input": {
+        "fields": {
+          "policy_type_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "policies",
+          "names"
+        ],
+        "query": {
+          "policyTypeName": "input.policy_type_name"
+        }
+      },
+      "output": {
+        "pointer": "/policyNames",
+        "key": "names"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_policy_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types d'absence",
+        "en": "List time off policy types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "policy-types"
+        ]
+      },
+      "output": {
+        "pointer": "/policyTypes",
+        "key": "policy_types"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_policy_type_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un type d'absence",
+        "en": "Get a time off policy type"
+      },
+      "input": {
+        "fields": {
+          "policy_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "policy-types",
+          "input.policy_type"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_reason_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les motifs d'absence",
+        "en": "List reason codes"
+      },
+      "input": {
+        "fields": {
+          "policy_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "policy-types",
+          "input.policy_type",
+          "reason-codes"
+        ]
+      },
+      "output": {
+        "pointer": "/reasonCodes",
+        "key": "reason_codes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_reason_code_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des motifs d'absence",
+        "en": "Add reason codes"
+      },
+      "input": {
+        "fields": {
+          "policy_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "timeoff",
+          "policy-types",
+          "input.policy_type",
+          "reason-codes"
+        ],
+        "body": {
+          "json": {
+            "reasonCodes": "input.reason_codes"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_request_change_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les changements des demandes d'absence",
+        "en": "List time off request changes"
+      },
+      "input": {
+        "fields": {
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "include_pending": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "requests",
+          "changes"
+        ],
+        "query": {
+          "since": "input.since",
+          "to": "input.to",
+          "includePending": "input.include_pending"
+        }
+      },
+      "output": {
+        "pointer": "/changes",
+        "key": "changes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_absence_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les absents d'une période",
+        "en": "List who is out during a period"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "include_hourly": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_pending": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_working_requests": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "timeoff",
+          "whosout"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "includeHourly": "input.include_hourly",
+          "includePrivate": "input.include_private",
+          "includePending": "input.include_pending",
+          "includeWorkingRequests": "input.include_working_requests"
+        }
+      },
+      "output": {
+        "pointer": "/outs",
+        "key": "whosout"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "time_off_request_changes",
+      "effect": "read",
+      "max_pages": 10,
+      "labels": {
+        "fr": "Lister les changements des demandes d'absence depuis un repère",
+        "en": "List time off request changes since a marker"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

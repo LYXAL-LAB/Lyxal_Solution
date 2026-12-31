@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/absence-types",
+    "query": {
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "id": "abc6fa09-d8fe-4de0-be03-f0a1d48df766",
+          "name": "Parental Leave (UK)",
+          "category": "SICK_LEAVE",
+          "unit": "DAY"
+        }
+      ],
+      "_meta": {
+        "links": {
+          "links": {
+            "self": {
+              "href": "https://api.personio.de/v2/person?cursor=<current-cursor>"
+            }
+          },
+          "next": {
+            "href": "https://api.personio.de/page-2"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "absence_types": [
+      {
+        "id": "abc6fa09-d8fe-4de0-be03-f0a1d48df766",
+        "name": "Parental Leave (UK)",
+        "category": "SICK_LEAVE",
+        "unit": "DAY"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.personio.de/page-2"
+  }
+}

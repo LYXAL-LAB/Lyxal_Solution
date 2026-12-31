@@ -16,7 +16,7 @@
 //! * Réponse compressée : `gzip` décodé dans la même limite de taille, tout autre
 //!   `Content-Encoding` refusé ([`Failure::Unreadable`]).
 //! * Authentification appliquée à chaque essai ([`Auth`]) : en-têtes sensibles, clé en
-//!   paramètre, ou signature AWS SigV4 calculée sur l'adresse et le corps de l'essai.
+//!   paramètre ou en champ de formulaire, ou signature AWS SigV4 calculée sur l'adresse et le corps de l'essai.
 //! * Annulation : vérifiée avant chaque envoi et pendant les attentes ; une lecture en cours est
 //!   abandonnée ; une écriture partie est menée à son terme (son issue doit être connue).
 //! * Un statut HTTP reçu n'est pas une erreur : la réponse est rendue (dernier essai), classée
@@ -141,6 +141,11 @@ fn retry_after(headers: &HeaderMap, now: SystemTime) -> Option<Duration> {
     }
 }
 
+/// Vrai si des champs encodés (paramètres d'une adresse, formulaire) portent déjà `name`.
+fn carries(encoded: &[u8], name: &str) -> bool {
+    form_urlencoded::parse(encoded).any(|(field, _)| field == name)
+}
+
 /// Corps d'une requête, effacé de la mémoire à la libération.
 pub struct Body {
     content_type: HeaderValue,
@@ -179,6 +184,51 @@ impl Body {
             HeaderValue::from_static("application/x-www-form-urlencoded"),
             serializer.finish().into_bytes(),
         )
+    }
+
+    /// Même formulaire avec le champ secret `name` à la fin ; refus si le corps n'est pas un
+    /// formulaire ou porte déjà ce champ.
+    fn with_form_secret(&self, name: &str, secret: &str) -> Result<Self, OutboundError> {
+        let form = self
+            .content_type
+            .to_str()
+            .ok()
+            .and_then(|kind| kind.split(';').next())
+            .is_some_and(|kind| {
+                kind.trim()
+                    .eq_ignore_ascii_case("application/x-www-form-urlencoded")
+            });
+        if !form {
+            return Err(OutboundError::invalid("clé en formulaire : autre corps"));
+        }
+        if carries(&self.bytes, name) {
+            return Err(OutboundError::invalid("clé en formulaire : nom déjà pris"));
+        }
+        // Taille exacte réservée avant d'écrire : aucune copie du secret laissée par une
+        // réallocation
+        let encoded_len = |text: &str| -> usize {
+            form_urlencoded::byte_serialize(text.as_bytes())
+                .map(str::len)
+                .sum()
+        };
+        let mut bytes = Zeroizing::new(Vec::with_capacity(
+            self.bytes.len() + encoded_len(name) + encoded_len(secret) + 2,
+        ));
+        bytes.extend_from_slice(&self.bytes);
+        if !bytes.is_empty() {
+            bytes.push(b'&');
+        }
+        for part in form_urlencoded::byte_serialize(name.as_bytes()) {
+            bytes.extend_from_slice(part.as_bytes());
+        }
+        bytes.push(b'=');
+        for part in form_urlencoded::byte_serialize(secret.as_bytes()) {
+            bytes.extend_from_slice(part.as_bytes());
+        }
+        Ok(Self {
+            content_type: self.content_type.clone(),
+            bytes,
+        })
     }
 
     /// Octets avec leur type.
@@ -656,6 +706,21 @@ impl OutboundClient {
             } => self.pinned(url, hosts, allowed_hosts).await?,
         };
         let mut builder_headers = request.headers.clone();
+        // Clé en champ de formulaire : corps de l'essai, avec la clé ; jamais dans l'adresse
+        let keyed = match &request.auth {
+            Some(Auth::ApiKeyForm { name, key }) => {
+                if carries(url.query().unwrap_or_default().as_bytes(), name) {
+                    return Err(OutboundError::invalid("clé en formulaire : nom déjà pris"));
+                }
+                let body = request
+                    .body
+                    .as_ref()
+                    .ok_or_else(|| OutboundError::invalid("clé en formulaire : aucun corps"))?;
+                Some(body.with_form_secret(name, key.expose_secret())?)
+            }
+            _ => None,
+        };
+        let sent = keyed.as_ref().or(request.body.as_ref());
         if let Some(auth) = &request.auth {
             match auth {
                 Auth::ApiKeyQuery { name, key } => {
@@ -663,10 +728,7 @@ impl OutboundClient {
                 }
                 // Signature AWS : calculée à chaque essai sur l'adresse envoyée et le corps
                 Auth::AwsSigV4(credentials) => {
-                    let payload = request
-                        .body
-                        .as_ref()
-                        .map_or(&[][..], |body| body.bytes.as_slice());
+                    let payload = sent.map_or(&[][..], |body| body.bytes.as_slice());
                     for (name, value) in
                         sigv4::sign(credentials, &request.method, &mut url, payload, now_unix())?
                     {
@@ -685,13 +747,13 @@ impl OutboundClient {
         // Signature HTTP : calculée à chaque essai, une fois l'adresse envoyée connue
         // (paramètre d'une clé compris), sur les octets du corps et l'heure de l'essai
         if let Some(signature) = &request.signature {
-            let body = request.body.as_ref().map(|body| body.bytes.as_slice());
+            let body = sent.map(|body| body.bytes.as_slice());
             for (name, value) in signature.sign(&request.method, &url, body, now_unix())? {
                 builder_headers.insert(name, value);
             }
         }
         let mut builder = client.request(request.method.clone(), url);
-        if let Some(body) = &request.body {
+        if let Some(body) = sent {
             builder_headers.insert(CONTENT_TYPE, body.content_type.clone());
             builder = builder.body(body.bytes.to_vec());
         }

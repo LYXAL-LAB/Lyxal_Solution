@@ -1,0 +1,231 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/dailyBreakdown/employeeId",
+      "/dailyBreakdown/date",
+      "/dailyBreakdown/hoursWorked",
+      "/dailyBreakdown/payableHours"
+    ],
+    "filters": [
+      {
+        "fieldId": "/dailyBreakdown/date",
+        "operator": "from",
+        "values": [
+          "2025-01-15"
+        ]
+      },
+      {
+        "fieldId": "/dailyBreakdown/date",
+        "operator": "to",
+        "values": [
+          "2025-01-15"
+        ]
+      },
+      {
+        "fieldId": "/dailyBreakdown/employeeId",
+        "operator": "equals",
+        "values": [
+          "123456789"
+        ]
+      }
+    ],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/attendance/daily-breakdown/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/dailyBreakdown/employeeId",
+        "/dailyBreakdown/date",
+        "/dailyBreakdown/hoursWorked",
+        "/dailyBreakdown/payableHours"
+      ],
+      "filters": [
+        {
+          "fieldId": "/dailyBreakdown/date",
+          "operator": "from",
+          "values": [
+            "2025-01-15"
+          ]
+        },
+        {
+          "fieldId": "/dailyBreakdown/date",
+          "operator": "to",
+          "values": [
+            "2025-01-15"
+          ]
+        },
+        {
+          "fieldId": "/dailyBreakdown/employeeId",
+          "operator": "equals",
+          "values": [
+            "123456789"
+          ]
+        }
+      ],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "objectType": "dailyBreakdown",
+          "fields": {
+            "/dailyBreakdown/employeeId": {
+              "value": "123456789"
+            },
+            "/dailyBreakdown/date": {
+              "value": "2025-01-15"
+            },
+            "/dailyBreakdown/hoursWorked": {
+              "value": 8.5
+            },
+            "/dailyBreakdown/payableHours": {
+              "value": 8.5
+            },
+            "/dailyBreakdown/regularHours": {
+              "value": 8
+            },
+            "/dailyBreakdown/overtimeHours": {
+              "value": 0.5
+            },
+            "/dailyBreakdown/unpaidBreaks": {
+              "value": 0.5
+            },
+            "/dailyBreakdown/workedRegularHours": {
+              "value": 7.5
+            },
+            "/dailyBreakdown/penaltyHours": {
+              "value": 1
+            },
+            "/dailyBreakdown/isApproved": {
+              "value": true
+            }
+          }
+        },
+        {
+          "objectType": "dailyBreakdown",
+          "fields": {
+            "/dailyBreakdown/employeeId": {
+              "value": "123456789"
+            },
+            "/dailyBreakdown/date": {
+              "value": "2025-01-16"
+            },
+            "/dailyBreakdown/hoursWorked": {
+              "value": 9
+            },
+            "/dailyBreakdown/payableHours": {
+              "value": 9
+            },
+            "/dailyBreakdown/regularHours": {
+              "value": 8
+            },
+            "/dailyBreakdown/overtimeHours": {
+              "value": 1
+            },
+            "/dailyBreakdown/workedRegularHours": {
+              "value": 8
+            },
+            "/dailyBreakdown/penaltyHours": {
+              "value": 0
+            },
+            "/dailyBreakdown/isApproved": {
+              "value": false
+            }
+          }
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "days": [
+      {
+        "objectType": "dailyBreakdown",
+        "fields": {
+          "/dailyBreakdown/employeeId": {
+            "value": "123456789"
+          },
+          "/dailyBreakdown/date": {
+            "value": "2025-01-15"
+          },
+          "/dailyBreakdown/hoursWorked": {
+            "value": 8.5
+          },
+          "/dailyBreakdown/payableHours": {
+            "value": 8.5
+          },
+          "/dailyBreakdown/regularHours": {
+            "value": 8
+          },
+          "/dailyBreakdown/overtimeHours": {
+            "value": 0.5
+          },
+          "/dailyBreakdown/unpaidBreaks": {
+            "value": 0.5
+          },
+          "/dailyBreakdown/workedRegularHours": {
+            "value": 7.5
+          },
+          "/dailyBreakdown/penaltyHours": {
+            "value": 1
+          },
+          "/dailyBreakdown/isApproved": {
+            "value": true
+          }
+        }
+      },
+      {
+        "objectType": "dailyBreakdown",
+        "fields": {
+          "/dailyBreakdown/employeeId": {
+            "value": "123456789"
+          },
+          "/dailyBreakdown/date": {
+            "value": "2025-01-16"
+          },
+          "/dailyBreakdown/hoursWorked": {
+            "value": 9
+          },
+          "/dailyBreakdown/payableHours": {
+            "value": 9
+          },
+          "/dailyBreakdown/regularHours": {
+            "value": 8
+          },
+          "/dailyBreakdown/overtimeHours": {
+            "value": 1
+          },
+          "/dailyBreakdown/workedRegularHours": {
+            "value": 8
+          },
+          "/dailyBreakdown/penaltyHours": {
+            "value": 0
+          },
+          "/dailyBreakdown/isApproved": {
+            "value": false
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

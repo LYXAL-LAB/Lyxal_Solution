@@ -1,0 +1,74 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "exemple",
+    "body": [
+      {
+        "person": {
+          "id": "1234"
+        }
+      },
+      {
+        "person": {
+          "id": "5678"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/projects/exemple/members",
+    "query": {},
+    "body_json": [
+      {
+        "person": {
+          "id": "1234"
+        }
+      },
+      {
+        "person": {
+          "id": "5678"
+        }
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "person": {
+            "id": "1234"
+          }
+        },
+        {
+          "person": {
+            "id": "5678"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "_data": [
+      {
+        "person": {
+          "id": "1234"
+        }
+      },
+      {
+        "person": {
+          "id": "5678"
+        }
+      }
+    ]
+  }
+}

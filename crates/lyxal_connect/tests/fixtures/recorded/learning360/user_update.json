@@ -1,0 +1,126 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "user_id": "507f1f77bcf86cd799439011",
+    "first_name": "John",
+    "last_name": "Smith",
+    "phone": "+33123456789",
+    "job": "Architect",
+    "organization": "360Learning",
+    "custom": "Half-time worker",
+    "to_be_deactivated_at": "2024-09-10T23:00:00.000Z",
+    "mail": "john.smith@yopmail.com",
+    "primary_group_id": "507f1f77bcf86cd799439011",
+    "username": "johnsmith",
+    "profile_image_id": "507f1f77bcf86cd799439011"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v2/users/507f1f77bcf86cd799439011",
+    "query": {},
+    "body_json": {
+      "firstName": "John",
+      "lastName": "Smith",
+      "phone": "+33123456789",
+      "job": "Architect",
+      "organization": "360Learning",
+      "custom": "Half-time worker",
+      "toBeDeactivatedAt": "2024-09-10T23:00:00.000Z",
+      "mail": "john.smith@yopmail.com",
+      "primaryGroupId": "507f1f77bcf86cd799439011",
+      "username": "johnsmith",
+      "profileImageId": "507f1f77bcf86cd799439011"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_id": "507f1f77bcf86cd799439011",
+      "mail": "john.smith@yopmail.com",
+      "username": "johnsmith",
+      "status": "active",
+      "lang": "bg",
+      "firstName": "John",
+      "lastName": "Smith",
+      "job": "Engineer",
+      "organization": "360Learning",
+      "phone": "+33123456789",
+      "custom": "Half-time worker",
+      "deletedAt": [
+        "2026-01-15T10:00:00Z"
+      ],
+      "primaryGroupId": "507f1f77bcf86cd799439011",
+      "reactivatedAt": [
+        "2026-01-15T10:00:00Z"
+      ],
+      "lastLoginDate": "2026-01-15T10:00:00Z",
+      "toBeDeactivatedAt": "2026-01-15T10:00:00Z",
+      "profileImageId": "507f1f77bcf86cd799439011"
+    }
+  },
+  "output": {
+    "_id": "507f1f77bcf86cd799439011",
+    "mail": "john.smith@yopmail.com",
+    "username": "johnsmith",
+    "status": "active",
+    "lang": "bg",
+    "firstName": "John",
+    "lastName": "Smith",
+    "job": "Engineer",
+    "organization": "360Learning",
+    "phone": "+33123456789",
+    "custom": "Half-time worker",
+    "deletedAt": [
+      "2026-01-15T10:00:00Z"
+    ],
+    "primaryGroupId": "507f1f77bcf86cd799439011",
+    "reactivatedAt": [
+      "2026-01-15T10:00:00Z"
+    ],
+    "lastLoginDate": "2026-01-15T10:00:00Z",
+    "toBeDeactivatedAt": "2026-01-15T10:00:00Z",
+    "profileImageId": "507f1f77bcf86cd799439011"
+  }
+}

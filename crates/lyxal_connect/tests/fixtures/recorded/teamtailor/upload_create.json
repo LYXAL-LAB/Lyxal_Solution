@@ -1,0 +1,118 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+    "file_name": "testfile.pdf",
+    "candidate": {
+      "data": {
+        "id": "1",
+        "type": "candidates"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/uploads",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "uploads",
+        "attributes": {
+          "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          "file-name": "testfile.pdf"
+        },
+        "relationships": {
+          "candidate": {
+            "data": {
+              "id": "1",
+              "type": "candidates"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "2",
+        "type": "uploads",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/uploads/2"
+        },
+        "attributes": {
+          "url": "https://bucket-name.s3.eu-west-1.amazonaws.com/uploads/58f5828b04c51e50ba7699b3e32fc2f65caa136a/testfile.pdf",
+          "file-name": "testfile.pdf",
+          "internal": false
+        },
+        "relationships": {
+          "candidate": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/uploads/2/relationships/candidate",
+              "related": "https://api.teamtailor.com/v1/uploads/2/candidate"
+            }
+          },
+          "job": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/uploads/2/relationships/job",
+              "related": "https://api.teamtailor.com/v1/uploads/2/job"
+            }
+          },
+          "answer": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/uploads/2/relationships/answer",
+              "related": "https://api.teamtailor.com/v1/uploads/2/answer"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "2",
+      "type": "uploads",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/uploads/2"
+      },
+      "attributes": {
+        "file-name": "testfile.pdf",
+        "internal": false
+      },
+      "relationships": {
+        "candidate": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/uploads/2/relationships/candidate",
+            "related": "https://api.teamtailor.com/v1/uploads/2/candidate"
+          }
+        },
+        "job": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/uploads/2/relationships/job",
+            "related": "https://api.teamtailor.com/v1/uploads/2/job"
+          }
+        },
+        "answer": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/uploads/2/relationships/answer",
+            "related": "https://api.teamtailor.com/v1/uploads/2/answer"
+          }
+        }
+      }
+    }
+  }
+}

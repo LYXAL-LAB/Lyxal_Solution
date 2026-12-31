@@ -1,0 +1,525 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur workable (lot P8 ; plan §17.53).
+# API v3 de Workable (« SPI ») : offres d'emploi, candidats, demandes de recrutement, propositions
+# d'embauche, membres, départements, collaborateurs, absences, temps de travail, entretiens
+# d'évaluation et enquêtes.
+#
+# Workable ne publie pas de description complète : chaque page de la référence
+# (https://workable.readme.io/llms.txt, pages .md) porte le bloc OpenAPI de son opération. Blocs
+# réunis en un fichier, sans licence : non recopiés dans le dépôt.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/workable --spec <fichier>
+
+keep = ["candidate_changes"]
+
+[connector]
+id = "workable"
+version = "0.1.0"
+stability = "beta"
+categories = ["hr"]
+documentation = "https://workable.readme.io/reference/generate-an-access-token"
+base_url = "https://{subdomain}.workable.com/spi/v3"
+host_suffixes = ["workable.com"]
+max_pages = 100
+
+[source]
+url = "https://workable.readme.io/llms.txt"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md, pages lues le 2026-12-30), lue pour les noms, chemins et schémas"
+
+# Jeton d'accès du compte (« Integrations > Apps > API access tokens »), en Bearer. OAuth 2.0
+# réservé aux applications inscrites auprès de Workable : non repris
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# 10 requêtes par 10 secondes avec un jeton de compte
+[rate_limit]
+per_second = 1
+level = "connection"
+
+[test]
+operation = "account_list"
+
+[errors]
+style = "json_pointer"
+code = "/error"
+
+# Recrutement : adresse de la page suivante dans paging.next ; gestion des collaborateurs :
+# décalage (offset) et nombre total ; les autres listes sont entières
+[pagination.default]
+style = "none"
+
+[pagination.operations]
+candidate_list = { style = "next_url", next = "/paging/next" }
+candidate_activity_list = { style = "next_url", next = "/paging/next" }
+event_list = { style = "next_url", next = "/paging/next" }
+job_list = { style = "next_url", next = "/paging/next" }
+job_activity_list = { style = "next_url", next = "/paging/next" }
+member_list = { style = "next_url", next = "/paging/next" }
+requisition_list = { style = "next_url", next = "/paging/next" }
+employee_list = { style = "offset_limit", param = "offset", total = "/totalCount" }
+employee_document_list = { style = "offset_limit", param = "offset", total = "/total_count" }
+requisition_custom_attribute_choice_list = { style = "offset_limit", param = "offset", total = "/total" }
+review_cycle_list = { style = "offset_limit", param = "offset", total = "/total_count" }
+review_cycle_answer_list = { style = "offset_limit", param = "offset", total = "/total_count" }
+review_cycle_template_list = { style = "offset_limit", param = "offset", total = "/total_count" }
+survey_list = { style = "offset_limit", param = "offset", total = "/total_count" }
+survey_answer_list = { style = "offset_limit", param = "offset", total = "/total_count" }
+survey_template_list = { style = "offset_limit", param = "offset", total = "/total_count" }
+time_entry_list = { style = "offset_limit", param = "offset", total = "/total_count" }
+timeoff_request_list = { style = "offset_limit", param = "offset", total = "/total_count" }
+survey_outcome_list = { style = "none" }
+
+[output.operations]
+employee_list = { pointer = "/employees", key = "employees" }
+job_list = { pointer = "/jobs", key = "jobs" }
+employee_document_list = { pointer = "/employee_documents", key = "documents" }
+
+[inputs]
+free_objects = ["employee"]
+
+# Corps documentés en texte ou en exemple seulement dans les pages (candidat déclaré « string »,
+# collaborateur absent des blocs, modification d'un candidat sans corps : fichier réuni
+# corrigé sur ces trois points). Fichiers par adresse non repris (adresse
+# signée) : curriculum et photo se donnent en Base64
+[inputs.added."POST /jobs/{shortcode}/candidates"]
+candidate = { type = "object", required = true, properties = { name = { type = "string" }, firstname = { type = "string" }, lastname = { type = "string" }, email = { type = "string" }, headline = { type = "string" }, summary = { type = "string" }, address = { type = "string" }, phone = { type = "string" }, cover_letter = { type = "string" }, image_source = { type = "string" }, skills = { type = "array", items = { type = "string" } }, tags = { type = "array", items = { type = "string" } }, resume = { type = "object", required = ["name", "data"], properties = { name = { type = "string" }, data = { type = "string" } } }, image = { type = "object", required = ["name", "data"], properties = { name = { type = "string" }, data = { type = "string" } } }, education_entries = { type = "array", items = { type = "object", required = ["school"], properties = { id = { type = "string" }, school = { type = "string" }, degree = { type = "string" }, field_of_study = { type = "string" }, start_date = { type = "string" }, end_date = { type = "string" } } } }, experience_entries = { type = "array", items = { type = "object", required = ["title"], properties = { id = { type = "string" }, title = { type = "string" }, summary = { type = "string" }, company = { type = "string" }, industry = { type = "string" }, current = { type = "boolean" }, start_date = { type = "string" }, end_date = { type = "string" } } } }, social_profiles = { type = "array", items = { type = "object", properties = { type = { type = "string" }, name = { type = "string" }, username = { type = "string" }, url = { type = "string" } } } }, disqualified = { type = "boolean" }, disqualification_reason = { type = "string" }, disqualified_at = { type = "string" } } }
+[inputs.added."POST /talent_pool/{stage}/candidates"]
+candidate = { type = "object", required = true, properties = { name = { type = "string" }, firstname = { type = "string" }, lastname = { type = "string" }, email = { type = "string" }, headline = { type = "string" }, summary = { type = "string" }, address = { type = "string" }, phone = { type = "string" }, cover_letter = { type = "string" }, image_source = { type = "string" }, skills = { type = "array", items = { type = "string" } }, tags = { type = "array", items = { type = "string" } }, resume = { type = "object", required = ["name", "data"], properties = { name = { type = "string" }, data = { type = "string" } } }, image = { type = "object", required = ["name", "data"], properties = { name = { type = "string" }, data = { type = "string" } } }, education_entries = { type = "array", items = { type = "object", required = ["school"], properties = { id = { type = "string" }, school = { type = "string" }, degree = { type = "string" }, field_of_study = { type = "string" }, start_date = { type = "string" }, end_date = { type = "string" } } } }, experience_entries = { type = "array", items = { type = "object", required = ["title"], properties = { id = { type = "string" }, title = { type = "string" }, summary = { type = "string" }, company = { type = "string" }, industry = { type = "string" }, current = { type = "boolean" }, start_date = { type = "string" }, end_date = { type = "string" } } } }, social_profiles = { type = "array", items = { type = "object", properties = { type = { type = "string" }, name = { type = "string" }, username = { type = "string" }, url = { type = "string" } } } }, disqualified = { type = "boolean" }, disqualification_reason = { type = "string" }, disqualified_at = { type = "string" } } }
+[inputs.added."PATCH /candidates/{id}"]
+candidate = { type = "object", required = true, properties = { texting_consent = { type = "string" }, firstname = { type = "string" }, lastname = { type = "string" }, email = { type = "string" }, headline = { type = "string" }, summary = { type = "string" }, address = { type = "string" }, phone = { type = "string" }, cover_letter = { type = "string" }, image_source = { type = "string" }, skills = { type = "array", items = { type = "string" } }, tags = { type = "array", items = { type = "string" } }, resume = { type = "object", required = ["name", "data"], properties = { name = { type = "string" }, data = { type = "string" } } }, image = { type = "object", required = ["name", "data"], properties = { name = { type = "string" }, data = { type = "string" } } }, education_entries = { type = "array", items = { type = "object", required = ["school"], properties = { id = { type = "string" }, school = { type = "string" }, degree = { type = "string" }, field_of_study = { type = "string" }, start_date = { type = "string" }, end_date = { type = "string" } } } }, experience_entries = { type = "array", items = { type = "object", required = ["title"], properties = { id = { type = "string" }, title = { type = "string" }, summary = { type = "string" }, company = { type = "string" }, industry = { type = "string" }, current = { type = "boolean" }, start_date = { type = "string" }, end_date = { type = "string" } } } }, social_profiles = { type = "array", items = { type = "object", properties = { type = { type = "string" }, name = { type = "string" }, username = { type = "string" }, url = { type = "string" } } } } } }
+[inputs.added."POST /employees"]
+state = { type = "string" }
+employee = { type = "object", required = true, properties = {} }
+[inputs.added."PATCH /employees/{id}"]
+employee = { type = "object", required = true, properties = {} }
+
+# Décisions, départs et accès
+[writes]
+sensitive = ["candidate_disqualify", "candidate_move", "department_merge", "employee_create", "employee_update", "member_invite", "member_update", "offer_approve", "offer_reject", "requisition_approve", "requisition_reject", "review_cycle_task_share", "timeoff_approval_decide", "timeoff_request_create"]
+
+[cases]
+config = { subdomain = "exemple" }
+
+[cases.replace]
+"alexia.middleton@workabledemo.com" = "personne@exemple.test"
+"berniece.aufderhar@mailinator.com" = "personne@exemple.test"
+"breanna_batz@sampleemployee.com" = "personne@exemple.test"
+"carmella_barton@sampleemployee.com" = "personne@exemple.test"
+"david.bodellos@gmail.com" = "personne@exemple.test"
+"guillermo_cormier@sampleemployee.com" = "personne@exemple.test"
+"jay_botha@sampleemployee.com" = "personne@exemple.test"
+"katlynn_ankunding@sampleemployee.com" = "personne@exemple.test"
+"nick_bojovic@sampleemployee.com" = "personne@exemple.test"
+"okey_adams@sampleemployee.com" = "personne@exemple.test"
+"sierra_barrows@sampleemployee.com" = "personne@exemple.test"
+"azjp_gws@outbound.workable.mailgun.org" = "personne@exemple.test"
+"b-6adwdc@outbound.dev-workable.mailgun.org" = "personne@exemple.test"
+"bob@acme.com" = "personne@exemple.test"
+"cindy_sawyers@gmail.com" = "personne@exemple.test"
+"eduardo.vallente@workabledemo.com" = "personne@exemple.test"
+"jane@acme.com" = "personne@exemple.test"
+"jj_botha@fakemail.com" = "personne@exemple.test"
+"john.doe@workable.com" = "personne@exemple.test"
+"lakita_marrero@gmail.com" = "personne@exemple.test"
+"nadia.sawahla@name.com" = "personne@exemple.test"
+"rex_abernathy@gmail.com" = "personne@exemple.test"
+"rex_abernathy@sampleemployee.com" = "personne@exemple.test"
+"roxane@gmail.com" = "personne@exemple.test"
+"zinedin_doe@gmail.com" = "personne@exemple.test"
+"zinedin_doe@sampleemployee.com" = "personne@exemple.test"
+
+[cases.input.survey_template_create]
+title = "Enquête de rentrée"
+questionnaire = { sections = [{ body = "Équipe", questions = [{ body = "Une question ?" }] }] }
+
+[cases.input.member_invite]
+roles = ["ats.simple"]
+
+[cases.input.member_update]
+roles = ["ats.simple"]
+
+# Adresses signées de fichiers (curriculum, photo, documents, pièces d'identité)
+[secrets]
+redact = ["resume_url", "image_url", "avatar", "avatar_url", "preview_url", "filepath"]
+
+[services]
+default = "candidates"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(?:jobs|stages|disqualification_reasons|custom_attributes|recruiters)(?:/|$)'
+service = "jobs"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(?:candidates|activities|talent_pool)(?:/|$)'
+service = "candidates"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(?:requisitions|offers)(?:/|$)'
+service = "requisitions"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(?:events)(?:/|$)'
+service = "events"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(?:accounts|members|departments|legal_entities|permission_sets|collaboration_permissions)(?:/|$)'
+service = "account"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(?:employees|employee_fields|work_schedules)(?:/|$)'
+service = "employees"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(?:timeoff|time-tracking)(?:/|$)'
+service = "time"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(?:review-cycles|surveys)(?:/|$)'
+service = "reviews"
+
+[services.labels.jobs]
+fr = "Offres d'emploi"
+en = "Jobs"
+
+[services.labels.candidates]
+fr = "Candidats"
+en = "Candidates"
+
+[services.labels.requisitions]
+fr = "Demandes de recrutement et propositions d'embauche"
+en = "Requisitions and offers"
+
+[services.labels.events]
+fr = "Entretiens et événements"
+en = "Interviews and events"
+
+[services.labels.account]
+fr = "Compte, membres et départements"
+en = "Account, members and departments"
+
+[services.labels.employees]
+fr = "Collaborateurs"
+en = "Employees"
+
+[services.labels.time]
+fr = "Absences et pointages"
+en = "Time off and time tracking"
+
+[services.labels.reviews]
+fr = "Évaluations et enquêtes"
+en = "Reviews and surveys"
+
+[exclude]
+"PUT /review-cycles/{reviewCycleId}/tasks/{id}/sign" = "signe une évaluation à la place de la personne évaluée ou de son responsable : jamais par un connecteur"
+"POST /subscriptions" = "abonnement à une adresse de rappel non signée"
+"GET /subscriptions" = "rend les adresses de rappel, qui peuvent porter des identifiants"
+"POST /subscriptions/{id}/refresh" = "abonnement à une adresse de rappel non signée"
+"DELETE /subscriptions/{id}" = "abonnement à une adresse de rappel non signée"
+"POST /employees/{id}/documents" = "documents donnés par une adresse de téléchargement, qui peut être signée"
+
+[labels_fr]
+account_get = "Lire un compte"
+account_list = "Lister les comptes accessibles"
+activity_get = "Lire une activité"
+candidate_activity_list = "Lister les activités d'un candidat"
+candidate_comment_create = "Créer un commentaire sur un candidat"
+candidate_copy = "Copier un candidat vers une autre offre"
+candidate_custom_attribute_update = "Modifier un attribut personnalisé d'un candidat"
+candidate_disqualify = "Écarter un candidat"
+candidate_file_list = "Lister les fichiers d'un candidat"
+candidate_get = "Lire un candidat"
+candidate_list = "Lister les candidats"
+candidate_move = "Déplacer un candidat vers une autre étape"
+candidate_offer_get = "Lire la proposition d'embauche d'un candidat"
+candidate_rating_create = "Évaluer un candidat"
+candidate_rating_update = "Créer ou modifier l'évaluation d'un candidat"
+candidate_relocate = "Déplacer un candidat vers une autre offre"
+candidate_revert = "Annuler la mise à l'écart d'un candidat"
+candidate_tags_replace = "Remplacer les étiquettes d'un candidat"
+candidate_update = "Modifier un candidat"
+collaboration_permission_list = "Lister les permissions de collaboration"
+custom_attribute_list = "Lister les attributs personnalisés"
+department_create = "Créer un département"
+department_delete = "Supprimer un département"
+department_list = "Lister les départements"
+department_merge = "Fusionner un département dans un autre"
+department_update = "Modifier un département"
+disqualification_reason_list = "Lister les motifs de mise à l'écart"
+employee_create = "Créer un collaborateur"
+employee_document_list = "Lister les documents d'un collaborateur"
+employee_field_list = "Lister les champs du dossier d'un collaborateur"
+employee_get = "Lire un collaborateur"
+employee_list = "Lister les collaborateurs"
+employee_orgchart_get = "Lire l'organigramme"
+employee_update = "Modifier un collaborateur"
+event_get = "Lire un entretien ou événement"
+event_list = "Lister les entretiens et événements"
+job_activity_list = "Lister les activités d'une offre"
+job_application_form_get = "Lire le formulaire de candidature d'une offre"
+job_candidate_create = "Créer un candidat pour une offre"
+job_custom_attribute_list = "Lister les attributs personnalisés d'une offre"
+job_get = "Lire une offre d'emploi"
+job_interview_kit_list = "Lister les guides d'entretien d'une offre"
+job_list = "Lister les offres d'emploi"
+job_member_list = "Lister les membres d'une offre"
+job_question_list = "Lister les questions d'une offre"
+job_recruiter_list = "Lister les recruteurs externes d'une offre"
+job_stage_list = "Lister les étapes de recrutement d'une offre"
+legal_entity_list = "Lister les entités juridiques"
+member_delete = "Désactiver un membre"
+member_enable = "Réactiver un membre"
+member_invite = "Inviter un membre"
+member_list = "Lister les membres"
+member_update = "Modifier un membre"
+offer_approve = "Approuver une proposition d'embauche"
+offer_get = "Lire une proposition d'embauche"
+offer_reject = "Refuser une proposition d'embauche"
+permission_set_list = "Lister les jeux de permissions"
+recruiter_list = "Lister les recruteurs externes"
+requisition_approve = "Approuver une demande de recrutement"
+requisition_create = "Créer une demande de recrutement"
+requisition_custom_attribute_choice_list = "Lister les choix d'un attribut des demandes de recrutement"
+requisition_custom_attribute_list = "Lister les attributs personnalisés des demandes de recrutement"
+requisition_get = "Lire une demande de recrutement"
+requisition_list = "Lister les demandes de recrutement"
+requisition_reject = "Refuser une demande de recrutement"
+requisition_update = "Modifier une demande de recrutement"
+review_cycle_answer_list = "Lister les réponses d'une campagne d'évaluation"
+review_cycle_employee_get = "Lire l'évaluation d'un collaborateur dans une campagne"
+review_cycle_get = "Lire une campagne d'évaluation"
+review_cycle_list = "Lister les campagnes d'évaluation"
+review_cycle_review_get = "Lire une évaluation et ses réponses"
+review_cycle_review_update = "Modifier une évaluation et ses réponses"
+review_cycle_task_form_get = "Lire le formulaire d'évaluation d'un collaborateur"
+review_cycle_task_form_update = "Modifier le formulaire d'évaluation d'un collaborateur"
+review_cycle_task_list = "Lister ses tâches d'évaluation"
+review_cycle_task_share = "Partager une évaluation avec le collaborateur"
+review_cycle_task_update = "Marquer une préparation d'évaluation comme prête"
+review_cycle_template_create = "Créer un modèle d'évaluation"
+review_cycle_template_get = "Lire un modèle d'évaluation"
+review_cycle_template_list = "Lister les modèles d'évaluation"
+stage_list = "Lister les étapes de recrutement"
+survey_answer_list = "Lister les réponses d'une enquête"
+survey_get = "Lire une enquête"
+survey_list = "Lister les enquêtes"
+survey_outcome_list = "Lister les résultats d'une enquête"
+survey_template_create = "Créer un modèle d'enquête"
+survey_template_get = "Lire un modèle d'enquête"
+survey_template_list = "Lister les modèles d'enquête"
+talent_pool_candidate_create = "Créer un candidat dans le vivier"
+time_entry_archive = "Archiver un pointage"
+time_entry_bulk_create = "Créer des pointages en lot"
+time_entry_create = "Créer un pointage"
+time_entry_list = "Lister les pointages"
+time_entry_update = "Modifier un pointage"
+timeoff_approval_decide = "Approuver ou refuser une absence"
+timeoff_balance_list = "Lister les soldes d'absence"
+timeoff_category_list = "Lister les catégories d'absence"
+timeoff_request_create = "Créer une demande d'absence"
+timeoff_request_list = "Lister les demandes d'absence"
+work_schedule_list = "Lister les horaires de travail"
+
+[labels_en]
+account_get = "Get an account"
+account_list = "List accessible accounts"
+activity_get = "Get an activity"
+candidate_activity_list = "List a candidate's activities"
+candidate_comment_create = "Create a comment on a candidate"
+candidate_copy = "Copy a candidate to another job"
+candidate_custom_attribute_update = "Update a candidate's custom attribute"
+candidate_disqualify = "Disqualify a candidate"
+candidate_file_list = "List a candidate's files"
+candidate_get = "Get a candidate"
+candidate_list = "List candidates"
+candidate_move = "Move a candidate to another stage"
+candidate_offer_get = "Get a candidate's offer"
+candidate_rating_create = "Rate a candidate"
+candidate_rating_update = "Create or update a candidate's rating"
+candidate_relocate = "Move a candidate to another job"
+candidate_revert = "Revert a candidate's disqualification"
+candidate_tags_replace = "Replace a candidate's tags"
+candidate_update = "Update a candidate"
+collaboration_permission_list = "List collaboration permissions"
+custom_attribute_list = "List custom attributes"
+department_create = "Create a department"
+department_delete = "Delete a department"
+department_list = "List departments"
+department_merge = "Merge a department into another"
+department_update = "Update a department"
+disqualification_reason_list = "List disqualification reasons"
+employee_create = "Create an employee"
+employee_document_list = "List an employee's documents"
+employee_field_list = "List employee fields"
+employee_get = "Get an employee"
+employee_list = "List employees"
+employee_orgchart_get = "Get the org chart"
+employee_update = "Update an employee"
+event_get = "Get an event"
+event_list = "List events"
+job_activity_list = "List a job's activities"
+job_application_form_get = "Get a job's application form"
+job_candidate_create = "Create a candidate for a job"
+job_custom_attribute_list = "List a job's custom attributes"
+job_get = "Get a job"
+job_interview_kit_list = "List a job's interview kits"
+job_list = "List jobs"
+job_member_list = "List a job's members"
+job_question_list = "List a job's questions"
+job_recruiter_list = "List a job's external recruiters"
+job_stage_list = "List a job's recruitment stages"
+legal_entity_list = "List legal entities"
+member_delete = "Deactivate a member"
+member_enable = "Reactivate a member"
+member_invite = "Invite a member"
+member_list = "List members"
+member_update = "Update a member"
+offer_approve = "Approve an offer"
+offer_get = "Get an offer"
+offer_reject = "Reject an offer"
+permission_set_list = "List permission sets"
+recruiter_list = "List external recruiters"
+requisition_approve = "Approve a requisition"
+requisition_create = "Create a requisition"
+requisition_custom_attribute_choice_list = "List the choices of a requisition custom attribute"
+requisition_custom_attribute_list = "List requisition custom attributes"
+requisition_get = "Get a requisition"
+requisition_list = "List requisitions"
+requisition_reject = "Reject a requisition"
+requisition_update = "Update a requisition"
+review_cycle_answer_list = "List a review cycle's answers"
+review_cycle_employee_get = "Get an employee's review in a cycle"
+review_cycle_get = "Get a review cycle"
+review_cycle_list = "List review cycles"
+review_cycle_review_get = "Get a review and its answers"
+review_cycle_review_update = "Update a review and its answers"
+review_cycle_task_form_get = "Get an employee's review form"
+review_cycle_task_form_update = "Update an employee's review form"
+review_cycle_task_list = "List one's review tasks"
+review_cycle_task_share = "Share a review with the employee"
+review_cycle_task_update = "Mark a review preparation as ready"
+review_cycle_template_create = "Create a review template"
+review_cycle_template_get = "Get a review template"
+review_cycle_template_list = "List review templates"
+stage_list = "List recruitment stages"
+survey_answer_list = "List a survey's answers"
+survey_get = "Get a survey"
+survey_list = "List surveys"
+survey_outcome_list = "List a survey's outcomes"
+survey_template_create = "Create a survey template"
+survey_template_get = "Get a survey template"
+survey_template_list = "List survey templates"
+talent_pool_candidate_create = "Create a candidate in the talent pool"
+time_entry_archive = "Archive a time entry"
+time_entry_bulk_create = "Create time entries in bulk"
+time_entry_create = "Create a time entry"
+time_entry_list = "List time entries"
+time_entry_update = "Update a time entry"
+timeoff_approval_decide = "Approve or reject time off"
+timeoff_balance_list = "List time off balances"
+timeoff_category_list = "List time off categories"
+timeoff_request_create = "Create a time off request"
+timeoff_request_list = "List time off requests"
+work_schedule_list = "List work schedules"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /departments/{id}" = "department_delete"
+"DELETE /members/{id}" = "member_delete"
+"DELETE /time-tracking/employees/{key}/time-entries/{uuid}" = "time_entry_archive"
+"GET /accounts" = "account_list"
+"GET /accounts/{subdomain}" = "account_get"
+"GET /activities/{id}" = "activity_get"
+"GET /candidates" = "candidate_list"
+"GET /candidates/{id}" = "candidate_get"
+"GET /candidates/{id}/activities" = "candidate_activity_list"
+"GET /candidates/{id}/files" = "candidate_file_list"
+"GET /candidates/{id}/offer" = "candidate_offer_get"
+"GET /collaboration_permissions" = "collaboration_permission_list"
+"GET /custom_attributes" = "custom_attribute_list"
+"GET /departments" = "department_list"
+"GET /disqualification_reasons" = "disqualification_reason_list"
+"GET /employee_fields" = "employee_field_list"
+"GET /employees" = "employee_list"
+"GET /employees/orgchart" = "employee_orgchart_get"
+"GET /employees/{id}" = "employee_get"
+"GET /employees/{id}/documents" = "employee_document_list"
+"GET /events" = "event_list"
+"GET /events/{id}" = "event_get"
+"GET /jobs" = "job_list"
+"GET /jobs/{shortcode}" = "job_get"
+"GET /jobs/{shortcode}/activities" = "job_activity_list"
+"GET /jobs/{shortcode}/application_form" = "job_application_form_get"
+"GET /jobs/{shortcode}/custom_attributes" = "job_custom_attribute_list"
+"GET /jobs/{shortcode}/interview_kits" = "job_interview_kit_list"
+"GET /jobs/{shortcode}/members" = "job_member_list"
+"GET /jobs/{shortcode}/questions" = "job_question_list"
+"GET /jobs/{shortcode}/recruiters" = "job_recruiter_list"
+"GET /jobs/{shortcode}/stages" = "job_stage_list"
+"GET /legal_entities" = "legal_entity_list"
+"GET /members" = "member_list"
+"GET /offers/{id}" = "offer_get"
+"GET /permission_sets" = "permission_set_list"
+"GET /recruiters" = "recruiter_list"
+"GET /requisitions" = "requisition_list"
+"GET /requisitions/custom_attributes" = "requisition_custom_attribute_list"
+"GET /requisitions/custom_attributes/{id}/choices" = "requisition_custom_attribute_choice_list"
+"GET /requisitions/{code}" = "requisition_get"
+"GET /review-cycles" = "review_cycle_list"
+"GET /review-cycles/templates" = "review_cycle_template_list"
+"GET /review-cycles/templates/{id}" = "review_cycle_template_get"
+"GET /review-cycles/{id}" = "review_cycle_get"
+"GET /review-cycles/{reviewCycleId}/answers" = "review_cycle_answer_list"
+"GET /review-cycles/{reviewCycleId}/employees/{employeeId}" = "review_cycle_employee_get"
+"GET /review-cycles/{reviewCycleId}/reviews/{id}" = "review_cycle_review_get"
+"GET /review-cycles/{reviewCycleId}/tasks" = "review_cycle_task_list"
+"GET /review-cycles/{reviewCycleId}/tasks/{id}/forms/{reviewType}" = "review_cycle_task_form_get"
+"GET /stages" = "stage_list"
+"GET /surveys" = "survey_list"
+"GET /surveys/templates" = "survey_template_list"
+"GET /surveys/templates/{id}" = "survey_template_get"
+"GET /surveys/{id}" = "survey_get"
+"GET /surveys/{id}/answers" = "survey_answer_list"
+"GET /surveys/{id}/outcomes" = "survey_outcome_list"
+"GET /time-tracking/time-entries" = "time_entry_list"
+"GET /timeoff/balances" = "timeoff_balance_list"
+"GET /timeoff/categories" = "timeoff_category_list"
+"GET /timeoff/requests" = "timeoff_request_list"
+"GET /work_schedules" = "work_schedule_list"
+"PATCH /candidates/{id}" = "candidate_update"
+"PATCH /candidates/{id}/update_custom_attribute_value" = "candidate_custom_attribute_update"
+"PATCH /employees/{id}" = "employee_update"
+"PATCH /offers/{id}/approve" = "offer_approve"
+"PATCH /offers/{id}/reject" = "offer_reject"
+"PATCH /requisitions/{code}/approve" = "requisition_approve"
+"PATCH /requisitions/{code}/reject" = "requisition_reject"
+"PATCH /requisitions/{id}" = "requisition_update"
+"PATCH /time-tracking/employees/{key}/time-entries/{uuid}" = "time_entry_update"
+"PATCH /timeoff/approvals/{key}" = "timeoff_approval_decide"
+"POST /candidates/{id}/comments" = "candidate_comment_create"
+"POST /candidates/{id}/copy" = "candidate_copy"
+"POST /candidates/{id}/disqualify" = "candidate_disqualify"
+"POST /candidates/{id}/move" = "candidate_move"
+"POST /candidates/{id}/ratings" = "candidate_rating_create"
+"POST /candidates/{id}/relocate" = "candidate_relocate"
+"POST /candidates/{id}/revert" = "candidate_revert"
+"POST /departments" = "department_create"
+"POST /departments/{id}/merge" = "department_merge"
+"POST /employees" = "employee_create"
+"POST /jobs/{shortcode}/candidates" = "job_candidate_create"
+"POST /members/invite" = "member_invite"
+"POST /members/{id}/enable" = "member_enable"
+"POST /requisitions" = "requisition_create"
+"POST /review-cycles/templates" = "review_cycle_template_create"
+"POST /surveys/templates" = "survey_template_create"
+"POST /talent_pool/{stage}/candidates" = "talent_pool_candidate_create"
+"POST /time-tracking/employees/{key}/time-entries" = "time_entry_create"
+"POST /time-tracking/time-entries" = "time_entry_bulk_create"
+"POST /timeoff/requests" = "timeoff_request_create"
+"PUT /candidates/{id}/ratings" = "candidate_rating_update"
+"PUT /candidates/{id}/tags" = "candidate_tags_replace"
+"PUT /departments" = "department_update"
+"PUT /members" = "member_update"
+"PUT /review-cycles/{reviewCycleId}/reviews/{id}" = "review_cycle_review_update"
+"PUT /review-cycles/{reviewCycleId}/tasks/{id}" = "review_cycle_task_update"
+"PUT /review-cycles/{reviewCycleId}/tasks/{id}/forms/{reviewType}" = "review_cycle_task_form_update"
+"PUT /review-cycles/{reviewCycleId}/tasks/{id}/share" = "review_cycle_task_share"

@@ -1,0 +1,282 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "Position filled",
+    "subject": "About your application for {job-title}",
+    "body": "<div><p>Hi {first-name},</p><p>Thank you for your interest. We have filled the position.</p></div>",
+    "tags": [
+      "rejection"
+    ],
+    "translations": {
+      "fr": {
+        "subject": "Votre candidature pour {job-title}",
+        "body": "<div><p>Bonjour {first-name},</p><p>Merci de votre intérêt. Le poste est pourvu.</p></div>"
+      }
+    },
+    "attachments": [
+      {
+        "url": "https://example.com/files/terms.pdf",
+        "file-name": "terms.pdf",
+        "language-code": null
+      }
+    ],
+    "reject_reason": true,
+    "division": {
+      "data": {
+        "type": "divisions",
+        "id": "1"
+      }
+    },
+    "questions": {
+      "data": [
+        {
+          "type": "questions",
+          "id": "1"
+        }
+      ]
+    },
+    "reject_reasons": {
+      "data": [
+        {
+          "type": "reject-reasons",
+          "id": "1"
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/message-templates",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "message-templates",
+        "attributes": {
+          "name": "Position filled",
+          "subject": "About your application for {job-title}",
+          "body": "<div><p>Hi {first-name},</p><p>Thank you for your interest. We have filled the position.</p></div>",
+          "tags": [
+            "rejection"
+          ],
+          "translations": {
+            "fr": {
+              "subject": "Votre candidature pour {job-title}",
+              "body": "<div><p>Bonjour {first-name},</p><p>Merci de votre intérêt. Le poste est pourvu.</p></div>"
+            }
+          },
+          "attachments": [
+            {
+              "url": "https://example.com/files/terms.pdf",
+              "file-name": "terms.pdf",
+              "language-code": null
+            }
+          ],
+          "reject-reason": true
+        },
+        "relationships": {
+          "division": {
+            "data": {
+              "type": "divisions",
+              "id": "1"
+            }
+          },
+          "questions": {
+            "data": [
+              {
+                "type": "questions",
+                "id": "1"
+              }
+            ]
+          },
+          "reject-reasons": {
+            "data": [
+              {
+                "type": "reject-reasons",
+                "id": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "21",
+        "type": "message-templates",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/message-templates/21"
+        },
+        "attributes": {
+          "main-company-only": false,
+          "name": "Position filled",
+          "subject": "About your application for {job-title}",
+          "body": "<div><p>Hi {first-name},</p><p>Thank you for your interest. We have filled the position.</p></div>",
+          "tags": [
+            "rejection"
+          ],
+          "translations": {
+            "fr": {
+              "subject": "Votre candidature pour {job-title}",
+              "body": "<div><p>Bonjour {first-name},</p><p>Merci de votre intérêt. Le poste est pourvu.</p></div>"
+            }
+          },
+          "attachments": [
+            {
+              "id": "5",
+              "url": "jeton-exemple",
+              "file-name": "terms.pdf",
+              "language-code": null
+            }
+          ],
+          "question-custom-fields": [],
+          "language-code": "en",
+          "default-reply": false,
+          "reject": false,
+          "reject-reason": true,
+          "welcome-to-connect": false,
+          "consent-future-jobs-request": false,
+          "automatic-deletion-confirmation": false,
+          "external-recruiter-invite": false,
+          "consent-expired-reminder": false,
+          "consent-missing-reminder": false,
+          "consent-extend-reminder": false,
+          "created-at": "2026-11-14T15:21:39.634+01:00",
+          "updated-at": "2026-11-14T15:21:39.634+01:00"
+        },
+        "relationships": {
+          "division": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/message-templates/21/relationships/division",
+              "related": "https://api.teamtailor.com/v1/message-templates/21/division"
+            },
+            "data": {
+              "type": "divisions",
+              "id": "6"
+            }
+          },
+          "questions": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/message-templates/21/relationships/questions",
+              "related": "https://api.teamtailor.com/v1/message-templates/21/questions"
+            },
+            "data": [
+              {
+                "type": "questions",
+                "id": "2"
+              }
+            ]
+          },
+          "reject-reasons": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/message-templates/21/relationships/reject-reasons",
+              "related": "https://api.teamtailor.com/v1/message-templates/21/reject-reasons"
+            },
+            "data": [
+              {
+                "type": "reject-reasons",
+                "id": "2"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "21",
+      "type": "message-templates",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/message-templates/21"
+      },
+      "attributes": {
+        "main-company-only": false,
+        "name": "Position filled",
+        "subject": "About your application for {job-title}",
+        "body": "<div><p>Hi {first-name},</p><p>Thank you for your interest. We have filled the position.</p></div>",
+        "tags": [
+          "rejection"
+        ],
+        "translations": {
+          "fr": {
+            "subject": "Votre candidature pour {job-title}",
+            "body": "<div><p>Bonjour {first-name},</p><p>Merci de votre intérêt. Le poste est pourvu.</p></div>"
+          }
+        },
+        "attachments": [
+          {
+            "id": "5",
+            "file-name": "terms.pdf",
+            "language-code": null
+          }
+        ],
+        "question-custom-fields": [],
+        "language-code": "en",
+        "default-reply": false,
+        "reject": false,
+        "reject-reason": true,
+        "welcome-to-connect": false,
+        "consent-future-jobs-request": false,
+        "automatic-deletion-confirmation": false,
+        "external-recruiter-invite": false,
+        "consent-expired-reminder": false,
+        "consent-missing-reminder": false,
+        "consent-extend-reminder": false,
+        "created-at": "2026-11-14T15:21:39.634+01:00",
+        "updated-at": "2026-11-14T15:21:39.634+01:00"
+      },
+      "relationships": {
+        "division": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/message-templates/21/relationships/division",
+            "related": "https://api.teamtailor.com/v1/message-templates/21/division"
+          },
+          "data": {
+            "type": "divisions",
+            "id": "6"
+          }
+        },
+        "questions": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/message-templates/21/relationships/questions",
+            "related": "https://api.teamtailor.com/v1/message-templates/21/questions"
+          },
+          "data": [
+            {
+              "type": "questions",
+              "id": "2"
+            }
+          ]
+        },
+        "reject-reasons": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/message-templates/21/relationships/reject-reasons",
+            "related": "https://api.teamtailor.com/v1/message-templates/21/reject-reasons"
+          },
+          "data": [
+            {
+              "type": "reject-reasons",
+              "id": "2"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

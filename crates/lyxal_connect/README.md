@@ -57,8 +57,10 @@ saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPre
 **lot P2** (connecteurs Salesforce, Aircall, Crisp, noCRM.io, folk et Close), le **lot P3**
 (connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square), le **lot P4** (connecteurs
 Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures), le **lot P5** (connecteurs
-Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet) et le **lot P6** (connecteurs Kizeo Forms,
-Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara) ; la suite est dans
+Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet), le **lot P6** (connecteurs Kizeo Forms,
+Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara), le **lot P7** (connecteurs 360Learning, Edusign,
+Wedof, Dendreo et Moodle) et le **lot P8** (connecteurs Welcome to the Jungle, Teamtailor, Personio,
+Hibob, Recruitee et Workable) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -109,7 +111,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), compte de service (`service_account` : adresse, identifiant de la clé, utilisateur incarné, fixé à la création ; jamais la clé), portées, chemin du secret, état, santé et réservation du renouvellement, garde du jeton d'une connexion supprimée qui a des suppressions chez le fournisseur à reprendre (`cleanup_until`, 7 jours au plus) |
 | `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) et configuration non secrète d'une nouvelle connexion (`config`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
 | `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), rotation (chemin de l'ancien secret `previous_secret_path` accepté jusqu'à `previous_valid_until`, rotation en attente `rotation` : chemin du nouveau secret, chevauchement, auteur, demande ; rang `rotations`), bascule à issue inconnue chez le fournisseur (`rotation_unsettled_at`, compteur `rotations_unsettled`), réaffichages de l'adresse (`url_reveals`, `url_revealed_at`), secret reçu à la poignée de main (`secret_learned_at`, posé après le rangement) et réservation de son rangement (`secret_learning` : jeton et échéance), abonné |
-| `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
+| `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
+| `connect_poll_seen` | Clés d'éléments déjà vues par un abonnement d'interrogation, une ligne par clé, identifiant `[abonnement, clé]` (lue et écrite par identifiant, sans index) : toutes les clés de la borne du curseur, y compris l'existant du premier passage, jamais signalé ; aucune donnée de l'élément ; `seen_at` rafraîchi au plus une fois par jour tant que le service rend encore la clé ; purgée par `connect.purge` quand le service ne la rend plus depuis 7 jours de passes réussies, ou avec son abonnement ; session système seulement |
 | `connect_remote_cleanup` | Suppressions chez le fournisseur restées en échec au retrait d'un point d'arrivée ou à la suppression d'une connexion (PR A5) : connexion dont le jeton sert, point retiré, schéma d'abonnement et données gardées du déclencheur (sans secret), configuration du point, identifiant et ressource de l'abonnement chez le fournisseur, ancien abonnement d'une rotation, essais, prochain essai (recul exponentiel), échéance (7 jours), dernier code, réservation à génération ; une ligne n'existe que tant que la suppression reste à faire ; écrite par la session système seulement, lisible par `connect.webhook.manage` |
 | `connect_usage_batch` | Lots de compteurs déjà ajoutés (PR A6) : identifiant du lot tiré par le nœud, instant, nombre de cumuls ; inscrit par `fn::connect_usage_flush` dans la même transaction que les ajouts (lot renvoyé après une réponse perdue : rien d'ajouté), gardé 7 jours ; aucun accès d'un utilisateur |
 | `connect_usage` | Compteurs d'utilisation par jour (UTC), organisation, connexion et service (PR A6) : clé `[organisation, jour, connexion, service]` (`""` : appel refusé avant la préparation), connecteur, appels réussis, refusés et en échec, octets envoyés et reçus ; écrite par la session système seulement (`fn::connect_usage_flush`), lisible par `connect.audit.read`, gardée 400 jours (réglable) ; aucune donnée personnelle |
@@ -296,7 +299,8 @@ transaction, lire » (décision L27) :
    des données : noms exacts, suffixes « le nom et ses sous-noms ») ou **choisie** (connecteur
    HTTP générique : seul hôte de `config.base_url`, contrôle SSRF complet de `lyxal_outbound`) ;
    secret appliqué au dernier moment (`bearer`, `basic`, `api_key_header` avec l'en-tête déclaré
-   `header`, `api_key_query` avec le paramètre déclaré `param`) ; corps JSON (le type de contenu
+   `header`, `api_key_query` avec le paramètre déclaré `param`, `api_key_form` avec le champ de
+   formulaire déclaré `param`) ; corps JSON (le type de contenu
    posé par la fonction est gardé), formulaire, texte, octets, ou encodeur nommé ;
 5. **Transport** (`lyxal_outbound`) : débit (seau par connexion, application ou connecteur, débit
    déclaré divisé par le nombre de nœuds vivants qui hébergent `lyxal_connect`, relu chaque
@@ -614,14 +618,16 @@ abonnement) ; sans exécutant sur le nœud, elle attend la passe planifiée.
    reprise par un autre nœud ou échue → `CONNECT_POLL_FENCED`, rien n'est écrit) : éléments
    contrôlés par le moteur de `lyxal_core` (clé, horodatage ISO 8601, type, données de 64 Kio au
    plus, 500 par page) ; **déduplication déclarée** : première occurrence d'une clé dans la page,
-   clé absente de la fenêtre des 500 dernières clés vues, et, en mode `timestamp`, horodatage au
+   clé jamais vue par l'abonnement (`connect_poll_seen`, sans limite de nombre), et, en mode `timestamp`, horodatage au
    moins égal au **repère fixé au début de la passe** (`high_water` : plus grand horodatage des
    passes terminées) ; le plus grand horodatage des pages de la passe est gardé à part
    (`pass_high_water`, même quand la passe reprend à une autre exécution) et promu dans
    `high_water` à la fin de la passe complète seulement (une réponse paginée des plus récents aux
    plus anciens ne fait donc pas écarter les éléments des pages suivantes) ; éléments déjà rangés écartés (index unique de la boîte
-   d'arrivée) ; **premier passage** (`primed_at` absent) : rien n'est signalé, les clés vont dans
-   la fenêtre (décision L21) ; ensuite, nouveautés rangées dans la boîte d'arrivée (source :
+   d'arrivée) ; **premier passage** (`primed_at` absent) : rien n'est signalé, les clés sont notées
+   (décision L21) ; quand il donne un curseur, l'opération est relue aussitôt depuis ce curseur,
+   toujours sans rien signaler : un service au curseur inclusif, ou relu un jour en arrière, rend
+   alors l'existant de la borne, qui n'est plus pris pour une nouveauté à la passe suivante ; ensuite, nouveautés rangées dans la boîte d'arrivée (source :
    l'abonnement) et signalées en un lot par `connect.trigger.items` (identifiants seulement) ;
    réservation prolongée de page en page ;
 4. le curseur rendu n'est gardé qu'à la **fin de la passe** (dernière page, sans `next`) ; au-delà
@@ -2619,6 +2625,189 @@ connecteur ; alertes de GitLab, signée et à jeton (`tests/it/webhook_forms.rs`
 | Secrets en entrée | Retirés ou opération exclue, sur tous les paquets ; choix exigé par le générateur et par la CI (« Secrets en entrée ») |
 | Smartsheet, Miro, Confluence | Interrogation à la place d'alertes impossibles à recevoir |
 
+## Connecteurs du lot P8 : RH et recrutement
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie `hr`. Aucun compte créé,
+aucune API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `welcome_to_the_jungle` | Pages de Welcome Kit réunies en OpenAPI, non recopiées (adresse et empreinte) | jeton en `Bearer`, demandé à l'éditeur | 33, dont 21 lectures ; 1 écrite à la main ; 3 exclues |
+| `teamtailor` | Collection publique de l'éditeur convertie en OpenAPI, non recopiée (adresse et empreinte) | clé d'API sous le gabarit `Token token={token}` ; région `eu` ou `na` | 197, dont 112 lectures ; 2 écrites à la main ; 2 exclues |
+| `personio` | OpenAPI des pages de l'éditeur (API v2) réunie, non recopiée (adresse et empreinte) | identifiant et secret d'API (`oauth2_client_credentials`) | 69, dont 45 lectures ; 6 exclues |
+| `hibob` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | identifiant et jeton d'un utilisateur de service, en `Basic` | 202, dont 108 lectures ; 1 écrite à la main ; 32 exclues |
+| `recruitee` | Page de référence de l'éditeur convertie en OpenAPI, non recopiée (adresse et empreinte) | jeton personnel en `Bearer` ; entreprise saisie | 227, dont 70 lectures ; 48 exclues |
+| `workable` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | jeton d'accès en `Bearer` ; sous-domaine saisi | 101, dont 60 lectures ; 1 écrite à la main ; 6 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `welcome_to_the_jungle` : le client demande son jeton à l'éditeur par un formulaire, en choisissant ses droits. La
+  référence de l'API est celle de Welcome Kit, le logiciel de recrutement ; elle ne dit rien d'autres produits.
+* `teamtailor` : une clé porte ses droits (lecture, écriture, lecture des candidats) et ne marche que dans sa région.
+* `personio` : un administrateur crée une intégration dans la place de marché de son compte et coche les droits. Une demande
+  du salaire d'une personne se fait personne par personne.
+* `hibob` : l'administrateur crée un « utilisateur de service » et le met dans un groupe de droits ; sans droit, un champ
+  est absent de la réponse, sans erreur.
+* `recruitee` : le jeton a les droits de la personne qui le crée. Il n'expire pas : à révoquer à son départ.
+* `workable` : une requête par seconde. Une grande liste est donc longue à lire.
+
+**Données de salariés et de candidats.** Ces six services portent des données très personnelles (santé par les absences,
+salaire, identité, candidatures). Les événements des interrogations ne portent que des identifiants, des états et des
+dates : ni nom, ni adresse, ni motif d'absence. Le détail se lit ensuite par une opération, avec le droit qu'il faut.
+
+**Secrets et liens personnels.** Retirés des réponses : adresses de CV, de lettre, de photo et de fichier, jetons de
+vidéo, adresses d'agenda personnel, adresses électroniques qui ouvrent une candidature. Jamais offertes : créer ou modifier un
+webhook de Personio (la demande porte un jeton), lire son secret de signature, abonnements de Workable.
+
+**Écritures sensibles.** Suppressions ; fiches, contrats, salaires, comptes bancaires et titres de séjour (Personio, Hibob) ;
+décisions sur une offre, une absence ou un recrutement (Workable, Recruitee, Teamtailor) ; courriel à un candidat, entretien
+fixé ou annulé, publication ou retrait d'une offre ; modèles de messages et réglages de confidentialité (Teamtailor). La liste
+est dans le `coverage.md` de chaque connecteur. Signer une évaluation de Workable à la place d'une personne n'est pas offert.
+
+**Aucun de ces services ne documente de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant
+de recommencer.
+
+**Compte de la connexion.** L'entreprise pour `teamtailor`. Les cinq autres n'ont pas d'opération qui rende à coup sûr un
+identifiant de compte (Workable rend la liste des comptes ouverts au jeton) ; l'essai de la connexion est une lecture simple.
+
+**Déclencheurs.** Les interrogations passent toutes les 5 minutes, repartent du curseur et ne signalent rien au premier
+passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `welcome_to_the_jungle` | `candidates_polled` | candidats d'**une** offre, nouveaux ou modifiés ; le filtre est au jour : relecture depuis la veille du curseur |
+| `teamtailor` | `job_applications_polled` | candidatures nouvelles ou modifiées, relues depuis dix minutes avant le curseur |
+| `personio` | `events` | alerte signée dans `x-personio-webhook-signature`, heure dans `x-personio-webhook-timestamp` |
+| `hibob` | `time_off_requests_polled` | demandes de congé créées, annulées, supprimées ou en attente ; relecture depuis la veille du curseur, 180 jours au plus |
+| `recruitee` | `events` | alerte signée dans `x-recruitee-signature` |
+| `workable` | `candidates_polled` | candidats nouveaux ou modifiés, relus depuis dix minutes avant le curseur |
+
+Hibob signe ses webhooks en HMAC-SHA512, que Lyxal ne vérifie pas ; Workable ne documente aucune signature ; Welcome to the
+Jungle ne documente aucun webhook. Ils ne sont donc pas offerts.
+
+**Comparaison avec des projets ouverts.** Airbyte lit Workable, Recruitee, Teamtailor et Hibob avec les mêmes adresses et les
+mêmes moyens : cela confirme l'identifiant d'entreprise dans l'adresse de Recruitee, l'en-tête de version de Teamtailor et la
+page suivante de Workable. Il ne couvre que quelques listes et les relit entières à chaque fois. Welcome to the
+Jungle n'est dans aucun d'eux.
+
+**Non confirmé sans compte réel** :
+
+* Welcome to the Jungle : débit admis ; effet exact du filtre par date ;
+* Teamtailor : écriture du numéro de page ; droits d'une clé ;
+* Personio : API ouverte pendant l'essai ; alerte reçue pendant une rotation du secret (deux signatures séparées par une virgule, non
+  lues : l'alerte serait refusée) ;
+* Hibob : fuseau des dates ; droits d'un utilisateur de service ;
+* Recruitee : paramètres d'une écriture lus dans le corps ; alerte d'essai envoyée à la création du webhook ; débit ;
+* Workable : API ouverte pendant l'essai (une source extérieure la dit réservée aux offres payantes).
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p8`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P8, validées par le CTO le 2026-12-30 (délégation)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Teamtailor, Recruitee, Welcome to the Jungle | Description écrite par conversion de la documentation publique ; non recopiée dans le dépôt |
+| Personio | API v2 seule ; l'API v1, plus ancienne, n'est pas reprise |
+| Personio, webhooks | Créés hors du connecteur : la demande porte un jeton et la réponse un secret |
+| Hibob, webhooks | Non offerts ; interrogation des congés. HMAC-SHA512 : à décider par le CTO |
+| Workable, webhooks | Non offerts : aucune signature documentée |
+| Recruitee, périmètre | Recrutement seul ; réglages de l'application web, droits d'accès et exports laissés de côté |
+| Welcome to the Jungle, interrogation | Une offre par abonnement : l'API ne liste les candidats que d'une offre |
+| Événements | Ni nom, ni adresse, ni motif d'absence |
+
+## Connecteurs du lot P7 : formation
+
+Cinq connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie nouvelle `training`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale. **Digiforma n'est pas fait** : son
+schéma ne se lit qu'avec un compte (`CONNECTEURS_A_VENIR.md`).
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `learning360` | OpenAPI des pages de l'éditeur (API v2) réunie, non recopiée (adresse et empreinte) | identifiant et secret d'API échangés contre un jeton (`session`) ; région `eu` ou `us` | 148, dont 56 lectures ; 3 écrites à la main ; 12 exclues |
+| `edusign` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | clé d'API en `Bearer` | 240, dont 83 lectures ; 1 écrite à la main ; 13 exclues |
+| `wedof` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | clé d'API dans `x-api-key` | 228, dont 96 lectures ; 5 écrites à la main ; 20 exclues |
+| `dendreo` | OpenAPI de l'éditeur (API V2), non recopiée (adresse et empreinte) | clé d'API et identifiant du compte (`composite_key`, en-têtes `authorization` et `of`) | 85, dont 39 lectures ; 2 écrites à la main ; aucune exclue |
+| `moodle` | Écrit à la main d'après les fonctions que Moodle 4.5 déclare | jeton de service web (`api_key_form`) ; adresse du site saisie | 55, dont 27 lectures |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `learning360` : deux adresses, Europe et États-Unis. L'envoi d'un cours SCORM reste à faire dans 360Learning.
+* `edusign` : l'API et les webhooks font partie des offres supérieures. Une clé se crée dans Settings → API & MCP ;
+  25 clés au plus par établissement.
+* `wedof` : la voie documentée vers les dossiers CPF, la Caisse des Dépôts ne publiant pas d'API. Une clé voit ce que
+  voit son organisme. Valider, refuser ou facturer un dossier agit sur le vrai dossier du stagiaire.
+* `dendreo` : l'API V2 est jeune ; **contacts, créneaux, inscriptions et règlements n'y sont pas encore**, seulement dans la
+  V1. L'offre du client fixe un nombre de requêtes.
+* `moodle` : un administrateur active les services web et choisit, dans un « service », les fonctions que le jeton peut
+  appeler. Une fonction non choisie est refusée. Le site doit être joignable en HTTPS et son hôte permis par l'installation.
+
+**Jeton de Moodle.** Moodle le lit dans l'adresse ou dans le corps, jamais dans un en-tête. Rust le prend dans le
+coffre-fort et le pose dans le corps du formulaire (moyen `api_key_form`) : il n'est ni dans l'adresse, ni dans le journal
+d'accès du serveur du client, ni dans les erreurs et le journal de Lyxal. Aucune opération ne le demande ni ne le voit.
+
+**Aucun de ces services n'offre de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant
+de recommencer.
+
+**Secrets et liens personnels.** Retirés des réponses : liens de signature et codes de présence (Edusign), liens
+personnels des apprenants (Wedof, Dendreo), clé d'inscription d'un groupe et mot de passe d'un test (Moodle). Jamais
+saisis : mots de passe, lien de connexion automatique, clé d'inscription. Exclues : les opérations dont c'est le seul objet.
+
+**Écritures sensibles** (listées dans le `coverage.md` de chaque connecteur généré). Dans tous : suppressions.
+
+* Wedof : tout ce qui change l'état officiel d'un dossier de formation ou de certification, d'un partenariat ou d'une session
+  de jury ; présence déclarée ; notes ; facturation ; messages et modèles de messages ; webhooks, qui envoient les données
+  des apprenants à une adresse libre.
+* Edusign : présences, retards et absences justifiées ; feuille effacée, verrouillée ou rouverte ; envois aux apprenants et
+  aux signataires ; administrateurs et réglages ; webhooks.
+* Dendreo : comptes du personnel. L'API n'offre ni assiduité, ni envoi en masse.
+* Moodle : désinscriptions, rôles et messages.
+
+**Compte de la connexion.** L'établissement (`edusign`), l'organisme par son SIRET (`wedof`), le site et la personne du jeton
+(`moodle`). `learning360` et `dendreo` n'ont pas d'opération qui le dise.
+
+**Déclencheurs.** Les interrogations passent toutes les 5 minutes, repartent du curseur et ne signalent rien au premier
+passage ; leurs événements ne portent ni nom ni adresse électronique.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `learning360` | `events` | alerte signée au format Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`) |
+| `edusign` | `events` | alerte signée dans `x-edusign-hmac` ; le secret est le « Client Secret » d'une application Edusign, pas la clé d'API ; aucun identifiant d'envoi, une alerte répétée est reconnue par son contenu |
+| `wedof` | `registration_folders_polled`, `certification_folders_polled` | dossiers de formation modifiés ; dossiers de certification dont l'état change |
+| `dendreo` | `actions_de_formation_polled`, `participants_polled` | fiches nouvelles ou modifiées |
+| `moodle` | `submissions_polled` | devoirs remis ou modifiés, pour les devoirs choisis |
+
+Wedof et Dendreo ont des webhooks, mais aucun des deux ne publie le calcul de sa signature : ils ne sont pas offerts.
+
+**Comparaison avec des projets ouverts.** Moodle : Pipedream passe le jeton et les paramètres dans l'adresse ;
+ici tout est dans le corps, sauf le nom de la fonction. Edusign : Pipedream utilise la même clé en `Bearer`. Wedof : Activepieces reçoit les
+webhooks sans vérifier leur signature ; ici l'interrogation les remplace. 360Learning et Dendreo n'y sont pas : seule la
+documentation de l'éditeur fait foi.
+
+**Non confirmé sans compte réel** :
+
+* 360Learning : clé d'API ouverte pendant l'essai ;
+* Edusign : numéro de page des documents (`offset`) ; taille d'une pièce jointe ;
+* Wedof : taille maximale d'une page ; débit ; tri par date de modification ; calcul de la signature des webhooks ;
+* Dendreo : fuseau des dates de modification ; signature des webhooks ;
+* Moodle : versions antérieures à 4.5 ; appels par un site derrière un pare-feu ; API REST nouvelle de Moodle 5.3, distincte
+  des services web utilisés ici.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p7`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P7, absentes du plan (validées par le CTO le 2026-12-30, délégation)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Moodle, jeton | Moyen `api_key_form` : posé par Rust dans le corps du formulaire, jamais dans l'adresse |
+| Moodle, paquet | Écrit à la main : une seule adresse pour toutes les fonctions, ce que le générateur ne sait pas distinguer |
+| Moodle, périmètre | 55 fonctions courantes ; un objet par appel, pour qu'un refus ne porte que sur lui |
+| Moodle, création d'une personne | Mot de passe créé et envoyé par Moodle, jamais saisi |
+| Dendreo | API V2 seule ; la V1 n'a pas de description lisible par machine |
+| Dendreo et Wedof, alertes | Interrogation : calcul de la signature non publié |
+| Wedof, `GET /users/me` | Jamais appelé : il rend les clés d'API ; l'organisme sert de compte |
+| Catégorie | `training` (« Formation ») |
+| Digiforma | Non fait : introspection refusée sans compte |
+
 ## Connecteurs du lot P6 : terrain, artisans et transport
 
 Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins. Aucun compte créé, aucune
@@ -2697,7 +2886,7 @@ Mapotempo n'y sont pas : seule la documentation de l'éditeur fait foi.
 **Essais.** Cas rejoués (`recorded_cases_lot_p6`), un fichier SurrealQL par connecteur ; compte extérieur de `samsara`
 après l'accord (`tests/it/environments.rs`).
 
-## Décisions prises au lot P6, absentes du plan (à valider par le CTO)
+## Décisions prises au lot P6, absentes du plan (validées par le CTO le 2026-12-30, délégation)
 
 | Sujet | Décision |
 | :--- | :--- |
@@ -4977,7 +5166,7 @@ de la recherche sans critère (essai), bac à sable.
 Services prévus au lot C5 **reportés** (ROADMAP, « Compléments du lot C5 ») : Urssaf Tierce
 déclaration — Pajemploi (la description publique ne déclare que des adresses d'autorisation
 internes à l'Urssaf), Cesu et auto-entrepreneur (descriptions servies par `portailapi.urssaf.fr`,
-injoignable, à un compte habilité) ; Silae, Welcome to the Jungle, Combo, Edenred, Expensya, N2F,
+injoignable, à un compte habilité) ; Silae, Combo, Edenred, Expensya, N2F,
 Skello, Swile (aucune description lisible par machine servie sans compte) ; API DSN et API DPAE
 (plan propre, moyen « session »).
 
@@ -5710,7 +5899,7 @@ connecteurs, catégorie `productivity`.
 | Clé de l'Agenda | Empreinte SHA-256 bornée et stable de l'identifiant et de la date de modification (`fn::utils_cache_key`, primitive pure de la liste blanche) : un identifiant de 1 024 caractères ne bloque plus l'abonnement ; Gmail garde l'identifiant du message (entier de 64 bits en hexadécimal, 16 caractères au plus) |
 | Curseur | Gardé à la fin de la passe seulement (dernière page) ; page suivante gardée pour reprendre une passe inachevée avec le même curseur |
 | Contrat de l'opération de liste | Sortie `{ items: [{ key, at, type, data }], cursor }` ; entrée `cursor` déclarée par l'opération ; `CONNECT_POLL_CURSOR_INVALID` ajouté à la liste fermée des codes des fonctions de réponse |
-| Premier passage | Les clés rendues au premier passage entrent dans la fenêtre (utile aux services sans curseur) ; rien n'est rangé ni signalé |
+| Premier passage | Les clés rendues au premier passage sont notées dans `connect_poll_seen` ; un premier passage qui donne un curseur est relu une fois depuis ce curseur (p8-corr) ; rien n'est rangé ni signalé |
 | Événement | Un `connect.trigger.items` par page porteuse de nouveautés (lot), avec les identifiants des messages ; pas un événement par élément |
 | Boîte d'arrivée | Champs `poll` et `source` ajoutés ; `webhook` devenu facultatif ; déduplication par `[source, identifiant]` ; `connect.webhook.received` seulement pour un webhook |
 | Échecs | Intervalle doublé à chaque échec de suite (6 h au plus) ; une connexion inutilisable suspend ses abonnements sans échec compté |

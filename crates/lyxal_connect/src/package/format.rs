@@ -95,7 +95,8 @@ pub struct AuthEntry {
     pub issuer: Option<String>,
     /// En-tête de la clé (`api_key_header`).
     pub header: Option<String>,
-    /// Paramètre de la clé (`api_key_query`).
+    /// Paramètre de la clé dans l'adresse (`api_key_query`) ou champ du formulaire
+    /// (`api_key_form`).
     pub param: Option<String>,
     /// Champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé
     /// (`api_key_header` d'un connecteur à adresse choisie, plan §5.2).
