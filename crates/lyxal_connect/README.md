@@ -60,8 +60,9 @@ Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures), le **lot P
 Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet), le **lot P6** (connecteurs Kizeo Forms,
 Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara), le **lot P7** (connecteurs 360Learning, Edusign,
 Wedof, Dendreo et Moodle), le **lot P8** (connecteurs Welcome to the Jungle, Teamtailor, Personio,
-Hibob, Recruitee et Workable) et le **lot P9** (connecteurs Mews, Cloudbeds, Guesty, Hostaway et
-Beds24) ; la suite est dans
+Hibob, Recruitee et Workable), le **lot P9** (connecteurs Mews, Cloudbeds, Guesty, Hostaway et
+Beds24) et le **lot P10** (connecteurs Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et
+HubRise) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2626,6 +2627,82 @@ connecteur ; alertes de GitLab, signée et à jeton (`tests/it/webhook_forms.rs`
 | Secrets en entrée | Retirés ou opération exclue, sur tous les paquets ; choix exigé par le générateur et par la CI (« Secrets en entrée ») |
 | Smartsheet, Miro, Confluence | Interrogation à la place d'alertes impossibles à recevoir |
 
+## Connecteurs du lot P10 : caisse et restauration
+
+Cinq connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie nouvelle `point_of_sale`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `lightspeed_retail` (X-Series) | blocs OpenAPI de la référence réunis, non recopiés (adresse et empreinte) | OAuth 2.0 par code, ou jeton personnel ; boutique en étiquette d'adresse | 196, dont 102 lectures ; 2 écrites à la main ; 22 exclues |
+| `lightspeed_restaurant` (K-Series) | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | OAuth 2.0 par code ; environnement de production ou d'essai | 72, dont 50 lectures ; 2 écrites à la main ; 18 exclues |
+| `thefork` | OpenAPI des pages de l'éditeur réunies, non recopiées (adresse et empreinte) | connexion d'application (`oauth2_client_credentials`, champ `audience`) | 17, dont 12 lectures ; 2 écrites à la main ; 6 exclues |
+| `innovorder` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | identifiant et mot de passe d'intégration (`session`) ; production ou préproduction | 120, dont 74 lectures ; 2 écrites à la main ; 267 exclues |
+| `hubrise` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | OAuth 2.0 par code, jeton en `X-Access-Token` | 62, dont 39 lectures ; 2 écrites à la main ; 2 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `lightspeed_retail` : une application non approuvée par Lightspeed se relie à 30 boutiques au plus. Le jeton personnel demande
+  l'offre Plus.
+* `lightspeed_restaurant` : accès réservé aux partenaires de Lightspeed et aux commerçants approuvés. Une application d'essai ne
+  marche pas en production, et l'inverse.
+* `thefork` : TheFork remet les identifiants, sur contrat.
+* `innovorder` : le compte d'intégration est remis par Innovorder. Il ouvre une enseigne ou des restaurants : le « qui suis-je »
+  en donne la liste et les numéros, à recopier dans les autres opérations.
+* `hubrise` : une connexion par établissement. HubRise relie déjà beaucoup de caisses et de plateformes de livraison : c'est souvent
+  le chemin le plus court. À la connexion, choisir **une seule** des trois portées `location[…]`.
+
+**Données personnelles.** Les événements des interrogations ne portent que des identifiants, des états, des montants et des dates :
+ni nom, ni téléphone, ni adresse. Le détail se lit ensuite par une opération, avec le droit qu'il faut.
+
+**Secrets.** Jamais demandés ni rendus : mot de passe d'un client, code personnel d'un équipier à la caisse, carte bancaire, codes
+d'appel masqué. Sont exclues les opérations qui les portent, celles qui règlent un webhook, et celles qui rendent la clé d'un
+autre logiciel.
+
+**Écritures sensibles.** Commandes, encaissements et annulations ; prix, cartes et stocks, visibles aussitôt par les clients ;
+points de fidélité et cartes-cadeaux ; effacement d'un client. La liste est dans le `coverage.md` de chaque connecteur.
+
+**Aucune clé d'idempotence n'est utilisée.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant de recommencer, sinon
+la cuisine peut recevoir deux fois la même commande.
+
+**Déclencheurs.** Interrogations seulement, toutes les 5 minutes : elles repartent du curseur et ne signalent rien au premier
+passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `lightspeed_retail` | `sales_polled` | ventes nouvelles ou modifiées, suivies par le compteur de version du service |
+| `lightspeed_restaurant` | `sales_polled` | ventes terminées d'un établissement, relues depuis deux heures avant le curseur |
+| `thefork` | `reservations_polled` | réservations nouvelles ou modifiées d'un restaurant, lues jour par jour ; signalée une fois par jour de modification |
+| `innovorder` | `orders_polled` | commandes nouvelles ou modifiées d'un restaurant, relues depuis une heure avant le curseur |
+| `hubrise` | `orders_polled` | commandes **nouvelles** seulement : le service ne filtre que sur la date de création, un changement d'état n'est pas signalé |
+
+**Projets ouverts.** Le dossier de référence ne contenait plus les projets d'automatisation au moment de ce lot : aucune
+comparaison n'a été faite. Tout vient de la documentation des éditeurs.
+
+**Non confirmé sans compte réel** :
+
+* Lightspeed Retail : ordre des résultats de la recherche au premier passage ; en son absence, la seconde lecture rattrape ;
+* Lightspeed Restaurant : PKCE et authentification du client au point de jeton ; ventes fermées en retard au-delà de deux heures ;
+* TheFork : refus d'une réservation inconnue rendu en 404, sur lequel repose l'essai de la connexion ; heure des modifications ;
+* Innovorder : **toute la description**, tirée des exemples de la référence ; durée d'une session ; type du numéro d'une commande ;
+* HubRise : ordre de la liste des commandes ; fin de liste sans en-tête ; page de la révocation du jeton.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p10_retail`, `recorded_cases_lot_p10_restaurant`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P10 (points 1 à 3 validés, les autres à valider par le CTO)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | `token_params` | La valeur fixe peut être une adresse HTTPS du paquet (`audience` de TheFork) : champ de formulaire, jamais une destination — validé le 2026-12-31 (délégation) |
+| 2 | `next_header` | Page suivante lue dans un en-tête (`cursor_param`), pour HubRise — validé le 2026-12-31 (délégation) |
+| 3 | Webhooks | Interrogation seule pour les cinq — validé le 2026-12-31 (délégation) |
+| 4 | Catégorie | `point_of_sale` ajoutée au catalogue |
+| 5 | HubRise | Établissement seulement ; le niveau « compte », qui exige une autre portée, n'est pas repris. Aucune portée par défaut : la personne en choisit une |
+| 6 | Innovorder | Restaurants, commandes, cartes, stocks, prix et clients. Exclus : utilisateurs et mots de passe, paiement par carte, accès de caisse, remises à zéro, administration de la plateforme |
+| 7 | Lightspeed Restaurant | Sans les réservations de plateforme, les webhooks à mot de passe ni les logiciels hôteliers |
+| 8 | Lightspeed Retail | Sans la facturation des partenaires, les règles distantes, les webhooks ni l'envoi d'images |
+| 9 | TheFork | Sans les opérations de caisse, qui relèvent d'une autre API, ni le téléphone d'un client dans l'adresse |
+
 ## Connecteurs du lot P9 : hôtellerie et location saisonnière
 
 Cinq connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie nouvelle `hospitality`. Aucun
@@ -4943,7 +5020,7 @@ raison :
 | Mondial Relay, Chronopost | Webservices SOAP / XML : hors des formats du paquet |
 | Hiboutik | Description JSON servie dans chaque compte seulement ; adresse `{compte}.hiboutik.com` |
 | Cdiscount | Référence d'Octopia en pages, aucune description lisible par machine trouvée |
-| Lightspeed | Plusieurs produits et API distincts (Retail R-Series et X-Series, K-Series, eCom) : à étudier un par un |
+| Lightspeed | Retail X-Series et Restaurant K-Series livrés au lot P10 ; Retail R-Series et eCom : autres API, à étudier un par un |
 | WiziShop, Zelty, Zenchef | Documentation non joignable sans compte (`403`, `404` ou `502` le 2026-12-23) |
 | leboncoin (pro) | API réservée aux partenaires |
 | Sendcloud, compléments | Envois `multipart/form-data` (2) ; contrats transporteurs et connexions de remise créés ou modifiés (secret en entrée) ; documents en ZPL ou PNG ; « qui suis-je » ; déclencheurs par interrogation |
