@@ -12,6 +12,7 @@ use lyxal_storage::{ContentScanner, StorageService};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
+use crate::changes::ChangeHub;
 use crate::dns::{DnssecState, MailResolver};
 use crate::models::{
     DkimPendingParams, MailDatetime, QueueStatsParams, SettingsGetParams, SpamTrainingBacklogParams,
@@ -153,7 +154,7 @@ pub struct MailHealthCheck {
     dns: Option<DnsProbe>,
     outbound: Option<OutboundProbe>,
     forwards: ForwardLimitProbe,
-    imap_changes: Option<crate::imap::ChangeHub>,
+    changes: Option<ChangeHub>,
     ledger: Option<ReportLedger>,
     sts_coverage: Option<StsCoverage>,
     dnssec: Option<Arc<dyn MailResolver>>,
@@ -270,7 +271,7 @@ impl MailHealthCheck {
             dns: None,
             outbound: None,
             forwards: ForwardLimitProbe::default(),
-            imap_changes: None,
+            changes: None,
             ledger: None,
             sts_coverage: None,
             dnssec: None,
@@ -335,11 +336,10 @@ impl MailHealthCheck {
         self
     }
 
-    /// Notifications d'IMAP du nœud (sous-lot 8d) : « dégradé » si la requête `LIVE` des
-    /// changements est inactive depuis plus d'une minute (les sessions en veille relisent
-    /// alors leur dossier toutes les 30 s).
-    pub fn with_imap_changes(mut self, hub: crate::imap::ChangeHub) -> Self {
-        self.imap_changes = Some(hub);
+    /// Changements des comptes pour IMAP et JMAP : « dégradé » si une des requêtes `LIVE` est
+    /// inactive depuis plus d'une minute (relectures toutes les 30 s).
+    pub fn with_changes(mut self, hub: ChangeHub) -> Self {
+        self.changes = Some(hub);
         self
     }
 
@@ -514,7 +514,7 @@ impl ModuleHealthCheck for MailHealthCheck {
                 }
             }
         }
-        if let Some(hub) = &self.imap_changes {
+        if let Some(hub) = &self.changes {
             if let Some(inactive) = hub
                 .inactive_for()
                 .filter(|inactive| *inactive > hub.settings().degraded_after)
@@ -523,7 +523,7 @@ impl ModuleHealthCheck for MailHealthCheck {
                     self.module_id.clone(),
                     elapsed(),
                     Some(format!(
-                        "requête LIVE des notifications IMAP inactive depuis {} s : sessions en veille relues toutes les {} s",
+                        "requête LIVE des changements inactive depuis {} s : comptes suivis relus toutes les {} s",
                         inactive.as_secs(),
                         hub.settings().fallback_interval.as_secs()
                     )),

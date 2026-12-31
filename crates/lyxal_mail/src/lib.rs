@@ -46,6 +46,7 @@
 pub const MODULE_ID: &str = "lyxal_mail";
 
 pub mod auth;
+pub mod changes;
 pub mod content;
 pub mod delivery;
 pub mod dkim;

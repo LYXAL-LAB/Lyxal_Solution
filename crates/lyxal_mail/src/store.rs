@@ -31,9 +31,10 @@ use crate::models::{
     VacationPrepareParams, VacationPrepared, VacationRead, VacationSetParams,
 };
 use crate::models::{
-    AccountResolution, AccountScope, AccountScopeParams, EmailGetParams, EmailQueryChanges,
-    EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, EmailRows, JmapChanges,
-    JmapChangesParams, JmapMailboxes, JmapStates, MailboxChanges, SearchAccountResolveParams,
+    AccountResolution, AccountScope, AccountScopeParams, ChangeStates, ChangeStatesParams,
+    EmailGetParams, EmailQueryChanges, EmailQueryChangesParams, EmailQueryPage, EmailQueryParams,
+    EmailRows, JmapChanges, JmapChangesParams, JmapMailboxes, JmapStates, MailboxChanges,
+    SearchAccountResolveParams,
 };
 use crate::models::{
     DkimKey, DkimKeyActivateParams, DkimKeyCreateParams, DkimKeyListParams, DkimKeyPage,
@@ -477,6 +478,11 @@ impl MailStore {
     /// la session système (au nom de l'utilisateur).
     pub async fn account_scope(&self, params: AccountScopeParams) -> Call<AccountScope> {
         self.call_fn("mail_account_scope", params).await
+    }
+
+    /// `fn::mail_change_states` : états de comptes relus pour les notifications (session système).
+    pub async fn change_states(&self, params: ChangeStatesParams) -> Call<ChangeStates> {
+        self.call_fn("mail_change_states", params).await
     }
 
     /// `fn::mail_jmap_states` : états JMAP courants d'un compte.

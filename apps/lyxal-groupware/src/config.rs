@@ -181,6 +181,12 @@ pub struct JmapSection {
     pub concurrent_requests_per_account: u32,
     /// Mémoire d'une requête et de sa réponse, en octets (16 Mio à 256 Mio).
     pub max_response_bytes: u64,
+    /// Connexions de notification ouvertes, EventSource et WebSocket ensemble : par compte…
+    pub streams_per_account: u32,
+    /// … par personne…
+    pub streams_per_person: u32,
+    /// … et sur le nœud.
+    pub streams_per_node: u32,
 }
 
 impl Default for JmapSection {
@@ -193,6 +199,9 @@ impl Default for JmapSection {
             requests_per_minute_per_account: 600,
             concurrent_requests_per_account: 4,
             max_response_bytes: 32 * 1024 * 1024,
+            streams_per_account: 10,
+            streams_per_person: 20,
+            streams_per_node: 2_000,
         }
     }
 }
@@ -1836,6 +1845,15 @@ impl GroupwareConfig {
             return invalid(
                 "jmap.max_response_bytes doit être compris entre 16777216 et 268435456",
             );
+        }
+        if !(1..=100).contains(&section.streams_per_account) {
+            return invalid("jmap.streams_per_account doit être compris entre 1 et 100");
+        }
+        if !(1..=200).contains(&section.streams_per_person) {
+            return invalid("jmap.streams_per_person doit être compris entre 1 et 200");
+        }
+        if !(1..=50_000).contains(&section.streams_per_node) {
+            return invalid("jmap.streams_per_node doit être compris entre 1 et 50000");
         }
         Ok(())
     }

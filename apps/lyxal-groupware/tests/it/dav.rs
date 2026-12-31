@@ -164,7 +164,7 @@ pub(crate) fn basic(username: &str, password: &str) -> String {
 }
 
 /// Connexion TLS à `address` pour le nom `sni`, en proposant `alpn`.
-async fn tls(address: SocketAddr, sni: &str, alpn: &[&[u8]]) -> impl Stream + 'static {
+pub(crate) async fn tls(address: SocketAddr, sni: &str, alpn: &[&[u8]]) -> impl Stream + 'static {
     let config = lyxal_crypto::tls_client_config(&lyxal_crypto::TlsClientOptions {
         verification: lyxal_crypto::TlsServerVerification::Opportunistic,
         ..lyxal_crypto::TlsClientOptions::default()
@@ -233,23 +233,7 @@ impl Connection {
 
     /// Réponse entière ; un corps par morceaux est réuni.
     pub(crate) async fn reply(&mut self) -> Reply {
-        let mut head = Vec::new();
-        while !head.ends_with(b"\r\n\r\n") {
-            head.push(self.0.read_u8().await.expect("réponse"));
-        }
-        let text = String::from_utf8(head).expect("en-têtes");
-        let status = text.split(' ').nth(1).expect("statut").parse().unwrap();
-        let head: String = text
-            .lines()
-            .skip(1)
-            .filter(|line| !line.is_empty() && !line.starts_with("date:"))
-            .map(|line| format!("{line}\n"))
-            .collect();
-        let mut reply = Reply {
-            status,
-            head,
-            body: String::new(),
-        };
+        let mut reply = self.head().await;
         let mut body = Vec::new();
         if let Some(length) = reply.header("content-length") {
             body.resize(length.parse().unwrap(), 0);
@@ -263,7 +247,29 @@ impl Connection {
         reply
     }
 
-    async fn chunk(&mut self) -> Option<Vec<u8>> {
+    /// Statut et en-têtes d'une réponse, son corps laissé à lire.
+    pub(crate) async fn head(&mut self) -> Reply {
+        let mut head = Vec::new();
+        while !head.ends_with(b"\r\n\r\n") {
+            head.push(self.0.read_u8().await.expect("réponse"));
+        }
+        let text = String::from_utf8(head).expect("en-têtes");
+        let status = text.split(' ').nth(1).expect("statut").parse().unwrap();
+        let head: String = text
+            .lines()
+            .skip(1)
+            .filter(|line| !line.is_empty() && !line.starts_with("date:"))
+            .map(|line| format!("{line}\n"))
+            .collect();
+        Reply {
+            status,
+            head,
+            body: String::new(),
+        }
+    }
+
+    /// Morceau suivant ; `None` au dernier.
+    pub(crate) async fn chunk(&mut self) -> Option<Vec<u8>> {
         let mut line = Vec::new();
         while !line.ends_with(b"\r\n") {
             line.push(self.0.read_u8().await.expect("taille"));

@@ -95,7 +95,7 @@
       `[imap]` relu (connexions par compte, cadence, délais, veille, bornes de la recherche :
       `search_content_max_messages`, `search_content_max_bytes` ; du tri et des fils :
       `sort_max_messages`, `thread_max_messages`, mémoire réservée sur le budget du nœud) ; worker
-      `lyxal_mail:mail.imap_changes` « en service » dans `/health` (« dégradé » : requête `LIVE`
+      `lyxal_mail:mail.changes` « en service » dans `/health` (« dégradé » : requête `LIVE`
       inactive depuis plus d'une minute, veilles relues toutes les 30 s) ;
 - [ ] **répartiteur devant IMAP** : mode TCP, en-tête PROXY envoyé (`proxy_networks` réduit à ses
       adresses), **délai d'inactivité supérieur à `imap.idle_keepalive_seconds`** (120 s par

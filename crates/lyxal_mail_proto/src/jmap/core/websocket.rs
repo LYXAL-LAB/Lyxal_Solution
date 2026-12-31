@@ -43,7 +43,36 @@ pub struct MessageError {
     /// Identifiant donné par le client.
     pub request_id: Option<String>,
     /// Refus.
-    pub error: RequestError,
+    pub error: Refusal,
+}
+
+/// Raison d'un refus.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// Requête que la norme refuse.
+    Request(RequestError),
+    /// Le serveur n'a pas pu répondre : le statut qu'aurait eu la réponse HTTP.
+    Status(u16),
+}
+
+impl From<RequestError> for Refusal {
+    fn from(error: RequestError) -> Self {
+        Self::Request(error)
+    }
+}
+
+impl Serialize for Refusal {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Request(error) => error.serialize(serializer),
+            Self::Status(status) => {
+                let mut map = serializer.serialize_map(Some(2))?;
+                map.serialize_entry("type", "about:blank")?;
+                map.serialize_entry("status", status)?;
+                map.end()
+            }
+        }
+    }
 }
 
 impl ClientMessage {
@@ -57,9 +86,9 @@ impl ClientMessage {
         limits: &CoreLimits,
         capabilities: &[&str],
     ) -> Result<Self, MessageError> {
-        let refused = |error| MessageError {
+        let refused = |error: RequestError| MessageError {
             request_id: None,
-            error,
+            error: error.into(),
         };
         let value = limits.parse_body(text).map_err(refused)?;
         let mut members = Map::from_json(value).ok_or_else(|| refused(RequestError::NotRequest))?;
@@ -72,7 +101,7 @@ impl ClientMessage {
                     Ok(request) => Ok(Self::Request { id, request }),
                     Err(error) => Err(MessageError {
                         request_id: id,
-                        error,
+                        error: error.into(),
                     }),
                 }
             }
@@ -132,7 +161,7 @@ impl Serialize for MessageError {
             #[serde(rename = "requestId")]
             request_id: Option<&'a str>,
             #[serde(flatten)]
-            error: RequestError,
+            error: Refusal,
         }
         Message {
             kind: "RequestError",
@@ -224,7 +253,17 @@ mod tests {
         }))
         .unwrap_err();
         assert_eq!(error.request_id.as_deref(), Some("R2"));
-        assert_eq!(error.error, RequestError::UnknownCapability);
+        assert_eq!(error.error, RequestError::UnknownCapability.into());
+        let failed = MessageError {
+            request_id: Some("R3".into()),
+            error: Refusal::Status(503),
+        };
+        assert_eq!(
+            serde_json::to_value(failed).unwrap(),
+            json!({
+                "@type": "RequestError", "requestId": "R3", "type": "about:blank", "status": 503
+            })
+        );
         for bad in [
             json!([]),
             json!({"using": [], "methodCalls": []}),
@@ -234,7 +273,7 @@ mod tests {
         ] {
             assert_eq!(
                 parse(&bad).unwrap_err().error,
-                RequestError::NotRequest,
+                RequestError::NotRequest.into(),
                 "{bad}"
             );
         }

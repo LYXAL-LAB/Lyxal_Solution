@@ -15,10 +15,19 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier (lecture, synchronisation, recherche, écriture, envoi, réponse d'absence et filtres faits, sous-lots 12a à 12g) | Push, WebSocket, conformité | Stalwart `jmap` | lots 6, 8 |
+| 12 — JMAP courrier (lecture, synchronisation, recherche, écriture, envoi, réponse d'absence, filtres et temps réel faits, sous-lots 12a à 12h) | Notifications application fermée (12i), conformité | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
+
+## Lot 12 : décision à prendre
+
+* **Notifications vers l'écran de Lyxal.** Un navigateur ne peut pas ouvrir le WebSocket JMAP
+  (`Origin` refusé, J3) et `EventSource` ne lui permet pas d'envoyer un mot de passe d'application.
+  Rien ne dit aujourd'hui comment l'écran apprendra qu'un message est arrivé. Pistes, à décider avec
+  le webmail : son propre serveur ouvre la connexion et la relaie à la page ; un ticket court, obtenu
+  par la session interactive et lié à une origine déclarée, ouvre le WebSocket ; la page interroge à
+  intervalle régulier.
 
 ## Lot 7 (réalisé) : points ouverts
 

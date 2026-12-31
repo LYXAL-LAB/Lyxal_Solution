@@ -38,9 +38,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_scope($params: object) {
         name: (SELECT VALUE primary_address.address FROM ONLY $id),
         max_message_bytes: $settings.max_message_bytes,
         may_send: fn::mail_can({ action: "send", tenant: $loaded.account.tenant }),
+        default_quota_bytes: $settings.default_quota_bytes,
         sieve: { max_scripts: $settings.sieve_max_scripts, max_script_bytes: $settings.sieve_max_script_bytes, max_redirects: $settings.sieve_max_redirects }
     });
-} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant, name (adresse principale), max_message_bytes (réglage effectif), may_send (permission mail.send), sieve (limites des scripts : { max_scripts, max_script_bytes, max_redirects }) } pour la session JMAP ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
+} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant, name (adresse principale), max_message_bytes (réglage effectif), may_send (permission mail.send), default_quota_bytes (limite de l'organisation, pour un compte sans limite propre ; NONE : aucune), sieve (limites des scripts : { max_scripts, max_script_bytes, max_redirects }) } pour la session JMAP ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_jmap_states
@@ -62,6 +63,29 @@ DEFINE FUNCTION OVERWRITE fn::mail_jmap_states($params: object) {
         identity: $row.identity ?? 0, submission: $row.submission ?? 0, vacation: $row.vacation ?? 0, sieve: $row.sieve ?? 0
     }));
 } COMMENT "États JMAP courants d'un compte ({ account (absent : celui de la session) }) : { mailbox, email, thread, delivery (champ states du compte), identity, submission, vacation, sieve (mail_object_state) } (numéros de modification). Droit : titulaire du compte, compte de service";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_change_states
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_change_states($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        accounts: { checks: [|$v: any| fn::validation_array_length($v, 1, 500), |$v: any| fn::validation_array_of_records($v, "mail_account", false)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    -- Par identifiant : le coût suit les comptes demandés, jamais la table
+    LET $ids = $p.accounts;
+    LET $objects = $ids.map(|$id| fn::mail_object_state_key($id));
+    RETURN fn::result_ok({
+        accounts: (SELECT id, modseq, states, used_bytes, quota_bytes FROM $ids),
+        objects: (SELECT id, identity, submission, vacation, sieve FROM $objects)
+    });
+} COMMENT "États de comptes relus par le worker des notifications quand une requête LIVE a manqué ({ accounts : 1 à 500 }) : { accounts : [{ id, modseq, states, used_bytes, quota_bytes (limite propre) }], objects : [{ id (clé du compte), identity, submission, vacation, sieve }] }, les mêmes colonnes que ses requêtes LIVE ; un compte absent n'est pas rendu, un compte sans fiche d'états n'a pas d'objects. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_jmap_mailboxes

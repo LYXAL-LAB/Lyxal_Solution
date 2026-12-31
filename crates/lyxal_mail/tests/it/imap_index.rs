@@ -9,7 +9,8 @@
 //! session), PDF chiffré compté et non lu, réindexation des contenus d'une version plus basse.
 
 use bytes::Bytes;
-use lyxal_mail::imap::{ChangeHub, ImapConfig};
+use lyxal_mail::changes::ChangeHub;
+use lyxal_mail::imap::ImapConfig;
 use lyxal_mail::models::{
     SearchExtracted, SearchIndexItem, SearchIndexWriteParams, SearchLeaf, SearchTextResolveParams,
 };
