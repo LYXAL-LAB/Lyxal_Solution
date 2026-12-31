@@ -262,7 +262,7 @@ fn the_title_of_a_series_reaches_the_exceptions_that_share_it() {
 
 #[test]
 fn an_unwritable_parameter_does_not_lock_the_title() {
-    let calendar = common::event("SUMMARY;X-A=\u{7};X-B=1:Avant\n");
+    let calendar = common::event("SUMMARY;LANGUAGE=\u{7};X-A=\u{7};X-B=1:Avant\n");
     let (after, ..) = change(&calendar, |one| one["title"] = json!("Après"));
     let text = unfolded(after.source().as_str());
     assert!(

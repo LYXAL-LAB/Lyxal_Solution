@@ -81,6 +81,7 @@ const PARAMS: &[&str] = &[
     ";RANGE=THISANDFUTURE",
     ";RELATED=END",
     ";LANGUAGE=fr",
+    ";LANGUAGE=a\u{7}b",
     ";FMTTYPE=text/html",
     ";FMTTYPE=image/png",
     ";DERIVED=TRUE",

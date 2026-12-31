@@ -63,11 +63,13 @@ pub(super) fn read<'c>(
             | Property::Attendee
             | Property::Organizer => true,
             Property::Summary => {
+                // Une langue illisible reste un paramètre : dite, elle ne pourrait pas se réécrire.
                 let locale = entry
                     .param("LANGUAGE")
-                    .filter(|text| !text.trim().is_empty());
+                    .filter(|text| !text.trim().is_empty() && !text.contains(char::is_control));
                 let new = !draft.object.contains_key("title");
-                let said = one(&mut draft, "title", entry, filled(entry), &["LANGUAGE"]);
+                let names = locale.map(|_| "LANGUAGE");
+                let said = one(&mut draft, "title", entry, filled(entry), names.as_slice());
                 if let Some(locale) = locale.filter(|_| said && new) {
                     draft.put("locale", locale);
                 }
