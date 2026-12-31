@@ -6216,6 +6216,43 @@ un « encore » ou un total, ou vont jusqu'à la page vide.
 | Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
 | Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
 
+### 17.60. Lot P12 : smsmode, Octopush, Systeme.io, Batch, La Growth Machine et Customer.io (en cours)
+
+**But.** Six connecteurs de SMS et de marketing, dont quatre services français. Aucune table, aucun code d'erreur, aucune
+dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto`, ni le code Rust d'exécution ne changent. Aucun compte créé, aucune API
+appelée avec des identifiants.
+
+| Connecteur | Source | Authentification | Repris | Laissé de côté |
+| :--- | :--- | :--- | :--- | :--- |
+| `smsmode` | deux descriptions OpenAPI de l'éditeur (SMS, gestion) | clé `X-Api-Key` | messages, campagnes, simulations, organisations, canaux, consommations, transferts de crédit | clés d'accès (secrets), adresses de rappel non signées |
+| `octopush` | blocs OpenAPI des pages de la référence | deux en-têtes `api-login` et `api-key` (`composite_key`) | SMS, voix, multicanal, courriels, contacts, conversations, crédit | jeton de transfert de crédit, codes à usage unique, envoi de fichiers |
+| `systeme_io` | blocs OpenAPI des pages de la référence | clé `X-API-Key` | contacts, étiquettes, ventes, cours, communautés, tunnels, courriels | opérations dépréciées, guides pour IA, création de webhook à secret |
+| `batch` | description OpenAPI de la plateforme par projet | clé en `Bearer` et projet dans `X-Batch-Project` | profils, audiences, campagnes, catalogues, orchestrations, exports | API par application (clé dans l'adresse), téléchargement de fichiers |
+| `la_growth_machine` | description OpenAPI de l'éditeur | clé en `Bearer` | audiences, contacts, campagnes, messagerie, tâches | rappels de visiteurs (clé dans l'adresse), webhooks à jeton non rendu |
+| `customer_io` | description OpenAPI de l'éditeur | clé privée en `Bearer`, région choisie | API App et Track : personnes, événements, segments, envois, rapports, modèles | API Pipelines (double de Track), jetons de session, liens de partage, téléchargements |
+
+**Déclencheurs.** Webhook saisi et signé quand il existe : `systeme_io` (HMAC-SHA256 du corps), `customer_io` (contenu
+`v0:horodatage:corps`), `batch` (secret partagé dans un en-tête, un événement ou un lot). Interrogation sinon : `smsmode`
+(réponses reçues), `la_growth_machine` (conversations), `octopush` si la documentation donne une date et un ordre.
+
+**Générateur.** Un corps décrit sous `application/merge-patch+json` (Systeme.io) est déclaré par l'en-tête `content-type` de
+l'opération, comme `application/vnd.api+json` ; le Rust l'envoie déjà tel quel.
+
+**Écritures sensibles** (jamais rejouées à issue inconnue) : tout envoi de message, lancement de campagne, transfert de crédit,
+enrichissement payant et suppression en masse.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex`,
+`fn::validation_iso8601` et `fn::validation_required_string` dans les fonctions propres. Aucune fonction manquante connue.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique
