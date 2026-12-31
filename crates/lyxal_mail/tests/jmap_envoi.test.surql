@@ -124,7 +124,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_demande($jmap: object, $extra: object) -> object {
         RETURN object::extend({
             from: "jean@alpha.test", header_from: ["jean@alpha.test"], size: 100, recipients: [{ address: "a@ailleurs.test", notify: ["failure"], orcpt: "rfc822;a@ailleurs.test" }, { address: "marie@alpha.test" }],
-            jmap: object::extend({ email_id: fn::essai_id("email_jean"), sender_identity: fn::essai_id("identite_jean") }, $jmap)
+            jmap: object::extend({ email_id: fn::essai_id("email_jean"), sender_identity: fn::essai_id("identite_jean"), from: $extra.header_from ?? ["jean@alpha.test"] }, $jmap)
         }, $extra);
     };
     -- Dépôt JMAP clos par la session système : identifiant
@@ -173,6 +173,8 @@ RETURN fn::mail_jmap_submission_recipients({ account: fn::essai_id("jean"), subm
     RETURN fn::essai_refus({ email_id: fn::essai_id("email_marie") }, {}).code == "MAIL_MESSAGE_NOT_FOUND" AND fn::essai_refus({ email_id: "inconnu" }, {}).code == "MAIL_MESSAGE_NOT_FOUND"
         AND fn::essai_refus({ sender_identity: fn::essai_id("identite_marie") }, {}).code == "MAIL_IDENTITY_NOT_FOUND"
         AND fn::essai_refus({}, { from: "equipe@alpha.test", header_from: ["equipe@alpha.test"] }).details.refused == [1]
+        AND fn::essai_refus({ from: ["equipe@alpha.test"] }, { header_from: ["equipe@alpha.test", "jean@alpha.test"] }).details.refused == [1]
+        AND fn::essai_refus({ from: [] }, {}).code == "MAIL_INVALID_PARAMETERS"
         AND fn::essai_refus({ hold: { request: "for;2592001", seconds: 2592001 } }, {}).code == "MAIL_SEND_AT_INVALID"
         AND fn::essai_refus({ hold: { request: "until;x", until: time::now() + 31d } }, {}).code == "MAIL_SEND_AT_INVALID"
         AND fn::essai_refus({ hold: { request: "x" } }, {}).code == "MAIL_INVALID_PARAMETERS" AND fn::essai_refus({ hold: { request: "x", seconds: 1, until: time::now() } }, {}).code == "MAIL_INVALID_PARAMETERS"
@@ -339,7 +341,7 @@ RETURN fn::essai_depot("delai", {}) != NONE;
     fn::essai_garder("identite_alias", fn::mail_identity_list({ account: fn::essai_id("jean") }).data.identities[1].id);
 };
 
--- test: cinq dépôts différés au nom de jean
+-- test: six dépôts différés au nom de jean
 -- en tant que: jean
 {
     LET $hold = { request: "for;3600", seconds: 3600 };
@@ -349,11 +351,12 @@ RETURN fn::essai_depot("delai", {}) != NONE;
     fn::essai_depot("sans_droit", { hold: $hold });
     fn::essai_depot("suspendu", { hold: $hold });
     fn::essai_depot("organisation", { hold: $hold });
+    fn::essai_depot("deux_noeuds", { hold: $hold });
     RETURN $begun.ok;
 };
 
 -- préparation: envois différés clos
-{ FOR $name IN ["sans_identite", "sans_adresse", "sans_droit", "suspendu", "organisation"] { fn::essai_clore(fn::essai_id($name)); }; };
+{ FOR $name IN ["sans_identite", "sans_adresse", "sans_droit", "suspendu", "organisation", "deux_noeuds"] { fn::essai_clore(fn::essai_id($name)); }; };
 
 -- test: identité retirée pendant le différé : tous les destinataires en échec 5.7.1, avis dû, rien à envoyer
 {
@@ -406,18 +409,36 @@ RETURN fn::essai_depot("delai", {}) != NONE;
     RETURN [$read, fn::mail_submission_departure($row)] == ["AUTH_ORGANIZATION_NOT_FOUND", { refused: true }];
 };
 
+-- test: départ refusé quand deux nœuds tiennent chacun un destinataire : tous en échec, rien ne repart
+{
+    LET $row = type::record(fn::essai_id("deux_noeuds"));
+    UPDATE mail_queue_recipient SET next_attempt_at = time::now() - 1s WHERE submission = $row;
+    LET $first = fn::mail_queue_claim({ node: "n1", limit: 1 }).data;
+    LET $second = fn::mail_queue_claim({ node: "n2", limit: 1 }).data;
+    UPDATE type::record(fn::essai_id("jean")) SET state = "disabled";
+    LET $gone = fn::mail_queue_prepare({ claim: $first.claim, submission: <string> $row, return_token: "abcdefghjkmnpqrstvwxyz7777" }).data;
+    LET $late = fn::mail_queue_prepare({ claim: $second.claim, submission: <string> $row, return_token: "abcdefghjkmnpqrstvwxyz8888" }).error.code;
+    LET $back = fn::mail_queue_release({ claim: $second.claim, recipients: [<string> $second.items[0].recipient] }).error.code;
+    UPDATE type::record(fn::essai_id("jean")) SET state = "active";
+    RETURN [$first.items[0].submission, $second.items[0].submission] == [$row, $row]
+        AND $gone.stopped AND $gone.failed == 2 AND array::len($gone.dsn[0].recipients) == 2
+        AND $late == "MAIL_SUBMISSION_STATE_INVALID" AND $back == "MAIL_QUEUE_CLAIM_LOST"
+        AND (SELECT VALUE state FROM mail_queue_recipient WHERE submission = $row) == ["failed", "failed"]
+        AND (SELECT VALUE state FROM ONLY $row) == "done";
+};
+
 -- test: droit illisible par la session : une erreur, l'envoi est repris plus tard, jamais refusé
 -- en tant que: worker
 RETURN fn::mail_submission_departure((SELECT * FROM ONLY type::record(fn::essai_id("organisation")))) == { error: "AUTH_PERMISSION_DENIED" };
 
 -- test: date déjà passée : départ immédiat, aucun différé noté
-RETURN fn::mail_submission_jmap(type::record(fn::essai_id("jean")), ["jean@alpha.test"], { email_id: fn::essai_id("email_jean"), sender_identity: fn::essai_id("identite_jean"), hold: { request: "until;x", until: time::now() - 1d } }, time::now()).hold IS NONE;
+RETURN fn::mail_submission_jmap(type::record(fn::essai_id("jean")), { from: ["jean@alpha.test"], email_id: fn::essai_id("email_jean"), sender_identity: fn::essai_id("identite_jean"), hold: { request: "until;x", until: time::now() - 1d } }, time::now()).hold IS NONE;
 
 -- test: requête : tous les envois clos, avec leurs clés de tri
 {
     LET $found = fn::mail_jmap_submission_query({ account: fn::essai_id("jean") }).data;
     LET $ids = fn::mail_jmap_submission_list({ account: fn::essai_id("jean") }).data.submissions.map(|$s| record::id($s.id));
-    RETURN array::sort($found.submissions.id) == array::sort($ids) AND array::len($ids) == 10 AND $found.state == fn::essai_etat()
+    RETURN array::sort($found.submissions.id) == array::sort($ids) AND array::len($ids) == 11 AND $found.state == fn::essai_etat()
         AND object::keys($found.submissions[0]) == ["email_id", "id", "send_at", "sender_identity", "thread", "undo"]
         AND array::len(fn::mail_jmap_submission_list({ account: fn::essai_id("jean"), limit: 3 }).data.submissions) == 3;
 };

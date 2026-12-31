@@ -289,18 +289,18 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
             return_expires_at = IF $p.return_token IS NONE { NONE } ELSE { $row.expires_at + 14d })
     };
     IF $updated == NONE OR $updated.prepared_at IS NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_submission" }); };
-    -- Message illisible (§12.3, 5.6.0) ou départ refusé (5.7.1) : ses destinataires en attente ou tenus
-    -- par cette réservation échouent
+    -- Message illisible (§12.3, 5.6.0) ou départ refusé (5.7.1) : tous ses destinataires
+    -- échouent, même tenus par une autre réservation, qui n'a rien pu envoyer avant cette préparation
     LET $stopped = $p.malformed OR ($departure.refused ?? false);
     LET $failed = IF $stopped {
         (UPDATE type::record("mail_queue_recipient", fn::mail_queue_recipient_key_text($row.id, 0)..fn::mail_queue_recipient_key_text($row.id, 1000)) SET state = "failed", final_at = $now, claim = NONE, locked_until = NONE, claimed_by = NONE,
             last_result = IF $p.malformed { { stage: "content", code: 554, enhanced: "5.6.0", at: $now } } ELSE { { stage: "sender", code: 550, enhanced: "5.7.1", at: $now } }
-            WHERE state = "scheduled" OR (state = "running" AND claim = $claim))
+            WHERE state IN ["scheduled", "running"])
     } ELSE { [] };
     LET $submission = (SELECT id, origin, sender, forward FROM ONLY $row.id);
     LET $due = array::filter(array::map($failed, |$r| IF fn::mail_queue_dsn_wanted($submission, $r, "failed") { { submission: $row.id, action: "failed", recipient: $r.id } } ELSE { NONE }), |$d| $d IS NOT NONE);
     RETURN fn::result_ok({ prepared: true, stopped: $stopped, envelope_from: $updated.envelope_from, failed: array::len($failed), dsn: fn::mail_queue_dsn_groups(fn::mail_queue_dsn_owe($due)) });
-} COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature et ensemble ARC à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié, module ou rapport émis (sous-lot 7c), transfert ou redirection (sous-lot 7d : préfixe seul, sceau ARC ; adresse de retour posée au dépôt, return_token et malformed refusés en MAIL_INVALID_PARAMETERS), en file, ni préparé ni annulé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible (5.6.0), ou envoi différé dont la personne a perdu le droit d'envoyer (5.7.1, fn::mail_submission_departure) : destinataires en attente ou tenus en échec définitif ; { prepared, stopped (rien à envoyer), envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
+} COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature et ensemble ARC à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié, module ou rapport émis (sous-lot 7c), transfert ou redirection (sous-lot 7d : préfixe seul, sceau ARC ; adresse de retour posée au dépôt, return_token et malformed refusés en MAIL_INVALID_PARAMETERS), en file, ni préparé ni annulé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible (5.6.0), ou envoi différé dont la personne a perdu le droit d'envoyer (5.7.1, fn::mail_submission_departure) : tous ses destinataires en échec définitif, même tenus par une autre réservation ; { prepared, stopped (rien à envoyer), envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
 
 DEFINE FUNCTION OVERWRITE fn::mail_submission_departure($row: object) -> object {
     LET $account = (SELECT identity, state FROM ONLY $row.account);

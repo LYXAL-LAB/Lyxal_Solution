@@ -317,6 +317,7 @@ impl Order {
             jmap: Some(JmapDeposit {
                 email_id: self.email.into_string(),
                 sender_identity: self.identity.id.into_string(),
+                from: message.from.clone(),
                 parameters: parameters.map(|parameters| {
                     let members = parameters.into_iter();
                     let members: Map<String, Value> =

@@ -11,7 +11,7 @@ use bytes::Bytes;
 use lyxal_mail_proto::mime::{parse as parse_mime, Envelope, MimeLimits};
 use lyxal_mail_proto::smtp::{Domain, DsnRet, MailFrom, Mailbox, RcptTo};
 
-use super::message::{prepare_message, sender_addresses, SenderRefusal};
+use super::message::{from_addresses, prepare_message, sender_addresses, SenderRefusal};
 use crate::auth::{to_ascii_domain, MessageHeaders};
 use crate::models::{
     DsnNotify, DsnRequest, DsnReturn, JmapDeposit, SubmissionBeginParams, SubmissionOrigin,
@@ -38,6 +38,8 @@ pub(crate) struct Checked<'m> {
     headers: MessageHeaders<'m>,
     /// Adresses des champs `From`, `Sender`, `Resent-*`, normalisées.
     pub(crate) senders: Vec<String>,
+    /// Adresses du champ `From`, normalisées.
+    pub(crate) from: Vec<String>,
     /// Enveloppe MIME.
     pub(crate) envelope: Envelope,
 }
@@ -66,9 +68,11 @@ impl<'m> Checked<'m> {
             parse_mime(raw, &MimeLimits::default()).map_err(|_| MessageRefusal::Message)?;
         let headers = MessageHeaders::parse(raw).map_err(|_| MessageRefusal::Header)?;
         let senders = sender_addresses(&headers).map_err(MessageRefusal::Sender)?;
+        let from = from_addresses(&headers).map_err(MessageRefusal::Sender)?;
         Ok(Self {
             headers,
             senders,
+            from,
             envelope: parsed.envelope,
         })
     }

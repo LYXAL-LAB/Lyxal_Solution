@@ -166,6 +166,8 @@ pub struct JmapDeposit {
     pub email_id: String,
     /// Identité d'envoi (clé).
     pub sender_identity: String,
+    /// Adresses du seul champ `From` : l'une est celle de l'identité (RFC 8621 §9.6).
+    pub from: Vec<String>,
     /// Paramètres de l'adresse de retour, tels que demandés.
     pub parameters: Option<MailValue>,
     /// Départ différé.
@@ -173,7 +175,7 @@ pub struct JmapDeposit {
 }
 
 impl std::fmt::Debug for JmapDeposit {
-    /// Sans les paramètres : l'un d'eux peut porter un texte du client (`ENVID`).
+    /// Sans les adresses ni les paramètres : l'un d'eux peut porter un texte du client (`ENVID`).
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("JmapDeposit")
             .field("email_id", &self.email_id)

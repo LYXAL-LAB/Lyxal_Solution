@@ -721,9 +721,10 @@ impl Inner {
                             (!preparation.prefix.is_empty()).then(|| preparation.prefix.clone());
                     }
                 }
-                // Envoi annulé depuis sa réservation : plus rien à écrire ni à rendre
+                // Préparé entre-temps par un autre nœud : rendu aussitôt, il part au tour suivant ;
+                // annulé ou arrêté : plus aucun destinataire à rendre
                 Err(error) if error.code() == "MAIL_SUBMISSION_STATE_INVALID" => {
-                    self.untrack(&claim, &selected);
+                    self.release(&claim, &selected, None).await;
                     items.retain(|item| item.submission.to_sql() != submission);
                 }
                 Err(error) => {
@@ -2118,6 +2119,10 @@ impl Inner {
                 Ok(result) => self
                     .metrics
                     .released(usize::try_from(result.released).unwrap_or(0)),
+                // Plus tenus (annulés, arrêtés ou repris) : rien à rendre
+                Err(error) if error.code() == "MAIL_QUEUE_CLAIM_LOST" => {
+                    tracing::debug!("destinataires déjà soldés ou repris : rien à rendre");
+                }
                 // Non envoyés : repris à l'expiration du bail
                 Err(error) => {
                     tracing::warn!(code = %error.code(), "destinataires non rendus à la file");
