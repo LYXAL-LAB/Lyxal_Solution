@@ -13,7 +13,8 @@ use base64::Engine;
 use lyxal_crypto::{RsaSigningKey, SecretBytes, SecretString};
 use lyxal_outbound::auth::oauth2::{
     client_credentials, exchange_code, jwt_bearer, jwt_bearer_assertion, refresh_token, revoke,
-    token_param_name, ClientAuth, JwtClaims, OAuthClient, Pkce, TokenError, JWT_BEARER_GRANT,
+    token_param_name, token_param_url, ClientAuth, JwtClaims, OAuthClient, Pkce, TokenError,
+    JWT_BEARER_GRANT,
 };
 use lyxal_outbound::auth::session::{login, logout, SessionBody, SessionLogin};
 use lyxal_outbound::header::{HeaderName, HeaderValue};
@@ -954,6 +955,12 @@ async fn client_credentials_carry_the_extra_form_fields_a_provider_requires() {
         &[("", "x")][..],
         &[("9a", "x")][..],
         &[("app_id", "1"), ("app_id", "2")][..],
+        &[("audience", "http://api.exemple.test")][..],
+        &[("audience", "https://192.0.2.1/v1")][..],
+        &[("audience", "https://api.exemple.test:8443")][..],
+        &[("audience", "https://moi@api.exemple.test")][..],
+        &[("audience", "https://api.exemple.test/?a=1")][..],
+        &[("audience", "a\nb")][..],
         &five[..],
     ] {
         let error = client_credentials(&http, Destination::Fixed(&token_url), &basic, &[], extra)
@@ -966,6 +973,23 @@ async fn client_credentials_carry_the_extra_form_fields_a_provider_requires() {
     }
     assert_eq!(fake.seen().len(), 2);
     assert!(token_param_name("app_id") && !token_param_name("token"));
+    // Adresse HTTPS fixe permise comme valeur (audience), jamais comme destination
+    for url in ["https://api.exemple.test", "https://api.exemple.test/v1/"] {
+        assert!(token_param_url(url), "{url}");
+    }
+    let long = format!("https://api.exemple.test/{}", "a".repeat(240));
+    for url in [
+        "https://API.exemple.test",
+        "https://localhost",
+        "https://{region}.exemple.test",
+        "https://api.exemple.test/#a",
+        "https://api.exemple.test//v1",
+        "https://-a.exemple.test",
+        "https://",
+        long.as_str(),
+    ] {
+        assert!(!token_param_url(url), "{url}");
+    }
 }
 
 #[tokio::test]

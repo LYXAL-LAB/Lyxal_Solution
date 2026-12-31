@@ -203,6 +203,12 @@
     LET $wild = $params([{ name: "expiring", value: "a b" }]);
     LET $long = $params([{ name: "expiring", value: string::repeat("a", 65) }]);
     LET $none = $params([{ name: "expiring" }]);
+    -- Adresse HTTPS fixe (audience) : hôte DNS, ni IP, ni port, ni identifiant, ni paramètre, ni fragment, 256 au plus
+    LET $audience = |$url: string| ($params([{ name: "audience", value: $url }])).valid;
+    LET $urls = [$audience("https://api.exemple.test"), $audience("https://api.exemple.test/v1/")];
+    LET $bad_a = [$audience("http://api.exemple.test"), $audience("https://192.0.2.1/v1"), $audience("https://api.exemple.test:8443"), $audience("https://moi@api.exemple.test")];
+    LET $bad_b = [$audience("https://api.exemple.test/?a=1"), $audience("https://api.exemple.test/#a"), $audience("https://{region}.exemple.test"), $audience("https://API.exemple.test"), $audience("https://localhost")];
+    LET $bad_c = [$audience("https://api.exemple.test//v1"), $audience("https://api.exemple.test/" + string::repeat("a", 240))];
     LET $r0 = $params([$field("grant_type")]);
     LET $r1 = $params([$field("scope")]);
     LET $r2 = $params([$field("client_id")]);
@@ -225,6 +231,7 @@
     RETURN $declared.valid AND $four.valid
         AND !$secret.valid AND !$free.valid AND !$config.valid
         AND $fixed.valid AND !$wild.valid AND !$long.valid AND !$none.valid
+        AND array::all($urls) AND !array::any($bad_a) AND !array::any($bad_b) AND !array::any($bad_c)
         AND !array::any($reserved) AND !array::any($shape)
         AND !$empty.valid AND !$many.valid
         AND $twice.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]

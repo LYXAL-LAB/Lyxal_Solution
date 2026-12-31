@@ -312,6 +312,10 @@ class Pages(unittest.TestCase):
                                                 {"next": "c2"}, {}, None, {}), {"cursor": "c2"})
         self.assertIsNone(generate.expected_next({"style": "cursor_param", "param": "cursor", "next": "/next"},
                                                  {"next": ""}, {}, None, {}))
+        # Curseur rendu dans un en-tête (next_header)
+        header = {"style": "cursor_param", "param": "cursor", "next_header": "x-cursor-next"}
+        self.assertEqual(generate.expected_next(header, [1], {"x-cursor-next": "c2"}, None, {}), {"cursor": "c2"})
+        self.assertIsNone(generate.expected_next(header, [1], {}, None, {}))
         link = '<https://api.essai.lyxal.test/v1/items?page=2>; rel="next"'
         self.assertEqual(generate.expected_next({"style": "link_header"}, {}, {"link": link}, None, {}),
                          {"url": "https://api.essai.lyxal.test/v1/items?page=2"})
@@ -2293,6 +2297,15 @@ class LotCM2(unittest.TestCase):
             self.assertEqual(workspace.run(), 0)
             case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
             self.assertIn("app_id=fixe-1", case["token"]["request"]["body_contains"])
+        finally:
+            workspace.close()
+
+    def test_token_params_accept_a_fixed_address_encoded_in_the_form(self):
+        workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SIGNED.replace('source = "client_id"', 'value = "https://api.essai.lyxal.test"')))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertIn("app_id=https%3A%2F%2Fapi.essai.lyxal.test", case["token"]["request"]["body_contains"])
         finally:
             workspace.close()
 
