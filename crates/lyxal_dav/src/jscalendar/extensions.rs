@@ -121,6 +121,12 @@ fn read(
     if value.is_null() || inside_array || deep || is_reserved(&path, kind) {
         return None;
     }
+    // Jugée seule : mauvaise, elle n'écarte pas les autres, qui reviendraient avec un titre neuf.
+    if let [name] = path.as_slice() {
+        if !kind.accepts(name, &value) {
+            return None;
+        }
+    }
     let value = find(object, &path).is_none().then_some(value);
     Some((pointer.into(), value))
 }

@@ -95,6 +95,16 @@ fn ends_in_a_gap(object: &Object) -> bool {
     until.as_str().is_some_and(|until| until.contains("T02:"))
 }
 
+/// Deux occurrences voulues au même instant, l'une à une heure sautée au printemps : l'iCalendar ne
+/// sait pas retirer l'une et garder l'autre.
+fn meets_in_a_gap(object: &Object) -> bool {
+    let all = object.get("recurrenceOverrides").and_then(Value::as_object);
+    all.is_some_and(|all| {
+        let mut keys = all.keys().filter(|key| key.contains("T02:"));
+        keys.any(|key| all.contains_key(&key.replace("T02:", "T03:")))
+    })
+}
+
 /// URI sur plusieurs lignes : aucune propriété de ce type ne la porte.
 fn has_broken_uri(value: &Value) -> bool {
     const TEXTS: [&str; 4] = ["title", "description", "name", "keywords"];
@@ -204,7 +214,11 @@ pub fn mix(calendar: &Calendar, other: &Calendar, mask: u32) -> bool {
     };
     let after = calendar.apply(edits, &Limits::default()).unwrap().value;
     let alone = view.objects().len() == 1 && !wanted.contains_key("recurrenceId");
-    if one.fixed_dates().is_some() || !alone || has_lost_exception(calendar) {
+    if one.fixed_dates().is_some()
+        || !alone
+        || has_lost_exception(calendar)
+        || meets_in_a_gap(&wanted)
+    {
         return true;
     }
     let expected = super::write(&wanted);
@@ -274,6 +288,17 @@ fn an_unwritable_parameter_does_not_lock_the_title() {
         one["title"] = json!("Après");
     });
     assert_eq!(refused, "unwritable title");
+}
+
+#[test]
+fn a_bad_extension_neither_hides_the_others_nor_locks_the_title() {
+    let calendar = common::event("JSPROP;JSPTR=\"x:a\":1\nJSPROP;JSPTR=title:{}\n");
+    let (after, ..) = change(&calendar, |one| {
+        assert_eq!(one["x:a"], 1);
+        one["title"] = json!("Après");
+    });
+    let one = &super::view(&after).objects()[0].public_object();
+    assert_eq!((&one["x:a"], &one["title"]), (&json!(1), &json!("Après")));
 }
 
 #[test]
@@ -502,6 +527,30 @@ fn an_invitation_cannot_be_smuggled() {
         one["iCalendar"]["components"] = json!([["valarm", [], []]]);
     });
     assert_eq!(component, "unwritable iCalendar");
+}
+
+#[test]
+fn who_shares_the_address_of_the_organizer_is_kept() {
+    for organizer in ["ORGANIZER", "ORGANIZER;CN=O"] {
+        for owner in [
+            ";EMAIL=a@example.org",
+            ";EMAIL=a@example.org;OWNER=TRUE",
+            ";SENT-BY=\"mailto:s@example.org\"",
+        ] {
+            let calendar = common::event(&format!(
+                "DTSTART:20260105T090000Z\n{organizer}:urn:x\nATTENDEE{owner}:urn:x\n"
+            ));
+            let read = super::view(&calendar).objects()[0].public_object();
+            let written = write_event(&read, &WriteOptions::default(), &mut Budget::default());
+            let written = written.unwrap();
+            let copy = ical::parse_calendar(written.as_bytes(), &Limits::default());
+            let copy = copy.unwrap().value;
+            let copy = super::view(&copy).objects()[0].public_object();
+            for name in ["participants", "sentBy", "organizerCalendarAddress"] {
+                assert_eq!(copy.get(name), read.get(name));
+            }
+        }
+    }
 }
 
 #[test]

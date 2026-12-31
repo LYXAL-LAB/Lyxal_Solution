@@ -46,6 +46,27 @@ pub(super) fn address(property: Property, uri: &str) -> Option<(Entry, String)> 
     Some((entry, identity))
 }
 
+/// Participant que dit `ORGANIZER`. Deux participants peuvent avoir son adresse, si `EMAIL` les
+/// distingue : celui qui organise l'emporte, puis celui qui n'a que cette adresse.
+fn owner_key<'o>(
+    people: impl Iterator<Item = (&'o str, &'o Object)>,
+    organizer: &str,
+) -> Option<&'o str> {
+    let same = |person: &Object| {
+        let uri = text(person, "calendarAddress");
+        let found = uri.and_then(|uri| address(Property::Attendee, uri));
+        found.is_some_and(|(_, identity)| identity == organizer)
+    };
+    let rank = |person: &Object| {
+        let owns = person.get("isOwner") == Some(&Json::Bool(true));
+        (!owns, person.contains_key("email"))
+    };
+    let found = people.filter(|(_, person)| same(person));
+    found
+        .min_by_key(|(_, person)| rank(person))
+        .map(|(key, _)| key)
+}
+
 pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
     let refused = || ConvertError::unwritable(PARTICIPANTS);
     let sender = text(object, "sentBy");
@@ -59,6 +80,9 @@ pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
     };
     let mut owner = None;
     let all = object.get(PARTICIPANTS);
+    let owner_key = organizer
+        .as_ref()
+        .and_then(|(_, one)| owner_key(all.into_iter().flat_map(elements), one));
     for (key, person) in all.into_iter().flat_map(elements) {
         let place = path(&[PARTICIPANTS, key]);
         let source = path(&[PARTICIPANTS, key, "calendarAddress"]);
@@ -69,8 +93,7 @@ pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
         };
         let identity = found.as_ref().map(|(_, identity)| identity.clone());
         let identity = identity.as_deref();
-        let organizes = organizer.as_ref().map(|(_, one)| one.as_str());
-        let is_owner = identity.is_some() && identity == organizes;
+        let is_owner = owner_key == Some(key);
         let known = out.trace.children.get(&place);
         let has_child = known.is_some()
             || identity.is_none()
@@ -104,7 +127,7 @@ pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
             let entry = identified(entry, key, &derived);
             out.line(&source, &source, entry);
         }
-        if is_owner && owner.is_none() {
+        if is_owner {
             owner = Some((key, person, has_line, derived.clone()));
         }
         if has_child {
@@ -134,7 +157,8 @@ pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
     }
     if let Some((mut entry, _)) = organizer {
         if let Some((key, person, has_line, derived)) = owner {
-            entry = common(entry, person)?;
+            // `SENT-BY` d'`ORGANIZER` dit l'expéditeur de l'événement, pas celui du participant.
+            entry = common(entry, person)?.without_param("SENT-BY");
             if !has_line {
                 entry = identified(entry, key, &derived);
             }

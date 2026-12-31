@@ -127,6 +127,8 @@ let text = view.card().apply(view.edits(&wanted)?, &Limits::default())?.value;
 * **Limite** : déplacer le début d'une série en changeant aussi les clés de `recurrenceOverrides` écrit les
   exceptions à neuf, depuis le JSON. Leurs lignes inconnues y sont, sous leur forme jCal ; pas leur mise en forme.
 * Un paramètre qui contient un caractère de contrôle n'est pas réécrit : il se perd si sa ligne change.
+* Une occurrence gardée à une heure sautée au printemps et une autre retirée au même instant (2 h 30 et 3 h 30) :
+  l'iCalendar ne les distingue pas, un logiciel d'agenda peut les retirer toutes les deux.
 * `privacy` d'une série est la plus restrictive du maître et de ses exceptions, comme pour le partage.
 * Une exception dont le `RECURRENCE-ID` est illisible n'a pas d'occurrence pour `recur` ; elle est quand même
   rendue, comme un objet à elle seule ou, si la série se répète, dans son `iCalendar`.
