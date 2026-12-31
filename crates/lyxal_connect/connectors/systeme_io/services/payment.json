@@ -1,0 +1,3402 @@
+{
+  "operations": [
+    {
+      "id": "coupon_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes de réduction",
+        "en": "List coupons"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "coupons"
+        ],
+        "query": {
+          "query": "input.query",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "coupons"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "coupon_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un code de réduction",
+        "en": "Create a coupon"
+      },
+      "input": {
+        "fields": {
+          "inner_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "discount_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "discount_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fixed",
+                    "percent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit_of_use": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aud",
+                    "cad",
+                    "dkk",
+                    "eur",
+                    "hkd",
+                    "ils",
+                    "jpy",
+                    "mxn",
+                    "nzd",
+                    "nok",
+                    "php",
+                    "pln",
+                    "gbp",
+                    "rub",
+                    "sgd",
+                    "sek",
+                    "chf",
+                    "thb",
+                    "usd",
+                    "brl",
+                    "inr",
+                    "myr",
+                    "czk",
+                    "ron",
+                    "aed",
+                    "huf",
+                    "cop",
+                    "xaf",
+                    "clp",
+                    "egp",
+                    "ghs",
+                    "gnf",
+                    "kes",
+                    "mwk",
+                    "mad",
+                    "ngn",
+                    "rwf",
+                    "sll",
+                    "std",
+                    "zar",
+                    "tzs",
+                    "ugx",
+                    "xof",
+                    "zmw",
+                    "bgn",
+                    "isk",
+                    "try",
+                    "ars",
+                    "sar",
+                    "idr",
+                    "lkr",
+                    "cny",
+                    "rsd",
+                    "uah",
+                    "all",
+                    "vnd",
+                    "pen",
+                    "twd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payment",
+          "coupons"
+        ],
+        "body": {
+          "json": {
+            "innerName": "input.inner_name",
+            "code": "input.code",
+            "discountAmount": "input.discount_amount",
+            "discountType": "input.discount_type",
+            "expirationDate": "input.expiration_date",
+            "limitOfUse": "input.limit_of_use",
+            "currency": "input.currency"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "coupon_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un code de réduction",
+        "en": "Get the coupon"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "coupons",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "coupon_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un code de réduction",
+        "en": "Update the coupon"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inner_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit_of_use": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "payment",
+          "coupons",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "innerName": "input.inner_name",
+            "expirationDate": "input.expiration_date",
+            "limitOfUse": "input.limit_of_use"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "coupon_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un code de réduction",
+        "en": "Delete the coupon"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "payment",
+          "coupons",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "digital_product_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les produits numériques",
+        "en": "List digital products"
+      },
+      "input": {
+        "fields": {
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aud",
+                    "cad",
+                    "dkk",
+                    "eur",
+                    "hkd",
+                    "ils",
+                    "jpy",
+                    "mxn",
+                    "nzd",
+                    "nok",
+                    "php",
+                    "pln",
+                    "gbp",
+                    "rub",
+                    "sgd",
+                    "sek",
+                    "chf",
+                    "thb",
+                    "usd",
+                    "brl",
+                    "inr",
+                    "myr",
+                    "czk",
+                    "ron",
+                    "aed",
+                    "huf",
+                    "cop",
+                    "xaf",
+                    "clp",
+                    "egp",
+                    "ghs",
+                    "gnf",
+                    "kes",
+                    "mwk",
+                    "mad",
+                    "ngn",
+                    "rwf",
+                    "sll",
+                    "std",
+                    "zar",
+                    "tzs",
+                    "ugx",
+                    "xof",
+                    "zmw",
+                    "bgn",
+                    "isk",
+                    "try",
+                    "ars",
+                    "sar",
+                    "idr",
+                    "lkr",
+                    "cny",
+                    "rsd",
+                    "uah",
+                    "all",
+                    "vnd",
+                    "pen",
+                    "twd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "digital-store",
+                    "funnel",
+                    "Whitelabel"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "digital-products"
+        ],
+        "query": {
+          "currency": "input.currency",
+          "source": "input.source",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "digital_products"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "digital_product_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un produit numérique",
+        "en": "Create a digital product"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "digital-store",
+                    "funnel",
+                    "Whitelabel"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "resources": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "membership_course",
+                                      "membership_course_bundle",
+                                      "systemeio_tag",
+                                      "community_access",
+                                      "downloadable_file",
+                                      "booking_event",
+                                      "systemeio_plan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "modules": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "courseId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "courseBundleId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "enrollmentAccessType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "full_access",
+                                      "partial_access",
+                                      "dripping_content",
+                                      "partial_dripping_access"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "enrollmentDrippingAccessCourseId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "expirationPeriod": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "accessFrom": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "dataFileId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "price_plans": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "confirmation_email_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payment",
+          "digital-products"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "source": "input.source",
+            "resources": "input.resources",
+            "pricePlans": "input.price_plans",
+            "confirmationEmailId": "input.confirmation_email_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "digital_product_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un produit numérique",
+        "en": "Get the digital product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "digital-products",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "digital_product_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un produit numérique",
+        "en": "Update the digital product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "resources": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "membership_course",
+                                      "membership_course_bundle",
+                                      "systemeio_tag",
+                                      "community_access",
+                                      "downloadable_file",
+                                      "booking_event",
+                                      "systemeio_plan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "modules": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_integers"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "courseId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "courseBundleId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "enrollmentAccessType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "full_access",
+                                      "partial_access",
+                                      "dripping_content",
+                                      "partial_dripping_access"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "enrollmentDrippingAccessCourseId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "expirationPeriod": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "accessFrom": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "dataFileId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "price_plans": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "confirmation_email_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "payment",
+          "digital-products",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "resources": "input.resources",
+            "pricePlans": "input.price_plans",
+            "confirmationEmailId": "input.confirmation_email_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "digital_product_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un produit numérique",
+        "en": "Delete the digital product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "payment",
+          "digital-products",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "offer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une offre",
+        "en": "Create a offer"
+      },
+      "input": {
+        "fields": {
+          "affiliate_commission": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "payout_delay": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "bumps": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "digitalProductId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true,
+                              "nullable": true
+                            },
+                            "physicalProductId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true,
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "digital_product_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "physical_product_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "coupons": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "sale_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "sale_limit_funnel_step_redirect_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payment",
+          "offers"
+        ],
+        "body": {
+          "json": {
+            "affiliateCommission": "input.affiliate_commission",
+            "payoutDelay": "input.payout_delay",
+            "bumps": "input.bumps",
+            "digitalProductId": "input.digital_product_id",
+            "physicalProductId": "input.physical_product_id",
+            "coupons": "input.coupons",
+            "saleLimit": "input.sale_limit",
+            "saleLimitFunnelStepRedirectId": "input.sale_limit_funnel_step_redirect_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "offer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une offre",
+        "en": "Get the offer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "offers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "offer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une offre",
+        "en": "Update the offer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "affiliate_commission": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "payout_delay": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "bumps": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "digitalProductId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true,
+                              "nullable": true
+                            },
+                            "physicalProductId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true,
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "digital_product_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "physical_product_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "coupons": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "sale_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "sale_limit_funnel_step_redirect_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "payment",
+          "offers",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "affiliateCommission": "input.affiliate_commission",
+            "payoutDelay": "input.payout_delay",
+            "bumps": "input.bumps",
+            "digitalProductId": "input.digital_product_id",
+            "physicalProductId": "input.physical_product_id",
+            "coupons": "input.coupons",
+            "saleLimit": "input.sale_limit",
+            "saleLimitFunnelStepRedirectId": "input.sale_limit_funnel_step_redirect_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "physical_product_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les produits physiques",
+        "en": "List physical products"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "physical-products"
+        ],
+        "query": {
+          "query": "input.query",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "physical_products"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "physical_product_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un produit physique",
+        "en": "Create a physical product"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aud",
+                    "cad",
+                    "dkk",
+                    "eur",
+                    "hkd",
+                    "ils",
+                    "jpy",
+                    "mxn",
+                    "nzd",
+                    "nok",
+                    "php",
+                    "pln",
+                    "gbp",
+                    "rub",
+                    "sgd",
+                    "sek",
+                    "chf",
+                    "thb",
+                    "usd",
+                    "brl",
+                    "inr",
+                    "myr",
+                    "czk",
+                    "ron",
+                    "aed",
+                    "huf",
+                    "cop",
+                    "xaf",
+                    "clp",
+                    "egp",
+                    "ghs",
+                    "gnf",
+                    "kes",
+                    "mwk",
+                    "mad",
+                    "ngn",
+                    "rwf",
+                    "sll",
+                    "std",
+                    "zar",
+                    "tzs",
+                    "ugx",
+                    "xof",
+                    "zmw",
+                    "bgn",
+                    "isk",
+                    "try",
+                    "ars",
+                    "sar",
+                    "idr",
+                    "lkr",
+                    "cny",
+                    "rsd",
+                    "uah",
+                    "all",
+                    "vnd",
+                    "pen",
+                    "twd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "tax_behavior": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "exclusive",
+                    "inclusive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit_stock": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "stock": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_fees_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "images": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "optionValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "product_variants": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "sku": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "price": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "imageId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "stock": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payment",
+          "physical-products"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "tax": "input.tax",
+            "sku": "input.sku",
+            "currency": "input.currency",
+            "price": "input.price",
+            "weight": "input.weight",
+            "taxBehavior": "input.tax_behavior",
+            "description": "input.description",
+            "limitStock": "input.limit_stock",
+            "stock": "input.stock",
+            "shippingFeesDisabled": "input.shipping_fees_disabled",
+            "images": "input.images",
+            "options": "input.options",
+            "productVariants": "input.product_variants"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "physical_product_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un produit physique",
+        "en": "Get the physical product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "physical-products",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "physical_product_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un produit physique",
+        "en": "Update the physical product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tax": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "tax_behavior": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "exclusive",
+                    "inclusive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aud",
+                    "cad",
+                    "dkk",
+                    "eur",
+                    "hkd",
+                    "ils",
+                    "jpy",
+                    "mxn",
+                    "nzd",
+                    "nok",
+                    "php",
+                    "pln",
+                    "gbp",
+                    "rub",
+                    "sgd",
+                    "sek",
+                    "chf",
+                    "thb",
+                    "usd",
+                    "brl",
+                    "inr",
+                    "myr",
+                    "czk",
+                    "ron",
+                    "aed",
+                    "huf",
+                    "cop",
+                    "xaf",
+                    "clp",
+                    "egp",
+                    "ghs",
+                    "gnf",
+                    "kes",
+                    "mwk",
+                    "mad",
+                    "ngn",
+                    "rwf",
+                    "sll",
+                    "std",
+                    "zar",
+                    "tzs",
+                    "ugx",
+                    "xof",
+                    "zmw",
+                    "bgn",
+                    "isk",
+                    "try",
+                    "ars",
+                    "sar",
+                    "idr",
+                    "lkr",
+                    "cny",
+                    "rsd",
+                    "uah",
+                    "all",
+                    "vnd",
+                    "pen",
+                    "twd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit_stock": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "stock": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_fees_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "images": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "optionValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "product_variants": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "sku": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "price": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true,
+                              "nullable": true
+                            },
+                            "imageId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true,
+                              "nullable": true
+                            },
+                            "stock": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true,
+                              "nullable": true
+                            },
+                            "optionValueIds": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "payment",
+          "physical-products",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "tax": "input.tax",
+            "taxBehavior": "input.tax_behavior",
+            "sku": "input.sku",
+            "currency": "input.currency",
+            "price": "input.price",
+            "weight": "input.weight",
+            "description": "input.description",
+            "limitStock": "input.limit_stock",
+            "stock": "input.stock",
+            "shippingFeesDisabled": "input.shipping_fees_disabled",
+            "images": "input.images",
+            "options": "input.options",
+            "productVariants": "input.product_variants"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "physical_product_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un produit physique",
+        "en": "Delete the physical product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "payment",
+          "physical-products",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "price_plan_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les plans tarifaires",
+        "en": "List price plans"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "price-plans"
+        ],
+        "query": {
+          "query": "input.query",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "price_plans"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "price_plan_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un plan tarifaire",
+        "en": "Create a price plan"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "inner_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "statement_descriptor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "statement_descriptor_katakana": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "one_shot",
+                    "subscription",
+                    "limited_subscription"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aud",
+                    "cad",
+                    "dkk",
+                    "eur",
+                    "hkd",
+                    "ils",
+                    "jpy",
+                    "mxn",
+                    "nzd",
+                    "nok",
+                    "php",
+                    "pln",
+                    "gbp",
+                    "rub",
+                    "sgd",
+                    "sek",
+                    "chf",
+                    "thb",
+                    "usd",
+                    "brl",
+                    "inr",
+                    "myr",
+                    "czk",
+                    "ron",
+                    "aed",
+                    "huf",
+                    "cop",
+                    "xaf",
+                    "clp",
+                    "egp",
+                    "ghs",
+                    "gnf",
+                    "kes",
+                    "mwk",
+                    "mad",
+                    "ngn",
+                    "rwf",
+                    "sll",
+                    "std",
+                    "zar",
+                    "tzs",
+                    "ugx",
+                    "xof",
+                    "zmw",
+                    "bgn",
+                    "isk",
+                    "try",
+                    "ars",
+                    "sar",
+                    "idr",
+                    "lkr",
+                    "cny",
+                    "rsd",
+                    "uah",
+                    "all",
+                    "vnd",
+                    "pen",
+                    "twd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "recurring_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "trialPeriod": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "trialInterval": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "day",
+                                "week",
+                                "month",
+                                "year"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "interval": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "day",
+                                "week",
+                                "month",
+                                "year"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "intervalCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "limitOfPayments": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "digital",
+                    "physical",
+                    "whitelabel"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tax_behavior": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "exclusive",
+                    "inclusive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payment",
+          "price-plans"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "innerName": "input.inner_name",
+            "statementDescriptor": "input.statement_descriptor",
+            "statementDescriptorKatakana": "input.statement_descriptor_katakana",
+            "type": "input.type",
+            "amount": "input.amount",
+            "currency": "input.currency",
+            "recurringOptions": "input.recurring_options",
+            "category": "input.category",
+            "taxBehavior": "input.tax_behavior"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "price_plan_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un plan tarifaire",
+        "en": "Get the price plan"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "price-plans",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "price_plan_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un plan tarifaire",
+        "en": "Update the price plan"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "inner_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "statement_descriptor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "statement_descriptor_katakana": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "payment",
+          "price-plans",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "innerName": "input.inner_name",
+            "statementDescriptor": "input.statement_descriptor",
+            "statementDescriptorKatakana": "input.statement_descriptor_katakana"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "price_plan_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un plan tarifaire",
+        "en": "Delete the price plan"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "payment",
+          "price-plans",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_method_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les moyens de paiement d'une devise",
+        "en": "Get the available payment methods"
+      },
+      "input": {
+        "fields": {
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aud",
+                    "cad",
+                    "dkk",
+                    "eur",
+                    "hkd",
+                    "ils",
+                    "jpy",
+                    "mxn",
+                    "nzd",
+                    "nok",
+                    "php",
+                    "pln",
+                    "gbp",
+                    "rub",
+                    "sgd",
+                    "sek",
+                    "chf",
+                    "thb",
+                    "usd",
+                    "brl",
+                    "inr",
+                    "myr",
+                    "czk",
+                    "ron",
+                    "aed",
+                    "huf",
+                    "cop",
+                    "xaf",
+                    "clp",
+                    "egp",
+                    "ghs",
+                    "gnf",
+                    "kes",
+                    "mwk",
+                    "mad",
+                    "ngn",
+                    "rwf",
+                    "sll",
+                    "std",
+                    "zar",
+                    "tzs",
+                    "ugx",
+                    "xof",
+                    "zmw",
+                    "bgn",
+                    "isk",
+                    "try",
+                    "ars",
+                    "sar",
+                    "idr",
+                    "lkr",
+                    "cny",
+                    "rsd",
+                    "uah",
+                    "all",
+                    "vnd",
+                    "pen",
+                    "twd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "sale-settings",
+          "payment-methods",
+          "input.currency"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sale_setting_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de vente d'une étape",
+        "en": "Get the sale settings"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "sale-settings",
+          "input.external_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sale_setting_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages de vente d'une étape",
+        "en": "Update the sale settings"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aud",
+                    "cad",
+                    "dkk",
+                    "eur",
+                    "hkd",
+                    "ils",
+                    "jpy",
+                    "mxn",
+                    "nzd",
+                    "nok",
+                    "php",
+                    "pln",
+                    "gbp",
+                    "rub",
+                    "sgd",
+                    "sek",
+                    "chf",
+                    "thb",
+                    "usd",
+                    "brl",
+                    "inr",
+                    "myr",
+                    "czk",
+                    "ron",
+                    "aed",
+                    "huf",
+                    "cop",
+                    "xaf",
+                    "clp",
+                    "egp",
+                    "ghs",
+                    "gnf",
+                    "kes",
+                    "mwk",
+                    "mad",
+                    "ngn",
+                    "rwf",
+                    "sll",
+                    "std",
+                    "zar",
+                    "tzs",
+                    "ugx",
+                    "xof",
+                    "zmw",
+                    "bgn",
+                    "isk",
+                    "try",
+                    "ars",
+                    "sar",
+                    "idr",
+                    "lkr",
+                    "cny",
+                    "rsd",
+                    "uah",
+                    "all",
+                    "vnd",
+                    "pen",
+                    "twd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "payment_methods": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "stripe:card",
+                          "stripe:applepay",
+                          "stripe:googlepay",
+                          "stripe:ideal",
+                          "stripe:bancontact",
+                          "stripe:klarna",
+                          "stripe:multibanco",
+                          "stripe:mbway",
+                          "dlocal:card",
+                          "dlocal:boleto",
+                          "dlocal:pix",
+                          "paypal-soap",
+                          "mercadopago-br:card",
+                          "mercadopago-br:pix",
+                          "mercadopago-br:boleto",
+                          "mercadopago-co:card",
+                          "mercadopago-mx:card",
+                          "mercadopago-ar:card",
+                          "mercadopago-cl:card",
+                          "mercadopago-pe:card",
+                          "razorpay",
+                          "flutterwave",
+                          "mollie",
+                          "gocardless",
+                          "xendit-id:card",
+                          "xendit-id:dd",
+                          "xendit-id:ewallet",
+                          "xendit-ph:card",
+                          "xendit-ph:dd",
+                          "xendit-ph:ewallet",
+                          "paystack-gh:card",
+                          "paystack-ke:card",
+                          "paystack-ng:card",
+                          "paystack-za:card",
+                          "paystack-eg:card",
+                          "paystack-ci:card",
+                          "cash-on-delivery",
+                          "paypal-rest",
+                          "secure-and-pay",
+                          "square:card",
+                          "sandbox-payment"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "disable_tax": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "payment",
+          "sale-settings",
+          "input.external_id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "currency": "input.currency",
+            "paymentMethods": "input.payment_methods",
+            "disableTax": "input.disable_tax"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "subscription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements",
+        "en": "List subscriptions"
+      },
+      "input": {
+        "fields": {
+          "contact": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment",
+          "subscriptions"
+        ],
+        "query": {
+          "contact": "input.contact",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "subscriptions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

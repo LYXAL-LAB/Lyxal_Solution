@@ -1,0 +1,177 @@
+{
+  "operations": [
+    {
+      "id": "contact_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs de contact",
+        "en": "List contact fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contact_fields"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "contact_fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_field_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un champ de contact",
+        "en": "Create a contact field"
+      },
+      "input": {
+        "fields": {
+          "field_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(\\w+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contact_fields"
+        ],
+        "body": {
+          "json": {
+            "fieldName": "input.field_name",
+            "slug": "input.slug"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_field_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un champ de contact",
+        "en": "Update the contact field"
+      },
+      "input": {
+        "fields": {
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "field_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "contact_fields",
+          "input.slug"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "fieldName": "input.field_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "contact_field_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un champ de contact",
+        "en": "Delete the contact field"
+      },
+      "input": {
+        "fields": {
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contact_fields",
+          "input.slug"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

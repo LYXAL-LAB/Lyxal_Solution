@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "community_id": 1,
+    "requests": [
+      {
+        "topicId": 1,
+        "title": "exemple",
+        "path": "exemple",
+        "content": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/community/communities/1/posts",
+    "query": {},
+    "body_json": {
+      "requests": [
+        {
+          "topicId": 1,
+          "title": "exemple",
+          "path": "exemple",
+          "content": "exemple"
+        }
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "posts": [
+        {
+          "id": 1,
+          "communityId": 1,
+          "topicId": 1,
+          "author": {
+            "displayName": "exemple"
+          },
+          "title": "exemple",
+          "path": "exemple",
+          "status": "exemple",
+          "pinnedTo": [
+            "community"
+          ],
+          "createdAt": "2026-01-15T10:00:00Z",
+          "publishedAt": "2026-01-15T10:00:00Z",
+          "scheduledTo": "2026-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "posts": [
+      {
+        "id": 1,
+        "communityId": 1,
+        "topicId": 1,
+        "author": {
+          "displayName": "exemple"
+        },
+        "title": "exemple",
+        "path": "exemple",
+        "status": "exemple",
+        "pinnedTo": [
+          "community"
+        ],
+        "createdAt": "2026-01-15T10:00:00Z",
+        "publishedAt": "2026-01-15T10:00:00Z",
+        "scheduledTo": "2026-01-15T10:00:00Z"
+      }
+    ]
+  }
+}
