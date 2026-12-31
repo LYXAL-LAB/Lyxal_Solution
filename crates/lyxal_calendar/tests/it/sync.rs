@@ -264,8 +264,8 @@ async fn note(bench: &Bench, dice: &mut Dice) -> bool {
     }
     let id = &ids[dice.below(ids.len() as u64) as usize];
     let query = "LET $kept = (SELECT id, seq FROM ONLY calendar_personal WHERE object = $id LIMIT 1);
-        LET $done = fn::calendar_personal_set({ object: <string> $id, personal: <string> ($kept.id ?? type::record('calendar_personal', rand::string(20))), expected: $kept.seq, size: 10,
-            content: <bytes> 'x', sealed_key: 'enc:v2:cle-a:QUJD', person: { identity: 'auth_identity:marie', tenant: 'auth_organization:alpha' } });
+        LET $done = fn::calendar_personal_set({ object: <string> $id, values: { personal: <string> ($kept.id ?? type::record('calendar_personal', rand::string(20))), expected: $kept.seq, size: 10,
+            content: <bytes> 'x', sealed_key: 'enc:v2:cle-a:QUJD' }, person: { identity: 'auth_identity:marie', tenant: 'auth_organization:alpha' } });
         RETURN $done.error.code ?? 'ok';";
     let answer = bench.client.query(query).bind(("id", id.clone()));
     let said: Option<String> = answer.await.unwrap().take(2).unwrap();

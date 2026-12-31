@@ -95,13 +95,18 @@ DEFINE FUNCTION OVERWRITE fn::calendar_level_allows($level: option<string>, $act
 } COMMENT "Interne : vrai si un niveau permet de lire (read), d'écrire (write) ou de partager (share)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_resolve($person: object, $key: any) -> option<object> {
+    IF type::is_record($key) { RETURN fn::calendar_collection_open($person, $key); };
     LET $view = (SELECT * FROM ONLY calendar_view WHERE identity = $person.identity AND tenant = $person.tenant AND key = $key LIMIT 1);
     IF $view == NONE OR $view.hidden { RETURN NONE; };
     LET $collection = (SELECT * FROM ONLY $view.collection);
     IF $collection == NONE OR $collection.state != "active" { RETURN NONE; };
     LET $level = fn::calendar_level($person, $collection);
     RETURN IF fn::calendar_level_allows($level, "read") { { view: $view, collection: $collection, level: $level } } ELSE { NONE };
-} COMMENT "Interne : agenda que la personne ($person : { identity, tenant }) lit à cette adresse ($key), le sien ou partagé : { view, collection, level }, ou NONE";
+} COMMENT "Interne : agenda que la personne ($person : { identity, tenant }) lit à cette adresse ($key), le sien ou partagé : { view, collection, level }, ou NONE. Par son identifiant : fn::calendar_collection_open";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_place_check($v: any) -> object {
+    RETURN IF type::is_record($v) { fn::validation_record(<string> $v, "calendar_collection") } ELSE { fn::validation_path_segment($v, 255) };
+} COMMENT "Interne : contrôle d'un agenda, nommé par le segment de son adresse chez la personne ou par son identifiant (calendar_collection:…)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_project($view: object, $collection: object, $level: string) -> object {
     RETURN {

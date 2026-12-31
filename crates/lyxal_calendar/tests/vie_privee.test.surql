@@ -42,7 +42,7 @@
         RETURN $all.{ created, updated, destroyed };
     };
     DEFINE FUNCTION OVERWRITE fn::essai_note($id: string, $personal: string, $more: object) -> any {
-        RETURN fn::calendar_personal_set(object::extend({ object: string::concat("calendar_object:", $id), personal: string::concat("calendar_personal:", $personal), size: 50, content: <bytes> "couleur", sealed_key: "enc:v2:cle-a:QUJD" }, $more));
+        RETURN fn::calendar_personal_set({ object: string::concat("calendar_object:", $id), person: $more.person, values: object::extend({ personal: string::concat("calendar_personal:", $personal), size: 50, content: <bytes> "couleur", sealed_key: "enc:v2:cle-a:QUJD" }, object::remove($more, "person")) });
     };
     DEFINE FUNCTION OVERWRITE fn::essai_volume($name: string) -> any {
         RETURN (SELECT personal_seq, personal_size FROM ONLY calendar_inbox WHERE identity = type::record("auth_identity", $name) AND tenant = auth_organization:alpha LIMIT 1);
@@ -318,6 +318,40 @@ fn::essai_put("b", "seul", { privacy: "secret" }, {}).ok;
 
 -- test: plus rien
 RETURN !record::exists(calendar_personal:marie2) AND fn::essai_volume("marie") == { personal_seq: 4, personal_size: 0 };
+
+-- test: un délégué écrit l'événement et ses valeurs ensemble, l'agenda nommé par son identifiant ; tout ou rien
+-- en tant que: jean
+{
+    RETURN fn::essai_put("a", "duo", {}, {}).ok;
+};
+
+-- test: préparation : agenda jamais ouvert par paul
+{
+    LET $home = passe:x.a;
+    DELETE calendar_access WHERE in = auth_identity:paul AND out = $home;
+    DELETE calendar_view WHERE identity = auth_identity:paul;
+    RELATE auth_identity:paul->calendar_access->$home CONTENT { tenant: auth_organization:alpha, level: "write", name: "A de Jean" };
+    RETURN true;
+};
+
+-- test: suite, par l'hôte : la vue du partage jamais ouvert est créée, le refus ne laisse rien
+{
+    LET $paul = fn::essai_qui("paul", "alpha");
+    LET $home = passe:x.a;
+    LET $values = { personal: "calendar_personal:duo", size: 50, content: <bytes> "couleur", sealed_key: "enc:v2:cle-a:QUJD" };
+    LET $before_seq = calendar_object:duo.seq;
+    LET $late = fn::essai_put("", "duo", {}, { calendar: $home, size: 60, person: $paul, values: object::extend($values, { expected: 9 }) });
+    LET $own = fn::essai_put("", "duo", {}, { calendar: $home, size: 60, person: fn::essai_qui("jean", "alpha"), values: $values });
+    LET $private = fn::essai_put("", "duo", { privacy: "private" }, { calendar: $home, size: 60, person: $paul, values: $values });
+    LET $nothing = [calendar_object:duo.seq == $before_seq, record::exists(calendar_personal:duo)];
+    LET $both = fn::essai_put("", "duo", {}, { calendar: $home, size: 60, person: $paul, values: $values, expected: [{ calendar: passe:x.a, name: "duo.ics", seq: $before_seq }] });
+    LET $context = fn::calendar_schedule_context({ person: $paul, calendar: $home });
+    LET $table = fn::calendar_schedule_context({ person: $paul, calendar: auth_identity:paul });
+    LET $gone = fn::calendar_object_delete({ person: $paul, calendar: $home, name: "duo.ics" });
+    RETURN $late.error.code == "CALENDAR_CHANGED" AND $own.error.code == "CALENDAR_INVALID_PARAMETERS" AND $private.error.code == "CALENDAR_ACCESS_DENIED" AND $nothing == [true, false]
+        AND $both.ok AND $context.ok AND $table.error.code == "CALENDAR_INVALID_PARAMETERS" AND $gone.ok AND !record::exists(calendar_personal:duo)
+        AND fn::calendar_place_check("a").valid AND !fn::calendar_place_check("a/b").valid;
+};
 
 -- test: écrit sans prévenir : la version que les invités ont est gardée une fois, et comptée chez le propriétaire
 -- en tant que: jean

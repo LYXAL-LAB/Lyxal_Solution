@@ -71,7 +71,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_uid_holder($person: object, $owner: optio
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     LET $report = fn::validation_fields_execute($params, {
-        calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
+        calendar: { checks: [|$v: any| fn::calendar_place_check($v)], required: true },
         name: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
         object: { checks: [|$v: any| fn::validation_record($v, "calendar_object")], required: true },
         uid: { checks: [|$v: any| fn::validation_required_string($v, 1, 1024)], required: true },
@@ -89,7 +89,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
         scheduling: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         invitations: { checks: [|$v: any| fn::validation_enum($v, ["held", "sent"], true)] },
         draft: { checks: [|$v: any| fn::validation_boolean($v)] },
-        to_calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)] },
+        to_calendar: { checks: [|$v: any| fn::calendar_place_check($v)] },
+        values: { checks: [|$v: any| fn::calendar_values_check($v)] },
         unique_uid: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         settles: { checks: [|$v: any| fn::validation_array_length($v, 0, 1000), |$v: any| $v.map(|$one| fn::calendar_settle_check($one))], default: [] },
         person: { checks: [|$v: any| fn::calendar_person_check($v)] },
@@ -143,16 +144,19 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     -- Nom pris dans l'agenda d'arrivée : celui de l'identifiant, l'appelant n'en a pas à choisir
     LET $names = IF $moves { [$name, string::concat(record::id($p.object), ".ics")].filter(|$one| (SELECT VALUE id FROM ONLY calendar_object WHERE collection = $away AND name = $one LIMIT 1) IS NONE) } ELSE { [$name] };
     IF array::is_empty($names) { RETURN fn::error_result("CALENDAR_NAME_EXISTS", $p.language, {}); };
+    LET $ready = IF $p.values IS NONE { NONE } ELSE IF $previous == NONE OR $p.facts.privacy != "public" { { code: "CALENDAR_ACCESS_DENIED", details: {} } } ELSE { fn::calendar_personal_next($person, $previous, $found.level, $p.values) };
+    IF $ready.code IS NOT NONE { RETURN fn::error_result($ready.code, $p.language, $ready.details); };
     LET $stored = fn::calendar_object_store($collection, $previous, object::extend($p, { name: $names[0] }));
     IF $stored.code IS NOT NONE { RETURN fn::error_result($stored.code, $p.language, $stored.details); };
+    IF $ready IS NOT NONE AND fn::calendar_personal_save($ready, $away) == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
     FOR $one IN $p.settles { fn::calendar_proposals_close($p.object, $one.senders, $one.instances); };
     fn::calendar_messages_insert($person, $p.messages, $p.object, $collection.owner);
     RETURN fn::result_ok({ created: $previous == NONE, epoch: $collection.epoch, seq: $stored.seq, schedule_seq: $stored.schedule_seq });
-} COMMENT "Écrit un objet ({ calendar, name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, alarm (porte un VALARM), facts (fn::calendar_facts_check, obligatoire), content (texte chiffré), sealed_key, expected, scheduling (réunion : son UID ne sert qu'une fois chez son propriétaire), invitations (held : écrit sans prévenir, la version que les invités ont est gardée dans calendar_announced ; sent : prévenus, elle est effacée ; absent : inchangée), draft (brouillon ; retiré par sent), to_calendar (le déplace aussi dans cet agenda, sous le même nom, ou celui de son identifiant s'il y est pris), unique_uid (à la création ou en changeant de propriétaire : un seul UID dans les agendas de ce propriétaire), messages (invitations écrites avec lui, fn::calendar_message_check ; session système), settles (fn::calendar_settle_check : invités prévenus d'une nouvelle date ou d'une annulation, et occurrences touchées ; leurs contre-propositions pour elles sont retirées), person (session système) }) : { created, epoch, seq (ETag, de l'agenda d'arrivée), schedule_seq (Schedule-Tag, d'une réunion) }. CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_UID_EXISTS ({ object }) avec unique_uid, si la personne a le droit de le voir, sinon CALENDAR_ACCESS_DENIED sans détail ; CALENDAR_SCHEDULE_CONFLICT ({ calendar, name }) ; CALENDAR_MESSAGE_LIMIT ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda, et dans to_calendar";
+} COMMENT "Écrit un objet ({ calendar (fn::calendar_place_check), name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, alarm (porte un VALARM), facts (fn::calendar_facts_check, obligatoire), content (texte chiffré), sealed_key, expected, scheduling (réunion : son UID ne sert qu'une fois chez son propriétaire), invitations (held : écrit sans prévenir, la version que les invités ont est gardée dans calendar_announced ; sent : prévenus, elle est effacée ; absent : inchangée), draft (brouillon ; retiré par sent), to_calendar (le déplace aussi dans cet agenda, sous le même nom, ou celui de son identifiant s'il y est pris), values (ce que la personne pose pour elle seule sur l'événement d'un autre, écrit avec lui : fn::calendar_values_check), unique_uid (à la création ou en changeant de propriétaire : un seul UID dans les agendas de ce propriétaire), messages (invitations écrites avec lui, fn::calendar_message_check ; session système), settles (fn::calendar_settle_check : invités prévenus d'une nouvelle date ou d'une annulation, et occurrences touchées ; leurs contre-propositions pour elles sont retirées), person (session système) }) : { created, epoch, seq (ETag, de l'agenda d'arrivée), schedule_seq (Schedule-Tag, d'une réunion) }. CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_UID_EXISTS ({ object }) avec unique_uid, si la personne a le droit de le voir, sinon CALENDAR_ACCESS_DENIED sans détail ; CALENDAR_SCHEDULE_CONFLICT ({ calendar, name }) ; CALENDAR_MESSAGE_LIMIT ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda, et dans to_calendar";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     LET $report = fn::validation_fields_execute($params, {
-        calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
+        calendar: { checks: [|$v: any| fn::calendar_place_check($v)], required: true },
         name: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
         expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
         messages: { checks: [|$v: any| fn::validation_array_length($v, 0, 200), |$v: any| $v.map(|$one| fn::calendar_message_check($one))], default: [] },
@@ -178,7 +182,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     fn::calendar_proposals_close($object, NONE, NONE);
     fn::calendar_messages_insert($person, $p.messages, $object, $found.collection.owner);
     RETURN fn::result_ok({ object: $object });
-} COMMENT "Supprime un objet et son texte ({ calendar, name, expected, messages (comme fn::calendar_object_put), person (session système) }) ; une pierre tombale en garde le nom pour la synchronisation, et ses contre-propositions quittent la boîte d'arrivée. Droit : écrire dans l'agenda";
+} COMMENT "Supprime un objet et son texte ({ calendar (fn::calendar_place_check), name, expected, messages (comme fn::calendar_object_put), person (session système) }) ; une pierre tombale en garde le nom pour la synchronisation, et ses contre-propositions quittent la boîte d'arrivée. Droit : écrire dans l'agenda";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_move($params: object) {
     LET $report = fn::validation_fields_execute($params, {

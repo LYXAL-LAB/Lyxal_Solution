@@ -77,14 +77,43 @@ DEFINE FUNCTION OVERWRITE fn::calendar_personal_sweep($person: object) -> int {
     RETURN array::len($left);
 } COMMENT "Interne : efface les valeurs d'une personne ($person : { identity, tenant }) dans les agendas qu'elle ne lit plus, un rôle perdu par exemple : nombre d'agendas. Droit de lire ses rôles ; jamais dans une fermeture (« IN » sur un index composé)";
 
+DEFINE FUNCTION OVERWRITE fn::calendar_values_check($v: any) -> object {
+    RETURN fn::validation_fields_execute($v, {
+        personal: { checks: [|$x: any| fn::validation_record($x, "calendar_personal")], required: true },
+        expected: { checks: [|$x: any| fn::validation_integer($x, 1, 9007199254740991)] },
+        size: { checks: [|$x: any| fn::validation_integer($x, 1, 65536)], required: true },
+        content: { checks: [|$x: any| fn::validation_bytes($x, 1, 131072)], required: true },
+        sealed_key: { checks: [|$x: any| fn::validation_required_string($x, 8, 1024), |$x: any| fn::validation_starts_with($x, ["enc:v2:"], true, false)], required: true }
+    }, "reject");
+} COMMENT "Interne : contrôle de ce qu'une personne pose pour elle seule sur un événement ({ personal (identifiant lié à la clé du texte : sa fiche rendue par fn::calendar_object_find, ou une nouvelle), expected (numéro lu ; absent : elle n'avait rien), size (avant chiffrement, 64 Kio au plus), content (texte chiffré), sealed_key })";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_personal_next($person: object, $object: object, $level: string, $values: object) -> object {
+    -- Celles du propriétaire sont dans le texte ; l'événement privé d'un autre ne se modifie en rien
+    IF $level = "owner" { RETURN { code: "CALENDAR_INVALID_PARAMETERS", details: { fields: { object: ["owner"] } } }; };
+    IF $object.privacy != "public" { RETURN { code: "CALENDAR_ACCESS_DENIED", details: {} }; };
+    LET $identity = $person.identity;
+    LET $tenant = $person.tenant;
+    LET $target = $object.id;
+    LET $previous = (SELECT * FROM ONLY calendar_personal WHERE object = $target AND identity = $identity LIMIT 1);
+    -- La clé du texte est liée à la fiche : celle qui est là, ou une nouvelle
+    IF $previous.seq != $values.expected OR (IF $previous == NONE { record::exists($values.personal) } ELSE { $previous.id != $values.personal }) { RETURN { code: "CALENDAR_CHANGED", details: {} }; };
+    LET $next = {
+        tenant: $tenant, identity: $identity, object: $target, collection: $object.collection, size: $values.size, content: $values.content, sealed_key: $values.sealed_key,
+        seq: ((SELECT VALUE personal_seq FROM ONLY calendar_inbox WHERE identity = $identity AND tenant = $tenant LIMIT 1) ?? 0) + 1
+    };
+    LET $refusal = fn::calendar_personal_refusal($previous, $next);
+    RETURN IF $refusal IS NONE { { id: $values.personal, created: $previous == NONE, next: $next } } ELSE { { code: $refusal, details: {} } };
+} COMMENT "Interne : valeurs que $person (niveau $level dans l'agenda) pose sur $object ({ id, collection, privacy }), prêtes à écrire ($values : fn::calendar_values_check) : { id, created, next }, ou { code, details }";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_personal_save($ready: object, $collection: record<calendar_collection>) -> option<object> {
+    LET $next = object::extend($ready.next, { collection: $collection });
+    RETURN IF $ready.created { (CREATE ONLY $ready.id CONTENT $next) } ELSE { (UPDATE ONLY $ready.id MERGE $next) };
+} COMMENT "Interne : écrit ce qu'a préparé fn::calendar_personal_next ($ready), l'événement étant maintenant dans $collection : la fiche, ou NONE";
+
 DEFINE FUNCTION OVERWRITE fn::calendar_personal_set($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         object: { checks: [|$v: any| fn::validation_record($v, "calendar_object")], required: true },
-        personal: { checks: [|$v: any| fn::validation_record($v, "calendar_personal")], required: true },
-        expected: { checks: [|$v: any| fn::validation_integer($v, 1, 9007199254740991)] },
-        size: { checks: [|$v: any| fn::validation_integer($v, 1, 65536)], required: true },
-        content: { checks: [|$v: any| fn::validation_bytes($v, 1, 131072)], required: true },
-        sealed_key: { checks: [|$v: any| fn::validation_required_string($v, 8, 1024), |$v: any| fn::validation_starts_with($v, ["enc:v2:"], true, false)], required: true },
+        values: { checks: [|$v: any| fn::calendar_values_check($v)], required: true },
         person: { checks: [|$v: any| fn::calendar_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
@@ -95,22 +124,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_personal_set($params: object) {
     LET $object = (SELECT id, collection, component, privacy FROM ONLY $p.object);
     LET $collection = IF $object == NONE { NONE } ELSE { fn::calendar_readable($person, [$object.collection], IF $p.person IS NONE { "write" } ELSE { "read" })[0] };
     IF $collection == NONE OR $object.component != "VEVENT" OR ($object.privacy = "secret" AND $collection.level != "owner") { RETURN fn::error_result("CALENDAR_OBJECT_NOT_FOUND", $p.language, {}); };
-    -- Celles du propriétaire sont dans le texte ; l'événement privé d'un autre ne se modifie en rien
-    IF $collection.level = "owner" { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", $p.language, { fields: { object: ["owner"] } }); };
-    IF $object.privacy != "public" { RETURN fn::error_result("CALENDAR_ACCESS_DENIED", $p.language, {}); };
-    LET $identity = $person.identity;
-    LET $tenant = $person.tenant;
-    LET $target = $p.object;
-    LET $previous = (SELECT * FROM ONLY calendar_personal WHERE object = $target AND identity = $identity LIMIT 1);
-    -- La clé du texte est liée à la fiche : celle qui est là, ou une nouvelle
-    IF $previous.seq != $p.expected OR (IF $previous == NONE { record::exists($p.personal) } ELSE { $previous.id != $p.personal }) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
-    LET $next = {
-        tenant: $tenant, identity: $identity, object: $target, collection: $object.collection, size: $p.size, content: $p.content, sealed_key: $p.sealed_key,
-        seq: ((SELECT VALUE personal_seq FROM ONLY calendar_inbox WHERE identity = $identity AND tenant = $tenant LIMIT 1) ?? 0) + 1
-    };
-    LET $refusal = fn::calendar_personal_refusal($previous, $next);
-    IF $refusal IS NOT NONE { RETURN fn::error_result($refusal, $p.language, {}); };
-    LET $saved = IF $previous == NONE { (CREATE ONLY $p.personal CONTENT $next) } ELSE { (UPDATE ONLY $previous.id MERGE $next) };
+    LET $ready = fn::calendar_personal_next($person, $object, $collection.level, $p.values);
+    IF $ready.code IS NOT NONE { RETURN fn::error_result($ready.code, $p.language, $ready.details); };
+    LET $saved = fn::calendar_personal_save($ready, $object.collection);
     IF $saved == NONE { RETURN fn::error_result("CALENDAR_WRITE_FORBIDDEN", $p.language, { table: "calendar_personal" }); };
     RETURN fn::result_ok({ personal: $saved.id, seq: $saved.seq });
-} COMMENT "Écrit ce qu'une personne pose pour elle seule sur l'événement public d'un autre ({ object, personal (identifiant lié à la clé du texte : sa fiche rendue par fn::calendar_object_find, ou une nouvelle), expected (numéro lu ; absent : elle n'avait rien), size (avant chiffrement, 64 Kio au plus), content (texte chiffré), sealed_key }) : { personal, seq }. Compté dans son volume, pas dans celui du propriétaire. CALENDAR_CHANGED : écrit entre-temps ; CALENDAR_OBJECT_NOT_FOUND : inconnu, illisible ou secret ; CALENDAR_ACCESS_DENIED : événement privé ; CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda, ou session système au nom de person ({ identity, tenant }) qui le lit";
+} COMMENT "Écrit ce qu'une personne pose pour elle seule sur l'événement public d'un autre ({ object, values (fn::calendar_values_check) }) : { personal, seq }. Compté dans son volume, pas dans celui du propriétaire. CALENDAR_CHANGED : écrit entre-temps ; CALENDAR_OBJECT_NOT_FOUND : inconnu, illisible ou secret ; CALENDAR_ACCESS_DENIED : événement privé ; CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda, ou session système au nom de person ({ identity, tenant }) qui le lit";

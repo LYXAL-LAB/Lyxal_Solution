@@ -19,7 +19,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_addresses($person: object) -> array {
 DEFINE FUNCTION OVERWRITE fn::calendar_schedule_context($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         person: { checks: [|$v: any| fn::calendar_person_check($v)], required: true },
-        calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)] },
+        calendar: { checks: [|$v: any| fn::calendar_place_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
