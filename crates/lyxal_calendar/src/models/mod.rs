@@ -4,6 +4,7 @@
 //! texte ne les écrit pas dans `Debug`.
 
 mod access;
+mod account;
 mod collection;
 mod feed;
 mod import;
@@ -16,6 +17,10 @@ mod types;
 pub use access::{
     Access, AccessGrantParams, AccessGranted, AccessLevel, AccessListParams, AccessRevokeParams,
     AccessRevoked, SharedCalendar, SharedListParams, SharedSet, SharedSetParams,
+};
+pub use account::{
+    Account, AccountCalendar, AccountChanges, AccountChangesParams, AccountListParams,
+    CalendarMark, CalendarReached,
 };
 pub use collection::{
     Calendar, CalendarCreateParams, CalendarDeleteParams, CalendarDeleted, CalendarGetParams,

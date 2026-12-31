@@ -76,24 +76,36 @@ DEFINE FUNCTION OVERWRITE fn::contacts_account_changes($params: object) {
     });
     -- Suppressions oubliées depuis ce que le client avait, ou numéro inconnu
     IF $states.any(|$one| $one.base > $one.since OR $one.since > $one.seq OR ($one.had > 0 AND $one.had < $one.floor)) { RETURN fn::error_result("CONTACTS_SYNC_TOKEN_EXPIRED", $p.language, {}); };
-    LET $page = array::fold($states.filter(|$one| $one.since < $one.seq), { left: $p.limit, present: [], gone: [], reached: [], more: false }, |$acc, $one| {
-        IF $acc.left = 0 { RETURN object::extend($acc, { more: true }); };
-        LET $book = $one.id;
-        LET $since = $one.since;
-        LET $room = $acc.left + 1;
-        LET $rows = array::concat(
-            (SELECT id, seq, create_seq > $one.base AS arrived, false AS gone FROM contacts_card WHERE book = $book AND seq > $since ORDER BY seq LIMIT $room),
-            (SELECT card AS id, seq, true AS gone FROM contacts_tombstone WHERE book = $book AND seq > $since AND card IS NOT NONE ORDER BY seq LIMIT $room)
-        );
-        LET $sorted = (SELECT * FROM $rows ORDER BY seq);
-        LET $cut = array::len($sorted) > $acc.left;
-        LET $kept = array::slice($sorted, 0, $acc.left);
-        RETURN {
-            left: $acc.left - array::len($kept), more: $acc.more OR $cut,
-            present: array::concat($acc.present, $kept.filter(|$row| !$row.gone)), gone: array::concat($acc.gone, $kept.filter(|$row| $row.gone).id),
-            reached: array::append($acc.reached, { id: $book, seq: IF $cut { array::last($kept).seq } ELSE { $one.seq } })
-        };
+    -- Un carnet entier tient dans la page si son numéro n'a pas avancé de plus que la place restante : une fiche par numéro
+    -- au plus. Le premier qui n'y tient pas est lu à part, borné, et clôt la page : dans une fermeture, LIMIT ne borne pas la lecture
+    LET $moved = $states.filter(|$one| $one.since < $one.seq);
+    LET $fit = array::fold($moved, { left: $p.limit, count: 0, open: true }, |$acc, $one| {
+        LET $left = $acc.left - ($one.seq - $one.since);
+        RETURN IF $acc.open AND $left >= 0 { { left: $left, count: $acc.count + 1, open: true } } ELSE { object::extend($acc, { open: false }) };
     });
+    LET $whole = array::slice($moved, 0, $fit.count);
+    LET $large = IF $fit.left > 0 { $moved[$fit.count] } ELSE { NONE };
+    LET $place = $large.id;
+    LET $since = $large.since;
+    LET $base = $large.base;
+    LET $room = $fit.left + 1;
+    LET $rows = IF $large == NONE { [] } ELSE { array::concat(
+        (SELECT id, seq, create_seq > $base AS arrived, false AS gone FROM contacts_card WHERE book = $place AND seq > $since ORDER BY seq LIMIT $room),
+        (SELECT card AS id, seq, true AS gone FROM contacts_tombstone WHERE book = $place AND seq > $since AND card IS NOT NONE ORDER BY seq LIMIT $room)
+    ) };
+    LET $sorted = (SELECT * FROM $rows ORDER BY seq);
+    LET $cut = array::len($sorted) > $fit.left;
+    LET $kept = array::slice($sorted, 0, $fit.left);
+    LET $parts = $whole.map(|$one| array::concat(
+        (SELECT id, seq, create_seq > $one.base AS arrived, false AS gone FROM contacts_card WHERE book = $one.id AND seq > $one.since),
+        (SELECT card AS id, seq, true AS gone FROM contacts_tombstone WHERE book = $one.id AND seq > $one.since AND card IS NOT NONE)
+    ));
+    LET $all = array::concat(array::flatten($parts), $kept);
+    LET $page = {
+        present: $all.filter(|$row| !$row.gone), gone: $all.filter(|$row| $row.gone).id,
+        reached: array::concat($whole.map(|$one| { id: $one.id, seq: $one.seq }), IF $large == NONE { [] } ELSE { [{ id: $place, seq: IF $cut { array::last($kept).seq } ELSE { $large.seq } }] }),
+        more: $cut OR array::len($moved) > $fit.count + (IF $large == NONE { 0 } ELSE { 1 })
+    };
     LET $arrived = $page.present.filter(|$row| $row.arrived).id;
     -- Encore dans un carnet du compte : dite de ce côté-là
     LET $gone = array::distinct($page.gone);

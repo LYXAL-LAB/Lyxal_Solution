@@ -64,7 +64,7 @@ DEFINE FIELD OVERWRITE create_seq ON TABLE calendar_object
     TYPE int
     DEFAULT $this.seq
     ASSERT $value >= 1 AND $value <= $this.seq
-    COMMENT "Numéro de son arrivée dans l'agenda actuel : ce qu'un client JMAP n'a pas encore reçu ; vérifié par la garde";
+    COMMENT "Numéro de son arrivée dans l'agenda actuel, ou de son changement de composant : ce qu'un client JMAP n'a pas encore reçu ; vérifié par la garde";
 
 DEFINE FIELD OVERWRITE size ON TABLE calendar_object
     TYPE int

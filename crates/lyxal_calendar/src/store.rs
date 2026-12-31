@@ -117,6 +117,16 @@ impl CalendarStore {
         self.call_fn("calendar_changes", params).await
     }
 
+    /// `fn::calendar_account_list`.
+    pub async fn account_list(&self, params: AccountListParams) -> Call<Vec<Account>> {
+        self.call_fn("calendar_account_list", params).await
+    }
+
+    /// `fn::calendar_account_changes`.
+    pub async fn account_changes(&self, params: AccountChangesParams) -> Call<AccountChanges> {
+        self.call_fn("calendar_account_changes", params).await
+    }
+
     /// `fn::calendar_object_put`.
     pub(crate) async fn object_put(&self, params: ObjectPutParams) -> Call<ObjectWritten> {
         self.call_fn_replayed(REPLAY, "calendar_object_put", params)

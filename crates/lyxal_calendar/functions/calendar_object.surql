@@ -13,6 +13,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_store($collection: object, $previo
     LET $seq = $collection.seq + 1;
     LET $next = {
         tenant: $collection.tenant, collection: $collection.id, name: $p.name, uid: $p.uid, component: $p.component, seq: $seq,
+        create_seq: IF $previous.component = $p.component { $previous.create_seq } ELSE { $seq },
         schedule_seq: IF !$p.scheduling { NONE } ELSE IF $p.answers == true { $previous.schedule_seq ?? $seq } ELSE { $seq },
         size: $p.size, starts_at: $p.starts_at, ends_at: $p.ends_at, recurring: $p.recurring, alarm: $p.alarm
     };

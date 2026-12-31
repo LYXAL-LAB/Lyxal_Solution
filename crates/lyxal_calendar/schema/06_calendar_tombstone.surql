@@ -41,7 +41,7 @@ DEFINE FIELD OVERWRITE name ON TABLE calendar_tombstone
 DEFINE FIELD OVERWRITE object ON TABLE calendar_tombstone
     TYPE option<record<calendar_object>>
     READONLY
-    COMMENT "Ce qui a quitté l'agenda (JMAP) ; absent pour un simple renommage";
+    COMMENT "Événement qui a quitté l'agenda ou n'est plus un événement (JMAP) ; absent pour un simple renommage, une tâche ou une note";
 
 DEFINE FIELD OVERWRITE create_seq ON TABLE calendar_tombstone
     TYPE option<int>

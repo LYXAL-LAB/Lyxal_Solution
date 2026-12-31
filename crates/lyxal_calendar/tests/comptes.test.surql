@@ -181,7 +181,7 @@ UPSERT passe:marques SET zero = fn::essai_marques();
         AND $first.created == [calendar_object:c6] AND $first.reached == [{ id: $marks[0].id, seq: $marks[0].since + 1 }];
 };
 
--- test: tâche : ni créée ni modifiée ; un événement devenu tâche est supprimé pour JMAP
+-- test: tâche : ni créée ni modifiée ; un événement devenu tâche est supprimé pour JMAP, puis modifié ou créé s'il redevient événement
 -- en tant que: jean
 {
     LET $marks = fn::essai_marques();
@@ -191,9 +191,15 @@ UPSERT passe:marques SET zero = fn::essai_marques();
     LET $later = fn::essai_marques();
     fn::essai_ecrit("a", "e.ics", calendar_object:t2, "VTODO");
     LET $turned = fn::essai_depuis($later);
+    LET $between = fn::essai_marques();
+    LET $stone = (SELECT name, create_seq FROM calendar_tombstone WHERE object = calendar_object:t2);
+    fn::essai_ecrit("a", "e.ics", calendar_object:t2, "VEVENT");
+    LET $again = [fn::essai_depuis($later), fn::essai_depuis($between), fn::essai_depuis($marks)];
     fn::calendar_object_delete({ calendar: "a", name: "tache.ics" });
     fn::calendar_object_delete({ calendar: "a", name: "e.ics" });
-    RETURN $new == { created: [calendar_object:t2], updated: [], destroyed: [], more: false } AND $turned == { created: [], updated: [], destroyed: [calendar_object:t2], more: false };
+    RETURN $new == { created: [calendar_object:t2], updated: [], destroyed: [], more: false } AND $turned == { created: [], updated: [], destroyed: [calendar_object:t2], more: false }
+        AND $stone == [{ name: NONE, create_seq: $later[0].since }]
+        AND $again == [{ created: [], updated: [calendar_object:t2], destroyed: [], more: false }, { created: [calendar_object:t2], updated: [], destroyed: [], more: false }, { created: [calendar_object:t2], updated: [], destroyed: [], more: false }];
 };
 
 -- test: numéros inconnus, doublons et entrées fausses

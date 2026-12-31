@@ -125,6 +125,16 @@ impl ContactsStore {
         self.call_fn("contacts_changes", params).await
     }
 
+    /// `fn::contacts_account_list`.
+    pub async fn account_list(&self, params: AccountListParams) -> Call<Vec<Account>> {
+        self.call_fn("contacts_account_list", params).await
+    }
+
+    /// `fn::contacts_account_changes`.
+    pub async fn account_changes(&self, params: AccountChangesParams) -> Call<AccountChanges> {
+        self.call_fn("contacts_account_changes", params).await
+    }
+
     /// `fn::contacts_card_put`.
     pub(crate) async fn card_put(&self, params: CardPutParams) -> Call<CardWritten> {
         self.call_fn_replayed(REPLAY, "contacts_card_put", params)

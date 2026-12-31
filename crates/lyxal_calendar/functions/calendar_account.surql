@@ -78,34 +78,42 @@ DEFINE FUNCTION OVERWRITE fn::calendar_account_changes($params: object) {
     });
     -- Suppressions oubliées depuis ce que le client avait, ou numéro inconnu
     IF $states.any(|$one| $one.base > $one.since OR $one.since > $one.seq OR ($one.had > 0 AND $one.had < $one.floor)) { RETURN fn::error_result("CALENDAR_SYNC_TOKEN_EXPIRED", $p.language, {}); };
-    LET $page = array::fold($states.filter(|$one| $one.since < $one.seq), { left: $p.limit, present: [], gone: [], reached: [], more: false }, |$acc, $one| {
-        IF $acc.left = 0 { RETURN object::extend($acc, { more: true }); };
-        LET $collection = $one.id;
-        LET $since = $one.since;
-        LET $room = $acc.left + 1;
-        LET $rows = array::concat(
-            (SELECT id, seq, create_seq > $one.base AS arrived, component = "VEVENT" AS shown, false AS gone FROM calendar_object WHERE collection = $collection AND seq > $since ORDER BY seq LIMIT $room),
-            (SELECT object AS id, seq, true AS gone FROM calendar_tombstone WHERE collection = $collection AND seq > $since AND object IS NOT NONE ORDER BY seq LIMIT $room)
-        );
-        LET $sorted = (SELECT * FROM $rows ORDER BY seq);
-        LET $cut = array::len($sorted) > $acc.left;
-        LET $kept = array::slice($sorted, 0, $acc.left);
-        RETURN {
-            left: $acc.left - array::len($kept), more: $acc.more OR $cut,
-            present: array::concat($acc.present, $kept.filter(|$row| !$row.gone)), gone: array::concat($acc.gone, $kept.filter(|$row| $row.gone).id),
-            reached: array::append($acc.reached, { id: $collection, seq: IF $cut { array::last($kept).seq } ELSE { $one.seq } })
-        };
+    -- Un agenda entier tient dans la page si son numéro n'a pas avancé de plus que la place restante : un objet par numéro
+    -- au plus. Le premier qui n'y tient pas est lu à part, borné, et clôt la page : dans une fermeture, LIMIT ne borne pas la lecture
+    LET $moved = $states.filter(|$one| $one.since < $one.seq);
+    LET $fit = array::fold($moved, { left: $p.limit, count: 0, open: true }, |$acc, $one| {
+        LET $left = $acc.left - ($one.seq - $one.since);
+        RETURN IF $acc.open AND $left >= 0 { { left: $left, count: $acc.count + 1, open: true } } ELSE { object::extend($acc, { open: false }) };
     });
-    LET $shown = $page.present.filter(|$row| $row.shown);
-    -- JMAP ne rend que des événements : ce qui n'en est pas, ou plus un, est dit supprimé à qui pouvait l'avoir
-    LET $other = $page.present.filter(|$row| !$row.shown);
-    LET $arrived = $shown.filter(|$row| $row.arrived).id;
-    LET $changed = $other.filter(|$row| $row.arrived).id;
-    -- Encore dans un agenda du compte : dit de ce côté-là
+    LET $whole = array::slice($moved, 0, $fit.count);
+    LET $large = IF $fit.left > 0 { $moved[$fit.count] } ELSE { NONE };
+    LET $place = $large.id;
+    LET $since = $large.since;
+    LET $base = $large.base;
+    LET $room = $fit.left + 1;
+    LET $rows = IF $large == NONE { [] } ELSE { array::concat(
+        (SELECT id, seq, create_seq > $base AS arrived, false AS gone FROM calendar_object WHERE collection = $place AND component = "VEVENT" AND seq > $since ORDER BY seq LIMIT $room),
+        (SELECT object AS id, seq, true AS gone FROM calendar_tombstone WHERE collection = $place AND seq > $since AND object IS NOT NONE ORDER BY seq LIMIT $room)
+    ) };
+    LET $sorted = (SELECT * FROM $rows ORDER BY seq);
+    LET $cut = array::len($sorted) > $fit.left;
+    LET $kept = array::slice($sorted, 0, $fit.left);
+    LET $parts = $whole.map(|$one| array::concat(
+        (SELECT id, seq, create_seq > $one.base AS arrived, false AS gone FROM calendar_object WHERE collection = $one.id AND component = "VEVENT" AND seq > $one.since),
+        (SELECT object AS id, seq, true AS gone FROM calendar_tombstone WHERE collection = $one.id AND seq > $one.since AND object IS NOT NONE)
+    ));
+    LET $all = array::concat(array::flatten($parts), $kept);
+    LET $page = {
+        present: $all.filter(|$row| !$row.gone), gone: $all.filter(|$row| $row.gone).id,
+        reached: array::concat($whole.map(|$one| { id: $one.id, seq: $one.seq }), IF $large == NONE { [] } ELSE { [{ id: $place, seq: IF $cut { array::last($kept).seq } ELSE { $large.seq } }] }),
+        more: $cut OR array::len($moved) > $fit.count + (IF $large == NONE { 0 } ELSE { 1 })
+    };
+    LET $arrived = $page.present.filter(|$row| $row.arrived).id;
+    -- Encore un événement d'un agenda du compte : dit de ce côté-là
     LET $gone = array::distinct($page.gone);
-    LET $absent = array::complement($gone, (SELECT VALUE id FROM $gone WHERE collection IN $ids));
+    LET $absent = array::complement($gone, (SELECT VALUE id FROM $gone WHERE collection IN $ids AND component = "VEVENT"));
     -- Ce que le client avait se lit sur toutes les pierres tombales de l'objet, pas seulement celles de cette page
-    LET $asked = IF $states.any(|$one| $one.base > 0) { array::concat($arrived, $changed, $absent) } ELSE { $absent };
+    LET $asked = IF $states.any(|$one| $one.base > 0) { array::concat($arrived, $absent) } ELSE { $absent };
     LET $stones = $asked.map(|$id| (SELECT object, collection, seq, create_seq FROM calendar_tombstone WHERE object = $id)).flatten();
     LET $places = array::distinct($stones.collection);
     LET $marks = $states.filter(|$one| $one.id IN $places).map(|$one| {
@@ -114,11 +122,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_account_changes($params: object) {
     });
     LET $known = array::flatten($marks.known);
     RETURN fn::result_ok({
-        created: array::complement($arrived, $known), updated: array::concat($shown.filter(|$row| !$row.arrived).id, array::intersect($arrived, $known)),
-        destroyed: array::concat(array::intersect($absent, array::flatten($marks.received)), $other.filter(|$row| !$row.arrived).id, array::intersect($changed, $known)),
-        reached: $page.reached, more: $page.more
+        created: array::complement($arrived, $known), updated: array::concat($page.present.filter(|$row| !$row.arrived).id, array::intersect($arrived, $known)),
+        destroyed: array::intersect($absent, array::flatten($marks.received)), reached: $page.reached, more: $page.more
     });
-} COMMENT "Changements des événements d'un compte ({ calendars : [{ id, since (numéro reçu), base (numéro du début : celui de l'état d'où est partie une suite de pages, 0 pour un agenda neuf) }] (1 000 au plus), initial : agendas dont le client n'a rien, limit (500 ; 5 000 au plus) }) : { created, updated, destroyed (identifiants), reached : [{ id, seq }] (agendas qui ont avancé : leur prochain since), more (rappeler avec les mêmes base ; à la fin, base = since) }. calendars et initial donnent tous les agendas du compte : un objet déplacé de l'un à l'autre est modifié. Une tâche ou une note n'est jamais créée ni modifiée, mais peut être dite supprimée. Une page peut être vide. CALENDAR_NOT_FOUND : un agenda n'est plus lisible ; CALENDAR_SYNC_TOKEN_EXPIRED : suppressions oubliées depuis, ou numéro inconnu. Droit : écrire dans chaque agenda, ou session système au nom de person ({ identity, tenant })";
+} COMMENT "Changements des événements d'un compte ({ calendars : [{ id, since (numéro reçu), base (numéro du début : celui de l'état d'où est partie une suite de pages, 0 pour un agenda neuf) }] (1 000 au plus), initial : agendas dont le client n'a rien, limit (500 ; 5 000 au plus) }) : { created, updated, destroyed (identifiants), reached : [{ id, seq }] (agendas qui ont avancé : leur prochain since), more (rappeler avec les mêmes base ; à la fin, base = since) }. calendars et initial donnent tous les agendas du compte : un objet déplacé de l'un à l'autre est modifié. Les tâches et les notes ne sont jamais dites ; un événement qui en devient une est supprimé. Une page peut être vide. CALENDAR_NOT_FOUND : un agenda n'est plus lisible ; CALENDAR_SYNC_TOKEN_EXPIRED : suppressions oubliées depuis, ou numéro inconnu. Droit : écrire dans chaque agenda, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_find($params: object) {
     LET $report = fn::validation_fields_execute($params, {

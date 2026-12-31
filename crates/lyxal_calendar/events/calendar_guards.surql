@@ -28,7 +28,7 @@ THEN {
     LET $refusal = IF $after == NONE { NONE } ELSE { fn::calendar_object_refusal($before, $after) };
     IF $refusal IS NOT NONE { THROW $refusal; };
     -- Numéro d'arrivée : celui de l'écriture qui l'a fait entrer dans son agenda
-    LET $arrival = IF $after == NONE { NONE } ELSE IF $before != NONE AND $before.collection = $after.collection { $before.create_seq } ELSE { $after.seq };
+    LET $arrival = IF $after == NONE { NONE } ELSE IF $before != NONE AND $before.collection = $after.collection AND $before.component = $after.component { $before.create_seq } ELSE { $after.seq };
     IF $after.create_seq != $arrival { THROW "CALENDAR_WRITE_FORBIDDEN"; };
     fn::calendar_object_apply($before, $after);
 };
