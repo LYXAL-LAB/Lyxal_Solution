@@ -1,0 +1,164 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "orchestration_id": "orchestration_0664hyh918hr1gnzka9py5t62nrc0e1q"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.14/orchestrations/view",
+    "query": {
+      "orchestration_id": "orchestration_0664hyh918hr1gnzka9py5t62nrc0e1q"
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "orchestration_0664hyh918hr1gnzka9py5t62nrc0e1q",
+      "type": "campaign",
+      "name": "Soldes d'été",
+      "status": "running",
+      "source": "dashboard",
+      "labels": [
+        "LABEL1",
+        "LABEL2"
+      ],
+      "created_date": "2026-03-18T09:15:00Z",
+      "updated_date": "2026-04-12T16:40:00Z",
+      "start_time": "2026-04-20T14:00:00Z",
+      "channels": [
+        "push"
+      ],
+      "platforms": [
+        "ios",
+        "android",
+        "web"
+      ],
+      "targeting": {
+        "languages": [
+          "fr"
+        ],
+        "regions": [
+          "FR"
+        ],
+        "query": {
+          "firstname": {
+            "$eq": "Jane"
+          }
+        }
+      },
+      "messages": [
+        {
+          "push_content": {
+            "title": "The campaign title",
+            "body": "The campaign body",
+            "media": {
+              "picture": "https://example.com/picture.png"
+            },
+            "ios": {
+              "deeplink": "https://example.com/ios",
+              "custom_payload": "{\"tag\": \"wake up push\", \"landing_screen\": \"greeting\"}"
+            },
+            "android": {
+              "deeplink": "https://example.com/android",
+              "custom_payload": "{\"tag\": \"wake up push\", \"landing_screen\": \"greeting\"}",
+              "media": {
+                "icon": "https://example.com/android/icon.png"
+              },
+              "collapse_key": {
+                "enabled": true,
+                "key": "default"
+              }
+            },
+            "web": {
+              "deeplink": "https://example.com/web",
+              "media": {
+                "icon": "https://example.com/web/icon.png"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "orchestration_0664hyh918hr1gnzka9py5t62nrc0e1q",
+    "type": "campaign",
+    "name": "Soldes d'été",
+    "status": "running",
+    "source": "dashboard",
+    "labels": [
+      "LABEL1",
+      "LABEL2"
+    ],
+    "created_date": "2026-03-18T09:15:00Z",
+    "updated_date": "2026-04-12T16:40:00Z",
+    "start_time": "2026-04-20T14:00:00Z",
+    "channels": [
+      "push"
+    ],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "targeting": {
+      "languages": [
+        "fr"
+      ],
+      "regions": [
+        "FR"
+      ],
+      "query": {
+        "firstname": {
+          "$eq": "Jane"
+        }
+      }
+    },
+    "messages": [
+      {
+        "push_content": {
+          "title": "The campaign title",
+          "body": "The campaign body",
+          "media": {
+            "picture": "https://example.com/picture.png"
+          },
+          "ios": {
+            "deeplink": "https://example.com/ios",
+            "custom_payload": "{\"tag\": \"wake up push\", \"landing_screen\": \"greeting\"}"
+          },
+          "android": {
+            "deeplink": "https://example.com/android",
+            "custom_payload": "{\"tag\": \"wake up push\", \"landing_screen\": \"greeting\"}",
+            "media": {
+              "icon": "https://example.com/android/icon.png"
+            },
+            "collapse_key": {
+              "enabled": true,
+              "key": "default"
+            }
+          },
+          "web": {
+            "deeplink": "https://example.com/web",
+            "media": {
+              "icon": "https://example.com/web/icon.png"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

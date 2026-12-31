@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "limit": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.14/audiences/list",
+    "query": {
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "audiences": [
+        {
+          "name": "exemple",
+          "display_name": "exemple",
+          "type": "CUSTOM_IDS",
+          "nb_ids": 1,
+          "indexing_state": "APPLIED",
+          "created": "2023-08-12T22:30:05Z",
+          "updated": "2023-08-12T22:30:05Z"
+        }
+      ],
+      "count": 4012,
+      "has_more": true,
+      "next_from": "exemple"
+    }
+  },
+  "output": {
+    "list": [
+      {
+        "name": "exemple",
+        "display_name": "exemple",
+        "type": "CUSTOM_IDS",
+        "nb_ids": 1,
+        "indexing_state": "APPLIED",
+        "created": "2023-08-12T22:30:05Z",
+        "updated": "2023-08-12T22:30:05Z"
+      }
+    ]
+  },
+  "next": {
+    "from": "exemple"
+  }
+}
