@@ -3467,6 +3467,20 @@ class LotC10B(unittest.TestCase):
         self.assertEqual((case["input"]["data"], case["request"]["body_json"]["data"]), ({"nom": "un"}, [{"nom": "un"}]))
         self.assertIn("lignes", self.refused(spec, self.with_settings('[inputs]\nsingle_items = ["data", "lignes"]')))
 
+    def test_one_item_of_a_root_list(self):
+        """[inputs] single_root (Beds24) : propriétés de l'élément en entrées, liste d'un élément
+        dans le corps, refus de l'élément lu par success_code ; réglage sans effet refusé."""
+        item = {"type": "object", "properties": {"nom": {"type": "string"}}}
+        spec = self.with_body({"application/json": {"schema": {"type": "array", "items": item}, "example": [{"nom": "un"}, {"nom": "deux"}]}})
+        spec["paths"]["/v1/widgets"]["post"]["responses"] = {"200": {"description": "ok", "content": {"application/json": {
+            "schema": {"type": "array", "items": {"type": "object", "properties": {"success": {"type": "boolean"}}}}}}}}
+        errors = '[errors.operations]\nwidget_create = { style = "success_code", code = "/0/success", success = true }\n\n'
+        _, operations, cases = self.generated(spec, self.with_settings(errors + "[inputs]\nsingle_root = true"))
+        create, case = operations["widget_create"], cases["widget_create.json"]
+        self.assertEqual((create["http"]["body"]["json"], list(create["input"]["fields"])), ([{"nom": "input.nom"}], ["nom"]))
+        self.assertEqual((case["input"], case["request"]["body_json"], case["response"]["body"]), ({"nom": "un"}, [{"nom": "un"}], [{"success": True}]))
+        self.assertIn("single_root", self.refused(copy.deepcopy(MINIMAL), self.with_settings("[inputs]\nsingle_root = true")))
+
     def test_query_parameter_omitted_from_one_operation(self):
         """[inputs] query_omitted « opération:nom » : le nom revient à la propriété du corps ; membre
         d'un filtre deepObject ; opération inconnue refusée."""

@@ -3543,6 +3543,8 @@ class Operation:
         self.json_api: dict | None = None
         # Listes du corps ramenées à un seul élément ([inputs] single_items)
         self.single_items: set[str] = set()
+        # Corps qui est une liste, ramené à un seul élément ([inputs] single_root)
+        self.single_root = False
         found, self.body_example = (True, media["example"]) if "example" in media else (False, None)
         if not found and isinstance(media.get("examples"), dict) and media["examples"]:
             first = spec.resolve(next(iter(media["examples"].values())))
@@ -3688,6 +3690,7 @@ class Generator:
         # Opérations dont des propriétés de corps ont été écartées ([inputs.body_omitted])
         self.body_omitted_used: set[str] = set()
         self.single_items_used: set[str] = set()
+        self.single_root_used = False
         # Propriétés marquées gardées pour une opération ([inputs.keep_marked."<méthode> <chemin>"] :
         # { <propriété> = "required" | "optional" } ; navigations que le fournisseur exige ou
         # accepte à la création, members d'une conversation de Microsoft Graph) et liaisons OData
@@ -4393,6 +4396,7 @@ class Generator:
                 self.add_list_query(operation)
                 self.type_bare_path_parameters(operation)
                 self.flatten_json_api(operation)
+                self.single_root(operation)
                 self.omit_body_properties(operation)
                 self.shape_body(operation)
                 self.form_texts(operation)
@@ -4674,6 +4678,25 @@ class Generator:
             self.spec.form_texts_used.add(name)
             self.ctx.note("inputs", f"{key} : {path}.{name} donné en texte JSON (réglages [inputs] form_texts)")
         return {**node, "properties": out}
+
+    def single_root(self, operation: Operation) -> None:
+        """Corps JSON qui est une liste d'objets, ramené à un seul élément ([inputs] single_root =
+        true, lot P9, Beds24 : `[ { … } ]` dont le résultat est rendu par élément) : les entrées
+        sont les propriétés de l'élément, le gabarit du corps écrit la liste, et le refus de
+        l'élément se lit par success_code (`/0/success`). Jamais utilisé : la génération s'arrête."""
+        wanted = (self.settings.get("inputs") or {}).get("single_root", False)
+        if not isinstance(wanted, bool):
+            raise GenerateError("[inputs] single_root : true ou false attendu")
+        if not wanted or operation.body_media != "application/json" or operation.body_schema.get("type") != "array":
+            return
+        item = self.spec.flatten(operation.body_schema.get("items") or {})[0]
+        if not item.get("properties"):
+            return
+        example = operation.body_example
+        operation.body_schema = {**item, "type": "object"}
+        operation.body_example = example[0] if isinstance(example, list) and example else None
+        operation.single_root = self.single_root_used = True
+        self.ctx.note("inputs", f"{operation.key} : liste ramenée à un seul élément par appel (réglages [inputs] single_root)")
 
     def single_items(self, operation: Operation) -> None:
         """Listes d'un corps JSON ramenées à un seul élément ([inputs] single_items = ["data"], lot
@@ -5583,6 +5606,8 @@ class Generator:
                     if shape["id"]:
                         shape = {**shape, "id": f"input.{inputs[('path', shape['id'])]}"}
                     template = json_api_envelope(shape, template, template=True)
+                if operation.single_root:
+                    template = [template]
                 http["body"] = {"encoder": "form_brackets", "value": template} if brackets else {"form": template} if form else {"json": template}
         if self.unauthenticated(operation):
             http["auth"] = "none"
@@ -5942,6 +5967,9 @@ class Generator:
         if isinstance(body, dict) and errors.get("style") == "success_code":
             # Code rendu dans un succès : la réponse réussie du cas porte la valeur de réussite
             pointer_set(body, errors["code"], errors["success"])
+        elif isinstance(body, list) and body and isinstance(body[0], dict) and errors.get("style") == "success_code" and errors["code"].startswith("/0/"):
+            # Résultat rendu par élément, un seul élément envoyé ([inputs] single_root)
+            pointer_set(body[0], errors["code"][2:], errors["success"])
         if isinstance(body, dict) and pagination:
             if pagination.get("total"):
                 # Total d'une liste non vide : assez grand pour que le cas annonce une page suivante
@@ -6033,6 +6061,8 @@ class Generator:
                 if operation.json_api:
                     shape = operation.json_api
                     request["body_json"] = json_api_envelope({**shape, "id": shape["id"] and values[model["path"][shape["id"]]]}, request["body_json"])
+                if operation.single_root:
+                    request["body_json"] = [request["body_json"]]
         elif model["body_kind"] == "graphql":
             # Corps GraphQL envoyé : { query, variables (absentes omises), operationName }
             headers["content-type"] = "application/json"
@@ -6476,6 +6506,8 @@ class Generator:
         unknown_scoped = sorted(q for q in scoped if q.split(":", 1)[0] not in set(names.values()))
         if unknown_scoped:
             raise GenerateError(f"[inputs] query_omitted : opérations inconnues ou exclues : {', '.join(unknown_scoped)}")
+        if (self.settings.get("inputs") or {}).get("single_root") and not self.single_root_used:
+            raise GenerateError("[inputs] single_root : aucun corps qui soit une liste d'objets")
         unknown_items = sorted(set((self.settings.get("inputs") or {}).get("single_items") or []) - self.single_items_used)
         if unknown_items:
             raise GenerateError(f"[inputs] single_items : aucune liste de ce nom dans un corps JSON : {', '.join(unknown_items)}")
