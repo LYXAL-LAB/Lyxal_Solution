@@ -58,6 +58,7 @@ comprise. L'hôte tient ce compte lui-même :
 * une session va sur la connexion la moins chargée ; quand toutes ont leurs `person_sessions` places
   prises, une autre s'ouvre, jusqu'à `person_connections` ; au-delà, `open` rend aussitôt
   `PersonSessionError::Full`, que l'hôte traduit dans chaque protocole ;
+* une connexion s'ouvre dans sa propre tâche : un client qui cesse d'avancer ne retient pas les autres ;
 * la place est rendue avec la dernière copie de la `PersonSession` ou du store qui l'a reçue, quelle que
   soit la fin : normale, abandon, `panic`. Ne jamais cloner le client lui-même (`Surreal::clone`) : ce
   serait une session hors du compte ;

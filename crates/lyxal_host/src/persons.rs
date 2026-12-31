@@ -331,6 +331,18 @@ impl PersonSessions {
         if let Some(place) = self.free(false) {
             return Ok(place);
         }
+        // Dans sa propre tâche : un client qui cesse d'avancer ne retient pas le verrou de tous
+        let mut opening = JoinSet::new();
+        let persons = self.clone();
+        opening.spawn(async move { persons.place_on_new_link().await });
+        match opening.join_next().await {
+            Some(Ok(place)) => place,
+            Some(Err(error)) => Err(PersonSessionError::Unavailable(error.to_string())),
+            None => Err(PersonSessionError::Timeout),
+        }
+    }
+
+    async fn place_on_new_link(&self) -> Result<Place, PersonSessionError> {
         let _opening = self.shared.opening.lock().await;
         if let Some(place) = self.free(false) {
             return Ok(place);

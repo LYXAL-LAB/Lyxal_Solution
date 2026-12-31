@@ -625,6 +625,31 @@ async fn an_embedded_database_gives_a_session_only_with_a_valid_token() {
     assert_eq!(seen(database.fixed()).await.expect("système").1, 1);
 }
 
+/// Une ouverture que son client n'avance plus, arrêtée pendant qu'une connexion s'ouvre, ne retient
+/// personne.
+#[tokio::test]
+async fn a_stalled_opening_holds_nobody() {
+    let server = server(false).await;
+    let (relay, database) = pooled(&server, 1, 4).await;
+    let ana = token(&database, "long", "ana").await;
+    let _first = open(&database, &ana, 1).await;
+    let before = relay.accepted.load(Ordering::SeqCst);
+    let mut stalled = Box::pin(database.persons().open(&ana));
+    while relay.accepted.load(Ordering::SeqCst) == before {
+        assert!(futures::poll!(stalled.as_mut()).is_pending());
+        tokio::time::sleep(Duration::from_millis(1)).await;
+    }
+    let started = Instant::now();
+    let _second = open(&database, &ana, 1).await;
+    assert!(started.elapsed() < Duration::from_secs(2));
+    drop(stalled);
+    let deadline = Instant::now() + Duration::from_secs(2);
+    while counts(&database).1 != 2 {
+        assert!(Instant::now() < deadline, "{:?}", counts(&database));
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+}
+
 /// Mesure, à lancer à la main : une seule connexion clonée sans compte (`LYXAL_ONE=1`), ou les
 /// connexions de [`PersonSessions`], avec 1, 250 et 1 000 sessions ouvertes.
 ///
