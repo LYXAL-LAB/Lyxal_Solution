@@ -566,6 +566,18 @@ pub const UPS: EmbeddedPackage = embedded!("ups");
 pub const EBAY: EmbeddedPackage = embedded!("ebay");
 /// Connecteur Colissimo (étiquettes, documents douaniers et bordereaux de La Poste, lot P11).
 pub const COLISSIMO: EmbeddedPackage = embedded!("colissimo");
+/// Connecteur smsmode (SMS, RCS et réponses reçues, lot P12).
+pub const SMSMODE: EmbeddedPackage = embedded!("smsmode");
+/// Connecteur La Growth Machine (prospection sur plusieurs canaux, lot P12).
+pub const LA_GROWTH_MACHINE: EmbeddedPackage = embedded!("la_growth_machine");
+/// Connecteur Octopush (SMS et messages vocaux, lot P12).
+pub const OCTOPUSH: EmbeddedPackage = embedded!("octopush");
+/// Connecteur Batch (campagnes et profils de l’engagement client, lot P12).
+pub const BATCH: EmbeddedPackage = embedded!("batch");
+/// Connecteur systeme.io (contacts, formations et tunnels de vente, lot P12).
+pub const SYSTEME_IO: EmbeddedPackage = embedded!("systeme_io");
+/// Connecteur Customer.io (messages automatisés et données des personnes, lot P12).
+pub const CUSTOMER_IO: EmbeddedPackage = embedded!("customer_io");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -756,6 +768,12 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     UPS,
     EBAY,
     COLISSIMO,
+    SMSMODE,
+    LA_GROWTH_MACHINE,
+    OCTOPUSH,
+    BATCH,
+    SYSTEME_IO,
+    CUSTOMER_IO,
 ];
 
 /// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux

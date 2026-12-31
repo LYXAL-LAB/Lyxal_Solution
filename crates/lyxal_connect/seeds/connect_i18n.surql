@@ -5302,3 +5302,195 @@ IF !record::exists(i18n_translation:["connect.colissimo.description", "fr", "ins
 IF !record::exists(i18n_translation:["connect.colissimo.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.colissimo.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.colissimo.description⟩, locale: i18n_locale:⟨en⟩, text: "Shipping labels, customs declarations, handover sheets and mailbox returns", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Étiquettes de transport, déclarations douanières, bordereaux de dépôt et retours en boîte aux lettres"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+-- Lot P12 (marketing et messages)
+
+IF !record::exists(i18n_key:⟨connect.smsmode.name⟩) THEN (
+    CREATE i18n_key:⟨connect.smsmode.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "smsmode.name", full_key: "connect.smsmode.name", description: "Nom du connecteur smsmode", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smsmode.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smsmode.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.smsmode.name⟩, locale: i18n_locale:⟨fr⟩, text: "smsmode", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("smsmode"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smsmode.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smsmode.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.smsmode.name⟩, locale: i18n_locale:⟨en⟩, text: "smsmode", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("smsmode"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.smsmode.description⟩) THEN (
+    CREATE i18n_key:⟨connect.smsmode.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "smsmode.description", full_key: "connect.smsmode.description", description: "Description du connecteur smsmode", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smsmode.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smsmode.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.smsmode.description⟩, locale: i18n_locale:⟨fr⟩, text: "Envoyer des SMS et des messages RCS, suivre leur remise et recevoir les réponses.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer des SMS et des messages RCS, suivre leur remise et recevoir les réponses."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smsmode.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smsmode.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.smsmode.description⟩, locale: i18n_locale:⟨en⟩, text: "Send SMS and RCS messages, track their delivery and receive replies.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer des SMS et des messages RCS, suivre leur remise et recevoir les réponses."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.smsmode.replies_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.smsmode.replies_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "smsmode.replies_polled", full_key: "connect.smsmode.replies_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smsmode.replies_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smsmode.replies_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.smsmode.replies_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Réponse reçue par SMS", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réponse reçue par SMS"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smsmode.replies_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smsmode.replies_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.smsmode.replies_polled⟩, locale: i18n_locale:⟨en⟩, text: "SMS reply received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réponse reçue par SMS"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.la_growth_machine.name⟩) THEN (
+    CREATE i18n_key:⟨connect.la_growth_machine.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "la_growth_machine.name", full_key: "connect.la_growth_machine.name", description: "Nom du connecteur la_growth_machine", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.la_growth_machine.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.la_growth_machine.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.la_growth_machine.name⟩, locale: i18n_locale:⟨fr⟩, text: "La Growth Machine", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("La Growth Machine"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.la_growth_machine.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.la_growth_machine.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.la_growth_machine.name⟩, locale: i18n_locale:⟨en⟩, text: "La Growth Machine", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("La Growth Machine"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.la_growth_machine.description⟩) THEN (
+    CREATE i18n_key:⟨connect.la_growth_machine.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "la_growth_machine.description", full_key: "connect.la_growth_machine.description", description: "Description du connecteur la_growth_machine", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.la_growth_machine.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.la_growth_machine.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.la_growth_machine.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gérer les prospects, les audiences et les campagnes de prospection, et suivre les réponses.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gérer les prospects, les audiences et les campagnes de prospection, et suivre les réponses."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.la_growth_machine.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.la_growth_machine.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.la_growth_machine.description⟩, locale: i18n_locale:⟨en⟩, text: "Manage leads, audiences and outreach campaigns, and follow replies.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gérer les prospects, les audiences et les campagnes de prospection, et suivre les réponses."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.la_growth_machine.replies_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.la_growth_machine.replies_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "la_growth_machine.replies_polled", full_key: "connect.la_growth_machine.replies_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.la_growth_machine.replies_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.la_growth_machine.replies_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.la_growth_machine.replies_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Réponse d’un prospect reçue", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réponse d’un prospect reçue"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.la_growth_machine.replies_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.la_growth_machine.replies_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.la_growth_machine.replies_polled⟩, locale: i18n_locale:⟨en⟩, text: "Lead reply received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réponse d’un prospect reçue"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.octopush.name⟩) THEN (
+    CREATE i18n_key:⟨connect.octopush.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "octopush.name", full_key: "connect.octopush.name", description: "Nom du connecteur octopush", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.octopush.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.octopush.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.octopush.name⟩, locale: i18n_locale:⟨fr⟩, text: "Octopush", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Octopush"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.octopush.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.octopush.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.octopush.name⟩, locale: i18n_locale:⟨en⟩, text: "Octopush", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Octopush"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.octopush.description⟩) THEN (
+    CREATE i18n_key:⟨connect.octopush.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "octopush.description", full_key: "connect.octopush.description", description: "Description du connecteur octopush", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.octopush.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.octopush.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.octopush.description⟩, locale: i18n_locale:⟨fr⟩, text: "Envoyer des SMS et des messages vocaux, gérer les contacts et suivre les campagnes.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer des SMS et des messages vocaux, gérer les contacts et suivre les campagnes."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.octopush.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.octopush.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.octopush.description⟩, locale: i18n_locale:⟨en⟩, text: "Send SMS and voice messages, manage contacts and track campaigns.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer des SMS et des messages vocaux, gérer les contacts et suivre les campagnes."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.octopush.events⟩) THEN (
+    CREATE i18n_key:⟨connect.octopush.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "octopush.events", full_key: "connect.octopush.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.octopush.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.octopush.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.octopush.events⟩, locale: i18n_locale:⟨fr⟩, text: "État d’un message ou réponse reçus", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("État d’un message ou réponse reçus"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.octopush.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.octopush.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.octopush.events⟩, locale: i18n_locale:⟨en⟩, text: "Message status or reply received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("État d’un message ou réponse reçus"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.batch.name⟩) THEN (
+    CREATE i18n_key:⟨connect.batch.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "batch.name", full_key: "connect.batch.name", description: "Nom du connecteur batch", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.batch.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.batch.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.batch.name⟩, locale: i18n_locale:⟨fr⟩, text: "Batch", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Batch"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.batch.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.batch.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.batch.name⟩, locale: i18n_locale:⟨en⟩, text: "Batch", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Batch"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.batch.description⟩) THEN (
+    CREATE i18n_key:⟨connect.batch.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "batch.description", full_key: "connect.batch.description", description: "Description du connecteur batch", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.batch.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.batch.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.batch.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gérer les profils, les audiences, les campagnes et les catalogues de Batch.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gérer les profils, les audiences, les campagnes et les catalogues de Batch."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.batch.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.batch.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.batch.description⟩, locale: i18n_locale:⟨en⟩, text: "Manage Batch profiles, audiences, campaigns and catalogs.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gérer les profils, les audiences, les campagnes et les catalogues de Batch."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.batch.events⟩) THEN (
+    CREATE i18n_key:⟨connect.batch.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "batch.events", full_key: "connect.batch.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.batch.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.batch.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.batch.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement de message reçu", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de message reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.batch.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.batch.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.batch.events⟩, locale: i18n_locale:⟨en⟩, text: "Message event received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de message reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.batch.event_batches⟩) THEN (
+    CREATE i18n_key:⟨connect.batch.event_batches⟩ CONTENT { namespace: i18n_namespace:connect, name: "batch.event_batches", full_key: "connect.batch.event_batches", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.batch.event_batches", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.batch.event_batches", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.batch.event_batches⟩, locale: i18n_locale:⟨fr⟩, text: "Lot d’événements de messages reçu", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lot d’événements de messages reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.batch.event_batches", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.batch.event_batches", "en", "installation"] CONTENT { key: i18n_key:⟨connect.batch.event_batches⟩, locale: i18n_locale:⟨en⟩, text: "Batch of message events received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lot d’événements de messages reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.systeme_io.name⟩) THEN (
+    CREATE i18n_key:⟨connect.systeme_io.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "systeme_io.name", full_key: "connect.systeme_io.name", description: "Nom du connecteur systeme_io", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.systeme_io.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.systeme_io.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.systeme_io.name⟩, locale: i18n_locale:⟨fr⟩, text: "systeme.io", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("systeme.io"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.systeme_io.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.systeme_io.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.systeme_io.name⟩, locale: i18n_locale:⟨en⟩, text: "systeme.io", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("systeme.io"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.systeme_io.description⟩) THEN (
+    CREATE i18n_key:⟨connect.systeme_io.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "systeme_io.description", full_key: "connect.systeme_io.description", description: "Description du connecteur systeme_io", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.systeme_io.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.systeme_io.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.systeme_io.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gérer les contacts, les étiquettes, les formations, les communautés et les abonnements.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gérer les contacts, les étiquettes, les formations, les communautés et les abonnements."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.systeme_io.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.systeme_io.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.systeme_io.description⟩, locale: i18n_locale:⟨en⟩, text: "Manage contacts, tags, courses, communities and subscriptions.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gérer les contacts, les étiquettes, les formations, les communautés et les abonnements."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.systeme_io.events⟩) THEN (
+    CREATE i18n_key:⟨connect.systeme_io.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "systeme_io.events", full_key: "connect.systeme_io.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.systeme_io.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.systeme_io.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.systeme_io.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement de systeme.io reçu", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de systeme.io reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.systeme_io.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.systeme_io.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.systeme_io.events⟩, locale: i18n_locale:⟨en⟩, text: "systeme.io event received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de systeme.io reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.customer_io.name⟩) THEN (
+    CREATE i18n_key:⟨connect.customer_io.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "customer_io.name", full_key: "connect.customer_io.name", description: "Nom du connecteur customer_io", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.customer_io.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.customer_io.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.customer_io.name⟩, locale: i18n_locale:⟨fr⟩, text: "Customer.io", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Customer.io"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.customer_io.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.customer_io.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.customer_io.name⟩, locale: i18n_locale:⟨en⟩, text: "Customer.io", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Customer.io"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.customer_io.description⟩) THEN (
+    CREATE i18n_key:⟨connect.customer_io.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "customer_io.description", full_key: "connect.customer_io.description", description: "Description du connecteur customer_io", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.customer_io.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.customer_io.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.customer_io.description⟩, locale: i18n_locale:⟨fr⟩, text: "Tenir à jour les personnes et leurs événements, envoyer des messages et lire leurs résultats.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tenir à jour les personnes et leurs événements, envoyer des messages et lire leurs résultats."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.customer_io.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.customer_io.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.customer_io.description⟩, locale: i18n_locale:⟨en⟩, text: "Keep people and their events up to date, send messages and read their results.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tenir à jour les personnes et leurs événements, envoyer des messages et lire leurs résultats."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.customer_io.events⟩) THEN (
+    CREATE i18n_key:⟨connect.customer_io.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "customer_io.events", full_key: "connect.customer_io.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.customer_io.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.customer_io.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.customer_io.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement de message ou d’abonnement reçu", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de message ou d’abonnement reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.customer_io.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.customer_io.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.customer_io.events⟩, locale: i18n_locale:⟨en⟩, text: "Message or subscription event received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de message ou d’abonnement reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
