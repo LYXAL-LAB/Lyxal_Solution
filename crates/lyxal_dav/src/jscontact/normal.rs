@@ -123,8 +123,14 @@ pub(super) fn additions(wanted: &Object, read: &Object) -> Result<Vec<(String, V
     }
     for (name, value) in &cleaned {
         let raw = wanted.get(name).unwrap_or(value);
-        extra(name, (CARD, name), (value, raw), read.get(name), &mut found)
-            .ok_or_else(|| name.clone())?;
+        extra(
+            &escape_token(name),
+            (CARD, name),
+            (value, raw),
+            read.get(name),
+            &mut found,
+        )
+        .ok_or_else(|| name.clone())?;
     }
     Ok(found)
 }
