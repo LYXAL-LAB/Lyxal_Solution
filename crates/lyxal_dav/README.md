@@ -317,14 +317,17 @@ passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste
 | `jscalendar_read` (dix minutes) | 0,6 million | `jscalendar_write` (dix minutes, machine chargée) | 0,15 million |
 
 Dix minutes de plus le 31 décembre 2026 sur les quatre cibles JSON, machine chargée, dictionnaire compris : 0,40 et 0,23
-million d'essais pour `jscalendar_read` et `_write`, 20 000 et 53 000 pour `jscontact_read` et `_write`, aucun défaut.
+million d'essais pour `jscalendar_read` et `_write`, 58 000 et 47 000 pour `jscontact_read` et `_write`, aucun défaut.
+`jscontact_read` met dix minutes à relire son ancien corpus : elle est partie des seules graines du dépôt.
 
 Le hasard ne forme pas les nombres au bout de ce que lit le crate : un premier passage de 2,1 millions
 d'essais n'avait pas vu l'arrêt provoqué par `BYSETPOS=-9223372036854775808`, trouvé à la relecture.
 Un fichier de nombres extrêmes est maintenant parmi les graines, avec un dictionnaire. Ils ont aussitôt
 montré une requête hostile de 0,4 s, corrigée. Ils avaient un seul grand nombre par durée, et aucun
 nom à `/` ou `~` : une durée de 2³² − 1 heures et une minute, et un nom échappé, sont passés à travers. Fichier,
-dictionnaire et modèles aléatoires les ont maintenant, et une cible relit ce qu'elle a écrit sous un tel nom.
+dictionnaire et modèles aléatoires les ont maintenant, et une cible relit ce qu'elle a écrit sous un tel nom. Le modèle a aussitôt montré qu'une propriété
+de premier niveau à `/` ne s'écrivait pas dans une fiche, et le corpus relu, que des images vues en 4.0 seulement
+n'avaient pas d'identifiant : corrigés.
 
 **Mesures** (version optimisée, 4 cœurs partagés avec d'autres travaux ; 95ᵉ centile, le plus haut
 de trois passages)
