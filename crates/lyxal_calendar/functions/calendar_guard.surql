@@ -20,34 +20,64 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_refusal($previous: any, $next: any
     LET $entering = $previous == NONE OR $previous.collection != $next.collection;
     IF $entering AND $collection.object_count >= $limits.max_objects { RETURN "CALENDAR_OBJECT_LIMIT"; };
     -- Venu de l'agenda d'un autre, l'objet compte en entier pour son nouveau propriétaire
-    LET $counted = IF $entering AND $previous != NONE AND $previous.collection.owner != $collection.owner { 0 } ELSE { $previous.size ?? 0 };
-    LET $added = $next.size - $counted;
-    IF $added > 0 AND $collection.owner IS NOT NONE
-        AND math::sum(SELECT VALUE total_size FROM calendar_collection WHERE owner = $collection.owner AND state = "active" AND tenant = $collection.tenant) + $added > $limits.quota_bytes { RETURN "CALENDAR_QUOTA_EXCEEDED"; };
+    LET $counted = IF $entering AND $previous != NONE AND $previous.collection.owner != $collection.owner { 0 } ELSE { ($previous.size ?? 0) + ($previous.announced ?? 0) };
+    LET $added = $next.size + ($next.announced ?? 0) - $counted;
+    IF $added > 0 AND $collection.owner IS NOT NONE AND fn::calendar_volume($collection.tenant, $collection.owner) + $added > $limits.quota_bytes { RETURN "CALENDAR_QUOTA_EXCEEDED"; };
     RETURN NONE;
-} COMMENT "Interne : code du refus d'une écriture d'objet ($previous, $next), ou NONE : agenda actif de la même organisation, numéro suivant de l'agenda, Schedule-Tag suivant ou gardé par l'hôte seul, composant accepté, taille, nombre d'objets et volume de la personne. Un objet déjà trop gros peut encore rapetisser, et une écriture qui n'ajoute rien passe toujours";
+} COMMENT "Interne : code du refus d'une écriture d'objet ($previous, $next), ou NONE : agenda actif de la même organisation, numéro suivant de l'agenda, Schedule-Tag suivant ou gardé par l'hôte seul, composant accepté, taille, nombre d'objets et volume du propriétaire, version envoyée gardée comprise. Un objet déjà trop gros peut encore rapetisser, et une écriture qui n'ajoute rien passe toujours";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_object_same_form($previous: any, $next: any) -> bool {
+    RETURN $previous != NONE AND $next != NONE AND $previous.collection = $next.collection AND $previous.component = $next.component
+        AND ($previous.component != "VEVENT" OR (($previous.privacy = "secret") = ($next.privacy = "secret") AND ($previous.instances IS NONE) = ($next.instances IS NONE)));
+} COMMENT "Interne : un objet reste-t-il pour JMAP ce qu'il était ($previous, $next) : même agenda, même composant, toujours ou jamais secret, toujours ou jamais des dates sans leur série";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_object_arrival($previous: any, $next: object) -> object {
+    LET $same = fn::calendar_object_same_form($previous, $next);
+    LET $known = IF $same AND $next.instances IS NOT NONE { object::from_entries($previous.instances.map(|$one| [$one.key, $one.create_seq])) } ELSE { {} };
+    RETURN {
+        create_seq: IF $same { $previous.create_seq } ELSE { $next.seq },
+        instances: IF $next.instances IS NONE { NONE } ELSE { $next.instances.map(|$one| { key: $one.key, create_seq: $known[$one.key] ?? $next.seq }) }
+    };
+} COMMENT "Interne : numéros d'arrivée d'une écriture ($previous, $next : { collection, component, privacy, instances ([{ key }] ou NONE), seq }) : { create_seq, instances }. Gardés tant que l'objet reste ce qu'il était, celui de l'écriture sinon ; une date nouvelle prend celui de l'écriture";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_object_left($previous: any, $next: any) -> array {
+    IF $previous == NONE OR $previous.component != "VEVENT" { RETURN []; };
+    LET $same = fn::calendar_object_same_form($previous, $next);
+    IF $previous.instances IS NONE { RETURN IF $same { [] } ELSE { [{ instance: NONE, create_seq: $previous.create_seq }] }; };
+    LET $kept = IF $same { $next.instances.key } ELSE { [] };
+    LET $left = array::complement($previous.instances.key, $kept);
+    RETURN (SELECT key AS instance, create_seq FROM $previous.instances WHERE key IN $left);
+} COMMENT "Interne : ce qu'un client JMAP avait de cet objet et qui n'existe plus ($previous, $next) : [{ instance (absent : l'événement entier), create_seq }]";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) -> none {
     fn::calendar_alarm_follow($previous, $next);
     -- L'objet quitte son agenda : supprimé, déplacé ou renommé
     LET $leaves = $previous != NONE AND ($next == NONE OR $next.collection != $previous.collection);
     LET $unnamed = $previous != NONE AND ($leaves OR $next.name != $previous.name);
-    -- JMAP ne connaît que les événements : en devenir autre chose, c'est disparaître
-    LET $vanishes = $previous.component = "VEVENT" AND ($leaves OR $next.component != "VEVENT");
-    IF $unnamed OR $vanishes {
+    -- JMAP ne connaît que les événements : en devenir autre chose, ou changer de nature, c'est disparaître
+    LET $left_forms = fn::calendar_object_left($previous, $next);
+    IF $unnamed OR !array::is_empty($left_forms) {
         LET $home = $previous.collection;
         LET $left = (SELECT id, tenant, seq, state FROM ONLY $home);
         IF $left != NONE AND $left.state = "active" AND record::exists($left.tenant) {
             LET $seq = IF $leaves { $left.seq + 1 } ELSE { $next.seq };
-            CREATE calendar_tombstone CONTENT {
-                tenant: $left.tenant, collection: $left.id, name: IF $unnamed { $previous.name } ELSE { NONE }, seq: $seq,
-                object: IF $vanishes { $previous.id } ELSE { NONE }, create_seq: IF $vanishes { $previous.create_seq } ELSE { NONE }
+            LET $name = IF $unnamed { $previous.name } ELSE { NONE };
+            IF array::is_empty($left_forms) { CREATE calendar_tombstone CONTENT { tenant: $left.tenant, collection: $left.id, name: $name, seq: $seq }; };
+            -- Le nom, unique, est porté par la première
+            FOR $index IN 0..array::len($left_forms) {
+                CREATE calendar_tombstone CONTENT {
+                    tenant: $left.tenant, collection: $left.id, name: IF $index = 0 { $name } ELSE { NONE }, seq: $seq,
+                    object: $previous.id, instance: $left_forms[$index].instance, create_seq: $left_forms[$index].create_seq, secret: $previous.privacy = "secret"
+                };
             };
             IF $leaves {
-                UPDATE $left.id SET seq = $seq, object_count -= 1, total_size -= $previous.size;
+                UPDATE $left.id SET seq = $seq, object_count -= 1, total_size -= $previous.size + ($previous.announced ?? 0);
             };
         };
     };
+    -- Valeurs personnelles : suivent l'événement, partent avec lui ou quand il devient secret
+    IF $previous != NONE AND ($next == NONE OR $next.component != "VEVENT" OR ($next.privacy = "secret" AND $previous.privacy != "secret")) { LET $object = $previous.id; DELETE calendar_personal WHERE object = $object; }
+    ELSE IF $leaves { fn::calendar_personal_follow($next.id, $next.collection); };
     IF $next == NONE { RETURN NONE; };
     LET $same = $previous != NONE AND $previous.collection = $next.collection;
     LET $place = $next.collection;
@@ -57,9 +87,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) 
         LET $stone = (SELECT id, object FROM ONLY calendar_tombstone WHERE collection = $place AND name = $arriving LIMIT 1);
         IF $stone.object IS NOT NONE { UPDATE $stone.id SET name = NONE RETURN NONE; } ELSE IF $stone != NONE { DELETE $stone.id; };
     };
-    UPDATE $next.collection SET seq = $next.seq, object_count += IF $same { 0 } ELSE { 1 }, total_size += $next.size - IF $same { $previous.size } ELSE { 0 };
+    UPDATE $next.collection SET seq = $next.seq, object_count += IF $same { 0 } ELSE { 1 }, total_size += $next.size + ($next.announced ?? 0) - IF $same { $previous.size + ($previous.announced ?? 0) } ELSE { 0 };
     RETURN NONE;
-} COMMENT "Interne : suites d'une écriture d'objet ($previous, $next) : numéro et compteurs de l'agenda, pierre tombale posée où il n'est plus ou plus un événement, et son nom effacé où il arrive ; rappels à examiner. Sans effet dans un agenda en cours de suppression";
+} COMMENT "Interne : suites d'une écriture d'objet ($previous, $next) : numéro et compteurs de l'agenda, pierres tombales de ce que JMAP n'y voit plus (fn::calendar_object_left), nom effacé où il arrive ; valeurs personnelles et rappels à examiner. Sans effet dans un agenda en cours de suppression";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_turn_take($tenant: record<auth_organization>, $place: record) -> none {
     UPSERT type::record("calendar_turn", [$tenant, $place]) SET tenant = $tenant, place = $place, taken = (taken ?? 0) + 1 RETURN NONE;

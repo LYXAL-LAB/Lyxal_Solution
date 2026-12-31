@@ -219,3 +219,30 @@ IF !record::exists(error_definition:CALENDAR_QUOTA_EXCEEDED) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CALENDAR_UID_EXISTS) THEN (
+    CREATE error_definition:CALENDAR_UID_EXISTS CONTENT {
+        code: "CALENDAR_UID_EXISTS",
+        module: "calendar",
+        domain: "objets",
+        category: "conflict",
+        severity: "error",
+        message: "Event already exists in this account",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Événement déjà présent",
+                description: "Un des agendas de ce compte contient déjà cet événement.",
+                resolution: "Modifiez l'événement existant."
+            },
+            en: {
+                label: "Event already present",
+                description: "One of the calendars of this account already contains this event.",
+                resolution: "Edit the existing event."
+            }
+        }
+    }
+) END;

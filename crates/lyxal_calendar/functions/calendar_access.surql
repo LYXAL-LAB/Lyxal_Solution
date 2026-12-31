@@ -106,7 +106,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_resolve($person: object, $key: any) -> op
 DEFINE FUNCTION OVERWRITE fn::calendar_project($view: object, $collection: object, $level: string) -> object {
     RETURN {
         collection: $collection.id, owner: $collection.owner, level: $level, calendar: $view.key, name: $view.name, description: $view.description, color: $view.color, sort_order: $view.sort_order,
-        transparent: $view.transparent, reminders: $view.reminders = "on", properties: $view.properties, components: $collection.components, timezone: $collection.timezone,
+        availability: $view.availability, visible: $view.visible, own_timezone: $view.timezone, reminders: $view.reminders = "on", properties: $view.properties, components: $collection.components, timezone: $collection.timezone,
         epoch: $collection.epoch, seq: $collection.seq, object_count: $collection.object_count, total_size: $collection.total_size,
         created_at: $collection.created_at, modified_at: time::max([$view.updated_at, $collection.updated_at])
     };

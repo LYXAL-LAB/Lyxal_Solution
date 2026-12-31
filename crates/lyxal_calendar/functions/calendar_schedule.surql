@@ -170,10 +170,11 @@ DEFINE FUNCTION OVERWRITE fn::calendar_write_check($v: any) -> object {
         ends_at: { checks: [|$x: any| fn::validation_datetime($x, NONE, NONE)], required: true },
         recurring: { checks: [|$x: any| fn::validation_boolean($x)], required: true },
         alarm: { checks: [|$x: any| fn::validation_boolean($x)], default: false },
+        facts: { checks: [|$x: any| fn::calendar_facts_check($x)], required: true },
         content: { checks: [|$x: any| fn::validation_bytes($x, 1, 1114112)], required: true },
         sealed_key: { checks: [|$x: any| fn::validation_required_string($x, 8, 1024), |$x: any| fn::validation_starts_with($x, ["enc:v2:"], true, false)], required: true }
     }, "reject");
-} COMMENT "Interne : contrôle d'un objet écrit par le worker ({ collection, seq (numéro lu ; absent : objet nouveau), answers, object, uid, component, size, starts_at, ends_at, recurring, alarm, content, sealed_key })";
+} COMMENT "Interne : contrôle d'un objet écrit par le worker ({ collection, seq (numéro lu ; absent : objet nouveau), answers, object, uid, component, size, starts_at, ends_at, recurring, alarm, facts, content, sealed_key })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_proposal_check($v: any) -> object {
     RETURN fn::validation_fields_execute($v, {

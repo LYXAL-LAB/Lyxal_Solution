@@ -61,10 +61,21 @@ DEFINE FIELD OVERWRITE sort_order ON TABLE calendar_view
     ASSERT $value IS NONE OR ($value >= 0 AND $value <= 2147483647)
     COMMENT "Ordre d'affichage (calendar-order)";
 
-DEFINE FIELD OVERWRITE transparent ON TABLE calendar_view
+DEFINE FIELD OVERWRITE availability ON TABLE calendar_view
+    TYPE string
+    DEFAULT "all"
+    ASSERT $value IN ["all", "attending", "none"]
+    COMMENT "Ce qui occupe la personne dans son agenda : tout, ses réunions acceptées ou provisoires, rien (schedule-calendar-transp : transparent)";
+
+DEFINE FIELD OVERWRITE visible ON TABLE calendar_view
     TYPE bool
-    DEFAULT false
-    COMMENT "L'agenda ne compte pas dans les disponibilités (schedule-calendar-transp)";
+    DEFAULT true
+    COMMENT "Coché dans la liste des agendas (isVisible)";
+
+DEFINE FIELD OVERWRITE timezone ON TABLE calendar_view
+    TYPE option<string>
+    ASSERT $value IS NONE OR string::len($value) <= 64
+    COMMENT "Fuseau choisi par la personne pour un agenda partagé, nom IANA ; absent : celui de l'agenda";
 
 DEFINE FIELD OVERWRITE properties ON TABLE calendar_view
     TYPE array<object>

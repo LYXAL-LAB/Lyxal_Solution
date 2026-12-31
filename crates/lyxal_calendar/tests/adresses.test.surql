@@ -56,7 +56,7 @@
     LET $day = time::floor(time::now(), 1d);
     LET $put = |$name: string, $starts: datetime, $ends: datetime, $component: string| fn::calendar_object_put({
         calendar: "a", name: $name, object: string::concat("calendar_object:", $name), uid: $name, component: $component, size: 600000, starts_at: $starts,
-        ends_at: $ends, recurring: false, content: <bytes> $name, sealed_key: "enc:v2:essai:QUJD", scheduling: false, person: fn::essai_qui("jean")
+        ends_at: $ends, recurring: false, facts: { privacy: "public", instances: [], exact: false }, content: <bytes> $name, sealed_key: "enc:v2:essai:QUJD", scheduling: false, person: fn::essai_qui("jean")
     });
     LET $made = [
         $put("proche", $day + 1d, $day + 1d + 1h, "VEVENT"), $put("vieux", $day - 100d, $day - 91d, "VEVENT"), $put("limite", $day - 100d, $day - 90d, "VEVENT"),
@@ -146,7 +146,7 @@ RETURN (SELECT * FROM calendar_feed) == [] AND fn::calendar_feed_audit({ tenant:
     LET $read = |$objects: array| fn::calendar_feed_texts({ feed: $feed, objects: $objects, max_bytes: 1300000 }).data;
     LET $page = $read(["calendar_object:serie", "calendar_object:limite", "calendar_object:proche"]);
     LET $other = fn::calendar_object_put({ calendar: "m", name: "chez-marie", object: "calendar_object:chezmarie", uid: "chez-marie", component: "VEVENT", size: 10, starts_at: time::now(), ends_at: time::now(),
-        recurring: false, content: <bytes> "x", sealed_key: "enc:v2:essai:QUJD", scheduling: false, person: fn::essai_qui("marie") });
+        recurring: false, facts: { privacy: "public", instances: [], exact: false }, content: <bytes> "x", sealed_key: "enc:v2:essai:QUJD", scheduling: false, person: fn::essai_qui("marie") });
     LET $gone = $read(["calendar_object:rien", "calendar_object:chezmarie", "calendar_object:proche"]);
     RETURN $page.taken == 2 AND $page.items.object == [calendar_object:serie, calendar_object:limite] AND $page.items[0].content == <bytes> "serie" AND $page.items[0].sealed_key == "enc:v2:essai:QUJD"
         AND $other.ok AND $gone.taken == 3 AND $gone.items.object == [calendar_object:proche];

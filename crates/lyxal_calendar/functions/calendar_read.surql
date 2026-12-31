@@ -6,7 +6,7 @@
 
 DEFINE FUNCTION OVERWRITE fn::calendar_objects_project($rows: array) -> array {
     -- Un seul SELECT pour la page : une fonction ou une fermeture par ligne coûte cinq fois plus
-    RETURN (SELECT id AS object, name, uid, component, seq, schedule_seq, size, starts_at, ends_at, recurring, created_at, updated_at AS modified_at FROM $rows);
+    RETURN (SELECT id AS object, name, uid, component, seq, schedule_seq, size, starts_at, ends_at, recurring, privacy, exact, instances.key AS instances, event_created, event_updated, announced, draft, created_at, updated_at AS modified_at FROM $rows);
 } COMMENT "Interne : fiches d'objets rendues à l'appelant, dans l'ordre de $rows";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
