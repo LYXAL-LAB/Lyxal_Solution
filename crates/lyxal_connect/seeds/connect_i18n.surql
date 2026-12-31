@@ -5140,3 +5140,65 @@ IF !record::exists(i18n_translation:["connect.hubrise.orders_polled", "fr", "ins
 IF !record::exists(i18n_translation:["connect.hubrise.orders_polled", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.hubrise.orders_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hubrise.orders_polled⟩, locale: i18n_locale:⟨en⟩, text: "HubRise order created", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande HubRise nouvelle"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+-- Lot P11 (expédition et places de marché)
+
+IF !record::exists(i18n_key:⟨connect.shippo.name⟩) THEN (
+    CREATE i18n_key:⟨connect.shippo.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "shippo.name", full_key: "connect.shippo.name", description: "Nom du connecteur shippo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shippo.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shippo.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.shippo.name⟩, locale: i18n_locale:⟨fr⟩, text: "Shippo", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Shippo"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shippo.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shippo.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.shippo.name⟩, locale: i18n_locale:⟨en⟩, text: "Shippo", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Shippo"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.shippo.description⟩) THEN (
+    CREATE i18n_key:⟨connect.shippo.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "shippo.description", full_key: "connect.shippo.description", description: "Description du connecteur shippo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shippo.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shippo.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.shippo.description⟩, locale: i18n_locale:⟨fr⟩, text: "Expédition Shippo : adresses, tarifs, étiquettes, enlèvements, suivi et douane chez plusieurs transporteurs", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Expédition Shippo : adresses, tarifs, étiquettes, enlèvements, suivi et douane chez plusieurs transporteurs"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shippo.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shippo.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.shippo.description⟩, locale: i18n_locale:⟨en⟩, text: "Shippo shipping: addresses, rates, labels, pickups, tracking and customs across carriers", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Expédition Shippo : adresses, tarifs, étiquettes, enlèvements, suivi et douane chez plusieurs transporteurs"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.shippo.labels_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.shippo.labels_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "shippo.labels_polled", full_key: "connect.shippo.labels_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shippo.labels_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shippo.labels_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.shippo.labels_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Étiquette Shippo achetée ou changée d'état", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Étiquette Shippo achetée ou changée d'état"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.shippo.labels_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.shippo.labels_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.shippo.labels_polled⟩, locale: i18n_locale:⟨en⟩, text: "Shippo label purchased or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Étiquette Shippo achetée ou changée d'état"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.back_market.name⟩) THEN (
+    CREATE i18n_key:⟨connect.back_market.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "back_market.name", full_key: "connect.back_market.name", description: "Nom du connecteur back_market", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.back_market.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.back_market.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.back_market.name⟩, locale: i18n_locale:⟨fr⟩, text: "Back Market", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Back Market"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.back_market.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.back_market.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.back_market.name⟩, locale: i18n_locale:⟨en⟩, text: "Back Market", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Back Market"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.back_market.description⟩) THEN (
+    CREATE i18n_key:⟨connect.back_market.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "back_market.description", full_key: "connect.back_market.description", description: "Description du connecteur back_market", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.back_market.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.back_market.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.back_market.description⟩, locale: i18n_locale:⟨fr⟩, text: "Place de marché Back Market : annonces, commandes, livraisons, retours, après-vente et rachats", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Place de marché Back Market : annonces, commandes, livraisons, retours, après-vente et rachats"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.back_market.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.back_market.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.back_market.description⟩, locale: i18n_locale:⟨en⟩, text: "Back Market marketplace: listings, orders, deliveries, returns, after-sales care and buyback", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Place de marché Back Market : annonces, commandes, livraisons, retours, après-vente et rachats"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.back_market.orders_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.back_market.orders_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "back_market.orders_polled", full_key: "connect.back_market.orders_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.back_market.orders_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.back_market.orders_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.back_market.orders_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Commande Back Market nouvelle ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande Back Market nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.back_market.orders_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.back_market.orders_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.back_market.orders_polled⟩, locale: i18n_locale:⟨en⟩, text: "Back Market order created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande Back Market nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;

@@ -23,9 +23,9 @@ use lyxal_connect::{
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ACTIVECAMPAIGN, ACUITY,
     AGORAPULSE, AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO,
-    API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BEDS24, BITBUCKET, BITLY, BOAMP,
-    BODACC, BOX, BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP,
-    CLOSE, CLOUDBEDS, CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR,
+    API_GEO, ASANA, ATTIO, AXONAUT, BACK_MARKET, BAMBOOHR, BASEROW, BDNB, BEDS24, BITBUCKET, BITLY,
+    BOAMP, BODACC, BOX, BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO,
+    CLICKUP, CLOSE, CLOUDBEDS, CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR,
     DATA_LAPOSTE, DENDREO, DISCORD, DOLIBARR, DROPBOX, DROPCONTACT, EDUSIGN, EVOLIZ, FACTORIAL,
     FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK, FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB,
     GOCARDLESS, GOOGLE, GRIST, GUESTY, HELLOASSO, HIBOB, HOSTAWAY, HTTP, HUBRISE, HUBSPOT, HUNTER,
@@ -37,9 +37,9 @@ use lyxal_connect::{
     MON_ENTREPRISE, MOODLE, MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD,
     PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PERSONIO, PIPEDRIVE, POSTHOG, PRESTASHOP,
     PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RECRUITEE, RINGOVER, RNB, SAGE_ACCOUNTING,
-    SAGE_ACTIVE, SALESFORCE, SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK,
-    SMARTSHEET, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN, SYNCHROTEAM, TALEEZ,
-    TALLY, TEAMTAILOR, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
+    SAGE_ACTIVE, SALESFORCE, SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHIPPO, SHOPIFY,
+    SLACK, SMARTSHEET, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN, SYNCHROTEAM,
+    TALEEZ, TALLY, TEAMTAILOR, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
     TEST_REGION, TEST_SHOP, TEST_STONE, THEFORK, TODOIST, TRELLO, TWILIO, TYPEFORM,
     URSSAF_TIERS_PRESTATION, VOSFACTURES, WEBFLOW, WEBSTAT, WEDOF, WEEZEVENT,
     WELCOME_TO_THE_JUNGLE, WHATSAPP, WOOCOMMERCE, WORDPRESS, WORKABLE, XERO, YOUSIGN, YUMAN,
@@ -306,6 +306,8 @@ const HOSTS: &[&str] = &[
     "app.mapotempo.com",
     "api.eu.samsara.com",
     "moodle.example",
+    "api.goshippo.com",
+    "www.backmarket.fr",
     "manager.hubrise.com",
     "api.hubrise.com",
     "api-preprod.innovorder.fr",
@@ -1962,6 +1964,10 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     // Lot P10 : caisse et restauration (deux groupes : durée des essais)
     &["lightspeed_retail", "thefork"],
     &["lightspeed_restaurant", "innovorder", "hubrise"],
+    // Lot P11 : expédition et places de marché (groupes : durée des essais)
+    &["shippo", "back_market"], //g0
+    &[],                        //g1
+    &[],                        //g2
     &[
         "http",
         "test_shop",
@@ -2140,6 +2146,8 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "thefork" => THEFORK,
         "innovorder" => INNOVORDER,
         "hubrise" => HUBRISE,
+        "back_market" => BACK_MARKET,
+        "shippo" => SHIPPO,
         "smartsheet" => SMARTSHEET,
         "payplug" => PAYPLUG,
         "paypal" => PAYPAL,
@@ -2423,8 +2431,23 @@ async fn recorded_cases_lot_p10_restaurant() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_p11_marketplaces() {
     replay_group(48).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_lot_p11_ups() {
+    replay_group(49).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_lot_p11_ebay() {
+    replay_group(50).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(51).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

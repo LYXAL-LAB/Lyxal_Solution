@@ -1,0 +1,1153 @@
+{
+  "operations": [
+    {
+      "id": "competitor_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les offres concurrentes d'une annonce",
+        "en": "Get competitors"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "backbox",
+          "v1",
+          "competitors",
+          "input.listing_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "category_tree_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'arbre des catégories",
+        "en": "Get category tree"
+      },
+      "input": {
+        "fields": {
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}-[a-z]{2}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "category",
+          "tree"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "category_branch_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une branche des catégories",
+        "en": "Get category branch"
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}-[a-z]{2}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "category",
+          "tree",
+          "input.category_id"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "listing_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les annonces",
+        "en": "Get listings"
+      },
+      "input": {
+        "fields": {
+          "publication_state": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          "min_quantity": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_quantity": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}-[a-z]{2}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "listings"
+        ],
+        "query": {
+          "publication_state": "input.publication_state",
+          "min_quantity": "input.min_quantity",
+          "max_quantity": "input.max_quantity",
+          "page": "input.page",
+          "page-size": "input.page_size"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "listings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "catalog_import",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer des produits et des annonces",
+        "en": "Create or update products and listings"
+      },
+      "input": {
+        "fields": {
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}-[a-z]{2}$"
+                }
+              }
+            ]
+          },
+          "catalog": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          },
+          "quotechar": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "delimiter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "encoding": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ws",
+          "listings"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        },
+        "body": {
+          "json": {
+            "catalog": "input.catalog",
+            "quotechar": "input.quotechar",
+            "delimiter": "input.delimiter",
+            "encoding": "input.encoding"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "listing_find",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher une annonce par sa référence",
+        "en": "Get listing details"
+      },
+      "input": {
+        "fields": {
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}-[a-z]{2}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "listings",
+          "detail"
+        ],
+        "query": {
+          "sku": "input.sku",
+          "listing_id": "input.listing_id",
+          "id": "input.id"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "listing_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une annonce",
+        "en": "Get specific listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}-[a-z]{2}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "listings",
+          "input.listing_id"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "listing_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une annonce",
+        "en": "Update specific listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}-[a-z]{2}$"
+                }
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "warranty_delay": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "shipper1": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Allied Express",
+                    "Aramex Australia",
+                    "Australia Post",
+                    "Australia Post Express",
+                    "Austrian Post",
+                    "BPost",
+                    "BRT",
+                    "Chronopost",
+                    "Chronopost Express",
+                    "ColisPrivé",
+                    "Colissimo",
+                    "Correos",
+                    "Correos Express",
+                    "Couriers Please",
+                    "CTT",
+                    "Cubyn",
+                    "Cubyn Express",
+                    "DB Schenker",
+                    "Deutsche Post",
+                    "DHL",
+                    "DHL DE",
+                    "DHL Express",
+                    "DHL  EXPRESS",
+                    "DHL NL",
+                    "DHL Parcel Spain",
+                    "DHL SP",
+                    "DPD",
+                    "DPD Benelux",
+                    "DPD DE",
+                    "DPD FR",
+                    "DPD International",
+                    "DPD UK",
+                    "DPD UK Express",
+                    "DTDC Australia",
+                    "FedEx",
+                    "FedEx - 2Days",
+                    "FedEx Express",
+                    "FedEx International",
+                    "FedEx - Overnight",
+                    "Geodis",
+                    "Girard Agediss - Livraison dans la pièce de votre choix sur RDV",
+                    "GLS",
+                    "GLS - DE",
+                    "GLS - FR",
+                    "GLS International",
+                    "GLS - IT",
+                    "GLS-SPAIN",
+                    "GLS Spain Express",
+                    "Hermes - DE",
+                    "Hermes - UK",
+                    "Japan Post",
+                    "Livraison au pied du camion",
+                    "Livraison dans la pièce de votre choix",
+                    "Logoix",
+                    "MRW",
+                    "Murfy transporteur",
+                    "NACEX",
+                    "ParcelForce Express",
+                    "Parcelforce (Worldwide)",
+                    "Parcelpoint Pty Ltd",
+                    "Poste Italiane",
+                    "Post NL",
+                    "Private Transporter",
+                    "Royal Mail",
+                    "Royal Mail Express",
+                    "Sagawa",
+                    "Seino",
+                    "Sendle",
+                    "Seur",
+                    "Socolissimo",
+                    "Star Track Express",
+                    "TIPSA",
+                    "TIPSA Express",
+                    "TNT",
+                    "TNT Australia",
+                    "TNT Express",
+                    "Tourline",
+                    "UPS",
+                    "UPS 2 days",
+                    "UPS 2nd Day Air",
+                    "UPS Express",
+                    "UPS express save",
+                    "UPS Ground",
+                    "UPS next day",
+                    "UPS Overnight",
+                    "UPS standard",
+                    "USPS",
+                    "USPS Express",
+                    "USPS - First Class",
+                    "USPS - Priority Mail",
+                    "USPS - Priority Mail Express",
+                    "VIR",
+                    "Yamato",
+                    "Zeleris",
+                    "Other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipper_display1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_delay1": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_price1": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipper2": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Allied Express",
+                    "Aramex Australia",
+                    "Australia Post",
+                    "Australia Post Express",
+                    "Austrian Post",
+                    "BPost",
+                    "BRT",
+                    "Chronopost",
+                    "Chronopost Express",
+                    "ColisPrivé",
+                    "Colissimo",
+                    "Correos",
+                    "Correos Express",
+                    "Couriers Please",
+                    "CTT",
+                    "Cubyn",
+                    "Cubyn Express",
+                    "DB Schenker",
+                    "Deutsche Post",
+                    "DHL",
+                    "DHL DE",
+                    "DHL Express",
+                    "DHL  EXPRESS",
+                    "DHL NL",
+                    "DHL Parcel Spain",
+                    "DHL SP",
+                    "DPD",
+                    "DPD Benelux",
+                    "DPD DE",
+                    "DPD FR",
+                    "DPD International",
+                    "DPD UK",
+                    "DPD UK Express",
+                    "DTDC Australia",
+                    "FedEx",
+                    "FedEx - 2Days",
+                    "FedEx Express",
+                    "FedEx International",
+                    "FedEx - Overnight",
+                    "Geodis",
+                    "Girard Agediss - Livraison dans la pièce de votre choix sur RDV",
+                    "GLS",
+                    "GLS - DE",
+                    "GLS - FR",
+                    "GLS International",
+                    "GLS - IT",
+                    "GLS-SPAIN",
+                    "GLS Spain Express",
+                    "Hermes - DE",
+                    "Hermes - UK",
+                    "Japan Post",
+                    "Livraison au pied du camion",
+                    "Livraison dans la pièce de votre choix",
+                    "Logoix",
+                    "MRW",
+                    "Murfy transporteur",
+                    "NACEX",
+                    "ParcelForce Express",
+                    "Parcelforce (Worldwide)",
+                    "Parcelpoint Pty Ltd",
+                    "Poste Italiane",
+                    "Post NL",
+                    "Private Transporter",
+                    "Royal Mail",
+                    "Royal Mail Express",
+                    "Sagawa",
+                    "Seino",
+                    "Sendle",
+                    "Seur",
+                    "Socolissimo",
+                    "Star Track Express",
+                    "TIPSA",
+                    "TIPSA Express",
+                    "TNT",
+                    "TNT Australia",
+                    "TNT Express",
+                    "Tourline",
+                    "UPS",
+                    "UPS 2 days",
+                    "UPS 2nd Day Air",
+                    "UPS Express",
+                    "UPS express save",
+                    "UPS Ground",
+                    "UPS next day",
+                    "UPS Overnight",
+                    "UPS standard",
+                    "USPS",
+                    "USPS Express",
+                    "USPS - First Class",
+                    "USPS - Priority Mail",
+                    "USPS - Priority Mail Express",
+                    "VIR",
+                    "Yamato",
+                    "Zeleris",
+                    "Other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipper_display2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_delay2": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_price2": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipper3": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Allied Express",
+                    "Aramex Australia",
+                    "Australia Post",
+                    "Australia Post Express",
+                    "Austrian Post",
+                    "BPost",
+                    "BRT",
+                    "Chronopost",
+                    "Chronopost Express",
+                    "ColisPrivé",
+                    "Colissimo",
+                    "Correos",
+                    "Correos Express",
+                    "Couriers Please",
+                    "CTT",
+                    "Cubyn",
+                    "Cubyn Express",
+                    "DB Schenker",
+                    "Deutsche Post",
+                    "DHL",
+                    "DHL DE",
+                    "DHL Express",
+                    "DHL  EXPRESS",
+                    "DHL NL",
+                    "DHL Parcel Spain",
+                    "DHL SP",
+                    "DPD",
+                    "DPD Benelux",
+                    "DPD DE",
+                    "DPD FR",
+                    "DPD International",
+                    "DPD UK",
+                    "DPD UK Express",
+                    "DTDC Australia",
+                    "FedEx",
+                    "FedEx - 2Days",
+                    "FedEx Express",
+                    "FedEx International",
+                    "FedEx - Overnight",
+                    "Geodis",
+                    "Girard Agediss - Livraison dans la pièce de votre choix sur RDV",
+                    "GLS",
+                    "GLS - DE",
+                    "GLS - FR",
+                    "GLS International",
+                    "GLS - IT",
+                    "GLS-SPAIN",
+                    "GLS Spain Express",
+                    "Hermes - DE",
+                    "Hermes - UK",
+                    "Japan Post",
+                    "Livraison au pied du camion",
+                    "Livraison dans la pièce de votre choix",
+                    "Logoix",
+                    "MRW",
+                    "Murfy transporteur",
+                    "NACEX",
+                    "ParcelForce Express",
+                    "Parcelforce (Worldwide)",
+                    "Parcelpoint Pty Ltd",
+                    "Poste Italiane",
+                    "Post NL",
+                    "Private Transporter",
+                    "Royal Mail",
+                    "Royal Mail Express",
+                    "Sagawa",
+                    "Seino",
+                    "Sendle",
+                    "Seur",
+                    "Socolissimo",
+                    "Star Track Express",
+                    "TIPSA",
+                    "TIPSA Express",
+                    "TNT",
+                    "TNT Australia",
+                    "TNT Express",
+                    "Tourline",
+                    "UPS",
+                    "UPS 2 days",
+                    "UPS 2nd Day Air",
+                    "UPS Express",
+                    "UPS express save",
+                    "UPS Ground",
+                    "UPS next day",
+                    "UPS Overnight",
+                    "UPS standard",
+                    "USPS",
+                    "USPS Express",
+                    "USPS - First Class",
+                    "USPS - Priority Mail",
+                    "USPS - Priority Mail Express",
+                    "VIR",
+                    "Yamato",
+                    "Zeleris",
+                    "Other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipper_display3": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_delay3": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_price3": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "min_price": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ws",
+          "listings",
+          "input.listing_id"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        },
+        "body": {
+          "json": {
+            "price": "input.price",
+            "currency": "input.currency",
+            "comment": "input.comment",
+            "warranty_delay": "input.warranty_delay",
+            "quantity": "input.quantity",
+            "shipper_1": "input.shipper1",
+            "shipper_display_1": "input.shipper_display1",
+            "shipping_delay_1": "input.shipping_delay1",
+            "shipping_price_1": "input.shipping_price1",
+            "shipper_2": "input.shipper2",
+            "shipper_display_2": "input.shipper_display2",
+            "shipping_delay_2": "input.shipping_delay2",
+            "shipping_price_2": "input.shipping_price2",
+            "shipper_3": "input.shipper3",
+            "shipper_display_3": "input.shipper_display3",
+            "shipping_delay_3": "input.shipping_delay3",
+            "shipping_price_3": "input.shipping_price3",
+            "min_price": "input.min_price"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "backbox_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les positions des annonces face aux concurrents",
+        "en": "Return backbox data per listing list"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "listings_bi"
+        ],
+        "query": {
+          "page": "input.page",
+          "page-size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "listings_bi"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "task_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'un import",
+        "en": "Get (batch) task"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "tasks",
+          "input.task_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

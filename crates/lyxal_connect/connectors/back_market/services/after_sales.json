@@ -1,0 +1,327 @@
+{
+  "operations": [
+    {
+      "id": "care_folder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers d'après-vente",
+        "en": "Get a list of Care Folders attached to a Seller"
+      },
+      "input": {
+        "fields": {
+          "last_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    9
+                  ]
+                }
+              }
+            ]
+          },
+          "orderline": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "last_modification_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_message_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "sav"
+        ],
+        "query": {
+          "last_id": "input.last_id",
+          "state": "input.state",
+          "orderline": "input.orderline",
+          "last_modification_date": "input.last_modification_date",
+          "last_message_date": "input.last_message_date",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "sav"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "refund_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Rembourser une ligne de commande",
+        "en": "Create a refund on an Orderline"
+      },
+      "input": {
+        "fields": {
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "orderline_pk": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "refund_type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ws",
+          "sav",
+          "refund"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "orderline_pk": "input.orderline_pk",
+            "refund_type": "input.refund_type"
+          }
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "care_folder_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un dossier d'après-vente",
+        "en": "Get the details of a Care Folder"
+      },
+      "input": {
+        "fields": {
+          "care_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "sav",
+          "input.care_folder_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "care_item_transfer",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclarer le renvoi d'un appareil au client",
+        "en": "Declare an item transfer back to customer"
+      },
+      "input": {
+        "fields": {
+          "care_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "shipper_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "REPAIR",
+                    "REPLACE",
+                    "NOTHING"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ws",
+          "sav",
+          "input.care_folder_id",
+          "item-transfer"
+        ],
+        "body": {
+          "json": {
+            "shipperName": "input.shipper_name",
+            "trackingNumber": "input.tracking_number",
+            "action": "input.action"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "care_note_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Écrire la note d'un dossier d'après-vente",
+        "en": "Create, update or clear a note on a Care Folder"
+      },
+      "input": {
+        "fields": {
+          "care_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ws",
+          "sav",
+          "input.care_folder_id",
+          "note"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

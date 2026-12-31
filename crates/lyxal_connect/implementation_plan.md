@@ -6122,6 +6122,49 @@ pures à `COMMENT`, sous la liste blanche. Rust : constantes des paquets, deux c
 aucun message du fournisseur recopié. Événements : inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation
 CTO : obtenue pour les points 1 à 9 (2026-12-31, délégation).
 
+### 17.59. Lot P11 : Shippo, Back Market, Lengow, UPS, eBay et Colissimo (en cours)
+
+**But.** Six connecteurs d'expédition et de places de marché, dans cet ordre, Colissimo en dernier. Aucune table, aucun code
+d'erreur, aucune dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Aucun compte créé, aucune API appelée avec
+des identifiants.
+
+**Fait avant le lot.** Un curseur du corps (`next`) égal à celui de la page demandée, quand la page a des éléments, est refusé en
+`CONNECT_RESPONSE_INVALID` (`cursor_param`, `page_token`), comme pour `next_header`. Une page vide au même curseur reste une fin de
+liste. Validé par le CTO le 2026-12-31 (délégation).
+
+| Connecteur | Source | Authentification | Repris | Laissé de côté |
+| :--- | :--- | :--- | :--- | :--- |
+| `shippo` | OpenAPI de l'éditeur | jeton d'API (`ShippoToken`) | envois, tarifs, étiquettes, suivi, douane, commandes | comptes de transporteur en écriture (identifiants), webhooks, jeton JWT |
+| `back_market` | OpenAPI de l'éditeur | jeton du back-office, plateforme choisie | annonces, commandes, retours, reprises | versions dépréciées, envois de fichiers |
+| `lengow` | page de documentation, description écrite par nous | moyen `session` | commandes, actions, places de marché, logistique | dépôt de fichiers |
+| `ups` | une description par API | `oauth2_client_credentials`, production ou essai | suivi, tarifs, délais, expédition, enlèvement, points relais | API à adresse de rappel ou réservées à des partenaires |
+| `ebay` | OpenAPI par API de vente | OAuth 2.0 par code, production ou bac à sable | commandes, stock, offres, compte vendeur | appels à signature de message, fichiers |
+| `colissimo` | Swagger 2.0 de l'éditeur | clé dans l'en-tête `apikey` | étiquettes, bordereaux, passage en boîte aux lettres | `generateToken` (rend un jeton), opérations internes |
+
+**Ajout de format, validé par le CTO le 2026-12-31 (délégation) : `output.format = "multipart"`.** Colissimo répond en
+`multipart/mixed` : une partie JSON et des fichiers. Une réponse `2xx` ainsi déclarée devient
+`{ json, files: { <nom>: { size, content_type, content_base64 } } }`. Précisions du CTO :
+
+* lecture dans un seul fichier Rust à part, sans dépendance nouvelle, règles partagées avec l'écriture `multipart_*` ; rien de `lyxal_mail_proto` ;
+* séparateur de 1 à 70 caractères (RFC 2046), 8 parties, 16 en-têtes et 8 Kio d'en-têtes par partie, séparateur final exigé, lecture
+  linéaire ; `base64` et `binary` seuls encodages admis ;
+* limite de taille sur les octets décodés **et** sur la forme Base64 rendue, temps mesuré à la limite ;
+* mêmes règles quel que soit le statut : le code d'une erreur rendue en plusieurs parties est lu ;
+* `output.redact` avant toute fonction SurrealQL ; noms et types des parties contrôlés et bornés, jamais au journal ;
+* clé posée par le moyen d'authentification, jamais par une entrée ; étiquettes marquées sensibles, jamais rejouées à issue inconnue.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex` et
+`fn::validation_iso8601` dans les fonctions propres.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "accept_language": "fr-fr",
+    "catalog": "sku,quantity,price\nMY_SKU,50,123.45",
+    "quotechar": "\"",
+    "delimiter": ",",
+    "encoding": "utf-8"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ws/listings",
+    "query": {},
+    "body_json": {
+      "catalog": "sku,quantity,price\nMY_SKU,50,123.45",
+      "quotechar": "\"",
+      "delimiter": ",",
+      "encoding": "utf-8"
+    },
+    "headers": {
+      "authorization": "Basic jeton-essai",
+      "accept-language": "fr-fr",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bodymessage": 1,
+      "statuscode": 200
+    }
+  },
+  "output": {
+    "bodymessage": 1,
+    "statuscode": 200
+  }
+}

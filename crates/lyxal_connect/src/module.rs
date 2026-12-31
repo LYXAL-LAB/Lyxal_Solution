@@ -554,6 +554,10 @@ pub const THEFORK: EmbeddedPackage = embedded!("thefork");
 pub const INNOVORDER: EmbeddedPackage = embedded!("innovorder");
 /// Connecteur HubRise (liaison entre caisse, site et livraison, lot P10).
 pub const HUBRISE: EmbeddedPackage = embedded!("hubrise");
+/// Connecteur Shippo (expédition par plusieurs transporteurs, lot P11).
+pub const SHIPPO: EmbeddedPackage = embedded!("shippo");
+/// Connecteur Back Market (place de marché du reconditionné, lot P11).
+pub const BACK_MARKET: EmbeddedPackage = embedded!("back_market");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -738,6 +742,8 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     THEFORK,
     INNOVORDER,
     HUBRISE,
+    SHIPPO,
+    BACK_MARKET,
 ];
 
 /// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux

@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "carrier": "usps",
+    "metadata": "Order 000123",
+    "tracking_number": "9205590164917312751089"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/tracks",
+    "query": {},
+    "body_json": {
+      "carrier": "usps",
+      "metadata": "Order 000123",
+      "tracking_number": "9205590164917312751089"
+    },
+    "headers": {
+      "authorization": "ShippoToken jeton-essai",
+      "shippo-api-version": "2018-02-08",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

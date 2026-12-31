@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/ws/shipping/v2/returns",
+    "query": {},
+    "headers": {
+      "authorization": "Basic jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 42,
+      "previous": "https://www.backmarket.fr/ws/shipping/v2/returns?page=1",
+      "next": "https://www.backmarket.fr/ws/shipping/v2/returns?page=2",
+      "results": [
+        {
+          "shipmentId": "123e4567-e89b-12d3-a456-426614174000",
+          "dateCreation": "2021-05-05T06:58:31Z",
+          "referenceNumber": "1234567890",
+          "trackingNumber": "1Z999AA10123456784",
+          "carrierName": "Colissimo",
+          "hubScanned": true,
+          "datePickup": "2021-05-06T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "returns": [
+      {
+        "shipmentId": "123e4567-e89b-12d3-a456-426614174000",
+        "dateCreation": "2021-05-05T06:58:31Z",
+        "referenceNumber": "1234567890",
+        "trackingNumber": "1Z999AA10123456784",
+        "carrierName": "Colissimo",
+        "hubScanned": true,
+        "datePickup": "2021-05-06T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://www.backmarket.fr/ws/shipping/v2/returns?page=2"
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "operations": [
+    {
+      "id": "delivery_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les livraisons",
+        "en": "Return deliveries list"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "pickup_start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "pickup_end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "order_state": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    3,
+                    8,
+                    9
+                  ]
+                }
+              }
+            ]
+          },
+          "hub_scanned": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "shipping",
+          "v1",
+          "deliveries"
+        ],
+        "query": {
+          "page": "input.page",
+          "order_id": "input.order_id",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "pickup_start_date": "input.pickup_start_date",
+          "pickup_end_date": "input.pickup_end_date",
+          "order_state": "input.order_state",
+          "hub_scanned": "input.hub_scanned"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "deliveries"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "delivery_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une livraison",
+        "en": "Return details about a specific delivery"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "shipping",
+          "v1",
+          "deliveries",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "return_shipment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les colis de retour",
+        "en": "Get a list of return shipments"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "pickup_start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "pickup_end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "hub_scanned": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "shipping",
+          "v2",
+          "returns"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "pickupStartDate": "input.pickup_start_date",
+          "pickupEndDate": "input.pickup_end_date",
+          "hubScanned": "input.hub_scanned",
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "returns"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "return_shipment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un colis de retour",
+        "en": "Get a specific return shipment"
+      },
+      "input": {
+        "fields": {
+          "shipment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "shipping",
+          "v2",
+          "returns",
+          "input.shipment_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}
