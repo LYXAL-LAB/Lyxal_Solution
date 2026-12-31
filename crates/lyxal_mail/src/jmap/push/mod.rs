@@ -25,7 +25,7 @@ pub use lyxal_mail_proto::jmap::core::push::{
 };
 use lyxal_mail_proto::jmap::core::types::Id;
 use lyxal_surreal::{SurrealPool, ToSql};
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, Semaphore};
 use tokio::time::Instant;
 
 use super::error::method_error;
@@ -41,6 +41,10 @@ const GROUPING: Duration = Duration::from_millis(100);
 const SPACING: Duration = Duration::from_secs(1);
 /// Réponse de la base à un contrôle ; au-delà, elle est injoignable.
 const CHECK_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// Contrôles en même temps sur le nœud : une base lente ne reçoit pas ceux de toutes les connexions à
+/// la fois, qui prendraient les sessions des autres protocoles.
+const CHECKS_AT_ONCE: usize = 16;
 
 /// Personne connectée. Une connexion attend presque tout le temps : elle ne garde pas de session de
 /// base, elle en demande une à chaque usage.
@@ -101,13 +105,25 @@ struct Confirmation {
 /// Dernière confirmation, commune aux connexions d'un même mot de passe sur un même compte.
 type SharedCheck = Mutex<Option<Confirmation>>;
 
-/// Contrôles du nœud, par mot de passe et compte, tant qu'une connexion les suit.
-#[derive(Default)]
-pub(super) struct Checks(std::sync::Mutex<HashMap<(String, String), Weak<SharedCheck>>>);
+/// Contrôles du nœud.
+pub(super) struct Checks {
+    /// Par mot de passe et compte, tant qu'une connexion les suit.
+    shared: std::sync::Mutex<HashMap<(String, String), Weak<SharedCheck>>>,
+    turns: Semaphore,
+}
+
+impl Default for Checks {
+    fn default() -> Self {
+        Self {
+            shared: std::sync::Mutex::default(),
+            turns: Semaphore::new(CHECKS_AT_ONCE),
+        }
+    }
+}
 
 impl Checks {
     fn of(&self, password: String, account: String) -> Arc<SharedCheck> {
-        let mut all = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut all = self.shared.lock().unwrap_or_else(PoisonError::into_inner);
         all.retain(|_, shared| shared.strong_count() > 0);
         let shared = all.entry((password, account)).or_default();
         shared.upgrade().unwrap_or_else(|| {
@@ -353,6 +369,7 @@ async fn check(
         if let Some(confirmation) = shared.filter(|last| last.at > since) {
             return Check::Allowed(confirmation);
         }
+        let _turn = mail.0.checks.turns.acquire().await;
         // Instant d'avant la lecture : jamais plus récent que ce qu'elle a vu
         let at = Instant::now();
         for renew in [false, true] {

@@ -74,6 +74,25 @@ async fn processor(for_: Duration) -> (f64, f64) {
     (share(start.0, end.0), share(start.1, end.1))
 }
 
+/// Attend que la machine, partagée avec d'autres travaux, ait la moitié de son processeur libre.
+async fn calm() {
+    let idle = || {
+        let stat = std::fs::read_to_string("/proc/stat").unwrap();
+        let fields = stat.lines().next().unwrap().split_whitespace().skip(1);
+        let fields: Vec<u64> = fields.map(|field| field.parse().unwrap()).collect();
+        (fields[3], fields.iter().sum::<u64>())
+    };
+    for _ in 0..180 {
+        let before = idle();
+        tokio::time::sleep(Duration::from_secs(10)).await;
+        let after = idle();
+        if (after.0 - before.0) * 2 > after.1 - before.1 {
+            return;
+        }
+    }
+    println!("machine jamais calme : mesures suivantes faussées");
+}
+
 fn percentiles(mut times: Vec<f64>) -> String {
     times.sort_by(f64::total_cmp);
     let at = |share: usize| times[(times.len() - 1) * share / 100];
@@ -157,12 +176,6 @@ async fn load_clients() {
             tasks.spawn(async move { client(address, &kind, &headers, started, opened).await });
         }
     }
-    tokio::spawn(async {
-        loop {
-            tokio::time::sleep(Duration::from_secs(60)).await;
-            eprintln!("PROV étapes {STAGES:?}");
-        }
-    });
     let (mut times, mut refusals, mut waits) = (Vec::new(), 0, Vec::new());
     for _ in 0..count {
         let (time, refused, wait): (f64, usize, Vec<u64>) = openings.recv().await.unwrap();
@@ -180,12 +193,6 @@ async fn load_clients() {
         joined.unwrap();
     }
     println!("@ended {}", ended.elapsed().as_millis());
-}
-
-static STAGES: [std::sync::atomic::AtomicUsize; 5] =
-    [const { std::sync::atomic::AtomicUsize::new(0) }; 5];
-fn stage(at: usize) {
-    STAGES[at].fetch_add(1, std::sync::atomic::Ordering::SeqCst);
 }
 
 async fn client(
@@ -218,21 +225,17 @@ async fn client(
     if kind == "eventsource" {
         let mut connection = loop {
             let mut connection = Connection::open(address, HOST).await;
-            stage(0);
             connection.send("GET", PATH, headers, "").await;
-            stage(1);
             let head = connection.head().await;
-            stage(2);
             if head.status == 200 {
                 break connection;
             }
-            assert_eq!(head.status, 503, "{}", head.head);
+            assert!([429, 503].contains(&head.status), "{}", head.head);
             let wait = head.header("retry-after").unwrap().parse().unwrap();
             waits.push(wait);
             tokio::time::sleep(Duration::from_secs(wait)).await;
         };
         connection.chunk().await.unwrap();
-        stage(3);
         tell(&waits);
         while let Some(chunk) = connection.chunk().await {
             let text = String::from_utf8(chunk).unwrap();
@@ -260,7 +263,7 @@ async fn client(
         match tokio_tungstenite::client_async(request, stream).await {
             Ok((socket, _)) => break socket,
             Err(Error::Http(answer)) => {
-                assert_eq!(answer.status(), 503);
+                assert!([429, 503].contains(&answer.status().as_u16()));
                 let wait = answer.headers()["retry-after"]
                     .to_str()
                     .unwrap()
@@ -388,12 +391,9 @@ async fn jmap_push_load() {
     for number in 0..accounts {
         people.push(person(&host, &domain, number).await);
     }
-    if std::env::var("LYXAL_PUSH_PARTS").is_ok() {
-        parts(&host).await;
-        return;
-    }
     let headers: Vec<String> = people.iter().map(|person| person.headers.clone()).collect();
     println!("{accounts} comptes × {streams} connexions");
+    calm().await;
     let quiet = processor(Duration::from_secs(30)).await;
     println!(
         "sans connexion : nœud {:.1} %, base {:.1} % d'un cœur",
@@ -405,6 +405,7 @@ async fn jmap_push_load() {
     let imaps = host.started.mail.local_addrs("imaps")[0];
     for kind in ["eventsource", "websocket"] {
         println!("-- {kind}");
+        calm().await;
         let (before, _) = usage("self");
         let mut clients = Clients::start(host.https, kind, streams, &headers).await;
         // Vague : toutes les ouvertures d'un coup
@@ -428,27 +429,20 @@ async fn jmap_push_load() {
                     let reply = connection.reply().await;
                     if reply.status != 200 {
                         println!("requête JMAP refusée : {} {}", reply.status, reply.body);
-                        let https = host.started.mail.snapshot().https.expect("écoute HTTPS");
-                        println!("{:?}", https.jmap);
                         continue;
                     }
-                    let mut seen = seen.lock().unwrap();
-                    seen.0.push(imap);
-                    seen.1.push(started.elapsed().as_secs_f64() * 1_000.0);
-                    drop(seen);
+                    let jmap = started.elapsed().as_secs_f64() * 1_000.0;
+                    {
+                        let mut seen = seen.lock().unwrap();
+                        seen.0.push(imap);
+                        seen.1.push(jmap);
+                    }
                     tokio::time::sleep(Duration::from_millis(200)).await;
                 }
             };
             tokio::select! {
                 opened = clients.wait("opened") => opened,
                 () = others => unreachable!(),
-                () = async {
-                    loop {
-                        tokio::time::sleep(Duration::from_secs(60)).await;
-                        let https = host.started.mail.snapshot().https.expect("écoute HTTPS");
-                        println!("PROV {:?} {:?}", https.jmap, seen.lock().unwrap().0.len());
-                    }
-                } => unreachable!(),
             }
         };
         let times: Vec<f64> = serde_json::from_value(opened["times"].clone()).unwrap();
@@ -471,6 +465,7 @@ async fn jmap_push_load() {
         assert_eq!(host.metric("push.open"), count as u64);
 
         tokio::time::sleep(Duration::from_secs(5)).await;
+        calm().await;
         let reserved = host.memory() / 1024;
         let idle = processor(Duration::from_secs(90)).await;
         let (after, _) = usage("self");
@@ -482,34 +477,39 @@ async fn jmap_push_load() {
             reserved / count as u64
         );
 
-        let (mut starts, times) = write(&host, &people, kind, 1_500).await;
-        println!("écriture : {}", percentiles(times));
+        calm().await;
         let expected = 1_500 * streams;
-        let mut delays = Vec::new();
-        // Retards de plus de 500 ms : début de l'écriture dans la mesure, et retard
-        let mut slow = Vec::new();
-        let origin = starts.values().flatten().copied().min().unwrap();
-        let mut seen: BTreeMap<String, usize> = BTreeMap::new();
-        for _ in 0..expected {
-            let next = tokio::time::timeout(Duration::from_secs(20), clients.wait("change")).await;
-            // Deux écritures d'un compte dans la même seconde : un seul message
-            let Ok(change) = next else { break };
-            let key = change[0].as_str().unwrap().to_owned();
-            let received = change[1].as_u64().unwrap();
-            let index = seen.entry(key.clone()).or_default();
-            let started = starts.get_mut(&key).unwrap()[*index / streams];
-            *index += 1;
-            let delay = received.saturating_sub(started);
-            if delay > 500_000 {
-                slow.push(((started - origin) / 1_000, delay / 1_000));
+        // Lus au fil de l'eau : un tube plein arrêterait les clients
+        let received = async {
+            let mut received = Vec::new();
+            while received.len() < expected {
+                let next = clients.wait("change");
+                // Deux écritures d'un compte dans la même seconde : un seul message
+                let Ok(change) = tokio::time::timeout(Duration::from_secs(20), next).await else {
+                    break;
+                };
+                received.push((
+                    change[0].as_str().unwrap().to_owned(),
+                    change[1].as_u64().unwrap(),
+                ));
             }
-            delays.push(delay as f64 / 1_000.0);
+            received
+        };
+        let ((starts, times), received) =
+            tokio::join!(write(&host, &people, kind, 1_500), received);
+        println!("écriture : {}", percentiles(times));
+        let mut seen: BTreeMap<String, usize> = BTreeMap::new();
+        let mut delays = Vec::new();
+        for (account, at) in received {
+            let index = seen.entry(account.clone()).or_default();
+            let started = starts[&account][*index / streams];
+            *index += 1;
+            delays.push(at.saturating_sub(started) as f64 / 1_000.0);
         }
         println!(
             "écriture → StateChange reçu : {} sur {expected} attendues",
             percentiles(delays)
         );
-        println!("retards (ms) : {slow:?}");
         if kind == "eventsource" {
             clients.child.kill().await.unwrap();
             let gone = async {
@@ -538,67 +538,4 @@ async fn jmap_push_load() {
     }
     run(&host.client, &format!("REMOVE DATABASE {name}")).await;
     host.started.mail.close();
-}
-
-/// PROVISOIRE
-async fn parts(host: &Host) {
-    let pid = std::env::var("LYXAL_SURREAL_PID").unwrap();
-    let person = host.person().await;
-    let client = person.fixed();
-    let one = async |name: &str, text: &str| {
-        let (cpu, started) = (usage(&pid).1, Instant::now());
-        for _ in 0..300 {
-            client.query(text).await.unwrap().check().unwrap();
-        }
-        println!(
-            "{name} : {:.2} ms, {:.2} ms de processeur",
-            started.elapsed().as_secs_f64() * 1000.0 / 300.0,
-            (usage(&pid).1 - cpu).as_secs_f64() * 1000.0 / 300.0
-        );
-    };
-    for _ in 0..2 {
-        one("vide", "RETURN 1").await;
-        one("session valide", "RETURN fn::auth_session_valid({})").await;
-        one(
-            "mail_can",
-            "RETURN fn::mail_can({ action: 'send', tenant: auth_organization:alpha })",
-        )
-        .await;
-        one(
-            "mail_changes_account",
-            "RETURN fn::mail_changes_account(NONE)",
-        )
-        .await;
-        one(
-            "settings",
-            "RETURN fn::mail_settings_effective({ tenant: auth_organization:alpha })",
-        )
-        .await;
-        one("scope", "RETURN fn::mail_account_scope({})").await;
-        one("jmap_states", "RETURN fn::mail_jmap_states({})").await;
-    }
-    let (cpu, started) = (usage(&pid).1, Instant::now());
-    for _ in 0..300 {
-        client
-            .clone()
-            .query("RETURN 1")
-            .await
-            .unwrap()
-            .check()
-            .unwrap();
-    }
-    println!(
-        "session clonée : {:.2} ms, {:.2} ms de processeur",
-        started.elapsed().as_secs_f64() * 1000.0 / 300.0,
-        (usage(&pid).1 - cpu).as_secs_f64() * 1000.0 / 300.0
-    );
-    let (cpu, started) = (usage(&pid).1, Instant::now());
-    for _ in 0..100 {
-        host.store().await;
-    }
-    println!(
-        "connexion complète : {:.2} ms, {:.2} ms de processeur",
-        started.elapsed().as_secs_f64() * 10.0,
-        (usage(&pid).1 - cpu).as_secs_f64() * 10.0
-    );
 }

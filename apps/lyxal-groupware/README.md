@@ -711,7 +711,7 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
   `streams_per_person` (20, toutes organisations) répondent `429`, `streams_per_node` (2 000) `503`.
   64 Kio réservés par connexion. Places et mémoire sont rendues à toute fin, panique comprise.
 * **Retour de tous les clients** après un redémarrage : 16 ouvertures avancent à la fois ; une
-  ouverture qui attend 5 s reçoit `503`. `Retry-After` est tiré au hasard entre 5 et 60 s, et le
+  ouverture qui attend 5 s, ou qui dure 20 s, reçoit `503`. `Retry-After` est tiré au hasard entre 5 et 60 s, et le
   `retry:` d'EventSource entre 1 et 15 s.
 * **EventSource** : `id:` seul à l'ouverture, `Last-Event-ID` accepté, `ping` de 30 à 300 s ; avec
   `ping=0`, une ligne de commentaire toutes les 60 s révèle un client parti.

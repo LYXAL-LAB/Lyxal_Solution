@@ -1664,7 +1664,7 @@ Taille : environ 3 000 lignes, essais compris.
 
 **Précisions, faites :**
 
-1. Contrôles de 1 000 connexions au-delà de 5 % d'un cœur : regrouper les connexions d'un même mot de passe sur un contrôle, sans allonger les 30 s. @@H1@@
+1. Contrôles de 1 000 connexions au-delà de 5 % d'un cœur : regrouper les connexions d'un même mot de passe sur un contrôle, sans allonger les 30 s. **Nœud : 3,8 %, objectif tenu.** Regroupés quand même, parce que la base en paie davantage : 62 % d'un cœur pour 1 000 mots de passe, 19 % pour 100 mots de passe de 10 connexions (17 % sans connexion). Seize contrôles à la fois au plus.
 2. Réouverture simultanée des 1 000 connexions mesurée ; `Retry-After` tiré au hasard ; les autres écoutes gardent leur service (mesures ci-dessous).
 3. `Origin` refusé : J3 ne dit pas par quel chemin l'écran de Lyxal recevra ces notifications. Écrit au README, question en décision dans `lm/ROADMAP.md`, sans code.
 4. Place et mémoire tenues par des valeurs rendues à leur libération : fin normale, abandon ou `panic` (essai `a_place_is_returned_even_after_a_panic`).
@@ -1676,9 +1676,11 @@ Taille : environ 3 000 lignes, essais compris.
 * **`tungstenite`** sert aux en-têtes de trame, aux codes de fermeture et à la clé d'ouverture ; lecture et écriture des trames sont écrites ici. `tokio-tungstenite` garde pour toute la connexion la place du plus grand message reçu, hors du budget : l'envelopper ne suffisait pas. Il reste le client des essais, et `tungstenite` l'oracle de 3 000 suites de trames tirées au hasard.
 * `fn::mail_change_states` rend deux listes, `accounts` et `objects`, à la place d'une seule jointe ; `fn::mail_account_scope` rend `default_quota_bytes`, le compte portant déjà sa propre limite.
 * `retry:` d'EventSource tiré au hasard, et 16 ouvertures à la fois par nœud, pour la précision 2.
+* **Une ouverture dure 20 s au plus**, puis `503` : une base muette ne garde pas la place des autres.
+* **Aucune session de base gardée par une connexion.** Trouvé par la mesure : SurrealDB refuse la 256e session ouverte sur une même connexion, et toutes les sessions des personnes sortent d'une seule. Les notifications n'en gardent plus ; **IMAP en garde une par connexion** (existait avant ce sous-lot) : décision demandée dans `lm/ROADMAP.md`.
 * Un message déposé par la personne ne change pas `EmailDelivery` : seule une réception le fait.
 
-@@MESURES@@
+**Mesures** (README de `lyxal_mail`, « temps réel JMAP ») : tous les objectifs sont tenus par EventSource (p95 139 ms pour 500, 3,8 % d'un cœur pour 5, 89 Kio pour 100). Vague de 1 000 : toutes ouvertes en 66 à 133 s, une connexion IMAP neuve en 0,5 à 0,7 s au p95 pendant ce temps. Le p95 de WebSocket reste à refaire sur une machine calme.
 
 ---
 

@@ -2293,7 +2293,10 @@ message. Types : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `Ema
 * **Regroupement** : 100 ms, puis un message par seconde au plus et par connexion.
 * **Droits** : relus au nom de la personne toutes les 30 s, décalées au hasard. Refusés, ils le sont une
   seconde fois avec un jeton neuf, puis la connexion se ferme. Un compte supprimé la ferme aussitôt.
-  Une base injoignable ne ferme rien avant 5 minutes.
+  Une base injoignable ne ferme rien avant 5 minutes. Les connexions d'un même mot de passe partagent
+  un seul contrôle réussi ; un refus n'est jamais partagé. Seize contrôles au plus à la fois par nœud.
+* **Aucune session de base gardée** : la connexion en demande une à chaque contrôle et à chaque requête.
+  SurrealDB en accepte 256 par connexion de l'hôte (`apps/lyxal-groupware/docs/PRODUCTION-CHECKLIST.md`).
 * **Requête `LIVE` perdue** : rouverte à part, contrôlée chaque minute par `INFO FOR TABLE`. Tant qu'il en
   manque une, et une fois après sa réouverture, le worker relit les seuls comptes suivis, par lots de
   500, toutes les 30 s. Sonde « dégradé » après une minute ; connexions fermées après 5 minutes sans
@@ -2309,7 +2312,20 @@ Essais : `tests/it/jmap_push.rs` (neuf types, suites tirées au hasard, requête
 `apps/lyxal-groupware/tests/it/jmap_push.rs` (deux protocoles en TLS). Mesures :
 `apps/lyxal-groupware/tests/it/jmap_push_load.rs`.
 
-@@MESURES@@
+| Mesure (1 000 connexions, base RocksDB, binaire optimisé, machine partagée à 4 cœurs) | EventSource | WebSocket |
+| :--- | :-: | :-: |
+| Écriture → notification reçue, 50 écritures par seconde, p50 / p95 / max (objectif p95 500 ms) | 124 / 139 / 219 ms | 127 ms en p50 ; p95 à refaire |
+| Écriture d'un compte, p50 / p95 (19 / 37 ms sans connexion) | 22 / 37 ms | 23 / 40 ms |
+| Nœud au repos, contrôles compris (objectif 5 % d'un cœur ; 0,9 % sans connexion) | 3,8 % | 3,6 % |
+| Mémoire résidente / réservée par connexion (objectif 100 Kio résidents) | 89 / 128 Kio | — / 128 Kio |
+| Les 1 000 reviennent d'un coup : ouverture p50 / p95 / max | 31 / 63 / 133 s | 20 / 60 / 66 s |
+| Pendant cette vague, connexion IMAP neuve, p50 / p95 | 154 / 503 ms | 234 / 727 ms |
+| Pendant cette vague, requête JMAP neuve, p50 / p95 | 45 / 173 ms | 53 / 299 ms |
+
+Places et mémoire rendues en moins de 50 ms après la mort de tous les clients. **Côté base**, les
+contrôles des droits coûtent bien plus que sur le nœud : 62 % d'un cœur pour 1 000 mots de passe
+différents, contre 17 % sans connexion ; 19 % pour 100 mots de passe de 10 connexions, dont les
+contrôles sont partagés. Seize contrôles au plus à la fois par nœud.
 
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 

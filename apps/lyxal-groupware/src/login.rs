@@ -181,9 +181,13 @@ impl UserSession {
         if Instant::now() >= self.renew_at {
             return self.renewed().await;
         }
-        match &self.opened {
-            Some(client) => Ok(client.clone()),
-            None => self.connect().await,
+        if let Some(client) = &self.opened {
+            return Ok(client.clone());
+        }
+        match self.connect().await {
+            // La base refuse aussi le jeton d'un accès révoqué : le renouvellement les distingue
+            Err(LoginRefusal::Unavailable) => self.renewed().await,
+            connected => connected,
         }
     }
 

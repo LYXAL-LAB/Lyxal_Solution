@@ -187,4 +187,29 @@ mod tests {
         assert_eq!(now.changed(None, &PushTypes::All, true).len(), 9);
         assert!(now.changed(Some(&now), &PushTypes::All, true).is_empty());
     }
+
+    /// Un identifiant vient du client : lu, il est exactement celui que ses états écrivent.
+    #[test]
+    fn any_text_is_read_exactly_or_refused() {
+        let seed = fastrand::u64(..);
+        let mut rng = fastrand::Rng::with_seed(seed);
+        let mut read = 0;
+        for _ in 0..200_000 {
+            let mut id: Vec<u8> = States::of(&states(), rng.bool().then_some(5)).id().into();
+            for _ in 0..rng.u8(0..4) {
+                let at = rng.usize(0..id.len());
+                match rng.u8(0..3) {
+                    0 => id[at] = *rng.choice(b"0123456789.-+ x\xc3").unwrap(),
+                    1 => id.insert(at, rng.u8(b'0'..=b'9')),
+                    _ => id.truncate(at.max(1)),
+                }
+            }
+            let id = String::from_utf8_lossy(&id);
+            if let Some(states) = States::parse(&id) {
+                assert_eq!(states.id(), id, "graine {seed}");
+                read += 1;
+            }
+        }
+        assert!(read > 1_000, "{read}");
+    }
 }

@@ -32,6 +32,8 @@ use tokio::sync::{Mutex, Semaphore};
 const OPENINGS: usize = 16;
 /// Attente d'une ouverture au plus.
 const OPENING_WAIT: Duration = Duration::from_secs(5);
+/// Durée d'une ouverture au plus : une base qui ne répond pas ne garde pas la place des autres.
+const OPENING_TIMEOUT: Duration = Duration::from_secs(20);
 /// Attente demandée, en secondes : assez large pour étaler une vague.
 const RETRY_SECONDS: std::ops::RangeInclusive<u64> = 5..=60;
 
@@ -212,6 +214,39 @@ impl JmapSite {
             self.metrics.count("limited.memory", 1);
             return Err(busy("push.refused.memory"));
         }
+        let opened = tokio::time::timeout(OPENING_TIMEOUT, self.open(headers, link));
+        let opened = opened.await;
+        let (follower, person, guard, identity) =
+            opened.map_err(|_| busy("push.refused.opening"))??;
+        self.metrics.count(
+            match kind {
+                Kind::EventSource => "push.opened.eventsource",
+                Kind::WebSocket => "push.opened.websocket",
+            },
+            1,
+        );
+        Ok(Opened {
+            follower,
+            place: Place {
+                cause: Cause::Client,
+                metrics: self.metrics.clone(),
+                _node: node,
+                _person: person,
+                _memory: memory,
+            },
+            guard,
+            identity,
+        })
+    }
+
+    /// Contrôle la personne et suit son compte : ses changements, sa place, celle du compte et
+    /// son identité.
+    async fn open(
+        &self,
+        headers: &HeaderMap,
+        link: &Link,
+    ) -> Result<(Follower, AccountGuard, AccountGuard, String), JmapError> {
+        let push = &self.push;
         // La place d'une requête n'est tenue que pendant l'ouverture
         let (mut session, request) = self.door.admit(headers, link).await?;
         let identity = request.account().to_owned();
@@ -230,32 +265,14 @@ impl JmapSite {
         });
         let follower = self
             .mail
-            .follow(hub, user, person)
+            .follow(&push.hub, user, person)
             .await?
             .ok_or(JmapError::NotFound)?;
         let guard = push.accounts.acquire(&follower.account()).ok_or_else(|| {
             let error = JmapError::TooManyStreams("streamsPerAccount", retry());
             push.refuse("push.refused.account", error)
         })?;
-        self.metrics.count(
-            match kind {
-                Kind::EventSource => "push.opened.eventsource",
-                Kind::WebSocket => "push.opened.websocket",
-            },
-            1,
-        );
-        Ok(Opened {
-            follower,
-            place: Place {
-                cause: Cause::Client,
-                metrics: self.metrics.clone(),
-                _node: node,
-                _person: place,
-                _memory: memory,
-            },
-            guard,
-            identity,
-        })
+        Ok((follower, place, guard, identity))
     }
 
     /// Compte un changement envoyé, `waited` après son arrivée.

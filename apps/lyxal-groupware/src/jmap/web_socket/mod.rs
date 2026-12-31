@@ -206,7 +206,7 @@ struct Socket {
     follower: Follower,
     running: FuturesUnordered<BoxFuture<'static, Done>>,
     /// Requêtes qui attendent un contrôle des droits.
-    waiting: Vec<Box<Asked>>,
+    waiting: Vec<Asked>,
     outbox: VecDeque<Answer>,
     /// Changement pas encore écrit. Un suivant s'y ajoute : il n'y en a jamais deux.
     change: Option<StateChange>,
@@ -310,7 +310,7 @@ impl Socket {
                 for asked in self.waiting.drain(..) {
                     let asked = Asked {
                         again: true,
-                        ..*asked
+                        ..asked
                     };
                     let answered = self.desk.clone().answer(asked);
                     self.running.push(Box::pin(answered));
@@ -340,7 +340,7 @@ impl Socket {
                 return Some((Some(CloseCode::Policy), Cause::Denied));
             }
             Done::Rights(asked) => {
-                self.waiting.push(asked);
+                self.waiting.push(*asked);
                 self.follower.check_now();
             }
             Done::Enable(types, push_state) => {

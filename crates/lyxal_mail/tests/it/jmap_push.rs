@@ -44,6 +44,8 @@ struct Fake {
     /// Sessions demandées : une par contrôle.
     asked: Arc<AtomicUsize>,
     password: String,
+    /// Demandes en même temps, et le plus grand nombre vu.
+    together: Arc<(AtomicUsize, AtomicUsize)>,
 }
 
 impl Fake {
@@ -57,6 +59,7 @@ impl Fake {
             renewals: Arc::default(),
             asked: Arc::default(),
             password: uuid::Uuid::new_v4().to_string(),
+            together: Arc::default(),
         }
     }
 }
@@ -73,6 +76,10 @@ impl Connected for Fake {
         if renew {
             self.renewals.fetch_add(1, Ordering::SeqCst);
         }
+        let together = self.together.0.fetch_add(1, Ordering::SeqCst) + 1;
+        self.together.1.fetch_max(together, Ordering::SeqCst);
+        tokio::time::sleep(Duration::from_millis(10)).await;
+        self.together.0.fetch_sub(1, Ordering::SeqCst);
         let renewed = self.renewals.load(Ordering::SeqCst) > 0;
         self.asked.fetch_add(1, Ordering::SeqCst);
         Ok(if renewed { &self.renewed } else { &self.client }.clone())
@@ -425,6 +432,33 @@ async fn connections_of_one_password_share_a_check() {
     other.refused.store(true, Ordering::SeqCst);
     assert_eq!(tasks.join_next().await.unwrap().unwrap(), PushEnd::Denied);
     worker.stop().await;
+}
+
+/// Les contrôles de nombreuses connexions passent par seize au plus à la fois, et aboutissent tous.
+#[tokio::test]
+async fn many_checks_wait_for_their_turn() {
+    let (bench, jean, _) = two().await;
+    let hub = quick();
+    let jmap = Jmap::open(&bench, &jean).await;
+    let first = Fake::new(&jean);
+    let mut followers = Vec::new();
+    for number in 0..40 {
+        let fake = Fake {
+            password: number.to_string(),
+            ..first.clone()
+        };
+        followers.push(follow(&jmap, &hub, &fake).await);
+    }
+    let mut tasks = tokio::task::JoinSet::new();
+    for mut follower in followers {
+        follower.check_now();
+        tasks.spawn(async move { while !matches!(follower.next().await, PushEvent::Confirmed) {} });
+    }
+    while let Some(done) = tasks.join_next().await {
+        done.unwrap();
+    }
+    assert!(first.asked.load(Ordering::SeqCst) >= 40);
+    assert_eq!(first.together.1.load(Ordering::SeqCst), 16);
 }
 
 /// Suite tirée au hasard d'écritures, de coupures et de reprises : un client qui ne garde que les

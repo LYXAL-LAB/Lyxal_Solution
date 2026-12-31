@@ -1219,7 +1219,9 @@ async fn a_refused_request_says_only_what_the_standard_asks() {
         ("POST", "/.well-known/jmap", 405, Some("GET")),
         ("GET", "/jmap/upload/a/", 405, Some("POST")),
         ("POST", "/jmap/upload/a", 404, None),
-        ("GET", "/jmap/eventsource/", 404, None),
+        ("GET", "/jmap/eventsource/", 400, None),
+        ("POST", "/jmap/eventsource/", 405, Some("GET")),
+        ("POST", "/jmap/ws/", 405, Some("GET")),
         ("GET", "/", 404, None),
     ] {
         let reply = jean.send(method, path, "", "").await;

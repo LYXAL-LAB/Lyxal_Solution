@@ -4,6 +4,10 @@
 - [ ] même base que `lyxal-server` (`database.endpoint`, `namespace`, `database`) ;
 - [ ] identifiants SurrealDB fournis par `LYXAL_GROUPWARE__DATABASE__USERNAME` et
       `LYXAL_GROUPWARE__DATABASE__PASSWORD` (aucun dans les TOML) ; compte non-root ;
+- [ ] **sur le serveur SurrealDB : `SURREAL_WEBSOCKET_MAX_ATTACHED_SESSIONS`** (256 par défaut) au-dessus
+      du nombre de connexions IMAP attendues par nœud, plus une marge de 100 : toutes les personnes d'un
+      nœud passent par une seule connexion à la base ; à la limite, IMAP, DAV et JMAP refusent toute
+      nouvelle connexion ;
 - [ ] clé maîtresse du coffre-fort fournie par `LYXAL_GROUPWARE__SECRETS__MASTER_KEY` avec
       `secrets.master_key_id` : **la même que `LYXAL__SECRETS__MASTER_KEY` de `lyxal-server`**
       (aucune dans les TOML) ; sauvegarde de la clé selon les procédures de `lyxal_secrets`
