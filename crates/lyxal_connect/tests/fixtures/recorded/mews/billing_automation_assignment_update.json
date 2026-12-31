@@ -1,0 +1,220 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "billing_automation_id": "ecd64eec-4423-4c65-b844-814b9199856d",
+    "assignments_to_update": [
+      {
+        "BillingAutomationAssignmentId": "00000000-0000-0000-0000-000000000000",
+        "RoutedItemTypes": {
+          "SpaceOrder": {
+            "Value": true
+          },
+          "CityTax": {
+            "Value": true
+          },
+          "AllProducts": {
+            "Value": false
+          },
+          "Deposits": {
+            "Value": true
+          },
+          "AdditionalExpenses": {
+            "Value": true
+          },
+          "AllCustomItems": {
+            "Value": false
+          }
+        },
+        "ProductIds": {
+          "Value": [
+            "507d93e6-9fb5-4734-a6d1-977afc4dfdff"
+          ]
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/billingAutomations/updateAssignments",
+    "query": {},
+    "body_json": {
+      "BillingAutomationId": "ecd64eec-4423-4c65-b844-814b9199856d",
+      "AssignmentsToUpdate": [
+        {
+          "BillingAutomationAssignmentId": "00000000-0000-0000-0000-000000000000",
+          "RoutedItemTypes": {
+            "SpaceOrder": {
+              "Value": true
+            },
+            "CityTax": {
+              "Value": true
+            },
+            "AllProducts": {
+              "Value": false
+            },
+            "Deposits": {
+              "Value": true
+            },
+            "AdditionalExpenses": {
+              "Value": true
+            },
+            "AllCustomItems": {
+              "Value": false
+            }
+          },
+          "ProductIds": {
+            "Value": [
+              "507d93e6-9fb5-4734-a6d1-977afc4dfdff"
+            ]
+          }
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "BillingAutomations": [
+        {
+          "Id": "ecd64eec-4423-4c65-b844-814b9199856d",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Name": "Continuous billing automation for company XYZ",
+          "Description": "Billing Automation for company XYZ with prepayment all, company as owner.",
+          "CompaniesWithRelations": [
+            {
+              "CompanyId": "c6f5c82d-621a-4c8a-903b-1b0a9a23b71f",
+              "CompanyRelations": {
+                "PartnerCompany": true,
+                "TravelAgency": false
+              }
+            }
+          ],
+          "Prepayment": "All",
+          "AssignmentTargetType": "CompanyAsOwner",
+          "TriggerType": "Continuous",
+          "BillAggregationType": "AggregateAll",
+          "CreatedUtc": "2017-01-31T10:58:06Z",
+          "UpdatedUtc": "2023-10-28T14:23:00Z",
+          "CreatorProfileId": "3cd637ef-4728-47f9-8fb1-afb900c9cdcf",
+          "UpdaterProfileId": "122fc063-ec6e-4198-b8db-6b168a59ffae",
+          "ProcessingStartOffset": null,
+          "OrderItemConsumptionPeriod": null,
+          "Assignments": [
+            {
+              "Id": "d6b550e9-9c4b-42dd-9daa-555312b030e6",
+              "BillingAutomationId": "ecd64eec-4423-4c65-b844-814b9199856d",
+              "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+              "RoutedItemTypes": {
+                "SpaceOrder": true,
+                "CityTax": true,
+                "AllProducts": true,
+                "Deposits": true,
+                "AdditionalExpenses": false,
+                "AllCustomItems": false
+              },
+              "RateIds": [
+                "ab3682ba-4493-4eb0-bcdc-8d000f5bad65"
+              ],
+              "ProductCategoryIds": [
+                "599c477e-b826-4444-8ded-4fa7276ef0c1"
+              ],
+              "ProductIds": [
+                "f0184ec2-9f02-4026-9b70-0b2bed2adde7"
+              ],
+              "AccountingCategoryAssignments": [
+                {
+                  "AccountingCategoryId": "2e0f5930-605e-4a23-9994-a7701a56b576",
+                  "ItemTypes": {
+                    "Products": true,
+                    "CustomItems": false
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "BillingAutomations": [
+      {
+        "Id": "ecd64eec-4423-4c65-b844-814b9199856d",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Name": "Continuous billing automation for company XYZ",
+        "Description": "Billing Automation for company XYZ with prepayment all, company as owner.",
+        "CompaniesWithRelations": [
+          {
+            "CompanyId": "c6f5c82d-621a-4c8a-903b-1b0a9a23b71f",
+            "CompanyRelations": {
+              "PartnerCompany": true,
+              "TravelAgency": false
+            }
+          }
+        ],
+        "Prepayment": "All",
+        "AssignmentTargetType": "CompanyAsOwner",
+        "TriggerType": "Continuous",
+        "BillAggregationType": "AggregateAll",
+        "CreatedUtc": "2017-01-31T10:58:06Z",
+        "UpdatedUtc": "2023-10-28T14:23:00Z",
+        "CreatorProfileId": "3cd637ef-4728-47f9-8fb1-afb900c9cdcf",
+        "UpdaterProfileId": "122fc063-ec6e-4198-b8db-6b168a59ffae",
+        "ProcessingStartOffset": null,
+        "OrderItemConsumptionPeriod": null,
+        "Assignments": [
+          {
+            "Id": "d6b550e9-9c4b-42dd-9daa-555312b030e6",
+            "BillingAutomationId": "ecd64eec-4423-4c65-b844-814b9199856d",
+            "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+            "RoutedItemTypes": {
+              "SpaceOrder": true,
+              "CityTax": true,
+              "AllProducts": true,
+              "Deposits": true,
+              "AdditionalExpenses": false,
+              "AllCustomItems": false
+            },
+            "RateIds": [
+              "ab3682ba-4493-4eb0-bcdc-8d000f5bad65"
+            ],
+            "ProductCategoryIds": [
+              "599c477e-b826-4444-8ded-4fa7276ef0c1"
+            ],
+            "ProductIds": [
+              "f0184ec2-9f02-4026-9b70-0b2bed2adde7"
+            ],
+            "AccountingCategoryAssignments": [
+              {
+                "AccountingCategoryId": "2e0f5930-605e-4a23-9994-a7701a56b576",
+                "ItemTypes": {
+                  "Products": true,
+                  "CustomItems": false
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

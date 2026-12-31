@@ -1,0 +1,5318 @@
+{
+  "operations": [
+    {
+      "id": "receivable_ledger_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes clients à recevoir",
+        "en": "List accounts receivable ledgers"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "search_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_date_time_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_date_time_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "balance_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "balance_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "total_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "total_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "paid_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "paid_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "profile_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "status",
+                    "name",
+                    "created_at",
+                    "balance",
+                    "paid",
+                    "total"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers"
+        ],
+        "query": {
+          "searchQuery": "input.search_query",
+          "createdDateTimeFrom": "input.created_date_time_from",
+          "createdDateTimeTo": "input.created_date_time_to",
+          "balanceFrom": "input.balance_from",
+          "balanceTo": "input.balance_to",
+          "totalFrom": "input.total_from",
+          "totalTo": "input.total_to",
+          "paidFrom": "input.paid_from",
+          "paidTo": "input.paid_to",
+          "profileId": "input.profile_id",
+          "sortBy": "input.sort_by",
+          "sortDirection": "input.sort_direction",
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken",
+        "items": "/content"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/content",
+        "key": "accounts_receivable_ledgers"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "receivable_ledger_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un compte client à recevoir",
+        "en": "Create an accounts receivable ledger"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "profile_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "profileId": "input.profile_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "receivable_ledger_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un compte client à recevoir",
+        "en": "Update an accounts receivable ledger"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "profile_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OPEN",
+                    "CLOSED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "name": "input.name",
+            "description": "input.description",
+            "profileId": "input.profile_id",
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "group_balance_transfer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un transfert du solde d'un groupe",
+        "en": "Get a group balance transfer"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "group_profile_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers",
+          "group-profile",
+          "input.group_profile_id",
+          "balance-transfer"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "output": {
+        "pointer": "/transfers",
+        "key": "transfers"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "reservation_balance_transfer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un transfert du solde d'une réservation",
+        "en": "Get a reservation balance transfer"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers",
+          "reservation",
+          "input.reservation_id",
+          "balance-transfer"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "receivable_ledger_total_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les totaux des comptes clients",
+        "en": "Get the accounts receivable totals"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers",
+          "totals"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "receivable_ledger_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte client à recevoir",
+        "en": "Get an accounts receivable ledger"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accounts_receivable_ledger_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers",
+          "input.accounts_receivable_ledger_id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "group_balance_transfer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un transfert du solde d'un groupe",
+        "en": "Create a group balance transfer"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accounts_receivable_ledger_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "group_profile_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "folio_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers",
+          "input.accounts_receivable_ledger_id",
+          "group-profile",
+          "input.group_profile_id",
+          "balance-transfer"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "folioId": "input.folio_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "reservation_balance_transfer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un transfert du solde d'une réservation",
+        "en": "Create a reservation balance transfer"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accounts_receivable_ledger_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers",
+          "input.accounts_receivable_ledger_id",
+          "reservation",
+          "input.reservation_id",
+          "balance-transfer"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "reservation_balance_transfer_reverse",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un transfert du solde d'une réservation",
+        "en": "Reverse a reservation balance transfer"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accounts_receivable_ledger_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers",
+          "input.accounts_receivable_ledger_id",
+          "reservation",
+          "input.reservation_id",
+          "balance-transfer"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "receivable_ledger_transaction_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les écritures d'un compte client",
+        "en": "List the transactions of an accounts receivable ledger"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accounts_receivable_ledger_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "search_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transaction_date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "transaction_date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "checkin_date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "checkin_date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "checkout_date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "checkout_date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CHECKOUT_DATE",
+                    "CHECKIN_DATE",
+                    "TRANSACTION_DATE",
+                    "AMOUNT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "accounts-receivable-ledgers",
+          "input.accounts_receivable_ledger_id",
+          "transactions"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "searchQuery": "input.search_query",
+          "transactionDateFrom": "input.transaction_date_from",
+          "transactionDateTo": "input.transaction_date_to",
+          "checkinDateFrom": "input.checkin_date_from",
+          "checkinDateTo": "input.checkin_date_to",
+          "checkoutDateFrom": "input.checkout_date_from",
+          "checkoutDateTo": "input.checkout_date_to",
+          "sortBy": "input.sort_by",
+          "sortDirection": "input.sort_direction"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/content",
+        "key": "transactions"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "general_ledger_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes du grand livre",
+        "en": "List general ledger codes"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "custom-general-ledger-codes"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "general_ledger_code_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les codes du grand livre",
+        "en": "Update the general ledger codes"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "version": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "code": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "conditionalCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "group": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "payments",
+                                      "products",
+                                      "reservations",
+                                      "taxes_fees",
+                                      "deposit_transfers",
+                                      "accounts_receivable_transfers",
+                                      "current_ledger",
+                                      "spaces",
+                                      "channel_commission",
+                                      "gratuity"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "archived": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "accounting",
+          "v1.0",
+          "custom-general-ledger-codes"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "general_ledger_mode_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le mode des codes du grand livre",
+        "en": "Get the general ledger code mode"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "custom-general-ledger-codes",
+          "mode"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "general_ledger_mode_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le mode des codes du grand livre",
+        "en": "Update the general ledger code mode"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "advance_mode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "accounting",
+          "v1.0",
+          "custom-general-ledger-codes",
+          "mode"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "advanceMode": "input.advance_mode"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "transaction_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes d'écriture",
+        "en": "List transaction codes"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "custom-transaction-codes"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "transaction_code_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les codes d'écriture",
+        "en": "Update the transaction codes"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "code": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "customGeneralLedgerCodeId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "accounting",
+          "v1.0",
+          "custom-transaction-codes"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "transaction_code_initialize",
+      "effect": "write",
+      "labels": {
+        "fr": "Préparer les codes d'écriture d'un établissement",
+        "en": "Initialize the transaction codes of a property"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "custom-transaction-codes",
+          "initialize"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "deposit_balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le solde des acomptes",
+        "en": "Get the deposit balance"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RESERVATION",
+                    "HOUSE_ACCOUNT",
+                    "GROUP_PROFILE",
+                    "ACCOUNTS_RECEIVABLE_LEDGER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "deposits",
+          "balance"
+        ],
+        "query": {
+          "sourceId": "input.source_id",
+          "sourceKind": "input.source_kind"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "deposit_transaction_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les écritures d'acompte",
+        "en": "List deposit transactions"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_inactive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RESERVATION",
+                    "GROUP_PROFILE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "transaction_date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "transaction_date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "checkin_date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "checkin_date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "checkout_date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "checkout_date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CHECKOUT_DATE",
+                    "CHECKIN_DATE",
+                    "TRANSACTION_DATE",
+                    "AMOUNT",
+                    "RESERVATION_STATUS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "deposits",
+          "transactions"
+        ],
+        "query": {
+          "pageToken": "input.page_token",
+          "pageSize": "input.page_size",
+          "includeInactive": "input.include_inactive",
+          "sourceId": "input.source_id",
+          "sourceKind": "input.source_kind",
+          "transactionDateFrom": "input.transaction_date_from",
+          "transactionDateTo": "input.transaction_date_to",
+          "checkinDateFrom": "input.checkin_date_from",
+          "checkinDateTo": "input.checkin_date_to",
+          "checkoutDateFrom": "input.checkout_date_from",
+          "checkoutDateTo": "input.checkout_date_to",
+          "sortBy": "input.sort_by",
+          "sortDirection": "input.sort_direction"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/content",
+        "key": "transactions"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "deposit_transfer",
+      "effect": "write",
+      "labels": {
+        "fr": "Transférer des acomptes au compte des clients présents",
+        "en": "Transfer deposits to the guest ledger"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "transaction_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "deposits",
+          "transfer"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "transaction_ids": "input.transaction_ids",
+            "amount": "input.amount"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les folios",
+        "en": "List folios"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CONFIG",
+                    "RESERVATION",
+                    "GROUP_PROFILE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios"
+        ],
+        "query": {
+          "sourceId": "input.source_id",
+          "sourceKind": "input.source_kind"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un folio",
+        "en": "Create a folio"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "propagate_downstream": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CONFIG",
+                    "RESERVATION",
+                    "GROUP_PROFILE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "route_children_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "TAX",
+                          "FEE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "transaction_types": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "originId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "externalRelationKind": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ROOM",
+                                      "PAYMENT",
+                                      "ITEM",
+                                      "ITEM_POS",
+                                      "ADDON",
+                                      "RESERVATION",
+                                      "ACCOUNTS_RECEIVABLE",
+                                      "ROOM_REVENUE",
+                                      "TAX",
+                                      "FEE",
+                                      "ADJUSTMENT",
+                                      "PAYMENT_FEE",
+                                      "BOOKABLE_RESOURCE",
+                                      "CHANNEL_COMMISSION",
+                                      "CITY_LEDGER",
+                                      "GRATUITY",
+                                      "CHECK_ITEM",
+                                      "CHECK_SERVICE_CHARGE",
+                                      "CHECK_DISCOUNT",
+                                      "CHANNEL_COMMISSION_MANUAL"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios"
+        ],
+        "query": {
+          "propagateDownstream": "input.propagate_downstream"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "sourceId": "input.source_id",
+            "sourceKind": "input.source_kind",
+            "routeChildrenTypes": "input.route_children_types",
+            "transactionTypes": "input.transaction_types"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_configuration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de folios",
+        "en": "List folio configurations"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_folios": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "configurations"
+        ],
+        "query": {
+          "includeFolios": "input.include_folios"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_configuration_save",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou remplacer un modèle de folios",
+        "en": "Create or replace a folio configuration"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "propagate_downstream": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "sources": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "sourceId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "isRootSource": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "isHotelCollectBooking": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "folios": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "folioName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "routeChildrenTypes": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "TAX",
+                                            "FEE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "transactionTypes": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "folioId": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "transactionType": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "configurations"
+        ],
+        "query": {
+          "propagateDownstream": "input.propagate_downstream"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "name": "input.name",
+            "description": "input.description",
+            "isDefault": "input.is_default",
+            "updatedAt": "input.updated_at",
+            "sources": "input.sources",
+            "folios": "input.folios"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_source_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le modèle de folios d'une réservation ou d'un groupe",
+        "en": "Get the folio configuration of a source"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CONFIG",
+                    "RESERVATION",
+                    "GROUP_PROFILE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "configurations",
+          "sources"
+        ],
+        "query": {
+          "sourceId": "input.source_id",
+          "sourceKind": "input.source_kind"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_source_assign",
+      "effect": "write",
+      "labels": {
+        "fr": "Attribuer un modèle de folios à une réservation ou à un groupe",
+        "en": "Assign a folio configuration to a source"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "config_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CONFIG",
+                    "RESERVATION",
+                    "GROUP_PROFILE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "configurations",
+          "sources"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "configId": "input.config_id",
+            "sourceId": "input.source_id",
+            "sourceKind": "input.source_kind"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de folios",
+        "en": "Get a folio configuration"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_folios": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "configurations",
+          "input.id"
+        ],
+        "query": {
+          "includeFolios": "input.include_folios"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_configuration_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un modèle de folios",
+        "en": "Update a folio configuration"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "configurations",
+          "input.id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "isDefault": "input.is_default"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_configuration_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un modèle de folios",
+        "en": "Delete a folio configuration"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "configurations",
+          "input.id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles de répartition",
+        "en": "List routing rules"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "GROUP_PROFILE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sub_source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_sub_source_rules": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "rules"
+        ],
+        "query": {
+          "sourceId": "input.source_id",
+          "sourceKind": "input.source_kind",
+          "subSourceId": "input.sub_source_id",
+          "includeSubSourceRules": "input.include_sub_source_rules"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_rule_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une règle de répartition",
+        "en": "Create a routing rule"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "GROUP_PROFILE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sub_source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "rules": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "enabled": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "folioId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "routeChildrenTypes": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "TAX",
+                                            "FEE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "transactionTypes": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "externalRelationKind": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "ROOM",
+                                                        "PAYMENT",
+                                                        "ITEM",
+                                                        "ITEM_POS",
+                                                        "ADDON",
+                                                        "RESERVATION",
+                                                        "ACCOUNTS_RECEIVABLE",
+                                                        "ROOM_REVENUE",
+                                                        "TAX",
+                                                        "FEE",
+                                                        "ADJUSTMENT",
+                                                        "PAYMENT_FEE",
+                                                        "BOOKABLE_RESOURCE",
+                                                        "CHANNEL_COMMISSION",
+                                                        "CITY_LEDGER",
+                                                        "GRATUITY",
+                                                        "CHECK_ITEM",
+                                                        "CHECK_SERVICE_CHARGE",
+                                                        "CHECK_DISCOUNT",
+                                                        "CHANNEL_COMMISSION_MANUAL"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "originId": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "rules"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "sourceId": "input.source_id",
+            "sourceKind": "input.source_kind",
+            "subSourceId": "input.sub_source_id",
+            "rules": "input.rules"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_rule_save",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier des règles de répartition",
+        "en": "Create or update routing rules"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "GROUP_PROFILE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sub_source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "rules": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "enabled": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "folioId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "routeChildrenTypes": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "TAX",
+                                            "FEE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "transactionTypes": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "externalRelationKind": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "ROOM",
+                                                        "PAYMENT",
+                                                        "ITEM",
+                                                        "ITEM_POS",
+                                                        "ADDON",
+                                                        "RESERVATION",
+                                                        "ACCOUNTS_RECEIVABLE",
+                                                        "ROOM_REVENUE",
+                                                        "TAX",
+                                                        "FEE",
+                                                        "ADJUSTMENT",
+                                                        "PAYMENT_FEE",
+                                                        "BOOKABLE_RESOURCE",
+                                                        "CHANNEL_COMMISSION",
+                                                        "CITY_LEDGER",
+                                                        "GRATUITY",
+                                                        "CHECK_ITEM",
+                                                        "CHECK_SERVICE_CHARGE",
+                                                        "CHECK_DISCOUNT",
+                                                        "CHANNEL_COMMISSION_MANUAL"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "originId": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "rules"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "sourceId": "input.source_id",
+            "sourceKind": "input.source_kind",
+            "subSourceId": "input.sub_source_id",
+            "rules": "input.rules"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé des folios",
+        "en": "Get the folio summary"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CONFIG",
+                    "RESERVATION",
+                    "GROUP_PROFILE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "summary"
+        ],
+        "query": {
+          "sourceId": "input.source_id",
+          "sourceKind": "input.source_kind"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_transaction_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les écritures d'un folio",
+        "en": "Search folio transactions"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RESERVATION",
+                    "HOUSE_ACCOUNT",
+                    "GROUP_PROFILE",
+                    "ACCOUNTS_RECEIVABLE_LEDGER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "folio_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "posted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description_filters": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "transaction_date_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "transaction_date_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "service_date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "service_date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "sub_source_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "search_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "transaction_date",
+                    "service_date",
+                    "internal_code_group",
+                    "description",
+                    "sub_source_identifier",
+                    "folio_id",
+                    "user_id",
+                    "reservation_name",
+                    "room_name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "field": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "direction": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "asc",
+                                      "desc"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_voided": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_total": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "transactions"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "sourceId": "input.source_id",
+            "sourceKind": "input.source_kind",
+            "folioId": "input.folio_id",
+            "posted": "input.posted",
+            "descriptionFilters": "input.description_filters",
+            "transactionDateFrom": "input.transaction_date_from",
+            "transactionDateTo": "input.transaction_date_to",
+            "serviceDateFrom": "input.service_date_from",
+            "serviceDateTo": "input.service_date_to",
+            "subSourceIds": "input.sub_source_ids",
+            "searchQuery": "input.search_query",
+            "groupBy": "input.group_by",
+            "sort": "input.sort",
+            "pageToken": "input.page_token",
+            "limit": "input.limit",
+            "includeVoided": "input.include_voided",
+            "includeTotal": "input.include_total"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "channel_commission_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une commission de canal",
+        "en": "Create a channel commission"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "channel_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "transaction_datetime": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "folio_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "transactions",
+          "channel-commission"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "reservationId": "input.reservation_id",
+            "guestId": "input.guest_id",
+            "channelCode": "input.channel_code",
+            "transactionDatetime": "input.transaction_datetime",
+            "amount": "input.amount",
+            "notes": "input.notes",
+            "folioId": "input.folio_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "channel_commission_void",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une commission de canal",
+        "en": "Void a channel commission"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "transactions",
+          "channel-commission",
+          "input.transaction_id"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_transaction_filter_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les filtres des écritures d'un folio",
+        "en": "Get the filters of folio transactions"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en-US",
+                    "es-ES",
+                    "es-MX",
+                    "fr-FR",
+                    "de-DE",
+                    "it-IT",
+                    "pt-PT",
+                    "pt-BR"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "transactions",
+          "filters"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_transaction_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer des écritures vers un autre folio",
+        "en": "Move transactions to another folio"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RESERVATION",
+                    "HOUSE_ACCOUNT",
+                    "GROUP_PROFILE",
+                    "ACCOUNTS_RECEIVABLE_LEDGER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "target_folio_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_folio_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "transactions": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "transaction_types": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "originId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "externalRelationKind": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ROOM",
+                                      "PAYMENT",
+                                      "ITEM",
+                                      "ITEM_POS",
+                                      "ADDON",
+                                      "RESERVATION",
+                                      "ACCOUNTS_RECEIVABLE",
+                                      "ROOM_REVENUE",
+                                      "TAX",
+                                      "FEE",
+                                      "ADJUSTMENT",
+                                      "PAYMENT_FEE",
+                                      "BOOKABLE_RESOURCE",
+                                      "CHANNEL_COMMISSION",
+                                      "CITY_LEDGER",
+                                      "GRATUITY",
+                                      "CHECK_ITEM",
+                                      "CHECK_SERVICE_CHARGE",
+                                      "CHECK_DISCOUNT",
+                                      "CHANNEL_COMMISSION_MANUAL"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "transactions",
+          "move"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "sourceKind": "input.source_kind",
+            "sourceId": "input.source_id",
+            "targetFolioId": "input.target_folio_id",
+            "sourceFolioId": "input.source_folio_id",
+            "transactions": "input.transactions",
+            "transactionTypes": "input.transaction_types"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_transaction_route",
+      "effect": "write",
+      "labels": {
+        "fr": "Affecter des écritures au folio d'un groupe",
+        "en": "Route transactions to a group folio"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "group_profile_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "target_folio_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_folio_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "transactions": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "transaction_types": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "originId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "externalRelationKind": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ROOM",
+                                      "PAYMENT",
+                                      "ITEM",
+                                      "ITEM_POS",
+                                      "ADDON",
+                                      "RESERVATION",
+                                      "ACCOUNTS_RECEIVABLE",
+                                      "ROOM_REVENUE",
+                                      "TAX",
+                                      "FEE",
+                                      "ADJUSTMENT",
+                                      "PAYMENT_FEE",
+                                      "BOOKABLE_RESOURCE",
+                                      "CHANNEL_COMMISSION",
+                                      "CITY_LEDGER",
+                                      "GRATUITY",
+                                      "CHECK_ITEM",
+                                      "CHECK_SERVICE_CHARGE",
+                                      "CHECK_DISCOUNT",
+                                      "CHANNEL_COMMISSION_MANUAL"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "transactions",
+          "route"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "reservationId": "input.reservation_id",
+            "groupProfileId": "input.group_profile_id",
+            "targetFolioId": "input.target_folio_id",
+            "sourceFolioId": "input.source_folio_id",
+            "transactions": "input.transactions",
+            "transactionTypes": "input.transaction_types"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_transaction_unroute",
+      "effect": "write",
+      "labels": {
+        "fr": "Rendre des écritures à leur réservation",
+        "en": "Unroute transactions to their reservation"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "transactions": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "transactions",
+          "unroute"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "transactions": "input.transactions"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un folio",
+        "en": "Update a folio"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "propagate_downstream": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "route_children_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "TAX",
+                          "FEE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "transaction_types": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "originId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "externalRelationKind": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ROOM",
+                                      "PAYMENT",
+                                      "ITEM",
+                                      "ITEM_POS",
+                                      "ADDON",
+                                      "RESERVATION",
+                                      "ACCOUNTS_RECEIVABLE",
+                                      "ROOM_REVENUE",
+                                      "TAX",
+                                      "FEE",
+                                      "ADJUSTMENT",
+                                      "PAYMENT_FEE",
+                                      "BOOKABLE_RESOURCE",
+                                      "CHANNEL_COMMISSION",
+                                      "CITY_LEDGER",
+                                      "GRATUITY",
+                                      "CHECK_ITEM",
+                                      "CHECK_SERVICE_CHARGE",
+                                      "CHECK_DISCOUNT",
+                                      "CHANNEL_COMMISSION_MANUAL"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "input.id"
+        ],
+        "query": {
+          "propagateDownstream": "input.propagate_downstream"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "routeChildrenTypes": "input.route_children_types",
+            "transactionTypes": "input.transaction_types"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "folio_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un folio",
+        "en": "Delete a folio"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "propagate_downstream": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "accounting",
+          "v1.0",
+          "folios",
+          "input.id"
+        ],
+        "query": {
+          "propagateDownstream": "input.propagate_downstream"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "internal_transaction_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes d'écriture internes",
+        "en": "List internal transaction codes"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "internal-transaction-codes"
+        ]
+      },
+      "output": {
+        "pointer": "/content",
+        "key": "internal_transaction_codes"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "pending_transaction_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les écritures en attente",
+        "en": "Search pending transactions"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "field": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "direction": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "asc",
+                                      "desc"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "pending-transactions"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "filters": "input.filters",
+            "pageToken": "input.page_token",
+            "limit": "input.limit",
+            "sort": "input.sort"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/transactions",
+        "key": "pending_transactions"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "accounting_setting_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages comptables",
+        "en": "Get the accounting settings"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "settings"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "accounting_setting_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages comptables",
+        "en": "Update the accounting settings"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "depositConsumption": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "MANUAL",
+                                "CHECK_IN",
+                                "CHECK_OUT"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "accounting",
+          "v1.0",
+          "settings"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "settings": "input.settings"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "reservation_balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le solde d'une réservation",
+        "en": "Get the balance of a reservation"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en-US",
+                    "es-ES",
+                    "es-MX",
+                    "fr-FR",
+                    "de-DE",
+                    "it-IT",
+                    "pt-PT",
+                    "pt-BR"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "source-balances",
+          "snapshots",
+          "input.reservation_id"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "source_balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le solde d'une réservation, d'un groupe ou d'un compte",
+        "en": "Get the balance of a source"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "source_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RESERVATION",
+                    "HOUSE_ACCOUNT",
+                    "GROUP_PROFILE",
+                    "ACCOUNTS_RECEIVABLE_LEDGER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en-US",
+                    "es-ES",
+                    "es-MX",
+                    "fr-FR",
+                    "de-DE",
+                    "it-IT",
+                    "pt-PT",
+                    "pt-BR"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "source-balances",
+          "input.source_kind",
+          "input.source_id"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "transaction_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les écritures",
+        "en": "Search transactions"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "field": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "direction": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "asc",
+                                      "desc"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "transactions"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "filters": "input.filters",
+            "pageToken": "input.page_token",
+            "limit": "input.limit",
+            "sort": "input.sort"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/transactions",
+        "key": "transactions"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "trial_balance_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les soldes d'ouverture de la balance",
+        "en": "Get the opening balances of the trial balance"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "trial-balance",
+          "configuration"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "trial_balance_configuration_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer les soldes d'ouverture de la balance",
+        "en": "Create the opening balances of the trial balance"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deposits_ledger_opening_balance": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "accounts_receivable_ledger_opening_balance": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "guest_ledger_opening_balance": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "trial-balance",
+          "configuration"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        },
+        "body": {
+          "json": {
+            "depositsLedgerOpeningBalance": "input.deposits_ledger_opening_balance",
+            "accountsReceivableLedgerOpeningBalance": "input.accounts_receivable_ledger_opening_balance",
+            "guestLedgerOpeningBalance": "input.guest_ledger_opening_balance"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "trial_balance_calculate",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer les soldes d'ouverture de la balance",
+        "en": "Calculate the opening balances of the trial balance"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "accounting",
+          "v1.0",
+          "trial-balance",
+          "configuration",
+          "calculate"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "trial_balance_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état de réglage de la balance",
+        "en": "Get the trial balance configuration status"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "trial-balance",
+          "configuration",
+          "status"
+        ],
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "trial_balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la balance",
+        "en": "Get the trial balance"
+      },
+      "input": {
+        "fields": {
+          "x_property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounting",
+          "v1.0",
+          "trial-balance",
+          "report"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "x-property-id": "input.x_property_id"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

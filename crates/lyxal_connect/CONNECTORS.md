@@ -1131,7 +1131,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   Chargebee), donnés et envoyés comme un texte ; `single_items` (lot C10 b, Zoho CRM) : propriété liste
   du corps dont l'entrée n'est qu'**un** élément, exigé, le corps portant une liste d'un élément — pour
   un service qui rend un résultat par élément dans un `2xx` : le code de cet élément se lit alors par
-  `success_code` ; un nom inconnu est refusé dans les deux cas), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
+  `success_code` ; un nom inconnu est refusé dans les deux cas ; `single_root` (`true`, lot P9, Beds24) :
+  même règle quand le corps **est** une liste d'objets : les entrées sont les propriétés de l'élément), `[body] form_encoder` (`"form_brackets"` : corps de formulaire encodé à crochets par
   Rust, objets et listes gardés : Stripe), `[body] multipart_as_form` (`true`, lot C10 b, Mailgun :
   corps décrit en `multipart/form-data` envoyé en formulaire simple quand il n'exige aucun fichier ;
   fichier facultatif non repris, fichier exigé : opération exclue ; à n'employer que si le service
@@ -1689,6 +1690,11 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`hibob`](connectors/hibob/) | 9 services (généré ; non recopiée) | Utilisateur de service en `Basic` | 202 : 201 générées et 1 écrite à la main ; 32 exclues | Déclencheur `time_off_requests_polled` |
 | [`recruitee`](connectors/recruitee/) | 7 services (généré ; non recopiée) | Jeton personnel en `Bearer` ; étiquette `company` | 227 ; 48 exclues | Déclencheur `events` |
 | [`workable`](connectors/workable/) | 8 services (généré ; non recopiée) | Jeton en `Bearer` ; étiquette `subdomain` | 101 : 100 générées et 1 écrite à la main ; 6 exclues | Une requête par seconde ; déclencheur `candidates_polled` |
+| [`mews`](connectors/mews/) | 12 services (généré ; non recopiée) | `body_key` : deux jetons dans le corps JSON ; étiquette `environment` | 204 : 202 générées et 2 écrites à la main ; 23 exclues | Toutes les opérations en `POST` ; déclencheur `reservations_polled` |
+| [`cloudbeds`](connectors/cloudbeds/) | 11 services (généré ; non recopiée) | Clé en `x-api-key` | 277 : 275 générées et 2 écrites à la main ; 38 exclues | Refus lus dans `success` ; déclencheurs `events`, `reservations_polled` |
+| [`guesty`](connectors/guesty/) | 13 services (généré ; non recopiée) | `oauth2_client_credentials` | 335 : 333 générées et 2 écrites à la main ; 52 exclues | Cinq jetons par 24 heures ; déclencheurs `events`, `reservations_polled` |
+| [`hostaway`](connectors/hostaway/) | 10 services (généré ; non recopiée) | `oauth2_client_credentials` | 108 : 106 générées et 2 écrites à la main ; 27 exclues | Refus lus dans `status` ; déclencheur `reservations_polled` |
+| [`beds24`](connectors/beds24/) | 6 services (généré ; non recopiée) | `session` en `GET`, ou jeton de lecture en en-tête `token` | 26 : 24 générées et 2 écrites à la main ; 14 exclues | Écritures par un seul élément (`single_root`) ; déclencheur `bookings_polled` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1785,7 +1791,9 @@ dans la configuration, `since` = plus grand `timemodified`) ; `personio` → `ev
 `timestamp.body`) ; `recruitee` → `events` (`x-recruitee-signature`) ; `welcome_to_the_jungle` → `candidates_polled` (une
 offre, relecture depuis la veille du curseur) ; `teamtailor` → `job_applications_polled` et `workable` →
 `candidates_polled` (relecture depuis dix minutes avant le curseur) ; `hibob` → `time_off_requests_polled` (relecture depuis la
-veille du curseur, 180 jours au plus).
+veille du curseur, 180 jours au plus) ; `cloudbeds` → `events` (`shared_token` dans `x-webhook-secret`, tiré par Lyxal) et
+`reservations_polled` ; `guesty` → `events` (Svix) et `reservations_polled` ; `hostaway` → `reservations_polled` ; `mews` →
+`reservations_polled` et `beds24` → `bookings_polled` (relecture depuis dix minutes avant le curseur).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).

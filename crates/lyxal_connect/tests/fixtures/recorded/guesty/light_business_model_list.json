@@ -1,0 +1,79 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "skip": 5,
+    "limit": 10,
+    "include_assigned_listings": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/business-models-api/light-business-models",
+    "query": {
+      "skip": "5",
+      "limit": "10",
+      "includeAssignedListings": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "skip": 2,
+      "limit": 2,
+      "count": 2,
+      "list": [
+        {
+          "id": "exemple",
+          "type": "exemple",
+          "listingsCount": 3,
+          "name": "exemple",
+          "modifier": "exemple",
+          "activationDate": "2025-11-01T00:00:00.000Z",
+          "createdAt": "2025-11-01T00:00:00.000Z",
+          "category": "Enterprise",
+          "assignedListings": [
+            {
+              "listingId": "5f1c2a3b4c5d6e7f8a9b0c01",
+              "assignmentType": "current",
+              "assignedAt": "2025-11-02T10:14:33.000Z",
+              "activationDate": "2025-11-01T00:00:00.000Z"
+            }
+          ],
+          "assignedListingsTruncated": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "light_business_models": [
+      {
+        "id": "exemple",
+        "type": "exemple",
+        "listingsCount": 3,
+        "name": "exemple",
+        "modifier": "exemple",
+        "activationDate": "2025-11-01T00:00:00.000Z",
+        "createdAt": "2025-11-01T00:00:00.000Z",
+        "category": "Enterprise",
+        "assignedListings": [
+          {
+            "listingId": "5f1c2a3b4c5d6e7f8a9b0c01",
+            "assignmentType": "current",
+            "assignedAt": "2025-11-02T10:14:33.000Z",
+            "activationDate": "2025-11-01T00:00:00.000Z"
+          }
+        ],
+        "assignedListingsTruncated": true
+      }
+    ]
+  },
+  "next": {
+    "skip": 6
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "service_ids": [
+      "e654f217-d1b5-46be-a820-e93ba568dfac"
+    ],
+    "cancellation_policy_ids": [
+      "fe795f96-0b64-445b-89ed-c032563f2bac"
+    ],
+    "rate_group_ids": [
+      "deb9444e-6897-4f2a-86b4-aff100c2896e"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-04-27T11:48:57Z",
+      "EndUtc": "2023-04-27T11:48:57Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/cancellationPolicies/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "ServiceIds": [
+        "e654f217-d1b5-46be-a820-e93ba568dfac"
+      ],
+      "CancellationPolicyIds": [
+        "fe795f96-0b64-445b-89ed-c032563f2bac"
+      ],
+      "RateGroupIds": [
+        "deb9444e-6897-4f2a-86b4-aff100c2896e"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-04-27T11:48:57Z",
+        "EndUtc": "2023-04-27T11:48:57Z"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CancellationPolicies": [
+        {
+          "Id": "769fc613-838f-41a7-ac2a-aff100c3189f",
+          "RateGroupId": "deb9444e-6897-4f2a-86b4-aff100c2896e",
+          "CreatedUtc": "2023-04-27T11:48:57Z",
+          "UpdatedUtc": "2023-04-27T11:48:57Z",
+          "Applicability": "Creation",
+          "FeeExtent": [
+            "TimeUnits",
+            "Products"
+          ],
+          "ApplicabilityOffset": "0M0D0:0:0.0",
+          "FeeMaximumTimeUnits": 0,
+          "AbsoluteFee": {
+            "Currency": "EUR",
+            "Value": 15
+          },
+          "RelativeFee": 0
+        }
+      ],
+      "Cursor": "769fc613-838f-41a7-ac2a-aff100c3189f"
+    }
+  },
+  "output": {
+    "CancellationPolicies": [
+      {
+        "Id": "769fc613-838f-41a7-ac2a-aff100c3189f",
+        "RateGroupId": "deb9444e-6897-4f2a-86b4-aff100c2896e",
+        "CreatedUtc": "2023-04-27T11:48:57Z",
+        "UpdatedUtc": "2023-04-27T11:48:57Z",
+        "Applicability": "Creation",
+        "FeeExtent": [
+          "TimeUnits",
+          "Products"
+        ],
+        "ApplicabilityOffset": "0M0D0:0:0.0",
+        "FeeMaximumTimeUnits": 0,
+        "AbsoluteFee": {
+          "Currency": "EUR",
+          "Value": 15
+        },
+        "RelativeFee": 0
+      }
+    ],
+    "Cursor": "769fc613-838f-41a7-ac2a-aff100c3189f"
+  }
+}

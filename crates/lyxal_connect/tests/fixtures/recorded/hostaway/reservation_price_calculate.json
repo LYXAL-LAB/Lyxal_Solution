@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "listing_id": 1,
+    "starting_date": "2026-01-15",
+    "ending_date": "2026-01-15",
+    "number_of_guests": 1,
+    "version": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/listings/1/calendar/priceDetails",
+    "query": {},
+    "body_json": {
+      "startingDate": "2026-01-15",
+      "endingDate": "2026-01-15",
+      "numberOfGuests": 1,
+      "version": 1
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "result": {
+        "totalPrice": 2,
+        "components": [
+          {
+            "listingFeeSettingId": 1,
+            "type": "exemple",
+            "name": "exemple",
+            "title": "exemple",
+            "alias": "exemple",
+            "quantity": 1,
+            "value": 2,
+            "total": 2,
+            "isIncludedInTotalPrice": 1,
+            "isOverriddenByUser": 1,
+            "isMandatory": 1,
+            "isDeleted": 1
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "result": {
+      "totalPrice": 2,
+      "components": [
+        {
+          "listingFeeSettingId": 1,
+          "type": "exemple",
+          "name": "exemple",
+          "title": "exemple",
+          "alias": "exemple",
+          "quantity": 1,
+          "value": 2,
+          "total": 2,
+          "isIncludedInTotalPrice": 1,
+          "isOverriddenByUser": 1,
+          "isMandatory": 1,
+          "isDeleted": 1
+        }
+      ]
+    }
+  }
+}

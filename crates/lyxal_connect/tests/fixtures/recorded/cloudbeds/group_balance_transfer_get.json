@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": 1,
+    "group_profile_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/accounting/v1.0/accounts-receivable-ledgers/group-profile/1/balance-transfer",
+    "query": {},
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transfers": [
+        {
+          "transaction": {
+            "id": "exemple",
+            "amount": 2
+          },
+          "accountsReceivableId": "exemple"
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "transfers": [
+      {
+        "transaction": {
+          "id": "exemple",
+          "amount": 2
+        },
+        "accountsReceivableId": "exemple"
+      }
+    ]
+  }
+}

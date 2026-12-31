@@ -1,0 +1,2828 @@
+{
+  "operations": [
+    {
+      "id": "contact_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts",
+        "en": "List contacts"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 400
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts"
+        ],
+        "query": {
+          "q": "input.q",
+          "fields": "input.fields",
+          "sort": "input.sort",
+          "skip": "input.skip",
+          "limit": "input.limit",
+          "ids": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "contacts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "contact_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un contact",
+        "en": "Create a contact"
+      },
+      "input": {
+        "fields": {
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "picture": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "thumbnail": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "regular": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "large": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "preferred_contact_method": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts"
+        ],
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "nickname": "input.nickname",
+            "title": "input.title",
+            "company": "input.company",
+            "picture": "input.picture",
+            "emails": "input.emails",
+            "phones": "input.phones",
+            "preferredContactMethod": "input.preferred_contact_method",
+            "email": "input.email",
+            "phone": "input.phone",
+            "notes": "input.notes"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "contact_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un contact",
+        "en": "Get a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.contact_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "contact_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un contact",
+        "en": "Update a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "picture": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "thumbnail": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "regular": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "large": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "preferred_contact_method": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "contacts",
+          "input.contact_id"
+        ],
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "nickname": "input.nickname",
+            "title": "input.title",
+            "company": "input.company",
+            "picture": "input.picture",
+            "emails": "input.emails",
+            "phones": "input.phones",
+            "preferredContactMethod": "input.preferred_contact_method",
+            "email": "input.email",
+            "phone": "input.phone",
+            "notes": "input.notes"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contact",
+        "en": "Delete a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "input.contact_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "guest_app_form_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le formulaire d'arrivée d'une réservation",
+        "en": "Get the check-in form of a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "module_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "check_in"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guest-app-api",
+          "guest-app-runtime",
+          "input.reservation_id",
+          "module",
+          "input.module_type",
+          "summary"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "guest_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les voyageurs",
+        "en": "List guests"
+      },
+      "input": {
+        "fields": {
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guests-crud"
+        ],
+        "query": {
+          "columns": "input.columns",
+          "filters": "input.filters",
+          "limit": "input.limit",
+          "skip": "input.skip"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "guest_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un voyageur",
+        "en": "Create a guest"
+      },
+      "input": {
+        "fields": {
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "hometown": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "street": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "zipCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "state": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "picture": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "guest",
+                    "owner"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "vip",
+                          "friendsAndFamily",
+                          "staff",
+                          "management",
+                          "blocklisted",
+                          "loyaltyProgram"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "good_to_know_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preferred_language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "es",
+                    "fr",
+                    "ma",
+                    "aa",
+                    "ab",
+                    "ae",
+                    "af",
+                    "ak",
+                    "am",
+                    "an",
+                    "ar",
+                    "as",
+                    "av",
+                    "ay",
+                    "az",
+                    "ba",
+                    "be",
+                    "bg",
+                    "bh",
+                    "bi",
+                    "bm",
+                    "bn",
+                    "bo",
+                    "br",
+                    "bs",
+                    "ca",
+                    "ce",
+                    "ch",
+                    "co",
+                    "cr",
+                    "cs",
+                    "cu",
+                    "cv",
+                    "cy",
+                    "da",
+                    "de",
+                    "dv",
+                    "dz",
+                    "ee",
+                    "el",
+                    "eo",
+                    "et",
+                    "eu",
+                    "fa",
+                    "ff",
+                    "fi",
+                    "fj",
+                    "fo",
+                    "fy",
+                    "ga",
+                    "gd",
+                    "gl",
+                    "gn",
+                    "gu",
+                    "gv",
+                    "ha",
+                    "he",
+                    "hi",
+                    "ho",
+                    "hr",
+                    "ht",
+                    "hu",
+                    "hy",
+                    "hz",
+                    "ia",
+                    "id",
+                    "ie",
+                    "ig",
+                    "ii",
+                    "ik",
+                    "io",
+                    "is",
+                    "it",
+                    "iu",
+                    "ja",
+                    "jv",
+                    "ka",
+                    "kg",
+                    "ki",
+                    "kj",
+                    "kk",
+                    "kl",
+                    "km",
+                    "kn",
+                    "ko",
+                    "kr",
+                    "ks",
+                    "ku",
+                    "kv",
+                    "kw",
+                    "ky",
+                    "la",
+                    "lb",
+                    "lg",
+                    "li",
+                    "ln",
+                    "lo",
+                    "lt",
+                    "lu",
+                    "lv",
+                    "mg",
+                    "mh",
+                    "mi",
+                    "mk",
+                    "ml",
+                    "mn",
+                    "mr",
+                    "ms",
+                    "mt",
+                    "my",
+                    "na",
+                    "nb",
+                    "nd",
+                    "ne",
+                    "ng",
+                    "nl",
+                    "nn",
+                    "no",
+                    "nr",
+                    "nv",
+                    "ny",
+                    "oc",
+                    "oj",
+                    "om",
+                    "or",
+                    "os",
+                    "pa",
+                    "pi",
+                    "pl",
+                    "ps",
+                    "pt",
+                    "qu",
+                    "rm",
+                    "rn",
+                    "ro",
+                    "ru",
+                    "rw",
+                    "sa",
+                    "sc",
+                    "sd",
+                    "se",
+                    "sg",
+                    "si",
+                    "sk",
+                    "sl",
+                    "sm",
+                    "sn",
+                    "so",
+                    "sq",
+                    "sr",
+                    "ss",
+                    "st",
+                    "su",
+                    "sv",
+                    "sw",
+                    "ta",
+                    "te",
+                    "tg",
+                    "th",
+                    "ti",
+                    "tk",
+                    "tl",
+                    "tn",
+                    "to",
+                    "tr",
+                    "ts",
+                    "tt",
+                    "tw",
+                    "ty",
+                    "ug",
+                    "uk",
+                    "ur",
+                    "uz",
+                    "ve",
+                    "vi",
+                    "vo",
+                    "wa",
+                    "wo",
+                    "xh",
+                    "yi",
+                    "yo",
+                    "za",
+                    "zh",
+                    "zu"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "birthday": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "male",
+                    "female",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "marital_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "single",
+                    "married",
+                    "widowed",
+                    "separated",
+                    "divorced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dietary_preferences": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "allergies": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "interests": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "pronouns": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "he/him/his",
+                    "she/her/hers",
+                    "they/them/their",
+                    "xe/xem/xyr"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "kids": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "passport_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "identity_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "nationality": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "af",
+                    "ax",
+                    "al",
+                    "dz",
+                    "as",
+                    "ad",
+                    "ao",
+                    "ai",
+                    "aq",
+                    "ag",
+                    "ar",
+                    "am",
+                    "aw",
+                    "au",
+                    "at",
+                    "az",
+                    "bs",
+                    "bh",
+                    "bd",
+                    "bb",
+                    "by",
+                    "be",
+                    "bz",
+                    "bj",
+                    "bm",
+                    "bt",
+                    "bo",
+                    "bq",
+                    "ba",
+                    "bw",
+                    "bv",
+                    "br",
+                    "io",
+                    "bn",
+                    "bg",
+                    "bf",
+                    "bi",
+                    "kh",
+                    "cm",
+                    "ca",
+                    "cv",
+                    "ky",
+                    "cf",
+                    "td",
+                    "cl",
+                    "cn",
+                    "cx",
+                    "cc",
+                    "co",
+                    "km",
+                    "cg",
+                    "cd",
+                    "ck",
+                    "cr",
+                    "ci",
+                    "hr",
+                    "cu",
+                    "cw",
+                    "cy",
+                    "cz",
+                    "dk",
+                    "dj",
+                    "dm",
+                    "do",
+                    "ec",
+                    "eg",
+                    "sv",
+                    "gq",
+                    "er",
+                    "ee",
+                    "et",
+                    "fk",
+                    "fo",
+                    "fj",
+                    "fi",
+                    "fr",
+                    "gf",
+                    "pf",
+                    "tf",
+                    "ga",
+                    "gm",
+                    "ge",
+                    "de",
+                    "gh",
+                    "gi",
+                    "gr",
+                    "gl",
+                    "gd",
+                    "gp",
+                    "gu",
+                    "gt",
+                    "gg",
+                    "gn",
+                    "gw",
+                    "gy",
+                    "ht",
+                    "hm",
+                    "va",
+                    "hn",
+                    "hk",
+                    "hu",
+                    "is",
+                    "in",
+                    "id",
+                    "ir",
+                    "iq",
+                    "ie",
+                    "im",
+                    "il",
+                    "it",
+                    "jm",
+                    "jp",
+                    "je",
+                    "jo",
+                    "kz",
+                    "ke",
+                    "ki",
+                    "kp",
+                    "kr",
+                    "xk",
+                    "kw",
+                    "kg",
+                    "la",
+                    "lv",
+                    "lb",
+                    "ls",
+                    "lr",
+                    "ly",
+                    "li",
+                    "lt",
+                    "lu",
+                    "mo",
+                    "mk",
+                    "mg",
+                    "mw",
+                    "my",
+                    "mv",
+                    "ml",
+                    "mt",
+                    "mh",
+                    "mq",
+                    "mr",
+                    "mu",
+                    "yt",
+                    "mx",
+                    "fm",
+                    "md",
+                    "mc",
+                    "mn",
+                    "me",
+                    "ms",
+                    "ma",
+                    "mz",
+                    "mm",
+                    "na",
+                    "nr",
+                    "np",
+                    "nl",
+                    "an",
+                    "nc",
+                    "nz",
+                    "ni",
+                    "ne",
+                    "ng",
+                    "nu",
+                    "nf",
+                    "mp",
+                    "no",
+                    "om",
+                    "pk",
+                    "pw",
+                    "ps",
+                    "pa",
+                    "pg",
+                    "py",
+                    "pe",
+                    "ph",
+                    "pn",
+                    "pl",
+                    "pt",
+                    "pr",
+                    "qa",
+                    "re",
+                    "ro",
+                    "ru",
+                    "rw",
+                    "bl",
+                    "sh",
+                    "kn",
+                    "lc",
+                    "mf",
+                    "pm",
+                    "vc",
+                    "ws",
+                    "sm",
+                    "st",
+                    "sa",
+                    "sn",
+                    "rs",
+                    "cs",
+                    "sc",
+                    "sl",
+                    "sg",
+                    "sx",
+                    "sk",
+                    "si",
+                    "sb",
+                    "so",
+                    "za",
+                    "gs",
+                    "ss",
+                    "es",
+                    "lk",
+                    "sd",
+                    "sr",
+                    "sj",
+                    "sz",
+                    "se",
+                    "ch",
+                    "sy",
+                    "tw",
+                    "tj",
+                    "tz",
+                    "th",
+                    "tl",
+                    "tg",
+                    "tk",
+                    "to",
+                    "tt",
+                    "tn",
+                    "tr",
+                    "tm",
+                    "tc",
+                    "tv",
+                    "ug",
+                    "ua",
+                    "ae",
+                    "gb",
+                    "us",
+                    "um",
+                    "uy",
+                    "uz",
+                    "vu",
+                    "ve",
+                    "vn",
+                    "vg",
+                    "vi",
+                    "wf",
+                    "eh",
+                    "ye",
+                    "zm",
+                    "zw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ota_links": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "airbnb"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "https://www.airbnb.com"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "guests-crud"
+        ],
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "hometown": "input.hometown",
+            "address": "input.address",
+            "picture": "input.picture",
+            "email": "input.email",
+            "emails": "input.emails",
+            "phone": "input.phone",
+            "phones": "input.phones",
+            "notes": "input.notes",
+            "contactType": "input.contact_type",
+            "tags": "input.tags",
+            "goodToKnowNotes": "input.good_to_know_notes",
+            "preferredLanguage": "input.preferred_language",
+            "birthday": "input.birthday",
+            "gender": "input.gender",
+            "maritalStatus": "input.marital_status",
+            "dietaryPreferences": "input.dietary_preferences",
+            "allergies": "input.allergies",
+            "interests": "input.interests",
+            "pronouns": "input.pronouns",
+            "kids": "input.kids",
+            "passportNumber": "input.passport_number",
+            "identityNumber": "input.identity_number",
+            "nationality": "input.nationality",
+            "otaLinks": "input.ota_links"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "guest_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un voyageur",
+        "en": "Get a guest"
+      },
+      "input": {
+        "fields": {
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guests-crud",
+          "input.guest_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "guest_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un voyageur",
+        "en": "Update a guest"
+      },
+      "input": {
+        "fields": {
+          "guest_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hometown": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "street": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "zipCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "state": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "picture": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "vip",
+                          "friendsAndFamily",
+                          "staff",
+                          "management",
+                          "blocklisted",
+                          "loyaltyProgram"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "good_to_know_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preferred_language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "es",
+                    "fr",
+                    "ma",
+                    "aa",
+                    "ab",
+                    "ae",
+                    "af",
+                    "ak",
+                    "am",
+                    "an",
+                    "ar",
+                    "as",
+                    "av",
+                    "ay",
+                    "az",
+                    "ba",
+                    "be",
+                    "bg",
+                    "bh",
+                    "bi",
+                    "bm",
+                    "bn",
+                    "bo",
+                    "br",
+                    "bs",
+                    "ca",
+                    "ce",
+                    "ch",
+                    "co",
+                    "cr",
+                    "cs",
+                    "cu",
+                    "cv",
+                    "cy",
+                    "da",
+                    "de",
+                    "dv",
+                    "dz",
+                    "ee",
+                    "el",
+                    "eo",
+                    "et",
+                    "eu",
+                    "fa",
+                    "ff",
+                    "fi",
+                    "fj",
+                    "fo",
+                    "fy",
+                    "ga",
+                    "gd",
+                    "gl",
+                    "gn",
+                    "gu",
+                    "gv",
+                    "ha",
+                    "he",
+                    "hi",
+                    "ho",
+                    "hr",
+                    "ht",
+                    "hu",
+                    "hy",
+                    "hz",
+                    "ia",
+                    "id",
+                    "ie",
+                    "ig",
+                    "ii",
+                    "ik",
+                    "io",
+                    "is",
+                    "it",
+                    "iu",
+                    "ja",
+                    "jv",
+                    "ka",
+                    "kg",
+                    "ki",
+                    "kj",
+                    "kk",
+                    "kl",
+                    "km",
+                    "kn",
+                    "ko",
+                    "kr",
+                    "ks",
+                    "ku",
+                    "kv",
+                    "kw",
+                    "ky",
+                    "la",
+                    "lb",
+                    "lg",
+                    "li",
+                    "ln",
+                    "lo",
+                    "lt",
+                    "lu",
+                    "lv",
+                    "mg",
+                    "mh",
+                    "mi",
+                    "mk",
+                    "ml",
+                    "mn",
+                    "mr",
+                    "ms",
+                    "mt",
+                    "my",
+                    "na",
+                    "nb",
+                    "nd",
+                    "ne",
+                    "ng",
+                    "nl",
+                    "nn",
+                    "no",
+                    "nr",
+                    "nv",
+                    "ny",
+                    "oc",
+                    "oj",
+                    "om",
+                    "or",
+                    "os",
+                    "pa",
+                    "pi",
+                    "pl",
+                    "ps",
+                    "pt",
+                    "qu",
+                    "rm",
+                    "rn",
+                    "ro",
+                    "ru",
+                    "rw",
+                    "sa",
+                    "sc",
+                    "sd",
+                    "se",
+                    "sg",
+                    "si",
+                    "sk",
+                    "sl",
+                    "sm",
+                    "sn",
+                    "so",
+                    "sq",
+                    "sr",
+                    "ss",
+                    "st",
+                    "su",
+                    "sv",
+                    "sw",
+                    "ta",
+                    "te",
+                    "tg",
+                    "th",
+                    "ti",
+                    "tk",
+                    "tl",
+                    "tn",
+                    "to",
+                    "tr",
+                    "ts",
+                    "tt",
+                    "tw",
+                    "ty",
+                    "ug",
+                    "uk",
+                    "ur",
+                    "uz",
+                    "ve",
+                    "vi",
+                    "vo",
+                    "wa",
+                    "wo",
+                    "xh",
+                    "yi",
+                    "yo",
+                    "za",
+                    "zh",
+                    "zu"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "birthday": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "male",
+                    "female",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "marital_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "single",
+                    "married",
+                    "widowed",
+                    "separated",
+                    "divorced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dietary_preferences": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "allergies": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "interests": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "pronouns": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "he/him/his",
+                    "she/her/hers",
+                    "they/them/their",
+                    "xe/xem/xyr"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "kids": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "passport_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "identity_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "nationality": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "af",
+                    "ax",
+                    "al",
+                    "dz",
+                    "as",
+                    "ad",
+                    "ao",
+                    "ai",
+                    "aq",
+                    "ag",
+                    "ar",
+                    "am",
+                    "aw",
+                    "au",
+                    "at",
+                    "az",
+                    "bs",
+                    "bh",
+                    "bd",
+                    "bb",
+                    "by",
+                    "be",
+                    "bz",
+                    "bj",
+                    "bm",
+                    "bt",
+                    "bo",
+                    "bq",
+                    "ba",
+                    "bw",
+                    "bv",
+                    "br",
+                    "io",
+                    "bn",
+                    "bg",
+                    "bf",
+                    "bi",
+                    "kh",
+                    "cm",
+                    "ca",
+                    "cv",
+                    "ky",
+                    "cf",
+                    "td",
+                    "cl",
+                    "cn",
+                    "cx",
+                    "cc",
+                    "co",
+                    "km",
+                    "cg",
+                    "cd",
+                    "ck",
+                    "cr",
+                    "ci",
+                    "hr",
+                    "cu",
+                    "cw",
+                    "cy",
+                    "cz",
+                    "dk",
+                    "dj",
+                    "dm",
+                    "do",
+                    "ec",
+                    "eg",
+                    "sv",
+                    "gq",
+                    "er",
+                    "ee",
+                    "et",
+                    "fk",
+                    "fo",
+                    "fj",
+                    "fi",
+                    "fr",
+                    "gf",
+                    "pf",
+                    "tf",
+                    "ga",
+                    "gm",
+                    "ge",
+                    "de",
+                    "gh",
+                    "gi",
+                    "gr",
+                    "gl",
+                    "gd",
+                    "gp",
+                    "gu",
+                    "gt",
+                    "gg",
+                    "gn",
+                    "gw",
+                    "gy",
+                    "ht",
+                    "hm",
+                    "va",
+                    "hn",
+                    "hk",
+                    "hu",
+                    "is",
+                    "in",
+                    "id",
+                    "ir",
+                    "iq",
+                    "ie",
+                    "im",
+                    "il",
+                    "it",
+                    "jm",
+                    "jp",
+                    "je",
+                    "jo",
+                    "kz",
+                    "ke",
+                    "ki",
+                    "kp",
+                    "kr",
+                    "xk",
+                    "kw",
+                    "kg",
+                    "la",
+                    "lv",
+                    "lb",
+                    "ls",
+                    "lr",
+                    "ly",
+                    "li",
+                    "lt",
+                    "lu",
+                    "mo",
+                    "mk",
+                    "mg",
+                    "mw",
+                    "my",
+                    "mv",
+                    "ml",
+                    "mt",
+                    "mh",
+                    "mq",
+                    "mr",
+                    "mu",
+                    "yt",
+                    "mx",
+                    "fm",
+                    "md",
+                    "mc",
+                    "mn",
+                    "me",
+                    "ms",
+                    "ma",
+                    "mz",
+                    "mm",
+                    "na",
+                    "nr",
+                    "np",
+                    "nl",
+                    "an",
+                    "nc",
+                    "nz",
+                    "ni",
+                    "ne",
+                    "ng",
+                    "nu",
+                    "nf",
+                    "mp",
+                    "no",
+                    "om",
+                    "pk",
+                    "pw",
+                    "ps",
+                    "pa",
+                    "pg",
+                    "py",
+                    "pe",
+                    "ph",
+                    "pn",
+                    "pl",
+                    "pt",
+                    "pr",
+                    "qa",
+                    "re",
+                    "ro",
+                    "ru",
+                    "rw",
+                    "bl",
+                    "sh",
+                    "kn",
+                    "lc",
+                    "mf",
+                    "pm",
+                    "vc",
+                    "ws",
+                    "sm",
+                    "st",
+                    "sa",
+                    "sn",
+                    "rs",
+                    "cs",
+                    "sc",
+                    "sl",
+                    "sg",
+                    "sx",
+                    "sk",
+                    "si",
+                    "sb",
+                    "so",
+                    "za",
+                    "gs",
+                    "ss",
+                    "es",
+                    "lk",
+                    "sd",
+                    "sr",
+                    "sj",
+                    "sz",
+                    "se",
+                    "ch",
+                    "sy",
+                    "tw",
+                    "tj",
+                    "tz",
+                    "th",
+                    "tl",
+                    "tg",
+                    "tk",
+                    "to",
+                    "tt",
+                    "tn",
+                    "tr",
+                    "tm",
+                    "tc",
+                    "tv",
+                    "ug",
+                    "ua",
+                    "ae",
+                    "gb",
+                    "us",
+                    "um",
+                    "uy",
+                    "uz",
+                    "vu",
+                    "ve",
+                    "vn",
+                    "vg",
+                    "vi",
+                    "wf",
+                    "eh",
+                    "ye",
+                    "zm",
+                    "zw"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ota_links": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "airbnb"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "https://www.airbnb.com"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "guests-crud",
+          "input.guest_id"
+        ],
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "hometown": "input.hometown",
+            "address": "input.address",
+            "picture": "input.picture",
+            "email": "input.email",
+            "emails": "input.emails",
+            "phone": "input.phone",
+            "phones": "input.phones",
+            "notes": "input.notes",
+            "tags": "input.tags",
+            "goodToKnowNotes": "input.good_to_know_notes",
+            "preferredLanguage": "input.preferred_language",
+            "birthday": "input.birthday",
+            "gender": "input.gender",
+            "maritalStatus": "input.marital_status",
+            "dietaryPreferences": "input.dietary_preferences",
+            "allergies": "input.allergies",
+            "interests": "input.interests",
+            "pronouns": "input.pronouns",
+            "kids": "input.kids",
+            "passportNumber": "input.passport_number",
+            "identityNumber": "input.identity_number",
+            "nationality": "input.nationality",
+            "otaLinks": "input.ota_links"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "guest_payment_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les moyens de paiement d'un voyageur",
+        "en": "List the payment methods of a guest"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reuse": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "guests",
+          "input.id",
+          "payment-methods"
+        ],
+        "query": {
+          "reuse": "input.reuse",
+          "reservationId": "input.reservation_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

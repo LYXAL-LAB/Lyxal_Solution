@@ -1,0 +1,126 @@
+{
+  "operations": [
+    {
+      "id": "stripe_charge_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements Stripe d'une réservation",
+        "en": "List the Stripe charges of a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "stripe_charge_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "stripe_api_version": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "channels",
+          "stripe",
+          "charges"
+        ],
+        "query": {
+          "bookingId": "input.booking_id",
+          "stripeChargeId": "input.stripe_charge_id",
+          "stripeApiVersion": "input.stripe_api_version"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "stripe_payment_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les moyens de paiement Stripe d'une réservation",
+        "en": "List the Stripe payment methods of a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "stripe_payment_method_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "stripe_api_version": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "channels",
+          "stripe",
+          "paymentMethods"
+        ],
+        "query": {
+          "bookingId": "input.booking_id",
+          "stripePaymentMethodId": "input.stripe_payment_method_id",
+          "stripeApiVersion": "input.stripe_api_version"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

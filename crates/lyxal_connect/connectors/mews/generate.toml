@@ -1,0 +1,1065 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur mews (lot P9 ; plan §17.56).
+# Connector API de Mews : réservations, clients, sociétés, factures, paiements, tarifs, espaces et
+# réglages d'un établissement hôtelier. Toutes les opérations sont des POST à corps JSON.
+#
+# Description sans licence : non recopiée dans le dépôt.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/mews --spec <fichier>
+#
+# Environnement choisi par la connexion : production (api.mews.com) ou démonstration
+# (api.mews-demo.com, établissements publics sans donnée réelle) ; jetons propres à chacun.
+
+[connector]
+id = "mews"
+version = "0.1.0"
+stability = "beta"
+categories = ["hospitality"]
+keep = ["enterprise_whoami", "reservation_changes"]
+documentation = "https://docs.mews.com/connector-api"
+base_url = "https://{environment.api}"
+
+[source]
+url = "https://api.mews.com/Swagger/connector/swagger.json"
+download = "https://api.mews.com/Swagger/connector/swagger.json"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md, téléchargée le 2026-12-30), lue pour les noms, chemins et schémas"
+
+[paths]
+service_prefix = "/api/connector/v1"
+
+# ClientToken (application, le même pour tous les établissements) et AccessToken (établissement) :
+# champs du corps de chaque requête, posés par Rust (CONNECTORS.md §8.4)
+[auth]
+entries = [
+    { kind = "body_key", apply = "body_key", parts = ["client_token", "access_token"], body_key = { format = "json", fields = { ClientToken = "client_token", AccessToken = "access_token" } } },
+]
+
+# 200 requêtes par jeton d'accès en 30 secondes
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# { Message, RequestId } : aucun code, le texte n'est pas rendu
+[errors]
+style = "http_status"
+
+[test]
+operation = "enterprise_whoami"
+
+[whoami]
+operation = "enterprise_whoami"
+
+[services]
+
+[services.map]
+"Reservations" = "reservations"
+"Reservation groups" = "reservations"
+"Companionships" = "reservations"
+"Service order notes" = "reservations"
+"Cancellation policies" = "reservations"
+"Availability blocks" = "reservations"
+"Availability adjustments" = "reservations"
+"Orders" = "orders"
+"Order items" = "orders"
+"Product service orders" = "orders"
+"Outlets" = "orders"
+"Outlet items" = "orders"
+"Outlet bills" = "orders"
+"Customers" = "customers"
+"Customer photos" = "customers"
+"Identity documents" = "customers"
+"Addresses" = "customers"
+"Accounts" = "customers"
+"Account notes" = "customers"
+"Companies" = "customers"
+"Company contracts" = "customers"
+"Custom titles" = "customers"
+"Custom title groups" = "customers"
+"Messages" = "messages"
+"Message threads" = "messages"
+"Loyalty memberships" = "loyalty"
+"Loyalty programs" = "loyalty"
+"Loyalty tiers" = "loyalty"
+"Bills" = "billing"
+"Proformas" = "billing"
+"Billing automations" = "billing"
+"Payment plans" = "billing"
+"Counters" = "billing"
+"Payments" = "payments"
+"Payment requests" = "payments"
+"Payment method requests" = "payments"
+"Payment policies" = "payments"
+"Payment policy assignments" = "payments"
+"Preauthorizations" = "payments"
+"Credit cards" = "payments"
+"Payouts" = "payments"
+"Accounting items" = "accounting"
+"Accounting categories" = "accounting"
+"Balance transactions" = "accounting"
+"Ledger balances" = "accounting"
+"Cashiers" = "accounting"
+"Cashier transactions" = "accounting"
+"Taxations" = "accounting"
+"Tax environments" = "accounting"
+"Currencies" = "accounting"
+"Exchange rates" = "accounting"
+"Rates" = "rates"
+"Rate groups" = "rates"
+"Restrictions" = "rates"
+"Vouchers" = "rates"
+"Voucher codes" = "rates"
+"Sell limits" = "rates"
+"Age categories" = "rates"
+"Business segments" = "rates"
+"Services" = "services"
+"Products" = "services"
+"Product categories" = "services"
+"Service overbooking limits" = "services"
+"Routing rules" = "services"
+"Rules" = "services"
+"Resources" = "resources"
+"Resource categories" = "resources"
+"Resource features" = "resources"
+"Resource blocks" = "resources"
+"Resource access tokens" = "resources"
+"Enterprises" = "enterprise"
+"Configuration" = "enterprise"
+"Countries" = "enterprise"
+"Languages" = "enterprise"
+"Departments" = "enterprise"
+"Sources" = "enterprise"
+"Source assignments" = "enterprise"
+"Images" = "enterprise"
+"Devices" = "enterprise"
+"Commands" = "enterprise"
+"Exports" = "enterprise"
+"Tasks" = "enterprise"
+
+[services.labels.reservations]
+fr = "Réservations, groupes et accompagnants"
+en = "Reservations, groups and companions"
+
+[services.labels.orders]
+fr = "Commandes et articles facturés"
+en = "Orders and order items"
+
+[services.labels.customers]
+fr = "Clients, sociétés et adresses"
+en = "Customers, companies and addresses"
+
+[services.labels.messages]
+fr = "Messages aux clients"
+en = "Guest messages"
+
+[services.labels.loyalty]
+fr = "Fidélité"
+en = "Loyalty"
+
+[services.labels.billing]
+fr = "Factures et automatisation de la facturation"
+en = "Bills and billing automation"
+
+[services.labels.payments]
+fr = "Paiements, cartes et versements"
+en = "Payments, cards and payouts"
+
+[services.labels.accounting]
+fr = "Comptabilité, caisses et taxes"
+en = "Accounting, cashiers and taxes"
+
+[services.labels.rates]
+fr = "Tarifs, restrictions et bons"
+en = "Rates, restrictions and vouchers"
+
+[services.labels.services]
+fr = "Services et produits"
+en = "Services and products"
+
+[services.labels.resources]
+fr = "Espaces et blocages"
+en = "Resources and blocks"
+
+[services.labels.enterprise]
+fr = "Établissement et référentiels"
+en = "Property and reference data"
+
+# Page suivante : curseur dans un objet du corps (Limitation.Cursor), qu'aucun style de pagination
+# ne sait écrire. Page demandée par l'appelant (Limitation { Count, Cursor }), réponse entière
+
+[cases.config]
+environment = "demo"
+
+# Jetons et nom du client répétés à tort dans le schéma de chaque modification (absents de l'exemple du service)
+# Durées ISO 8601 (« P0M2DT0H0M0S ») que la description range à tort sous date-time, dates
+# d'expiration que ses exemples écrivent avec l'heure, téléphones en texte libre (« 111-222-333 »)
+[inputs]
+plain = ["MinLength", "MaxLength", "MinAdvance", "MaxAdvance", "ExpirationDate", "IssuanceDate", "Telephone", "Phone"]
+
+[inputs.body_omitted]
+"POST /api/connector/v1/reservations/update" = ["ReservationUpdates/ClientToken", "ReservationUpdates/AccessToken", "ReservationUpdates/Client"]
+
+[inputs.fixed."*"]
+Client = "Lyxal OS 1.0"
+
+# Réponse entière quand elle porte le curseur de la page suivante, liste seule sinon
+[output.operations]
+account_note_list = {}
+accounting_category_list = {}
+address_list = {}
+age_category_list = {}
+availability_adjustment_list = {}
+availability_block_revenue_get = { pointer = "/AvailabilityBlockRevenues", key = "availability_block_revenues" }
+balance_transaction_list = {}
+bill_list = {}
+billing_automation_list = {}
+business_segment_list = {}
+cancellation_policy_by_rate_list = { pointer = "/CancellationPolicies", key = "cancellation_policies" }
+cancellation_policy_by_reservation_list = { pointer = "/CancellationPolicies", key = "cancellation_policies" }
+cancellation_policy_current_list = {}
+cancellation_policy_list = {}
+cashier_list = {}
+cashier_transaction_list = {}
+company_contract_list = {}
+company_list = {}
+credit_card_list = {}
+currency_list = { pointer = "/Currencies", key = "currencies" }
+custom_title_group_list = {}
+custom_title_list = {}
+customer_photo_list = {}
+customer_relationship_list = {}
+department_list = {}
+device_list = { pointer = "/Devices", key = "devices" }
+enterprise_list = {}
+exchange_rate_list = { pointer = "/ExchangeRates", key = "exchange_rates" }
+export_list = { pointer = "/Exports", key = "exports" }
+group_source_assignment_list = {}
+identity_document_list = {}
+image_url_list = { pointer = "/ImageUrls", key = "image_urls" }
+language_list = { pointer = "/Languages", key = "languages" }
+language_text_list = { pointer = "/LanguageTexts", key = "language_texts" }
+ledger_balance_list = {}
+loyalty_membership_list = {}
+loyalty_program_list = {}
+loyalty_tier_list = {}
+message_list = {}
+message_thread_list = {}
+order_item_list = {}
+outlet_list = {}
+payment_list = {}
+payment_policy_assignment_list = {}
+payment_policy_list = {}
+payment_request_list = {}
+payout_list = {}
+payout_transaction_list = {}
+preauthorization_list = { pointer = "/Preauthorizations", key = "preauthorizations" }
+product_category_list = {}
+product_service_order_list = {}
+proforma_list = {}
+rate_group_list = {}
+reservation_channel_manager_detail_list = { pointer = "/ChannelManagerDetails", key = "channel_manager_details" }
+reservation_group_list = {}
+reservation_list = {}
+reservation_price = { pointer = "/ReservationPrices", key = "reservation_prices" }
+reservation_source_assignment_list = {}
+resource_block_list = {}
+resource_category_assignment_list = {}
+resource_category_image_assignment_list = {}
+resource_category_list = {}
+resource_feature_assignment_list = {}
+resource_feature_list = {}
+resource_occupancy_state_get = { pointer = "/ResourceCategoryOccupancyStates", key = "resource_category_occupancy_states" }
+restriction_list = {}
+service_list = {}
+service_order_note_list = {}
+service_overbooking_limit_list = {}
+source_list = {}
+task_list = {}
+tax_environment_list = { pointer = "/TaxEnvironments", key = "tax_environments" }
+voucher_code_list = {}
+
+# Argent, prix publiés, vente et annulation, facture, pièce d'identité, message au client,
+# séjour (arrivée, départ) : chaque opération agit sur l'exploitation réelle de l'établissement
+[writes]
+sensitive = ["accounting_item_update", "account_merge", "availability_block_delete", "bill_close", "bill_delete", "bill_reissue", "bill_update", "billing_automation_create", "billing_automation_update", "billing_automation_assignment_update", "billing_automation_delete", "cancellation_policy_update", "cancellation_policy_delete", "company_delete", "company_contract_update", "company_contract_delete", "credit_card_disable", "identity_document_delete", "identity_document_clear", "message_create", "message_thread_create", "order_create", "order_item_cancel", "outlet_bill_create", "product_price_update", "product_delete", "rate_set", "rate_delete", "rate_price_update", "rate_capacity_offset_update", "reservation_create", "reservation_update", "reservation_confirm", "reservation_start", "reservation_process", "reservation_cancel", "reservation_customer_update", "reservation_interval_update", "reservation_product_create", "resource_block_create", "resource_block_delete", "resource_category_delete", "restriction_set", "restriction_clear", "service_availability_update", "service_overbooking_limit_set", "service_overbooking_limit_clear", "voucher_code_create", "voucher_code_delete", "voucher_delete", "export_create"]
+
+# Réponse de updateAssignments décrite par les paramètres de la requête, jetons compris
+[secrets]
+redact = ["ClientToken", "AccessToken"]
+
+[effects]
+"POST /api/connector/v1/accountNotes/getAll" = "read"
+"POST /api/connector/v1/accountingCategories/getAll" = "read"
+"POST /api/connector/v1/addresses/getAll" = "read"
+"POST /api/connector/v1/ageCategories/getAll" = "read"
+"POST /api/connector/v1/availabilityAdjustments/getAll" = "read"
+"POST /api/connector/v1/availabilityBlocks/getAll" = "read"
+"POST /api/connector/v1/availabilityBlocks/getRevenue" = "read"
+"POST /api/connector/v1/availabilityBlocks/getAllocation" = "read"
+"POST /api/connector/v1/balanceTransactions/getAll" = "read"
+"POST /api/connector/v1/billingAutomations/getAll" = "read"
+"POST /api/connector/v1/bills/getAll" = "read"
+"POST /api/connector/v1/bills/getPdf" = "read"
+"POST /api/connector/v1/businessSegments/getAll" = "read"
+"POST /api/connector/v1/cancellationPolicies/getAll" = "read"
+"POST /api/connector/v1/cancellationPolicies/getAll/2026-07-31" = "read"
+"POST /api/connector/v1/cancellationPolicies/getByReservations" = "read"
+"POST /api/connector/v1/cancellationPolicies/getByRates" = "read"
+"POST /api/connector/v1/cashierTransactions/getAll" = "read"
+"POST /api/connector/v1/cashiers/getAll" = "read"
+"POST /api/connector/v1/companies/getAll" = "read"
+"POST /api/connector/v1/companionships/getAll" = "read"
+"POST /api/connector/v1/companyContracts/getAll" = "read"
+"POST /api/connector/v1/configuration/get" = "read"
+"POST /api/connector/v1/counters/getAll" = "read"
+"POST /api/connector/v1/countries/getAll" = "read"
+"POST /api/connector/v1/creditCards/getAll" = "read"
+"POST /api/connector/v1/currencies/getAll" = "read"
+"POST /api/connector/v1/customTitleGroups/getAll" = "read"
+"POST /api/connector/v1/customTitles/getAll" = "read"
+"POST /api/connector/v1/customerPhotos/getAll" = "read"
+"POST /api/connector/v1/customers/getAll" = "read"
+"POST /api/connector/v1/customers/search" = "read"
+"POST /api/connector/v1/customers/getRelationships" = "read"
+"POST /api/connector/v1/departments/getAll" = "read"
+"POST /api/connector/v1/devices/getAll" = "read"
+"POST /api/connector/v1/enterprises/getAll" = "read"
+"POST /api/connector/v1/exchangeRates/getAll" = "read"
+"POST /api/connector/v1/exports/getAll" = "read"
+"POST /api/connector/v1/identityDocuments/getAll" = "read"
+"POST /api/connector/v1/images/getUrls" = "read"
+"POST /api/connector/v1/languages/getAll" = "read"
+"POST /api/connector/v1/languages/getTexts" = "read"
+"POST /api/connector/v1/ledgerBalances/getAll" = "read"
+"POST /api/connector/v1/loyaltyMemberships/getAll" = "read"
+"POST /api/connector/v1/loyaltyPrograms/getAll" = "read"
+"POST /api/connector/v1/loyaltyTiers/getAll" = "read"
+"POST /api/connector/v1/messageThreads/getAll" = "read"
+"POST /api/connector/v1/messages/getAll" = "read"
+"POST /api/connector/v1/orderItems/getAll" = "read"
+"POST /api/connector/v1/outletItems/getAll" = "read"
+"POST /api/connector/v1/outlets/getAll" = "read"
+"POST /api/connector/v1/paymentPolicies/getAll" = "read"
+"POST /api/connector/v1/paymentPolicyAssignments/getAll" = "read"
+"POST /api/connector/v1/paymentRequests/getAll" = "read"
+"POST /api/connector/v1/payments/getAll" = "read"
+"POST /api/connector/v1/payouts/getAll" = "read"
+"POST /api/connector/v1/payoutTransactions/getAll" = "read"
+"POST /api/connector/v1/preauthorizations/getAllByCustomers" = "read"
+"POST /api/connector/v1/productCategories/getAll" = "read"
+"POST /api/connector/v1/productServiceOrders/getAll" = "read"
+"POST /api/connector/v1/products/getPricing" = "read"
+"POST /api/connector/v1/products/getAll" = "read"
+"POST /api/connector/v1/proformas/getAll" = "read"
+"POST /api/connector/v1/rateGroups/getAll" = "read"
+"POST /api/connector/v1/rates/getAll" = "read"
+"POST /api/connector/v1/rates/getPricing" = "read"
+"POST /api/connector/v1/reservationGroups/getAll" = "read"
+"POST /api/connector/v1/reservations/price" = "read"
+"POST /api/connector/v1/reservations/getChannelManagerDetails" = "read"
+"POST /api/connector/v1/reservations/getAll/2023-06-06" = "read"
+"POST /api/connector/v1/resourceBlocks/getAll" = "read"
+"POST /api/connector/v1/resourceCategories/getAll" = "read"
+"POST /api/connector/v1/resourceCategoryAssignments/getAll" = "read"
+"POST /api/connector/v1/resourceCategoryImageAssignments/getAll" = "read"
+"POST /api/connector/v1/resourceFeatureAssignments/getAll" = "read"
+"POST /api/connector/v1/resourceFeatures/getAll" = "read"
+"POST /api/connector/v1/resources/getAll" = "read"
+"POST /api/connector/v1/resources/getOccupancyState" = "read"
+"POST /api/connector/v1/restrictions/getAll" = "read"
+"POST /api/connector/v1/rules/getAll" = "read"
+"POST /api/connector/v1/sellLimits/getState" = "read"
+"POST /api/connector/v1/serviceOrderNotes/getAll" = "read"
+"POST /api/connector/v1/serviceOverbookingLimits/getAll" = "read"
+"POST /api/connector/v1/services/getAll" = "read"
+"POST /api/connector/v1/services/getAvailability" = "read"
+"POST /api/connector/v1/services/getAvailability/2024-01-22" = "read"
+"POST /api/connector/v1/sourceAssignments/getAll" = "read"
+"POST /api/connector/v1/sourceAssignments/getAll/2024-09-20" = "read"
+"POST /api/connector/v1/sources/getAll" = "read"
+"POST /api/connector/v1/tasks/getAll" = "read"
+"POST /api/connector/v1/taxEnvironments/getAll" = "read"
+"POST /api/connector/v1/taxations/getAll" = "read"
+"POST /api/connector/v1/voucherCodes/getAll" = "read"
+"POST /api/connector/v1/vouchers/getAll" = "read"
+
+[exclude]
+"POST /api/connector/v1/fiscalMachineCommands/getAll" = "pilotage du matériel sur place (imprimantes, encodeurs de clés, terminaux), réservé au programme qui tourne à la réception ; les réponses portent la clé secrète du terminal de paiement"
+"POST /api/connector/v1/commands/getAllByIds" = "pilotage du matériel sur place (imprimantes, encodeurs de clés, terminaux), réservé au programme qui tourne à la réception ; les réponses portent la clé secrète du terminal de paiement"
+"POST /api/connector/v1/commands/getAllActive" = "pilotage du matériel sur place (imprimantes, encodeurs de clés, terminaux), réservé au programme qui tourne à la réception ; les réponses portent la clé secrète du terminal de paiement"
+"POST /api/connector/v1/commands/addPrinter" = "pilotage du matériel sur place (imprimantes, encodeurs de clés, terminaux), réservé au programme qui tourne à la réception ; les réponses portent la clé secrète du terminal de paiement"
+"POST /api/connector/v1/commands/addKeyCutter" = "pilotage du matériel sur place (imprimantes, encodeurs de clés, terminaux), réservé au programme qui tourne à la réception ; les réponses portent la clé secrète du terminal de paiement"
+"POST /api/connector/v1/commands/addPaymentTerminal" = "pilotage du matériel sur place (imprimantes, encodeurs de clés, terminaux), réservé au programme qui tourne à la réception ; les réponses portent la clé secrète du terminal de paiement"
+"POST /api/connector/v1/commands/update" = "pilotage du matériel sur place (imprimantes, encodeurs de clés, terminaux), réservé au programme qui tourne à la réception ; les réponses portent la clé secrète du terminal de paiement"
+"POST /api/connector/v1/resourceAccessTokens/getAll" = "codes d'ouverture des portes des clients : un secret ne passe pas par une opération déclarée"
+"POST /api/connector/v1/resourceAccessTokens/add" = "codes d'ouverture des portes des clients : un secret ne passe pas par une opération déclarée"
+"POST /api/connector/v1/resourceAccessTokens/update" = "codes d'ouverture des portes des clients : un secret ne passe pas par une opération déclarée"
+"POST /api/connector/v1/resourceAccessTokens/delete" = "codes d'ouverture des portes des clients : un secret ne passe pas par une opération déclarée"
+"POST /api/connector/v1/reservations/generateGuestPortalLinks" = "rend le lien personnel d'un client, qui ouvre son espace sans autre contrôle"
+"POST /api/connector/v1/creditCards/addTokenized" = "reçoit les données d'une carte bancaire"
+"POST /api/connector/v1/payments/addCreditCard" = "dépréciée"
+"POST /api/connector/v1/accountingItems/getAll" = "dépréciée"
+"POST /api/connector/v1/customers/getOpenItems" = "dépréciée"
+"POST /api/connector/v1/customers/merge" = "dépréciée"
+"POST /api/connector/v1/reservations/getAll" = "dépréciée"
+"POST /api/connector/v1/reservations/getAllItems" = "dépréciée"
+"POST /api/connector/v1/routingRules/getAll" = "dépréciée"
+"POST /api/connector/v1/routingRules/add" = "dépréciée"
+"POST /api/connector/v1/routingRules/update" = "dépréciée"
+"POST /api/connector/v1/routingRules/delete" = "dépréciée"
+
+[cases.input.account_file_create]
+data = "ZXhlbXBsZQ=="
+
+[cases.input.account_update]
+account_updates = [{ Id = "3ff104e6-3ba8-4dfc-8d35-b0ec00c5fd4c", Discriminator = "Company", Company = { Email = { Value = "example@example.com" }, TaxIdentifier = { Value = "CZ8810310963" }, BillingCode = {  }, AccountingCode = {  }, Notes = { Value = "Example notes" }, Name = { Value = "Example company" }, MotherCompanyId = { Value = "839e9d92-aa8b-48bf-8384-b0ec0081bb34" }, WebsiteUrl = { Value = "https://www.example.com" }, InvoiceDueInterval = {  }, CreditRatingBasic = "CreditOk", Department = { Value = "Accounting" }, DunsNumber = { Value = "987654321" }, ReferenceId = {  }, ExternalIdentifier = { Value = "COM-123" }, AdditionalTaxIdentifier = { Value = "XY00112233445" }, Contact = { Value = "Sample contact" }, ContactPerson = { Value = "Sample person" }, FiscalIdentifier = { Value = "FiscalIdentifier" }, Iata = { Value = "PAO" }, Telephone = { Value = "111-222-333" }, SourceId = { Value = "F42098A0-8507-4963-ACC9-B0EC00821949" }, Classifications = { Corporate = { Value = true }, Internal = { Value = true }, Private = { Value = true }, OnlineTravelAgency = { Value = true }, GlobalDistributionSystem = { Value = true }, Marketing = { Value = true }, Inactive = { Value = true } }, Options = { Invoiceable = { Value = "true" }, AddFeesToInvoices = { Value = "true" } } } }, { Id = "71db411f-c1d6-4e1c-9cd7-44e8bf45f936", Discriminator = "Customer", Customer = { Email = { Value = "example@example.com" }, TaxIdentifier = { Value = "CZ8810310963" }, BillingCode = {  }, AccountingCode = {  }, Notes = { Value = "Example notes" }, LastName = { Value = "Sample" }, FirstName = { Value = "Sample" }, SecondLastName = {  }, BirthPlace = { Value = "Sample place" }, Telephone = { Value = "111-222-333" }, Occupation = {  }, CarRegistrationNumber = {  }, LoyaltyCode = {  }, NationalityCode = { Value = "US" }, CompanyId = { Value = "839e9d92-aa8b-48bf-8384-b0ec0081bb34" }, BirthDate = { Value = "2000-01-01" }, Sex = { Value = "Male" }, Title = { Value = "Mister" }, PreferredLanguageCode = {  }, Options = { SendMarketingEmails = { Value = true }, Invoiceable = { Value = true }, BillAddressObjection = { Value = true } }, Classifications = { PaymasterAccount = { Value = true }, Blacklist = { Value = true }, Media = { Value = true }, LoyaltyProgram = { Value = true }, PreviousComplaint = { Value = true }, Returning = { Value = true }, Staff = { Value = true }, FriendOrFamily = { Value = true }, TopManagement = { Value = true }, Important = { Value = true }, VeryImportant = { Value = true }, Problematic = { Value = true }, Cashlist = { Value = true }, DisabledPerson = { Value = true }, Military = { Value = true }, Airline = { Value = true }, HealthCompliant = { Value = true }, InRoom = { Value = true }, WaitingForRoom = { Value = true }, Student = { Value = true } }, LegalEntityIdentifiers = { ItDestinationCode = {  }, ItFiscalCode = {  } } } }]
+
+[cases.input.address_update]
+address_updates = [{ AddressId = "fc7b2df3-de66-48a6-907d-af4600ecd892", Line1 = { Value = "I.P. Pavlova 5" }, Line2 = {  }, City = { Value = "Prague" }, PostalCode = { Value = "12000" }, CountryCode = { Value = "CZ" }, CountrySubdivisionCode = {  } }]
+
+[cases.input.availability_block_create]
+availability_blocks = [{ ServiceId = "bd26d8db-86da-4f96-9efc-e5a4654a4a94", RateId = "ed4b660b-19d0-434b-9360-a4de2ea42eda", FirstTimeUnitStartUtc = "2020-11-05T00:00:00Z", LastTimeUnitStartUtc = "2020-11-06T00:00:00Z", ReleasedUtc = "2020-11-04T00:00:00Z", Name = "Mr. Smith's block", Budget = { Currency = "USD", Value = 48.0 }, ExternalIdentifier = "Block-0001", State = "Confirmed", TemplateRateId = "33667cab-f17f-4089-ad07-c2cd50fa0df1" }, { ServiceId = "bd26d8db-86da-4f96-9efc-e5a4654a4a94", RateId = "ed4b660b-19d0-434b-9360-a4de2ea42eda", FirstTimeUnitStartUtc = "2021-11-05T00:00:00Z", LastTimeUnitStartUtc = "2021-11-06T00:00:00Z", Name = "Rolling release block", Budget = { Currency = "USD", Value = 48.0 }, ExternalIdentifier = "Block-0002", State = "Confirmed", TemplateRateId = "33667cab-f17f-4089-ad07-c2cd50fa0df1" }]
+
+[cases.input.bill_close]
+account_address = { Line1 = "Astronautů 2", City = "Havířov", PostalCode = "736 01", CountryCode = "CZ" }
+associated_account_data = [{ Id = "84b25778-c1dd-48dc-8c00-ab3a00b6df14", TaxIdentifier = { Value = "123459" }, Address = { Line1 = "Astronautů 2", City = "Havířov", PostalCode = "736 01", CountryCode = "CZ" } }]
+options = { DisplayCustomer = { Value = false }, DisplayTaxation = { Value = false } }
+
+[cases.input.billing_automation_list]
+limitation = { Count = 10 }
+
+[cases.input.identity_document_list]
+limitation = { Count = 10 }
+
+[cases.input.task_list]
+limitation = { Count = 10 }
+
+[cases.input.cancellation_policy_by_rate_list]
+reservation_start_utc = "2026-01-15T14:00:00Z"
+reservation_end_utc = "2026-01-17T10:00:00Z"
+
+[cases.input.companionship_list]
+extent = { Reservations = true, ReservationGroups = false, Customers = false }
+
+[cases.input.group_source_assignment_list]
+updated_utc = { StartUtc = "2023-02-01T00:00:00Z", EndUtc = "2023-02-28T00:00:00Z" }
+
+[cases.input.language_text_list]
+scope = "OrderItems"
+
+[cases.input.payment_alternative_create]
+amount = { Currency = "GBP", GrossValue = 100, TaxCodes = ["UK-S"] }
+data = { Discriminator = "Ideal" }
+
+[cases.input.reservation_price]
+reservations = [{ Identifier = "1234", StartUtc = "2018-01-01T14:00:00Z", EndUtc = "2018-01-02T10:00:00Z", RequestedCategoryId = "0a5da171-3663-4496-a61e-35ecbd78b9b1", RateId = "33667cab-f17f-4089-ad07-c2cd50fa0df1", Notes = "Test reservation", ProductOrders = [{ ProductId = "3dc5d79b-67ce-48ed-9238-47fcf5d1a59f" }], PersonCounts = [{ AgeCategoryId = "1f67644f-052d-4863-acdf-ae1600c60ca0", Count = 2 }, { AgeCategoryId = "ab58c939-be30-4a60-8f75-ae1600c60c9f", Count = 2 }], CustomerId = "35d4b117-4e60-44a3-9580-c582117eff98" }]
+
+[labels_fr]
+account_file_create = "Ajouter un fichier à un compte"
+account_merge = "Fusionner deux comptes"
+account_note_create = "Créer une note de compte"
+account_note_delete = "Supprimer une note de compte"
+account_note_list = "Lister les notes de compte"
+account_note_update = "Modifier une note de compte"
+account_update = "Modifier des comptes"
+accounting_category_list = "Lister les catégories comptables"
+accounting_item_update = "Modifier des éléments comptables"
+address_create = "Créer une adresse"
+address_delete = "Supprimer une adresse"
+address_list = "Lister les adresses"
+address_update = "Modifier une adresse"
+age_category_list = "Lister les tranches d'âge"
+availability_adjustment_list = "Lister les ajustements de disponibilité"
+availability_block_allocation_get = "Lire la répartition d'un bloc de disponibilité"
+availability_block_create = "Créer un bloc de disponibilité"
+availability_block_delete = "Supprimer un bloc de disponibilité"
+availability_block_list = "Lister les blocs de disponibilité"
+availability_block_revenue_get = "Lire le revenu d'un bloc de disponibilité"
+availability_block_update = "Modifier un bloc de disponibilité"
+balance_transaction_list = "Lister les mouvements de solde"
+bill_close = "Clôturer une facture"
+bill_create = "Créer une facture"
+bill_delete = "Supprimer une facture"
+bill_list = "Lister les factures"
+bill_pdf_get = "Lire le PDF d'une facture"
+bill_reissue = "Réémettre une facture"
+bill_update = "Modifier une facture"
+billing_automation_assignment_update = "Modifier les affectations d'une automatisation de facturation"
+billing_automation_create = "Créer une automatisation de facturation"
+billing_automation_delete = "Supprimer une automatisation de facturation"
+billing_automation_list = "Lister les automatisations de facturation"
+billing_automation_update = "Modifier une automatisation de facturation"
+business_segment_list = "Lister les segments d'activité"
+cancellation_policy_by_rate_list = "Lister les politiques d'annulation de tarifs"
+cancellation_policy_by_reservation_list = "Lister les politiques d'annulation de réservations"
+cancellation_policy_create = "Créer une politique d'annulation"
+cancellation_policy_current_list = "Lister les politiques d'annulation en vigueur"
+cancellation_policy_delete = "Supprimer une politique d'annulation"
+cancellation_policy_list = "Lister les politiques d'annulation"
+cancellation_policy_update = "Modifier une politique d'annulation"
+cashier_list = "Lister les caisses"
+cashier_transaction_list = "Lister les opérations de caisse"
+companionship_list = "Lister les accompagnants"
+company_contract_create = "Créer un contrat de société"
+company_contract_delete = "Supprimer un contrat de société"
+company_contract_list = "Lister les contrats de société"
+company_contract_update = "Modifier un contrat de société"
+company_create = "Créer une société"
+company_delete = "Supprimer une société"
+company_list = "Lister les sociétés"
+company_update = "Modifier une société"
+configuration_get = "Lire la configuration de l'établissement"
+counter_list = "Lister les compteurs"
+country_list = "Lister les pays"
+credit_card_charge = "Débiter une carte bancaire enregistrée"
+credit_card_disable = "Désactiver une carte bancaire"
+credit_card_list = "Lister les cartes bancaires"
+currency_list = "Lister les devises"
+custom_title_create = "Créer une civilité"
+custom_title_delete = "Supprimer une civilité"
+custom_title_group_create = "Créer un groupe de civilités"
+custom_title_group_delete = "Supprimer un groupe de civilités"
+custom_title_group_list = "Lister les groupes de civilités"
+custom_title_group_update = "Modifier un groupe de civilités"
+custom_title_list = "Lister les civilités"
+custom_title_update = "Modifier une civilité"
+customer_create = "Créer un client"
+customer_file_create = "Ajouter un fichier à un client"
+customer_list = "Lister les clients"
+customer_photo_list = "Lister les photos des clients"
+customer_photo_set = "Définir la photo d'un client"
+customer_relationship_list = "Lister les liens d'un client"
+customer_search = "Rechercher les clients"
+customer_update = "Modifier un client"
+department_list = "Lister les services de l'établissement"
+device_list = "Lister les appareils"
+enterprise_list = "Lister les établissements"
+exchange_rate_list = "Lister les taux de change"
+export_create = "Créer un export de données"
+export_list = "Lister les exports de données"
+group_source_assignment_list = "Lister les sources des groupes de réservations"
+identity_document_clear = "Effacer les pièces d'identité d'un client"
+identity_document_create = "Créer une pièce d'identité"
+identity_document_delete = "Supprimer une pièce d'identité"
+identity_document_list = "Lister les pièces d'identité"
+identity_document_update = "Modifier une pièce d'identité"
+image_url_list = "Lister les adresses d'images"
+language_list = "Lister les langues"
+language_text_list = "Lister les textes traduits"
+ledger_balance_list = "Lister les soldes du grand livre"
+loyalty_membership_create = "Créer une adhésion au programme de fidélité"
+loyalty_membership_delete = "Supprimer une adhésion au programme de fidélité"
+loyalty_membership_list = "Lister les adhésions aux programmes de fidélité"
+loyalty_membership_update = "Modifier une adhésion au programme de fidélité"
+loyalty_program_create = "Créer un programme de fidélité"
+loyalty_program_delete = "Supprimer un programme de fidélité"
+loyalty_program_list = "Lister les programmes de fidélité"
+loyalty_program_update = "Modifier un programme de fidélité"
+loyalty_tier_create = "Créer un niveau de fidélité"
+loyalty_tier_delete = "Supprimer un niveau de fidélité"
+loyalty_tier_list = "Lister les niveaux de fidélité"
+loyalty_tier_update = "Modifier un niveau de fidélité"
+message_create = "Envoyer un message"
+message_list = "Lister les messages"
+message_thread_create = "Créer une conversation"
+message_thread_list = "Lister les conversations"
+order_create = "Créer une commande"
+order_item_cancel = "Annuler des articles commandés"
+order_item_list = "Lister les articles commandés"
+outlet_bill_create = "Créer une facture de point de vente"
+outlet_item_list = "Lister les articles de point de vente"
+outlet_list = "Lister les points de vente"
+payment_alternative_create = "Créer un paiement par un autre moyen"
+payment_external_create = "Enregistrer un paiement externe"
+payment_list = "Lister les paiements"
+payment_method_request_create = "Demander un moyen de paiement à un client"
+payment_plan_create = "Créer un plan de paiement"
+payment_policy_assignment_list = "Lister les affectations des politiques de paiement"
+payment_policy_list = "Lister les politiques de paiement"
+payment_refund = "Rembourser un paiement"
+payment_request_cancel = "Annuler des demandes de paiement"
+payment_request_create = "Créer une demande de paiement"
+payment_request_list = "Lister les demandes de paiement"
+payout_list = "Lister les versements"
+payout_transaction_list = "Lister les opérations de versement"
+preauthorization_list = "Lister les préautorisations de clients"
+product_category_list = "Lister les catégories de produits"
+product_delete = "Supprimer un produit"
+product_list = "Lister les produits"
+product_price_update = "Modifier les prix d'un produit"
+product_pricing_get = "Lire les prix d'un produit"
+product_service_order_list = "Lister les commandes de produits"
+proforma_list = "Lister les factures pro forma"
+rate_capacity_offset_update = "Modifier le décalage de prix par occupation d'un tarif"
+rate_create = "Créer un tarif"
+rate_delete = "Supprimer un tarif"
+rate_group_list = "Lister les groupes de tarifs"
+rate_list = "Lister les tarifs"
+rate_price_update = "Modifier les prix d'un tarif"
+rate_pricing_get = "Lire les prix d'un tarif"
+rate_set = "Définir des tarifs"
+reservation_cancel = "Annuler des réservations"
+reservation_channel_manager_detail_list = "Lister les détails des réservations reçues des distributeurs"
+reservation_companion_create = "Ajouter un accompagnant à une réservation"
+reservation_companion_delete = "Retirer un accompagnant d'une réservation"
+reservation_confirm = "Confirmer des réservations"
+reservation_create = "Créer une réservation"
+reservation_customer_update = "Modifier le client d'une réservation"
+reservation_group_list = "Lister les groupes de réservations"
+reservation_interval_update = "Modifier les dates d'une réservation"
+reservation_list = "Lister les réservations"
+reservation_price = "Calculer le prix de réservations"
+reservation_process = "Enregistrer le départ d'une réservation"
+reservation_product_create = "Ajouter un produit à une réservation"
+reservation_source_assignment_list = "Lister les sources des réservations"
+reservation_start = "Enregistrer l'arrivée d'une réservation"
+reservation_update = "Modifier une réservation"
+resource_block_create = "Créer un blocage d'espace"
+resource_block_delete = "Supprimer un blocage d'espace"
+resource_block_list = "Lister les blocages d'espaces"
+resource_category_assignment_list = "Lister les affectations des catégories d'espaces"
+resource_category_create = "Créer une catégorie d'espaces"
+resource_category_delete = "Supprimer une catégorie d'espaces"
+resource_category_image_assignment_list = "Lister les images des catégories d'espaces"
+resource_category_list = "Lister les catégories d'espaces"
+resource_category_update = "Modifier une catégorie d'espaces"
+resource_feature_assignment_list = "Lister les affectations des équipements"
+resource_feature_list = "Lister les équipements des espaces"
+resource_list = "Lister les espaces"
+resource_occupancy_state_get = "Lire l'état d'occupation des espaces"
+resource_update = "Modifier un espace"
+restriction_clear = "Effacer des restrictions"
+restriction_list = "Lister les restrictions"
+restriction_set = "Définir des restrictions"
+rule_list = "Lister les règles"
+sell_limit_state_get = "Lire l'état des limites de vente"
+service_availability_get = "Lire la disponibilité d'un service"
+service_availability_metrics_get = "Lire les mesures de disponibilité et d'occupation d'un service"
+service_availability_update = "Modifier la disponibilité d'un service"
+service_list = "Lister les services"
+service_order_note_create = "Créer une note de commande"
+service_order_note_delete = "Supprimer une note de commande"
+service_order_note_list = "Lister les notes de commande"
+service_order_note_update = "Modifier une note de commande"
+service_overbooking_limit_clear = "Effacer des limites de surréservation"
+service_overbooking_limit_list = "Lister les limites de surréservation"
+service_overbooking_limit_set = "Définir des limites de surréservation"
+source_list = "Lister les sources"
+task_close = "Clôturer une tâche"
+task_create = "Créer une tâche"
+task_list = "Lister les tâches"
+tax_environment_list = "Lister les régimes de taxes"
+taxation_list = "Lister les barèmes de taxes"
+voucher_code_create = "Créer un code de bon"
+voucher_code_delete = "Supprimer un code de bon"
+voucher_code_list = "Lister les codes de bon"
+voucher_create = "Créer un bon"
+voucher_delete = "Supprimer un bon"
+voucher_list = "Lister les bons"
+voucher_update = "Modifier un bon"
+
+[labels_en]
+account_file_create = "Add a file to an account"
+account_merge = "Merge two accounts"
+account_note_create = "Create an account note"
+account_note_delete = "Delete an account note"
+account_note_list = "List account notes"
+account_note_update = "Update an account note"
+account_update = "Update accounts"
+accounting_category_list = "List accounting categories"
+accounting_item_update = "Update accounting items"
+address_create = "Create an address"
+address_delete = "Delete an address"
+address_list = "List addresses"
+address_update = "Update an address"
+age_category_list = "List age categories"
+availability_adjustment_list = "List availability adjustments"
+availability_block_allocation_get = "Get the allocation of an availability block"
+availability_block_create = "Create an availability block"
+availability_block_delete = "Delete an availability block"
+availability_block_list = "List availability blocks"
+availability_block_revenue_get = "Get the revenue of an availability block"
+availability_block_update = "Update an availability block"
+balance_transaction_list = "List balance transactions"
+bill_close = "Close a bill"
+bill_create = "Create a bill"
+bill_delete = "Delete a bill"
+bill_list = "List bills"
+bill_pdf_get = "Get the PDF of a bill"
+bill_reissue = "Reissue a bill"
+bill_update = "Update a bill"
+billing_automation_assignment_update = "Update the assignments of a billing automation"
+billing_automation_create = "Create a billing automation"
+billing_automation_delete = "Delete a billing automation"
+billing_automation_list = "List billing automations"
+billing_automation_update = "Update a billing automation"
+business_segment_list = "List business segments"
+cancellation_policy_by_rate_list = "List cancellation policies by rates"
+cancellation_policy_by_reservation_list = "List cancellation policies by reservations"
+cancellation_policy_create = "Create a cancellation policy"
+cancellation_policy_current_list = "List current cancellation policies"
+cancellation_policy_delete = "Delete a cancellation policy"
+cancellation_policy_list = "List cancellation policies"
+cancellation_policy_update = "Update a cancellation policy"
+cashier_list = "List cashiers"
+cashier_transaction_list = "List cashier transactions"
+companionship_list = "List companionships"
+company_contract_create = "Create a company contract"
+company_contract_delete = "Delete a company contract"
+company_contract_list = "List company contracts"
+company_contract_update = "Update a company contract"
+company_create = "Create a company"
+company_delete = "Delete a company"
+company_list = "List companies"
+company_update = "Update a company"
+configuration_get = "Get the property configuration"
+counter_list = "List counters"
+country_list = "List countries"
+credit_card_charge = "Charge a stored credit card"
+credit_card_disable = "Disable a credit card"
+credit_card_list = "List credit cards"
+currency_list = "List currencies"
+custom_title_create = "Create a custom title"
+custom_title_delete = "Delete a custom title"
+custom_title_group_create = "Create a custom title group"
+custom_title_group_delete = "Delete a custom title group"
+custom_title_group_list = "List custom title groups"
+custom_title_group_update = "Update a custom title group"
+custom_title_list = "List custom titles"
+custom_title_update = "Update a custom title"
+customer_create = "Create a customer"
+customer_file_create = "Add a file to a customer"
+customer_list = "List customers"
+customer_photo_list = "List customer photos"
+customer_photo_set = "Set a customer photo"
+customer_relationship_list = "List customer relationships"
+customer_search = "Search customers"
+customer_update = "Update a customer"
+department_list = "List departments"
+device_list = "List devices"
+enterprise_list = "List properties"
+exchange_rate_list = "List exchange rates"
+export_create = "Create a data export"
+export_list = "List data exports"
+group_source_assignment_list = "List sources of reservation groups"
+identity_document_clear = "Clear the identity documents of a customer"
+identity_document_create = "Create an identity document"
+identity_document_delete = "Delete an identity document"
+identity_document_list = "List identity documents"
+identity_document_update = "Update an identity document"
+image_url_list = "List image URLs"
+language_list = "List languages"
+language_text_list = "List translated texts"
+ledger_balance_list = "List ledger balances"
+loyalty_membership_create = "Create a loyalty membership"
+loyalty_membership_delete = "Delete a loyalty membership"
+loyalty_membership_list = "List loyalty memberships"
+loyalty_membership_update = "Update a loyalty membership"
+loyalty_program_create = "Create a loyalty program"
+loyalty_program_delete = "Delete a loyalty program"
+loyalty_program_list = "List loyalty programs"
+loyalty_program_update = "Update a loyalty program"
+loyalty_tier_create = "Create a loyalty tier"
+loyalty_tier_delete = "Delete a loyalty tier"
+loyalty_tier_list = "List loyalty tiers"
+loyalty_tier_update = "Update a loyalty tier"
+message_create = "Send a message"
+message_list = "List messages"
+message_thread_create = "Create a message thread"
+message_thread_list = "List message threads"
+order_create = "Create an order"
+order_item_cancel = "Cancel order items"
+order_item_list = "List order items"
+outlet_bill_create = "Create an outlet bill"
+outlet_item_list = "List outlet items"
+outlet_list = "List outlets"
+payment_alternative_create = "Create an alternative payment"
+payment_external_create = "Record an external payment"
+payment_list = "List payments"
+payment_method_request_create = "Request a payment method from a customer"
+payment_plan_create = "Create a payment plan"
+payment_policy_assignment_list = "List payment policy assignments"
+payment_policy_list = "List payment policies"
+payment_refund = "Refund a payment"
+payment_request_cancel = "Cancel payment requests"
+payment_request_create = "Create a payment request"
+payment_request_list = "List payment requests"
+payout_list = "List payouts"
+payout_transaction_list = "List payout transactions"
+preauthorization_list = "List preauthorizations by customers"
+product_category_list = "List product categories"
+product_delete = "Delete a product"
+product_list = "List products"
+product_price_update = "Update the prices of a product"
+product_pricing_get = "Get the pricing of a product"
+product_service_order_list = "List product service orders"
+proforma_list = "List proformas"
+rate_capacity_offset_update = "Update the capacity offset of a rate"
+rate_create = "Create a rate"
+rate_delete = "Delete a rate"
+rate_group_list = "List rate groups"
+rate_list = "List rates"
+rate_price_update = "Update the prices of a rate"
+rate_pricing_get = "Get the pricing of a rate"
+rate_set = "Set rates"
+reservation_cancel = "Cancel reservations"
+reservation_channel_manager_detail_list = "List channel manager details of reservations"
+reservation_companion_create = "Add a companion to a reservation"
+reservation_companion_delete = "Remove a companion from a reservation"
+reservation_confirm = "Confirm reservations"
+reservation_create = "Create a reservation"
+reservation_customer_update = "Update the customer of a reservation"
+reservation_group_list = "List reservation groups"
+reservation_interval_update = "Update the interval of a reservation"
+reservation_list = "List reservations"
+reservation_price = "Price reservations"
+reservation_process = "Check out a reservation"
+reservation_product_create = "Add a product to a reservation"
+reservation_source_assignment_list = "List sources of reservations"
+reservation_start = "Check in a reservation"
+reservation_update = "Update a reservation"
+resource_block_create = "Create a resource block"
+resource_block_delete = "Delete a resource block"
+resource_block_list = "List resource blocks"
+resource_category_assignment_list = "List resource category assignments"
+resource_category_create = "Create a resource category"
+resource_category_delete = "Delete a resource category"
+resource_category_image_assignment_list = "List resource category image assignments"
+resource_category_list = "List resource categories"
+resource_category_update = "Update a resource category"
+resource_feature_assignment_list = "List resource feature assignments"
+resource_feature_list = "List resource features"
+resource_list = "List resources"
+resource_occupancy_state_get = "Get the occupancy state of resources"
+resource_update = "Update a resource"
+restriction_clear = "Clear restrictions"
+restriction_list = "List restrictions"
+restriction_set = "Set restrictions"
+rule_list = "List rules"
+sell_limit_state_get = "Get the state of sell limits"
+service_availability_get = "Get the availability of a service"
+service_availability_metrics_get = "Get the availability and occupancy metrics of a service"
+service_availability_update = "Update the availability of a service"
+service_list = "List services"
+service_order_note_create = "Create a service order note"
+service_order_note_delete = "Delete a service order note"
+service_order_note_list = "List service order notes"
+service_order_note_update = "Update a service order note"
+service_overbooking_limit_clear = "Clear service overbooking limits"
+service_overbooking_limit_list = "List service overbooking limits"
+service_overbooking_limit_set = "Set service overbooking limits"
+source_list = "List sources"
+task_close = "Close a task"
+task_create = "Create a task"
+task_list = "List tasks"
+tax_environment_list = "List tax environments"
+taxation_list = "List taxations"
+voucher_code_create = "Create a voucher code"
+voucher_code_delete = "Delete a voucher code"
+voucher_code_list = "List voucher codes"
+voucher_create = "Create a voucher"
+voucher_delete = "Delete a voucher"
+voucher_list = "List vouchers"
+voucher_update = "Update a voucher"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"POST /api/connector/v1/accountNotes/add" = "account_note_create"
+"POST /api/connector/v1/accountNotes/delete" = "account_note_delete"
+"POST /api/connector/v1/accountNotes/getAll" = "account_note_list"
+"POST /api/connector/v1/accountNotes/update" = "account_note_update"
+"POST /api/connector/v1/accountingCategories/getAll" = "accounting_category_list"
+"POST /api/connector/v1/accountingItems/update" = "accounting_item_update"
+"POST /api/connector/v1/accounts/addFile" = "account_file_create"
+"POST /api/connector/v1/accounts/merge" = "account_merge"
+"POST /api/connector/v1/accounts/update" = "account_update"
+"POST /api/connector/v1/addresses/add" = "address_create"
+"POST /api/connector/v1/addresses/delete" = "address_delete"
+"POST /api/connector/v1/addresses/getAll" = "address_list"
+"POST /api/connector/v1/addresses/update" = "address_update"
+"POST /api/connector/v1/ageCategories/getAll" = "age_category_list"
+"POST /api/connector/v1/availabilityAdjustments/getAll" = "availability_adjustment_list"
+"POST /api/connector/v1/availabilityBlocks/add" = "availability_block_create"
+"POST /api/connector/v1/availabilityBlocks/delete" = "availability_block_delete"
+"POST /api/connector/v1/availabilityBlocks/getAll" = "availability_block_list"
+"POST /api/connector/v1/availabilityBlocks/getAllocation" = "availability_block_allocation_get"
+"POST /api/connector/v1/availabilityBlocks/getRevenue" = "availability_block_revenue_get"
+"POST /api/connector/v1/availabilityBlocks/update" = "availability_block_update"
+"POST /api/connector/v1/balanceTransactions/getAll" = "balance_transaction_list"
+"POST /api/connector/v1/billingAutomationPaymentPlans/add" = "payment_plan_create"
+"POST /api/connector/v1/billingAutomations/add" = "billing_automation_create"
+"POST /api/connector/v1/billingAutomations/delete" = "billing_automation_delete"
+"POST /api/connector/v1/billingAutomations/getAll" = "billing_automation_list"
+"POST /api/connector/v1/billingAutomations/update" = "billing_automation_update"
+"POST /api/connector/v1/billingAutomations/updateAssignments" = "billing_automation_assignment_update"
+"POST /api/connector/v1/bills/add" = "bill_create"
+"POST /api/connector/v1/bills/close" = "bill_close"
+"POST /api/connector/v1/bills/delete" = "bill_delete"
+"POST /api/connector/v1/bills/getAll" = "bill_list"
+"POST /api/connector/v1/bills/getPdf" = "bill_pdf_get"
+"POST /api/connector/v1/bills/reissue" = "bill_reissue"
+"POST /api/connector/v1/bills/update" = "bill_update"
+"POST /api/connector/v1/businessSegments/getAll" = "business_segment_list"
+"POST /api/connector/v1/cancellationPolicies/add" = "cancellation_policy_create"
+"POST /api/connector/v1/cancellationPolicies/delete" = "cancellation_policy_delete"
+"POST /api/connector/v1/cancellationPolicies/getAll" = "cancellation_policy_list"
+"POST /api/connector/v1/cancellationPolicies/getAll/2026-07-31" = "cancellation_policy_current_list"
+"POST /api/connector/v1/cancellationPolicies/getByRates" = "cancellation_policy_by_rate_list"
+"POST /api/connector/v1/cancellationPolicies/getByReservations" = "cancellation_policy_by_reservation_list"
+"POST /api/connector/v1/cancellationPolicies/update" = "cancellation_policy_update"
+"POST /api/connector/v1/cashierTransactions/getAll" = "cashier_transaction_list"
+"POST /api/connector/v1/cashiers/getAll" = "cashier_list"
+"POST /api/connector/v1/companies/add" = "company_create"
+"POST /api/connector/v1/companies/delete" = "company_delete"
+"POST /api/connector/v1/companies/getAll" = "company_list"
+"POST /api/connector/v1/companies/update" = "company_update"
+"POST /api/connector/v1/companionships/getAll" = "companionship_list"
+"POST /api/connector/v1/companyContracts/add" = "company_contract_create"
+"POST /api/connector/v1/companyContracts/delete" = "company_contract_delete"
+"POST /api/connector/v1/companyContracts/getAll" = "company_contract_list"
+"POST /api/connector/v1/companyContracts/update" = "company_contract_update"
+"POST /api/connector/v1/configuration/get" = "configuration_get"
+"POST /api/connector/v1/counters/getAll" = "counter_list"
+"POST /api/connector/v1/countries/getAll" = "country_list"
+"POST /api/connector/v1/creditCards/charge" = "credit_card_charge"
+"POST /api/connector/v1/creditCards/disable" = "credit_card_disable"
+"POST /api/connector/v1/creditCards/getAll" = "credit_card_list"
+"POST /api/connector/v1/currencies/getAll" = "currency_list"
+"POST /api/connector/v1/customTitleGroups/add" = "custom_title_group_create"
+"POST /api/connector/v1/customTitleGroups/delete" = "custom_title_group_delete"
+"POST /api/connector/v1/customTitleGroups/getAll" = "custom_title_group_list"
+"POST /api/connector/v1/customTitleGroups/update" = "custom_title_group_update"
+"POST /api/connector/v1/customTitles/add" = "custom_title_create"
+"POST /api/connector/v1/customTitles/delete" = "custom_title_delete"
+"POST /api/connector/v1/customTitles/getAll" = "custom_title_list"
+"POST /api/connector/v1/customTitles/update" = "custom_title_update"
+"POST /api/connector/v1/customerPhotos/getAll" = "customer_photo_list"
+"POST /api/connector/v1/customerPhotos/set" = "customer_photo_set"
+"POST /api/connector/v1/customers/add" = "customer_create"
+"POST /api/connector/v1/customers/addFile" = "customer_file_create"
+"POST /api/connector/v1/customers/getAll" = "customer_list"
+"POST /api/connector/v1/customers/getRelationships" = "customer_relationship_list"
+"POST /api/connector/v1/customers/search" = "customer_search"
+"POST /api/connector/v1/customers/update" = "customer_update"
+"POST /api/connector/v1/departments/getAll" = "department_list"
+"POST /api/connector/v1/devices/getAll" = "device_list"
+"POST /api/connector/v1/enterprises/getAll" = "enterprise_list"
+"POST /api/connector/v1/exchangeRates/getAll" = "exchange_rate_list"
+"POST /api/connector/v1/exports/add" = "export_create"
+"POST /api/connector/v1/exports/getAll" = "export_list"
+"POST /api/connector/v1/identityDocuments/add" = "identity_document_create"
+"POST /api/connector/v1/identityDocuments/clear" = "identity_document_clear"
+"POST /api/connector/v1/identityDocuments/delete" = "identity_document_delete"
+"POST /api/connector/v1/identityDocuments/getAll" = "identity_document_list"
+"POST /api/connector/v1/identityDocuments/update" = "identity_document_update"
+"POST /api/connector/v1/images/getUrls" = "image_url_list"
+"POST /api/connector/v1/languages/getAll" = "language_list"
+"POST /api/connector/v1/languages/getTexts" = "language_text_list"
+"POST /api/connector/v1/ledgerBalances/getAll" = "ledger_balance_list"
+"POST /api/connector/v1/loyaltyMemberships/add" = "loyalty_membership_create"
+"POST /api/connector/v1/loyaltyMemberships/delete" = "loyalty_membership_delete"
+"POST /api/connector/v1/loyaltyMemberships/getAll" = "loyalty_membership_list"
+"POST /api/connector/v1/loyaltyMemberships/update" = "loyalty_membership_update"
+"POST /api/connector/v1/loyaltyPrograms/add" = "loyalty_program_create"
+"POST /api/connector/v1/loyaltyPrograms/delete" = "loyalty_program_delete"
+"POST /api/connector/v1/loyaltyPrograms/getAll" = "loyalty_program_list"
+"POST /api/connector/v1/loyaltyPrograms/update" = "loyalty_program_update"
+"POST /api/connector/v1/loyaltyTiers/add" = "loyalty_tier_create"
+"POST /api/connector/v1/loyaltyTiers/delete" = "loyalty_tier_delete"
+"POST /api/connector/v1/loyaltyTiers/getAll" = "loyalty_tier_list"
+"POST /api/connector/v1/loyaltyTiers/update" = "loyalty_tier_update"
+"POST /api/connector/v1/messageThreads/add" = "message_thread_create"
+"POST /api/connector/v1/messageThreads/getAll" = "message_thread_list"
+"POST /api/connector/v1/messages/add" = "message_create"
+"POST /api/connector/v1/messages/getAll" = "message_list"
+"POST /api/connector/v1/orderItems/cancel" = "order_item_cancel"
+"POST /api/connector/v1/orderItems/getAll" = "order_item_list"
+"POST /api/connector/v1/orders/add" = "order_create"
+"POST /api/connector/v1/outletBills/add" = "outlet_bill_create"
+"POST /api/connector/v1/outletItems/getAll" = "outlet_item_list"
+"POST /api/connector/v1/outlets/getAll" = "outlet_list"
+"POST /api/connector/v1/paymentMethodRequests/add" = "payment_method_request_create"
+"POST /api/connector/v1/paymentPolicies/getAll" = "payment_policy_list"
+"POST /api/connector/v1/paymentPolicyAssignments/getAll" = "payment_policy_assignment_list"
+"POST /api/connector/v1/paymentRequests/add" = "payment_request_create"
+"POST /api/connector/v1/paymentRequests/cancel" = "payment_request_cancel"
+"POST /api/connector/v1/paymentRequests/getAll" = "payment_request_list"
+"POST /api/connector/v1/payments/addAlternative" = "payment_alternative_create"
+"POST /api/connector/v1/payments/addExternal" = "payment_external_create"
+"POST /api/connector/v1/payments/getAll" = "payment_list"
+"POST /api/connector/v1/payments/refund" = "payment_refund"
+"POST /api/connector/v1/payoutTransactions/getAll" = "payout_transaction_list"
+"POST /api/connector/v1/payouts/getAll" = "payout_list"
+"POST /api/connector/v1/preauthorizations/getAllByCustomers" = "preauthorization_list"
+"POST /api/connector/v1/productCategories/getAll" = "product_category_list"
+"POST /api/connector/v1/productServiceOrders/getAll" = "product_service_order_list"
+"POST /api/connector/v1/products/delete" = "product_delete"
+"POST /api/connector/v1/products/getAll" = "product_list"
+"POST /api/connector/v1/products/getPricing" = "product_pricing_get"
+"POST /api/connector/v1/products/updatePrice" = "product_price_update"
+"POST /api/connector/v1/proformas/getAll" = "proforma_list"
+"POST /api/connector/v1/rateGroups/getAll" = "rate_group_list"
+"POST /api/connector/v1/rates/add" = "rate_create"
+"POST /api/connector/v1/rates/delete" = "rate_delete"
+"POST /api/connector/v1/rates/getAll" = "rate_list"
+"POST /api/connector/v1/rates/getPricing" = "rate_pricing_get"
+"POST /api/connector/v1/rates/set" = "rate_set"
+"POST /api/connector/v1/rates/updateCapacityOffset" = "rate_capacity_offset_update"
+"POST /api/connector/v1/rates/updatePrice" = "rate_price_update"
+"POST /api/connector/v1/reservationGroups/getAll" = "reservation_group_list"
+"POST /api/connector/v1/reservations/add" = "reservation_create"
+"POST /api/connector/v1/reservations/addCompanion" = "reservation_companion_create"
+"POST /api/connector/v1/reservations/addProduct" = "reservation_product_create"
+"POST /api/connector/v1/reservations/cancel" = "reservation_cancel"
+"POST /api/connector/v1/reservations/confirm" = "reservation_confirm"
+"POST /api/connector/v1/reservations/deleteCompanion" = "reservation_companion_delete"
+"POST /api/connector/v1/reservations/getAll/2023-06-06" = "reservation_list"
+"POST /api/connector/v1/reservations/getChannelManagerDetails" = "reservation_channel_manager_detail_list"
+"POST /api/connector/v1/reservations/price" = "reservation_price"
+"POST /api/connector/v1/reservations/process" = "reservation_process"
+"POST /api/connector/v1/reservations/start" = "reservation_start"
+"POST /api/connector/v1/reservations/update" = "reservation_update"
+"POST /api/connector/v1/reservations/updateCustomer" = "reservation_customer_update"
+"POST /api/connector/v1/reservations/updateInterval" = "reservation_interval_update"
+"POST /api/connector/v1/resourceBlocks/add" = "resource_block_create"
+"POST /api/connector/v1/resourceBlocks/delete" = "resource_block_delete"
+"POST /api/connector/v1/resourceBlocks/getAll" = "resource_block_list"
+"POST /api/connector/v1/resourceCategories/add" = "resource_category_create"
+"POST /api/connector/v1/resourceCategories/delete" = "resource_category_delete"
+"POST /api/connector/v1/resourceCategories/getAll" = "resource_category_list"
+"POST /api/connector/v1/resourceCategories/update" = "resource_category_update"
+"POST /api/connector/v1/resourceCategoryAssignments/getAll" = "resource_category_assignment_list"
+"POST /api/connector/v1/resourceCategoryImageAssignments/getAll" = "resource_category_image_assignment_list"
+"POST /api/connector/v1/resourceFeatureAssignments/getAll" = "resource_feature_assignment_list"
+"POST /api/connector/v1/resourceFeatures/getAll" = "resource_feature_list"
+"POST /api/connector/v1/resources/getAll" = "resource_list"
+"POST /api/connector/v1/resources/getOccupancyState" = "resource_occupancy_state_get"
+"POST /api/connector/v1/resources/update" = "resource_update"
+"POST /api/connector/v1/restrictions/clear" = "restriction_clear"
+"POST /api/connector/v1/restrictions/getAll" = "restriction_list"
+"POST /api/connector/v1/restrictions/set" = "restriction_set"
+"POST /api/connector/v1/rules/getAll" = "rule_list"
+"POST /api/connector/v1/sellLimits/getState" = "sell_limit_state_get"
+"POST /api/connector/v1/serviceOrderNotes/add" = "service_order_note_create"
+"POST /api/connector/v1/serviceOrderNotes/delete" = "service_order_note_delete"
+"POST /api/connector/v1/serviceOrderNotes/getAll" = "service_order_note_list"
+"POST /api/connector/v1/serviceOrderNotes/update" = "service_order_note_update"
+"POST /api/connector/v1/serviceOverbookingLimits/clear" = "service_overbooking_limit_clear"
+"POST /api/connector/v1/serviceOverbookingLimits/getAll" = "service_overbooking_limit_list"
+"POST /api/connector/v1/serviceOverbookingLimits/set" = "service_overbooking_limit_set"
+"POST /api/connector/v1/services/getAll" = "service_list"
+"POST /api/connector/v1/services/getAvailability" = "service_availability_get"
+"POST /api/connector/v1/services/getAvailability/2024-01-22" = "service_availability_metrics_get"
+"POST /api/connector/v1/services/updateAvailability" = "service_availability_update"
+"POST /api/connector/v1/sourceAssignments/getAll" = "group_source_assignment_list"
+"POST /api/connector/v1/sourceAssignments/getAll/2024-09-20" = "reservation_source_assignment_list"
+"POST /api/connector/v1/sources/getAll" = "source_list"
+"POST /api/connector/v1/tasks/add" = "task_create"
+"POST /api/connector/v1/tasks/close" = "task_close"
+"POST /api/connector/v1/tasks/getAll" = "task_list"
+"POST /api/connector/v1/taxEnvironments/getAll" = "tax_environment_list"
+"POST /api/connector/v1/taxations/getAll" = "taxation_list"
+"POST /api/connector/v1/voucherCodes/add" = "voucher_code_create"
+"POST /api/connector/v1/voucherCodes/delete" = "voucher_code_delete"
+"POST /api/connector/v1/voucherCodes/getAll" = "voucher_code_list"
+"POST /api/connector/v1/vouchers/add" = "voucher_create"
+"POST /api/connector/v1/vouchers/delete" = "voucher_delete"
+"POST /api/connector/v1/vouchers/getAll" = "voucher_list"
+"POST /api/connector/v1/vouchers/update" = "voucher_update"

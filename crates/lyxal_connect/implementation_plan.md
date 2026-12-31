@@ -5808,7 +5808,7 @@ moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, 
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
 **Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la décision sur HMAC-SHA512 et les
-essais réels. La suite est le lot P9 (hôtellerie et location saisonnière).
+essais réels. La suite est le lot P9 (§17.56).
 
 Bilan : `welcome_to_the_jungle` (33 opérations), `teamtailor` (197), `personio` (69), `hibob` (202), `recruitee` (227) et
 `workable` (101), soit 829, un cas enregistré par opération au moins. Catalogue : 177 connecteurs dont 8 d'essai, 27 133
@@ -5961,6 +5961,73 @@ jour.
 
 **Essais.** `test_auth` (formulaire : valeur absente de l'adresse, des erreurs, du journal et de la réponse ; déclarations
 refusées) ; contrôle du paquet ; `lyxal_outbound` (JSON, formulaire, `GET`) ; cas rejoués de `mews` (JSON) et `beds24` (`GET`).
+
+### 17.56. Lot P9 : Mews, Cloudbeds, Guesty, Hostaway et Beds24 (fait) — décisions hors plan 4 à 9 à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P9 », « Décisions prises au lot P9 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P9 »). Aucune table, aucun code d'erreur, aucune dépendance
+nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Les deux ajouts de moyens sont au §17.55. Aucun compte créé, aucune
+API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste : la validation des décisions 4 à 9 et les
+essais réels. La suite est le lot P10 (caisse et restauration).
+
+Bilan : `mews` (204 opérations), `cloudbeds` (277), `guesty` (335), `hostaway` (108) et `beds24` (26), soit 950, un cas
+enregistré par opération au moins. Catalogue : 182 connecteurs dont 8 d'essai, 28 084 opérations déclarées.
+
+**Validé par le CTO le 2026-12-30 (délégation)** : 1. Mews par `body_key` ; 2. Beds24 en écriture, connexion en `GET` ; 3. Smoobu
+non réalisé, sa signature de requête restant une décision cryptographique du CTO.
+
+Décisions hors plan, **à valider par le CTO** :
+
+4. **Catégorie `hospitality`** ajoutée au catalogue, avec ses libellés français et anglais.
+5. **Cloudbeds** : clé d'API seule. Laissées de côté : API des agences en ligne, de la place de marché, des moyens de
+   paiement, et neuf opérations de serrures. L'abonnement aux alertes se crée hors du connecteur, car il porte le secret.
+6. **Guesty** : webhooks, codes de serrure, liens d'agenda ouverts et exports par courriel exclus ; versions dépréciées aussi.
+7. **Hostaway** : description écrite depuis la page publique, sans ajout ; elle n'est pas recopiée dans le dépôt.
+8. **Beds24** : suppression de réservations par lot, paiement par carte et réglages des canaux exclus.
+9. **Données personnelles** : un événement d'interrogation ne porte ni nom, ni prix, ni note, ni code de porte.
+
+**Générateur** : réglage `single_root` (Beds24) : un corps qui est une liste d'objets devient un seul objet, envoyé dans une liste
+d'un élément. Une écriture par appel : son issue se lit sans ambiguïté.
+Un membre fixe du corps (« Client » de Mews) peut être retiré d'un élément où il est répété ; une liste d'objets sans champ, donnée
+en textes par son exemple, est lue comme une liste de textes (Guesty). Les entrées des 950 cas sont acceptées par leur schéma.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
+`fn::validation_regex` dans les fonctions propres. Aucune manquante nouvelle.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_mews_v0_enterprise_whoami_*`, `_cloudbeds_v0_account_whoami_*`, `_guesty_v0_account_whoami_*`, `_hostaway_v0_account_whoami_*`, `_beds24_v0_account_whoami_*` | essai et « qui suis-je » |
+| `fn::connect_op_<id>_v0_reservation_changes_*` (`_beds24_v0_booking_changes_*`) | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_<id>_v0_error` (les cinq) | erreur du service en code `CONNECT_*`, sans son texte |
+
+**Signalé, rien d'écrit** :
+
+* **`lyxal_crypto` ou `lyxal_outbound`** : signature HMAC propre de chaque requête (Smoobu ; ajout A8) ;
+* **format** : curseur imbriqué dans un objet du corps (Mews ; aussi Hibob, §17.53) : la page suivante est demandée par
+  l'appelant ; webhook protégé par `Basic` (Hostaway) ;
+* **jeton entre deux redémarrages** : un jeton d'application n'est gardé qu'en mémoire ; Guesty n'en donne que cinq par jour.
+
+**Risques** : double débit si une écriture d'issue inconnue est relancée à la main ; prix et disponibilités envoyés aussitôt aux
+sites de réservation ; connexion Guesty bloquée jusqu'à 24 heures après cinq redémarrages ; heure des modifications de Cloudbeds et de
+Hostaway sans fuseau : le curseur est la valeur rendue par le service, jamais comparée à l'heure de Lyxal.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p9`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la liste blanche.
+Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du fournisseur recopié. Événements :
+inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation CTO : points 1 à 3 obtenus, **4 à 9 à
+obtenir**.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

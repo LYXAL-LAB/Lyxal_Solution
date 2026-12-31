@@ -3119,6 +3119,13 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         return [{"rule": "boolean"}], nullable
     if kind == "array":
         items, _, _ = ctx.spec.flatten(schema.get("items", {}))
+        if items.get("type") == "object" and not items.get("properties") and isinstance(schema.get("example"), list) \
+                and schema["example"] and all(isinstance(v, str) and v for v in schema["example"]):
+            # Éléments décrits comme des objets sans champ, donnés en textes par l'exemple
+            # (identifiants de logements des promotions, Guesty, lot P9) : lus comme des textes
+            items = {"type": "string"}
+            schema = {**schema, "items": items}
+            ctx.note("inputs", f"{where} : éléments décrits en objets sans champ, textes selon l'exemple")
         length = {"max_length": int(schema.get("maxItems", MAX_ARRAY))}
         if schema.get("minItems"):
             length["min_length"] = int(schema["minItems"])
@@ -4767,7 +4774,10 @@ class Generator:
         whole = {path[0] for path in paths if len(path) == 1}
         # Un secret n'est jamais une entrée, même exigé par la description (HubSpot : mot de passe
         # d'une page, comme toutes ses propriétés) ; une opération qui ne sert à rien sans lui est exclue
-        required = sorted(n for n in (whole - replaced) & set(schema.get("required") or []) if not secret_names.secret_name(n))
+        # non plus qu'un membre fixe du corps ([inputs.fixed."*"]) répété à tort dans un élément
+        # (« Client » de Mews)
+        set_by_us = set(((self.settings.get("inputs") or {}).get("fixed") or {}).get("*") or {})
+        required = sorted(n for n in (whole - replaced - set_by_us) & set(schema.get("required") or []) if not secret_names.secret_name(n))
         if required:
             raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
         for name in names - whole:

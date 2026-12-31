@@ -1,0 +1,129 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {
+    "booking_id": 1234567,
+    "action": "reportInvalidCard"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/channels/booking",
+    "query": {},
+    "body_json": [
+      {
+        "bookingId": 1234567,
+        "action": "reportInvalidCard"
+      }
+    ],
+    "headers": {
+      "token": "jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "success": true,
+        "new": {
+          "field": "exemple",
+          "subField": [
+            {}
+          ]
+        },
+        "modified": {
+          "field": "exemple",
+          "subField": [
+            {}
+          ]
+        },
+        "errors": [
+          {
+            "action": "exemple",
+            "field": "exemple",
+            "message": "exemple"
+          }
+        ],
+        "warnings": [
+          {
+            "action": "exemple",
+            "field": "exemple",
+            "message": "exemple"
+          }
+        ],
+        "info": [
+          {
+            "action": "exemple",
+            "field": "exemple",
+            "message": "exemple"
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "success": true,
+      "new": {
+        "field": "exemple",
+        "subField": [
+          {}
+        ]
+      },
+      "modified": {
+        "field": "exemple",
+        "subField": [
+          {}
+        ]
+      },
+      "errors": [
+        {
+          "action": "exemple",
+          "field": "exemple",
+          "message": "exemple"
+        }
+      ],
+      "warnings": [
+        {
+          "action": "exemple",
+          "field": "exemple",
+          "message": "exemple"
+        }
+      ],
+      "info": [
+        {
+          "action": "exemple",
+          "field": "exemple",
+          "message": "exemple"
+        }
+      ]
+    }
+  ]
+}

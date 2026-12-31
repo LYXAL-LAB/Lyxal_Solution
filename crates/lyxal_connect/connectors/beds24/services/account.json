@@ -1,0 +1,133 @@
+{
+  "operations": [
+    {
+      "id": "account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes",
+        "en": "List accounts"
+      },
+      "input": {
+        "fields": {
+          "include_sub_accounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_usage": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_languages": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "all",
+                          "en",
+                          "ar",
+                          "bg",
+                          "ca",
+                          "cs",
+                          "da",
+                          "de",
+                          "el",
+                          "es",
+                          "et",
+                          "fi",
+                          "fr",
+                          "hr",
+                          "he",
+                          "hu",
+                          "id",
+                          "is",
+                          "it",
+                          "ja",
+                          "ko",
+                          "lt",
+                          "mn",
+                          "my",
+                          "nl",
+                          "no",
+                          "pl",
+                          "pt",
+                          "ro",
+                          "ru",
+                          "sk",
+                          "sl",
+                          "sr",
+                          "sv",
+                          "th",
+                          "tr",
+                          "vi",
+                          "zh",
+                          "zt"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "accounts"
+        ],
+        "query": {
+          "includeSubAccounts": "input.include_sub_accounts",
+          "includeUsage": "input.include_usage",
+          "includeLanguages": "input.include_languages"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte Beds24 connecté (qui suis-je)",
+        "en": "Read the connected Beds24 account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "rate_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "reservation_start_utc": "2026-01-15T14:00:00Z",
+    "reservation_end_utc": "2026-01-17T10:00:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/cancellationPolicies/getByRates",
+    "query": {},
+    "body_json": {
+      "RateIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "ReservationStartUtc": "2026-01-15T14:00:00Z",
+      "ReservationEndUtc": "2026-01-17T10:00:00Z",
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CancellationPolicies": [
+        {
+          "RateId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Policies": [
+            {
+              "Applicability": "Start",
+              "FeeExtents": [
+                "TimeUnits",
+                "Products"
+              ],
+              "ApplicabilityOffset": "P10DT20H30M",
+              "FeeMaximumTimeUnits": 1,
+              "AbsoluteFee": {
+                "Currency": "EUR",
+                "Value": 20.0
+              },
+              "RelativeFee": 0.1
+            }
+          ]
+        },
+        {
+          "RateId": "4d0201db-36f5-428b-8d11-4f0a65e960cc",
+          "Policies": [
+            {
+              "Applicability": "Start",
+              "FeeExtents": [
+                "TimeUnits",
+                "Products"
+              ],
+              "ApplicabilityOffset": "P5DT10H30M",
+              "FeeMaximumTimeUnits": 2,
+              "AbsoluteFee": {
+                "Currency": "EUR",
+                "Value": 15.0
+              },
+              "RelativeFee": 0.4
+            },
+            {
+              "Applicability": "Start",
+              "FeeExtents": [
+                "TimeUnits",
+                "Products"
+              ],
+              "ApplicabilityOffset": "P10DT10H30M",
+              "FeeMaximumTimeUnits": 2,
+              "AbsoluteFee": {
+                "Currency": "EUR",
+                "Value": 15.0
+              },
+              "RelativeFee": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "cancellation_policies": [
+      {
+        "RateId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Policies": [
+          {
+            "Applicability": "Start",
+            "FeeExtents": [
+              "TimeUnits",
+              "Products"
+            ],
+            "ApplicabilityOffset": "P10DT20H30M",
+            "FeeMaximumTimeUnits": 1,
+            "AbsoluteFee": {
+              "Currency": "EUR",
+              "Value": 20.0
+            },
+            "RelativeFee": 0.1
+          }
+        ]
+      },
+      {
+        "RateId": "4d0201db-36f5-428b-8d11-4f0a65e960cc",
+        "Policies": [
+          {
+            "Applicability": "Start",
+            "FeeExtents": [
+              "TimeUnits",
+              "Products"
+            ],
+            "ApplicabilityOffset": "P5DT10H30M",
+            "FeeMaximumTimeUnits": 2,
+            "AbsoluteFee": {
+              "Currency": "EUR",
+              "Value": 15.0
+            },
+            "RelativeFee": 0.4
+          },
+          {
+            "Applicability": "Start",
+            "FeeExtents": [
+              "TimeUnits",
+              "Products"
+            ],
+            "ApplicabilityOffset": "P10DT10H30M",
+            "FeeMaximumTimeUnits": 2,
+            "AbsoluteFee": {
+              "Currency": "EUR",
+              "Value": 15.0
+            },
+            "RelativeFee": 0.2
+          }
+        ]
+      }
+    ]
+  }
+}

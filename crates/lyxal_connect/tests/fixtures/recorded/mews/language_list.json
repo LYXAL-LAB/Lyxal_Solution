@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/languages/getAll",
+    "query": {},
+    "body_json": {
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Languages": [
+        {
+          "Code": "zh-CN",
+          "EnglishName": "Chinese (Simplified)",
+          "FallbackLanguageCode": "en-US",
+          "LocalName": "中文"
+        },
+        {
+          "Code": "cs-CZ",
+          "EnglishName": "Czech",
+          "FallbackLanguageCode": "en-US",
+          "LocalName": "Čeština"
+        }
+      ]
+    }
+  },
+  "output": {
+    "languages": [
+      {
+        "Code": "zh-CN",
+        "EnglishName": "Chinese (Simplified)",
+        "FallbackLanguageCode": "en-US",
+        "LocalName": "中文"
+      },
+      {
+        "Code": "cs-CZ",
+        "EnglishName": "Czech",
+        "FallbackLanguageCode": "en-US",
+        "LocalName": "Čeština"
+      }
+    ]
+  }
+}

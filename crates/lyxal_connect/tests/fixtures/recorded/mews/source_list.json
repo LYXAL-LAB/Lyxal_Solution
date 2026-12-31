@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "source_ids": [
+      "bbe29c21-401a-4746-b97d-af1f00e1bb8b",
+      "22e42a59-b321-43f8-a5d1-af1f00e1bb8b",
+      "b5a55d41-bbc5-48d0-a01b-af1f00e1bb8b"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-01-05T00:00:00Z",
+      "EndUtc": "2023-01-10T00:00:00Z"
+    },
+    "limitation": {
+      "Count": 10,
+      "Cursor": null
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/sources/getAll",
+    "query": {},
+    "body_json": {
+      "SourceIds": [
+        "bbe29c21-401a-4746-b97d-af1f00e1bb8b",
+        "22e42a59-b321-43f8-a5d1-af1f00e1bb8b",
+        "b5a55d41-bbc5-48d0-a01b-af1f00e1bb8b"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-01-05T00:00:00Z",
+        "EndUtc": "2023-01-10T00:00:00Z"
+      },
+      "Limitation": {
+        "Count": 10,
+        "Cursor": null
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Sources": [
+        {
+          "Id": "bbe29c21-401a-4746-b97d-af1f00e1bb8b",
+          "Name": "Booking.com",
+          "Type": "OnlineTravelAgency",
+          "UpdatedUtc": "2023-01-05T12:00:00Z"
+        },
+        {
+          "Id": "22e42a59-b321-43f8-a5d1-af1f00e1bb8b",
+          "Name": "Hostelworld",
+          "Type": "OnlineTravelAgency",
+          "UpdatedUtc": "2023-01-06T12:00:00Z"
+        },
+        {
+          "Id": "b5a55d41-bbc5-48d0-a01b-af1f00e1bb8b",
+          "Name": "SynXis",
+          "Type": "OnlineTravelAgency",
+          "UpdatedUtc": "2023-01-06T12:00:00Z"
+        }
+      ],
+      "Cursor": "b5a55d41-bbc5-48d0-a01b-af1f00e1bb8b"
+    }
+  },
+  "output": {
+    "Sources": [
+      {
+        "Id": "bbe29c21-401a-4746-b97d-af1f00e1bb8b",
+        "Name": "Booking.com",
+        "Type": "OnlineTravelAgency",
+        "UpdatedUtc": "2023-01-05T12:00:00Z"
+      },
+      {
+        "Id": "22e42a59-b321-43f8-a5d1-af1f00e1bb8b",
+        "Name": "Hostelworld",
+        "Type": "OnlineTravelAgency",
+        "UpdatedUtc": "2023-01-06T12:00:00Z"
+      },
+      {
+        "Id": "b5a55d41-bbc5-48d0-a01b-af1f00e1bb8b",
+        "Name": "SynXis",
+        "Type": "OnlineTravelAgency",
+        "UpdatedUtc": "2023-01-06T12:00:00Z"
+      }
+    ],
+    "Cursor": "b5a55d41-bbc5-48d0-a01b-af1f00e1bb8b"
+  }
+}

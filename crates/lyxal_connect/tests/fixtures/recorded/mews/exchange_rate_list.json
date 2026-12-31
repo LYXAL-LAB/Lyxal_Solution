@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/exchangeRates/getAll",
+    "query": {},
+    "body_json": {
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ExchangeRates": [
+        {
+          "SourceCurrency": "EUR",
+          "TargetCurrency": "GBP",
+          "Value": 0.8505342
+        },
+        {
+          "SourceCurrency": "GBP",
+          "TargetCurrency": "EUR",
+          "Value": 1.1757317
+        }
+      ]
+    }
+  },
+  "output": {
+    "exchange_rates": [
+      {
+        "SourceCurrency": "EUR",
+        "TargetCurrency": "GBP",
+        "Value": 0.8505342
+      },
+      {
+        "SourceCurrency": "GBP",
+        "TargetCurrency": "EUR",
+        "Value": 1.1757317
+      }
+    ]
+  }
+}

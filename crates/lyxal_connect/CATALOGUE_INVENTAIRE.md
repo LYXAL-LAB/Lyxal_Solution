@@ -765,7 +765,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 436 | Bluesky | Messagerie, chat, visio | personnalisée | — | décl. AP 6, PD 3 | 4 : AP MK PD ZP | 633 | fort | C21 |
 | 437 | Lemon Squeezy | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 16, PD 3 | 4 : AP MK PD ZP | 569 | fort | C21 |
 | 438 | Moxie | CRM, ventes, prospection | personnalisée | — | décl. AP 32, PD 2 | 4 : AP MK PD ZP | 592 | fort | C21 |
-| 439 | Cloudbeds | CRM, ventes, prospection | OAuth2 | — | décl. PD 4 | 4 : MK NG PD ZP | 547 | fort | C21 |
+| 439 | Cloudbeds | CRM, ventes, prospection | OAuth2 | — | décl. PD 4 | 4 : MK NG PD ZP | 547 | fort | lot P9 livré (cloudbeds : 277 opérations) |
 | 440 | HTML/CSS to Image | Fichiers, documents, GED | Basic | — | — | 4 : MK NG PD ZP | 585 | fort | C21 |
 | 441 | Docparser | Fichiers, documents, GED | Basic | — | décl. PD 1 | 4 : MK NG PD ZP | 606 | fort | C21 |
 | 442 | Finmo | CRM, ventes, prospection | Basic | — | — | 4 : MK NG PD ZP | 571 | fort | C21 |
@@ -1024,7 +1024,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 695 | Nutshell | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 484 | moyen | C38 |
 | 696 | Read AI | Messagerie, chat, visio | OAuth2 | — | — | 3 : NG PD ZP | 343 | moyen | C38 |
 | 697 | Jibble | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 391 | moyen | C38 |
-| 698 | Hostaway | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 370 | moyen | C38 |
+| 698 | Hostaway | CRM, ventes, prospection | — | — | décl. PD 3 | 3 : MK PD ZP | 370 | moyen | lot P9 livré (hostaway : 108 opérations) |
 | 699 | KlickTipp | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : MK NG ZP | 338 | moyen | C38 |
 | 700 | SureCart | Commerce en ligne, caisse, places de marché | — | — | décl. PD 53 | 3 : MK PD ZP | 893 | moyen | C38 |
 | 701 | Lodgify | Agenda, rendez-vous, réservation | — | — | décl. PD 3 | 3 : MK PD ZP | 340 | moyen | C38 |
@@ -1471,7 +1471,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 1142 | Tidio | Support client | — | — | — | 2 : MK ZP | 352 | moyen | C68 |
 | 1143 | SOLAPI | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 355 | moyen | C68 |
 | 1144 | TikTok Conversions | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 363 | moyen | C68 |
-| 1145 | Mews | Projets, tâches, temps | — | — | décl. PD 9 | 2 : PD ZP | 579 | moyen | C68 |
+| 1145 | Mews | Projets, tâches, temps | — | — | décl. PD 9 | 2 : PD ZP | 579 | moyen | lot P9 livré (mews : 204 opérations) |
 | 1146 | Popl | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 387 | moyen | C68 |
 | 1147 | Raindrop.io | Bureautique, notes, tableurs, bases | — | — | — | 2 : MK ZP | 392 | moyen | C68 |
 | 1148 | EZ Texting | Téléphonie, SMS, centre d'appels | — | — | — | 2 : PD ZP | 396 | moyen | C68 |
@@ -1488,7 +1488,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 1159 | 123FormBuilder | Formulaires, sondages | — | — | — | 2 : MK ZP | 442 | moyen | C69 |
 | 1160 | Workflowy | Bureautique, notes, tableurs, bases | — | — | — | 2 : PD ZP | 486 | moyen | C69 |
 | 1161 | Real Geeks | CRM, ventes, prospection | — | — | — | 2 : PD ZP | 470 | moyen | C69 |
-| 1162 | Guesty | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 471 | moyen | C69 |
+| 1162 | Guesty | CRM, ventes, prospection | — | — | — | 2 : MK ZP | 471 | moyen | lot P9 livré (guesty : 335 opérations) |
 | 1163 | CallTrackingMetrics | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 475 | moyen | C69 |
 | 1164 | Book Like A Boss | Agenda, rendez-vous, réservation | — | — | — | 2 : MK ZP | 482 | moyen | C69 |
 | 1165 | Zenoti | Marketing, e-mailing, SMS | — | [APIs.guru : zenoti.com](https://api.apis.guru/v2/specs/zenoti.com/1.0.0/openapi.json) | — | 2 : MK ZP | 491 | moyen | C69 |

@@ -1,0 +1,186 @@
+{
+  "id": "guesty",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.guesty.name",
+    "description": "connect.guesty.description"
+  },
+  "categories": [
+    "hospitality"
+  ],
+  "stability": "beta",
+  "documentation": "https://open-api-docs.guesty.com/",
+  "hosts": {
+    "exact": [
+      "open-api.guesty.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://open-api.guesty.com/v1",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://open-api.guesty.com/oauth2/token",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "open-api"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "listings",
+      "labels": {
+        "fr": "Logements",
+        "en": "Listings"
+      }
+    },
+    {
+      "id": "calendar",
+      "labels": {
+        "fr": "Calendrier et synchronisation",
+        "en": "Calendar and synchronisation"
+      }
+    },
+    {
+      "id": "rates",
+      "labels": {
+        "fr": "Tarifs et promotions",
+        "en": "Rates and promotions"
+      }
+    },
+    {
+      "id": "fees",
+      "labels": {
+        "fr": "Frais, taxes et commissions",
+        "en": "Fees, taxes and commissions"
+      }
+    },
+    {
+      "id": "reservations",
+      "labels": {
+        "fr": "Réservations",
+        "en": "Reservations"
+      }
+    },
+    {
+      "id": "guests",
+      "labels": {
+        "fr": "Voyageurs et contacts",
+        "en": "Guests and contacts"
+      }
+    },
+    {
+      "id": "inbox",
+      "labels": {
+        "fr": "Messages",
+        "en": "Messages"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements",
+        "en": "Payments"
+      }
+    },
+    {
+      "id": "accounting",
+      "labels": {
+        "fr": "Comptabilité et dépenses",
+        "en": "Accounting and expenses"
+      }
+    },
+    {
+      "id": "owners",
+      "labels": {
+        "fr": "Propriétaires",
+        "en": "Owners"
+      }
+    },
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches",
+        "en": "Tasks"
+      }
+    },
+    {
+      "id": "reviews",
+      "labels": {
+        "fr": "Avis",
+        "en": "Reviews"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte, utilisateurs et vues",
+        "en": "Account, users and views"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "svix-signature",
+        "id_header": "svix-id",
+        "timestamp_header": "svix-timestamp",
+        "content": "id.timestamp.body",
+        "encoding": "base64",
+        "secret_encoding": "base64",
+        "secret_prefix": "whsec_",
+        "list": {
+          "form": "versioned",
+          "signature": "v1"
+        }
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "svix-id"
+      ],
+      "labels": {
+        "name": "connect.guesty.events"
+      }
+    },
+    {
+      "id": "reservations_polled",
+      "kind": "polling",
+      "operation": "reservation_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 64
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.guesty.reservations_polled"
+      }
+    }
+  ]
+}

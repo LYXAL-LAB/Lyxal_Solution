@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "room_type_id": 12345,
+    "property_id": 1,
+    "accept_language": "es-ES, en;q=0.8"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/amenities/v1/properties/1/rooms/12345/amenities",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "x-api-key": "cle-essai",
+      "accept-language": "es-ES, en;q=0.8",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "amenities": [
+        {
+          "code": "wifi",
+          "name": "Wi-fi",
+          "categoryCode": "technology",
+          "isTop": true
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "amenities": [
+      {
+        "code": "wifi",
+        "name": "Wi-fi",
+        "categoryCode": "technology",
+        "isTop": true
+      }
+    ],
+    "success": true
+  }
+}

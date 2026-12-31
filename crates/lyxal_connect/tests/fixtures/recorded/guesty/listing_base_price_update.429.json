@@ -1,0 +1,34 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "listing_id": "6c9ca46f3da70f13f5cb2e01",
+    "base_price": 199
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/dynamic-pricing/listings/6c9ca46f3da70f13f5cb2e01/base-price",
+    "query": {},
+    "body_json": {
+      "basePrice": 199
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "code": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

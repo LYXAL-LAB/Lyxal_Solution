@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "listing_id": "66054019764cbb000f37c450",
+    "user_name": "John Doe",
+    "start_date": "2024-01-01",
+    "end_date": "2024-02-01"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/api/block-logs",
+    "query": {
+      "listingId": "66054019764cbb000f37c450",
+      "userName": "John Doe",
+      "startDate": "2024-01-01",
+      "endDate": "2024-02-01"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "code": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "2026-01-01 00:00:00"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/reservations",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "count": 2,
+      "result": [
+        {
+          "id": 9002,
+          "listingMapId": 40001,
+          "channelId": 2018,
+          "channelName": "airbnbOfficial",
+          "status": "modified",
+          "arrivalDate": "2026-02-01",
+          "departureDate": "2026-02-03",
+          "reservationDate": "2026-01-01 09:00:00",
+          "cancellationDate": null,
+          "updatedOn": "2026-01-02 16:00:00",
+          "guestName": "Camille Exemple"
+        },
+        {
+          "id": 9001,
+          "listingMapId": 40001,
+          "channelId": 2018,
+          "channelName": "airbnbOfficial",
+          "status": "new",
+          "arrivalDate": "2026-02-01",
+          "departureDate": "2026-02-03",
+          "reservationDate": "2026-01-01 09:00:00",
+          "cancellationDate": null,
+          "updatedOn": "2025-12-31 10:00:00",
+          "guestName": "Camille Exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "9002|2026-01-02 16:00:00",
+        "type": "reservation.updated",
+        "data": {
+          "id": 9002,
+          "listing_id": 40001,
+          "channel_id": 2018,
+          "channel_name": "airbnbOfficial",
+          "status": "modified",
+          "arrival": "2026-02-01",
+          "departure": "2026-02-03",
+          "reserved_at": "2026-01-01 09:00:00",
+          "cancelled_on": null,
+          "updated_at": "2026-01-02 16:00:00"
+        }
+      }
+    ],
+    "cursor": "2026-01-02 16:00:00"
+  }
+}

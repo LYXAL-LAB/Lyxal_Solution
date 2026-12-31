@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {
+    "cursor": "2026-01-01T00:10:00"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/bookings",
+    "query": {
+      "modifiedFrom": "2026-01-01T00:00:00",
+      "status": [
+        "confirmed",
+        "request",
+        "new",
+        "cancelled",
+        "inquiry"
+      ],
+      "page": "1"
+    },
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "booking",
+      "count": 1,
+      "pages": {
+        "nextPageExists": false
+      },
+      "data": [
+        {
+          "id": 7000001,
+          "propertyId": 1001,
+          "roomId": 2001,
+          "unitId": 1,
+          "masterId": null,
+          "status": "cancelled",
+          "subStatus": "cancelledByGuest",
+          "channel": "airbnb",
+          "arrival": "2026-02-01",
+          "departure": "2026-02-03",
+          "bookingTime": "2026-01-01T09:00:00",
+          "modifiedTime": "2026-01-02T16:00:00",
+          "cancelTime": "2026-01-02T16:00:00",
+          "firstName": "Camille"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "7000001|2026-01-02T16:00:00",
+        "type": "booking.cancelled",
+        "data": {
+          "id": 7000001,
+          "property_id": 1001,
+          "room_id": 2001,
+          "unit_id": 1,
+          "master_id": null,
+          "status": "cancelled",
+          "sub_status": "cancelledByGuest",
+          "channel": "airbnb",
+          "arrival": "2026-02-01",
+          "departure": "2026-02-03",
+          "booked_at": "2026-01-01T09:00:00",
+          "updated_at": "2026-01-02T16:00:00",
+          "cancelled_at": "2026-01-02T16:00:00"
+        }
+      }
+    ],
+    "cursor": "2026-01-02T16:00:00"
+  }
+}

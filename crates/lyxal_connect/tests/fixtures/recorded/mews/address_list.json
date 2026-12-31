@@ -1,0 +1,112 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "chain_ids": [
+      "1df21f06-0cfc-4960-9c58-a3bf1261663e",
+      "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+    ],
+    "account_ids": [
+      "3db2c989-7d95-42b4-a502-a9f246db1634"
+    ],
+    "address_ids": [
+      "fc7b2df3-de66-48a6-907d-af4600ecd892"
+    ],
+    "updated_utc": {
+      "StartUtc": "2022-12-10T00:00:00Z",
+      "EndUtc": "2022-12-17T00:00:00Z"
+    },
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/addresses/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "ChainIds": [
+        "1df21f06-0cfc-4960-9c58-a3bf1261663e",
+        "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+      ],
+      "AccountIds": [
+        "3db2c989-7d95-42b4-a502-a9f246db1634"
+      ],
+      "AddressIds": [
+        "fc7b2df3-de66-48a6-907d-af4600ecd892"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2022-12-10T00:00:00Z",
+        "EndUtc": "2022-12-17T00:00:00Z"
+      },
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Addresses": [
+        {
+          "Id": "fc7b2df3-de66-48a6-907d-af4600ecd892",
+          "AccountId": "3db2c989-7d95-42b4-a502-a9f246db1634",
+          "AccountType": "Customer",
+          "Line1": "I.P. Pavlova 5",
+          "Line2": null,
+          "City": "Prague",
+          "PostalCode": "12000",
+          "CountryCode": "CZ",
+          "CountrySubdivisionCode": null,
+          "Latitude": null,
+          "Longitude": null,
+          "UpdatedUtc": "2023-11-29T14:49:29.982Z",
+          "IsActive": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "Addresses": [
+      {
+        "Id": "fc7b2df3-de66-48a6-907d-af4600ecd892",
+        "AccountId": "3db2c989-7d95-42b4-a502-a9f246db1634",
+        "AccountType": "Customer",
+        "Line1": "I.P. Pavlova 5",
+        "Line2": null,
+        "City": "Prague",
+        "PostalCode": "12000",
+        "CountryCode": "CZ",
+        "CountrySubdivisionCode": null,
+        "Latitude": null,
+        "Longitude": null,
+        "UpdatedUtc": "2023-11-29T14:49:29.982Z",
+        "IsActive": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "q": "Office",
+    "skip": 0,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/accounting-api/categories",
+    "query": {
+      "q": "Office",
+      "skip": "0",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "skip": 0,
+      "limit": 25,
+      "current": 25,
+      "total": 478,
+      "data": [
+        {
+          "id": "123e4567-e89b-12d3-a456-426614174000",
+          "name": "Office Supplies",
+          "createdByUser": {
+            "id": "5d6e7a7ebf8e3800207735ae",
+            "name": "John Doe"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "categories": [
+      {
+        "id": "123e4567-e89b-12d3-a456-426614174000",
+        "name": "Office Supplies",
+        "createdByUser": {
+          "id": "5d6e7a7ebf8e3800207735ae",
+          "name": "John Doe"
+        }
+      }
+    ]
+  },
+  "next": {
+    "skip": 1
+  }
+}

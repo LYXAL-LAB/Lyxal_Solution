@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "reservation_id": "4d2aa234-5d30-472c-899f-ab45008c3479",
+    "product_id": "47312820-2268-4f5c-864d-aa4100ed82bc",
+    "count": 1,
+    "unit_amount": {
+      "Currency": "GBP",
+      "GrossValue": 10,
+      "TaxCodes": [
+        "UK-S"
+      ]
+    },
+    "start_utc": "2021-01-02T00:00:00Z",
+    "end_utc": "2021-01-03T00:00:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/reservations/addProduct",
+    "query": {},
+    "body_json": {
+      "ReservationId": "4d2aa234-5d30-472c-899f-ab45008c3479",
+      "ProductId": "47312820-2268-4f5c-864d-aa4100ed82bc",
+      "Count": 1,
+      "UnitAmount": {
+        "Currency": "GBP",
+        "GrossValue": 10,
+        "TaxCodes": [
+          "UK-S"
+        ]
+      },
+      "StartUtc": "2021-01-02T00:00:00Z",
+      "EndUtc": "2021-01-03T00:00:00Z",
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ItemIds": [
+        "ff81fd7a-29ba-4160-8e22-ab4300f67b23"
+      ]
+    }
+  },
+  "output": {
+    "ItemIds": [
+      "ff81fd7a-29ba-4160-8e22-ab4300f67b23"
+    ]
+  }
+}

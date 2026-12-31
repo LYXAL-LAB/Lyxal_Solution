@@ -1,0 +1,162 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "chain_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+    ],
+    "created_utc": {
+      "StartUtc": "2022-10-15T00:00:00Z",
+      "EndUtc": "2022-10-20T00:00:00Z"
+    },
+    "updated_utc": {
+      "StartUtc": "2022-10-15T00:00:00Z",
+      "EndUtc": "2022-10-20T00:00:00Z"
+    },
+    "loyalty_membership_ids": [
+      "905a4489-0960-4ac9-96ec-793f47365c92",
+      "ac48674e-58a2-43d6-a02b-9ead0b213b17"
+    ],
+    "account_ids": [
+      "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+      "bccdafd1-3e44-439d-861f-341526b597a9"
+    ],
+    "loyalty_program_ids": [
+      "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+      "da34b396-41f7-47f6-8847-aecf00a3f19e"
+    ],
+    "membership_states": [
+      "Pending",
+      "Enrolled"
+    ],
+    "activity_states": [
+      "Active"
+    ],
+    "membership_numbers": [
+      "MBR-2025-AX49ZT73"
+    ],
+    "provider_membership_ids": [
+      "PRV-MBR-9842XKLT"
+    ],
+    "limitation": {
+      "Count": 100
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/loyaltyMemberships/getAll",
+    "query": {},
+    "body_json": {
+      "ChainIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+      ],
+      "CreatedUtc": {
+        "StartUtc": "2022-10-15T00:00:00Z",
+        "EndUtc": "2022-10-20T00:00:00Z"
+      },
+      "UpdatedUtc": {
+        "StartUtc": "2022-10-15T00:00:00Z",
+        "EndUtc": "2022-10-20T00:00:00Z"
+      },
+      "LoyaltyMembershipIds": [
+        "905a4489-0960-4ac9-96ec-793f47365c92",
+        "ac48674e-58a2-43d6-a02b-9ead0b213b17"
+      ],
+      "AccountIds": [
+        "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "bccdafd1-3e44-439d-861f-341526b597a9"
+      ],
+      "LoyaltyProgramIds": [
+        "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+        "da34b396-41f7-47f6-8847-aecf00a3f19e"
+      ],
+      "MembershipStates": [
+        "Pending",
+        "Enrolled"
+      ],
+      "ActivityStates": [
+        "Active"
+      ],
+      "MembershipNumbers": [
+        "MBR-2025-AX49ZT73"
+      ],
+      "ProviderMembershipIds": [
+        "PRV-MBR-9842XKLT"
+      ],
+      "Limitation": {
+        "Count": 100
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "LoyaltyMemberships": [
+        {
+          "Id": "905a4489-0960-4ac9-96ec-793f47365c92",
+          "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+          "LoyaltyProgramId": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+          "State": "New",
+          "IsPrimary": true,
+          "ProviderMembershipId": "PRV-MBR-9842XKLT",
+          "Code": "MBR-2025-AX49ZT73",
+          "MembershipNumber": "MBR-2025-AX49ZT73",
+          "Points": 22,
+          "ExpirationDate": "2029-11-04T13:00:00Z",
+          "Url": "https://rewards.example.com/member/PRV-MBR-9842XKLT",
+          "LoyaltyTierId": "69eedfd2-6f25-42fc-b3c8-39df70f85e37",
+          "ActivityState": "Active",
+          "DeletedUtc": null,
+          "CreatorProfile": null,
+          "UpdaterProfile": null
+        }
+      ],
+      "Cursor": "905a4489-0960-4ac9-96ec-793f47365c92"
+    }
+  },
+  "output": {
+    "LoyaltyMemberships": [
+      {
+        "Id": "905a4489-0960-4ac9-96ec-793f47365c92",
+        "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "LoyaltyProgramId": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+        "State": "New",
+        "IsPrimary": true,
+        "ProviderMembershipId": "PRV-MBR-9842XKLT",
+        "Code": "MBR-2025-AX49ZT73",
+        "MembershipNumber": "MBR-2025-AX49ZT73",
+        "Points": 22,
+        "ExpirationDate": "2029-11-04T13:00:00Z",
+        "Url": "https://rewards.example.com/member/PRV-MBR-9842XKLT",
+        "LoyaltyTierId": "69eedfd2-6f25-42fc-b3c8-39df70f85e37",
+        "ActivityState": "Active",
+        "DeletedUtc": null,
+        "CreatorProfile": null,
+        "UpdaterProfile": null
+      }
+    ],
+    "Cursor": "905a4489-0960-4ac9-96ec-793f47365c92"
+  }
+}

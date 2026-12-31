@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "availability_adjustment_ids": [
+      "e19297af-373e-4701-b4ea-afae0129bded",
+      "7413724a-6c48-46d4-ab3a-afae01280999"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-02-18T18:00:10.155Z",
+      "EndUtc": "2023-02-20T18:00:10.155Z"
+    },
+    "activity_states": [
+      "Active",
+      "Deleted"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/availabilityAdjustments/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "AvailabilityAdjustmentIds": [
+        "e19297af-373e-4701-b4ea-afae0129bded",
+        "7413724a-6c48-46d4-ab3a-afae01280999"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-02-18T18:00:10.155Z",
+        "EndUtc": "2023-02-20T18:00:10.155Z"
+      },
+      "ActivityStates": [
+        "Active",
+        "Deleted"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

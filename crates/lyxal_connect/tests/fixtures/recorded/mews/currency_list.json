@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/currencies/getAll",
+    "query": {},
+    "body_json": {
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Currencies": [
+        {
+          "Code": "USD",
+          "Precision": 2
+        },
+        {
+          "Code": "GBP",
+          "Precision": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "currencies": [
+      {
+        "Code": "USD",
+        "Precision": 2
+      },
+      {
+        "Code": "GBP",
+        "Precision": 2
+      }
+    ]
+  }
+}

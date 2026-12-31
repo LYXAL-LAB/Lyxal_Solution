@@ -1,0 +1,252 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "service_id": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+    "first_time_unit_start_utc": "2024-02-01T23:00:00.000Z",
+    "last_time_unit_start_utc": "2024-02-05T23:00:00.000Z",
+    "metrics": [
+      "OutOfOrderBlocks",
+      "PublicAvailabilityAdjustment",
+      "OtherServiceReservationCount",
+      "Occupied",
+      "ConfirmedReservations",
+      "OptionalReservations",
+      "BlockAvailability",
+      "AllocatedBlockAvailability",
+      "UsableResources",
+      "ActiveResources",
+      "HouseUse"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/services/getAvailability/2024-01-22",
+    "query": {},
+    "body_json": {
+      "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+      "FirstTimeUnitStartUtc": "2024-02-01T23:00:00.000Z",
+      "LastTimeUnitStartUtc": "2024-02-05T23:00:00.000Z",
+      "Metrics": [
+        "OutOfOrderBlocks",
+        "PublicAvailabilityAdjustment",
+        "OtherServiceReservationCount",
+        "Occupied",
+        "ConfirmedReservations",
+        "OptionalReservations",
+        "BlockAvailability",
+        "AllocatedBlockAvailability",
+        "UsableResources",
+        "ActiveResources",
+        "HouseUse"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "TimeUnitStartsUtc": [
+        "2024-01-31T23:00:00Z",
+        "2024-02-01T23:00:00Z",
+        "2024-02-02T23:00:00Z",
+        "2024-02-03T23:00:00Z",
+        "2024-02-04T23:00:00Z"
+      ],
+      "ResourceCategoryAvailabilities": [
+        {
+          "ResourceCategoryId": "d1801d11-fe8d-404b-a26f-af170189605a",
+          "Metrics": {
+            "OutOfOrderBlocks": [
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            "PublicAvailabilityAdjustment": [
+              7,
+              5,
+              4,
+              3,
+              4
+            ],
+            "OtherServiceReservationCount": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "Occupied": [
+              7,
+              5,
+              4,
+              3,
+              4
+            ],
+            "ConfirmedReservations": [
+              7,
+              5,
+              4,
+              3,
+              4
+            ],
+            "OptionalReservations": [
+              0,
+              2,
+              0,
+              0,
+              1
+            ],
+            "BlockAvailability": [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "AllocatedBlockAvailability": [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "UsableResources": [
+              8,
+              8,
+              8,
+              8,
+              8
+            ],
+            "ActiveResources": [
+              8,
+              8,
+              8,
+              8,
+              8
+            ],
+            "HouseUse": [
+              1,
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "TimeUnitStartsUtc": [
+      "2024-01-31T23:00:00Z",
+      "2024-02-01T23:00:00Z",
+      "2024-02-02T23:00:00Z",
+      "2024-02-03T23:00:00Z",
+      "2024-02-04T23:00:00Z"
+    ],
+    "ResourceCategoryAvailabilities": [
+      {
+        "ResourceCategoryId": "d1801d11-fe8d-404b-a26f-af170189605a",
+        "Metrics": {
+          "OutOfOrderBlocks": [
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "PublicAvailabilityAdjustment": [
+            7,
+            5,
+            4,
+            3,
+            4
+          ],
+          "OtherServiceReservationCount": [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "Occupied": [
+            7,
+            5,
+            4,
+            3,
+            4
+          ],
+          "ConfirmedReservations": [
+            7,
+            5,
+            4,
+            3,
+            4
+          ],
+          "OptionalReservations": [
+            0,
+            2,
+            0,
+            0,
+            1
+          ],
+          "BlockAvailability": [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "AllocatedBlockAvailability": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "UsableResources": [
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "ActiveResources": [
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "HouseUse": [
+            1,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  }
+}

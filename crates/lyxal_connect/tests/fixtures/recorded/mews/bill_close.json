@@ -1,0 +1,152 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "bill_id": "44eba542-193e-47c7-8077-abd7008eb206",
+    "type": "Receipt",
+    "bill_counter_id": "84b25778-c1dd-48dc-8c00-ab3a00b6df14",
+    "options": {
+      "DisplayCustomer": {
+        "Value": false
+      },
+      "DisplayTaxation": {
+        "Value": false
+      }
+    },
+    "taxed_date": {
+      "Value": "2020-07-07"
+    },
+    "due_date": {
+      "Value": "2020-07-14"
+    },
+    "variable_symbol": {
+      "Value": "5343"
+    },
+    "account_tax_identifier": {
+      "Value": "446768"
+    },
+    "purchase_order_number": {
+      "Value": "XX-123"
+    },
+    "notes": {
+      "Value": "Bill closing note"
+    },
+    "account_address": {
+      "Line1": "Astronautů 2",
+      "City": "Havířov",
+      "PostalCode": "736 01",
+      "CountryCode": "CZ"
+    },
+    "associated_account_data": [
+      {
+        "Id": "84b25778-c1dd-48dc-8c00-ab3a00b6df14",
+        "TaxIdentifier": {
+          "Value": "123459"
+        },
+        "Address": {
+          "Line1": "Astronautů 2",
+          "City": "Havířov",
+          "PostalCode": "736 01",
+          "CountryCode": "CZ"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/bills/close",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "BillId": "44eba542-193e-47c7-8077-abd7008eb206",
+      "Type": "Receipt",
+      "BillCounterId": "84b25778-c1dd-48dc-8c00-ab3a00b6df14",
+      "Options": {
+        "DisplayCustomer": {
+          "Value": false
+        },
+        "DisplayTaxation": {
+          "Value": false
+        }
+      },
+      "TaxedDate": {
+        "Value": "2020-07-07"
+      },
+      "DueDate": {
+        "Value": "2020-07-14"
+      },
+      "VariableSymbol": {
+        "Value": "5343"
+      },
+      "AccountTaxIdentifier": {
+        "Value": "446768"
+      },
+      "PurchaseOrderNumber": {
+        "Value": "XX-123"
+      },
+      "Notes": {
+        "Value": "Bill closing note"
+      },
+      "AccountAddress": {
+        "Line1": "Astronautů 2",
+        "City": "Havířov",
+        "PostalCode": "736 01",
+        "CountryCode": "CZ"
+      },
+      "AssociatedAccountData": [
+        {
+          "Id": "84b25778-c1dd-48dc-8c00-ab3a00b6df14",
+          "TaxIdentifier": {
+            "Value": "123459"
+          },
+          "Address": {
+            "Line1": "Astronautů 2",
+            "City": "Havířov",
+            "PostalCode": "736 01",
+            "CountryCode": "CZ"
+          }
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "BillId": "44eba542-193e-47c7-8077-abd7008eb206",
+      "Result": {
+        "Discriminator": "BillPdfFile",
+        "Value": {
+          "Base64Data": "JVBER....."
+        }
+      }
+    }
+  },
+  "output": {
+    "BillId": "44eba542-193e-47c7-8077-abd7008eb206",
+    "Result": {
+      "Discriminator": "BillPdfFile",
+      "Value": {
+        "Base64Data": "JVBER....."
+      }
+    }
+  }
+}

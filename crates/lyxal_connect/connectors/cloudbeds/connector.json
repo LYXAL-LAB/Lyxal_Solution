@@ -1,0 +1,155 @@
+{
+  "id": "cloudbeds",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.cloudbeds.name",
+    "description": "connect.cloudbeds.description"
+  },
+  "categories": [
+    "hospitality"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.cloudbeds.com/",
+  "hosts": {
+    "exact": [
+      "api.cloudbeds.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.cloudbeds.com",
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-api-key"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "reservations",
+      "labels": {
+        "fr": "Réservations",
+        "en": "Reservations"
+      }
+    },
+    {
+      "id": "guests",
+      "labels": {
+        "fr": "Clients",
+        "en": "Guests"
+      }
+    },
+    {
+      "id": "rooms",
+      "labels": {
+        "fr": "Chambres et ménage",
+        "en": "Rooms and housekeeping"
+      }
+    },
+    {
+      "id": "rates",
+      "labels": {
+        "fr": "Tarifs et disponibilités",
+        "en": "Rates and availability"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes et événements",
+        "en": "Groups and events"
+      }
+    },
+    {
+      "id": "items",
+      "labels": {
+        "fr": "Articles et suppléments",
+        "en": "Items and add-ons"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements et notes",
+        "en": "Payments and folios"
+      }
+    },
+    {
+      "id": "accounting",
+      "labels": {
+        "fr": "Comptabilité",
+        "en": "Accounting"
+      }
+    },
+    {
+      "id": "fiscal_documents",
+      "labels": {
+        "fr": "Factures et documents fiscaux",
+        "en": "Invoices and fiscal documents"
+      }
+    },
+    {
+      "id": "marketing",
+      "labels": {
+        "fr": "Segments et performance",
+        "en": "Segments and performance"
+      }
+    },
+    {
+      "id": "property",
+      "labels": {
+        "fr": "Établissement",
+        "en": "Property"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "shared_token",
+      "signature": {
+        "header": "x-webhook-secret"
+      },
+      "event_type": "/event",
+      "labels": {
+        "name": "connect.cloudbeds.events"
+      }
+    },
+    {
+      "id": "reservations_polled",
+      "kind": "polling",
+      "operation": "reservation_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "property_ids": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,49}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.cloudbeds.reservations_polled"
+      }
+    }
+  ]
+}

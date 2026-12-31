@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": 1,
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/fiscal-document/v1/invoices/exemple/receipts/allocations",
+    "query": {},
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "allocations": [
+        {
+          "transaction_id": 1,
+          "allocated_amount": 2
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "allocations": [
+      {
+        "transaction_id": 1,
+        "allocated_amount": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "cursor": "2026-01-01T00:10:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/reservations/getAll/2023-06-06",
+    "query": {},
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai",
+      "Client": "Lyxal OS 1.0",
+      "UpdatedUtc": {
+        "StartUtc": "2026-01-01T00:00:00Z",
+        "EndUtc": "2026-03-27T00:00:00Z"
+      },
+      "Limitation": {
+        "Count": 500
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Reservations": [
+        {
+          "Id": "0f515589-99b4-423d-b83a-b237009f0509",
+          "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+          "Number": "52",
+          "State": "Confirmed",
+          "CreatedUtc": "2026-01-02T16:00:00Z",
+          "UpdatedUtc": "2026-01-03T17:00:00Z",
+          "CancelledUtc": null,
+          "GroupId": "94843f6f-3be3-481b-a1c7-06458774c3df",
+          "AssignedResourceId": "20e00c32-d561-4008-8609-82d8aa525714",
+          "ScheduledStartUtc": "2026-02-23T14:00:00Z",
+          "ScheduledEndUtc": "2026-02-25T12:00:00Z"
+        }
+      ],
+      "Cursor": null
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "0f515589-99b4-423d-b83a-b237009f0509|2026-01-03T17:00:00Z",
+        "type": "reservation.updated",
+        "data": {
+          "id": "0f515589-99b4-423d-b83a-b237009f0509",
+          "number": "52",
+          "state": "Confirmed",
+          "service_id": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "group_id": "94843f6f-3be3-481b-a1c7-06458774c3df",
+          "resource_id": "20e00c32-d561-4008-8609-82d8aa525714",
+          "starts_at": "2026-02-23T14:00:00Z",
+          "ends_at": "2026-02-25T12:00:00Z",
+          "created_at": "2026-01-02T16:00:00Z",
+          "updated_at": "2026-01-03T17:00:00Z",
+          "cancelled_at": null
+        }
+      }
+    ],
+    "cursor": "2026-03-27T00:00:00Z"
+  }
+}

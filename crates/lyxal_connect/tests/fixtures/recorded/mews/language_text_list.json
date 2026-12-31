@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "language_codes": [
+      "en-US",
+      "cs-CZ"
+    ],
+    "scope": "OrderItems"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/languages/getTexts",
+    "query": {},
+    "body_json": {
+      "LanguageCodes": [
+        "en-US",
+        "cs-CZ"
+      ],
+      "Scope": "OrderItems",
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "LanguageTexts": [
+        {
+          "LanguageCode": "en-US",
+          "Texts": {
+            "Address": "Address",
+            "AddressLine1": "Address line 1",
+            "AddressLine2": "Address line 2",
+            "AdultPlural": "Adults",
+            "Apartment": "Apartment",
+            "ApartmentPlural": "Apartments"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "language_texts": [
+      {
+        "LanguageCode": "en-US",
+        "Texts": {
+          "Address": "Address",
+          "AddressLine1": "Address line 1",
+          "AddressLine2": "Address line 2",
+          "AdultPlural": "Adults",
+          "Apartment": "Apartment",
+          "ApartmentPlural": "Apartments"
+        }
+      }
+    ]
+  }
+}

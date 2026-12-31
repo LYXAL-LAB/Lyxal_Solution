@@ -1,0 +1,172 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "travel_agency_contract_updates": [
+      {
+        "TravelAgencyContractId": "652d4a22-ac33-42b7-abe7-af1f00820023",
+        "CommissionIncluded": {
+          "Value": true
+        },
+        "Commission": {
+          "Value": 0.1
+        },
+        "ChannelManagerAbsoluteAdjustment": {
+          "Value": 10
+        },
+        "ChannelManagerRelativeAdjustment": {
+          "Value": 0.15
+        },
+        "Options": {
+          "IncludeCancellationFeeInCommissionEstimate": {
+            "Value": true
+          },
+          "SkipAutomaticSettlement": {
+            "Value": true
+          }
+        },
+        "AccountingCode": {
+          "Value": "P2DT23H"
+        },
+        "InvoiceDueInterval": {
+          "Value": "P0M15DT0H0M0S"
+        },
+        "ChannelManagerBusinessSegmentId": {
+          "Value": "1289D3C8-3C83-4169-B756-AF150066BB87"
+        },
+        "ContactPerson": {
+          "Value": "Sample person"
+        },
+        "ContactEmail": {
+          "Value": "sample-person@email.com"
+        },
+        "AdditionalContactInfo": null,
+        "Notes": null
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/companyContracts/update",
+    "query": {},
+    "body_json": {
+      "TravelAgencyContractUpdates": [
+        {
+          "TravelAgencyContractId": "652d4a22-ac33-42b7-abe7-af1f00820023",
+          "CommissionIncluded": {
+            "Value": true
+          },
+          "Commission": {
+            "Value": 0.1
+          },
+          "ChannelManagerAbsoluteAdjustment": {
+            "Value": 10
+          },
+          "ChannelManagerRelativeAdjustment": {
+            "Value": 0.15
+          },
+          "Options": {
+            "IncludeCancellationFeeInCommissionEstimate": {
+              "Value": true
+            },
+            "SkipAutomaticSettlement": {
+              "Value": true
+            }
+          },
+          "AccountingCode": {
+            "Value": "P2DT23H"
+          },
+          "InvoiceDueInterval": {
+            "Value": "P0M15DT0H0M0S"
+          },
+          "ChannelManagerBusinessSegmentId": {
+            "Value": "1289D3C8-3C83-4169-B756-AF150066BB87"
+          },
+          "ContactPerson": {
+            "Value": "Sample person"
+          },
+          "ContactEmail": {
+            "Value": "sample-person@email.com"
+          },
+          "AdditionalContactInfo": null,
+          "Notes": null
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "TravelAgencyContracts": [
+        {
+          "Id": "0078f370-3787-43dc-a615-af150066bb88",
+          "ServiceId": "c8f88563-dc60-47f3-aca3-af150065d951",
+          "CompanyId": "bfd5667b-533f-424f-860d-af150065f4d6",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z",
+          "IsActive": true,
+          "CommissionIncluded": true,
+          "Commission": 0.1,
+          "ChannelManagerAbsoluteAdjustment": 10,
+          "ChannelManagerRelativeAdjustment": 0.15,
+          "Options": {
+            "IncludeCancellationFeeInCommissionEstimate": true,
+            "SkipAutomaticSettlement": true
+          },
+          "AccountingCode": "P2DT23H",
+          "InvoiceDueInterval": "P0M15DT0H0M0S",
+          "ChannelManagerBusinessSegmentId": "1289d3c8-3c83-4169-b756-af150066bb87",
+          "ContactPerson": "Sample person",
+          "ContactEmail": "sample-person@email.com",
+          "AdditionalContactInfo": null,
+          "Notes": null
+        }
+      ]
+    }
+  },
+  "output": {
+    "TravelAgencyContracts": [
+      {
+        "Id": "0078f370-3787-43dc-a615-af150066bb88",
+        "ServiceId": "c8f88563-dc60-47f3-aca3-af150065d951",
+        "CompanyId": "bfd5667b-533f-424f-860d-af150065f4d6",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z",
+        "IsActive": true,
+        "CommissionIncluded": true,
+        "Commission": 0.1,
+        "ChannelManagerAbsoluteAdjustment": 10,
+        "ChannelManagerRelativeAdjustment": 0.15,
+        "Options": {
+          "IncludeCancellationFeeInCommissionEstimate": true,
+          "SkipAutomaticSettlement": true
+        },
+        "AccountingCode": "P2DT23H",
+        "InvoiceDueInterval": "P0M15DT0H0M0S",
+        "ChannelManagerBusinessSegmentId": "1289d3c8-3c83-4169-b756-af150066bb87",
+        "ContactPerson": "Sample person",
+        "ContactEmail": "sample-person@email.com",
+        "AdditionalContactInfo": null,
+        "Notes": null
+      }
+    ]
+  }
+}

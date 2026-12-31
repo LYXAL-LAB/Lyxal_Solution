@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": 1,
+    "source_id": 38883261663,
+    "source_kind": "RESERVATION",
+    "description_filters": [
+      "product_109574517547138",
+      "ebanking",
+      "rate"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/accounting/v1.0/folios/transactions",
+    "query": {},
+    "body_json": {
+      "sourceId": 38883261663,
+      "sourceKind": "RESERVATION",
+      "descriptionFilters": [
+        "product_109574517547138",
+        "ebanking",
+        "rate"
+      ]
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "groups": {},
+      "nextPageToken": "exemple",
+      "totals": {
+        "count": 1,
+        "totalDebit": 2,
+        "totalCredit": 2,
+        "currency": "EUR",
+        "currencyScale": 1
+      },
+      "foreignCurrencyTotals": {
+        "debit": {},
+        "credit": {}
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "groups": {},
+    "nextPageToken": "exemple",
+    "totals": {
+      "count": 1,
+      "totalDebit": 2,
+      "totalCredit": 2,
+      "currency": "EUR",
+      "currencyScale": 1
+    },
+    "foreignCurrencyTotals": {
+      "debit": {},
+      "credit": {}
+    },
+    "success": true
+  }
+}

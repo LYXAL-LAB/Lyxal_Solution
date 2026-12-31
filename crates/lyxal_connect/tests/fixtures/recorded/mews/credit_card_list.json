@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "credit_card_ids": [
+      "f1d94a32-b4be-479b-9e47-a9fcb03d5196"
+    ],
+    "customer_ids": [
+      "5cbbd97d-5f19-4010-9abf-ab0400a3366a"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-10-01T00:00:00Z",
+      "EndUtc": "2023-10-31T00:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/creditCards/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "CreditCardIds": [
+        "f1d94a32-b4be-479b-9e47-a9fcb03d5196"
+      ],
+      "CustomerIds": [
+        "5cbbd97d-5f19-4010-9abf-ab0400a3366a"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-10-01T00:00:00Z",
+        "EndUtc": "2023-10-31T00:00:00Z"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CreditCards": [
+        {
+          "Id": "f1d94a32-b4be-479b-9e47-a9fcb03d5196",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z",
+          "CustomerId": "a3c90426-43f2-4b53-8482-446dfc724bd2",
+          "Expiration": "2020-11",
+          "Format": "Physical",
+          "IsActive": true,
+          "Kind": "Gateway",
+          "ObfuscatedNumber": "************1111",
+          "State": "Enabled",
+          "Type": "Visa"
+        }
+      ],
+      "Cursor": "f1d94a32-b4be-479b-9e47-a9fcb03d5196"
+    }
+  },
+  "output": {
+    "CreditCards": [
+      {
+        "Id": "f1d94a32-b4be-479b-9e47-a9fcb03d5196",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z",
+        "CustomerId": "a3c90426-43f2-4b53-8482-446dfc724bd2",
+        "Expiration": "2020-11",
+        "Format": "Physical",
+        "IsActive": true,
+        "Kind": "Gateway",
+        "ObfuscatedNumber": "************1111",
+        "State": "Enabled",
+        "Type": "Visa"
+      }
+    ],
+    "Cursor": "f1d94a32-b4be-479b-9e47-a9fcb03d5196"
+  }
+}

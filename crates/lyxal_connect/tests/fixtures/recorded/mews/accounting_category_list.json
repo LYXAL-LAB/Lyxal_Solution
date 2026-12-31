@@ -1,0 +1,136 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "accounting_category_ids": [
+      "0cf7aa90-736f-43e9-a7dc-787704548d86",
+      "0b9560fb-055d-47d3-a6d4-e579c44ca558"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-10-01T00:00:00Z",
+      "EndUtc": "2023-10-31T00:00:00Z"
+    },
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/accountingCategories/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "AccountingCategoryIds": [
+        "0cf7aa90-736f-43e9-a7dc-787704548d86",
+        "0b9560fb-055d-47d3-a6d4-e579c44ca558"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-10-01T00:00:00Z",
+        "EndUtc": "2023-10-31T00:00:00Z"
+      },
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "AccountingCategories": [
+        {
+          "Classification": "Accommodation",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Code": "345",
+          "CostCenterCode": "2589",
+          "ExternalCode": "3010",
+          "Id": "0cf7aa90-736f-43e9-a7dc-787704548d86",
+          "IsActive": true,
+          "LedgerAccountCode": "311100",
+          "Name": "Accommodation",
+          "PostingAccountCode": "602020",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z"
+        },
+        {
+          "Classification": null,
+          "EnterpriseId": "4d0201db-36f5-428b-8d11-4f0a65e960cc",
+          "Code": "100",
+          "CostCenterCode": "2589",
+          "ExternalCode": "ABVG",
+          "Id": "0b9560fb-055d-47d3-a6d4-e579c44ca558",
+          "IsActive": true,
+          "LedgerAccountCode": "311100",
+          "Name": "Alcoholic Beverage",
+          "PostingAccountCode": "602020",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z"
+        }
+      ],
+      "Cursor": "0b9560fb-055d-47d3-a6d4-e579c44ca558"
+    }
+  },
+  "output": {
+    "AccountingCategories": [
+      {
+        "Classification": "Accommodation",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Code": "345",
+        "CostCenterCode": "2589",
+        "ExternalCode": "3010",
+        "Id": "0cf7aa90-736f-43e9-a7dc-787704548d86",
+        "IsActive": true,
+        "LedgerAccountCode": "311100",
+        "Name": "Accommodation",
+        "PostingAccountCode": "602020",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z"
+      },
+      {
+        "Classification": null,
+        "EnterpriseId": "4d0201db-36f5-428b-8d11-4f0a65e960cc",
+        "Code": "100",
+        "CostCenterCode": "2589",
+        "ExternalCode": "ABVG",
+        "Id": "0b9560fb-055d-47d3-a6d4-e579c44ca558",
+        "IsActive": true,
+        "LedgerAccountCode": "311100",
+        "Name": "Alcoholic Beverage",
+        "PostingAccountCode": "602020",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z"
+      }
+    ],
+    "Cursor": "0b9560fb-055d-47d3-a6d4-e579c44ca558"
+  }
+}

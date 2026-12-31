@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/contacts",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "_id": "60d21b4667d0d8992e610c85",
+          "accountId": "5a5786a0c526211500d261d9",
+          "fullName": "John Doe",
+          "email": "john.doe@example.com",
+          "phone": "+1234567890"
+        }
+      ],
+      "count": 1,
+      "fields": "fullName email phone",
+      "limit": 200,
+      "skip": 0
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "_id": "60d21b4667d0d8992e610c85",
+        "accountId": "5a5786a0c526211500d261d9",
+        "fullName": "John Doe",
+        "email": "john.doe@example.com",
+        "phone": "+1234567890"
+      }
+    ]
+  },
+  "next": {
+    "skip": 1
+  }
+}

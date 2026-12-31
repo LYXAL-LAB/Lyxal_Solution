@@ -1,0 +1,95 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "body": [
+      {
+        "channel": "bookingCom",
+        "source": "bookingCom",
+        "commission": {
+          "value": 5,
+          "of": [
+            "ACCOMMODATION_FARE",
+            "CLEANING_FEE"
+          ]
+        },
+        "tax": 10,
+        "isPreDeduct": false
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/channel-commissions-v2/account",
+    "query": {},
+    "body_json": [
+      {
+        "channel": "bookingCom",
+        "source": "bookingCom",
+        "commission": {
+          "value": 5,
+          "of": [
+            "ACCOMMODATION_FARE",
+            "CLEANING_FEE"
+          ]
+        },
+        "tax": 10,
+        "isPreDeduct": false
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "channels": [
+        {
+          "commission": {
+            "value": 5,
+            "of": [
+              "ACCOMMODATION_FARE",
+              "CLEANING_FEE",
+              "LOCAL_TAX",
+              "DAMAGE_WAIVER"
+            ]
+          },
+          "tax": 3,
+          "channel": "bookingCom",
+          "source": "bookingCom",
+          "isPreDeduct": false,
+          "_id": "5f3f7b2f5d7b9b001f6f6c9d"
+        }
+      ],
+      "accountId": "623892d57f4f56afcb25587c",
+      "unitTypeId": "623892d57f4f56afcb25587c"
+    }
+  },
+  "output": {
+    "channels": [
+      {
+        "commission": {
+          "value": 5,
+          "of": [
+            "ACCOMMODATION_FARE",
+            "CLEANING_FEE",
+            "LOCAL_TAX",
+            "DAMAGE_WAIVER"
+          ]
+        },
+        "tax": 3,
+        "channel": "bookingCom",
+        "source": "bookingCom",
+        "isPreDeduct": false,
+        "_id": "5f3f7b2f5d7b9b001f6f6c9d"
+      }
+    ],
+    "accountId": "623892d57f4f56afcb25587c",
+    "unitTypeId": "623892d57f4f56afcb25587c"
+  }
+}

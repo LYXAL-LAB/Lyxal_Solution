@@ -1,0 +1,176 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "type": "Counter",
+    "updated_utc": {
+      "StartUtc": "2023-10-01T00:00:00Z",
+      "EndUtc": "2023-10-31T00:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/counters/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "Type": "Counter",
+      "UpdatedUtc": {
+        "StartUtc": "2023-10-01T00:00:00Z",
+        "EndUtc": "2023-10-31T00:00:00Z"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Counters": [
+        {
+          "Id": "b7e4b68a-026e-41f3-ad2f-35325aa5dcbf",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Name": "Normal",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z",
+          "IsDefault": false,
+          "Value": 67,
+          "Format": "NORMAL{0:0000}",
+          "Type": "BillCounter"
+        },
+        {
+          "Id": "403842df-635f-4b6e-8de5-42129201235e",
+          "EnterpriseId": "4d0201db-36f5-428b-8d11-4f0a65e960cc",
+          "Name": "Events",
+          "IsDefault": true,
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z",
+          "Value": 1575,
+          "Format": "E2018{0:0000}",
+          "Type": "BillCounter"
+        },
+        {
+          "Id": "3362d7d5-a52f-4077-b2b4-4ec2476e6e19",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Name": "Default",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z",
+          "IsDefault": true,
+          "Value": 171,
+          "Format": "",
+          "Type": "ProformaCounter"
+        },
+        {
+          "Id": "1162d7d5-a52f-4077-b2b4-4ec2476e6e19",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Name": "Default",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z",
+          "IsDefault": true,
+          "Value": 911,
+          "Format": "",
+          "Type": "BillPreviewCounter"
+        },
+        {
+          "Id": "a9fd7868-1ed0-4e96-8dd9-580708c200ea",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Name": "Default",
+          "CreatedUtc": "2023-10-01T11:48:57Z",
+          "UpdatedUtc": "2023-10-28T11:48:57Z",
+          "IsDefault": true,
+          "Value": 25797,
+          "Format": null,
+          "Type": "ServiceOrderCounter"
+        }
+      ]
+    }
+  },
+  "output": {
+    "Counters": [
+      {
+        "Id": "b7e4b68a-026e-41f3-ad2f-35325aa5dcbf",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Name": "Normal",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z",
+        "IsDefault": false,
+        "Value": 67,
+        "Format": "NORMAL{0:0000}",
+        "Type": "BillCounter"
+      },
+      {
+        "Id": "403842df-635f-4b6e-8de5-42129201235e",
+        "EnterpriseId": "4d0201db-36f5-428b-8d11-4f0a65e960cc",
+        "Name": "Events",
+        "IsDefault": true,
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z",
+        "Value": 1575,
+        "Format": "E2018{0:0000}",
+        "Type": "BillCounter"
+      },
+      {
+        "Id": "3362d7d5-a52f-4077-b2b4-4ec2476e6e19",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Name": "Default",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z",
+        "IsDefault": true,
+        "Value": 171,
+        "Format": "",
+        "Type": "ProformaCounter"
+      },
+      {
+        "Id": "1162d7d5-a52f-4077-b2b4-4ec2476e6e19",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Name": "Default",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z",
+        "IsDefault": true,
+        "Value": 911,
+        "Format": "",
+        "Type": "BillPreviewCounter"
+      },
+      {
+        "Id": "a9fd7868-1ed0-4e96-8dd9-580708c200ea",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Name": "Default",
+        "CreatedUtc": "2023-10-01T11:48:57Z",
+        "UpdatedUtc": "2023-10-28T11:48:57Z",
+        "IsDefault": true,
+        "Value": 25797,
+        "Format": null,
+        "Type": "ServiceOrderCounter"
+      }
+    ]
+  }
+}
