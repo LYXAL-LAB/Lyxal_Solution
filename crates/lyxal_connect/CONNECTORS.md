@@ -1000,6 +1000,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   exclues, écarts, points à relire). `generate.toml` et `coverage.md` restent dans `connectors/<id>/` mais **hors du
   paquet** : ni la liasse embarquée, ni l'empreinte, ni `lyxal-connect-check` ne les lisent, et
   une publication à chaud qui les envoie est refusée (`layout`).
+* **Merge-patch** (lot P12, systeme.io ; automatique, aucun réglage) : un corps décrit sous le seul type
+  `application/merge-patch+json` déclare ce type dans `http.headers` ; décrit aussi en `application/json`, il part en JSON simple.
 * **JSON:API** (lot C7 septies ; automatique, aucun réglage) : un corps
   `application/vnd.api+json` d'une seule ressource, `{ data: { type, id, attributes,
   relationships } }`, donne une entrée par attribut et par relation ; le gabarit du corps écrit
