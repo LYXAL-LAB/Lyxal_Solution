@@ -12,6 +12,7 @@ mod dates;
 mod draft;
 mod event;
 mod extensions;
+mod instants;
 mod jcal;
 mod kept;
 mod links;
@@ -32,6 +33,7 @@ use crate::{
     tz::{Zone, ZoneResolver},
     Budget, Parsed,
 };
+pub use instants::set_instants;
 use kept::ICALENDAR;
 pub use occurrence::{exceptions, restrict, EventOccurrence, EventOccurrences, RecurrenceKey};
 
@@ -140,6 +142,21 @@ impl<'a> EventView<'a> {
         budget: &mut Budget,
     ) -> Result<Vec<Edit>, ConvertError> {
         write::edits(self, object, wanted, budget, false)
+    }
+
+    /// Agenda auquel s'ajoute `wanted`, une autre date du même événement reçue sans sa série
+    /// (`recurrenceId` et `start` exigés, même `uid`).
+    pub fn add_instance(
+        &self,
+        wanted: &Object,
+        budget: &mut Budget,
+    ) -> Result<Calendar, ConvertError> {
+        write::add_instance(self, wanted, budget)
+    }
+
+    /// Éditions qui retirent une date sans sa série. L'agenda doit en garder une autre.
+    pub fn remove_instance(&self, object: usize) -> Result<Vec<Edit>, ConvertError> {
+        write::remove_instance(self, object)
     }
 }
 

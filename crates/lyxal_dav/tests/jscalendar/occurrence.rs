@@ -387,3 +387,42 @@ fn an_exhausted_budget_never_hides_a_date() {
         })
     ));
 }
+
+#[test]
+fn dates_without_their_series_come_and_go() {
+    let first = json!({
+        "@type": "Event", "uid": "a", "title": "Point", "start": "2027-01-11T09:00:00",
+        "timeZone": "Europe/Paris", "duration": "PT1H",
+        "recurrenceId": "2027-01-11T09:00:00", "recurrenceIdTimeZone": "Europe/Paris"
+    });
+    let first = first.as_object().unwrap().clone();
+    let text = write_event(&first, &WriteOptions::default(), &mut Budget::default()).unwrap();
+    let calendar = calendar(&text);
+    let mut second = first.clone();
+    second.insert("recurrenceId".into(), "2027-01-18T09:00:00".into());
+    second.insert("start".into(), "2027-01-19T14:00:00".into());
+    second.insert("timeZone".into(), "Asia/Tokyo".into());
+
+    let both = view(&calendar).add_instance(&second, &mut Budget::default());
+    let both = both.unwrap();
+    let seen = view(&both);
+    let keys: Vec<_> = seen.objects().iter().map(EventObject::instance).collect();
+    let expected = ["20270111T090000", "20270118T090000"].map(|text| Some(key(text)));
+    assert_eq!(keys, expected);
+    assert_eq!(
+        seen.objects()[1].public_object()["start"],
+        "2027-01-19T14:00:00"
+    );
+    assert!(both.source().as_str().contains("TZID:Asia/Tokyo"));
+    // La même date deux fois, ou un autre UID
+    for (name, other) in [("recurrenceId", "2027-01-11T09:00:00"), ("uid", "b")] {
+        let mut wanted = second.clone();
+        wanted.insert(name.into(), other.into());
+        let refused = view(&calendar).add_instance(&wanted, &mut Budget::default());
+        assert!(refused.is_err(), "{name}");
+    }
+
+    let edits = seen.remove_instance(1).unwrap();
+    let left = both.apply(edits, &Limits::default()).unwrap().value;
+    assert_eq!(left.source().as_str(), calendar.source().as_str());
+}

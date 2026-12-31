@@ -105,7 +105,7 @@ fn is_local(text: &str) -> bool {
     shape && text.parse::<jiff::civil::DateTime>().is_ok()
 }
 
-fn is_utc(text: &str) -> bool {
+pub(super) fn is_utc(text: &str) -> bool {
     text.strip_suffix('Z').is_some_and(is_local)
 }
 
