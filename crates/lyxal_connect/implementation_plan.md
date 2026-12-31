@@ -6075,7 +6075,7 @@ Décisions hors plan, **validées par le CTO le 2026-12-31 (délégation)** :
 
 4. **Catégorie `point_of_sale`** ajoutée au catalogue, avec ses libellés français et anglais.
 5. **HubRise** : niveau établissement seulement. Une demande ne porte qu'une portée `location[…]` ; aucune n'est donc mise par
-   défaut, et la personne choisit l'une des trois offertes (lecture ; commandes en écriture ; tout en écriture).
+   défaut, et la personne choisit l'une des quatre offertes (lecture ; commandes en écriture ; tout en écriture ; tout en écriture, création de catalogues et de listes de clients comprise).
 6. **Innovorder** : 267 opérations exclues sur 385, chacune avec sa raison (utilisateurs et mots de passe, paiement par carte, accès de
    caisse, remises à zéro, administration de la plateforme).
 7. **Lightspeed Restaurant** : réservations de plateforme, webhooks à mot de passe et logiciels hôteliers laissés de côté.

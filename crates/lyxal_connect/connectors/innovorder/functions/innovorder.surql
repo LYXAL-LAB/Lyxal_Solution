@@ -44,9 +44,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_innovorder_v0_account_whoami_response($
 -- ----------------------------------------------------------------------------
 -- Curseur : date de dernière modification (lastUpdateDate) la plus récente déjà vue ; borne inclusive.
 -- Relecture une heure avant lui, pour une caisse restée hors ligne ; la clé (commande et date) écarte
--- ce qui est déjà signalé. Pages : tri du plus ancien au plus récent, chacune repart de la dernière
--- date lue (une commande modifiée pendant la passe ne décale pas la liste) ; le rang ne sert que si
--- toute une page porte la même date. Premier passage : la commande la plus récente, pour sa date.
+-- ce qui est déjà signalé. Pages : même borne de départ pour toute la passe, tri du plus ancien au plus
+-- récent (une commande modifiée pendant la passe vient à la fin), rang avancé de la taille demandée
+-- jusqu'à data.count. Le service compte rang et total avant de réunir les versions d'une même commande :
+-- une page peut donc rendre moins de 100 commandes, ou aucune, sans être la dernière (guide « Sales &
+-- Catalog Sync »). Premier passage : la commande la plus récente, pour sa date.
 -- Page : { from, offset, top }.
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_innovorder_v0_order_changes_request($p: object) -> object {
@@ -64,6 +66,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_innovorder_v0_order_changes_response($p
     IF !type::is_array($rows) OR !array::all($rows, |$r| (type::is_string($r.omnichannelOrderId) OR type::is_number($r.omnichannelOrderId)) AND fn::validation_regex($r.lastUpdateDate, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$").valid) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
+    LET $count = $p.response.body.data.count;
+    IF !type::is_number($count) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
     LET $known = $p.page.top ?? $p.input.cursor;
     LET $top = array::max(array::concat(IF $known IS NONE { [] } ELSE { [$known] }, $rows.lastUpdateDate));
     IF $p.input.cursor IS NONE {
@@ -73,10 +77,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_innovorder_v0_order_changes_response($p
         key: <string> $r.omnichannelOrderId + "|" + $r.lastUpdateDate, type: "order.changed",
         data: { order_id: <string> $r.omnichannelOrderId, order_uuid: $r.orderUuid, restaurant_id: $r.restaurantId, status: $r.status, ticket_number: $r.ticketNumber, channel_id: $r.channelId, consumption_mode_id: $r.consumptionModeId, currency: $r.currency, total: $r.totalPriceWithTaxIncluded, started_at: $r.startDate, changed_at: $r.lastUpdateDate }
     });
-    IF array::len($rows) >= 100 {
-        LET $last = array::max($rows.lastUpdateDate);
-        LET $rest = IF $last = $p.page.from { { from: $last, offset: ($p.page.offset ?? 0) + 100, top: $top } } ELSE { { from: $last, offset: 0, top: $top } };
-        RETURN fn::result_ok({ output: { items: $items }, next: $rest });
+    LET $offset = ($p.page.offset ?? 0) + 100;
+    IF $offset < $count {
+        LET $from = $p.page.from ?? time::format(<datetime> $p.input.cursor - 1h, "%Y-%m-%dT%H:%M:%S%.3fZ");
+        RETURN fn::result_ok({ output: { items: $items }, next: { from: $from, offset: $offset, top: $top } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
 } COMMENT "Innovorder GET /v1/orders : lit la réponse (clé = commande et date de modification ; identifiants, état, montant et dates, jamais le client ni l'adresse ; page suivante { from, offset, top } ; curseur = lastUpdateDate le plus récent, à la dernière page)" PERMISSIONS FULL;
