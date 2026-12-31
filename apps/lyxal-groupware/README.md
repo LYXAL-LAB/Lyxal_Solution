@@ -719,6 +719,8 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
   aucune compression. Mêmes méthodes, mêmes bornes et même cadence que `POST`, comptées ensemble. 8
   messages sans réponse au plus, puis la connexion n'est plus lue ; un message entier en 30 s. Refus d'une
   requête : `RequestError`, sans fermer. Un message est compté sur le budget du nœud avant d'être reçu.
+  Tout message compte dans la cadence, même illisible. Au-delà, il est refusé sans être lu, donc avec
+  `requestId` nul : écart voulu à la RFC 8887 §4.3.4, qui demande de rendre l'identifiant donné.
 * **Fin d'un WebSocket** : `1008` droits perdus ou message inachevé, `1001` arrêt du nœud, `1002` trame
   fautive, `1003` trame binaire, `1007` texte faux, `1009` message trop grand, `1013` mémoire épuisée ou
   droits invérifiables. À l'arrêt, les requêtes en cours finissent d'abord.
