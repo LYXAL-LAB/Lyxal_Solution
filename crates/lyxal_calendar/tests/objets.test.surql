@@ -349,3 +349,21 @@ RETURN array::len(SELECT * FROM calendar_view WHERE identity = auth_identity:mar
     RETURN fn::calendar_resolve($p, "a").view.name == "A" AND fn::calendar_resolve($p, "zz") == NONE AND fn::calendar_objects_project([{ id: 1, name: "n" }])[0].name == "n"
         AND fn::calendar_expected_holds($p, [{ calendar: "zz", absent: true }]) AND !fn::calendar_expected_holds($p, [{ calendar: "a", absent: true }]);
 };
+
+-- test: ordre des pages, sans ORDER BY : noms de toute sorte, changements et suppressions mêlés
+-- en tant que: jean
+{
+    fn::calendar_collection_create({ calendar: "ordre" });
+    LET $names = ["z", "é", "a b", "a", "Z", "ab", "0", "~", "a-", "ÿ", "00", "😀"];
+    FOR $name IN $names { fn::essai_put("ordre", $name, {}); };
+    LET $list = array::fold([1, 2, 3, 4, 5], [], |$all, $page| array::concat($all, fn::calendar_object_list(object::extend({ calendar: "ordre", limit: 3 }, IF $all == [] { {} } ELSE { { after: array::last($all) } })).data.items.name));
+    LET $start = fn::calendar_changes({ calendar: "ordre", initial: true }).data;
+    FOR $name IN ["Z", "a b", "~"] { fn::calendar_object_delete({ calendar: "ordre", name: $name }); };
+    fn::essai_put("ordre", "neuf", {});
+    fn::calendar_object_delete({ calendar: "ordre", name: "é" });
+    LET $pages = array::fold([1, 2, 3], { seq: $start.seq, names: [] }, |$done, $page| {
+        LET $next = fn::calendar_changes({ calendar: "ordre", epoch: $start.epoch, since: $done.seq, limit: 2 }).data;
+        RETURN { seq: $next.seq, names: array::concat($done.names, $next.changes.name) };
+    });
+    RETURN $list == array::sort($names) AND $start.changes.name == $names AND $pages.names == ["Z", "a b", "~", "neuf", "é"] AND $pages.seq == $start.seq + 5;
+};
