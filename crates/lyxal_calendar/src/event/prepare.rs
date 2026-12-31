@@ -7,7 +7,7 @@
 
 use super::{
     personal::{is_personal, Personal, OVERRIDES},
-    Change, EventError,
+    Change, EventChange, EventError,
 };
 use crate::view::Reader;
 use jiff::Timestamp;
@@ -309,7 +309,7 @@ impl Made {
 /// Applique des modifications, toutes ou aucune.
 pub(super) fn apply(
     kept: Kept,
-    changes: &[(Option<RecurrenceKey>, Change)],
+    changes: &[EventChange],
     setting: &Setting,
     budget: &mut Budget,
 ) -> Result<Applied> {
@@ -321,11 +321,11 @@ pub(super) fn apply(
         empty: false,
     };
     let mut dates = Vec::new();
-    for (key, change) in changes {
+    for EventChange { instance, change } in changes {
         // Une date reçue sans sa série change le texte, donc le rang des suivantes
         let calendar = state.kept.calendar.clone();
         let opened = Opened::new(&calendar, setting, budget)?;
-        match opened.find(*key).ok_or(EventError::NotFound)? {
+        match opened.find(*instance).ok_or(EventError::NotFound)? {
             Target::Date(rank, key) => dates.push((rank, key, change)),
             target => state.change(&opened, target, change, setting, budget)?,
         }

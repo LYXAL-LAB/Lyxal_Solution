@@ -20,7 +20,7 @@ pub(crate) mod series;
 pub(crate) mod starts;
 
 pub use alarms::{expand_alarms, Alarm, AlarmExpansion};
-pub use bounds::{series_bounds, SeriesBounds};
+pub use bounds::{series_bounds, ExactDates, SeriesBounds};
 pub use expand::{expand, overlaps, Expansion, Occurrence, Overlap, Window};
 pub use moment::ZonedMoment;
 

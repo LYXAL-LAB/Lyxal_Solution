@@ -6,6 +6,7 @@ use crate::{
     import::import_now,
     invitations::{meeting, read, team},
     mailing::correspondents,
+    proposals::{later, post},
     support::{bench, event, Bench},
 };
 use lyxal_calendar::{
@@ -98,6 +99,12 @@ async fn a_secret_meeting_stays_secret_for_its_guests() {
     assert_eq!(bruno.put(&copy, &yes).await.status, 204);
     assert_eq!(bench.deliver().await, 1);
     assert!(read(&anne, MEETING).await.contains("PARTSTAT=ACCEPTED"));
+    assert_eq!(classes(&bench).await, ["secret"; 2]);
+
+    // Une contre-proposition ne récrit aucun des deux textes
+    let asked = post(&bruno, &later("Plus tard ?")).await;
+    assert_eq!(asked.status, 200, "{}", asked.body);
+    bench.deliver().await;
     assert_eq!(classes(&bench).await, ["secret"; 2]);
 }
 

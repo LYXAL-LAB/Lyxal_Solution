@@ -8,7 +8,7 @@ use crate::{
     support::{bench, event, Bench, Person},
 };
 use lyxal_calendar::{
-    event::{Change, EventError, EventPerson, EventSeen, EventUpdate, EventWriter},
+    event::{Change, EventChange, EventError, EventPerson, EventSeen, EventUpdate, EventWriter},
     models::{AccessLevel, CalendarRecordId},
     CalendarStore, ScheduleSignal,
 };
@@ -30,6 +30,12 @@ fn object(value: Value) -> Object {
 
 fn key(text: &str) -> Option<RecurrenceKey> {
     Some(RecurrenceKey::from_local(text).unwrap())
+}
+
+fn listed_changes(changes: Vec<(Option<RecurrenceKey>, Change)>) -> Vec<EventChange> {
+    let changes = changes.into_iter();
+    let changes = changes.map(|(instance, change)| EventChange { instance, change });
+    changes.collect()
 }
 
 /// Agenda de `owner`, écrit par `name`.
@@ -64,7 +70,7 @@ impl Hand {
         let update = EventUpdate {
             object: id.clone(),
             calendar: None,
-            changes,
+            changes: listed_changes(changes),
             notify,
         };
         self.writer.update(&self.person, update).await
@@ -186,6 +192,10 @@ async fn an_event_is_completed_changed_and_removed() {
             "{patch}"
         );
     }
+    // Un nom reçu n'est jamais répété en entier
+    let long = json!({"é".repeat(5000): 1});
+    let name = refused(hand.patch(id, long, true).await);
+    assert!(!name.is_empty() && name.chars().count() <= 128);
     assert_eq!(hand.look(id).await["title"], "Visite 3");
 
     let gone = hand
@@ -596,7 +606,10 @@ async fn an_event_moves_and_keeps_what_the_text_says() {
     let update = EventUpdate {
         object: id,
         calendar: Some(away),
-        changes: vec![(None, Change::Patch(object(json!({"title": "Toit"}))))],
+        changes: listed_changes(vec![(
+            None,
+            Change::Patch(object(json!({"title": "Toit"}))),
+        )]),
         notify: false,
     };
     jean.writer.update(&jean.person, update).await.unwrap();

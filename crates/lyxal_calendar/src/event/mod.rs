@@ -34,6 +34,9 @@ use uuid::Uuid;
 
 const EVENT: &str = "VEVENT";
 
+/// Taille d'un nom reçu que l'erreur répète.
+const MAX_PROPERTY_CHARS: usize = 128;
+
 /// Événement refusé. Aucun ne contient de texte de l'événement.
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
@@ -53,7 +56,7 @@ pub enum EventError {
     /// Valeur fausse, interdite ou que le texte ne sait pas porter.
     #[error("propriété refusée")]
     Invalid {
-        /// Nom de premier niveau ; vide : l'événement entier.
+        /// Nom de premier niveau, 128 caractères au plus ; vide : l'événement entier.
         property: String,
     },
     /// Événement trop grand, ou trop long à calculer.
@@ -79,7 +82,7 @@ pub enum EventError {
 impl EventError {
     fn invalid(property: &str) -> Self {
         Self::Invalid {
-            property: property.to_string(),
+            property: property.chars().take(MAX_PROPERTY_CHARS).collect(),
         }
     }
 }
@@ -187,6 +190,15 @@ impl fmt::Debug for Change {
     }
 }
 
+/// Ce qui arrive à l'événement entier, ou à l'une de ses dates.
+#[derive(Debug, Clone)]
+pub struct EventChange {
+    /// Date d'origine ; absente : l'événement entier.
+    pub instance: Option<RecurrenceKey>,
+    /// Ce qui lui arrive.
+    pub change: Change,
+}
+
 /// Modification d'un événement et de ses dates, en une seule écriture.
 #[derive(Debug, Clone)]
 pub struct EventUpdate {
@@ -194,8 +206,8 @@ pub struct EventUpdate {
     pub object: CalendarRecordId,
     /// Agenda d'arrivée, du même propriétaire.
     pub calendar: Option<CalendarRecordId>,
-    /// Date d'origine, ou `None` pour l'événement entier ; toutes ou aucune.
-    pub changes: Vec<(Option<RecurrenceKey>, Change)>,
+    /// Toutes ou aucune.
+    pub changes: Vec<EventChange>,
     /// `sendSchedulingMessages`.
     pub notify: bool,
 }
@@ -406,7 +418,7 @@ impl EventWriter {
                 Ok(()) => break,
             }
         }
-        let keys = update.changes.iter().map(|(key, _)| *key).collect();
+        let keys = update.changes.iter().map(|one| one.instance).collect();
         self.seen(person, &update.object, keys).await
     }
 

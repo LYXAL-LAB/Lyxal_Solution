@@ -9,7 +9,7 @@ use super::{
     value::Value,
 };
 use crate::{
-    recur::{outline, Outline, SeriesBounds},
+    recur::{outline, ExactDates, Outline, SeriesBounds},
     tz::ZoneResolver,
     Address, Budget,
 };
@@ -28,7 +28,7 @@ pub struct CalendarProjection {
     pub bounds: SeriesBounds,
     /// Début et fin de son unique occurrence, si elle a un fuseau : sans marge, à la différence des
     /// bornes, donc à recalculer si la règle du fuseau change.
-    pub exact: Option<(Timestamp, Timestamp)>,
+    pub exact: Option<ExactDates>,
     /// Dates d'origine des exceptions reçues sans leur série, à l'heure écrite, triées, sans doublon.
     pub detached: Vec<civil::DateTime>,
     /// `CREATED` du maître.

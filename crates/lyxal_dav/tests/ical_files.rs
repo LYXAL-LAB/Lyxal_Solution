@@ -9,6 +9,7 @@ use lyxal_dav::{
         CalendarProjection, Classification, Component, ComponentKind, Property, ResourceError,
         ResourceKind, Status, Value,
     },
+    recur::ExactDates,
     tz::{Zone, ZoneResolver},
     Budget, Diagnostic, DiagnosticKind, Limits, Parsed,
 };
@@ -395,7 +396,7 @@ fn dates_a_base_can_judge_alone() {
     let project = |body: &str| project(&read(object(body).as_bytes()).value).unwrap();
     let event = |body: &str| project(&format!("BEGIN:VEVENT|UID:1|{body}END:VEVENT"));
     let exact = |body: &str| {
-        let (start, end) = event(body).exact?;
+        let ExactDates { start, end } = event(body).exact?;
         Some((start.to_string(), end.to_string()))
     };
     let day = |hour: u8| format!("2025-03-05T{hour:02}:00:00Z");

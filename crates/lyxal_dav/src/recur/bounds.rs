@@ -36,11 +36,20 @@ pub fn series_bounds(
     outline(calendar, zones, budget).bounds
 }
 
+/// Début et fin de l'unique occurrence d'une ressource.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ExactDates {
+    /// Début.
+    pub start: Timestamp,
+    /// Fin.
+    pub end: Timestamp,
+}
+
 /// Ce que la base range des dates d'une ressource.
 pub(crate) struct Outline {
     pub bounds: SeriesBounds,
     /// Début et fin de l'unique occurrence, si elle ne dépend pas du fuseau du lecteur.
-    pub exact: Option<(Timestamp, Timestamp)>,
+    pub exact: Option<ExactDates>,
     /// Dates d'origine des exceptions reçues sans leur série, à l'heure écrite, triées, sans doublon.
     pub detached: Vec<DateTime>,
 }
@@ -86,7 +95,7 @@ pub(crate) fn outline(
 }
 
 /// Une date sans fuseau, ou dans un fuseau inconnu, a lieu à une autre heure selon le lecteur.
-fn only_date(context: &Context<'_, '_>, all: &[Series<'_>]) -> Option<(Timestamp, Timestamp)> {
+fn only_date(context: &Context<'_, '_>, all: &[Series<'_>]) -> Option<ExactDates> {
     let [series] = all else { return None };
     let [master] = series.masters.as_slice() else {
         return None;
@@ -97,7 +106,10 @@ fn only_date(context: &Context<'_, '_>, all: &[Series<'_>]) -> Option<(Timestamp
     let alone = !master.recurring && series.overrides.is_empty() && series.undated.is_empty();
     (known && alone && !context.budget.is_exhausted()).then(|| {
         let start = event.start.at;
-        (civil::timestamp(start), civil::timestamp(end.at.max(start)))
+        ExactDates {
+            start: civil::timestamp(start),
+            end: civil::timestamp(end.at.max(start)),
+        }
     })
 }
 

@@ -123,7 +123,7 @@ fn facts(projection: &CalendarProjection) -> ObjectFacts {
     let named = detached.len() <= MAX_INSTANCES;
     let instances = detached.iter().filter(|_| named);
     let exact = projection.exact;
-    let exact = exact.and_then(|(start, end)| Some(vec![datetime(start)?, datetime(end)?]));
+    let exact = exact.and_then(|one| Some(vec![datetime(one.start)?, datetime(one.end)?]));
     ObjectFacts {
         privacy: privacy.to_string(),
         instances: instances.map(instance_key).collect(),
