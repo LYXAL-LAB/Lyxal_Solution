@@ -7,7 +7,7 @@ use crate::config::SecretPassword;
 use crate::database::{connect_database, Database};
 use std::num::NonZeroUsize;
 use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicU16, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicU16, AtomicU64, AtomicUsize, Ordering};
 use std::time::Instant;
 use surrealdb::opt::auth::Record;
 use surrealdb::types::SurrealValue;
@@ -67,6 +67,8 @@ struct Relay {
     cut: watch::Sender<()>,
     /// Numéro de la connexion (à partir de 1) qui ne transmet plus rien.
     mute: watch::Sender<usize>,
+    /// Retard, en millisecondes, avant de relier une connexion neuve à la base.
+    slow: Arc<AtomicU64>,
     accepted: Arc<AtomicUsize>,
     open: Arc<AtomicUsize>,
 }
@@ -81,6 +83,8 @@ impl Relay {
         let (mute, muted) = watch::channel(0);
         let accepted = Arc::new(AtomicUsize::new(0));
         let (aim, count, number) = (target.clone(), open.clone(), accepted.clone());
+        let slow = Arc::new(AtomicU64::new(0));
+        let delay = slow.clone();
         tokio::spawn(async move {
             while let Ok((mut client, _)) = listener.accept().await {
                 let (mut cut, count) = (watched.clone(), count.clone());
@@ -88,7 +92,9 @@ impl Relay {
                 let mine = number.fetch_add(1, Ordering::SeqCst) + 1;
                 let mut muted = muted.clone();
                 let port = aim.load(Ordering::SeqCst);
+                let delay = Duration::from_millis(delay.load(Ordering::SeqCst));
                 tokio::spawn(async move {
+                    tokio::time::sleep(delay).await;
                     let Ok(mut base) = TcpStream::connect(("127.0.0.1", port)).await else {
                         return;
                     };
@@ -110,6 +116,7 @@ impl Relay {
             target,
             cut,
             mute,
+            slow,
             accepted,
             open,
         }
@@ -429,6 +436,27 @@ async fn sessions_spread_over_bounded_connections() {
         database.persons().upkeep(Duration::from_secs(5)).await;
     }
     assert_eq!(counts(&database), (1, 0));
+}
+
+/// Une connexion de plus, lente à s'ouvrir, a tout le délai de l'ouverture : 2,5 s sur 4.
+#[tokio::test]
+async fn a_slow_new_connection_is_kept() {
+    let server = server(false).await;
+    let relay = Relay::to(&server).await;
+    let mut config = relay.config();
+    config.connect_timeout_seconds = 4;
+    config.person_sessions = NonZeroUsize::MIN;
+    config.person_connections = NonZeroUsize::new(2).expect("connexions");
+    let database = connect_database(&config).await.expect("base");
+    prepare(&database).await;
+    let ana = token(&database, "long", "ana").await;
+    let _first = open(&database, &ana, 1).await;
+    relay.slow.store(2_500, Ordering::SeqCst);
+    let started = Instant::now();
+    let second = database.persons().open(&ana).await.expect("session");
+    assert!(started.elapsed() > Duration::from_secs(2));
+    assert_eq!(counts(&database), (2, 2));
+    assert_eq!(seen(second.client()).await.expect("ana"), only("ana"));
 }
 
 /// Mille ouvertures et fermetures sur une connexion pleine à sa limite : aucune place perdue, et
