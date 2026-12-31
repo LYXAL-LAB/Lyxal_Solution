@@ -268,6 +268,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
         -- Une adresse égale à celle de la page lue ne fait pas tourner l'appelant en rond
         RETURN IF type::is_string($url) AND string::len($url) > 0 AND $address AND $url != $p.page.url { { url: $url } } ELSE { NONE };
     };
+    -- Rang et total comptés avant que le service réunisse des lignes (step_by_size) : ni une page
+    -- courte ni une page vide ne finit la liste, seul le total la finit
+    IF $pagination.step_by_size = true {
+        LET $step = IF type::is_number($pagination.size) { $pagination.size } ELSE { fn::connect_declared_bind($pagination.size, $p) };
+        LET $total = fn::connect_declared_pointer($body, $pagination.total);
+        IF !type::is_number($step) OR $step <= 0 OR !type::is_number($total) { RETURN NONE; };
+        LET $rank = ($p.page[$pagination.param] ?? $pagination.start ?? 0) + $step;
+        RETURN IF $rank < $total { object::from_entries([[$pagination.param, $rank]]) } ELSE { NONE };
+    };
     IF $style IN ["offset_limit", "page_number"] {
         LET $items = IF $pagination.items IS NONE { $data } ELSE { fn::connect_declared_pointer($body, $pagination.items) };
         IF !type::is_array($items) OR array::len($items) = 0 { RETURN NONE; };

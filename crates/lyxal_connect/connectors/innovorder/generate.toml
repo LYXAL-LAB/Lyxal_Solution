@@ -46,6 +46,11 @@ code = "/code"
 # Numéros saisis à la française, sans indicatif : gardés tels quels
 [inputs]
 plain = ["phone", "phoneNumber"]
+integers = ["offset"]
+
+# Taille toujours envoyée : le rang des commandes avance d'elle (step_by_size)
+[inputs.defaults.order_list]
+limit = 100
 
 # Code choisi par le convive : jamais demandé ici
 [inputs.body_omitted]
@@ -55,7 +60,7 @@ plain = ["phone", "phoneNumber"]
 style = "none"
 
 [pagination.operations]
-order_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/data/omnichannelOrders", total = "/data/count" }
+order_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/data/omnichannelOrders", total = "/data/count", step_by_size = true }
 product_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/data" }
 step_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/data" }
 category_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/data" }

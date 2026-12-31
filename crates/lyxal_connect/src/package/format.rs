@@ -578,6 +578,11 @@ pub struct Pagination {
     /// Pointeur JSON du nombre total d'éléments de la liste (`page_number`, `offset_limit`) :
     /// la suite s'arrête quand les pages lues atteignent ce total, pas sur une page incomplète.
     pub total: Option<String>,
+    /// Le décalage avance de la taille demandée, jamais du nombre d'éléments rendus, et seul le
+    /// total finit la liste (`offset_limit` avec `total` et taille connue) : pour un service qui
+    /// compte rang et total avant de réunir des lignes (Innovorder).
+    #[serde(default)]
+    pub step_by_size: bool,
     /// Pas de page suivante après une page sans élément, même si la réponse porte encore un
     /// jeton (`cursor_param`, `page_token` ; HelloAsso).
     #[serde(default)]

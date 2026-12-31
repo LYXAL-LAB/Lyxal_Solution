@@ -59,6 +59,9 @@ stop_on_empty = true
 # Deux listes (produits remisés et produits conditions), ou solde et mouvements ensemble : page demandée
 # par l'appelant, réponse entière
 [pagination.operations]
+# Devis et ordres de service : curseur = identifiant du dernier élément, suite dite par le service
+quote_list = { style = "cursor_param", param = "after", next = "/Quotes/-1/id", has_more = "/HasNext" }
+service_list = { style = "cursor_param", param = "after", next = "/jobs/-1/service/id", has_more = "/has_next" }
 promotion_product_list = { style = "none" }
 store_credit_get = { style = "none" }
 

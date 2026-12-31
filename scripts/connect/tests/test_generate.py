@@ -344,6 +344,9 @@ class Pages(unittest.TestCase):
         self.assertIsNone(generate.expected_next(page, {"data": [1, 2]}, {}, [1, 2], {"page_size": 2}))
         self.assertIsNone(generate.expected_next(page, body(5), {}, [1, 2], {}))
         # Décalage : éléments lus comparés au total, sans taille
+        steps = {"style": "offset_limit", "param": "offset", "size": 100, "total": "/meta/total", "step_by_size": True}
+        self.assertEqual(generate.expected_next(steps, {"data": [], "meta": {"total": 101}}, {}, [], {}), {"offset": 100})
+        self.assertIsNone(generate.expected_next(steps, {"data": [1], "meta": {"total": 100}}, {}, [], {}))
         offset = {"style": "offset_limit", "param": "offset", "total": "/meta/total"}
         self.assertEqual(generate.expected_next(offset, body(5), {}, [1, 2], {}), {"offset": 2})
         self.assertIsNone(generate.expected_next(offset, body(4), {}, [1, 2], {"offset": 2}, {"offset": "offset"}))

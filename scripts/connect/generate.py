@@ -6906,6 +6906,16 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
                 url = part.split("<", 1)[1].split(">", 1)[0]
                 return {"url": url} if url else None
         return None
+    if pagination.get("step_by_size"):
+        # Rang et total comptés avant que le service réunisse des lignes : seul le total finit
+        size, total = pagination.get("size"), pointer_get(body, pagination["total"])
+        if isinstance(size, str) and size.startswith("input."):
+            size = values.get(size[len("input."):])
+        first = values.get((query or {}).get(pagination["param"]))
+        if not isinstance(size, int) or size <= 0 or not isinstance(total, (int, float)) or isinstance(total, bool):
+            return None
+        rank = (first if isinstance(first, int) and not isinstance(first, bool) else pagination.get("start", 0)) + size
+        return {pagination["param"]: rank} if rank < total else None
     if style in ("offset_limit", "page_number"):
         items = pointer_get(body, pagination["items"]) if pagination.get("items") else data
         if not isinstance(items, list) or not items:

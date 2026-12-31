@@ -965,16 +965,13 @@
               {
                 "rule": "integer"
               }
-            ]
+            ],
+            "default": 100
           },
           "offset": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
+                "rule": "integer"
               }
             ]
           }
@@ -1022,7 +1019,8 @@
         "param": "offset",
         "size": "input.limit",
         "items": "/data/omnichannelOrders",
-        "total": "/data/count"
+        "total": "/data/count",
+        "step_by_size": true
       },
       "max_pages": 50,
       "errors": {
