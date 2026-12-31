@@ -6082,6 +6082,8 @@ Décisions hors plan, **validées par le CTO le 2026-12-31 (délégation)** :
 8. **Lightspeed Retail** : facturation des partenaires, règles distantes, webhooks et envoi d'images laissés de côté.
 9. **TheFork** : opérations de caisse et recherche d'un client par téléphone dans l'adresse laissées de côté. Le service n'a pas de
    « qui suis-je » : l'essai lit une réservation qui n'existe pas, et le refus attendu prouve l'accès.
+10. **`step_by_size` du style `offset_limit`** (Innovorder) : le service compte rang et total avant de réunir les versions d'une
+    commande ; le décalage avance donc de la taille demandée, et seul le total finit la liste. Exige `total` et une taille connue.
 
 **Générateur** : `next_header` dans les réglages et les cas ; valeur d'un `token_params` cherchée encodée dans le formulaire.
 

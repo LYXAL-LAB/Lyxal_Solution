@@ -263,7 +263,7 @@ remise telle quelle à la requête suivante (`page`) :
 | `page_token` | `param`, `next`, `has_more`, `stop_on_empty`, `items` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
 | `next_url` | `next` (pointeur de l'adresse), `stop_on_empty`, `items`, `resume` | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
 | `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
-| `offset_limit` | `param`, `size` (liaison ou nombre, facultatif), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total`, `max_rank` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
+| `offset_limit` | `param`, `size` (liaison ou nombre, facultatif), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total`, `step_by_size`, `max_rank` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
 | `page_number` | `param`, `size` (facultatif), `start` (1), `items`, `has_more`, `total`, `max_rank` | paramètre `param` = numéro | numéro suivant, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que les pages lues, fois leur taille, restent sous le total) ; première page : le numéro donné en entrée, sinon `start` |
 | `body_cursor` | `field`, `next`, `has_more` ; corps JSON objet | champ `field` du corps = curseur | `{ <field>: curseur }` (Notion `start_cursor`) |
 | `continue_operation` | `operation` (opération de suite, déclarée, en lecture), `next`, `has_more` | **l'opération de suite**, avec `{ cursor }` pour entrées | `{ cursor }` (Dropbox `…/continue`) |
@@ -283,6 +283,10 @@ Options de la pagination (lot F1) :
   pour `page_number`, dont la taille doit donc être connue à chaque appel (`size` en nombre, ou
   liée à une entrée obligatoire ou à valeur par défaut ; refusé par `ConnectorPackage` sinon).
   Total absent ou qui n'est pas un nombre, ou page sans élément : aucune suite.
+* **`step_by_size`** (`offset_limit` avec `total`, lot P10) : le décalage avance de la taille demandée,
+  jamais du nombre d'éléments rendus, et seul le total finit la liste. Pour un service qui compte rang
+  et total avant de réunir des lignes (versions d'une commande d'Innovorder) : une page courte, ou même
+  vide, n'y est pas la dernière. Taille connue à chaque appel exigée, comme pour `page_number`.
 * **`size` absent** (`page_number`, `offset_limit`, lot F5) : seule une page vide finit la liste. À
   choisir dès que le maximum du service n'est pas connu, ou s'il rend moins que demandé (BDNB : 10
   lignes) : une page plus courte que demandé ne prouve pas la fin. Avec `size`, l'entrée de taille

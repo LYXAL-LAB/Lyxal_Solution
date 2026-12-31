@@ -313,6 +313,20 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND $read($offsets, { offset: "input.offset", fetch: "input.fetch" }, { data: [1, 2] }, NONE, { fetch: 2 }) IS NONE;
 };
 
+-- test: décalage qui avance de la taille demandée (step_by_size) : page réunie ou vide au milieu, seul le total finit la liste
+-- en tant que: runner
+{
+    LET $steps = { style: "offset_limit", param: "offset", size: "input.fetch", total: "/total", step_by_size: true };
+    LET $read = |$count: int, $total: any, $page: any, $input: object| fn::connect_declared_response({ http: { method: "GET", query: { offset: "input.offset", fetch: "input.fetch" } }, pagination: $steps, output: { pointer: "/data" } }, { response: { status: 200, headers: {}, body: { data: array::range(0, $count), total: $total } }, input: $input, page: $page, language: "fr" }).data.next;
+    RETURN $read(1, 201, NONE, { fetch: 100 }) == { offset: 100 }
+        AND $read(0, 201, { offset: 100 }, { fetch: 100 }) == { offset: 200 }
+        AND $read(1, 201, { offset: 200 }, { fetch: 100 }) IS NONE
+        AND $read(100, 100, NONE, { fetch: 100 }) IS NONE
+        -- Départ donné en entrée ; total illisible
+        AND $read(1, 201, NONE, { offset: 50, fetch: 100 }) == { offset: 150 }
+        AND $read(1, "201", NONE, { fetch: 100 }) IS NONE;
+};
+
 -- test: pages suivantes sans taille connue : seule une page vide finit la liste ; plafond de rang (max_rank) : la page que le service refuserait n'est pas demandée et la liste est dite incomplète
 -- en tant que: runner
 {

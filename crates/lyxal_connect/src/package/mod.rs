@@ -1334,9 +1334,13 @@ fn operation_check(
         {
             refuse("pagination.total : pointeur de offset_limit et page_number seulement".into());
         }
-        // Total d'une liste par numéro de page : la taille d'une page doit être connue à chaque
-        // appel (nombre, ou entrée obligatoire ou à valeur par défaut)
-        if style == "page_number" && pagination.total.is_some() {
+        if pagination.step_by_size && (style != "offset_limit" || pagination.total.is_none()) {
+            refuse("pagination.step_by_size : offset_limit avec total seulement".into());
+        }
+        // Total d'une liste par numéro de page, ou décalage qui avance de la taille demandée : la
+        // taille d'une page doit être connue à chaque appel (nombre, ou entrée obligatoire ou à
+        // valeur par défaut)
+        if (style == "page_number" && pagination.total.is_some()) || pagination.step_by_size {
             let known = pagination.size.as_ref().is_some_and(|size| {
                 size.is_u64()
                     || size
