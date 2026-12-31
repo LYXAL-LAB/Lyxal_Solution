@@ -534,3 +534,58 @@ async fn a_stopping_node_says_goodbye() {
     assert_eq!((host.metric("push.open"), host.memory()), (0, 0));
     host.started.mail.close();
 }
+
+/// Deux sessions d'un même mot de passe : la fin de l'une ferme ses connexions, même quand celles de
+/// l'autre viennent d'être confirmées, et ne ferme qu'elles.
+#[tokio::test]
+async fn an_ended_session_does_not_live_on_another() {
+    let host = Host::start("jmap_push_sessions", "").await;
+    let jean = host.jean();
+    let mut old = connect(&host, &jean.headers, &[]).await.unwrap();
+    // Session finie : les ouvertures suivantes en ont une neuve
+    let ended = "UPDATE auth_session SET expires_at = time::now() - 1s
+         WHERE kind = 'app_password' AND state = 'active'";
+    run(&host.client, ended).await;
+    let mut kept = Vec::new();
+    for _ in 0..3 {
+        kept.push(connect(&host, &jean.headers, &[]).await.unwrap());
+    }
+    let sessions = "RETURN count(SELECT id FROM auth_session WHERE kind = 'app_password')";
+    assert_eq!(value::<i64>(&host.client, sessions).await, 2);
+    assert_eq!(closing(&mut old).await, CloseCode::Policy);
+    let echo = json!([["Core/echo", {}, "e"]]);
+    for socket in &mut kept {
+        say(socket, &call("un", echo.clone())).await;
+        assert_eq!(hear(socket).await["requestId"], "un");
+    }
+    drop((old, kept));
+    host.stop().await;
+}
+
+/// Un long message de réglage est lu à part, plus lentement que le suivant : le dernier reçu
+/// l'emporte quand même.
+#[tokio::test]
+async fn the_last_push_setting_wins() {
+    let host = Host::start("jmap_push_order", "").await;
+    let jean = host.jean();
+    let account = key(&host.account);
+    let mut socket = connect(&host, &jean.headers, &[]).await.unwrap();
+    let mut long = enable(None);
+    long["x"] = json!("a".repeat(2 << 20));
+    say(&mut socket, &long).await;
+    say(&mut socket, &json!({ "@type": "WebSocketPushDisable" })).await;
+    let echo = json!([["Core/echo", {}, "e"]]);
+    say(&mut socket, &call("lus", echo)).await;
+    assert_eq!(hear(&mut socket).await["requestId"], "lus");
+    let create = json!([["Mailbox/set", {
+        "accountId": account, "create": { "a": { "name": "Chantiers" } }
+    }, "0"]]);
+    jean.calls(create).await;
+    let silent = tokio::time::timeout(Duration::from_secs(3), socket.next()).await;
+    assert!(silent.is_err(), "{silent:?}");
+    say(&mut socket, &enable(Some("1.2"))).await;
+    let told = hear(&mut socket).await;
+    assert!(told["changed"][&account].is_object(), "{told}");
+    drop(socket);
+    host.stop().await;
+}

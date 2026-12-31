@@ -23,7 +23,7 @@ use lyxal_mail::net::{
     AccountGuard, AccountLimits, ConnectionLimiter, InFlight, MemoryBudget, MemoryClass,
     MemoryReservation, MEMORY_GRANULE,
 };
-use lyxal_surreal::SurrealPool;
+use lyxal_surreal::{SurrealPool, ToSql};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{Mutex, Semaphore};
@@ -136,7 +136,7 @@ pub(super) struct Opened {
 /// Session d'un mot de passe d'application, contrôlée et renouvelée pendant la connexion. Sa
 /// session de base n'est pas gardée entre deux usages.
 struct Connected {
-    password: String,
+    name: String,
     session: Mutex<UserSession>,
 }
 
@@ -153,8 +153,8 @@ impl Person for Connected {
         client
     }
 
-    fn password(&self) -> String {
-        self.password.clone()
+    fn session(&self) -> String {
+        self.name.clone()
     }
 }
 
@@ -260,7 +260,7 @@ impl JmapSite {
             .map_err(|refusal| self.door.refused(refusal, link))?;
         session.release();
         let person = Arc::new(Connected {
-            password: session.app_password(),
+            name: session.session().session.to_sql(),
             session: Mutex::new(session),
         });
         let follower = self

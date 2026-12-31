@@ -23,7 +23,7 @@ use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode, Version};
 use axum::response::Response;
 use frame::{Broken, CloseCode, Incoming, Reader, Writer};
 use futures::future::BoxFuture;
-use futures::stream::FuturesUnordered;
+use futures::stream::{FuturesOrdered, FuturesUnordered};
 use futures::StreamExt;
 use hyper_util::rt::TokioIo;
 use lyxal_mail::jmap::push::{Follower, Person, PushEvent, PushTypes, StateChange};
@@ -142,6 +142,7 @@ where
             person: follower.person(),
         },
         follower,
+        received: FuturesOrdered::new(),
         running: FuturesUnordered::new(),
         waiting: Vec::new(),
         outbox: VecDeque::new(),
@@ -177,6 +178,13 @@ struct Asked {
     again: bool,
 }
 
+/// Message lu.
+enum Received {
+    /// Requête à exécuter, en même temps que d'autres.
+    Asked(Asked),
+    Done(Done),
+}
+
 /// Suite d'un message reçu.
 enum Done {
     Answer(Answer),
@@ -204,6 +212,9 @@ struct Desk {
 struct Socket {
     desk: Desk,
     follower: Follower,
+    /// Messages en cours de lecture, rendus dans l'ordre reçu : le dernier réglage des notifications
+    /// l'emporte, même lu plus vite que le précédent.
+    received: FuturesOrdered<BoxFuture<'static, Received>>,
     running: FuturesUnordered<BoxFuture<'static, Done>>,
     /// Requêtes qui attendent un contrôle des droits.
     waiting: Vec<Asked>,
@@ -231,7 +242,8 @@ impl Socket {
             if writer.is_ready() {
                 self.send(writer);
             }
-            let pending = self.running.len() + self.waiting.len() + self.outbox.len();
+            let pending =
+                self.received.len() + self.running.len() + self.waiting.len() + self.outbox.len();
             if stopping && pending == 0 && writer.is_idle() {
                 return (Some(CloseCode::Away), Cause::Stopped);
             }
@@ -249,7 +261,7 @@ impl Socket {
                         Ok(Incoming::Text(text, memory)) => {
                             let desk = self.desk.clone();
                             let received = desk.receive(text, memory);
-                            self.running.push(Box::pin(received));
+                            self.received.push_back(Box::pin(received));
                         }
                         Ok(Incoming::Ping(content)) => writer.pong(content),
                         Ok(Incoming::Pong) => {}
@@ -258,6 +270,15 @@ impl Socket {
                         Err(Broken::Close(code)) => return (Some(code), Cause::Fault),
                     }
                 }
+                Some(received) = self.received.next() => match received {
+                    Received::Asked(asked) => {
+                        let answered = self.desk.clone().answer(asked);
+                        self.running.push(Box::pin(answered));
+                    }
+                    Received::Done(done) => if let Some(end) = self.done(done) {
+                        return end;
+                    },
+                },
                 Some(done) = self.running.next() => {
                     if let Some(end) = self.done(done) {
                         return end;
@@ -358,8 +379,8 @@ impl Socket {
 }
 
 impl Desk {
-    /// Lit un message et répond à une requête, dans les limites communes avec `POST`.
-    async fn receive(self, text: Vec<u8>, memory: MemoryReservation) -> Done {
+    /// Lit un message, dans les limites communes avec `POST`.
+    async fn receive(self, text: Vec<u8>, memory: MemoryReservation) -> Received {
         let mut record = Record::new(self.site.metrics.clone(), &Method::POST);
         record.route = "websocket";
         record.received = text.len() as u64;
@@ -369,38 +390,41 @@ impl Desk {
         let (message, meter) = match parsed.await {
             Ok((Ok(message), meter)) => (message, meter),
             Ok((Err(MessageError { request_id, error }), _)) => {
-                return Done::Answer(refused(request_id, error.into(), record));
+                return Received::Done(Done::Answer(refused(request_id, error.into(), record)));
             }
-            Err(error) => return Done::Answer(refused(None, error, record)),
+            Err(error) => return Received::Done(Done::Answer(refused(None, error, record))),
         };
         // Toute demande compte dans la cadence de la personne
         let guard = self.site.door.place(&self.identity);
         let (id, request) = match (message, &guard) {
             (ClientMessage::Request { id, request }, _) => (id, request),
-            (_, Err(refusal)) => return Done::Answer(refused(None, (*refusal).into(), record)),
+            (_, Err(refusal)) => {
+                return Received::Done(Done::Answer(refused(None, (*refusal).into(), record)))
+            }
             (other, Ok(_)) => {
                 record.status = StatusCode::OK.as_u16();
-                return match other {
+                return Received::Done(match other {
                     ClientMessage::PushEnable { types, push_state } => {
                         Done::Enable(types, push_state)
                     }
                     _ => Done::Disable,
-                };
+                });
             }
         };
         let guard = match guard {
             Ok(guard) => guard,
-            Err(refusal) => return Done::Answer(refused(id, refusal.into(), record)),
+            Err(refusal) => {
+                return Received::Done(Done::Answer(refused(id, refusal.into(), record)))
+            }
         };
-        let asked = Asked {
+        Received::Asked(Asked {
             request,
             id,
             meter,
             guard,
             record,
             again: false,
-        };
-        self.answer(asked).await
+        })
     }
 
     /// Répond au nom de la personne, dont les droits sont relus par la requête elle-même.

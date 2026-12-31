@@ -2293,8 +2293,9 @@ message. Types : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `Ema
 * **Regroupement** : 100 ms, puis un message par seconde au plus et par connexion.
 * **Droits** : relus au nom de la personne toutes les 30 s, décalées au hasard. Refusés, ils le sont une
   seconde fois avec un jeton neuf, puis la connexion se ferme. Un compte supprimé la ferme aussitôt.
-  Une base injoignable ne ferme rien avant 5 minutes. Les connexions d'un même mot de passe partagent
-  un seul contrôle réussi ; un refus n'est jamais partagé. Seize contrôles au plus à la fois par nœud.
+  Une base injoignable ne ferme rien avant 5 minutes. Les connexions d'une même session partagent
+  un seul contrôle réussi (jamais deux sessions d'un même mot de passe : l'une peut être révoquée sans
+  l'autre) ; un refus n'est jamais partagé. Seize contrôles au plus à la fois par nœud.
 * **Aucune session de base gardée** : la connexion en demande une à chaque contrôle et à chaque requête.
   Leur nombre est borné par nœud (`lyxal_host::persons`) ; une connexion IMAP garde la sienne.
 * **Requête `LIVE` perdue** : rouverte à part, contrôlée chaque minute par `INFO FOR TABLE`. Tant qu'il en
