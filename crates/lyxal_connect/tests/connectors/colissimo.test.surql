@@ -127,3 +127,12 @@
             fn::connect_op_colissimo_v0_international_product_get_response($refused), fn::connect_op_colissimo_v0_mailbox_pickup_plan_response($refused)
         ], |$r| $r.error.details.provider_code = "30204");
 };
+
+-- test: essai de connexion : question fixe qui ne crée rien ; clé acceptée ou refusée
+-- en tant que: runner
+{
+    LET $read = |$id: string, $type: string| fn::connect_op_colissimo_v0_service_check_response({ response: { status: 200, headers: {}, body: { messages: [{ id: $id, type: $type }] } }, input: {}, language: "fr" });
+    LET $asked = fn::connect_op_colissimo_v0_service_check_request({ input: {}, config: {}, account: {}, language: "fr" });
+    RETURN $asked.path[3] = "getProductInter" AND $asked.body.json == { productCode: "COLI", countryCode: "DZ" }
+        AND ($read("0", "INFOS")).data.output == { reachable: true } AND ($read("30000", "ERROR")).error.code = "CONNECT_REMOTE_AUTH_FAILED";
+};
