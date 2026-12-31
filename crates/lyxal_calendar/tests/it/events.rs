@@ -607,3 +607,45 @@ async fn an_event_moves_and_keeps_what_the_text_says() {
         "{moved}"
     );
 }
+
+/// Mesures : `cargo test --release … -- --ignored --nocapture mesure_event`.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "mesure"]
+async fn mesure_event() {
+    let (bench, owner, jean) = jean().await;
+    for rank in 0..1_000 {
+        let name = format!("n{rank}");
+        let made = owner.put(&format!("agenda/{name}.ics"), &event(&name, "Chantier"));
+        assert_eq!(made.await.status, 201);
+    }
+    let id = jean.create(series("serie"), true).await.unwrap().object;
+    let day = key("2027-01-18T09:00:00");
+    let mut times = [const { Vec::new() }; 4];
+    for rank in 0..50 {
+        let title = || Change::Patch(object(json!({"title": format!("Titre {rank}")})));
+        let mut clock = std::time::Instant::now();
+        let mut lap = |times: &mut Vec<u128>| {
+            times.push(clock.elapsed().as_millis());
+            clock = std::time::Instant::now();
+        };
+        jean.create(visit(&format!("neuf{rank}")), true)
+            .await
+            .unwrap();
+        lap(&mut times[0]);
+        jean.change(&id, vec![(None, title())], true).await.unwrap();
+        lap(&mut times[1]);
+        jean.change(&id, vec![(day, title())], true).await.unwrap();
+        lap(&mut times[2]);
+        let made = owner.put("agenda/n1.ics", &event("n1", &format!("Titre {rank}")));
+        assert_eq!(made.await.status, 204);
+        lap(&mut times[3]);
+    }
+    for (name, times) in ["création", "titre", "une date", "CalDAV"]
+        .iter()
+        .zip(&mut times)
+    {
+        times.sort_unstable();
+        println!("{name} : médiane {} ms, p95 {} ms", times[25], times[47]);
+    }
+    drop(bench);
+}

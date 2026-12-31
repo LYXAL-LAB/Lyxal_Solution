@@ -506,6 +506,19 @@ UPDATE calendar_access SET level = "write" WHERE in = auth_identity:paul;
     fn::essai_note("c1", "marie4", { person: fn::essai_qui("marie", "alpha") });
 };
 
+-- test: valeurs préparées puis rangées, avec l'événement ou seules
+{
+    LET $who = { identity: auth_identity:marie, tenant: auth_organization:alpha };
+    LET $own = (SELECT seq FROM ONLY calendar_personal:marie4).seq;
+    LET $values = { personal: calendar_personal:marie4, expected: $own, size: 30, content: <bytes> "neuf", sealed_key: "enc:v2:cle-a:QUJD" };
+    LET $on = (SELECT id, collection, privacy FROM ONLY calendar_object:c1);
+    LET $next = |$level: string, $privacy: string, $more: object| fn::calendar_personal_next($who, object::extend($on, { privacy: $privacy }), $level, object::extend($values, $more));
+    LET $refused = [$next("owner", "public", {}), $next("read", "private", {}), $next("read", "public", { expected: NONE }), $next("read", "public", { personal: calendar_personal:autre4 })];
+    LET $saved = fn::calendar_personal_save($next("read", "public", {}), $on.collection);
+    RETURN $refused.code == ["CALENDAR_INVALID_PARAMETERS", "CALENDAR_ACCESS_DENIED", "CALENDAR_CHANGED", "CALENDAR_CHANGED"] AND $saved.id == calendar_personal:marie4 AND $saved.size == 30 AND $saved.seq > $own
+        AND fn::calendar_values_check(object::extend($values, { personal: "calendar_personal:marie4" })).valid AND !fn::calendar_values_check({ personal: "calendar_object:c1", size: 0 }).valid;
+};
+
 -- test: identité supprimée : rien ne reste d'elle
 {
     LET $had = record::exists(calendar_personal:marie4);

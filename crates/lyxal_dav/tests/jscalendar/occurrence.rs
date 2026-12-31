@@ -4,8 +4,10 @@
 
 use super::*;
 use lyxal_dav::{
-    jscalendar::{write_event, EventOccurrence, RecurrenceKey},
-    json::WriteOptions,
+    jscalendar::{
+        exceptions, has_icalendar, is_valid, restrict, write_event, EventOccurrence, RecurrenceKey,
+    },
+    json::{JsonLimits, WriteOptions},
     Limits,
 };
 
@@ -426,4 +428,100 @@ fn dates_without_their_series_come_and_go() {
     let edits = seen.remove_instance(1).unwrap();
     let left = both.apply(edits, &Limits::default()).unwrap().value;
     assert_eq!(left.source().as_str(), calendar.source().as_str());
+}
+
+#[test]
+fn what_others_see_is_reduced_in_every_date() {
+    let series = json!({
+        "@type": "Event", "uid": "a", "title": "Point", "color": "red", "start": "2027-01-11T09:00:00",
+        "timeZone": "Europe/Paris", "duration": "PT1H",
+        "recurrenceRule": {"@type": "RecurrenceRule", "frequency": "weekly"},
+        "recurrenceOverrides": {
+            "2027-01-18T09:00:00": {"title": "Relevé"},
+            "2027-01-25T09:00:00": {"start": "2027-01-26T10:00:00", "title": "Relevé", "color": null},
+            "2027-02-01T09:00:00": {"excluded": true},
+            "2027-02-02T09:00:00": {}
+        }
+    });
+    let series = series.as_object().unwrap();
+    let limits = &JsonLimits::default();
+    let mut read = Vec::new();
+    let each = |key: &str, one: Object, _: &mut Budget| {
+        read.push((
+            key.to_string(),
+            one["start"].clone(),
+            one.get("color").cloned(),
+        ));
+        Ok(())
+    };
+    exceptions(series, limits, &mut budget(), each).unwrap();
+    let expected = [
+        (
+            "2027-01-18T09:00:00",
+            "2027-01-18T09:00:00",
+            Some(json!("red")),
+        ),
+        ("2027-01-25T09:00:00", "2027-01-26T10:00:00", None),
+        (
+            "2027-02-02T09:00:00",
+            "2027-02-02T09:00:00",
+            Some(json!("red")),
+        ),
+    ];
+    let expected = expected.map(|(key, start, color)| (key.to_string(), json!(start), color));
+    assert_eq!(read, expected);
+
+    let hide = |one: &mut Object| one.retain(|name, _| name != "title" && name != "color");
+    let seen = restrict(series, hide, limits, &mut budget()).unwrap();
+    assert!(!seen.contains_key("title"));
+    let dates = json!({
+        "2027-01-18T09:00:00": {},
+        "2027-01-25T09:00:00": {"start": "2027-01-26T10:00:00"},
+        "2027-02-01T09:00:00": {"excluded": true},
+        "2027-02-02T09:00:00": {}
+    });
+    assert_eq!(seen["recurrenceOverrides"], dates);
+    let tired = restrict(series, hide, limits, &mut Budget::new(1, 1));
+    assert!(matches!(tired, Err(ConvertError::TooLarge { .. })));
+}
+
+#[test]
+fn the_start_of_an_event_is_the_one_written() {
+    let start = |calendar: &Calendar| {
+        let zones = ZoneResolver::for_calendar(calendar, &paris());
+        let start = view(calendar).start(0, &zones, &mut budget());
+        start.unwrap().timestamp.to_string()
+    };
+    // L'exception déplacée ne compte pas
+    let moved = calendar(&format!("{WEEKLY}{MOVED}"));
+    assert_eq!(start(&moved), "2026-03-02T09:00:00Z");
+    // Sans fuseau, celui de l'agenda
+    let floating = calendar("BEGIN:VEVENT\nUID:1\nDTSTART:20260702T100000\nEND:VEVENT\n");
+    assert_eq!(start(&floating), "2026-07-02T08:00:00Z");
+}
+
+#[test]
+fn one_property_is_judged_alone() {
+    for (name, value, right) in [
+        ("color", json!("red"), true),
+        ("color", json!(5), false),
+        ("keywords", json!({"toit": true}), true),
+        ("keywords", json!({"toit": false}), false),
+        ("freeBusyStatus", json!("free"), true),
+        ("freeBusyStatus", json!([]), false),
+    ] {
+        assert_eq!(is_valid(name, &value), right, "{name} {value}");
+    }
+    let kept = json!({"@type": "ICalComponent", "name": "vevent"});
+    for (event, found) in [
+        (json!({"title": "iCalendar"}), false),
+        (json!({"iCalendar": kept}), true),
+        (json!({"locations": {"l": {"iCalendar": kept}}}), true),
+        (
+            json!({"recurrenceOverrides": {"2027-01-18T09:00:00": {"iCalendar/properties": []}}}),
+            true,
+        ),
+    ] {
+        assert_eq!(has_icalendar(event.as_object().unwrap()), found, "{event}");
+    }
 }
