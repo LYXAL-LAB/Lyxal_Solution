@@ -13,7 +13,7 @@ use crate::{
         validate::{ALERT, EVENT, LOCATION, PARTICIPANT},
     },
     json::{self, parse_pointer, ConvertError, Object, ReadOptions, Type},
-    text::{is_token, Param},
+    text::{is_token, is_writable, Caret, Param},
 };
 use serde_json::Value as Json;
 use std::collections::BTreeMap;
@@ -297,7 +297,9 @@ impl Renderer<'_> {
     }
 }
 
-/// Ajoute des paramètres jCal, sans remplacer ceux de la ligne.
+/// Ajoute des paramètres jCal, sans remplacer ceux de la ligne. Un paramètre lu qui ne peut pas
+/// se réécrire (caractère de contrôle) n'empêche pas de changer sa ligne : la relecture refuse
+/// seulement celui que le client a voulu.
 pub(super) fn with_params(mut entry: Entry, params: Option<&Json>) -> Entry {
     let params = params.and_then(Json::as_object);
     for (name, value) in params.into_iter().flatten() {
@@ -305,7 +307,10 @@ pub(super) fn with_params(mut entry: Entry, params: Option<&Json>) -> Entry {
         if known || !is_token(name) || entry.param(name).is_some() {
             continue;
         }
-        entry = entry.with_param(param(name, value));
+        let param = param(name, value);
+        if is_writable(&param, Caret::Encoded) {
+            entry = entry.with_param(param);
+        }
     }
     entry
 }

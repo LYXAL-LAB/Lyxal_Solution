@@ -261,6 +261,22 @@ fn the_title_of_a_series_reaches_the_exceptions_that_share_it() {
 }
 
 #[test]
+fn an_unwritable_parameter_does_not_lock_the_title() {
+    let calendar = common::event("SUMMARY;X-A=\u{7};X-B=1:Avant\n");
+    let (after, ..) = change(&calendar, |one| one["title"] = json!("Après"));
+    let text = unfolded(after.source().as_str());
+    assert!(
+        text.contains(&"SUMMARY;X-B=1:Après".to_string()),
+        "{text:?}"
+    );
+    let refused = refusal(&calendar, |one| {
+        one["iCalendar"]["convertedProperties"]["title"]["parameters"]["x-b"] = json!("\u{7}");
+        one["title"] = json!("Après");
+    });
+    assert_eq!(refused, "unwritable title");
+}
+
+#[test]
 fn what_the_caller_changes_is_all_that_changes() {
     let before = weekly("SEQUENCE:1\nLAST-MODIFIED:20260101T000000Z\n", "");
     let (_, gone, come) = change(&before, |one| {

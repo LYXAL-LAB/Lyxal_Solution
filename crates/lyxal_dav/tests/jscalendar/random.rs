@@ -117,6 +117,8 @@ const PARAMS: &[&str] = &[
     ";FEATURE=AUDIO,PHONE",
     ";X-A=1,2",
     ";X_B=1",
+    ";X-A=a\u{7}b",
+    ";CN=a\u{7}b",
     ";;=",
 ];
 
@@ -124,6 +126,7 @@ const VALUES: &[&str] = &[
     "",
     " ",
     "x",
+    "a\u{7}b",
     "a\\,b\\nc,d",
     "@type,iCalendar",
     "calendarAddress",
