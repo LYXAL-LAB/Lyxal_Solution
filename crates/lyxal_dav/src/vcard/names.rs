@@ -98,7 +98,7 @@ closed_names! {
 
 /// Version selon laquelle une carte est lue.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Dialect {
+pub(crate) enum Dialect {
     /// vCard 2.1.
     Legacy,
     /// vCard 3.0.
@@ -109,7 +109,7 @@ pub(super) enum Dialect {
 
 /// Forme d'une valeur de texte.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Shape {
+pub(crate) enum Shape {
     /// Un texte.
     Single,
     /// Textes séparés par des virgules.
@@ -122,7 +122,7 @@ pub(super) enum Shape {
 
 impl Property {
     /// Type des valeurs quand `VALUE` est absent.
-    pub(super) fn default_type(&self, dialect: Dialect) -> ValueType {
+    pub(crate) fn default_type(&self, dialect: Dialect) -> ValueType {
         let v4 = dialect == Dialect::V4;
         match self {
             Self::Photo | Self::Logo | Self::Sound | Self::Key if !v4 => ValueType::Binary,
@@ -163,7 +163,7 @@ impl Property {
 
     /// Forme de la valeur quand c'est un texte. La 2.1 n'a pas de listes à virgules dans `N` et
     /// `ADR`.
-    pub(super) fn shape(&self, dialect: Dialect) -> Shape {
+    pub(crate) fn shape(&self, dialect: Dialect) -> Shape {
         match self {
             Self::Nickname | Self::Categories => Shape::List,
             Self::N | Self::Adr if dialect != Dialect::Legacy => Shape::FieldsOfLists,
@@ -191,7 +191,7 @@ impl Property {
     }
 
     /// Propriété hors des normes, dont la forme n'est pas connue.
-    pub(super) fn is_extension(&self) -> bool {
+    pub(crate) fn is_extension(&self) -> bool {
         matches!(self, Self::Other(_))
     }
 

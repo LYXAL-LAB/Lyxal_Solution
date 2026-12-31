@@ -145,6 +145,10 @@ fn check_param(param: &Param, caret: Caret) -> Result<(), DavFormatError> {
 }
 
 /// Écrit `NOM=valeur,valeur` avec les guillemets et l'accent circonflexe nécessaires.
+pub(crate) fn is_writable(param: &Param, caret: Caret) -> bool {
+    render_param(param, caret).is_ok()
+}
+
 pub(crate) fn render_param(param: &Param, caret: Caret) -> Result<String, DavFormatError> {
     check_param(param, caret)?;
     let mut out = String::new();

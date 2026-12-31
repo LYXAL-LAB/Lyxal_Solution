@@ -19,4 +19,4 @@ pub(crate) use head::{decode_value, Caret, Head};
 pub(crate) use lines::{boundary, unfolded, Boundary, RawLines};
 pub(crate) use source::{decode, InvalidUtf8, Newline};
 pub(crate) use value::{escape_text, split_values, unescape_text};
-pub(crate) use write::{is_token, push_line};
+pub(crate) use write::{is_token, is_writable, push_line};

@@ -5,10 +5,10 @@
 
 /// Date, éventuellement sans année, sans mois ou sans jour, et heure éventuelle.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct PartialDate {
-    pub(super) year: Option<i16>,
-    month: Option<i8>,
-    day: Option<i8>,
+pub(crate) struct PartialDate {
+    pub(crate) year: Option<i16>,
+    pub(crate) month: Option<i8>,
+    pub(crate) day: Option<i8>,
     time: Option<Time>,
 }
 
@@ -33,7 +33,7 @@ fn digits(text: &str, length: usize) -> Option<(&str, &str)> {
 
 impl PartialDate {
     /// `None` si le texte n'a aucune des formes permises, ou nomme un jour qui n'existe pas.
-    pub(super) fn parse(text: &str) -> Option<Self> {
+    pub(crate) fn parse(text: &str) -> Option<Self> {
         let text = text.trim();
         let (date, time) = match text.find(['T', 't', ' ']) {
             Some(at) => (text.get(..at)?, Some(text.get(at + 1..)?)),
@@ -91,12 +91,49 @@ impl PartialDate {
         self.year.is_none() && self.month.is_some() && self.day.is_some()
     }
 
-    pub(super) fn has_time(&self) -> bool {
+    pub(crate) fn has_time(&self) -> bool {
         self.time.is_some()
     }
 
+    /// Date sans heure.
+    pub(crate) fn from_parts(year: Option<i16>, month: Option<i8>, day: Option<i8>) -> Self {
+        Self {
+            year,
+            month,
+            day,
+            time: None,
+        }
+    }
+
+    /// Instant en UTC (`1995-10-31T22:27:10Z`) d'une date et d'une heure complètes, décalage
+    /// compris ; `None` pour toute autre.
+    pub(crate) fn utc(&self) -> Option<String> {
+        let time = self.time.as_ref()?;
+        let [hour, minute, second] = time.parts.as_slice() else {
+            return None;
+        };
+        let number = |text: &str| text.parse::<i8>().ok();
+        let date = jiff::civil::Date::new(self.year?, self.month?, self.day?).ok()?;
+        let at = jiff::civil::Time::new(number(hour)?, number(minute)?, number(second)?, 0).ok()?;
+        let offset = if time.zone == "Z" {
+            0
+        } else {
+            let sign = if time.zone.starts_with('-') { -1 } else { 1 };
+            let (hours, minutes) = time.zone.get(1..)?.split_at_checked(2)?;
+            let minutes = if minutes.is_empty() { "0" } else { minutes };
+            sign * (i32::from(number(hours)?) * 3600 + i32::from(number(minutes)?) * 60)
+        };
+        let offset = jiff::tz::Offset::from_seconds(offset).ok()?;
+        let instant = offset.to_timestamp(date.to_datetime(at)).ok()?;
+        let utc = jiff::tz::Offset::UTC.to_datetime(instant);
+        // Hors de quatre chiffres, l'année n'a pas d'écriture commune aux deux formats.
+        (0..=9999)
+            .contains(&utc.year())
+            .then(|| format!("{}Z", utc.strftime("%Y-%m-%dT%H:%M:%S")))
+    }
+
     /// Forme courte, seule permise en 4.0.
-    pub(super) fn basic(&self) -> String {
+    pub(crate) fn basic(&self) -> String {
         let two = |number: Option<i8>| number.map_or(String::new(), |n| format!("{n:02}"));
         let mut text = match (self.year, self.month, self.day) {
             (Some(year), Some(month), None) if self.time.is_none() => {
@@ -117,7 +154,7 @@ impl PartialDate {
     }
 
     /// Forme à tirets de la 3.0. `None` pour une date ou une heure incomplète : la 3.0 n'en a pas.
-    pub(super) fn extended(&self) -> Option<String> {
+    pub(crate) fn extended(&self) -> Option<String> {
         let mut text = format!("{:04}-{:02}-{:02}", self.year?, self.month?, self.day?);
         if let Some(time) = &self.time {
             if time.missing > 0 {
@@ -173,7 +210,7 @@ impl Time {
 }
 
 /// Décalage en forme courte : `Z`, `+hh`, `+hhmm`. `None` s'il est illisible.
-pub(super) fn basic_offset(text: &str) -> Option<String> {
+pub(crate) fn basic_offset(text: &str) -> Option<String> {
     let text = text.trim();
     if text.eq_ignore_ascii_case("Z") {
         return Some("Z".into());
