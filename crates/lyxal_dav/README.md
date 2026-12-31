@@ -22,7 +22,7 @@ servir sans dépendre des agendas, et de tout essayer sans base.
 | `recur` | `expand` : occurrences d'une fenêtre, exceptions appliquées. `overlaps` : recouvrement selon la RFC 4791 §9.9. `expand_alarms`. `series_bounds` : première et dernière date possibles, rangées avec l'objet |
 | `itip` | Invitations (RFC 5546, RFC 6638), sans base ni réseau. `Scheduling::changes` compare deux versions d'un événement et rend les messages à envoyer, les dates touchées pour chaque invité (`Changes::rescheduled`) et le texte à ranger ; `Scheduling::receive` applique un message reçu, sans effet s'il est rejoué ou dépassé ; `Scheduling::proposal` compose une contre-proposition ou son refus (`COUNTER`, `DECLINECOUNTER`) ; `Scheduling::keep_answers` reprend dans un texte reçu les réponses rangées. L'appelant vérifie l'expéditeur |
 | `vcard` | `parse_vcards` (2.1, 3.0, 4.0 ; une carte ou plusieurs) et `parse_vcards_import` (jeu de caractères de chaque ligne) ; `CardFile` (fichier à importer, une carte à la fois) ; `Vcard::render` : la carte en 3.0 ou en 4.0 ; `Vcard::apply` ; `ContactProjection` : nom affiché, organisation, adresses, membres d'un groupe ; `write_vcard` pour les seules cartes créées par le serveur |
-| `jscontact` | JSContact 1.0 ↔ vCard (RFC 9553, 9554, 9555). `CardView::read` : l'objet complet d'une carte, 2.1, 3.0 ou 4.0 ; `public_object` : sans `vCardProps`, `vCardParams` ni `vCardName` ; `edits` : les seules lignes à changer pour que le texte dise l'objet modifié ; `apply_patch` : `PatchObject`, tout ou rien ; `write_card` : carte 4.0 neuve |
+| `jscontact` | JSContact 1.0 ↔ vCard (RFC 9553, 9554, 9555). `CardView::read` : l'objet complet d'une carte, 2.1, 3.0 ou 4.0 ; `public_object` : sans `vCardProps`, `vCardParams` ni `vCardName` ; `edits` : les seules lignes à changer pour que le texte dise l'objet modifié ; `public_edits` : de même, depuis l'objet qu'un client a tiré de `public_object` ; `apply_patch` : `PatchObject`, tout ou rien ; `write_card` : carte 4.0 neuve ; `CardPhotos` : images sorties de l'objet et remises, par `blobId` |
 | `jscalendar` | JSCalendar 2.0 ↔ iCalendar (`draft-ietf-calext-jscalendarbis-25`, `draft-ietf-calext-jscalendar-icalendar-33`). `EventView::read` : un `Event` par `UID`, série et exceptions comprises (`recurrenceOverrides`), ou une exception reçue sans sa série ; `public_object` : sans `iCalendar`, à aucun niveau ; `fixed_dates` : pourquoi l'objet ne dit pas toutes les dates de la série ; `edits` : les seules lignes à changer, exceptions comprises ; `write_event` : agenda neuf d'un seul événement |
 | `json` | Commun aux conversions JSON : `JsonLimits`, `ConvertError` (nom de propriété pour `invalidProperties`, jamais dans un `Debug`), `Blobs` (photos et clés rangées ailleurs ; `NoBlobs` les garde en `data:`) |
 | `xml` | `XmlReader` : éléments, attributs et texte d'un document, noms comparés par espace ; `read_value` garde un élément entier (`XmlValue`), `skip_element` le passe. `XmlWriter::document` et `XmlWriter::fragment`. `XmlLimits` : 1 Mio, 32 niveaux, 20 000 éléments, 64 attributs par élément et 50 000 en tout, 64 espaces de noms, 256 Kio de texte par élément |
@@ -104,6 +104,12 @@ let text = view.card().apply(view.edits(&wanted)?, &Limits::default())?.value;
   lue, défauts compris : une valeur illisible ailleurs ne bloque pas un changement de nom.
 * Le patch d'un client s'applique à `object()`, l'objet complet, jamais à `public_object()` : ce que le client
   n'a pas vu serait effacé.
+* **`CardView::public_edits`** garde ce que le client n'a pas pu voir : lignes sans équivalent, et paramètres des
+  éléments laissés sous leur clé. Si ces paramètres ne peuvent plus s'écrire avec ce qu'il a changé, ceux des seuls
+  éléments inchangés sont gardés, puis aucun.
+* **Images** (`CardPhotos`) : le `blobId` est l'empreinte BLAKE3 des octets et l'identifiant de la fiche ; image
+  remplacée, il ne désigne plus rien. Type reconnu aux premiers octets (JPEG, PNG, GIF, WebP, HEIC, AVIF), jamais cru
+  sur parole ; 768 Kio au plus. Un contenu d'un autre type reste en `data:`.
 * `CardView::edits` porte sur `CardView::card()`, et non sur la carte donnée : une carte 2.1 y est déjà en 4.0.
 * Une ligne que JSContact ne sait pas dire est dans `vCardProps`, signalée (`UnconvertedProperty`). Un
   paramètre ou un groupe contraire à la norme n'est pas dit.
@@ -310,10 +316,15 @@ passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste
 | `ical_merge` (six minutes) | 1,2 million | `jscontact_read`, `jscontact_write` (machine chargée) | 45 000 et 132 000 |
 | `jscalendar_read` (dix minutes) | 0,6 million | `jscalendar_write` (dix minutes, machine chargée) | 0,15 million |
 
+Dix minutes de plus le 31 décembre 2026 sur les quatre cibles JSON, machine chargée, dictionnaire compris : 0,40 et 0,23
+million d'essais pour `jscalendar_read` et `_write`, 20 000 et 53 000 pour `jscontact_read` et `_write`, aucun défaut.
+
 Le hasard ne forme pas les nombres au bout de ce que lit le crate : un premier passage de 2,1 millions
 d'essais n'avait pas vu l'arrêt provoqué par `BYSETPOS=-9223372036854775808`, trouvé à la relecture.
 Un fichier de nombres extrêmes est maintenant parmi les graines, avec un dictionnaire. Ils ont aussitôt
-montré une requête hostile de 0,4 s, corrigée.
+montré une requête hostile de 0,4 s, corrigée. Ils avaient un seul grand nombre par durée, et aucun
+nom à `/` ou `~` : une durée de 2³² − 1 heures et une minute, et un nom échappé, sont passés à travers. Fichier,
+dictionnaire et modèles aléatoires les ont maintenant, et une cible relit ce qu'elle a écrit sous un tel nom.
 
 **Mesures** (version optimisée, 4 cœurs partagés avec d'autres travaux ; 95ᵉ centile, le plus haut
 de trois passages)

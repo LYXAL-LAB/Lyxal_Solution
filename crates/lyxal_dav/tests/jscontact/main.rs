@@ -4,6 +4,7 @@
 
 mod corpus;
 mod edits;
+mod photos;
 mod random;
 mod rfc9555;
 
@@ -116,9 +117,15 @@ fn check(card: &Vcard) {
     let view = view(card);
     let text = card.source().as_str();
     assert!(view.edits(view.object()).unwrap().is_empty(), "{text}");
+    // Ce que le client n'a pas vu revient : rendre tel quel l'objet reçu ne change rien.
+    let seen = view.public_edits(&view.public_object());
+    assert!(seen.is_ok_and(|edits| edits.is_empty()), "{text}");
+    replace_elements(&view);
     // Une ligne que le JSON ne sait pas dire peut en changer une autre.
     let is_whole = |d: &Diagnostic| d.kind != DiagnosticKind::UnconvertedProperty;
-    if diagnostics(card).iter().all(is_whole) {
+    let is_whole = diagnostics(card).iter().all(is_whole);
+    photos::check_photos(card, is_whole);
+    if is_whole {
         recreate(&view);
     }
     for name in [
@@ -195,5 +202,52 @@ fn property(error: &ConvertError) -> String {
         | ConvertError::Unwritable(rejected)
         | ConvertError::UnknownBlob(rejected) => rejected.property().to_string(),
         _ => String::new(),
+    }
+}
+
+/// Remplacer un élément sous sa clé réussit aussi avec ce que le client n'a pas vu.
+fn replace_elements(view: &CardView) {
+    let news = [
+        ("phones", json!({ "number": "+33999" })),
+        ("emails", json!({ "address": "neuf@exemple.test" })),
+        ("onlineServices", json!({ "uri": "https://neuf.test/" })),
+        (
+            "onlineServices",
+            json!({ "service": "Neuf", "user": "zoe" }),
+        ),
+        ("addresses", json!({ "full": "1 rue Neuve" })),
+        ("nicknames", json!({ "name": "Neuf" })),
+        ("notes", json!({ "note": "Neuve" })),
+        ("links", json!({ "uri": "https://neuf.test/" })),
+        (
+            "media",
+            json!({ "kind": "photo", "uri": "https://neuf.test/" }),
+        ),
+        ("titles", json!({ "name": "Neuf" })),
+        ("organizations", json!({ "name": "Neuve" })),
+        (
+            "anniversaries",
+            json!({ "kind": "birth", "date": { "year": 1980 } }),
+        ),
+    ];
+    for (collection, new) in news {
+        let public = view.public_object();
+        let keys = public.get(collection).and_then(Value::as_object);
+        for key in keys.into_iter().flat_map(Object::keys).take(1) {
+            let mut wanted = public.clone();
+            wanted[collection][key] = new.clone();
+            let restored = view.public_edits(&wanted);
+            let plain = || {
+                let mut whole = wanted.clone();
+                let lines = view.object().get("vCardProps").cloned();
+                whole.extend(lines.map(|lines| ("vCardProps".to_string(), lines)));
+                view.edits(&whole)
+            };
+            assert!(
+                restored.is_ok() || plain().is_err(),
+                "{collection}/{key} : {restored:?}\n{}",
+                view.card().source().as_str()
+            );
+        }
     }
 }

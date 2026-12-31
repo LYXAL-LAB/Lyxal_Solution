@@ -4,7 +4,7 @@
 
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-pub(super) fn encode(content: &[u8]) -> String {
+pub(crate) fn encode(content: &[u8]) -> String {
     let mut text = String::with_capacity(content.len().div_ceil(3) * 4);
     for group in content.chunks(3) {
         let byte = |place: usize| u32::from(group.get(place).copied().unwrap_or(0));
@@ -18,7 +18,7 @@ pub(super) fn encode(content: &[u8]) -> String {
     text
 }
 
-pub(super) fn decode(text: &str) -> Option<Vec<u8>> {
+pub(crate) fn decode(text: &str) -> Option<Vec<u8>> {
     let data = text.trim_end_matches('=');
     let mut content = Vec::with_capacity(data.len() / 4 * 3 + 2);
     let (mut bits, mut count) = (0u32, 0u32);

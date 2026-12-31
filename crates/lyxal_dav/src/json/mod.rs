@@ -3,7 +3,7 @@
 //! Règles communes aux conversions JSContact et JSCalendar (écrit pour Lyxal) : bornes, erreurs,
 //! contenus joints, `PatchObject` (RFC 9553 §1.4.3).
 
-mod base64;
+pub(crate) mod base64;
 mod blob;
 mod error;
 mod limits;
