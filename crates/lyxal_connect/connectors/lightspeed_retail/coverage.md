@@ -4,7 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Lightspeed Retail X-Series, version `2026-10` (OpenAPI 3.1.0)
-* Empreinte de la spécification : `sha256:f8a11355746ce399134ad174dc50bdc28b7efa9581acc03603ea8c68d6cea7fa`
+* Empreinte de la spécification : `sha256:a3736933163f6ebb68342177a708b54f818ad9cbff923517a63a8dc0a3422537`
 * Source : https://x-series-api.lightspeedhq.com/reference (blocs OpenAPI de la référence, version 2026-10, lus le 2026-12-31)
 * Licence de la spécification : aucune : non recopiée dans le dépôt (empreinte dans coverage.md)
 * Version du connecteur : `0.1.0`
@@ -240,8 +240,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Version `0.1.1` (spécification `2026-10`) : ajouts ou modifications compatibles.
-* Modifiées : `sale_list`, `store_credit_list`
+Première génération (version `0.1.0`, spécification `2026-10`).
 
 ## Points à relire
 

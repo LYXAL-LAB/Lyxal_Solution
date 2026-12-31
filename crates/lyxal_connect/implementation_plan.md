@@ -6270,7 +6270,28 @@ enrichissement payant et suppression en masse.
 
 **Bilan.** 569 opérations : `smsmode` 29, `la_growth_machine` 63, `systeme_io` 172, `octopush` 47, `batch` 28, `customer_io` 230.
 Chacune a son cas enregistré, rejoué. Un essai du générateur couvre le merge-patch. Six fiches d'essais réels ajoutées
-(B37 à B40, E40, F34). Points non confirmés et décisions : `README.md`, « Connecteurs du lot P12 ».
+(B37 à B40, E40, F34).
+
+**Descriptions tierces.** Aucune n'est versée au dépôt : elles sont gardées dans un dossier de travail hors dépôt. Pour les
+reconstruire, relire les pages publiques, préparer comme ci-dessous, puis lancer `generate.py`. Une page modifiée depuis donne
+des écarts à relire dans `coverage.md`.
+
+| Connecteur | Pages publiques | Préparation avant `generate.py` |
+| :--- | :--- | :--- |
+| `lightspeed_retail` (P10) | `x-series-api.lightspeedhq.com/llms.txt`, puis chaque page `/reference/*.md` | bloc OpenAPI de chaque page réuni ; portées lues dans la ligne « Requires » de la description |
+| `innovorder` (P10) | `developers.innovorder.io/llms-full.txt`, à partir de la section « Authentication » | tables des paramètres et des corps, exemples JSON pour les types ; étiquette = chemin de la page dans `llms.txt` |
+| `smsmode` | `dev.smsmode.com` : `sms/openapi/rest-sms.yml` et `commons/openapi/rest-commons.yml` | deux fichiers réunis |
+| `octopush` | `octopush-api.readme.io/llms.txt`, puis chaque page | bloc OpenAPI de chaque page réuni |
+| `systeme_io` | `developer.systeme.io/llms.txt`, puis chaque page `/reference/*.md` | bloc OpenAPI de chaque page réuni |
+| `batch` | `doc.batch.com/developer/api/cep` | description OpenAPI de l'éditeur |
+| `la_growth_machine` | `docs.lagrowthmachine.com` | description OpenAPI de l'éditeur |
+| `customer_io` | `docs.customer.io/integrations/api/` | description OpenAPI de l'éditeur, API App et Track seulement ; `limit` exigé pour les rangées d'une collection |
+
+La description préparée au lot P10 pour Lightspeed Retail et Innovorder a été perdue avec la machine, puis reconstruite ainsi. La
+génération redonne Lightspeed Retail à l'identique. Pour Innovorder, trois opérations changent : `order_list` exige une `limit` d'au
+moins 1, `external_id_set` accepte un fournisseur nul et `product_list` offre `should_include_vat_and_dates`.
+
+Points non confirmés et décisions : `README.md`, « Connecteurs du lot P12 ».
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 
