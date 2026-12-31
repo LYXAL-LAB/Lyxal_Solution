@@ -294,16 +294,18 @@ impl PersonSessions {
     ///
     /// Une connexion qui échoue est écartée et une autre essayée une fois, dans le même délai.
     pub async fn open(&self, token: &str) -> Result<PersonSession, PersonSessionError> {
-        let started = Instant::now();
+        let end = Instant::now() + self.shared.within;
         let mut failure = PersonSessionError::Timeout;
-        for deadline in [
-            started + self.shared.within / 2,
-            started + self.shared.within,
-        ] {
-            let place = match tokio::time::timeout_at(deadline, self.place()).await {
-                Ok(place) => place?,
-                Err(_) => continue,
+        for last in [false, true] {
+            // Tout le délai restant : abandonner, c'est perdre la connexion qui s'ouvre
+            let Ok(place) = tokio::time::timeout_at(end, self.place()).await else {
+                break;
             };
+            let place = place?;
+            // Le premier jeton présenté laisse la moitié du reste à un second essai
+            let now = Instant::now();
+            let left = end.saturating_duration_since(now);
+            let deadline = if last { end } else { now + left / 2 };
             // Libéré avant sa place en cas d'échec ou d'abandon
             let client = Surreal::clone(&place.0.origin);
             let attempt = client.authenticate(token.to_string());
