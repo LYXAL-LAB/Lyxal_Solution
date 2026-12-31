@@ -2697,7 +2697,7 @@ comparaison n'a été faite. Tout vient de la documentation des éditeurs.
 | 2 | `next_header` | Page suivante lue dans un en-tête (`cursor_param`), pour HubRise — validé le 2026-12-31 (délégation) |
 | 3 | Webhooks | Interrogation seule pour les cinq — validé le 2026-12-31 (délégation) |
 | 4 | Catégorie | `point_of_sale` ajoutée au catalogue |
-| 5 | HubRise | Établissement seulement ; le niveau « compte », qui exige une autre portée, n'est pas repris. Aucune portée par défaut : la personne en choisit une |
+| 5 | HubRise | Établissement seulement ; le niveau « compte », qui exige une autre portée, n'est pas repris. Aucune portée par défaut : la personne en choisit une ; créer un catalogue ou une liste de clients demande la quatrième (`all_catalogs.write`, `all_customer_lists.write`) |
 | 6 | Innovorder | Restaurants, commandes, cartes, stocks, prix et clients. Exclus : utilisateurs et mots de passe, paiement par carte, accès de caisse, remises à zéro, administration de la plateforme |
 | 7 | Lightspeed Restaurant | Sans les réservations de plateforme, les webhooks à mot de passe ni les logiciels hôteliers |
 | 8 | Lightspeed Retail | Sans la facturation des partenaires, les règles distantes, les webhooks ni l'envoi d'images |

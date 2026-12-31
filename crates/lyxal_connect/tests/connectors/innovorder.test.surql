@@ -37,7 +37,7 @@
         AND ($read(200, {})).error.code = "CONNECT_RESPONSE_INVALID" AND ($read(401, {})).error.code = "CONNECT_REMOTE_AUTH_FAILED";
 };
 
--- test: order_changes : premier passage sur la commande la plus récente ; relecture une heure avant le curseur ; page suivante à partir de la dernière date
+-- test: order_changes : premier passage sur la commande la plus récente ; relecture une heure avant le curseur ; page suivante au même départ, plus loin dans le rang
 -- en tant que: runner
 {
     LET $ask = |$given: object, $page: any| fn::connect_op_innovorder_v0_order_changes_request({ input: object::extend({ restaurant_id: "200" }, $given), page: $page, config: {}, account: {}, language: "fr" });
@@ -49,29 +49,34 @@
         AND $next.query.ticketStartDate = "2026-01-03T00:00:00.000Z" AND $next.query.offset = "100";
 };
 
--- test: order_changes : premier passage sans rien signaler ; curseur au plus récent, sur la dernière page seulement ; page d'une seule date suivie par le rang ; ni client ni adresse
+-- test: order_changes : premier passage sans rien signaler ; curseur au plus récent, sur la dernière page seulement ; suite selon data.count, même si une page réunit des versions ; ni client ni adresse
 -- en tant que: runner
 {
     LET $row = |$id: string, $on: string| { omnichannelOrderId: $id, status: "PAID", lastUpdateDate: $on, customer: { firstName: "Camille" }, deliveryAddress: { route: "Camille" } };
-    LET $read = |$given: object, $page: any, $rows: any| fn::connect_op_innovorder_v0_order_changes_response({ response: { status: 200, headers: {}, body: { data: { omnichannelOrders: $rows } } }, input: $given, page: $page, language: "fr" });
+    LET $read = |$given: object, $page: any, $rows: any, $count: any| fn::connect_op_innovorder_v0_order_changes_response({ response: { status: 200, headers: {}, body: { data: { omnichannelOrders: $rows, count: $count } } }, input: $given, page: $page, language: "fr" });
     LET $from = { cursor: "2026-01-02T00:00:00.000Z" };
-    LET $first = $read({}, NONE, [$row("a", "2026-01-05T00:00:00.000Z")]);
-    LET $nothing = $read({}, NONE, []);
-    LET $short = $read($from, NONE, [$row("a", "2026-01-01T23:30:00.000Z"), $row("b", "2026-01-03T00:00:00.000Z")]);
-    LET $full = array::map(array::range(0, 100), |$i| $row(<string> $i, "2026-01-03T00:00:00.000Z"));
-    LET $page = $read($from, NONE, $full);
-    LET $same = $read($from, $page.data.next, $full);
-    LET $quiet = $read($from, NONE, []);
+    LET $first = $read({}, NONE, [$row("a", "2026-01-05T00:00:00.000Z")], 9);
+    LET $nothing = $read({}, NONE, [], 0);
+    LET $short = $read($from, NONE, [$row("a", "2026-01-01T23:30:00.000Z"), $row("b", "2026-01-03T00:00:00.000Z")], 2);
+    -- 201 lignes chez le service, versions d'une même commande réunies dans chaque page
+    LET $page = $read($from, NONE, [$row("a", "2026-01-03T00:00:00.000Z")], 201);
+    LET $bare = $read($from, $page.data.next, [], 201);
+    LET $end = $read($from, $bare.data.next, [$row("c", "2026-01-04T00:00:00.000Z")], 201);
+    LET $exact = $read($from, NONE, [$row("a", "2026-01-03T00:00:00.000Z")], 100);
+    LET $quiet = $read($from, NONE, [], 0);
     RETURN $first.data.output == { items: [], cursor: "2026-01-05T00:00:00.000Z" }
         AND <datetime> $nothing.data.output.cursor > time::now() - 1m
         AND $short.data.output.cursor = "2026-01-03T00:00:00.000Z" AND $short.data.next IS NONE
         AND $short.data.output.items.key == ["a|2026-01-01T23:30:00.000Z", "b|2026-01-03T00:00:00.000Z"]
-        AND $page.data.next == { from: "2026-01-03T00:00:00.000Z", offset: 0, top: "2026-01-03T00:00:00.000Z" } AND $page.data.output.cursor IS NONE
-        AND $same.data.next.offset = 100
+        AND $page.data.next == { from: "2026-01-01T23:00:00.000Z", offset: 100, top: "2026-01-03T00:00:00.000Z" } AND $page.data.output.cursor IS NONE
+        AND $bare.data.next == { from: "2026-01-01T23:00:00.000Z", offset: 200, top: "2026-01-03T00:00:00.000Z" }
+        AND $end.data.next IS NONE AND $end.data.output.cursor = "2026-01-04T00:00:00.000Z"
+        AND $exact.data.next IS NONE AND $exact.data.output.cursor = "2026-01-03T00:00:00.000Z"
         AND $quiet.data.output == { items: [], cursor: "2026-01-02T00:00:00.000Z" }
         AND !string::contains(<string> $short, "Camille")
-        AND ($read($from, NONE, [{ omnichannelOrderId: "a" }])).error.code = "CONNECT_RESPONSE_INVALID"
-        AND ($read($from, NONE, NONE)).error.code = "CONNECT_RESPONSE_INVALID";
+        AND ($read($from, NONE, [{ omnichannelOrderId: "a" }], 1)).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read($from, NONE, NONE, 0)).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read($from, NONE, [], NONE)).error.code = "CONNECT_RESPONSE_INVALID";
 };
 
 -- test: fonctions communes : requête du « qui suis-je » sans entrée ; erreur par statut, sans la phrase du service
