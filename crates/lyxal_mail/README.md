@@ -2322,7 +2322,7 @@ Essais : `tests/it/jmap_push.rs` (neuf types, suites tirées au hasard, requête
 
 | Mesure (1 000 connexions, base RocksDB, binaire optimisé, machine partagée à 4 cœurs) | EventSource | WebSocket |
 | :--- | :-: | :-: |
-| Écriture → notification reçue, 50 écritures par seconde, p50 / p95 / max (objectif p95 500 ms) | 124 / 139 / 219 ms | 127 ms en p50 ; p95 à refaire |
+| Écriture → notification reçue, 50 écritures par seconde, p50 / p95 / max (objectif p95 500 ms) | 124 / 139 / 219 ms | 125 / 138 / 178 ms |
 | Écriture d'un compte, p50 / p95 (19 / 37 ms sans connexion) | 22 / 37 ms | 23 / 40 ms |
 | Nœud au repos, contrôles compris (objectif 5 % d'un cœur ; 0,9 % sans connexion) | 3,8 % | 3,6 % |
 | Mémoire résidente / réservée par connexion (objectif 100 Kio résidents) | 89 / 128 Kio | — / 128 Kio |

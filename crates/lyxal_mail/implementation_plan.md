@@ -1680,7 +1680,7 @@ Taille : environ 3 000 lignes, essais compris.
 * **Aucune session de base gardée par une connexion.** Trouvé par la mesure : SurrealDB refuse la 256e session ouverte sur une même connexion, et toutes les sessions des personnes sortent d'une seule. Les notifications n'en gardent plus ; **IMAP en garde une par connexion** : réglé par le lot « sessions des personnes ».
 * Un message déposé par la personne ne change pas `EmailDelivery` : seule une réception le fait.
 
-**Mesures** (README de `lyxal_mail`, « temps réel JMAP ») : tous les objectifs sont tenus par EventSource (p95 139 ms pour 500, 3,8 % d'un cœur pour 5, 89 Kio pour 100). Vague de 1 000 : toutes ouvertes en 66 à 133 s, une connexion IMAP neuve en 0,5 à 0,7 s au p95 pendant ce temps. Le p95 de WebSocket reste à refaire sur une machine calme.
+**Mesures** (README de `lyxal_mail`, « temps réel JMAP ») : tous les objectifs sont tenus par EventSource (p95 139 ms pour 500, 3,8 % d'un cœur pour 5, 89 Kio pour 100). Vague de 1 000 : toutes ouvertes en 66 à 133 s, une connexion IMAP neuve en 0,5 à 0,7 s au p95 pendant ce temps. WebSocket : p95 138 ms.
 
 ---
 
