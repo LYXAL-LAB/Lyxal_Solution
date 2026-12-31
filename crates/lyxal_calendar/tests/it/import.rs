@@ -258,6 +258,40 @@ async fn an_import_stops_where_it_must_and_goes_on_later() {
     assert_eq!(report.code.as_deref(), Some("CALENDAR_PERMISSION_DENIED"));
 }
 
+/// Un premier import crée la clé de l'organisation pendant que d'autres écrivent à son journal et
+/// dans le même agenda : aucun conflit de transaction ne l'arrête.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_first_import_goes_on_beside_other_writes() {
+    let bench = bench().await;
+    let jean = bench.colleague("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    let file = events(20);
+    let done = CancellationToken::new();
+    let writes = async {
+        for round in 0.. {
+            if done.is_cancelled() {
+                break;
+            }
+            // Ces écritures peuvent perdre, pas l'import
+            let journal =
+                "fn::secrets_audit_write({ tenant: auth_organization:alpha, action: 'essai' })";
+            bench.client.query(journal).await.unwrap();
+            if round < 3 {
+                let agenda = "UPDATE calendar_collection SET updated_at = time::now()";
+                bench.client.query(agenda).await.unwrap();
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        }
+    };
+    let import = async {
+        let seen = import(&bench, &jean, SKIP, file.as_bytes()).await;
+        done.cancel();
+        seen
+    };
+    let (seen, ()) = tokio::join!(import, writes);
+    assert_eq!((seen.state, seen.counts.created), (ImportState::Done, 20));
+}
+
 /// Mémoire du processus, en Mio.
 fn resident() -> u64 {
     let status = std::fs::read_to_string("/proc/self/status").unwrap();

@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 use tokio::time::sleep;
+use tracing_subscriber::fmt::format;
 
 use crate::dav::{Connection, Reply, EVENT, HOST};
 use crate::imip::{meeting, Person, Site, CLIENT, JEAN};
@@ -46,8 +47,23 @@ async fn status(person: &Person, import: &str) -> Value {
     answer(&seen)["data"].clone()
 }
 
+/// Écrit dans la sortie de l'essai le message et le code des avertissements des imports, rien de
+/// plus : un import interrompu ne dit pas pourquoi à la personne.
+fn say_why() {
+    let fields = format::debug_fn(|writer, field, value| match field.name() {
+        "message" | "code" => write!(writer, "{field}={value:?} "),
+        _ => Ok(()),
+    });
+    let _ = tracing_subscriber::fmt()
+        .with_env_filter("off,lyxal_calendar::import=warn,lyxal_contacts::import=warn")
+        .fmt_fields(fields)
+        .with_test_writer()
+        .try_init();
+}
+
 /// Remet un fichier et rend son suivi une fois fini.
 async fn import(person: &Person, path: &str, kind: &str, file: &str) -> Value {
+    say_why();
     let import = accepted(&person.ask("POST", path, kind, file).await);
     for _ in 0..300 {
         let seen = status(person, &import).await;
