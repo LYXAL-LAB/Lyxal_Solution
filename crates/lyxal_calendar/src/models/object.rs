@@ -181,6 +181,19 @@ pub(crate) struct SettledProposals {
     pub(crate) instances: Option<Vec<CalendarDatetime>>,
 }
 
+/// Lu dans le texte par `CalendarText`, à chaque écriture ; jamais supposé.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct ObjectFacts {
+    /// `public`, `private` ou `secret` : la classe la plus restrictive.
+    pub(crate) privacy: String,
+    /// Dates d'origine reçues sans leur série.
+    pub(crate) instances: Vec<String>,
+    /// Début et fin de l'unique occurrence, ou vide.
+    pub(crate) exact: Vec<CalendarDatetime>,
+    pub(crate) created: Option<CalendarDatetime>,
+    pub(crate) updated: Option<CalendarDatetime>,
+}
+
 /// Paramètres de `fn::calendar_object_put`.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct ObjectPutParams {
@@ -194,6 +207,7 @@ pub(crate) struct ObjectPutParams {
     pub(crate) ends_at: CalendarDatetime,
     pub(crate) recurring: bool,
     pub(crate) alarm: bool,
+    pub(crate) facts: ObjectFacts,
     pub(crate) content: CalendarBytes,
     pub(crate) sealed_key: String,
     pub(crate) expected: Vec<ExpectedEntry>,

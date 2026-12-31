@@ -371,6 +371,67 @@ fn projection_defaults_to_the_safest_reading() {
     assert!(!debug.contains("alice") && !debug.contains("uid"));
 }
 
+#[test]
+fn several_classes_or_an_unreadable_one_hide_the_event() {
+    let class = |lines: &str| {
+        let text = object(&format!("BEGIN:VEVENT|UID:1|{lines}END:VEVENT"));
+        project(&read(text.as_bytes()).value).unwrap().class
+    };
+    assert_eq!(class("CLASS:|"), Classification::Private);
+    assert_eq!(class("CLASS;VALUE=BINARY:PUBLIC|"), Classification::Private);
+    assert_eq!(
+        class("CLASS:PUBLIC|CLASS:confidential|"),
+        Classification::Confidential
+    );
+    assert_eq!(
+        class("CLASS:CONFIDENTIAL|CLASS:PUBLIC|"),
+        Classification::Confidential
+    );
+}
+
+/// Dates exactes et exceptions reçues sans leur série.
+#[test]
+fn dates_a_base_can_judge_alone() {
+    let project = |body: &str| project(&read(object(body).as_bytes()).value).unwrap();
+    let event = |body: &str| project(&format!("BEGIN:VEVENT|UID:1|{body}END:VEVENT"));
+    let exact = |body: &str| {
+        let (start, end) = event(body).exact?;
+        Some((start.to_string(), end.to_string()))
+    };
+    let day = |hour: u8| format!("2025-03-05T{hour:02}:00:00Z");
+    let paris = "DTSTART;TZID=Europe/Paris:20250305T100000|DURATION:PT1H|";
+    assert_eq!(exact(paris), Some((day(9), day(10))));
+    assert_eq!(exact("DTSTART:20250305T090000Z|"), Some((day(9), day(9))));
+    for unsure in [
+        "DTSTART:20250305T090000|",
+        "DTSTART;VALUE=DATE:20250305|",
+        "DTSTART;TZID=Inconnu:20250305T090000|",
+        "DTSTART:20250305T090000Z|RRULE:FREQ=DAILY;COUNT=1|",
+        "DTSTART:20250305T090000Z|RECURRENCE-ID:20250305T090000Z|",
+        "",
+    ] {
+        assert_eq!(exact(unsure), None, "{unsure}");
+    }
+    assert!(event(paris).detached.is_empty());
+
+    let date = |at: &str| {
+        format!("BEGIN:VEVENT|UID:1|RECURRENCE-ID;TZID=Europe/Paris:{at}|DTSTART:20250101T000000Z|END:VEVENT|")
+    };
+    let two = date("20250312T100000") + &date("20250305T100000") + &date("20250305T100000");
+    let two = two.trim_end_matches('|');
+    let detached = project(two).detached;
+    let detached: Vec<String> = detached.iter().map(ToString::to_string).collect();
+    assert_eq!(detached, ["2025-03-05T10:00:00", "2025-03-12T10:00:00"]);
+    let series = format!("BEGIN:VEVENT|UID:1|{paris}RRULE:FREQ=WEEKLY|END:VEVENT|{two}");
+    assert!(project(&series).detached.is_empty());
+
+    let dated = event("CREATED:20250101T000000Z|LAST-MODIFIED:20250102T000000Z|");
+    assert_eq!(dated.created.unwrap().to_string(), "2025-01-01T00:00:00Z");
+    assert_eq!(dated.updated.unwrap().to_string(), "2025-01-02T00:00:00Z");
+    let stamped = event("DTSTAMP:20250103T000000Z|LAST-MODIFIED:20250102T000000Z|");
+    assert_eq!(stamped.updated.unwrap().to_string(), "2025-01-03T00:00:00Z");
+}
+
 fn project(calendar: &Calendar) -> Result<CalendarProjection, ResourceError> {
     let zones = ZoneResolver::for_calendar(calendar, &Zone::Utc);
     CalendarProjection::of(calendar, &zones, &mut Budget::default())

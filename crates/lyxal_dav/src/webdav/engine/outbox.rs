@@ -238,7 +238,7 @@ impl DavEngine {
             }
         }
         for calendar in person.calendars {
-            busy.place(calendar.zone.unwrap_or(Zone::Utc));
+            busy.place(calendar.zone.unwrap_or(Zone::Utc), calendar.attending);
             let mut after: Option<String> = None;
             while whole {
                 let last = after.as_deref();

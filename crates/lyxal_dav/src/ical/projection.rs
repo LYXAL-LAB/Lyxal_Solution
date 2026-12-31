@@ -3,16 +3,17 @@
 //! Ce que la base range à côté du texte (écrit pour Lyxal) : aucun titre, lieu ni note.
 
 use super::{
-    model::{Calendar, Component},
+    model::{Calendar, Component, Entry},
     names::{Classification, ComponentKind, Property, Status},
     resource::{check, ResourceError, ResourceKind},
     value::Value,
 };
 use crate::{
-    recur::{series_bounds, SeriesBounds},
+    recur::{outline, Outline, SeriesBounds},
     tz::ZoneResolver,
     Address, Budget,
 };
+use jiff::{civil, tz::Offset, Timestamp};
 use std::fmt;
 
 /// Projection d'une ressource.
@@ -25,6 +26,15 @@ pub struct CalendarProjection {
     pub kind: ResourceKind,
     /// Bornes de la série.
     pub bounds: SeriesBounds,
+    /// Début et fin de son unique occurrence, si elle a un fuseau : sans marge, à la différence des
+    /// bornes, donc à recalculer si la règle du fuseau change.
+    pub exact: Option<(Timestamp, Timestamp)>,
+    /// Dates d'origine des exceptions reçues sans leur série, à l'heure écrite, triées, sans doublon.
+    pub detached: Vec<civil::DateTime>,
+    /// `CREATED` du maître.
+    pub created: Option<Timestamp>,
+    /// `DTSTAMP` du maître, sinon `LAST-MODIFIED`.
+    pub updated: Option<Timestamp>,
     /// Règle, dates ajoutées ou exceptions.
     pub recurring: bool,
     /// N'occupe jamais le temps : tâche, note, ou événement dont chaque occurrence est
@@ -32,8 +42,8 @@ pub struct CalendarProjection {
     pub transparent: bool,
     /// Statut du maître ; `None` s'il est absent ou inconnu.
     pub status: Option<Status>,
-    /// Confidentialité la plus restrictive du maître et des exceptions ; une valeur inconnue vaut
-    /// `PRIVATE` (RFC 5545 §3.8.1.3).
+    /// Confidentialité la plus restrictive du maître et des exceptions ; une valeur inconnue ou
+    /// illisible vaut `PRIVATE` (RFC 5545 §3.8.1.3).
     pub class: Classification,
     /// `SEQUENCE` du maître ; 0 si elle est absente, négative ou illisible.
     pub sequence: i32,
@@ -87,10 +97,20 @@ impl CalendarProjection {
                 )
             })
         };
+        let Outline {
+            bounds,
+            exact,
+            detached,
+        } = outline(calendar, zones, budget);
         let mut projection = Self {
             uid: uid.to_string(),
             kind,
-            bounds: series_bounds(calendar, zones, budget),
+            bounds,
+            exact,
+            detached,
+            created: instant(master, &Property::Created),
+            updated: instant(master, &Property::Dtstamp)
+                .or_else(|| instant(master, &Property::LastModified)),
             recurring: false,
             transparent: kind != ResourceKind::FreeBusy,
             status: master
@@ -126,12 +146,24 @@ fn is_transparent(component: &Component) -> bool {
         .is_some_and(|text| text.trim().eq_ignore_ascii_case("TRANSPARENT"))
 }
 
+/// Plusieurs lignes : la plus restrictive ; une ligne qui n'est pas du texte est illisible.
 fn classification(component: &Component) -> Classification {
-    component
-        .text(&Property::Class)
-        .map_or(Classification::Public, |text| {
-            Classification::parse(text.trim()).unwrap_or(Classification::Private)
-        })
+    let read = |entry: &Entry| {
+        let text = entry
+            .text()
+            .and_then(|text| Classification::parse(text.trim()));
+        text.unwrap_or(Classification::Private)
+    };
+    let all = component.entries_named(&Property::Class).map(read);
+    all.max().unwrap_or(Classification::Public)
+}
+
+/// Date en temps universel, comme l'exige la RFC 5545 pour ces propriétés.
+fn instant(component: &Component, name: &Property) -> Option<Timestamp> {
+    match component.entry(name)?.values().first()? {
+        Value::DateTime(at) if at.utc => Offset::UTC.to_timestamp(at.local).ok(),
+        _ => None,
+    }
 }
 
 fn sequence(component: &Component) -> i32 {

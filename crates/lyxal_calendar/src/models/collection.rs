@@ -15,6 +15,18 @@ pub struct StoredProperty {
     pub value: String,
 }
 
+/// Événements d'un agenda qui occupent sa personne.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "lowercase")]
+pub enum Availability {
+    /// Tous.
+    All,
+    /// Les réunions qu'elle a acceptées, même à titre provisoire.
+    Attending,
+    /// Aucun.
+    None,
+}
+
 /// Agenda vu par une personne.
 #[derive(Clone, SurrealValue)]
 pub struct Calendar {
@@ -34,8 +46,12 @@ pub struct Calendar {
     pub color: Option<String>,
     /// Rang.
     pub sort_order: Option<i64>,
-    /// N'occupe pas le temps.
-    pub transparent: bool,
+    /// Ce qui occupe la personne.
+    pub availability: Availability,
+    /// Montré.
+    pub visible: bool,
+    /// Fuseau choisi par la personne pour l'agenda d'un autre.
+    pub own_timezone: Option<String>,
     /// Rappels allumés par la personne.
     pub reminders: bool,
     /// Propriétés inconnues.
@@ -106,8 +122,10 @@ pub struct CalendarCreateParams {
     pub color: Option<String>,
     /// Rang.
     pub sort_order: Option<i64>,
-    /// N'occupe pas le temps.
-    pub transparent: Option<bool>,
+    /// Ce qui occupe la personne.
+    pub availability: Option<Availability>,
+    /// Montré.
+    pub visible: Option<bool>,
     /// Fuseau IANA.
     pub timezone: Option<String>,
     /// Propriétés inconnues.
@@ -119,8 +137,14 @@ pub struct CalendarCreateParams {
 /// Paramètres de `fn::calendar_collection_update` ; un champ absent est gardé.
 #[derive(Clone, Default, SurrealValue)]
 pub struct CalendarUpdateParams {
-    /// Agenda.
-    pub calendar: String,
+    /// Adresse de l'agenda, ou bien `id`.
+    pub calendar: Option<String>,
+    /// Identifiant : aussi un partage ôté de chez soi, ou jamais ouvert.
+    pub id: Option<String>,
+    /// Agenda d'un autre : faux l'ôte de chez soi.
+    pub subscribed: Option<bool>,
+    /// Agenda d'un autre : fuseau de la personne.
+    pub own_timezone: Option<String>,
     /// Nom affiché.
     pub name: Option<String>,
     /// Description.
@@ -129,8 +153,10 @@ pub struct CalendarUpdateParams {
     pub color: Option<String>,
     /// Rang.
     pub sort_order: Option<i64>,
-    /// N'occupe pas le temps.
-    pub transparent: Option<bool>,
+    /// Ce qui occupe la personne.
+    pub availability: Option<Availability>,
+    /// Montré.
+    pub visible: Option<bool>,
     /// Fuseau IANA.
     pub timezone: Option<String>,
     /// Propriétés inconnues : la liste entière.
@@ -146,6 +172,8 @@ pub struct CalendarUpdateParams {
 pub struct CalendarDeleteParams {
     /// Agenda.
     pub calendar: String,
+    /// Refuser s'il lui reste des objets.
+    pub if_empty: bool,
     /// États attendus.
     pub expected: Vec<ExpectedEntry>,
 }

@@ -601,6 +601,7 @@ impl CalendarDav {
                 ends_at: kept.ends_at,
                 recurring: kept.recurring,
                 alarm: kept.alarm,
+                facts: kept.facts.clone(),
                 content: sealed.content.into(),
                 sealed_key: sealed.sealed_key,
                 expected,
@@ -1209,7 +1210,11 @@ impl DavStore for CalendarDav {
             Ok(expected) => expected,
             Err(refusal) => return Ok(Err(refusal)),
         };
-        let params = CalendarDeleteParams { calendar, expected };
+        let params = CalendarDeleteParams {
+            calendar,
+            if_empty: false,
+            expected,
+        };
         Ok(match self.user.collection_delete(params).await {
             Ok(_) => Ok(()),
             Err(error) => {

@@ -1650,8 +1650,8 @@ d'envoi, JMAP ; `MOVE` ne touche pas au texte et garde ceux de la fiche. Une cla
 
 Un seul format, lisible par `/get` et `/set` sans rien ranger ; la fiche dit lequel des deux derniers c'est. Une série dont la
 règle change garde le même identifiant pour une date d'origine qui existe encore ; une autre répond `notFound`.
-La date est dans le fuseau que `recurrenceId` a dans l'objet JSCalendar (`Etc/UTC` pour un fuseau inconnu) ; deux occurrences à
-la même heure locale lors du retour à l'heure d'hiver ont donc le même, limite du format lui-même : la première est rendue.
+La date est celle qu'écrit le texte, à son heure locale, quel que soit le fuseau ; deux occurrences à
+la même heure lors du retour à l'heure d'hiver ont donc le même, limite du format lui-même : la première est rendue.
 
 **État des événements** : celui du §16.3, plus le numéro `personal_seq` de la personne ; un objet dont seules ses valeurs ont
 changé est « modifié » pour elle seule. **État des agendas** : liste d'identifiants et d'empreintes du §16.3, sur les propriétés du

@@ -33,9 +33,11 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | Table | Contenu |
 | :--- | :--- |
 | `calendar_collection` | agenda : organisation, propriétaire, composants acceptés, fuseau, époque, numéro de modification, compteurs |
-| `calendar_view` | ce qu'une personne en voit : adresse, nom, description, couleur, ordre, transparence, propriétés DAV inconnues |
-| `calendar_object` | événement, tâche ou note : nom, UID, sorte, numéro, taille, bornes de temps |
+| `calendar_view` | ce qu'une personne en voit : adresse, nom, description, couleur, ordre, visibilité, fuseau et disponibilité propres, propriétés DAV inconnues |
+| `calendar_object` | événement, tâche ou note : nom, UID, sorte, numéro, taille, bornes de temps, classe de confidentialité, dates sans série |
 | `calendar_body` | texte iCalendar chiffré par `lyxal_crypto` et sa clé scellée ; la base ne lit ni titre ni lieu |
+| `calendar_announced` | version que les invités ont, chiffrée, quand la réunion a été modifiée sans les prévenir ; compte pour le propriétaire |
+| `calendar_personal` | valeurs propres à une personne sur un événement (JMAP), chiffrées ; comptent pour elle, effacées avec son droit de lire |
 | `calendar_tombstone` | objets supprimés, déplacés ou renommés, par nom (CalDAV) et par identifiant (JMAP) |
 | `calendar_message` | invitation, réponse ou annulation : destinataire (aucun pour un courrier à envoyer, dont l'adresse est dans le texte chiffré), reçu par courrier ou non, sorte, texte chiffré, état de la remise |
 | `calendar_inbox` | réglages de la boîte d'arrivée d'une personne : agenda par défaut, heures de travail chiffrées |
@@ -59,6 +61,13 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
   suppression. Les lignes sans nom suivent la même purge et la même borne. `fn::calendar_account_changes`
   compare tous les agendas d'un compte : déplacé de l'un à l'autre, un objet est modifié. Seuls les
   événements y sont : devenu une tâche ou une note, un événement est supprimé pour ce client.
+* **Lu dans le texte.** À chaque écriture, l'hôte calcule en un seul endroit (`CalendarText`) la classe (la plus
+  restrictive ; inconnue : `private`), les dates reçues sans leur série (1 000 au plus ; au-delà, l'objet est un seul événement) et
+  les dates exactes d'un événement simple. La fonction refuse une écriture qui les oublie. Un fuseau dont la
+  règle change ne décale ces dates qu'à l'écriture suivante ; les bornes de la recherche, elles, ont une marge.
+* **Événement secret** (`CLASS:CONFIDENTIAL`). Pour JMAP il n'existe que chez son propriétaire : secret, il est annoncé
+  supprimé aux autres ; rouvert, créé. CalDAV le montre « Occupé ». Le numéro de l'agenda avance quand il change :
+  un lecteur sait que quelque chose a bougé, jamais quoi.
 * **États attendus.** Une écriture reçoit dans `expected` ce que l'appelant a lu et le relit d'abord ; un
   écart rend `CALENDAR_CHANGED` sans rien écrire.
 * **Suppression d'un agenda.** Il disparaît et son adresse se libère aussitôt ; ses objets sont effacés
@@ -309,7 +318,9 @@ logiciels d'agenda continuent de sonner de leur côté.
 | `fn::calendar_status_open`, `_apply` | événements où noter un échec ; son écriture (worker) |
 | `fn::calendar_inbox_list`, `_get`, `_delete` | boîte d'arrivée |
 | `fn::calendar_changes` | changements depuis un numéro |
-| `fn::calendar_account_list`, `_account_changes`, `fn::calendar_object_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire d'agendas), changements des événements d'un compte page à page, lecture de 500 objets ; un lecteur ne passe que par l'hôte, qui masque les événements privés. `CALENDAR_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms |
+| `fn::calendar_account_list`, `_account_changes`, `fn::calendar_object_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire d'agendas), changements des événements d'un compte page à page, lecture de 500 objets, valeurs personnelles comprises ; un lecteur ne passe que par l'hôte, qui masque les événements privés. `CALENDAR_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms |
+| `fn::calendar_object_scan` | événements légers de plusieurs agendas, par page : dates, classe, dates sans série, sans leur texte |
+| `fn::calendar_personal_set` | valeurs d'une personne sur un événement |
 | `fn::calendar_inbox_settings`, `_set` | agenda par défaut et heures de travail |
 | `fn::calendar_busy_people`, `fn::calendar_busy_texts`, `fn::calendar_busy_availability` | temps occupé et heures de travail d'un collègue (session système) |
 | `fn::calendar_settings_get`, `_set` | limites |

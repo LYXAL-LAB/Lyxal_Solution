@@ -127,6 +127,11 @@ impl CalendarStore {
         self.call_fn("calendar_account_changes", params).await
     }
 
+    /// `fn::calendar_object_scan`.
+    pub async fn object_scan(&self, params: ObjectScanParams) -> Call<EventPage> {
+        self.call_fn("calendar_object_scan", params).await
+    }
+
     /// `fn::calendar_object_put`.
     pub(crate) async fn object_put(&self, params: ObjectPutParams) -> Call<ObjectWritten> {
         self.call_fn_replayed(REPLAY, "calendar_object_put", params)

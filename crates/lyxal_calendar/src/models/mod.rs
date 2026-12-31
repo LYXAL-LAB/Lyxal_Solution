@@ -20,12 +20,13 @@ pub use access::{
 };
 pub use account::{
     Account, AccountCalendar, AccountChanges, AccountChangesParams, AccountListParams,
-    CalendarMark, CalendarReached,
+    CalendarMark, CalendarReached, EventPage, EventRef, EventRow, ObjectScanParams, ScanMark,
 };
 pub use collection::{
-    Calendar, CalendarCreateParams, CalendarDeleteParams, CalendarDeleted, CalendarGetParams,
-    CalendarHomeParams, CalendarListParams, CalendarPage, CalendarSummary, CalendarTransferParams,
-    CalendarTransferred, CalendarUpdateParams, ExpectedEntry, StoredProperty,
+    Availability, Calendar, CalendarCreateParams, CalendarDeleteParams, CalendarDeleted,
+    CalendarGetParams, CalendarHomeParams, CalendarListParams, CalendarPage, CalendarSummary,
+    CalendarTransferParams, CalendarTransferred, CalendarUpdateParams, ExpectedEntry,
+    StoredProperty,
 };
 pub use feed::{
     Feed, FeedAuditParams, FeedAudited, FeedCreated, FeedLevel, FeedListParams, FeedPage,
@@ -48,7 +49,7 @@ pub use object::{
     ObjectListParams, ObjectMoveParams, ObjectPage, ObjectWritten, PersonRef,
 };
 pub(crate) use object::{
-    FoundObject, FoundObjects, ObjectDeleteParams, ObjectPutParams, SettledProposals,
+    FoundObject, FoundObjects, ObjectDeleteParams, ObjectFacts, ObjectPutParams, SettledProposals,
 };
 pub(crate) use reminder::{
     AlarmClaimParams, AlarmCommitParams, AlarmCommitted, AlarmFailParams, AlarmFailed, AlarmPage,

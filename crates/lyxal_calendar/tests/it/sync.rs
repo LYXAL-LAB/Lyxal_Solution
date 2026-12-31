@@ -5,7 +5,8 @@
 use crate::support::{bench, event, Bench, Person};
 use lyxal_calendar::{
     models::{
-        Account, AccountChanges, AccountChangesParams, AccountListParams, CalendarMark, PersonRef,
+        Account, AccountChanges, AccountChangesParams, AccountListParams, CalendarMark, EventRef,
+        PersonRef,
     },
     CalendarStore,
 };
@@ -37,19 +38,30 @@ impl Dice {
     }
 }
 
-/// Ce qu'une lecture entière donne d'un événement : agenda et numéro.
+/// Ce qu'une lecture entière donne d'un événement à marie : agenda, numéro et celui de ses valeurs.
 #[derive(Clone, PartialEq, Eq, Debug, SurrealValue)]
 struct Seen {
     id: RecordId,
+    instance: Option<String>,
+    personal: Option<i64>,
     collection: RecordId,
     seq: i64,
 }
 
 async fn everything(bench: &Bench) -> BTreeMap<String, Seen> {
     let rows: Vec<Seen> = bench
-        .values("SELECT id, collection, seq FROM calendar_object WHERE component = 'VEVENT'")
+        .values(
+            "SELECT id, collection, seq, instance, (SELECT VALUE seq FROM ONLY calendar_personal WHERE object = $parent.id LIMIT 1) AS personal
+             FROM (SELECT id, collection, seq, (instances.key ?? [NONE]) AS instance FROM calendar_object WHERE component = 'VEVENT' AND privacy != 'secret' SPLIT instance)",
+        )
         .await;
-    let keyed = rows.into_iter().map(|row| (format!("{:?}", row.id), row));
+    let keyed = rows.into_iter().map(|row| {
+        let id = EventRef {
+            id: row.id.clone(),
+            instance: row.instance.clone(),
+        };
+        (format!("{id:?}"), row)
+    });
     keyed.collect()
 }
 
@@ -57,6 +69,7 @@ struct Client {
     limit: i64,
     /// Numéro reçu et numéro de départ, par agenda.
     marks: BTreeMap<String, CalendarMark>,
+    personal: i64,
     held: BTreeMap<String, Seen>,
     /// Au milieu d'une suite de pages.
     paging: bool,
@@ -68,6 +81,7 @@ impl Client {
         Self {
             limit,
             marks: BTreeMap::new(),
+            personal: 0,
             held: BTreeMap::new(),
             paging: false,
             reloads: 0,
@@ -84,6 +98,7 @@ impl Client {
             person: Some(person.clone()),
         };
         let accounts = store.account_list(params).await.unwrap();
+        let personal = accounts[0].personal_seq;
         let books = accounts.into_iter().flat_map(|account| account.calendars);
         let (mut known, mut initial, mut seqs) = (Vec::new(), Vec::new(), BTreeMap::new());
         for book in books {
@@ -97,6 +112,7 @@ impl Client {
         let params = AccountChangesParams {
             calendars: known,
             initial,
+            personal: Some(self.personal),
             limit: Some(self.limit),
             person: Some(person),
         };
@@ -109,6 +125,7 @@ impl Client {
                 );
                 // Tout relire : l'état est celui de la liste, prise juste avant
                 self.held = everything(bench).await;
+                self.personal = personal;
                 self.marks = seqs
                     .into_iter()
                     .map(|(key, (id, seq))| {
@@ -166,6 +183,8 @@ impl Client {
             assert!(reached.seq > mark.since, "graine {seed} : sur place");
             mark.since = reached.seq;
         }
+        assert!(answer.personal >= self.personal, "graine {seed}");
+        self.personal = answer.personal;
         if !answer.more {
             for mark in self.marks.values_mut() {
                 mark.base = mark.since;
@@ -180,6 +199,9 @@ impl Client {
 async fn write(bench: &Bench, jean: &Person, dice: &mut Dice, books: usize, rank: usize) -> bool {
     let (book, name) = dice.place(books);
     let address = format!("{book}/{name}");
+    if dice.below(5) == 0 {
+        return note(bench, dice).await;
+    }
     let reply = match dice.below(10) {
         0..=4 => {
             // Même objet modifié, ou un nouveau à une adresse libre
@@ -190,6 +212,22 @@ async fn write(bench: &Bench, jean: &Person, dice: &mut Dice, books: usize, rank
             let uid = uids.into_iter().next();
             let uid = uid.unwrap_or_else(|| format!("u{rank}"));
             let mut text = event(&uid, &format!("N{rank}"));
+            // Dates sans leur série, une à trois
+            if dice.below(4) == 0 {
+                let (start, end) = (text.find("BEGIN:VEVENT"), text.find("END:VCALENDAR"));
+                let one = text[start.unwrap()..end.unwrap()].to_string();
+                let first = dice.below(4);
+                let dates = first..=first + dice.below(3);
+                let dates = dates.map(|day| {
+                    let date = format!("RECURRENCE-ID:2027011{day}T090000Z\r\nSUMMARY");
+                    one.replace("SUMMARY", &date)
+                });
+                text = text.replace(&one, &dates.collect::<String>());
+            }
+            // Secret : marie n'en apprend rien
+            if dice.below(4) == 0 {
+                text = text.replace("SUMMARY", "CLASS:CONFIDENTIAL\r\nSUMMARY");
+            }
             // Tâche : le client n'en sait rien, même si c'était un événement
             if dice.below(4) == 0 {
                 text = text.replace("VEVENT", "VTODO").replace("DTEND", "DUE");
@@ -211,6 +249,25 @@ async fn write(bench: &Bench, jean: &Person, dice: &mut Dice, books: usize, rank
         }
     };
     (200..300).contains(&reply.status)
+}
+
+/// Valeurs de marie sur un événement tiré au sort.
+async fn note(bench: &Bench, dice: &mut Dice) -> bool {
+    let ids: Vec<RecordId> = bench
+        .values("SELECT VALUE id FROM calendar_object WHERE component = 'VEVENT' AND privacy = 'public'")
+        .await;
+    if ids.is_empty() {
+        return false;
+    }
+    let id = &ids[dice.below(ids.len() as u64) as usize];
+    let query = "LET $kept = (SELECT id, seq FROM ONLY calendar_personal WHERE object = $id LIMIT 1);
+        LET $done = fn::calendar_personal_set({ object: <string> $id, personal: <string> ($kept.id ?? type::record('calendar_personal', rand::string(20))), expected: $kept.seq, size: 10,
+            content: <bytes> 'x', sealed_key: 'enc:v2:cle-a:QUJD', person: { identity: 'auth_identity:marie', tenant: 'auth_organization:alpha' } });
+        RETURN $done.error.code ?? 'ok';";
+    let answer = bench.client.query(query).bind(("id", id.clone()));
+    let said: Option<String> = answer.await.unwrap().take(2).unwrap();
+    assert_eq!(said.as_deref(), Some("ok"));
+    true
 }
 
 async fn run(seed: u64) {

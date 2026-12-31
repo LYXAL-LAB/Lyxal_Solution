@@ -2,7 +2,9 @@
 
 //! Comptes d'une personne et leurs changements, par identifiant.
 
-use super::{AccessLevel, CalendarRecordId, PersonRef};
+use super::{
+    AccessLevel, Availability, CalendarDatetime, CalendarRecordId, PersonRef, StoredProperty,
+};
 use lyxal_surreal::SurrealValue;
 use std::fmt;
 
@@ -20,7 +22,9 @@ pub struct Account {
     pub owner: Option<CalendarRecordId>,
     /// Son nom affiché ; rendu à la session de l'hôte seulement.
     pub name: Option<String>,
-    /// Agendas, par date de création.
+    /// Dernier numéro des valeurs personnelles de la personne.
+    pub personal_seq: i64,
+    /// Agendas qui acceptent des événements, par date de création.
     pub calendars: Vec<AccountCalendar>,
 }
 
@@ -45,12 +49,22 @@ pub struct AccountCalendar {
     pub name: String,
     /// Description.
     pub description: Option<String>,
+    /// Couleur (`#RRGGBB` ou `#RRGGBBAA`).
+    pub color: Option<String>,
     /// Rang d'affichage.
     pub sort_order: Option<i64>,
     /// Faux : ôté de chez soi.
     pub subscribed: bool,
     /// Agenda qui reçoit les invitations de la personne.
     pub default: bool,
+    /// Montré.
+    pub visible: bool,
+    /// Fuseau IANA de la personne, sinon de l'agenda.
+    pub timezone: Option<String>,
+    /// Ce qui l'occupe ; rien dans l'agenda d'un autre.
+    pub availability: Availability,
+    /// Autres propriétés, dont les alarmes par défaut.
+    pub properties: Vec<StoredProperty>,
     /// Niveau de la personne.
     pub level: AccessLevel,
     /// Époque des numéros.
@@ -59,8 +73,6 @@ pub struct AccountCalendar {
     pub seq: i64,
     /// Numéro sous lequel des suppressions sont oubliées.
     pub floor: i64,
-    /// Objets.
-    pub object_count: i64,
 }
 
 /// N'écrit ni le nom, ni l'adresse, ni la description.
@@ -93,6 +105,8 @@ pub struct AccountChangesParams {
     pub calendars: Vec<CalendarMark>,
     /// Agendas dont rien n'a été reçu. Avec `calendars` : tous ceux du compte.
     pub initial: Vec<CalendarRecordId>,
+    /// Numéro reçu des valeurs personnelles ; absent : non demandées.
+    pub personal: Option<i64>,
     /// Lignes lues au plus : 1 à 5 000, 500 par défaut.
     pub limit: Option<i64>,
     /// Pour la session de l'hôte.
@@ -108,17 +122,107 @@ pub struct CalendarReached {
     pub seq: i64,
 }
 
+/// Événement JMAP.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, SurrealValue)]
+pub struct EventRef {
+    /// Fiche.
+    pub id: CalendarRecordId,
+    /// Date d'origine, si elle a été reçue sans sa série (`20250305T090000`).
+    pub instance: Option<String>,
+}
+
 /// Changements d'un compte.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct AccountChanges {
     /// Événements arrivés dans le compte.
-    pub created: Vec<CalendarRecordId>,
+    pub created: Vec<EventRef>,
     /// Événements modifiés, renommés ou déplacés dans le compte.
-    pub updated: Vec<CalendarRecordId>,
+    pub updated: Vec<EventRef>,
     /// Événements supprimés, sortis du compte ou devenus autre chose.
-    pub destroyed: Vec<CalendarRecordId>,
+    pub destroyed: Vec<EventRef>,
     /// Agendas qui ont avancé.
     pub reached: Vec<CalendarReached>,
+    /// Numéro atteint des valeurs personnelles.
+    pub personal: i64,
     /// Il en reste : rappeler avec les mêmes `base`.
     pub more: bool,
+}
+
+/// Reprise d'un parcours.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct ScanMark {
+    /// Agenda.
+    pub calendar: CalendarRecordId,
+    /// Numéro déjà rendu.
+    pub seq: i64,
+}
+
+/// Paramètres de `fn::calendar_object_scan`.
+#[derive(Clone, Default, SurrealValue)]
+pub struct ObjectScanParams {
+    /// Agendas, 1 à 1 000.
+    pub calendars: Vec<CalendarRecordId>,
+    /// Début de la période.
+    pub from: Option<CalendarDatetime>,
+    /// Fin de la période.
+    pub until: Option<CalendarDatetime>,
+    /// Seulement ceux qui portent cet `UID`.
+    pub uid: Option<String>,
+    /// `next` de la page d'avant.
+    pub after: Option<ScanMark>,
+    /// Événements au plus : 5 000, valeur par défaut.
+    pub limit: Option<i64>,
+    /// Pour la session de l'hôte.
+    pub person: Option<PersonRef>,
+}
+
+/// Événement sans son texte.
+#[derive(Clone, SurrealValue)]
+pub struct EventRow {
+    /// Identifiant.
+    pub id: CalendarRecordId,
+    /// Agenda.
+    pub collection: CalendarRecordId,
+    /// `UID`.
+    pub uid: String,
+    /// Rien ne commence avant.
+    pub starts_at: CalendarDatetime,
+    /// Rien ne finit après.
+    pub ends_at: CalendarDatetime,
+    /// Répétition.
+    pub recurring: bool,
+    /// Début et fin exacts ; absent : le texte seul les dit.
+    pub exact: Option<Vec<CalendarDatetime>>,
+    /// Dates reçues sans leur série.
+    pub instances: Option<Vec<String>>,
+    /// `public`, `private` ou `secret`.
+    pub privacy: String,
+    /// Création dite par le texte.
+    pub event_created: Option<CalendarDatetime>,
+    /// Modification dite par le texte.
+    pub event_updated: Option<CalendarDatetime>,
+    /// Octets avant chiffrement.
+    pub size: i64,
+    /// Numéro du dernier changement.
+    pub seq: i64,
+}
+
+/// N'écrit pas l'`UID`.
+impl fmt::Debug for EventRow {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("EventRow")
+            .field("id", &self.id)
+            .field("seq", &self.seq)
+            .field("size", &self.size)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Page de `fn::calendar_object_scan`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct EventPage {
+    /// Événements.
+    pub items: Vec<EventRow>,
+    /// Suite ; absente : fini.
+    pub next: Option<ScanMark>,
 }

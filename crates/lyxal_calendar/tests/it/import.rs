@@ -53,6 +53,11 @@ fn imports(bench: &Bench) -> CalendarImports {
     )
 }
 
+/// Importe dans l'agenda de jean, sans rien remplacer.
+pub async fn import_now(bench: &Bench, jean: &Person, file: &[u8]) -> ImportCounts {
+    import(bench, jean, SKIP, file).await.counts
+}
+
 /// Importe pour jean ; le suivi qu'il lit dit la même chose que l'hôte.
 async fn import(bench: &Bench, jean: &Person, options: ImportOptions, file: &[u8]) -> Import {
     let job = job(bench, "jean", options, file).await;
