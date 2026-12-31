@@ -1,0 +1,246 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "label_recovery_request": {
+      "LabelDelivery": {
+        "LabelLinkIndicator": "",
+        "ResendEmailIndicator": ""
+      },
+      "LabelSpecification": {
+        "HTTPUserAgent": "Mozilla/4.5",
+        "LabelImageFormat": {
+          "Code": "ZPL"
+        },
+        "LabelStockSize": {
+          "Height": "6",
+          "Width": "4"
+        }
+      },
+      "Request": {
+        "RequestOption": "Non_Validate",
+        "SubVersion": "1903",
+        "TransactionReference": {
+          "CustomerContext": ""
+        }
+      },
+      "TrackingNumber": "1Z12345E8791315509",
+      "Translate": {
+        "Code": "01",
+        "DialectCode": "US",
+        "LanguageCode": "eng"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/labels/v1/recovery",
+    "query": {},
+    "body_json": {
+      "LabelRecoveryRequest": {
+        "LabelDelivery": {
+          "LabelLinkIndicator": "",
+          "ResendEmailIndicator": ""
+        },
+        "LabelSpecification": {
+          "HTTPUserAgent": "Mozilla/4.5",
+          "LabelImageFormat": {
+            "Code": "ZPL"
+          },
+          "LabelStockSize": {
+            "Height": "6",
+            "Width": "4"
+          }
+        },
+        "Request": {
+          "RequestOption": "Non_Validate",
+          "SubVersion": "1903",
+          "TransactionReference": {
+            "CustomerContext": ""
+          }
+        },
+        "TrackingNumber": "1Z12345E8791315509",
+        "Translate": {
+          "Code": "01",
+          "DialectCode": "US",
+          "LanguageCode": "eng"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "LabelRecoveryResponse": {
+        "Response": {
+          "ResponseStatus": {
+            "Code": "x",
+            "Description": "exemple"
+          },
+          "Alert": [
+            {
+              "Code": "exemple",
+              "Description": "exemple"
+            }
+          ],
+          "TransactionReference": {
+            "CustomerContext": "exemple"
+          }
+        },
+        "ShipmentIdentificationNumber": "exemplexxxxxxxxxxx",
+        "LabelResults": [
+          {
+            "TrackingNumber": "exemplexxxxxxxxxxx",
+            "LabelImage": {
+              "LabelImageFormat": {
+                "Code": "xxxx"
+              },
+              "GraphicImage": "exemple"
+            },
+            "MailInnovationsTrackingNumber": "exemple",
+            "MailInnovationsLabelImage": {
+              "LabelImageFormat": {
+                "Code": "xxxx"
+              },
+              "GraphicImage": "exemple"
+            },
+            "Receipt": {},
+            "Form": {
+              "Image": {
+                "ImageFormat": {
+                  "Code": "xxx"
+                },
+                "GraphicImage": "exemple"
+              }
+            }
+          }
+        ],
+        "CODTurnInPage": {
+          "Image": {
+            "ImageFormat": {
+              "Code": "xxx"
+            },
+            "GraphicImage": "exemple"
+          }
+        },
+        "Form": {
+          "Image": {
+            "ImageFormat": {
+              "Code": "xxx"
+            },
+            "GraphicImage": "exemple"
+          }
+        },
+        "HighValueReport": {
+          "Image": {
+            "ImageFormat": {
+              "Code": "xxx"
+            },
+            "GraphicImage": "exemple"
+          }
+        },
+        "TrackingCandidate": [
+          {
+            "TrackingNumber": "exemplexxxxxxxxxxx",
+            "DestinationPostalCode": "exemple",
+            "DestinationCountryCode": "xx",
+            "PickupDateRange": {
+              "BeginDate": "exemplex",
+              "EndDate": "exemplex"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "LabelRecoveryResponse": {
+      "Response": {
+        "ResponseStatus": {
+          "Code": "x",
+          "Description": "exemple"
+        },
+        "Alert": [
+          {
+            "Code": "exemple",
+            "Description": "exemple"
+          }
+        ],
+        "TransactionReference": {
+          "CustomerContext": "exemple"
+        }
+      },
+      "ShipmentIdentificationNumber": "exemplexxxxxxxxxxx",
+      "LabelResults": [
+        {
+          "TrackingNumber": "exemplexxxxxxxxxxx",
+          "LabelImage": {
+            "LabelImageFormat": {
+              "Code": "xxxx"
+            },
+            "GraphicImage": "exemple"
+          },
+          "MailInnovationsTrackingNumber": "exemple",
+          "MailInnovationsLabelImage": {
+            "LabelImageFormat": {
+              "Code": "xxxx"
+            },
+            "GraphicImage": "exemple"
+          },
+          "Receipt": {},
+          "Form": {
+            "Image": {
+              "ImageFormat": {
+                "Code": "xxx"
+              },
+              "GraphicImage": "exemple"
+            }
+          }
+        }
+      ],
+      "CODTurnInPage": {
+        "Image": {
+          "ImageFormat": {
+            "Code": "xxx"
+          },
+          "GraphicImage": "exemple"
+        }
+      },
+      "Form": {
+        "Image": {
+          "ImageFormat": {
+            "Code": "xxx"
+          },
+          "GraphicImage": "exemple"
+        }
+      },
+      "HighValueReport": {
+        "Image": {
+          "ImageFormat": {
+            "Code": "xxx"
+          },
+          "GraphicImage": "exemple"
+        }
+      },
+      "TrackingCandidate": [
+        {
+          "TrackingNumber": "exemplexxxxxxxxxxx",
+          "DestinationPostalCode": "exemple",
+          "DestinationCountryCode": "xx",
+          "PickupDateRange": {
+            "BeginDate": "exemplex",
+            "EndDate": "exemplex"
+          }
+        }
+      ]
+    }
+  }
+}

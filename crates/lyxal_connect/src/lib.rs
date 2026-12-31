@@ -113,6 +113,7 @@ pub use installer::{
     ReinstallCounts,
 };
 pub use module::{
+    UPS,
     LENGOW,
     release_packages, ConnectModule, EmbeddedPackage, ABBY, ACTIVECAMPAIGN, ACUITY, AGORAPULSE,
     AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO,

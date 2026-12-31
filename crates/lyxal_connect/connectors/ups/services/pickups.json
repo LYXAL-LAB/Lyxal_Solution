@@ -1,0 +1,1962 @@
+{
+  "operations": [
+    {
+      "id": "political_division_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les régions d'un pays",
+        "en": "Pickup Get Political Division1 List"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "countrycode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pickup",
+          "v2409",
+          "countries",
+          "input.countrycode"
+        ],
+        "headers": {
+          "transactionsrc": "lyxal",
+          "transid": "input.trans_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "service_center_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher une agence de dépôt",
+        "en": "Pickup Get Service Center Facilities"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pickup_get_service_center_facilities_request": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Request": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "TransactionReference": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "CustomerContext": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 512
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "PickupPiece": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "OriginAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "StreetAddress": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 73
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "City": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "StateProvince": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "PostalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 8
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "CountryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "OriginSearchCriteria": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "SearchRadius": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 3,
+                                                      "max_length": 3
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "DistanceUnitOfMeasure": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 2,
+                                                      "max_length": 2
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "MaximumLocation": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 3,
+                                                      "max_length": 3
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "DestinationAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "City": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "StateProvince": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "PostalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 8
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "CountryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 3
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "Locale": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 5,
+                              "max_length": 5
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "ProximitySearchIndicator": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "pickup",
+          "v2409",
+          "servicecenterlocations"
+        ],
+        "headers": {
+          "transactionsrc": "lyxal",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "PickupGetServiceCenterFacilitiesRequest": "input.pickup_get_service_center_facilities_request"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "pickup_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Commander un enlèvement",
+        "en": "Pickup Creation"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pickup_creation_request": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Request": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "SubVersion": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 4,
+                                          "max_length": 4
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "TransactionReference": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "CustomerContext": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 512
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "RatePickupIndicator": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "RateChartType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ]
+                      },
+                      "TaxInformationIndicator": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ]
+                      },
+                      "UserLevelDiscountIndicator": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ]
+                      },
+                      "Shipper": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "Account": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "AccountNumber": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 6,
+                                                      "max_length": 10
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "AccountCountryCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 2,
+                                                      "max_length": 2
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "PickupDateInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "CloseTime": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 4,
+                                          "max_length": 4
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "ReadyTime": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "PickupDate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 4,
+                                          "max_length": 4
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "PickupAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "CompanyName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 27
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "ContactName": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 22
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "AddressLine": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 73
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "Room": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 8
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Floor": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 3
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "City": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "StateProvince": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Urbanization": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "PostalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 8
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "CountryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "ResidentialIndicator": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 1
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "PickupPoint": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 11
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "Phone": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "Number": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 25
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "Extension": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 10
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "AlternateAddressIndicator": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "PickupPiece": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "ServiceCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 3,
+                                                "max_length": 3
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "Quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 3
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "DestinationCountryCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 2,
+                                                "max_length": 2
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "ContainerCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 2,
+                                                "max_length": 2
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "TotalWeight": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "Weight": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 6,
+                                          "max_length": 6
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "UnitOfMeasurement": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 3,
+                                          "max_length": 3
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "OverweightIndicator": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ]
+                      },
+                      "TrackingData": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "TrackingNumber": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 18,
+                                                "max_length": 18
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "TrackingDataWithReferenceNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "TrackingNumber": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 18,
+                                          "max_length": 18
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "ReferenceNumber": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "PaymentMethod": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 2
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "SpecialInstruction": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 57
+                            }
+                          }
+                        ]
+                      },
+                      "ReferenceNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 35
+                            }
+                          }
+                        ]
+                      },
+                      "FreightOptions": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "ShipmentServiceOptions": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "OriginLiftGateIndicator": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "DropoffAtUPSFacilityIndicator": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "HoldForPickupIndicator": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "OriginServiceCenterCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 5
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "OriginServiceCountryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "DestinationAddress": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "City": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 50
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "StateProvince": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 50
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "PostalCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 8
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "CountryCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 3
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "ShipmentDetail": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "HazmatIndicator": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "PalletInformation": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "Dimensions": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "is_object"
+                                                              },
+                                                              {
+                                                                "rule": "max_serialized_length",
+                                                                "options": {
+                                                                  "max_length": 65536
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "ServiceCategory": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 2
+                            }
+                          }
+                        ]
+                      },
+                      "CashType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 2
+                            }
+                          }
+                        ]
+                      },
+                      "ShippingLabelsAvailable": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ]
+                      },
+                      "PremierIndicator": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ]
+                      },
+                      "Notification": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "ConfirmationEmailAddress": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "UndeliverableEmailAddress": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "pickupcreation",
+          "v2409",
+          "pickup"
+        ],
+        "headers": {
+          "transactionsrc": "lyxal",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "PickupCreationRequest": "input.pickup_creation_request"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "pickup_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un enlèvement",
+        "en": "Pickup Cancel"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prn": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cancel_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "shipments",
+          "v2409",
+          "pickup",
+          "input.cancel_by"
+        ],
+        "headers": {
+          "prn": "input.prn",
+          "transactionsrc": "lyxal",
+          "transid": "input.trans_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "pickup_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les enlèvements en attente",
+        "en": "Pickup Pending Status"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pickuptype": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shipments",
+          "v2409",
+          "pickup",
+          "input.pickuptype"
+        ],
+        "headers": {
+          "accountnumber": "input.account_number",
+          "transactionsrc": "lyxal",
+          "transid": "input.trans_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "pickup_rate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer le tarif d'un enlèvement",
+        "en": "Pickup Rate"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pickuptype": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pickup_rate_request": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Request": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "RequestOption": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 15
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "SubVersion": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 4,
+                                          "max_length": 4
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "TransactionReference": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "CustomerContext": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 512
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "ShipperAccount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "AccountNumber": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 6,
+                                          "max_length": 10
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "AccountCountryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "PickupAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "AddressLine": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 73
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "City": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "StateProvince": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "PostalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 8
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "CountryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "ResidentialIndicator": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 1
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "AlternateAddressIndicator": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "ServiceDateOption": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "PickupDateInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "CloseTime": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 4,
+                                          "max_length": 4
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "ReadyTime": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 4,
+                                          "max_length": 4
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "PickupDate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 8,
+                                          "max_length": 8
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "RateChartType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ]
+                      },
+                      "TaxInformationIndicator": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ]
+                      },
+                      "UserLevelDiscountIndicator": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "shipments",
+          "v2409",
+          "pickup",
+          "input.pickuptype"
+        ],
+        "headers": {
+          "transactionsrc": "lyxal",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "PickupRateRequest": "input.pickup_rate_request"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    }
+  ]
+}

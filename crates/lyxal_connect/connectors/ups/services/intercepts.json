@@ -1,0 +1,3408 @@
+{
+  "operations": [
+    {
+      "id": "intercept_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une interception",
+        "en": "Request cancellation of a prior intercept request"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9-.]{3,14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 18,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(1Z)[A-Z0-9]{16}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "loc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]+[_]+[A-Z]+$"
+                }
+              }
+            ]
+          },
+          "request_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "WC",
+                    "SC",
+                    "FD",
+                    "AA",
+                    "RS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "requester_contact_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "telephone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "phoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "emailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                            }
+                          }
+                        ]
+                      },
+                      "altTelephone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ]
+                      },
+                      "altPhoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "displayPhoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason_for_return": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AM",
+                    "AN",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "FA",
+                    "KR",
+                    "KS",
+                    "KV"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 8,
+                  "max_length": 8
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}(0[1-9]|1[012])(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "special_instructions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "new_delivery_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "addressNickName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 20
+                            }
+                          }
+                        ]
+                      },
+                      "addressInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 35
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "addressLine3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 35
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 30
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 5,
+                                          "max_length": 16
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^\\d{5}(?:[-\\s]\\d{4})?$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "nameOrCompanyName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "contactName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ]
+                      },
+                      "phoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "emailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "deliveryintercept",
+          "v2",
+          "cancel",
+          "input.tracking_number"
+        ],
+        "query": {
+          "loc": "input.loc"
+        },
+        "headers": {
+          "inquirytype": "U",
+          "platformtype": "XOLT",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "requestType": "input.request_type",
+            "requesterContactInfo": "input.requester_contact_info",
+            "reasonForReturn": "input.reason_for_return",
+            "deliveryDate": "input.delivery_date",
+            "specialInstructions": "input.special_instructions",
+            "newDeliveryAddress": "input.new_delivery_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "intercept_charges_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer le coût d'une interception",
+        "en": "Get charges by inquiry type"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9-.]{3,14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 18,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(1Z)[A-Z0-9]{16}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "loc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]+[_]+[A-Z]+$"
+                }
+              }
+            ]
+          },
+          "client_ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rating_request": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "redirectAddress": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "addressNickName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 2,
+                                                "max_length": 20
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "addressInfo": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "addressLine1": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 50
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "addressLine2": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 35
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "addressLine3": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 35
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "city": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 30
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "state": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 2,
+                                                            "max_length": 2
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^[A-Z]{2}$"
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "postalCode": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 5,
+                                                            "max_length": 16
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^\\d{5}(?:[-\\s]\\d{4})?$"
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "countryCode": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 2,
+                                                            "max_length": 2
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^[A-Z]{2}$"
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "keep"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "nameOrCompanyName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "contactName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "phoneNumber": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 14
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^(\\+)[0-9]{1,13}$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "phoneExt": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^(\\+)[0-9]{1,3}$"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "emailAddress": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "fromAddress": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "addressLine1": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 50
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "addressLine2": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 35
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "addressLine3": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 35
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "city": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 30
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "state": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 2,
+                                                "max_length": 2
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^[A-Z]{2}$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "postalCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 5,
+                                                "max_length": 16
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^\\d{5}(?:[-\\s]\\d{4})?$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "countryCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 2,
+                                                "max_length": 2
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^[A-Z]{2}$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "buildingFloor": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "publicLocationId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "firstName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "lastName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "fullName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "phoneNumber": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 17
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^(\\+)[0-9]{1,16}$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "keep"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "toAddress": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "addressLine1": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 50
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "addressLine2": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 35
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "addressLine3": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 35
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "city": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 30
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "state": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 2,
+                                                "max_length": 2
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^[A-Z]{2}$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "postalCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 5,
+                                                "max_length": 16
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^\\d{5}(?:[-\\s]\\d{4})?$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "countryCode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 2,
+                                                "max_length": 2
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^[A-Z]{2}$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "buildingFloor": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "publicLocationId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "firstName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "lastName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "fullName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "phoneNumber": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 17
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^(\\+)[0-9]{1,16}$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "keep"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "trackInfo": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "interceptOption": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "WC",
+                                                  "SC",
+                                                  "FD",
+                                                  "AA",
+                                                  "RS",
+                                                  "AL"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "deliveryintercept",
+          "v2",
+          "charges",
+          "input.tracking_number"
+        ],
+        "query": {
+          "loc": "input.loc"
+        },
+        "headers": {
+          "inquirytype": "U",
+          "platformtype": "XOLT",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "clientIP": "input.client_ip",
+            "ratingRequest": "input.rating_request"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "intercept_eligibility_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les interceptions possibles d'un colis",
+        "en": "Get eligibility options"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9-.]{3,14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 18,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(1Z)[A-Z0-9]{16}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "loc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]+[_]+[A-Z]+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "deliveryintercept",
+          "v2",
+          "eligibility",
+          "intercept",
+          "input.tracking_number"
+        ],
+        "query": {
+          "loc": "input.loc"
+        },
+        "headers": {
+          "inquirytype": "U",
+          "platformtype": "XOLT",
+          "transid": "input.trans_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "intercept_redirect",
+      "effect": "write",
+      "labels": {
+        "fr": "Livrer un colis à une autre adresse",
+        "en": "Submit a non access point redirect request"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9-.]{3,14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 18,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(1Z)[A-Z0-9]{16}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "loc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]+[_]+[A-Z]+$"
+                }
+              }
+            ]
+          },
+          "request_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "WC",
+                    "SC",
+                    "FD",
+                    "AA",
+                    "RS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "requester_contact_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "telephone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "phoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "emailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                            }
+                          }
+                        ]
+                      },
+                      "altTelephone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ]
+                      },
+                      "altPhoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "displayPhoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason_for_return": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AM",
+                    "AN",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "FA",
+                    "KR",
+                    "KS",
+                    "KV"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 8,
+                  "max_length": 8
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}(0[1-9]|1[012])(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "special_instructions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "new_delivery_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "addressNickName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 20
+                            }
+                          }
+                        ]
+                      },
+                      "addressInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 35
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "addressLine3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 35
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 30
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 5,
+                                          "max_length": 16
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^\\d{5}(?:[-\\s]\\d{4})?$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "nameOrCompanyName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "contactName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ]
+                      },
+                      "phoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "emailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "deliveryintercept",
+          "v2",
+          "redirect",
+          "address",
+          "input.tracking_number"
+        ],
+        "query": {
+          "loc": "input.loc"
+        },
+        "headers": {
+          "inquirytype": "U",
+          "platformtype": "XOLT",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "requestType": "input.request_type",
+            "requesterContactInfo": "input.requester_contact_info",
+            "reasonForReturn": "input.reason_for_return",
+            "deliveryDate": "input.delivery_date",
+            "specialInstructions": "input.special_instructions",
+            "newDeliveryAddress": "input.new_delivery_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "intercept_reschedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Reporter la livraison d'un colis",
+        "en": "Request for a new delivery date"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9-.]{3,14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 18,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(1Z)[A-Z0-9]{16}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "loc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]+[_]+[A-Z]+$"
+                }
+              }
+            ]
+          },
+          "request_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "WC",
+                    "SC",
+                    "FD",
+                    "AA",
+                    "RS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "requester_contact_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "telephone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "phoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "emailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                            }
+                          }
+                        ]
+                      },
+                      "altTelephone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ]
+                      },
+                      "altPhoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "displayPhoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason_for_return": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AM",
+                    "AN",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "FA",
+                    "KR",
+                    "KS",
+                    "KV"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 8,
+                  "max_length": 8
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}(0[1-9]|1[012])(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "special_instructions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "new_delivery_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "addressNickName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 20
+                            }
+                          }
+                        ]
+                      },
+                      "addressInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 35
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "addressLine3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 35
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 30
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 5,
+                                          "max_length": 16
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^\\d{5}(?:[-\\s]\\d{4})?$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "nameOrCompanyName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "contactName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ]
+                      },
+                      "phoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "emailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "deliveryintercept",
+          "v2",
+          "reschedule",
+          "input.tracking_number"
+        ],
+        "query": {
+          "loc": "input.loc"
+        },
+        "headers": {
+          "inquirytype": "U",
+          "platformtype": "XOLT",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "requestType": "input.request_type",
+            "requesterContactInfo": "input.requester_contact_info",
+            "reasonForReturn": "input.reason_for_return",
+            "deliveryDate": "input.delivery_date",
+            "specialInstructions": "input.special_instructions",
+            "newDeliveryAddress": "input.new_delivery_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "intercept_return",
+      "effect": "write",
+      "labels": {
+        "fr": "Faire revenir un colis à l'expéditeur",
+        "en": "Submit a return to sender request"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9-.]{3,14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 18,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(1Z)[A-Z0-9]{16}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "loc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]+[_]+[A-Z]+$"
+                }
+              }
+            ]
+          },
+          "request_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "WC",
+                    "SC",
+                    "FD",
+                    "AA",
+                    "RS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "requester_contact_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "telephone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "phoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "emailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                            }
+                          }
+                        ]
+                      },
+                      "altTelephone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ]
+                      },
+                      "altPhoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "displayPhoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason_for_return": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AM",
+                    "AN",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "FA",
+                    "KR",
+                    "KS",
+                    "KV"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 8,
+                  "max_length": 8
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}(0[1-9]|1[012])(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "special_instructions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "new_delivery_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "addressNickName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 20
+                            }
+                          }
+                        ]
+                      },
+                      "addressInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 35
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "addressLine3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 35
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 30
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 5,
+                                          "max_length": 16
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^\\d{5}(?:[-\\s]\\d{4})?$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "nameOrCompanyName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "contactName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ]
+                      },
+                      "phoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "emailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "deliveryintercept",
+          "v2",
+          "return",
+          "input.tracking_number"
+        ],
+        "query": {
+          "loc": "input.loc"
+        },
+        "headers": {
+          "inquirytype": "U",
+          "platformtype": "XOLT",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "requestType": "input.request_type",
+            "requesterContactInfo": "input.requester_contact_info",
+            "reasonForReturn": "input.reason_for_return",
+            "deliveryDate": "input.delivery_date",
+            "specialInstructions": "input.special_instructions",
+            "newDeliveryAddress": "input.new_delivery_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "intercept_will_call",
+      "effect": "write",
+      "labels": {
+        "fr": "Garder un colis en agence",
+        "en": "Request to hold the package at a UPS facility for pickup"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 14
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9-.]{3,14}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 18,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(1Z)[A-Z0-9]{16}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "loc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]+[_]+[A-Z]+$"
+                }
+              }
+            ]
+          },
+          "request_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "WC",
+                    "SC",
+                    "FD",
+                    "AA",
+                    "RS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "requester_contact_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "telephone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "phoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "emailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 50
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                            }
+                          }
+                        ]
+                      },
+                      "altTelephone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ]
+                      },
+                      "altPhoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 4
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "displayPhoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason_for_return": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AM",
+                    "AN",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "FA",
+                    "KR",
+                    "KS",
+                    "KV"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 8,
+                  "max_length": 8
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}(0[1-9]|1[012])(0[1-9]|[12][0-9]|3[01])$"
+                }
+              }
+            ]
+          },
+          "special_instructions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "new_delivery_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "addressNickName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 20
+                            }
+                          }
+                        ]
+                      },
+                      "addressInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "addressLine1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 50
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "addressLine2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 35
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "addressLine3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 35
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 30
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "state": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 5,
+                                          "max_length": 16
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^\\d{5}(?:[-\\s]\\d{4})?$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 2,
+                                          "max_length": 2
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "nameOrCompanyName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "contactName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 14
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,13}$"
+                            }
+                          }
+                        ]
+                      },
+                      "phoneExt": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(\\+)[0-9]{1,3}$"
+                            }
+                          }
+                        ]
+                      },
+                      "emailAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "deliveryintercept",
+          "v2",
+          "willcall",
+          "input.tracking_number"
+        ],
+        "query": {
+          "loc": "input.loc"
+        },
+        "headers": {
+          "inquirytype": "U",
+          "platformtype": "XOLT",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "requestType": "input.request_type",
+            "requesterContactInfo": "input.requester_contact_info",
+            "reasonForReturn": "input.reason_for_return",
+            "deliveryDate": "input.delivery_date",
+            "specialInstructions": "input.special_instructions",
+            "newDeliveryAddress": "input.new_delivery_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    }
+  ]
+}

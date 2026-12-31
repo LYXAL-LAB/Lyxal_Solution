@@ -1,0 +1,94 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "label_recovery_request": {
+      "LabelDelivery": {
+        "LabelLinkIndicator": "",
+        "ResendEmailIndicator": ""
+      },
+      "LabelSpecification": {
+        "HTTPUserAgent": "Mozilla/4.5",
+        "LabelImageFormat": {
+          "Code": "ZPL"
+        },
+        "LabelStockSize": {
+          "Height": "6",
+          "Width": "4"
+        }
+      },
+      "Request": {
+        "RequestOption": "Non_Validate",
+        "SubVersion": "1903",
+        "TransactionReference": {
+          "CustomerContext": ""
+        }
+      },
+      "TrackingNumber": "1Z12345E8791315509",
+      "Translate": {
+        "Code": "01",
+        "DialectCode": "US",
+        "LanguageCode": "eng"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/labels/v1/recovery",
+    "query": {},
+    "body_json": {
+      "LabelRecoveryRequest": {
+        "LabelDelivery": {
+          "LabelLinkIndicator": "",
+          "ResendEmailIndicator": ""
+        },
+        "LabelSpecification": {
+          "HTTPUserAgent": "Mozilla/4.5",
+          "LabelImageFormat": {
+            "Code": "ZPL"
+          },
+          "LabelStockSize": {
+            "Height": "6",
+            "Width": "4"
+          }
+        },
+        "Request": {
+          "RequestOption": "Non_Validate",
+          "SubVersion": "1903",
+          "TransactionReference": {
+            "CustomerContext": ""
+          }
+        },
+        "TrackingNumber": "1Z12345E8791315509",
+        "Translate": {
+          "Code": "01",
+          "DialectCode": "US",
+          "LanguageCode": "eng"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "response": {
+        "errors": {
+          "0": {
+            "code": "rate_limited"
+          }
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

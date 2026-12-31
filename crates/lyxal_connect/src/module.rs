@@ -560,6 +560,8 @@ pub const SHIPPO: EmbeddedPackage = embedded!("shippo");
 pub const BACK_MARKET: EmbeddedPackage = embedded!("back_market");
 /// Connecteur Lengow (commandes et catalogues des places de marché, lot P11).
 pub const LENGOW: EmbeddedPackage = embedded!("lengow");
+/// Connecteur UPS (envois, étiquettes, tarifs et suivi, lot P11).
+pub const UPS: EmbeddedPackage = embedded!("ups");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -747,6 +749,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     SHIPPO,
     BACK_MARKET,
     LENGOW,
+    UPS,
 ];
 
 /// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux

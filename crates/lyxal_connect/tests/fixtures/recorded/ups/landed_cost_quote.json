@@ -1,0 +1,216 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "trans_id": "exemple",
+    "currency_code": "GBP",
+    "body_trans_id": "325467165",
+    "allow_partial_landed_cost_result": false,
+    "shipment": {
+      "id": "ShipmentID83",
+      "importCountryCode": "GB",
+      "importProvince": "",
+      "shipDate": "",
+      "exportCountryCode": "US",
+      "incoterms": "",
+      "shipmentItems": [
+        {
+          "commodityId": "1",
+          "grossWeight": "",
+          "grossWeightUnit": "",
+          "priceEach": "125",
+          "hsCode": "400932",
+          "quantity": 24,
+          "UOM": "Each",
+          "originCountryCode": "GB",
+          "commodityCurrencyCode": "GBP",
+          "description": ""
+        },
+        {
+          "commodityId": "4",
+          "grossWeight": "",
+          "grossWeightUnit": "",
+          "priceEach": "0.5",
+          "hsCode": "",
+          "quantity": 900,
+          "UOM": "Each",
+          "originCountryCode": "GB",
+          "commodityCurrencyCode": "GBP",
+          "description": "Cord5mm{PK50Yellow/Red"
+        }
+      ],
+      "transModes": "",
+      "transportCost": "",
+      "shipmentType": "Sale"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/landedcost/v1/quotes",
+    "query": {},
+    "body_json": {
+      "currencyCode": "GBP",
+      "transID": "325467165",
+      "allowPartialLandedCostResult": false,
+      "shipment": {
+        "id": "ShipmentID83",
+        "importCountryCode": "GB",
+        "importProvince": "",
+        "shipDate": "",
+        "exportCountryCode": "US",
+        "incoterms": "",
+        "shipmentItems": [
+          {
+            "commodityId": "1",
+            "grossWeight": "",
+            "grossWeightUnit": "",
+            "priceEach": "125",
+            "hsCode": "400932",
+            "quantity": 24,
+            "UOM": "Each",
+            "originCountryCode": "GB",
+            "commodityCurrencyCode": "GBP",
+            "description": ""
+          },
+          {
+            "commodityId": "4",
+            "grossWeight": "",
+            "grossWeightUnit": "",
+            "priceEach": "0.5",
+            "hsCode": "",
+            "quantity": 900,
+            "UOM": "Each",
+            "originCountryCode": "GB",
+            "commodityCurrencyCode": "GBP",
+            "description": "Cord5mm{PK50Yellow/Red"
+          }
+        ],
+        "transModes": "",
+        "transportCost": "",
+        "shipmentType": "Sale"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transid": "exemple",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "shipment": {
+        "currencyCode": "GBP",
+        "id": "ShipmentID83",
+        "brokerageFeeItems": [
+          {
+            "chargeName": "DisbursementFee",
+            "chargeAmount": 19.05
+          },
+          {
+            "chargeName": "EntryPreparationFee",
+            "chargeAmount": 5.6
+          }
+        ],
+        "totalBrokerageFees": 24.65,
+        "totalDuties": 60,
+        "totalCommodityLevelTaxesAndFees": 0,
+        "totalShipmentLevelTaxesAndFees": 0,
+        "totalVAT": 702,
+        "totalDutyandTax": 762,
+        "grandTotal": 786.65,
+        "importCountryCode": "GB",
+        "shipmentItems": [
+          {
+            "commodityId": "1",
+            "commodityDuty": 60,
+            "totalCommodityTaxesAndFees": 0,
+            "commodityVAT": 612,
+            "totalCommodityDutyandTax": 672,
+            "commodityCurrencyCode": "GBP",
+            "isCalculable": true,
+            "hsCode": "4009320090"
+          },
+          {
+            "commodityId": "4",
+            "commodityDuty": 0,
+            "totalCommodityTaxesAndFees": 0,
+            "commodityVAT": 90,
+            "totalCommodityDutyandTax": 90,
+            "commodityCurrencyCode": "GBP",
+            "isCalculable": true,
+            "hsCode": "8546901000"
+          }
+        ]
+      },
+      "alversion": 0,
+      "dpversion": null,
+      "transID": "325467165",
+      "error": null,
+      "perfStats": {
+        "absLayerTime": "139",
+        "fulfillTime": "ThuFeb027:56:53.231-05:002023",
+        "receiptTime": "ThuFeb027:56:53.091-05:002023"
+      }
+    }
+  },
+  "output": {
+    "shipment": {
+      "currencyCode": "GBP",
+      "id": "ShipmentID83",
+      "brokerageFeeItems": [
+        {
+          "chargeName": "DisbursementFee",
+          "chargeAmount": 19.05
+        },
+        {
+          "chargeName": "EntryPreparationFee",
+          "chargeAmount": 5.6
+        }
+      ],
+      "totalBrokerageFees": 24.65,
+      "totalDuties": 60,
+      "totalCommodityLevelTaxesAndFees": 0,
+      "totalShipmentLevelTaxesAndFees": 0,
+      "totalVAT": 702,
+      "totalDutyandTax": 762,
+      "grandTotal": 786.65,
+      "importCountryCode": "GB",
+      "shipmentItems": [
+        {
+          "commodityId": "1",
+          "commodityDuty": 60,
+          "totalCommodityTaxesAndFees": 0,
+          "commodityVAT": 612,
+          "totalCommodityDutyandTax": 672,
+          "commodityCurrencyCode": "GBP",
+          "isCalculable": true,
+          "hsCode": "4009320090"
+        },
+        {
+          "commodityId": "4",
+          "commodityDuty": 0,
+          "totalCommodityTaxesAndFees": 0,
+          "commodityVAT": 90,
+          "totalCommodityDutyandTax": 90,
+          "commodityCurrencyCode": "GBP",
+          "isCalculable": true,
+          "hsCode": "8546901000"
+        }
+      ]
+    },
+    "alversion": 0,
+    "dpversion": null,
+    "transID": "325467165",
+    "error": null,
+    "perfStats": {
+      "absLayerTime": "139",
+      "fulfillTime": "ThuFeb027:56:53.231-05:002023",
+      "receiptTime": "ThuFeb027:56:53.091-05:002023"
+    }
+  }
+}

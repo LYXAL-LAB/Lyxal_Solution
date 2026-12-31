@@ -40,7 +40,7 @@ use lyxal_connect::{
     SAGE_ACTIVE, SALESFORCE, SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHIPPO, SHOPIFY,
     SLACK, SMARTSHEET, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN, SYNCHROTEAM,
     TALEEZ, TALLY, TEAMTAILOR, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
-    TEST_REGION, TEST_SHOP, TEST_STONE, THEFORK, TODOIST, TRELLO, TWILIO, TYPEFORM,
+    TEST_REGION, TEST_SHOP, TEST_STONE, THEFORK, TODOIST, TRELLO, TWILIO, TYPEFORM, UPS,
     URSSAF_TIERS_PRESTATION, VOSFACTURES, WEBFLOW, WEBSTAT, WEDOF, WEEZEVENT,
     WELCOME_TO_THE_JUNGLE, WHATSAPP, WOOCOMMERCE, WORDPRESS, WORKABLE, XERO, YOUSIGN, YUMAN,
     ZENDESK, ZOHO_CRM, ZOOM,
@@ -309,6 +309,7 @@ const HOSTS: &[&str] = &[
     "api.goshippo.com",
     "www.backmarket.fr",
     "api.lengow.io",
+    "onlinetools.ups.com",
     "manager.hubrise.com",
     "api.hubrise.com",
     "api-preprod.innovorder.fr",
@@ -1967,7 +1968,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["lightspeed_restaurant", "innovorder", "hubrise"],
     // Lot P11 : expédition et places de marché (groupes : durée des essais)
     &["shippo", "back_market", "lengow"], //g0
-    &[],                                  //g1
+    &["ups"],                             //g1
     &[],                                  //g2
     &[
         "http",
@@ -2147,6 +2148,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "thefork" => THEFORK,
         "innovorder" => INNOVORDER,
         "hubrise" => HUBRISE,
+        "ups" => UPS,
         "lengow" => LENGOW,
         "back_market" => BACK_MARKET,
         "shippo" => SHIPPO,

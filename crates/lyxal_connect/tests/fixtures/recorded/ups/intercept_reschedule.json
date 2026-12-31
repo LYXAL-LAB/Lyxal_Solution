@@ -1,0 +1,69 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "trans_id": "0a1b9c2d8e3f43",
+    "tracking_number": "1ZA2F8810719086435",
+    "loc": "en_US",
+    "request_type": "FD",
+    "requester_contact_info": {
+      "name": "andreas",
+      "telephone": "+112010000000",
+      "phoneExt": "+1",
+      "emailAddress": "aups@ups.com",
+      "altTelephone": "+19887654321",
+      "altPhoneExt": "+12",
+      "displayPhoneNumber": false
+    },
+    "delivery_date": "20240904"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/deliveryintercept/v2/reschedule/1ZA2F8810719086435",
+    "query": {
+      "loc": "en_US"
+    },
+    "body_json": {
+      "requestType": "FD",
+      "requesterContactInfo": {
+        "name": "andreas",
+        "telephone": "+112010000000",
+        "phoneExt": "+1",
+        "emailAddress": "aups@ups.com",
+        "altTelephone": "+19887654321",
+        "altPhoneExt": "+12",
+        "displayPhoneNumber": false
+      },
+      "deliveryDate": "20240904"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transid": "0a1b9c2d8e3f43",
+      "platformtype": "XOLT",
+      "inquirytype": "U",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transactionId": "ASR1212",
+      "statusCode": "000",
+      "statusMsg": "Success",
+      "success": true,
+      "errors": null,
+      "subStatusCode": ""
+    }
+  },
+  "output": {
+    "transactionId": "ASR1212",
+    "statusCode": "000",
+    "statusMsg": "Success",
+    "success": true,
+    "errors": null,
+    "subStatusCode": ""
+  }
+}

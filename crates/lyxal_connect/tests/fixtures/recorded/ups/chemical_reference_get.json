@@ -1,0 +1,92 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "trans_id": "exemple",
+    "chemical_reference_data_request": {
+      "IDNumber": "UN1088",
+      "ProperShippingName": "Acetal",
+      "ShipperNumber": "Your Shipper Number"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/dangerousgoods/v2409/chemicalreferencedata",
+    "query": {},
+    "body_json": {
+      "ChemicalReferenceDataRequest": {
+        "IDNumber": "UN1088",
+        "ProperShippingName": "Acetal",
+        "ShipperNumber": "Your Shipper Number"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transid": "exemple",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ChemicalReferenceDataResponse": {
+        "Response": {
+          "ResponseStatus": {
+            "Code": "x",
+            "Description": "exemple"
+          },
+          "Alert": [
+            {
+              "Code": "exemple",
+              "Description": "exemple"
+            }
+          ],
+          "TransactionReference": {
+            "CustomerContext": "exemple"
+          }
+        },
+        "ChemicalData": [
+          {
+            "ChemicalDetail": {},
+            "ProperShippingNameDetail": {
+              "ProperShippingName": []
+            },
+            "PackageQuantityLimitDetail": []
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "ChemicalReferenceDataResponse": {
+      "Response": {
+        "ResponseStatus": {
+          "Code": "x",
+          "Description": "exemple"
+        },
+        "Alert": [
+          {
+            "Code": "exemple",
+            "Description": "exemple"
+          }
+        ],
+        "TransactionReference": {
+          "CustomerContext": "exemple"
+        }
+      },
+      "ChemicalData": [
+        {
+          "ChemicalDetail": {},
+          "ProperShippingNameDetail": {
+            "ProperShippingName": []
+          },
+          "PackageQuantityLimitDetail": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,582 @@
+{
+  "operations": [
+    {
+      "id": "document_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un document douanier",
+        "en": "Delete Paperless Document"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shipper_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "paperlessdocuments",
+          "v2",
+          "DocumentId",
+          "ShipperNumber"
+        ],
+        "headers": {
+          "documentid": "input.document_id",
+          "shippernumber": "input.shipper_number",
+          "transactionsrc": "lyxal",
+          "transid": "input.trans_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "document_attach",
+      "effect": "write",
+      "labels": {
+        "fr": "Joindre un document douanier à un envoi",
+        "en": "Paperless Document Push Image"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shipper_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "push_to_image_repository_request": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Request": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "RequestOption": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 1
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "SubVersion": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "TransactionReference": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "CustomerContext": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 512
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "ShipperNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 6,
+                              "max_length": 6
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "FormsHistoryDocumentID": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "DocumentID": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "FormsGroupID": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 26,
+                              "max_length": 26
+                            }
+                          }
+                        ]
+                      },
+                      "ShipmentIdentifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 19
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "ShipmentDateAndTime": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "ShipmentType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "PRQConfirmationNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 9,
+                              "max_length": 30
+                            }
+                          }
+                        ]
+                      },
+                      "TrackingNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "paperlessdocuments",
+          "v2",
+          "image"
+        ],
+        "headers": {
+          "shippernumber": "input.shipper_number",
+          "transactionsrc": "lyxal",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "PushToImageRepositoryRequest": "input.push_to_image_repository_request"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    },
+    {
+      "id": "document_upload",
+      "effect": "write",
+      "labels": {
+        "fr": "Déposer un document douanier",
+        "en": "Upload Paperless Document"
+      },
+      "input": {
+        "fields": {
+          "trans_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shipper_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "upload_request": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Request": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "RequestOption": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 1
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "SubVersion": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "TransactionReference": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "CustomerContext": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 512
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "ShipperNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 6,
+                              "max_length": 6
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "UserCreatedForm": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "UserCreatedFormFileName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 300
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "UserCreatedFormFile": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "max_length",
+                                              "options": {
+                                                "max_length": 4000000
+                                              }
+                                            },
+                                            {
+                                              "rule": "base64",
+                                              "options": {
+                                                "url_safe": false,
+                                                "require_padding": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "UserCreatedFormFileFormat": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 3,
+                                                "max_length": 4
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "UserCreatedFormDocumentType": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 3,
+                                                "max_length": 3
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "paperlessdocuments",
+          "v2",
+          "upload"
+        ],
+        "headers": {
+          "shippernumber": "input.shipper_number",
+          "transactionsrc": "lyxal",
+          "transid": "input.trans_id"
+        },
+        "body": {
+          "json": {
+            "UploadRequest": "input.upload_request"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/response/errors/0/code"
+      }
+    }
+  ]
+}

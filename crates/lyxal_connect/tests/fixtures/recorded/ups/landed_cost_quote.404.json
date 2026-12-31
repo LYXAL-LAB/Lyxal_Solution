@@ -1,0 +1,116 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "trans_id": "exemple",
+    "currency_code": "GBP",
+    "body_trans_id": "325467165",
+    "allow_partial_landed_cost_result": false,
+    "shipment": {
+      "id": "ShipmentID83",
+      "importCountryCode": "GB",
+      "importProvince": "",
+      "shipDate": "",
+      "exportCountryCode": "US",
+      "incoterms": "",
+      "shipmentItems": [
+        {
+          "commodityId": "1",
+          "grossWeight": "",
+          "grossWeightUnit": "",
+          "priceEach": "125",
+          "hsCode": "400932",
+          "quantity": 24,
+          "UOM": "Each",
+          "originCountryCode": "GB",
+          "commodityCurrencyCode": "GBP",
+          "description": ""
+        },
+        {
+          "commodityId": "4",
+          "grossWeight": "",
+          "grossWeightUnit": "",
+          "priceEach": "0.5",
+          "hsCode": "",
+          "quantity": 900,
+          "UOM": "Each",
+          "originCountryCode": "GB",
+          "commodityCurrencyCode": "GBP",
+          "description": "Cord5mm{PK50Yellow/Red"
+        }
+      ],
+      "transModes": "",
+      "transportCost": "",
+      "shipmentType": "Sale"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/landedcost/v1/quotes",
+    "query": {},
+    "body_json": {
+      "currencyCode": "GBP",
+      "transID": "325467165",
+      "allowPartialLandedCostResult": false,
+      "shipment": {
+        "id": "ShipmentID83",
+        "importCountryCode": "GB",
+        "importProvince": "",
+        "shipDate": "",
+        "exportCountryCode": "US",
+        "incoterms": "",
+        "shipmentItems": [
+          {
+            "commodityId": "1",
+            "grossWeight": "",
+            "grossWeightUnit": "",
+            "priceEach": "125",
+            "hsCode": "400932",
+            "quantity": 24,
+            "UOM": "Each",
+            "originCountryCode": "GB",
+            "commodityCurrencyCode": "GBP",
+            "description": ""
+          },
+          {
+            "commodityId": "4",
+            "grossWeight": "",
+            "grossWeightUnit": "",
+            "priceEach": "0.5",
+            "hsCode": "",
+            "quantity": 900,
+            "UOM": "Each",
+            "originCountryCode": "GB",
+            "commodityCurrencyCode": "GBP",
+            "description": "Cord5mm{PK50Yellow/Red"
+          }
+        ],
+        "transModes": "",
+        "transportCost": "",
+        "shipmentType": "Sale"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transid": "exemple",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "response": {
+        "errors": {
+          "0": {
+            "code": "not_found"
+          }
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

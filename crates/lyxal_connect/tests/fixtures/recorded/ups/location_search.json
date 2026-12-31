@@ -1,0 +1,325 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "req_option": "x",
+    "locator_request": {
+      "Request": {
+        "TransactionReference": {
+          "CustomerContext": ""
+        },
+        "RequestAction": "Locator"
+      },
+      "OriginAddress": {
+        "AddressKeyFormat": {
+          "AddressLine": "123 Fork rd",
+          "PoliticalDivision2": "Atlanta",
+          "PoliticalDivision1": "PE",
+          "PostcodePrimaryLow": "30005",
+          "PostcodeExtendedLow": "30005",
+          "CountryCode": "US"
+        },
+        "MaximumListSize": "10"
+      },
+      "Translate": {
+        "LanguageCode": "ENG",
+        "Locale": "en_US"
+      },
+      "UnitOfMeasurement": {
+        "Code": "MI"
+      },
+      "LocationSearchCriteria": {
+        "SearchOption": [
+          {
+            "OptionType": {
+              "Code": "01"
+            },
+            "OptionCode": {
+              "Code": "001"
+            },
+            "Relation": {
+              "Code": "01"
+            }
+          },
+          {
+            "OptionType": {
+              "Code": "01"
+            },
+            "OptionCode": [
+              {
+                "Code": "001"
+              },
+              {
+                "Code": "001"
+              }
+            ],
+            "Relation": {
+              "Code": "01"
+            }
+          }
+        ],
+        "MaximumListSize": "10",
+        "SearchRadius": "75",
+        "ServiceSearch": {
+          "Time": "1030",
+          "ServiceCode": {
+            "Code": "01"
+          }
+        }
+      },
+      "SortCriteria": {
+        "SortType": "01"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/locations/v3/search/availabilities/x",
+    "query": {},
+    "body_json": {
+      "LocatorRequest": {
+        "Request": {
+          "TransactionReference": {
+            "CustomerContext": ""
+          },
+          "RequestAction": "Locator"
+        },
+        "OriginAddress": {
+          "AddressKeyFormat": {
+            "AddressLine": "123 Fork rd",
+            "PoliticalDivision2": "Atlanta",
+            "PoliticalDivision1": "PE",
+            "PostcodePrimaryLow": "30005",
+            "PostcodeExtendedLow": "30005",
+            "CountryCode": "US"
+          },
+          "MaximumListSize": "10"
+        },
+        "Translate": {
+          "LanguageCode": "ENG",
+          "Locale": "en_US"
+        },
+        "UnitOfMeasurement": {
+          "Code": "MI"
+        },
+        "LocationSearchCriteria": {
+          "SearchOption": [
+            {
+              "OptionType": {
+                "Code": "01"
+              },
+              "OptionCode": {
+                "Code": "001"
+              },
+              "Relation": {
+                "Code": "01"
+              }
+            },
+            {
+              "OptionType": {
+                "Code": "01"
+              },
+              "OptionCode": [
+                {
+                  "Code": "001"
+                },
+                {
+                  "Code": "001"
+                }
+              ],
+              "Relation": {
+                "Code": "01"
+              }
+            }
+          ],
+          "MaximumListSize": "10",
+          "SearchRadius": "75",
+          "ServiceSearch": {
+            "Time": "1030",
+            "ServiceCode": {
+              "Code": "01"
+            }
+          }
+        },
+        "SortCriteria": {
+          "SortType": "01"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "LocatorResponse": {
+        "Response": {
+          "TransactionReference": {
+            "CustomerContext": "exemple",
+            "XpciVersion": "xxxxxx"
+          },
+          "ResponseStatusCode": "x",
+          "ResponseStatusDescription": "exemple",
+          "Error": {
+            "ErrorSeverity": "exemple",
+            "ErrorCode": "exemple",
+            "ErrorDescription": "exemple",
+            "MinimumRetrySeconds": "x",
+            "ErrorLocation": [],
+            "ErrorDigest": []
+          }
+        },
+        "Geocode": {
+          "Latitude": "exemple",
+          "Longitude": "exemple"
+        },
+        "SearchResults": {
+          "GeocodeCandidate": [
+            {
+              "AddressKeyFormat": {
+                "AddressLine": "exemple",
+                "PoliticalDivision2": "exemple",
+                "PoliticalDivision1": "exemple",
+                "PostcodePrimaryLow": "exemple",
+                "CountryCode": "exemple"
+              },
+              "Geocode": {
+                "Latitude": "exemple",
+                "Longitude": "exemple"
+              }
+            }
+          ],
+          "Disclaimer": "exemple",
+          "DropLocation": [
+            {
+              "LocationID": "exemple",
+              "OriginOrDestination": "xx",
+              "IVR": {
+                "PhraseID": "exemple"
+              },
+              "Geocode": {
+                "Latitude": "exemple",
+                "Longitude": "exemple"
+              },
+              "AddressKeyFormat": {
+                "AddressLine": "exemple",
+                "PoliticalDivision2": "exemple",
+                "PoliticalDivision1": "exemple",
+                "PostcodePrimaryLow": "exemple",
+                "CountryCode": "exemple"
+              },
+              "PhoneNumber": [],
+              "LocationAttribute": [],
+              "Distance": {
+                "Value": "x",
+                "UnitOfMeasurement": {
+                  "Code": "exemple"
+                }
+              },
+              "Timezone": "exemple"
+            }
+          ],
+          "AvailableLocationAttributes": [
+            {
+              "OptionType": {
+                "Code": "exemple",
+                "Description": "exemple"
+              },
+              "OptionCode": []
+            }
+          ],
+          "ActiveAvailableAccessPointIndicator": "exemple"
+        },
+        "AllowAllConfidenceLevels": "xxxx"
+      }
+    }
+  },
+  "output": {
+    "LocatorResponse": {
+      "Response": {
+        "TransactionReference": {
+          "CustomerContext": "exemple",
+          "XpciVersion": "xxxxxx"
+        },
+        "ResponseStatusCode": "x",
+        "ResponseStatusDescription": "exemple",
+        "Error": {
+          "ErrorSeverity": "exemple",
+          "ErrorCode": "exemple",
+          "ErrorDescription": "exemple",
+          "MinimumRetrySeconds": "x",
+          "ErrorLocation": [],
+          "ErrorDigest": []
+        }
+      },
+      "Geocode": {
+        "Latitude": "exemple",
+        "Longitude": "exemple"
+      },
+      "SearchResults": {
+        "GeocodeCandidate": [
+          {
+            "AddressKeyFormat": {
+              "AddressLine": "exemple",
+              "PoliticalDivision2": "exemple",
+              "PoliticalDivision1": "exemple",
+              "PostcodePrimaryLow": "exemple",
+              "CountryCode": "exemple"
+            },
+            "Geocode": {
+              "Latitude": "exemple",
+              "Longitude": "exemple"
+            }
+          }
+        ],
+        "Disclaimer": "exemple",
+        "DropLocation": [
+          {
+            "LocationID": "exemple",
+            "OriginOrDestination": "xx",
+            "IVR": {
+              "PhraseID": "exemple"
+            },
+            "Geocode": {
+              "Latitude": "exemple",
+              "Longitude": "exemple"
+            },
+            "AddressKeyFormat": {
+              "AddressLine": "exemple",
+              "PoliticalDivision2": "exemple",
+              "PoliticalDivision1": "exemple",
+              "PostcodePrimaryLow": "exemple",
+              "CountryCode": "exemple"
+            },
+            "PhoneNumber": [],
+            "LocationAttribute": [],
+            "Distance": {
+              "Value": "x",
+              "UnitOfMeasurement": {
+                "Code": "exemple"
+              }
+            },
+            "Timezone": "exemple"
+          }
+        ],
+        "AvailableLocationAttributes": [
+          {
+            "OptionType": {
+              "Code": "exemple",
+              "Description": "exemple"
+            },
+            "OptionCode": []
+          }
+        ],
+        "ActiveAvailableAccessPointIndicator": "exemple"
+      },
+      "AllowAllConfidenceLevels": "xxxx"
+    }
+  }
+}

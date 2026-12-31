@@ -1,0 +1,250 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "pickup_creation_request": {
+      "RatePickupIndicator": "N",
+      "Shipper": {
+        "Account": {
+          "AccountNumber": "ShipperNumber",
+          "AccountCountryCode": "US"
+        }
+      },
+      "PickupDateInfo": {
+        "CloseTime": "1400",
+        "ReadyTime": "0500",
+        "PickupDate": "20221214"
+      },
+      "PickupAddress": {
+        "CompanyName": "Pickup Proxy",
+        "ContactName": "Pickup Manager",
+        "AddressLine": "123 Main Street",
+        "Room": "R01",
+        "Floor": "2",
+        "City": "Allendale",
+        "StateProvince": "NJ",
+        "Urbanization": "",
+        "PostalCode": "07401",
+        "CountryCode": "US",
+        "ResidentialIndicator": "Y",
+        "PickupPoint": "Lobby",
+        "Phone": {
+          "Number": "5555555555",
+          "Extension": "911"
+        }
+      },
+      "AlternateAddressIndicator": "Y",
+      "PickupPiece": [
+        {
+          "ServiceCode": "001",
+          "Quantity": "27",
+          "DestinationCountryCode": "US",
+          "ContainerCode": "01"
+        },
+        {
+          "ServiceCode": "012",
+          "Quantity": "4",
+          "DestinationCountryCode": "US",
+          "ContainerCode": "01"
+        }
+      ],
+      "TotalWeight": {
+        "Weight": "5.5",
+        "UnitOfMeasurement": "LBS"
+      },
+      "OverweightIndicator": "N",
+      "PremierIndicator": "N",
+      "PaymentMethod": "01",
+      "SpecialInstruction": "Test ",
+      "ReferenceNumber": "CreatePickupRef"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/pickupcreation/v2409/pickup",
+    "query": {},
+    "body_json": {
+      "PickupCreationRequest": {
+        "RatePickupIndicator": "N",
+        "Shipper": {
+          "Account": {
+            "AccountNumber": "ShipperNumber",
+            "AccountCountryCode": "US"
+          }
+        },
+        "PickupDateInfo": {
+          "CloseTime": "1400",
+          "ReadyTime": "0500",
+          "PickupDate": "20221214"
+        },
+        "PickupAddress": {
+          "CompanyName": "Pickup Proxy",
+          "ContactName": "Pickup Manager",
+          "AddressLine": "123 Main Street",
+          "Room": "R01",
+          "Floor": "2",
+          "City": "Allendale",
+          "StateProvince": "NJ",
+          "Urbanization": "",
+          "PostalCode": "07401",
+          "CountryCode": "US",
+          "ResidentialIndicator": "Y",
+          "PickupPoint": "Lobby",
+          "Phone": {
+            "Number": "5555555555",
+            "Extension": "911"
+          }
+        },
+        "AlternateAddressIndicator": "Y",
+        "PickupPiece": [
+          {
+            "ServiceCode": "001",
+            "Quantity": "27",
+            "DestinationCountryCode": "US",
+            "ContainerCode": "01"
+          },
+          {
+            "ServiceCode": "012",
+            "Quantity": "4",
+            "DestinationCountryCode": "US",
+            "ContainerCode": "01"
+          }
+        ],
+        "TotalWeight": {
+          "Weight": "5.5",
+          "UnitOfMeasurement": "LBS"
+        },
+        "OverweightIndicator": "N",
+        "PremierIndicator": "N",
+        "PaymentMethod": "01",
+        "SpecialInstruction": "Test ",
+        "ReferenceNumber": "CreatePickupRef"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "PickupCreationResponse": {
+        "Response": {
+          "ResponseStatus": {
+            "Code": "1",
+            "Description": "Success"
+          },
+          "Alert": [
+            {
+              "Code": "string",
+              "Description": "string"
+            }
+          ],
+          "TransactionReference": {
+            "CustomerContext": "string"
+          }
+        },
+        "PRN": "stringstrin",
+        "WeekendServiceTerritory": {
+          "SatWST": "s",
+          "SunWST": "s"
+        },
+        "WeekendServiceTerritoryIndicator": "s",
+        "RateStatus": {
+          "Code": "st",
+          "Description": "string"
+        },
+        "RateResult": {
+          "Disclaimer": {
+            "Code": "st",
+            "Description": "string"
+          },
+          "RateType": "st",
+          "CurrencyCode": "str",
+          "ChargeDetail": [
+            {
+              "ChargeCode": "s",
+              "ChargeDescription": "string",
+              "ChargeAmount": "stringst",
+              "IncentedAmount": "stringst",
+              "TaxAmount": "stringst"
+            }
+          ],
+          "TaxCharges": [
+            {
+              "Type": "str",
+              "MonetaryValue": "stringst"
+            }
+          ],
+          "TotalTax": "stringst",
+          "GrandTotalOfAllCharge": "stringst",
+          "GrandTotalOfAllIncentedCharge": "string",
+          "PreTaxTotalCharge": "stringst",
+          "PreTaxTotalIncentedCharge": "string"
+        }
+      }
+    }
+  },
+  "output": {
+    "PickupCreationResponse": {
+      "Response": {
+        "ResponseStatus": {
+          "Code": "1",
+          "Description": "Success"
+        },
+        "Alert": [
+          {
+            "Code": "string",
+            "Description": "string"
+          }
+        ],
+        "TransactionReference": {
+          "CustomerContext": "string"
+        }
+      },
+      "PRN": "stringstrin",
+      "WeekendServiceTerritory": {
+        "SatWST": "s",
+        "SunWST": "s"
+      },
+      "WeekendServiceTerritoryIndicator": "s",
+      "RateStatus": {
+        "Code": "st",
+        "Description": "string"
+      },
+      "RateResult": {
+        "Disclaimer": {
+          "Code": "st",
+          "Description": "string"
+        },
+        "RateType": "st",
+        "CurrencyCode": "str",
+        "ChargeDetail": [
+          {
+            "ChargeCode": "s",
+            "ChargeDescription": "string",
+            "ChargeAmount": "stringst",
+            "IncentedAmount": "stringst",
+            "TaxAmount": "stringst"
+          }
+        ],
+        "TaxCharges": [
+          {
+            "Type": "str",
+            "MonetaryValue": "stringst"
+          }
+        ],
+        "TotalTax": "stringst",
+        "GrandTotalOfAllCharge": "stringst",
+        "GrandTotalOfAllIncentedCharge": "string",
+        "PreTaxTotalCharge": "stringst",
+        "PreTaxTotalIncentedCharge": "string"
+      }
+    }
+  }
+}

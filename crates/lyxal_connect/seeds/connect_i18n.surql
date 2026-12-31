@@ -5232,3 +5232,23 @@ IF !record::exists(i18n_translation:["connect.lengow.orders_polled", "fr", "inst
 IF !record::exists(i18n_translation:["connect.lengow.orders_polled", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.lengow.orders_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lengow.orders_polled⟩, locale: i18n_locale:⟨en⟩, text: "Lengow order created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande Lengow nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.ups.name⟩) THEN (
+    CREATE i18n_key:⟨connect.ups.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "ups.name", full_key: "connect.ups.name", description: "Nom du connecteur ups", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ups.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ups.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ups.name⟩, locale: i18n_locale:⟨fr⟩, text: "UPS", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("UPS"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ups.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ups.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ups.name⟩, locale: i18n_locale:⟨en⟩, text: "UPS", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("UPS"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.ups.description⟩) THEN (
+    CREATE i18n_key:⟨connect.ups.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "ups.description", full_key: "connect.ups.description", description: "Description du connecteur ups", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ups.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ups.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ups.description⟩, locale: i18n_locale:⟨fr⟩, text: "Expédition par UPS : étiquettes, tarifs et délais, suivi, enlèvements, points de retrait, documents douaniers et interception", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Expédition par UPS : étiquettes, tarifs et délais, suivi, enlèvements, points de retrait, documents douaniers et interception"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ups.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ups.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ups.description⟩, locale: i18n_locale:⟨en⟩, text: "Shipping through UPS: labels, rates and transit times, tracking, pickups, access points, customs documents and intercept", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Expédition par UPS : étiquettes, tarifs et délais, suivi, enlèvements, points de retrait, documents douaniers et interception"), created_at: time::now(), updated_at: time::now() }
+) END;
