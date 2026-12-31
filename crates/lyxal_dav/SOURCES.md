@@ -98,7 +98,7 @@ dont les exemples sont dans `tests/jscontact/rfc9555.rs`. Comparée à la lectur
 | Traduction d'une propriété | la première langue du nom seulement | chaque langue |
 | Étiquette d'Apple | rendue telle quelle (`_$!<Mobile>!$_`) | sans son habillage |
 
-La lecture en JSCalendar (`src/jscalendar/`) est écrite d'après `draft-ietf-calext-jscalendarbis-25` et
+La conversion JSCalendar (`src/jscalendar/`) est écrite d'après `draft-ietf-calext-jscalendarbis-25` et
 `draft-ietf-calext-jscalendar-icalendar-33`, dont les exemples sont dans `tests/jscalendar/draft33.rs`, et
 la RFC 7265 (jCal). Les dates viennent de `src/recur/`.
 

@@ -9,7 +9,6 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 20f-2 — JSCalendar | JSCalendar 2.0 → iCalendar : écriture en éditions ciblées, exceptions d'une série, événement neuf ; plan `crates/lyxal_calendar/implementation_plan.md` §15 | Brouillons `jscalendarbis` et `jscalendar-icalendar` | 20e |
 | 21 — Durcissement et conformité | Fuzzing d'une heure par cible, suites de conformité (CalDAVTester, `caldav-server-tester`, litmus en outils externes) | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Audit `lyxal-audit`, documents définitifs | — | lot 21, moyens P11 |
 
