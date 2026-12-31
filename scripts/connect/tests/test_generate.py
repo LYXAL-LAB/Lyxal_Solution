@@ -2132,6 +2132,22 @@ class LotCM1(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_oauth_token_in_its_own_header(self):
+        """Jeton OAuth 2.0 posé dans un en-tête propre (HubRise) : le cas attend le jeton, pas une clé."""
+        settings = SETTINGS.replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "oauth2_code", apply = "api_key_header", header = "x-access-token", '
+            'authorize_url = "https://api.essai.lyxal.test/authorize", token_url = "https://api.essai.lyxal.test/token", '
+            'client_auth = "client_secret_basic", pkce = "none", scope_separator = " ", default_scopes = [], offered_scopes = [] },\n]\n\n'
+            '[cases]\nauth = "oauth2_code"\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["connection"], "oauth")
+            self.assertEqual(case["request"]["headers"]["x-access-token"], "jeton-essai")
+        finally:
+            workspace.close()
+
     def test_session_cases_carry_parts_and_the_login_call(self):
         body = 'body = { json = { public_key = "secret.public_key", secret = { key = "secret.secret_key", account = "config.account", kind = { "$value" = "api" } } } }'
         workspace = Workspace(MINIMAL, self.session_settings(body, 'expires_at = "/data/expires_at"'))

@@ -6092,8 +6092,9 @@ class Generator:
             secret = TEST_SECRET["session" if auth["kind"] == "session" else "bearer"]
             headers["authorization"] = (auth.get("token_template") or "Bearer {token}").replace("{token}", secret)
         elif auth["apply"] == "api_key_header":
-            # Moyen session appliqué dans un en-tête propre (token de Beds24) : jeton de session
-            headers[auth["header"]] = TEST_SECRET["session" if auth["kind"] == "session" else "api_key"]
+            # Jeton posé dans un en-tête propre : moyen session (Beds24), OAuth 2.0 (HubRise)
+            secret = "session" if auth["kind"] == "session" else "bearer" if auth["kind"].startswith("oauth2_") else "api_key"
+            headers[auth["header"]] = TEST_SECRET[secret]
         elif auth["apply"] == "basic":
             headers["authorization"] = "Basic " + base64.b64encode(":".join(TEST_BASIC).encode()).decode()
         if auth["apply"] != "none":
