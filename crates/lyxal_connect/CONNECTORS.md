@@ -294,6 +294,10 @@ Options de la pagination (lot F1) :
   (`x-cursor-next` de HubRise), à la place de `next`. Nom en minuscules, jamais un en-tête du transport,
   `set-cookie`, ni un nom qui contient `token`. Absent ou vide : fin de la liste. Plus de 2 048 caractères,
   caractère non imprimable, ou curseur égal à celui de la page lue : `CONNECT_RESPONSE_INVALID`.
+* **Curseur qui n'avance pas** (`next` de `cursor_param` et de `page_token`, lot P11) : un curseur égal à
+  celui de la page lue rend `CONNECT_RESPONSE_INVALID`, comme pour `next_header`, au lieu de faire
+  tourner l'appelant en rond. Deux fins normales restent : `has_more` faux, et page vide (service qui
+  rend encore le curseur du dernier élément, forme possible chez Sellsy).
 * **`stop_on_empty: true`** (`cursor_param`, `page_token`, `next_url`) : pour les services qui rendent
   encore un jeton ou une adresse sur la dernière page (HelloAsso `continuationToken`, Mailgun
   `paging.next`). Aucune suite après une page
