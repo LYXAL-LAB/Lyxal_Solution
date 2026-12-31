@@ -17,17 +17,22 @@ use lyxal_dav::{
 
 const TITLE: &str = "Titre propre";
 
+/// Un dixième de celui d'une requête, qui prend plusieurs secondes sous ASan.
+fn tenth() -> Budget {
+    Budget::new(200_000, 50_000)
+}
+
 fuzz_target!(|data: &[u8]| {
     let Ok(parsed) = parse_calendar(data, &Limits::default()) else {
         return;
     };
     let zones = ZoneResolver::for_calendar(&parsed.value, &Zone::Utc);
     let options = ReadOptions::default();
-    let Ok(read) = EventView::read(&parsed.value, &zones, &mut Budget::default(), &options) else {
+    let Ok(read) = EventView::read(&parsed.value, &zones, &mut tenth(), &options) else {
         return;
     };
     let view = read.value;
-    let mut budget = Budget::default();
+    let mut budget = tenth();
     let first = view.start(0, &zones, &mut budget).map(|at| at.timestamp);
     let Ok(end) = first.unwrap_or(Timestamp::UNIX_EPOCH).checked_add((24 * 400).hours()) else {
         return;
@@ -47,7 +52,7 @@ fuzz_target!(|data: &[u8]| {
 
     let mut budget = match data.len() % 4 {
         0 => Budget::new(data.len() as u64, 10),
-        _ => Budget::default(),
+        _ => tenth(),
     };
     let Ok(dates) = view.occurrences_at(0, &[renamed], &zones, &mut budget) else {
         return;
@@ -67,11 +72,11 @@ fuzz_target!(|data: &[u8]| {
         return;
     };
     let zones = ZoneResolver::for_calendar(&after.value, &Zone::Utc);
-    let Ok(read) = EventView::read(&after.value, &zones, &mut Budget::default(), &options) else {
+    let Ok(read) = EventView::read(&after.value, &zones, &mut tenth(), &options) else {
         return;
     };
     let both = [renamed, removed];
-    let dates = read.value.occurrences_at(0, &both, &zones, &mut Budget::default());
+    let dates = read.value.occurrences_at(0, &both, &zones, &mut tenth());
     if let Ok(dates) = dates {
         let title = dates[0].as_ref().and_then(|one| one.get("title"));
         assert_eq!(title, Some(&TITLE.into()), "titre perdu");
