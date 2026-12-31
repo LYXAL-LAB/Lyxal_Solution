@@ -46,7 +46,7 @@
     LET $tail = $read($given, $head.data.next, [$row("a", "2026-12-01T10:00:00Z")], NONE);
     RETURN ($read({}, NONE, [$row("a", "2026-12-01T10:00:00Z")], NONE)).data.output.items == [] AND ($read({}, NONE, [], NONE)).data.output.cursor != NONE
         AND $head.data.output.cursor IS NONE AND $head.data.next == { since_id: "2f8a", top: "2026-12-01T12:00:00Z" }
-        AND $head.data.output.items[0].type = "candidate.updated" AND $head.data.output.items[0].key = "b|2026-12-01T12:00:00Z"
+        AND $head.data.output.items[0].type = "candidate.created" AND $head.data.output.items[0].key = "b|2026-12-01T12:00:00Z"
         AND $tail.data.output.items[0].type = "candidate.created" AND $tail.data.output.cursor = "2026-12-01T12:00:00Z"
         AND !string::contains(<string> $head.data.output.items[0].data, "xemple")
         AND ($read($given, NONE, [], NONE)).data.output.cursor = "2026-12-01T09:00:00Z"
@@ -61,4 +61,14 @@
     RETURN ($err(429)).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED"
         AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE" AND ($err(403)).code = "CONNECT_REMOTE_REJECTED"
         AND ($err(403)).details == { status: 403, provider_code: "Not authorized" };
+};
+
+-- test: candidate_changes : une création dite une seule fois : jamais « créé » pour une fiche déjà vue puis modifiée, « créé » pour une création modifiée entre deux passes
+-- en tant que: runner
+{
+    LET $row = |$id: any, $made: any, $changed: any| { id: $id, created_at: $made, updated_at: $changed };
+    LET $read = fn::connect_op_workable_v0_candidate_changes_response({ response: { status: 200, headers: {}, body: { candidates: [$row("1", "2026-12-01T09:00:00Z", "2026-12-01T10:05:00Z"), $row("2", "2026-12-01T10:01:00Z", "2026-12-01T10:05:00Z"), $row("3", "2026-12-01T10:00:00Z", "2026-12-01T10:05:00Z"), $row("4", "2026-12-01T10:02:00Z", "2026-12-01T10:02:00Z")], paging: {} } }, input: { cursor: "2026-12-01T10:00:00Z" }, page: NONE, language: "fr" });
+    LET $types = object::from_entries(array::map($read.data.output.items, |$i| [string::split($i.key, "|")[0], array::last(string::split($i.type, "."))]));
+    -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
+    RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };

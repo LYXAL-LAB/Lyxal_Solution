@@ -88,7 +88,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_moodle_v0_submission_changes_response($
     LET $rows = array::flatten(array::map($devoirs, |$d| array::map($d.submissions, |$s| {
         key: <string> $s.id + "|" + <string> $s.timemodified,
         at: time::format(time::from_unix($s.timemodified), "%Y-%m-%dT%H:%M:%SZ"),
-        type: IF $s.timecreated >= $since { "submission.created" } ELSE { "submission.updated" },
+        type: IF $s.timecreated > $since OR $s.timecreated = $s.timemodified { "submission.created" } ELSE { "submission.updated" },
         data: { id: $s.id, assignment_id: $d.assignmentid, user_id: $s.userid, status: $s.status, attempt_number: $s.attemptnumber, created_at: $s.timecreated, updated_at: $s.timemodified }
     })));
     LET $items = IF $p.input.cursor IS NONE { [] } ELSE { $rows };

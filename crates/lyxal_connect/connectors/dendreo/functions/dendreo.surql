@@ -56,10 +56,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dendreo_v0_changes_read($p: object, $ki
     LET $top = $p.page.top ?? array::max(array::concat([$known], $rows.updated_at));
     -- Aucune fiche plus récente que le repère n'est laissée de côté sur la première page
     LET $kept = IF $first { [] } ELSE { array::filter($rows, |$r| $r.updated_at <= $top) };
-    LET $since = fn::connect_op_dendreo_v0_changes_from($known);
+    -- La marge de deux heures sert à lire, jamais à dire « créé » : date de création postérieure au
+    -- curseur lui-même, ou fiche jamais modifiée (dont celles de l'heure répétée en octobre)
     LET $items = array::map($kept, |$r| {
         key: <string> $r.id + "|" + $r.updated_at,
-        type: $kind + IF type::is_string($r.created_at) AND $r.created_at >= $since { ".created" } ELSE { ".updated" },
+        type: $kind + IF type::is_string($r.created_at) AND ($r.created_at > $known OR $r.created_at = $r.updated_at) { ".created" } ELSE { ".updated" },
         data: IF $kind = "participant" { { id: $r.id, id_externe: $r.id_externe, id_entreprise: $r.id_entreprise, statut_bpf: $r.statut_bpf, created_at: $r.created_at, updated_at: $r.updated_at } }
             ELSE { { id: $r.id, numero_complet: $r.numero_complet, intitule: $r.intitule, id_externe: $r.id_externe, id_entreprise: $r.id_entreprise, id_etape_process: $r.id_etape_process, date_debut: $r.date_debut, date_fin: $r.date_fin, created_at: $r.created_at, updated_at: $r.updated_at } }
     });

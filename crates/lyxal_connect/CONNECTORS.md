@@ -241,7 +241,7 @@ entier, nombre décimal sans suffixe, liste de textes.
 | :--- | :--- |
 | `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` |
 | `base_url` | adresse HTTPS littérale propre à l'opération (API servie par un autre hôte déclaré du connecteur : `https://sheets.googleapis.com/v4`), à la place de l'adresse de base de l'en-tête ; quand celle-ci prend un choix fermé d'hôtes, un texte du même choix (`https://{environment.userinfo}`, §3.1), et aucune autre étiquette ; sans paramètre, fragment ni identifiants ; hôte dans `hosts` (contrôlé à la publication par `ConnectorPackage`, puis à chaque appel par `lyxal_outbound`) |
-| `path` | segments (liaison ou littéral chacun, ou segment composé `{ "join": [parties] }` : 2 à 4 liaisons ou textes sans `/` mis bout à bout, identifiant suivi d'une action `{name}:batchUpdate` de Google, ou `{ "double_encode": liaison }` : valeur encodée une fois de plus si elle commence par `/` ou contient `//`, UUID de Zoom), 32 au plus, jamais vides ni `.` ni `..` ; encodés par Rust, joints à l'adresse de base |
+| `path` | segments (liaison ou littéral chacun, ou segment composé `{ "join": [parties] }` : 2 à 4 liaisons ou textes sans `/` mis bout à bout, identifiant suivi d'une action `{name}:batchUpdate` de Google, ou `{ "double_encode": liaison }` : valeur encodée une fois de plus si elle commence par `/` ou contient `//`, UUID de Zoom), 32 au plus, jamais vides ni `.` ni `..`, sans accolade dans un texte (étiquette de la description envoyée telle quelle au service) ; encodés par Rust, joints à l'adresse de base |
 | `trailing_slash` | `true` : barre oblique finale après le dernier segment (chemin non vide), posée par Rust au transport ; fournisseur qui l'exige et redirige sans elle (Django REST Framework : RNB), les redirections n'étant jamais suivies ; sans effet sur une page suivante à adresse complète |
 | `redirect` | `{ "suffixes": [1 à 8 hôtes] }` (lot F6) : fichier que le fournisseur sert par une redirection vers une adresse signée (OneDrive). `GET` d'un connecteur à hôtes déclarés, `output.format: "binary"`, sans pagination. Suivie **une seule fois**, en HTTPS, vers un de ces hôtes ou de leurs sous-noms, **sans le jeton** ni autre en-tête ; seconde redirection, autre hôte ou adresse absente : échec. Sans cette clé, aucune redirection n'est suivie |
 | `query` | nom → liaison ou littéral |
@@ -1229,7 +1229,13 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   un réglage sans chemin concerné l'arrête aussi), et en dernier la
   table `[names]`, tenue par le générateur.
 * **Extension collée à un paramètre** : `{annee}.json` se déclare comme `{name}:batchUpdate` de
-  Google, segment composé `{ "join": ["input.annee", ".json"] }`.
+  Google, segment composé `{ "join": ["input.annee", ".json"] }` ; de même un paramètre au milieu
+  d'un segment (`{contentType}-ids` de 360Learning, `by-{kind}`). Un segment à plusieurs
+  paramètres arrête la génération.
+* **Paramètre de chemin absent du chemin** : retiré et noté dans le rapport (`id` à côté de
+  `/proposals/{code}`, Wedof) ; écrit autrement que l'étiquette (« Workorder ID » pour
+  `{workorder_id}`, Yuman), il en prend le nom. Toute entrée que ni la requête ni la pagination
+  n'emploient arrête la génération.
 * **Listes de Swagger 2.0** : paramètre de requête `type: array` en `collectionFormat` `csv` (par
   défaut) ou `multi` converti en `style: form` sans ou avec `explode` ; avec `[inputs]
   comma_lists`, la liste `csv` est lue comme un texte à virgules (API Géo).
@@ -1917,6 +1923,12 @@ l'`historyId`), sinon la liste complète (Agenda : synchronisation complète jus
   bornée et stable, `fn::utils_cache_key("<préfixe>", [id, version])`), `at` (horodatage ISO 8601,
   obligatoire en `timestamp`), `type` (128 caractères au plus), `data` (objet de 64 Kio au plus,
   rangé tel quel dans la boîte d'arrivée) ; 500 au plus par page ;
+* un type « créé » se décide sur le **curseur lui-même**, jamais sur le début d'une lecture à
+  recouvrement (deux heures, un jour… avant lui) ni par `>=` : date de création strictement
+  postérieure au curseur, ou égale à la date de modification (fiche jamais modifiée, que sa clé ne
+  laisse signaler qu'une fois). Sinon une fiche déjà vue serait dite « créée » une seconde fois à sa
+  première modification. Cas restant, jamais une perte : une création antérieure au curseur et
+  déjà modifiée quand elle est lue est dite « modifiée » ;
 * `cursor` (4 096 caractères au plus) : curseur à garder ; retenu seulement sur la **dernière
   page** d'une passe (sans page suivante) ; absent : le curseur précédent est gardé.
 

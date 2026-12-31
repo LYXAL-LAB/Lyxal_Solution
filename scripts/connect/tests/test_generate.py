@@ -1042,6 +1042,60 @@ class SeveralFiles(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_parameter_inside_a_path_segment(self):
+        # Paramètre au milieu d'un segment ({contentType}-ids de 360Learning) : segment composé,
+        # jamais un texte envoyé tel quel ; deux paramètres dans un segment arrêtent la génération
+        self.assertEqual(generate.path_segments("/catalog/{contentType}-ids", ""), [("lit", "catalog"), ("param", "contentType"), ("suffix", "-ids")])
+        self.assertEqual(generate.path_segments("/by-{kind}", ""), [("prefix", "by-"), ("param", "kind"), ("suffix", "")])
+
+        def spec_with(path, names):
+            spec = copy.deepcopy(MINIMAL)
+            spec["paths"][path] = {"post": {
+                "operationId": "glued", "tags": ["widgets"],
+                "parameters": [{"name": n, "in": "path", "required": True, "schema": {"type": "string"}, "example": n} for n in names],
+                "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}}}}
+            return spec
+
+        for segment, joined, sent in (("{kind}-ids", ["input.kind", "-ids"], "kind-ids"), ("by-{kind}", ["by-", "input.kind"], "by-kind"),
+                                      ("by-{kind}-ids", ["by-", "input.kind", "-ids"], "by-kind-ids")):
+            workspace = Workspace(spec_with(f"/v1/widgets/{segment}", ["kind"]), SETTINGS)
+            try:
+                self.assertEqual(workspace.run(), 0)
+                found = [op for op in workspace.operations().values() if op["http"]["path"] and isinstance(op["http"]["path"][-1], dict)]
+                self.assertEqual([op["http"]["path"][-1] for op in found], [{"join": joined}])
+                case = json.loads((workspace.cases / f"{found[0]['id']}.json").read_text(encoding="utf-8"))
+                self.assertTrue(case["request"]["path"].endswith(f"/widgets/{sent}"), case["request"]["path"])
+            finally:
+                workspace.close()
+        workspace = Workspace(spec_with("/v1/widgets/{first}-{second}", ["first", "second"]), SETTINGS)
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+    def test_path_parameter_absent_from_the_path(self):
+        # Paramètre de chemin que le chemin ne porte pas : retiré et noté ; écrit autrement que
+        # l'étiquette (« Widget ID » pour {widget_id}, Yuman) : c'est elle, et une seule entrée
+        described = {"in": "path", "required": True, "schema": {"type": "integer"}, "example": 7}
+        self.assertEqual(generate.path_names("/widgets/{code}", [{**described, "name": "id"}, {**described, "name": "code"}]),
+                         ([{**described, "name": "code"}], ["id"]))
+        self.assertEqual(generate.path_names("/widgets/{widget_id}", [{**described, "name": "Widget ID"}, {"name": "widget_id", "in": "path", "required": True}]),
+                         ([{**described, "name": "widget_id"}], []))
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}/lock"] = {"post": {
+            "operationId": "lockWidget", "tags": ["widgets"],
+            "parameters": [{**described, "name": "Widget ID"}, {**described, "name": "tenant"}],
+            "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}}}}
+        workspace = Workspace(spec, SETTINGS)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            found = [op for op in workspace.operations().values() if "input.widget_id" in op["http"]["path"] and op["http"]["path"][-1] == "lock"]
+            self.assertEqual(len(found), 1)
+            self.assertEqual(list(found[0]["input"]["fields"]), ["widget_id"])
+            self.assertIn(f"{found[0]['id']} : paramètre de chemin tenant absent du chemin, non repris", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+        finally:
+            workspace.close()
+
     def test_empty_strings_and_query_omitted(self):
         # [inputs] empty_strings : texte vide accepté dans un champ facultatif d'un corps
         # d'écriture (jamais dans un champ exigé, un élément de liste ni hors d'un corps)
@@ -1705,7 +1759,7 @@ class LotC2(unittest.TestCase):
     def test_extension_after_a_path_parameter_is_joined(self):
         self.assertEqual(generate.path_segments("/{zone}/{annee}.json", ""), [("param", "zone"), ("param", "annee"), ("suffix", ".json")])
         self.assertEqual(generate.path_segments("/{name}:batchUpdate", ""), [("param", "name"), ("suffix", ":batchUpdate")])
-        self.assertEqual(generate.path_segments("/{a}-b", ""), [("lit", "{a}-b")])
+        self.assertEqual(generate.path_segments("/{a}-{b}", ""), [("lit", "{a}-{b}")])
 
     def test_input_defaults_make_parameters_optional(self):
         spec = copy.deepcopy(MINIMAL)

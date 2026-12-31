@@ -43,7 +43,7 @@
     LET $tail = $read($given, $head.data.next, []);
     RETURN ($read({ job_reference: "WTTJ_1" }, NONE, [$row("a-9", "2026-12-01T13:00:00.000+01:00")])).data.output.items == []
         AND $head.data.output.cursor IS NONE AND $head.data.next == { page: 2, top: "2026-12-01T12:00:00Z" }
-        AND $head.data.output.items.type == ["candidate.updated", "candidate.created"]
+        AND $head.data.output.items.type == ["candidate.created", "candidate.created"]
         AND !string::contains(<string> $head.data.output.items, "exemple.test") AND !string::contains(<string> $head.data.output.items, "Motif")
         AND $tail.data.output == { items: [], cursor: "2026-12-01T12:00:00Z" } AND $tail.data.next IS NONE
         AND ($read($given, NONE, { candidates: [] })).error.code = "CONNECT_RESPONSE_INVALID";
@@ -56,4 +56,14 @@
     RETURN ($err(429)).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED"
         AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE" AND ($err(403)).code = "CONNECT_REMOTE_REJECTED"
         AND ($err(403)).details == { status: 403, provider_code: "invalid_scope" };
+};
+
+-- test: candidate_changes : une création dite une seule fois : jamais « créé » pour une fiche déjà vue puis modifiée, « créé » pour une création modifiée entre deux passes
+-- en tant que: runner
+{
+    LET $row = |$id: any, $made: any, $changed: any| { reference: $id, created_at: $made, updated_at: $changed };
+    LET $read = fn::connect_op_welcome_to_the_jungle_v0_candidate_changes_response({ response: { status: 200, headers: {}, body: [$row("1", "2026-12-01T09:00:00Z", "2026-12-01T10:05:00Z"), $row("2", "2026-12-01T10:01:00Z", "2026-12-01T10:05:00Z"), $row("3", "2026-12-01T10:00:00Z", "2026-12-01T10:05:00Z"), $row("4", "2026-12-01T10:02:00Z", "2026-12-01T10:02:00Z")] }, input: { job_reference: "R", cursor: "2026-12-01T10:00:00Z" }, page: NONE, language: "fr" });
+    LET $types = object::from_entries(array::map($read.data.output.items, |$i| [string::split($i.key, "|")[0], array::last(string::split($i.type, "."))]));
+    -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
+    RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };

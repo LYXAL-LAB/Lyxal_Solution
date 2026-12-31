@@ -300,6 +300,28 @@ fn declaration_rules() {
         &|s| s["operations"][2]["http"]["path"] = json!([{ "join": ["input.id", ":a/b"] }]),
         "http.path",
     );
+    // Étiquette de la description laissée dans un texte : envoyée telle quelle au service
+    for segment in [
+        json!("{kind}-ids"),
+        json!({ "join": ["input.id", "-{kind}"] }),
+        json!({ "$value": "{kind}" }),
+    ] {
+        check(
+            &|s| s["operations"][2]["http"]["path"] = json!(["items", segment.clone()]),
+            "accolade",
+        );
+    }
+    // Entrée que la requête n'emploie pas, obligatoire ou non ; un littéral échappé ne l'emploie pas
+    for required in [true, false] {
+        check(
+            &|s| {
+                s["operations"][2]["input"]["fields"]["oubli"] =
+                    json!({ "pipeline": [{ "rule": "string" }], "required": required });
+                s["operations"][2]["http"]["query"]["texte"] = json!({ "$value": "input.oubli" });
+            },
+            "entrée oubli jamais employée",
+        );
+    }
     // Barre oblique finale : chemin non vide, booléen seulement ; segment vide toujours refusé
     check(
         &|s| {

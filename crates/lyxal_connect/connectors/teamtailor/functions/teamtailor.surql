@@ -57,9 +57,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_teamtailor_v0_job_application_changes_r
     LET $first = $p.input.cursor IS NONE;
     LET $known = $p.page.top ?? $p.input.cursor ?? time::format(time::now() - 1d, "%Y-%m-%dT%H:%M:%SZ");
     LET $top = <string> array::max(array::concat([<datetime> $known], array::map($rows, |$r| <datetime> $r.attributes["updated-at"])));
+    LET $since = <datetime> ($p.input.cursor ?? $known);
     LET $items = IF $first { [] } ELSE { array::map($rows, |$r| {
         key: $r.id + "|" + $r.attributes["updated-at"],
-        type: IF $r.attributes["created-at"] = $r.attributes["updated-at"] { "job_application.created" } ELSE { "job_application.updated" },
+        type: IF $r.attributes["created-at"] = $r.attributes["updated-at"] OR (fn::validation_iso8601($r.attributes["created-at"], true).valid AND <datetime> $r.attributes["created-at"] > $since) { "job_application.created" } ELSE { "job_application.updated" },
         data: { id: $r.id, sourced: $r.attributes.sourced, created_at: $r.attributes["created-at"], updated_at: $r.attributes["updated-at"], changed_stage_at: $r.attributes["changed-stage-at"], rejected_at: $r.attributes["rejected-at"] }
     }) };
     IF $mark IS NOT NONE { RETURN fn::result_ok({ output: { items: $items }, next: { param: $param, value: string::replace($mark, "%3D", "="), top: $top } }); };

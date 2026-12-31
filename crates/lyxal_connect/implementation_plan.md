@@ -6029,6 +6029,25 @@ Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, auc
 inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation CTO : points 1 à 3 obtenus, **4 à 9 à
 obtenir**.
 
+### 17.57. Corrections après la relecture des lots P7 et P8 (fait) — demandées par le coordinateur le 2026-12-31
+
+| Défaut | Constat | Correction |
+| :--- | :--- | :--- |
+| Étiquette envoyée telle quelle | 360Learning `group_catalog_id_list` et `group_library_id_list` : `{contentType}-ids` pris pour un texte | Segment composé `join` ; générateur : paramètre au milieu d'un segment lu, plusieurs dans un segment refusés ; `ConnectorPackage` refuse toute accolade dans un texte de chemin (décision de contrôle, essai) |
+| Entrée obligatoire jamais employée | 25 entrées de cinq connecteurs, aucune autre dans le catalogue, facultatives comprises | Wedof (3), Workable (17, sous-domaine déjà dans l'adresse de la connexion `https://{subdomain}.workable.com`) et Abby (1, `frequencyId` que l'API dit ignorer) : entrée retirée. Yuman (2) : la même donnée demandée deux fois, `workorder_id` liée au chemin et `path_workorder_id` retirée. Générateur : paramètre absent du chemin retiré et noté, entrée non employée refusée ; `ConnectorPackage` refuse de même, donc la CI |
+| « Créé » dit deux fois | Dendreo : comparaison au début de la lecture, deux heures avant le curseur. Comparaison `>=` au curseur, une répétition possible pour la fiche qui l'a donné : GitLab, Jira, Miro, Moodle, Smartsheet, Synchroteam, Yuman | Date de création strictement postérieure au curseur, à sa précision, ou fiche jamais modifiée |
+| « Créé » jamais dit | Fiche créée puis modifiée entre deux passes : Teamtailor, Welcome to the Jungle, Workable, Kizeo Forms, Confluence (version 1 seulement) | Même règle |
+
+Heure répétée d'octobre (Dendreo, dates en heure de Paris sans décalage) : curseur à 02:50 (heure
+d'été), fiche créée à 02:10 (heure d'hiver) : lue grâce à la marge et dite « créée » si elle n'a pas
+été modifiée depuis ; déjà modifiée, elle est dite « modifiée ». Rien n'est perdu ni dit deux fois.
+
+Abby : la description téléchargée le 2026-12-22 n'est plus servie à l'identique ; l'entrée a été
+retirée à la main, comme le ferait le générateur, sans reprendre les autres changements du service.
+
+Pour reprendre : les autres interrogations du catalogue ne disent que « modifié », ou un type
+rendu par le service ; relues, aucune n'est touchée.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

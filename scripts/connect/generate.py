@@ -3498,8 +3498,41 @@ def path_segments(path: str, base_path: str) -> list[tuple[str, str]]:
             # texte collé avant et après le paramètre, segment composé
             segments += [("prefix", called.group(1)), ("param", called.group(2)), ("suffix", called.group(3))]
             continue
+        inside = re.fullmatch(r"([^{}]*)\{([^{}]+)\}([^{}]*)", part)
+        if inside and not match:
+            # Paramètre au milieu d'un segment ({contentType}-ids de 360Learning) : texte collé
+            # avant ou après, segment composé. Plusieurs paramètres dans un même segment : laissés
+            # en texte, la déclaration s'arrête
+            before, name, after = inside.groups()
+            segments += ([("prefix", before)] if before else []) + [("param", name), ("suffix", after)]
+            continue
         segments.append(("param", match.group(1)) if match else ("lit", part))
     return segments
+
+
+def path_names(path: str, parameters: list[dict]) -> tuple[list[dict], list[str]]:
+    """Paramètres de chemin ramenés aux étiquettes du chemin : un paramètre absent du chemin mais
+    écrit autrement (« Workorder ID » pour `{workorder_id}`, Yuman) prend le nom de l'étiquette
+    que rien d'autre ne décrit ; sinon il est retiré, l'appelant le donnerait pour rien (`id` à côté
+    de `/proposals/{code}`, Wedof). Rend aussi les noms retirés."""
+    labels = re.findall(r"\{([^{}]+)\}", path)
+    described = {p.get("name") for p in parameters if p.get("in") == "path" and (p.get("schema") or p.get("content"))}
+    kept, dropped = [], []
+    for parameter in parameters:
+        name = parameter.get("name")
+        if parameter.get("in") != "path" or name in labels:
+            kept.append(parameter)
+            continue
+        label = next((n for n in labels if n not in described and snake(n) == snake(str(name))), None)
+        if label is None:
+            dropped.append(str(name))
+            continue
+        described.add(label)
+        kept = [p for p in kept if not (p.get("in") == "path" and p.get("name") == label)] + [{**parameter, "name": label}]
+    renamed = {p.get("name") for p in kept if p.get("in") == "path" and (p.get("schema") or p.get("content"))}
+    # Étiquette ajoutée sans description à côté de celle qui la décrit : une seule reste
+    kept = [p for p in kept if p.get("in") != "path" or p.get("schema") or p.get("content") or p.get("name") not in renamed]
+    return kept, dropped
 
 
 class Operation:
@@ -3522,7 +3555,7 @@ class Operation:
         shared = {(p.get("in"), p.get("name")): p for p in (spec.resolve(x) for x in item.get("parameters", []))}
         for parameter in (spec.resolve(x) for x in operation.get("parameters", [])):
             shared[(parameter.get("in"), parameter.get("name"))] = parameter
-        self.parameters = [p for k, p in shared.items() if not (k[0] == "path" and k[1] in fixed)]
+        self.parameters, self.dropped_path = path_names(path, [p for k, p in shared.items() if not (k[0] == "path" and k[1] in fixed)])
         body = spec.resolve(operation.get("requestBody", {}))
         content = body.get("content", {})
         self.body_media, media = media_body(content)
@@ -5297,9 +5330,12 @@ class Generator:
                 continue
             if kind == "suffix":
                 # Texte collé autour du paramètre précédent : segment composé
-                http["path"][-1] = {"join": [*before, http["path"][-1], text]}
+                parts = [*before, http["path"][-1], *([text] if text else [])]
+                http["path"][-1] = {"join": parts}
                 before = []
                 continue
+            if kind == "lit" and re.search(r"[{}]", text):
+                raise GenerateError(f"{operation.key} : segment « {text} » à plusieurs paramètres non lu (exclure l'opération, ou la déclarer à la main)")
             http["path"].append(f"input.{inputs[('path', text)]}" if kind == "param" and ("path", text) in inputs else text)
             if kind == "param" and ("path", text) not in inputs:
                 raise GenerateError(f"{operation.key} : paramètre de chemin {text} non déclaré")
@@ -5337,6 +5373,8 @@ class Generator:
             raise GenerateError("[inputs] comma_enums : booléen, avec comma_lists = true")
         form_objects = bool((self.settings.get("inputs") or {}).get("form_objects"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed, "comma_lists": set()}
+        for original in operation.dropped_path:
+            self.ctx.note("inputs", f"{where_label} : paramètre de chemin {original} absent du chemin, non repris")
         for parameter in operation.parameters:
             where, original = parameter.get("in"), parameter.get("name")
             if where == "cookie":
@@ -5652,6 +5690,10 @@ class Generator:
         declaration["http"] = http
         output, pagination = self.shape(name, operation, inputs)
         pagination = dict(pagination) if pagination else None
+        bound = {m for m in re.findall(r'"input\.([a-z0-9_]+)', json.dumps([http, pagination]))}
+        unused = sorted(k for k in fields if k not in bound)
+        if unused:
+            raise GenerateError(f"{name} : entrée(s) jamais employée(s) par la requête : {', '.join(unused)}")
         output = self.output_extras(name, operation, output)
         self.add_resume(name, operation, pagination, fields)
         self.bound_pages(name, pagination, fields)

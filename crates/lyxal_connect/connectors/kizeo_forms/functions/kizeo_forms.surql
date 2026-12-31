@@ -70,7 +70,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_kizeo_forms_v0_form_data_changes_respon
     LET $since = $p.input.cursor ?? time::format(time::now() - 1d, "%Y-%m-%d %H:%M:%S");
     LET $items = array::map($sorted, |$r| {
         key: <string> $r._id + "|" + $r._update_time,
-        type: IF $r._create_time = $r._update_time { "form_data.created" } ELSE { "form_data.updated" },
+        type: IF $r._create_time = $r._update_time OR (type::is_string($r._create_time) AND $r._create_time > $since) { "form_data.created" } ELSE { "form_data.updated" },
         data: { id: $r._id, form_id: $r._form_id, record_number: $r._record_number, user_id: $r._user_id, recipient_id: $r._recipient_id, direction: $r._direction, created_at: $r._create_time, updated_at: $r._update_time, answered_at: $r._answer_time }
     });
     RETURN fn::result_ok({ output: { items: $items, cursor: array::max(array::concat([$since], $sorted._update_time)) } });
