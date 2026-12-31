@@ -491,6 +491,14 @@ impl DavStore for MemoryStore {
         Ok(found)
     }
 
+    async fn calendar_owner(&self, _calendar: &ResourcePath) -> Result<Vec<Address>, DavFailure> {
+        let people = self.people.lock().unwrap_or_else(PoisonError::into_inner);
+        Ok(people
+            .first()
+            .map(|one| one.addresses.clone())
+            .unwrap_or_default())
+    }
+
     async fn busy_people(
         &self,
         _outbox: &ResourcePath,

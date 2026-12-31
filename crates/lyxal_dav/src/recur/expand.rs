@@ -140,7 +140,7 @@ pub fn overlaps(
     let mut search = Search::new(window, 1);
     let mut unknown = false;
     for series in &series {
-        for component in &series.undated {
+        for (_, component) in &series.undated {
             match search.undated(&mut context, component) {
                 Overlap::Yes => return Overlap::Yes,
                 Overlap::Unknown => unknown = true,

@@ -16,7 +16,7 @@ use crate::{
     models::*,
     object::{datetime, timestamp, CalendarText},
     privacy,
-    schedule::{new_object, Invitations, Planned, ScheduleSignal},
+    schedule::{addresses, new_object, Invitations, Planned, ScheduleSignal},
     CalendarError, CalendarStore,
 };
 use async_trait::async_trait;
@@ -299,9 +299,8 @@ impl CalendarDav {
         &self,
         calendar: &str,
         name: &str,
-        content: bool,
     ) -> Result<Option<((String, AccessLevel), FoundObject)>, DavFailure> {
-        let found = self.objects(calendar, vec![name.to_string()], content, None);
+        let found = self.objects(calendar, vec![name.to_string()], false, None);
         let Some(mut found) = found.await? else {
             return Ok(None);
         };
@@ -315,18 +314,24 @@ impl CalendarDav {
         calendar: &str,
         name: &str,
     ) -> Result<Option<((String, AccessLevel), CalendarObject, Vec<u8>)>, DavFailure> {
-        let Some(((epoch, level), one)) = self.object(calendar, name, true).await? else {
+        let found = self.objects(calendar, vec![name.to_string()], true, None);
+        let Some(mut found) = found.await? else {
             return Ok(None);
         };
-        let (object, text) = self.open(one, level).await?;
-        Ok(Some(((epoch, level), object, text)))
+        let Some(one) = found.items.pop().filter(|one| one.object.is_some()) else {
+            return Ok(None);
+        };
+        let (object, text) = self.open(one, found.level, &found.addresses).await?;
+        Ok(Some(((found.epoch, found.level), object, text)))
     }
 
-    /// Texte en clair d'un objet lu avec lui, tel que ce niveau le voit.
+    /// Texte en clair d'un objet lu avec lui, tel que ce niveau le voit. `owner` : adresses du
+    /// propriétaire, pour un lecteur.
     async fn open(
         &self,
         one: FoundObject,
         level: AccessLevel,
+        owner: &[String],
     ) -> Result<(CalendarObject, Vec<u8>), DavFailure> {
         let (Some(object), Some(content), Some(key)) = (one.object, one.content, one.sealed_key)
         else {
@@ -341,7 +346,7 @@ impl CalendarDav {
         if level.writes() {
             return Ok((object, text));
         }
-        match privacy::for_reader(text).await {
+        match privacy::for_reader(text, addresses(owner)).await {
             Some(Ok(text)) => Ok((object, text)),
             _ => {
                 tracing::error!("objet d'agenda impossible à masquer");
@@ -489,7 +494,9 @@ impl CalendarDav {
             return Ok(None);
         };
         Ok(Some(match found.items.pop() {
-            Some(one) if one.object.is_some() => Some(self.open(one, found.level).await?),
+            Some(one) if one.object.is_some() => {
+                Some(self.open(one, found.level, &found.addresses).await?)
+            }
             _ => None,
         }))
     }
@@ -922,7 +929,7 @@ impl DavStore for CalendarDav {
                     read.push(ContentRead::TooLong(length));
                     return Ok(read);
                 }
-                let (mut object, bytes) = self.open(one, found.level).await?;
+                let (mut object, bytes) = self.open(one, found.level, &found.addresses).await?;
                 left = left.saturating_sub(bytes.len());
                 object.size = i64::try_from(bytes.len()).unwrap_or(i64::MAX);
                 let seen = (found.epoch.as_str(), found.level);
@@ -955,6 +962,18 @@ impl DavStore for CalendarDav {
             ..ObjectListParams::default()
         };
         self.list(calendar, after, params, max_bytes).await
+    }
+
+    async fn calendar_owner(&self, calendar: &ResourcePath) -> Result<Vec<Address>, DavFailure> {
+        let Place::Calendar(calendar) = self.place(calendar) else {
+            return Err(DavFailure::Store);
+        };
+        let params = ScheduleContextParams {
+            person: self.reader(),
+            calendar: Some(calendar.to_string()),
+        };
+        let found = self.host.schedule_context(params).await.map_err(failure)?;
+        Ok(addresses(&found.addresses))
     }
 
     async fn busy_people(
@@ -1252,7 +1271,7 @@ impl DavStore for CalendarDav {
             return Ok(Err(WriteRefusal::NotFound));
         };
         if !relocation.overwrite {
-            if self.object(target.0, target.1, false).await?.is_some() {
+            if self.object(target.0, target.1).await?.is_some() {
                 return Ok(Err(WriteRefusal::Exists));
             }
             // Relu par la base dans l'écriture : un objet créé entre-temps n'est pas remplacé
@@ -1355,7 +1374,7 @@ impl DavStore for CalendarDav {
                 return denied(path, Privilege::WriteProperties)
             }
             Place::Object(calendar, name) => {
-                return match self.object(calendar, name, false).await? {
+                return match self.object(calendar, name).await? {
                     Some(_) => denied(path, Privilege::WriteProperties),
                     None => Ok(Err(WriteRefusal::NotFound)),
                 }

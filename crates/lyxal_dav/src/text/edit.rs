@@ -19,6 +19,7 @@ enum Action {
     Replace(ContentLine),
     RemoveThrough(LineId),
     InsertAfter(ContentLine),
+    InsertBefore(ContentLine),
     SetParam(Param),
     RemoveParam(String),
 }
@@ -44,6 +45,11 @@ impl Edit {
         Self::new(line, Action::InsertAfter(content))
     }
 
+    /// Ajoute une ligne avant une autre. Plusieurs ajouts au même endroit gardent leur ordre.
+    pub(crate) fn insert_before(line: LineId, content: ContentLine) -> Self {
+        Self::new(line, Action::InsertBefore(content))
+    }
+
     /// Donne sa valeur à un paramètre : remplacé à sa place s'il existe, ajouté sinon. Le nom, les
     /// autres paramètres et la valeur de la ligne ne changent pas. Se cumule sur une même ligne.
     pub fn set_param(line: LineId, param: Param) -> Self {
@@ -66,6 +72,7 @@ struct Change {
     body: Option<Body>,
     params: Vec<ParamEdit>,
     inserts: Vec<ContentLine>,
+    before: Vec<ContentLine>,
 }
 
 enum Body {
@@ -85,6 +92,10 @@ fn group(edits: Vec<Edit>, caret: Caret) -> Result<BTreeMap<LineId, Change>, Dav
         let body = match edit.action {
             Action::InsertAfter(content) => {
                 change.inserts.push(content);
+                continue;
+            }
+            Action::InsertBefore(content) => {
+                change.before.push(content);
                 continue;
             }
             Action::SetParam(param) => {
@@ -114,8 +125,9 @@ fn group(edits: Vec<Edit>, caret: Caret) -> Result<BTreeMap<LineId, Change>, Dav
             Some(Body::Replace(_)) => None,
             None => continue,
         };
-        // Un ajout reste possible après une ligne remplacée, pas après une ligne retirée.
-        if !change.params.is_empty() || (removed_through.is_some() && !change.inserts.is_empty()) {
+        // Un ajout reste possible près d'une ligne remplacée, pas d'une ligne retirée.
+        let inserts = !change.inserts.is_empty() || !change.before.is_empty();
+        if !change.params.is_empty() || (removed_through.is_some() && inserts) {
             return Err(DavFormatError::EditOverlap);
         }
         if let Some(last) = removed_through {
@@ -151,6 +163,10 @@ impl Source {
             let span = self.span(line).ok_or(DavFormatError::EditOutOfRange)?;
             out.push_str(text.get(copied..span.start).unwrap_or_default());
             copied = span.next;
+            for content in &change.before {
+                content.fold_into(&mut out, newline);
+                out.push_str(newline.as_str());
+            }
             match change.body {
                 Some(Body::RemoveThrough(last)) => {
                     copied = self.span(last).ok_or(DavFormatError::EditOutOfRange)?.next;

@@ -11,10 +11,10 @@ use super::{
     read::{is_derived, is_language, ElementId, Lines, Reading, Role, NAME, SCALARS},
     render::{render, Context, Rendered, Translations},
     spec::{Spec, GENDERS, SPECS},
-    ReadOptions,
+    validate::element_shape,
 };
 use crate::{
-    json::{self, escape_token, parse_pointer, ConvertError, Object},
+    json::{self, escape_token, parse_pointer, ConvertError, Object, ReadOptions},
     text::{is_token, ContentLine, Edit, Param},
     vcard::{downgrade, Entry, Property, Surroundings, Value, Vcard, VcardVersion},
 };
@@ -119,6 +119,16 @@ fn translations(card: &Object, options: &ReadOptions) -> BTreeMap<ElementId, Tra
     found
 }
 
+/// Langues dont les traductions ne sont pas les mêmes.
+fn differing(old: &Translations, new: &Translations) -> Vec<String> {
+    let all = old
+        .keys()
+        .chain(new.keys().filter(|key| !old.contains_key(*key)));
+    all.filter(|language| old.get(*language) != new.get(*language))
+        .cloned()
+        .collect()
+}
+
 fn text_at<'o>(object: &'o Object, path: &[&str]) -> Option<&'o str> {
     json::find(object, path)?
         .as_str()
@@ -147,6 +157,8 @@ struct Wanted<'o> {
     old_group: Option<String>,
     group: Option<String>,
     changed: bool,
+    /// Langues dont les traductions changent.
+    languages: Vec<String>,
 }
 
 impl<'p> Planner<'p> {
@@ -252,6 +264,7 @@ impl<'p> Planner<'p> {
                 && before.is_some_and(|before| {
                     *before == *object
                         || same(
+                            element_shape(id.0),
                             &Json::from((*before).clone()),
                             &Json::from((*object).clone()),
                         )
@@ -272,6 +285,7 @@ impl<'p> Planner<'p> {
                 group: old_group.clone(),
                 old_group,
                 changed,
+                languages: differing(old_patches.get(id).unwrap_or(&none), patches),
             });
         }
         self.groups(&mut wanted, &old, &new);
@@ -311,6 +325,7 @@ impl<'p> Planner<'p> {
         let empty = Object::new();
         if !new.contains_key(&name) {
             let lines = self.reading.elements.get(&name);
+            let patches = old_patches.get(&name).unwrap_or(&none);
             let nothing = Wanted {
                 id: name.clone(),
                 object: &empty,
@@ -318,8 +333,8 @@ impl<'p> Planner<'p> {
                 old_group: None,
                 group: None,
                 changed: true,
+                languages: patches.keys().cloned().collect(),
             };
-            let patches = old_patches.get(&name).unwrap_or(&none);
             let before = old.get(&name).copied().unwrap_or(&empty);
             let old = self
                 .rendered(&name, before, patches, lines, &mut altids)
@@ -513,12 +528,23 @@ impl<'p> Planner<'p> {
             .chain(new.keys())
             .filter(|role| **role != Role::DisplayName)
             .collect();
+        // Une traduction lue peut n'avoir aucune ligne à écrire : c'est elle qu'il faut comparer. Sans
+        // elle, la ligne traduite perd son `ALTID`.
+        let lost = |role: &Role| {
+            let language = role.language();
+            lines.roles.contains_key(role)
+                && !new.contains_key(role)
+                && language.is_some_and(|language| element.languages.contains(language))
+        };
+        let loses_translation = roles.iter().any(|role| lost(role));
         let mut changed = false;
         let mut appended = None;
         for role in roles {
             let place = lines.roles.get(role).copied();
             let entry = new.get(role);
-            let same = old.as_ref().is_some_and(|old| old.get(role) == entry);
+            let same = old.as_ref().is_some_and(|old| old.get(role) == entry)
+                && !lost(role)
+                && !(*role == Role::Main && loses_translation);
             match (place, entry) {
                 (Some(_), _) if same => continue,
                 (None, None) => continue,
@@ -638,7 +664,11 @@ impl<'p> Planner<'p> {
         });
         // Un autre `FN` sans langue passerait devant un nom qui en a une.
         let languages: Option<Vec<&str>> = names
-            .map(|line| line.pointer("/1/language").and_then(Json::as_str))
+            .map(|line| {
+                let language = line.pointer("/1/language")?;
+                // De plusieurs langues, la lecture ne retient que la première.
+                language.get(0).unwrap_or(language).as_str()
+            })
             .collect();
         let languages = languages?;
         languages.iter().copied().find(|language| {

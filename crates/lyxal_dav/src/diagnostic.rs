@@ -93,6 +93,6 @@ pub enum DiagnosticKind {
     /// texte.
     UnconvertedProperty,
     /// `JSPROP` illisibles ou contradictoires : aucune n'est appliquée (signalées une fois par
-    /// carte).
+    /// carte, événement, lieu ou participant).
     InvalidExtensions,
 }

@@ -288,6 +288,11 @@ impl DavStore for Site {
         }
     }
 
+    async fn calendar_owner(&self, calendar: &ResourcePath) -> Result<Vec<Address>, DavFailure> {
+        let store = self.service(calendar).await?.ok_or(DavFailure::Store)?;
+        store.calendar_owner(calendar).await
+    }
+
     async fn busy_people(
         &self,
         outbox: &ResourcePath,

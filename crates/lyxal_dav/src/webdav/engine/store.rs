@@ -86,6 +86,13 @@ pub trait DavStore: Send + Sync {
         Err(DavFailure::Store)
     }
 
+    /// Adresses de la personne à qui est cet agenda : ce qu'elle a refusé ne l'occupe pas. Aucune
+    /// pour l'agenda d'une organisation. Un magasin sans agenda n'y répond pas.
+    async fn calendar_owner(&self, calendar: &ResourcePath) -> Result<Vec<Address>, DavFailure> {
+        let _ = calendar;
+        Err(DavFailure::Store)
+    }
+
     /// Ce que la personne connectée peut savoir du temps de `guests` : une place pour chacun, `None`
     /// s'il est inconnu ou ne se laisse pas interroger. `None` en tout : `organizer` n'est pas une
     /// adresse de la personne connectée. `outbox` : la boîte de départ interrogée. Un magasin sans boîte de départ n'y répond pas.

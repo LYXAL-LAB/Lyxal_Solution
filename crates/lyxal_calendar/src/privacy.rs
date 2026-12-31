@@ -6,7 +6,8 @@ use lyxal_dav::{
     ical::{parse_calendar, write_calendar, Component, ComponentDraft, ComponentKind},
     ical::{Calendar, ComponentId, Entry, Property, Value},
     text::Param,
-    DavFormatError, Limits,
+    webdav::{occupies, Occupied},
+    Address, DavFormatError, Limits,
 };
 
 /// Au-delà, la lecture quitte la boucle asynchrone (règle de `lyxal_dav`).
@@ -40,17 +41,21 @@ pub(crate) const DATES: [&str; 12] = [
     "TRANSP",
 ];
 
-/// Texte que voit un lecteur seul : celui reçu, ou sa version masquée. `None` : lecture interrompue.
-pub(crate) async fn for_reader(text: Vec<u8>) -> Option<Result<Vec<u8>, DavFormatError>> {
+/// Texte que voit un lecteur seul : celui reçu, ou sa version masquée. `owner` : adresses du
+/// propriétaire de l'agenda. `None` : lecture interrompue.
+pub(crate) async fn for_reader(
+    text: Vec<u8>,
+    owner: Vec<Address>,
+) -> Option<Result<Vec<u8>, DavFormatError>> {
     if text.len() <= INLINE_BYTES {
-        return Some(mask(text));
+        return Some(mask(text, &owner));
     }
-    let masked = tokio::task::spawn_blocking(move || mask(text));
+    let masked = tokio::task::spawn_blocking(move || mask(text, &owner));
     masked.await.ok()
 }
 
 /// Une seule date privée masque toute la série : une exception sans `CLASS` la décrirait.
-fn mask(text: Vec<u8>) -> Result<Vec<u8>, DavFormatError> {
+fn mask(text: Vec<u8>, owner: &[Address]) -> Result<Vec<u8>, DavFormatError> {
     let limits = Limits::default();
     let calendar = parse_calendar(&text, &limits)?.value;
     if !calendar
@@ -64,7 +69,11 @@ fn mask(text: Vec<u8>) -> Result<Vec<u8>, DavFormatError> {
         .top_level()
         .map(|(id, component)| match component.kind() {
             ComponentKind::VTimeZone => zone(&calendar, id, component),
-            _ => busy(component),
+            _ => {
+                let mut draft = busy(component);
+                show_time(&mut draft, component, owner);
+                draft
+            }
         })
         .collect();
     write_calendar(&masked, &limits).map(String::into_bytes)
@@ -104,6 +113,23 @@ pub(crate) fn busy(component: &Component) -> ComponentDraft {
     draft
 }
 
+/// Dit libre ce que le propriétaire a refusé, et provisoire ce qu'il n'a pas confirmé, puisque sa
+/// réponse n'est plus montrée.
+pub(crate) fn show_time(draft: &mut ComponentDraft, component: &Component, owner: &[Address]) {
+    if *component.kind() != ComponentKind::VEvent {
+        return;
+    }
+    let (name, value) = match occupies(component, owner) {
+        Some(Occupied::Surely) => return,
+        Some(Occupied::Maybe) => (Property::Status, "TENTATIVE"),
+        None => (Property::Transp, "TRANSPARENT"),
+    };
+    draft.entries.retain(|entry| *entry.name() != name);
+    draft
+        .entries
+        .push(Entry::new(name, Value::Text(value.into())));
+}
+
 /// Propriétés nommées, sans leurs paramètres libres ; une valeur illisible peut dire n'importe quoi.
 pub(crate) fn kept(component: &Component, names: &[&str]) -> Vec<Entry> {
     let named = |entry: &&Entry| {
@@ -138,10 +164,18 @@ fn bare(entry: &Entry) -> Option<Entry> {
 #[cfg(test)]
 mod tests {
     use super::mask;
+    use lyxal_dav::Address;
 
     fn masked(components: &str) -> String {
         let text = format!("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:x\n{components}END:VCALENDAR\n");
-        String::from_utf8(mask(text.replace('\n', "\r\n").into_bytes()).unwrap()).unwrap()
+        String::from_utf8(
+            mask(
+                text.replace('\n', "\r\n").into_bytes(),
+                &[Address::new("jean@essai.fr").unwrap()],
+            )
+            .unwrap(),
+        )
+        .unwrap()
     }
 
     #[test]
@@ -167,6 +201,49 @@ mod tests {
             assert!(text.contains(kept), "{kept} : {text}");
         }
         assert_eq!(text.matches("SUMMARY:Occupé").count(), 2);
+    }
+
+    #[test]
+    fn a_date_the_owner_declined_shows_as_free() {
+        let event = |own: &str, answer: &str| {
+            format!(
+                "BEGIN:VEVENT\nUID:a\nDTSTAMP:20270101T000000Z\n{own}TRANSP:OPAQUE\nCLASS:PRIVATE\n\
+                 ORGANIZER:mailto:a@b.fr\nATTENDEE;PARTSTAT={answer}:mailto:Jean@Essai.fr\nEND:VEVENT\n"
+            )
+        };
+        let series = event(
+            "DTSTART:20270110T090000Z\nRRULE:FREQ=DAILY;COUNT=3\n",
+            "ACCEPTED",
+        );
+        let date = "RECURRENCE-ID:20270111T090000Z\nDTSTART:20270111T090000Z\n";
+        let text = masked(&format!("{series}{}", event(date, "DECLINED")));
+        let mut events = text.split("BEGIN:VEVENT").skip(1);
+        assert!(events.next().unwrap().contains("TRANSP:OPAQUE"), "{text}");
+        let date = events.next().unwrap();
+        assert!(date.contains("TRANSP:TRANSPARENT"), "{text}");
+        assert!(
+            !date.contains("OPAQUE") && !text.contains("PARTSTAT"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn an_answer_not_confirmed_shows_as_tentative() {
+        for (answer, status) in [
+            ("TENTATIVE", 1),
+            ("NEEDS-ACTION", 1),
+            ("ACCEPTED", 0),
+            ("DECLINED", 0),
+        ] {
+            let text = masked(&format!(
+                "BEGIN:VEVENT\nUID:a\nDTSTAMP:20270101T000000Z\nDTSTART:20270110T090000Z\n\
+                 STATUS:CONFIRMED\nCLASS:PRIVATE\nORGANIZER:mailto:a@b.fr\n\
+                 ATTENDEE;PARTSTAT={answer}:mailto:jean@essai.fr\nEND:VEVENT\n"
+            ));
+            assert_eq!(text.matches("STATUS:TENTATIVE").count(), status, "{text}");
+            assert_eq!(text.matches("STATUS:").count(), 1, "{text}");
+            assert!(!text.contains("ATTENDEE"), "{text}");
+        }
     }
 
     #[test]

@@ -45,6 +45,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_feed` | adresse `.ics` secrète d'un agenda : empreinte du jeton, niveau, échéance, révocation, jour de dernière lecture ; jamais l'adresse |
 | `calendar_alarm` | objets qui ont une alarme : prochain examen, ce qui a déjà sonné, génération ; au worker seul |
 | `calendar_reminder_count` | rappels d'une personne par heure, deux jours |
+| `calendar_turn` | tour de création par personne (agendas) ou par agenda (partages, adresses) : des créations simultanées s'y heurtent, donc un plafond compté n'est jamais dépassé |
 | `calendar_settings` | limites de l'installation et des organisations, disponibilités, rappels et adresses `.ics` permis ou non |
 
 * **Numéros.** Chaque écriture d'un objet avance d'un le numéro (`seq`) de son agenda, que l'objet
@@ -87,7 +88,10 @@ l'organisation ; le meilleur niveau reçu l'emporte.
   qui n'écrit pas (`src/privacy.rs`) ; la recherche, l'export et la copie portent sur ce texte. Seule
   la taille annoncée dans une liste reste celle du texte complet.
 - Un lecteur seul reçoit d'autres `ETag` et jetons : si son niveau change, son logiciel relit tout et
-  une copie masquée ne peut pas écraser l'événement.
+  une copie masquée ne peut pas écraser l'événement ; une date que le propriétaire a refusée y est
+  écrite libre (`TRANSP:TRANSPARENT`), et celle qu'il n'a pas confirmée provisoire (`STATUS:TENTATIVE`),
+  puisque sa réponse n'est plus montrée. **Limite** : si les adresses du propriétaire changent, l'`ETag`
+  d'un événement masqué ne change pas ; son lecteur garde l'ancienne copie jusqu'à la modification suivante.
 - Les objets écrits par un autre comptent dans la limite du propriétaire.
 
 ## Invitations entre collègues
@@ -379,7 +383,8 @@ fermeture par ligne coûte cinq fois plus.
   toutes les périodes. Une date d'une tâche répétée se termine seule. Une note sans date n'est d'aucune
   période (`tests/it/tasks.rs`).
 * **Occupé ou libre** (`free-busy-query`) : les périodes occupées d'un agenda que la personne lit, sans titre
-  ni nom, `TENTATIVE` à part ; un événement privé compte. Lire celles d'un collègue dont on ne lit pas
+  ni nom, `TENTATIVE` à part ; un événement privé compte, un événement que le propriétaire a refusé non. Même
+  règle (`lyxal_dav::webdav::occupies`) que les disponibilités, l'agenda masqué et les adresses `.ics`. Lire celles d'un collègue dont on ne lit pas
   l'agenda passe par la boîte de départ.
 * **Recherche** (`calendar-query`) : la base écarte par sorte et par période (`fn::calendar_object_list`),
   avec un index ; les occurrences et les autres critères se jugent sur le texte déchiffré, hors de la

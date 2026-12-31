@@ -61,6 +61,8 @@ pub enum JsonLimit {
     Bytes,
     /// Chemins d'un patch.
     PatchPaths,
+    /// Travail permis à la requête ([`crate::Budget`]).
+    Work,
 }
 
 /// Contrôle un objet reçu, sans récursion : à faire avant toute fonction récursive.
@@ -107,4 +109,32 @@ fn check(object: &Object, limits: &JsonLimits, max_bytes: usize) -> Result<(), C
         }
     }
     Ok(())
+}
+
+/// Un objet lu peut dire plus que ce qu'un client a le droit d'envoyer de neuf : il ne bloque
+/// pas sa propre modification.
+pub(crate) fn widened(limits: &JsonLimits, read: &Object) -> JsonLimits {
+    let size: usize = read
+        .iter()
+        .map(|(name, value)| name.len() + bytes(value))
+        .sum();
+    JsonLimits {
+        max_received_bytes: limits
+            .max_received_bytes
+            .max(size + limits.max_received_bytes),
+        ..limits.clone()
+    }
+}
+
+/// Octets des textes et des clés ; l'imbrication d'un objet lu est bornée.
+fn bytes(value: &Value) -> usize {
+    match value {
+        Value::String(text) => text.len(),
+        Value::Array(items) => items.iter().map(bytes).sum(),
+        Value::Object(fields) => fields
+            .iter()
+            .map(|(name, value)| name.len() + bytes(value))
+            .sum(),
+        Value::Null | Value::Bool(_) | Value::Number(_) => 0,
+    }
 }

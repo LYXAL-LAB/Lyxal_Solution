@@ -8,8 +8,8 @@ mod random;
 mod rfc9555;
 
 use lyxal_dav::{
-    jscontact::{write_card, CardView, ReadOptions, WriteOptions},
-    json::ConvertError,
+    jscontact::{write_card, CardView},
+    json::{ConvertError, ReadOptions, WriteOptions},
     vcard::{parse_vcards, Vcard},
     Diagnostic, DiagnosticKind, Limits,
 };
@@ -58,8 +58,6 @@ fn diagnostics(card: &Vcard) -> Vec<Diagnostic> {
 fn edited(view: &CardView, wanted: &Object) -> Result<Vcard, ConvertError> {
     let edits = view.edits(wanted)?;
     let card = view.card().apply(edits, &Limits::default()).unwrap().value;
-    let mut same = wanted.clone();
-    same.entry("uid").or_insert_with(|| json!(""));
     let options = ReadOptions {
         fallback_uid: wanted.get("uid").and_then(Value::as_str),
         ..ReadOptions::default()
@@ -78,8 +76,29 @@ fn edited(view: &CardView, wanted: &Object) -> Result<Vcard, ConvertError> {
             .to_uppercase()
             .contains("X-ABLABEL")
     };
+    // Une traduction dont la modification a retiré ou changé l'objet est partie avec lui.
+    let mut same = wanted.clone();
+    let changed = |path: &str| {
+        let top = path.split('/').next().unwrap();
+        view.object().get(top) != wanted.get(top)
+    };
+    let left = again.object().get("localizations");
+    if let Some(languages) = same.get_mut("localizations").and_then(Value::as_object_mut) {
+        for (language, patch) in languages.iter_mut() {
+            let left = left.and_then(|left| left.get(language));
+            if let Some(patch) = patch.as_object_mut() {
+                patch.retain(|path, _| {
+                    left.is_some_and(|left| left.get(path).is_some()) || !changed(path)
+                });
+            }
+        }
+        languages.retain(|_, patch| patch != &json!({}));
+        if languages.is_empty() {
+            same.remove("localizations");
+        }
+    }
     assert!(
-        grouped(wanted) || labels(view) || again.edits(wanted).unwrap().is_empty(),
+        grouped(wanted) || labels(view) || again.edits(&same).unwrap().is_empty(),
         "la relecture diffère :\n{}\n{}\n{:#?}",
         card.source().as_str(),
         serde_json::to_string_pretty(wanted).unwrap(),
@@ -109,18 +128,6 @@ fn check(card: &Vcard) {
         ] }),
     ] {
         let mut wanted = view.object().clone();
-        // Une prononciation des composants retirés serait un objet invalide.
-        if name.get("components").is_none() {
-            for patch in wanted
-                .get_mut("localizations")
-                .and_then(Value::as_object_mut)
-                .into_iter()
-                .flatten()
-            {
-                let patch = patch.1.as_object_mut().unwrap();
-                patch.retain(|path, _| !path.starts_with("name/components/"));
-            }
-        }
         wanted.insert("name".into(), name);
         rename(&view, &wanted);
     }

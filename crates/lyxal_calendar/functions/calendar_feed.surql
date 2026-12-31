@@ -51,6 +51,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_feed_create($params: object) {
     LET $home = $found.collection.id;
     LET $draft = { tenant: $person.tenant, collection: $home, created_by: $person.identity, label: $p.label, digest: $p.digest, level: $p.level, expires_at: $p.expires_at };
     IF fn::calendar_feed_live($draft) == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    -- Avant de compter : une création simultanée est rejouée après celle-ci
+    fn::calendar_turn_take($person.tenant, $home);
     LET $now = time::now();
     LET $kept = array::len(SELECT VALUE id FROM calendar_feed WHERE collection = $home AND revoked_at IS NONE AND (expires_at IS NONE OR expires_at > $now));
     IF $kept >= 10 { RETURN fn::error_result("CALENDAR_FEED_LIMIT", $p.language, { limit: 10 }); };

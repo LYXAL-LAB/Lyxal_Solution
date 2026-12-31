@@ -14,7 +14,7 @@ mod query;
 mod question;
 
 pub use availability::{valid_availability, MAX_AVAILABILITY};
-pub use busy::occupies;
+pub use busy::{occupies, Occupied};
 pub(super) use busy::{BusyAnswer, BusyError, BusyTimes};
 pub(super) use data::Rendered;
 pub(super) use query::closed_period;
