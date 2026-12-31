@@ -1,0 +1,1440 @@
+{
+  "operations": [
+    {
+      "id": "order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commandes",
+        "en": "Get Orders List"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "catalog_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "imported_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "imported_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "lengow_line_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lengow_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_order_date_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "marketplace_order_date_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "marketplace_order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "no_currency_conversion": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "registered_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "set_currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "updated_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3.0",
+          "orders"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "account_id": "input.account_id",
+          "catalog_ids": "input.catalog_ids",
+          "imported_from": "input.imported_from",
+          "imported_to": "input.imported_to",
+          "lengow_line_status": "input.lengow_line_status",
+          "lengow_status": "input.lengow_status",
+          "marketplace": "input.marketplace",
+          "marketplace_order_date_from": "input.marketplace_order_date_from",
+          "marketplace_order_date_to": "input.marketplace_order_date_to",
+          "marketplace_order_id": "input.marketplace_order_id",
+          "marketplace_status": "input.marketplace_status",
+          "no_currency_conversion": "input.no_currency_conversion",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "registered_id": "input.registered_id",
+          "search": "input.search",
+          "set_currency": "input.set_currency",
+          "updated_from": "input.updated_from",
+          "updated_to": "input.updated_to"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "orders"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_action_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les actions sur les commandes",
+        "en": "Get Order Action(s)"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "holder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "line": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "processed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "queued": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3.0",
+          "orders",
+          "actions"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "account_id": "input.account_id",
+          "action_type": "input.action_type",
+          "carrier": "input.carrier",
+          "created_from": "input.created_from",
+          "created_to": "input.created_to",
+          "holder_id": "input.holder_id",
+          "id": "input.id",
+          "line": "input.line",
+          "marketplace": "input.marketplace",
+          "marketplace_order_id": "input.marketplace_order_id",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "processed": "input.processed",
+          "queued": "input.queued",
+          "search": "input.search",
+          "tracking_number": "input.tracking_number",
+          "updated_from": "input.updated_from",
+          "updated_to": "input.updated_to"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "actions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_action_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une action sur une commande",
+        "en": "Send Order Action"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "cancel_quantity": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cancel_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "carrier_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "carrier_pickup": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "nullable": true
+          },
+          "currency_iso_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "custom_carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "declared_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "delivery_experience": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "estimated_delivery_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "expedition_country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "nullable": true
+          },
+          "from_address_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "from_address_country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "nullable": true
+          },
+          "from_address_line": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "from_address_mail": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "from_address_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "from_address_phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "from_address_postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "from_address_state_province": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "handover_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "import_country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "nullable": true
+          },
+          "line": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "marketplace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "marketplace_order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "package_dimension_height": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "package_dimension_length": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "package_dimension_unit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "package_dimension_width": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "pickup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "proof_image_url_list": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_mode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_price": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_quantity": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_shipping": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_shipping_fees": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_shipping_price": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_shipping_taxes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_taxes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "refund_total": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "return_carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "return_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "return_tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "return_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipment_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipment_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_from_country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_method": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_price": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "shipping_service_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "tracking_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "warehouse_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "warehouse_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "weight_unit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3.0",
+          "orders",
+          "actions"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "account_id": "input.account_id",
+            "action_type": "input.action_type",
+            "cancel_quantity": "input.cancel_quantity",
+            "cancel_type": "input.cancel_type",
+            "carrier": "input.carrier",
+            "carrier_name": "input.carrier_name",
+            "carrier_pickup": "input.carrier_pickup",
+            "comment": "input.comment",
+            "currency_code": "input.currency_code",
+            "currency_iso_code": "input.currency_iso_code",
+            "custom_carrier": "input.custom_carrier",
+            "declared_value": "input.declared_value",
+            "delivery_date": "input.delivery_date",
+            "delivery_experience": "input.delivery_experience",
+            "estimated_delivery_date": "input.estimated_delivery_date",
+            "expedition_country_code": "input.expedition_country_code",
+            "from_address_city": "input.from_address_city",
+            "from_address_country_code": "input.from_address_country_code",
+            "from_address_line": "input.from_address_line",
+            "from_address_mail": "input.from_address_mail",
+            "from_address_name": "input.from_address_name",
+            "from_address_phone": "input.from_address_phone",
+            "from_address_postal_code": "input.from_address_postal_code",
+            "from_address_state_province": "input.from_address_state_province",
+            "handover_type": "input.handover_type",
+            "import_country": "input.import_country",
+            "line": "input.line",
+            "marketplace": "input.marketplace",
+            "marketplace_order_id": "input.marketplace_order_id",
+            "note": "input.note",
+            "package_dimension_height": "input.package_dimension_height",
+            "package_dimension_length": "input.package_dimension_length",
+            "package_dimension_unit": "input.package_dimension_unit",
+            "package_dimension_width": "input.package_dimension_width",
+            "pickup_id": "input.pickup_id",
+            "proof_image_url_list": "input.proof_image_url_list",
+            "quantity": "input.quantity",
+            "reason": "input.reason",
+            "refund_id": "input.refund_id",
+            "refund_mode": "input.refund_mode",
+            "refund_price": "input.refund_price",
+            "refund_quantity": "input.refund_quantity",
+            "refund_reason": "input.refund_reason",
+            "refund_shipping": "input.refund_shipping",
+            "refund_shipping_fees": "input.refund_shipping_fees",
+            "refund_shipping_price": "input.refund_shipping_price",
+            "refund_shipping_taxes": "input.refund_shipping_taxes",
+            "refund_taxes": "input.refund_taxes",
+            "refund_total": "input.refund_total",
+            "return_carrier": "input.return_carrier",
+            "return_reason": "input.return_reason",
+            "return_tracking_number": "input.return_tracking_number",
+            "return_type": "input.return_type",
+            "shipment_reference": "input.shipment_reference",
+            "shipment_type": "input.shipment_type",
+            "shipping_date": "input.shipping_date",
+            "shipping_from_country": "input.shipping_from_country",
+            "shipping_method": "input.shipping_method",
+            "shipping_price": "input.shipping_price",
+            "shipping_service_id": "input.shipping_service_id",
+            "tracking_number": "input.tracking_number",
+            "tracking_url": "input.tracking_url",
+            "warehouse_code": "input.warehouse_code",
+            "warehouse_name": "input.warehouse_name",
+            "weight": "input.weight",
+            "weight_unit": "input.weight_unit"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_merchant_id_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer une commande de sa référence interne",
+        "en": "Set Order Merchant ID"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "marketplace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "marketplace_order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "merchant_order_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3.0",
+          "orders",
+          "moi"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "account_id": "input.account_id",
+            "marketplace": "input.marketplace",
+            "marketplace_order_id": "input.marketplace_order_id",
+            "merchant_order_id": "input.merchant_order_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_changes",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les commandes modifiées depuis un repère",
+        "en": "Read orders changed since a cursor"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 20
+    }
+  ]
+}

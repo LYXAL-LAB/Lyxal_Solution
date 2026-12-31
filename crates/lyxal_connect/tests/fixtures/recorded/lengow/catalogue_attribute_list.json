@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "access_token": "access-token-essai",
+      "secret": "secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/access/get_token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "access_token": "access-token-essai",
+        "secret": "secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "catalogue_id": 1,
+    "account_id": 1,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/catalogues/1/attributes",
+    "query": {
+      "account_id": "1",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        "SKU",
+        "color",
+        "size",
+        "material"
+      ],
+      "limit": 50,
+      "page": 1,
+      "total": 4
+    }
+  },
+  "output": {
+    "attributes": [
+      "SKU",
+      "color",
+      "size",
+      "material"
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

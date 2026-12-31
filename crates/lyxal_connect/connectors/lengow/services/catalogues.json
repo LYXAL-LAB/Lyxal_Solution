@@ -1,0 +1,519 @@
+{
+  "operations": [
+    {
+      "id": "catalogue_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catalogues",
+        "en": "List catalogues"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "catalogues"
+        ],
+        "query": {
+          "account_id": "input.account_id",
+          "page": "input.page",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "catalogues"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "catalogue_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un catalogue",
+        "en": "Get catalogue"
+      },
+      "input": {
+        "fields": {
+          "catalogue_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "catalogues",
+          "input.catalogue_id"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "catalogue_attribute_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les attributs d'un catalogue",
+        "en": "List attributes"
+      },
+      "input": {
+        "fields": {
+          "catalogue_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "catalogues",
+          "input.catalogue_id",
+          "attributes"
+        ],
+        "query": {
+          "account_id": "input.account_id",
+          "page": "input.page",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "attributes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les produits d'un catalogue",
+        "en": "List products"
+      },
+      "input": {
+        "fields": {
+          "catalogue_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "catalogues",
+          "input.catalogue_id",
+          "products"
+        ],
+        "query": {
+          "account_id": "input.account_id",
+          "page": "input.page",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "products"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un produit",
+        "en": "Get product"
+      },
+      "input": {
+        "fields": {
+          "catalogue_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "product_id_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1.0",
+          "catalogues",
+          "input.catalogue_id",
+          "products",
+          "input.product_id_value"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un produit",
+        "en": "Update product"
+      },
+      "input": {
+        "fields": {
+          "catalogue_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "product_id_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1.0",
+          "catalogues",
+          "input.catalogue_id",
+          "products",
+          "input.product_id_value"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un produit",
+        "en": "Delete a product"
+      },
+      "input": {
+        "fields": {
+          "catalogue_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "product_id_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1.0",
+          "catalogues",
+          "input.catalogue_id",
+          "products",
+          "input.product_id_value"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_upsert",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou remplacer un produit",
+        "en": "Create or replace a product"
+      },
+      "input": {
+        "fields": {
+          "catalogue_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "query": {
+          "account_id": "input.account_id"
+        },
+        "method": "POST",
+        "path": [
+          "v1.0",
+          "catalogues",
+          "input.catalogue_id",
+          "products"
+        ],
+        "body": {
+          "json": [
+            "input.product"
+          ]
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

@@ -5202,3 +5202,33 @@ IF !record::exists(i18n_translation:["connect.back_market.orders_polled", "fr", 
 IF !record::exists(i18n_translation:["connect.back_market.orders_polled", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.back_market.orders_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.back_market.orders_polled⟩, locale: i18n_locale:⟨en⟩, text: "Back Market order created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande Back Market nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.lengow.name⟩) THEN (
+    CREATE i18n_key:⟨connect.lengow.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "lengow.name", full_key: "connect.lengow.name", description: "Nom du connecteur lengow", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lengow.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lengow.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lengow.name⟩, locale: i18n_locale:⟨fr⟩, text: "Lengow", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lengow"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lengow.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lengow.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lengow.name⟩, locale: i18n_locale:⟨en⟩, text: "Lengow", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lengow"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lengow.description⟩) THEN (
+    CREATE i18n_key:⟨connect.lengow.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "lengow.description", full_key: "connect.lengow.description", description: "Description du connecteur lengow", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lengow.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lengow.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lengow.description⟩, locale: i18n_locale:⟨fr⟩, text: "Places de marché par Lengow : commandes de toutes les places de marché, actions sur les commandes, catalogues, documents et logistique Zalando", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Places de marché par Lengow : commandes de toutes les places de marché, actions sur les commandes, catalogues, documents et logistique Zalando"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lengow.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lengow.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lengow.description⟩, locale: i18n_locale:⟨en⟩, text: "Marketplaces through Lengow: orders from every marketplace, order actions, catalogues, documents and Zalando logistics", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Places de marché par Lengow : commandes de toutes les places de marché, actions sur les commandes, catalogues, documents et logistique Zalando"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lengow.orders_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.lengow.orders_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "lengow.orders_polled", full_key: "connect.lengow.orders_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lengow.orders_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lengow.orders_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lengow.orders_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Commande Lengow nouvelle ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande Lengow nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lengow.orders_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lengow.orders_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lengow.orders_polled⟩, locale: i18n_locale:⟨en⟩, text: "Lengow order created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande Lengow nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;

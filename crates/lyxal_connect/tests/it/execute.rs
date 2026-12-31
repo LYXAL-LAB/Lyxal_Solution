@@ -32,7 +32,7 @@ use lyxal_connect::{
     IADVIZE, INFOMANIAK, INFO_FINANCIERE, INNOVORDER, INPI_RNE, INQOM, INSEE_MELODI,
     INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JIRA, JOTFORM, JOURNAL_OFFICIEL,
     JOURS_FERIES, JUDILIBRE, KIZEO_FORMS, KLAVIYO, LA_BONNE_ALTERNANCE, LEARNING360, LEGIFRANCE,
-    LEMLIST, LIGHTSPEED_RESTAURANT, LIGHTSPEED_RETAIL, LINEAR, LIVESTORM, LUCCA, MAGENTO,
+    LEMLIST, LENGOW, LIGHTSPEED_RESTAURANT, LIGHTSPEED_RETAIL, LINEAR, LIVESTORM, LUCCA, MAGENTO,
     MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MAPOTEMPO, MEWS, MICROSOFT, MIRO, MOLLIE, MONDAY,
     MON_ENTREPRISE, MOODLE, MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD,
     PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PERSONIO, PIPEDRIVE, POSTHOG, PRESTASHOP,
@@ -308,6 +308,7 @@ const HOSTS: &[&str] = &[
     "moodle.example",
     "api.goshippo.com",
     "www.backmarket.fr",
+    "api.lengow.io",
     "manager.hubrise.com",
     "api.hubrise.com",
     "api-preprod.innovorder.fr",
@@ -1965,9 +1966,9 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["lightspeed_retail", "thefork"],
     &["lightspeed_restaurant", "innovorder", "hubrise"],
     // Lot P11 : expédition et places de marché (groupes : durée des essais)
-    &["shippo", "back_market"], //g0
-    &[],                        //g1
-    &[],                        //g2
+    &["shippo", "back_market", "lengow"], //g0
+    &[],                                  //g1
+    &[],                                  //g2
     &[
         "http",
         "test_shop",
@@ -2146,6 +2147,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "thefork" => THEFORK,
         "innovorder" => INNOVORDER,
         "hubrise" => HUBRISE,
+        "lengow" => LENGOW,
         "back_market" => BACK_MARKET,
         "shippo" => SHIPPO,
         "smartsheet" => SMARTSHEET,

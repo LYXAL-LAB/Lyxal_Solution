@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "access_token": "access-token-essai",
+      "secret": "secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/access/get_token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "access_token": "access-token-essai",
+        "secret": "secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "account_id": 1,
+    "cursor": "2026-01-02T00:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3.0/orders/",
+    "query": {
+      "account_id": "1",
+      "updated_from": "2026-01-01T23:50:00Z",
+      "marketplace_order_date_from": "2025-07-05T23:50:00Z",
+      "page_size": "100",
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": null,
+      "previous": null,
+      "results": [
+        {
+          "marketplace": "amazon_fr",
+          "marketplace_order_id": "1234-ABC",
+          "merchant_order_id": [
+            "C-1"
+          ],
+          "lengow_status": "waiting_shipment",
+          "marketplace_status": "Unshipped",
+          "total_order": "59.90",
+          "currency": "EUR",
+          "marketplace_order_date": "2026-01-01T18:00:00Z",
+          "updated_at": "2026-01-02T09:35:24.123Z",
+          "billing_address": {
+            "full_name": "Camille Exemple",
+            "city": "Paris"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "amazon_fr|1234-ABC|2026-01-02T09:35:24.123Z",
+        "type": "order.changed",
+        "data": {
+          "marketplace": "amazon_fr",
+          "marketplace_order_id": "1234-ABC",
+          "merchant_order_id": [
+            "C-1"
+          ],
+          "lengow_status": "waiting_shipment",
+          "marketplace_status": "Unshipped",
+          "total_order": "59.90",
+          "currency": "EUR",
+          "updated_at": "2026-01-02T09:35:24.123Z",
+          "ordered_at": "2026-01-01T18:00:00Z"
+        }
+      }
+    ],
+    "cursor": "2026-01-02T09:35:24.123Z"
+  }
+}
