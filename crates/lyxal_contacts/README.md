@@ -16,8 +16,8 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
 | Table | Contenu |
 | :--- | :--- |
 | `contacts_book` | carnet : organisation, propriétaire, époque, numéro de modification, compteurs |
-| `contacts_view` | ce qu'une personne en voit : adresse, nom, description, propriétés DAV inconnues |
-| `contacts_card` | fiche : nom, UID, sorte, nom affiché, organisation, adresses électroniques, membres d'un groupe, numéro, taille |
+| `contacts_view` | ce qu'une personne en voit : adresse, nom, description, rang, date de son choix comme carnet par défaut, propriétés DAV inconnues |
+| `contacts_card` | fiche : nom de ressource, UID, sorte (les six de JSContact), nom affiché, prénom, nom, organisation, adresses électroniques, membres d'un groupe, dates `CREATED` et `REV`, numéro, taille |
 | `contacts_body` | fiche entière, chiffrée par `lyxal_secrets::SealedTexts` |
 | `contacts_tombstone` | fiches supprimées, déplacées ou renommées, par nom (CardDAV) et par identifiant (JMAP) |
 | `contacts_access` | partages : relation personne, rôle ou organisation → carnet, avec un niveau |
@@ -25,7 +25,7 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
 | `contacts_turn` | tour de création par personne (carnets) ou par carnet (partages) : des créations simultanées s'y heurtent, donc un plafond compté n'est jamais dépassé |
 | `contacts_settings` | limites ; ouverture de l'annuaire par une organisation |
 
-* **En clair** : nom, organisation et adresses électroniques, pour la complétion. Téléphone, adresse
+* **En clair** : noms, organisation, adresses électroniques et dates de la fiche, pour compléter, chercher et trier. Téléphone, adresse
   postale, naissance, photo et note ne sont que dans le texte chiffré.
 * **Numéros, garde, états attendus, suppression par étapes, époque** : comme les agendas
   ([`lyxal_calendar`](../lyxal_calendar/README.md#modèle-de-données)).
@@ -55,14 +55,16 @@ lit en lit tout. Un carnet partagé avec toute l'organisation sert d'annuaire co
 | Fonction | Rôle |
 | :--- | :--- |
 | `fn::contacts_home_open` | carnets de la personne ; crée « Contacts » si elle n'en a aucun |
-| `fn::contacts_book_create`, `_get`, `_update`, `_delete` | un carnet |
+| `fn::contacts_book_create`, `_get`, `_update`, `_delete` | un carnet ; `sort_order`, `subscribed` (carnet partagé seulement), `if_empty` (`CONTACTS_BOOK_NOT_EMPTY`) |
+| `fn::contacts_book_default_set` | carnet par défaut de la personne ; sans choix, le plus ancien |
 | `fn::contacts_home_property_set` | propriété du dossier (« ma fiche »), gardée par un seul carnet |
 | `fn::contacts_book_list`, `_transfer` | administration |
 | `fn::contacts_access_grant`, `_revoke`, `_list` | partages d'un carnet (niveau `manage`) |
 | `fn::contacts_shared_list`, `_set` | carnets reçus ; ôter de chez soi ou remontrer |
-| `fn::contacts_card_put`, `_delete`, `_move` | écritures d'une fiche |
+| `fn::contacts_card_put`, `_delete`, `_move` | écritures d'une fiche ; `_put` peut aussi la déplacer (`to_book`) et refuser un `UID` déjà pris dans un autre carnet du même propriétaire (`unique_uid`, `CONTACTS_UID_EXISTS`) |
 | `fn::contacts_card_get_many`, `_list`, `fn::contacts_changes` | lectures par noms, par page, depuis un numéro |
-| `fn::contacts_account_list`, `_account_changes`, `fn::contacts_card_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire de carnets), changements d'un compte page à page, lecture de 500 fiches |
+| `fn::contacts_account_list`, `_account_changes`, `fn::contacts_card_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire de carnets), changements d'un compte page à page, lecture de 500 fiches. `CONTACTS_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms |
+| `fn::contacts_card_scan` | fiches légères de plusieurs carnets, sans texte, pour filtrer et trier |
 | `fn::contacts_complete` | destinataires proposés au fil de la frappe |
 | `fn::contacts_known` | une adresse est-elle dans un carnet que la personne voit (invitations reçues par courrier) |
 | `fn::contacts_settings_get`, `_set` | limites et annuaire |
@@ -93,6 +95,27 @@ compare tous les carnets d'un compte : une fiche déplacée de l'un à l'autre e
   `fn::auth_organization_directory`. Une personne ne lit pas ses collègues par sa propre session : seul
   l'hôte, en son nom, rend l'annuaire.
 
+### Recherche (`ContactsSearch`)
+
+Filtres et tris de la RFC 9610 §3.3, sans protocole : le JMAP du 20d les traduira. Une fiche est jugée d'abord sur
+ce qui est en clair ; son texte n'est ouvert que si lui seul peut répondre.
+
+| Condition | Texte ouvert |
+| :--- | :--- |
+| carnet, `UID`, dates, nom affiché, prénom, nom | jamais (sauf un nom de 255 caractères ou plus, coupé) |
+| sorte | si elle est inconnue de la norme |
+| membre d'un groupe | s'il n'est pas désigné par un `UID` |
+| organisation | si la fiche en a une, et que ce n'est pas la première |
+| adresse électronique | si la fiche en a une, pour chercher dans son étiquette |
+| téléphone, adresse postale, note, surnom, compte en ligne, second nom, toute la fiche | toujours, sauf réponse déjà trouvée en clair |
+
+* **Mots** : tous exigés, sans casse ni accents, même au milieu d'un mot ; `"…"` ou `'…'` cherche une expression.
+* **Nom** : ni second prénom, ni titre, s'ils ne sont pas dans le nom affiché.
+* **Bornes** : 50 000 fiches parcourues, 5 000 textes et 32 Mio ouverts. Au-delà, refus nommé (`SearchLimit`) : jamais une
+  liste incomplète. `ContactsSearch::counts` compte recherches, textes ouverts et refus par borne, sans rien de ce qui est
+  cherché.
+* **Droits** : jugés par la base à chaque page, sous la session de l'hôte, par organisation et par personne.
+
 ### Import d'un fichier `.vcf`
 
 `POST /api/v1/contacts/<carnet>/import` ([hôte](../../apps/lyxal-groupware/README.md#import-de-fichiers-ics-et-vcf-sous-lot-20b)),
@@ -111,6 +134,7 @@ aux règles des agendas ([`lyxal_calendar`](../lyxal_calendar/README.md#import-d
 | :--- | :--- |
 | `ContactsStore` | appels typés des fonctions `fn::contacts_*` |
 | `ContactsDav` | magasin du moteur de `lyxal_dav` pour une personne |
+| `search::ContactsSearch` | recherche d'une personne dans les carnets qu'elle lit ; sans appelant avant le 20d |
 | `ContactsImports` | range un fichier `.vcf` dans un carnet |
 | `ContactsMaintenance` | suppressions, carnets des personnes parties, textes rescellés après une rotation |
 | `ContactsModule` | module pour `lyxal_runtime` |

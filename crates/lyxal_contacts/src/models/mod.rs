@@ -29,7 +29,10 @@ pub use card::{
     CardMoveParams, CardPage, CardWritten, ChangesParams, CompleteParams, PersonRef,
     SuggestedMember, Suggestion,
 };
-pub(crate) use card::{CardPutParams, FoundCard, FoundCards};
+pub(crate) use card::{
+    CardFindParams, CardPutParams, CardScan, CardScanParams, CardTexts, FoundCard, FoundCards,
+    LightCard,
+};
 pub use import::{
     Import, ImportCounts, ImportGetParams, ImportIssue, ImportOpenParams, ImportOpened,
     ImportOptions, ImportState, OnDuplicate, OnSimilar,

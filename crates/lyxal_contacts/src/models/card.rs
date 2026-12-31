@@ -87,6 +87,68 @@ pub(crate) struct FoundCards {
     pub(crate) items: Vec<FoundCard>,
 }
 
+/// Paramètres de `fn::contacts_card_find`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct CardFindParams {
+    /// 1 à 500.
+    pub(crate) cards: Vec<ContactsRecordId>,
+    pub(crate) content: Option<bool>,
+    /// Octets de texte au plus, en tout.
+    pub(crate) max_bytes: Option<i64>,
+    pub(crate) person: Option<PersonRef>,
+}
+
+/// Résultat de `fn::contacts_card_find` : autant de places que de fiches demandées, jusqu'à la
+/// première trop longue.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct CardTexts {
+    pub(crate) items: Vec<FoundCard>,
+}
+
+/// Paramètres de `fn::contacts_card_scan`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct CardScanParams {
+    /// 1 à 1 000.
+    pub(crate) books: Vec<ContactsRecordId>,
+    pub(crate) uid: Option<String>,
+    pub(crate) after: Option<ScanPlace>,
+    pub(crate) limit: Option<i64>,
+    pub(crate) person: Option<PersonRef>,
+}
+
+/// Où reprend une page.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct ScanPlace {
+    pub(crate) book: ContactsRecordId,
+    pub(crate) seq: i64,
+}
+
+/// Résultat de `fn::contacts_card_scan`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct CardScan {
+    pub(crate) items: Vec<LightCard>,
+    pub(crate) next: Option<ScanPlace>,
+}
+
+/// Ce qui est en clair d'une fiche.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct LightCard {
+    pub(crate) id: ContactsRecordId,
+    pub(crate) book: ContactsRecordId,
+    pub(crate) uid: String,
+    pub(crate) kind: String,
+    pub(crate) display_name: String,
+    pub(crate) given: Option<String>,
+    pub(crate) surname: Option<String>,
+    pub(crate) organization: Option<String>,
+    pub(crate) emails: Vec<String>,
+    pub(crate) members: Vec<String>,
+    /// Dates que la fiche dit.
+    pub(crate) created: Option<ContactsDatetime>,
+    pub(crate) updated: Option<ContactsDatetime>,
+    pub(crate) size: i64,
+}
+
 /// Paramètres de `fn::contacts_card_list`.
 #[derive(Clone, Default, SurrealValue)]
 pub struct CardListParams {
