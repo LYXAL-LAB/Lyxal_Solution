@@ -1,0 +1,467 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur ebay (lot P11 ; plan §17.59).
+# eBay, côté vendeur : commandes et expéditions, stock et offres, règles de vente, litiges de
+# paiement, statistiques, boutique, messages, évaluations, catégories, recherche d'annonces.
+#
+# Douze descriptions OpenAPI de l'éditeur, sous contrat de licence propre et non recopiées dans le
+# dépôt, réunies en une seule : chemin de base de chaque API écrit dans ses chemins, limit et offset
+# en entiers.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/ebay --spec <fichier>
+
+keep = ["service_check", "user_whoami", "price_quantity_update", "stock_quantity_update", "order_changes"]
+
+[connector]
+id = "ebay"
+version = "0.1.0"
+stability = "beta"
+categories = ["ecommerce"]
+documentation = "https://developer.ebay.com/docs"
+base_url = "https://{environment.api}"
+
+[source]
+url = "https://developer.ebay.com/api-docs/master/sell/fulfillment/openapi/3/sell_fulfillment_v1_oas3.json et onze autres (lues le 2026-12-31)"
+license = "eBay API License Agreement : non recopiées dans le dépôt (empreinte dans coverage.md)"
+
+# session : jeton de renouvellement d'un vendeur (dix-huit mois) échangé contre un jeton de deux heures.
+# oauth2_client_credentials : application seule, données publiques (catégories, règles, annonces).
+# L'autorisation par code n'est pas offerte : eBay y attend son nom de redirection (RuName) à la
+# place de l'adresse de retour.
+[auth]
+entries = [
+    { kind = "session", apply = "bearer", parts = ["app_credentials", "refresh_token"], login = { url = "https://{environment.api}/identity/v1/oauth2/token", headers = [{ name = "authorization", template = "Basic {app_credentials}" }], body = { form = { grant_type = "refresh_token", refresh_token = "secret.refresh_token" } }, token = "/access_token", expires_in = "/expires_in", ttl_seconds = 7200 }, test = { operation = "user_whoami" }, whoami = { operation = "user_whoami" } },
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://{environment.api}/identity/v1/oauth2/token", client_auth = "client_secret_basic", scope_separator = " ", default_scopes = ["https://api.ebay.com/oauth/api_scope"] },
+]
+
+[test]
+operation = "service_check"
+
+[cases]
+auth = "session"
+
+[errors]
+style = "json_pointer"
+code = "/errors/0/errorId"
+
+[services.map]
+"Orders" = "orders"
+"Inventory" = "inventory"
+"Account" = "account"
+"Analytics" = "analytics"
+"Metadata" = "metadata"
+"Offers to buyers" = "marketing"
+"Recommendation" = "marketing"
+"Stores" = "store"
+"Taxonomy" = "categories"
+"Messages" = "messages"
+"Feedback" = "feedback"
+"Browse" = "listings"
+
+[services.labels.orders]
+fr = "Commandes, expéditions et litiges"
+en = "Orders, shipments and disputes"
+
+[services.labels.inventory]
+fr = "Stock et offres"
+en = "Inventory and offers"
+
+[services.labels.account]
+fr = "Règles de vente et compte"
+en = "Selling policies and account"
+
+[services.labels.analytics]
+fr = "Statistiques de vente"
+en = "Selling analytics"
+
+[services.labels.metadata]
+fr = "Règles des places de marché"
+en = "Marketplace policies"
+
+[services.labels.marketing]
+fr = "Offres aux acheteurs et recommandations"
+en = "Offers to buyers and recommendations"
+
+[services.labels.store]
+fr = "Boutique"
+en = "Store"
+
+[services.labels.categories]
+fr = "Catégories"
+en = "Categories"
+
+[services.labels.messages]
+fr = "Messages"
+en = "Messages"
+
+[services.labels.feedback]
+fr = "Évaluations"
+en = "Feedback"
+
+[services.labels.listings]
+fr = "Recherche d'annonces"
+en = "Listing search"
+
+# Texte d'une annonce : 500 000 caractères au plus, mise en forme comprise
+[inputs]
+base64_content = ["image"]
+
+[inputs.text_lengths]
+listingDescription = 500000
+
+[output.operations]
+listing_recommendation_find = { pointer = "/listingRecommendations", key = "listings" }
+excluded_shipping_location_list = { pointer = "/excludeShippingLocations", key = "locations" }
+handling_time_list = { pointer = "/handlingTimes", key = "handling_times" }
+shipping_carrier_list = { pointer = "/shippingCarriers", key = "carriers" }
+shipping_location_list = { pointer = "/shippingLocations", key = "locations" }
+shipping_service_list = { pointer = "/shippingServices", key = "services" }
+program_list = { pointer = "/programs", key = "programs" }
+category_compatibility_property_list = { pointer = "/compatibilityProperties", key = "properties" }
+category_compatibility_value_list = { pointer = "/compatibilityPropertyValues", key = "values" }
+expired_category_list = { pointer = "/expiredCategories", key = "categories" }
+category_aspect_list = { pointer = "/aspects", key = "aspects" }
+
+[secrets.exceptions]
+"redemptionCode" = "code de réduction affiché à tous sur l'annonce : publicitaire, pas un secret"
+
+# offset compte des pages pour le stock et les offres, des lignes ailleurs : la page suivante est
+# toujours l'adresse rendue par le service
+[paths]
+trailing_slash = true
+
+[pagination.operations]
+order_list = { style = "next_url", next = "/next", items = "/orders" }
+dispute_list = { style = "next_url", next = "/next", items = "/paymentDisputeSummaries" }
+inventory_item_list = { style = "next_url", next = "/next", items = "/inventoryItems" }
+offer_list = { style = "next_url", next = "/next", items = "/offers" }
+location_list = { style = "next_url", next = "/next", items = "/locations" }
+offer_eligible_listing_list = { style = "next_url", next = "/next", items = "/eligibleItems" }
+conversation_list = { style = "next_url", next = "/next", items = "/conversations" }
+conversation_get = { style = "next_url", next = "/next", items = "/messages" }
+listing_search = { style = "next_url", next = "/next", items = "/itemSummaries" }
+listing_search_by_image = { style = "next_url", next = "/next", items = "/itemSummaries" }
+listing_recommendation_find = { style = "next_url", next = "/next", items = "/listingRecommendations" }
+
+# Appels en POST qui ne font que lire
+[effects]
+"POST /buy/browse/v1/item/{item_id}/check_compatibility" = "read"
+"POST /buy/browse/v1/item_summary/search_by_image" = "read"
+"POST /sell/inventory/v1/bulk_get_inventory_item" = "read"
+"POST /sell/inventory/v1/offer/get_listing_fees" = "read"
+"POST /sell/recommendation/v1/find" = "read"
+"POST /sell/metadata/v1/compatibilities/get_compatibilities_by_specification" = "read"
+"POST /sell/metadata/v1/compatibilities/get_compatibility_property_names" = "read"
+"POST /sell/metadata/v1/compatibilities/get_compatibility_property_values" = "read"
+"POST /sell/metadata/v1/compatibilities/get_multi_compatibility_property_values" = "read"
+"POST /sell/metadata/v1/compatibilities/get_product_compatibilities" = "read"
+
+# Mise en vente (frais), retrait, offre et message envoyés à des acheteurs, litige
+[writes]
+sensitive = ["offer_publish", "offer_group_publish", "offer_withdraw", "offer_group_withdraw", "buyer_offer_send", "message_send", "feedback_leave", "feedback_respond", "shipment_create", "program_opt_in", "program_opt_out"]
+
+[exclude]
+"POST /commerce/message/v1/bulk_update_conversation" = "lot dont les échecs sont comptés dans un 200 (updateFailureCount) : conversation_update, une conversation par appel"
+"POST /sell/fulfillment/v1/order/{order_id}/issue_refund" = "signature de chaque requête par une clé (vendeurs de l'Union européenne et du Royaume-Uni) : besoin signalé"
+"POST /sell/fulfillment/v1/payment_dispute/{payment_dispute_id}/upload_evidence_file" = "envoi multipart à venir"
+"POST /sell/inventory/v1/bulk_create_or_replace_inventory_item" = "lot dont les refus sont rendus élément par élément dans un 200 ou un 207 : inventory_item_replace, un article par appel"
+"POST /sell/inventory/v1/bulk_update_price_quantity" = "écrite à la main (price_quantity_update, stock_quantity_update) : refus rendus élément par élément dans un 200 ou un 207"
+"POST /sell/inventory/v1/bulk_migrate_listing" = "lot dont les refus sont rendus élément par élément dans un 200 ou un 207"
+"POST /sell/inventory/v1/bulk_create_offer" = "lot dont les refus sont rendus élément par élément dans un 200 ou un 207 : offer_create, une offre par appel"
+"POST /sell/inventory/v1/bulk_publish_offer" = "lot dont les refus sont rendus élément par élément dans un 200 ou un 207 : offer_publish, une offre par appel"
+"POST /sell/account/v1/bulk_create_or_replace_sales_tax" = "lot dont les refus sont rendus élément par élément dans un 200 ou un 207 : sales_tax_replace, une taxe par appel"
+"GET /commerce/taxonomy/v1/category_tree/{category_tree_id}/fetch_item_aspects" = "archive entière de plusieurs dizaines de Mio, au-delà de la taille d'une réponse"
+
+[labels_fr]
+advertising_eligibility_get = "Lire l'accès du vendeur à la publicité"
+automotive_policy_get = "Lire les règles des pièces automobiles"
+awaiting_feedback_list = "Lister les ventes sans évaluation"
+buyer_offer_send = "Envoyer une offre aux acheteurs intéressés"
+category_aspect_list = "Lister les caractéristiques d'une catégorie"
+category_compatibility_property_list = "Lister les critères de compatibilité d'une catégorie"
+category_compatibility_value_list = "Lister les valeurs d'un critère de compatibilité"
+category_policy_get = "Lire les règles des catégories"
+category_subtree_get = "Lire une branche de l'arbre des catégories"
+category_suggestion_list = "Proposer des catégories pour un produit"
+category_tree_get = "Lire l'arbre des catégories"
+classified_ad_policy_get = "Lire les règles des petites annonces"
+compatibility_multi_value_list = "Lister les valeurs de plusieurs critères de compatibilité"
+compatibility_property_list = "Lister les critères de compatibilité"
+compatibility_search = "Chercher les véhicules compatibles avec une pièce"
+compatibility_value_list = "Lister les valeurs d'un critère de compatibilité d'un véhicule"
+conversation_get = "Lire une conversation"
+conversation_list = "Lister les conversations"
+conversation_update = "Modifier l'état d'une conversation"
+custom_policy_create = "Créer une règle propre au vendeur"
+custom_policy_get = "Lire une règle propre au vendeur"
+custom_policy_list = "Lister les règles propres au vendeur"
+custom_policy_replace = "Remplacer une règle propre au vendeur"
+default_category_tree_get = "Lire l'arbre de catégories d'une place de marché"
+dispute_accept = "Accepter un litige de paiement"
+dispute_activity_list = "Lister les étapes d'un litige de paiement"
+dispute_contest = "Contester un litige de paiement"
+dispute_evidence_add = "Ajouter une preuve à un litige de paiement"
+dispute_evidence_get = "Télécharger une preuve d'un litige de paiement"
+dispute_evidence_update = "Modifier une preuve d'un litige de paiement"
+dispute_get = "Lire un litige de paiement"
+dispute_list = "Lister les litiges de paiement"
+excluded_shipping_location_list = "Lister les destinations qui peuvent être exclues"
+expired_category_list = "Lister les catégories remplacées"
+feedback_leave = "Évaluer un acheteur"
+feedback_list = "Lister les évaluations"
+feedback_respond = "Répondre à une évaluation"
+feedback_summary_get = "Lire le résumé des évaluations"
+fulfillment_policy_create = "Créer une règle d'expédition"
+fulfillment_policy_delete = "Supprimer une règle d'expédition"
+fulfillment_policy_get = "Lire une règle d'expédition"
+fulfillment_policy_get_by_name = "Lire une règle d'expédition par son nom"
+fulfillment_policy_list = "Lister les règles d'expédition"
+fulfillment_policy_replace = "Remplacer une règle d'expédition"
+handling_time_list = "Lister les délais de préparation"
+hazardous_label_get = "Lire les étiquettes des matières dangereuses"
+inventory_item_delete = "Supprimer un article du stock"
+inventory_item_get = "Lire un article du stock"
+inventory_item_get_many = "Lire plusieurs articles du stock"
+inventory_item_group_delete = "Supprimer un groupe d'articles"
+inventory_item_group_get = "Lire un groupe d'articles"
+inventory_item_group_replace = "Créer ou remplacer un groupe d'articles"
+inventory_item_list = "Lister les articles du stock"
+inventory_item_replace = "Créer ou remplacer un article du stock"
+item_condition_policy_get = "Lire les états permis d'un article"
+kyc_check_list = "Lister les vérifications d'identité demandées"
+listing_compatibility_check = "Vérifier la compatibilité d'une annonce"
+listing_fee_get = "Estimer les frais de mise en vente"
+listing_get = "Lire une annonce"
+listing_get_by_legacy_id = "Lire une annonce par son ancien numéro"
+listing_get_many = "Lire plusieurs annonces"
+listing_group_get = "Lire les variantes d'une annonce"
+listing_location_delete = "Retirer les emplacements d'une annonce"
+listing_location_list = "Lister les emplacements d'une annonce"
+listing_location_replace = "Fixer les emplacements d'une annonce"
+listing_recommendation_find = "Lire les recommandations sur les annonces"
+listing_search = "Chercher des annonces"
+listing_search_by_image = "Chercher des annonces par image"
+listing_structure_policy_get = "Lire les règles des annonces à variantes"
+listing_type_policy_get = "Lire les types d'annonce permis"
+location_create = "Créer un emplacement de stock"
+location_delete = "Supprimer un emplacement de stock"
+location_disable = "Désactiver un emplacement de stock"
+location_enable = "Activer un emplacement de stock"
+location_get = "Lire un emplacement de stock"
+location_list = "Lister les emplacements de stock"
+location_update = "Modifier un emplacement de stock"
+marketplace_currency_get = "Lire la devise d'une place de marché"
+marketplace_return_policy_get = "Lire les règles de retour d'une place de marché"
+marketplace_shipping_policy_get = "Lire les règles d'expédition d'une place de marché"
+message_send = "Envoyer un message"
+motors_policy_get = "Lire les règles des annonces de véhicules"
+negotiated_price_policy_get = "Lire les règles des prix négociés"
+offer_create = "Créer une offre"
+offer_delete = "Supprimer une offre"
+offer_eligible_listing_list = "Lister les annonces ouvertes à une offre aux acheteurs"
+offer_get = "Lire une offre"
+offer_group_publish = "Mettre en vente un groupe d'articles"
+offer_group_withdraw = "Retirer de la vente un groupe d'articles"
+offer_list = "Lister les offres d'un article"
+offer_publish = "Mettre en vente une offre"
+offer_replace = "Remplacer une offre"
+offer_withdraw = "Retirer une offre de la vente"
+order_get = "Lire une commande"
+order_list = "Lister les commandes"
+payment_policy_create = "Créer une règle de paiement"
+payment_policy_delete = "Supprimer une règle de paiement"
+payment_policy_get = "Lire une règle de paiement"
+payment_policy_get_by_name = "Lire une règle de paiement par son nom"
+payment_policy_list = "Lister les règles de paiement"
+payment_policy_replace = "Remplacer une règle de paiement"
+payments_onboarding_get = "Lire les étapes d'inscription aux paiements eBay"
+payments_program_get = "Lire l'inscription aux paiements eBay"
+producer_responsibility_policy_get = "Lire les règles de responsabilité du producteur"
+product_compatibility_delete = "Supprimer les compatibilités d'un article"
+product_compatibility_get = "Lire les compatibilités d'un article"
+product_compatibility_replace = "Fixer les compatibilités d'un article"
+product_compatibility_search = "Lister les véhicules compatibles avec un produit"
+program_list = "Lister les programmes du vendeur"
+program_opt_in = "Rejoindre un programme du vendeur"
+program_opt_out = "Quitter un programme du vendeur"
+rate_table_list = "Lister les grilles de frais de port"
+regulatory_policy_get = "Lire les règles réglementaires des catégories"
+return_policy_create = "Créer une règle de retour"
+return_policy_delete = "Supprimer une règle de retour"
+return_policy_get = "Lire une règle de retour"
+return_policy_get_by_name = "Lire une règle de retour par son nom"
+return_policy_list = "Lister les règles de retour"
+return_policy_replace = "Remplacer une règle de retour"
+safety_label_get = "Lire les étiquettes de sécurité des produits"
+sales_tax_delete = "Supprimer une taxe de vente"
+sales_tax_get = "Lire une taxe de vente"
+sales_tax_jurisdiction_list = "Lister les territoires fiscaux d'un pays"
+sales_tax_list = "Lister les taxes de vente"
+sales_tax_replace = "Fixer une taxe de vente"
+seller_standard_get = "Lire un niveau du vendeur"
+seller_standard_list = "Lister les niveaux du vendeur"
+selling_privilege_get = "Lire les limites de vente"
+service_metric_get = "Lire une mesure du service client"
+shipment_create = "Déclarer l'expédition d'une commande"
+shipment_get = "Lire une expédition"
+shipment_list = "Lister les expéditions d'une commande"
+shipping_carrier_list = "Lister les transporteurs"
+shipping_location_list = "Lister les destinations d'expédition"
+shipping_service_list = "Lister les services d'expédition"
+site_visibility_policy_get = "Lire les règles de visibilité internationale"
+store_category_create = "Créer une catégorie de la boutique"
+store_category_delete = "Supprimer une catégorie de la boutique"
+store_category_list = "Lister les catégories de la boutique"
+store_category_move = "Déplacer une catégorie de la boutique"
+store_category_rename = "Renommer une catégorie de la boutique"
+store_get = "Lire la boutique"
+store_task_get = "Lire un traitement de la boutique"
+store_task_list = "Lister les traitements de la boutique"
+subscription_list = "Lister les abonnements du vendeur"
+traffic_report_get = "Lire la fréquentation des annonces"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /sell/account/v1/fulfillment_policy/{fulfillmentPolicyId}" = "fulfillment_policy_delete"
+"DELETE /sell/account/v1/payment_policy/{payment_policy_id}" = "payment_policy_delete"
+"DELETE /sell/account/v1/return_policy/{return_policy_id}" = "return_policy_delete"
+"DELETE /sell/account/v1/sales_tax/{countryCode}/{jurisdictionId}" = "sales_tax_delete"
+"DELETE /sell/inventory/v1/inventory_item/{sku}" = "inventory_item_delete"
+"DELETE /sell/inventory/v1/inventory_item/{sku}/product_compatibility" = "product_compatibility_delete"
+"DELETE /sell/inventory/v1/inventory_item_group/{inventoryItemGroupKey}" = "inventory_item_group_delete"
+"DELETE /sell/inventory/v1/listing/{listingId}/sku/{sku}/locations" = "listing_location_delete"
+"DELETE /sell/inventory/v1/location/{merchantLocationKey}" = "location_delete"
+"DELETE /sell/inventory/v1/offer/{offerId}" = "offer_delete"
+"DELETE /sell/stores/v1/store/categories/{category_id}" = "store_category_delete"
+"GET /buy/browse/v1/item/" = "listing_get_many"
+"GET /buy/browse/v1/item/get_item_by_legacy_id" = "listing_get_by_legacy_id"
+"GET /buy/browse/v1/item/get_items_by_item_group" = "listing_group_get"
+"GET /buy/browse/v1/item/{item_id}" = "listing_get"
+"GET /buy/browse/v1/item_summary/search" = "listing_search"
+"GET /commerce/feedback/v1/awaiting_feedback" = "awaiting_feedback_list"
+"GET /commerce/feedback/v1/feedback" = "feedback_list"
+"GET /commerce/feedback/v1/feedback_rating_summary" = "feedback_summary_get"
+"GET /commerce/message/v1/conversation" = "conversation_list"
+"GET /commerce/message/v1/conversation/{conversation_id}" = "conversation_get"
+"GET /commerce/taxonomy/v1/category_tree/{category_tree_id}" = "category_tree_get"
+"GET /commerce/taxonomy/v1/category_tree/{category_tree_id}/get_category_subtree" = "category_subtree_get"
+"GET /commerce/taxonomy/v1/category_tree/{category_tree_id}/get_category_suggestions" = "category_suggestion_list"
+"GET /commerce/taxonomy/v1/category_tree/{category_tree_id}/get_compatibility_properties" = "category_compatibility_property_list"
+"GET /commerce/taxonomy/v1/category_tree/{category_tree_id}/get_compatibility_property_values" = "category_compatibility_value_list"
+"GET /commerce/taxonomy/v1/category_tree/{category_tree_id}/get_expired_categories" = "expired_category_list"
+"GET /commerce/taxonomy/v1/category_tree/{category_tree_id}/get_item_aspects_for_category" = "category_aspect_list"
+"GET /commerce/taxonomy/v1/get_default_category_tree_id" = "default_category_tree_get"
+"GET /sell/account/v1/advertising_eligibility" = "advertising_eligibility_get"
+"GET /sell/account/v1/custom_policy/" = "custom_policy_list"
+"GET /sell/account/v1/custom_policy/{custom_policy_id}" = "custom_policy_get"
+"GET /sell/account/v1/fulfillment_policy" = "fulfillment_policy_list"
+"GET /sell/account/v1/fulfillment_policy/get_by_policy_name" = "fulfillment_policy_get_by_name"
+"GET /sell/account/v1/fulfillment_policy/{fulfillmentPolicyId}" = "fulfillment_policy_get"
+"GET /sell/account/v1/kyc" = "kyc_check_list"
+"GET /sell/account/v1/payment_policy" = "payment_policy_list"
+"GET /sell/account/v1/payment_policy/get_by_policy_name" = "payment_policy_get_by_name"
+"GET /sell/account/v1/payment_policy/{payment_policy_id}" = "payment_policy_get"
+"GET /sell/account/v1/payments_program/{marketplace_id}/{payments_program_type}" = "payments_program_get"
+"GET /sell/account/v1/payments_program/{marketplace_id}/{payments_program_type}/onboarding" = "payments_onboarding_get"
+"GET /sell/account/v1/privilege" = "selling_privilege_get"
+"GET /sell/account/v1/program/get_opted_in_programs" = "program_list"
+"GET /sell/account/v1/rate_table" = "rate_table_list"
+"GET /sell/account/v1/return_policy" = "return_policy_list"
+"GET /sell/account/v1/return_policy/get_by_policy_name" = "return_policy_get_by_name"
+"GET /sell/account/v1/return_policy/{return_policy_id}" = "return_policy_get"
+"GET /sell/account/v1/sales_tax" = "sales_tax_list"
+"GET /sell/account/v1/sales_tax/{countryCode}/{jurisdictionId}" = "sales_tax_get"
+"GET /sell/account/v1/subscription" = "subscription_list"
+"GET /sell/analytics/v1/customer_service_metric/{customer_service_metric_type}/{evaluation_type}" = "service_metric_get"
+"GET /sell/analytics/v1/seller_standards_profile" = "seller_standard_list"
+"GET /sell/analytics/v1/seller_standards_profile/{program}/{cycle}" = "seller_standard_get"
+"GET /sell/analytics/v1/traffic_report" = "traffic_report_get"
+"GET /sell/fulfillment/v1/order" = "order_list"
+"GET /sell/fulfillment/v1/order/{orderId}" = "order_get"
+"GET /sell/fulfillment/v1/order/{orderId}/shipping_fulfillment" = "shipment_list"
+"GET /sell/fulfillment/v1/order/{orderId}/shipping_fulfillment/{fulfillmentId}" = "shipment_get"
+"GET /sell/fulfillment/v1/payment_dispute/{payment_dispute_id}" = "dispute_get"
+"GET /sell/fulfillment/v1/payment_dispute/{payment_dispute_id}/activity" = "dispute_activity_list"
+"GET /sell/fulfillment/v1/payment_dispute/{payment_dispute_id}/fetch_evidence_content" = "dispute_evidence_get"
+"GET /sell/fulfillment/v1/payment_dispute_summary" = "dispute_list"
+"GET /sell/inventory/v1/inventory_item" = "inventory_item_list"
+"GET /sell/inventory/v1/inventory_item/{sku}" = "inventory_item_get"
+"GET /sell/inventory/v1/inventory_item/{sku}/product_compatibility" = "product_compatibility_get"
+"GET /sell/inventory/v1/inventory_item_group/{inventoryItemGroupKey}" = "inventory_item_group_get"
+"GET /sell/inventory/v1/listing/{listingId}/sku/{sku}/locations" = "listing_location_list"
+"GET /sell/inventory/v1/location" = "location_list"
+"GET /sell/inventory/v1/location/{merchantLocationKey}" = "location_get"
+"GET /sell/inventory/v1/offer" = "offer_list"
+"GET /sell/inventory/v1/offer/{offerId}" = "offer_get"
+"GET /sell/metadata/v1/country/{countryCode}/sales_tax_jurisdiction" = "sales_tax_jurisdiction_list"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_automotive_parts_compatibility_policies" = "automotive_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_category_policies" = "category_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_classified_ad_policies" = "classified_ad_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_currencies" = "marketplace_currency_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_extended_producer_responsibility_policies" = "producer_responsibility_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_hazardous_materials_labels" = "hazardous_label_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_item_condition_policies" = "item_condition_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_listing_structure_policies" = "listing_structure_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_listing_type_policies" = "listing_type_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_motors_listing_policies" = "motors_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_negotiated_price_policies" = "negotiated_price_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_product_safety_labels" = "safety_label_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_regulatory_policies" = "regulatory_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_return_policies" = "marketplace_return_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_shipping_policies" = "marketplace_shipping_policy_get"
+"GET /sell/metadata/v1/marketplace/{marketplace_id}/get_site_visibility_policies" = "site_visibility_policy_get"
+"GET /sell/metadata/v1/shipping/marketplace/{marketplace_id}/get_exclude_shipping_locations" = "excluded_shipping_location_list"
+"GET /sell/metadata/v1/shipping/marketplace/{marketplace_id}/get_handling_times" = "handling_time_list"
+"GET /sell/metadata/v1/shipping/marketplace/{marketplace_id}/get_shipping_carriers" = "shipping_carrier_list"
+"GET /sell/metadata/v1/shipping/marketplace/{marketplace_id}/get_shipping_locations" = "shipping_location_list"
+"GET /sell/metadata/v1/shipping/marketplace/{marketplace_id}/get_shipping_services" = "shipping_service_list"
+"GET /sell/negotiation/v1/find_eligible_items" = "offer_eligible_listing_list"
+"GET /sell/stores/v1/store" = "store_get"
+"GET /sell/stores/v1/store/categories" = "store_category_list"
+"GET /sell/stores/v1/store/tasks" = "store_task_list"
+"GET /sell/stores/v1/store/tasks/{task_id}" = "store_task_get"
+"POST /buy/browse/v1/item/{item_id}/check_compatibility" = "listing_compatibility_check"
+"POST /buy/browse/v1/item_summary/search_by_image" = "listing_search_by_image"
+"POST /commerce/feedback/v1/feedback" = "feedback_leave"
+"POST /commerce/feedback/v1/respond_to_feedback" = "feedback_respond"
+"POST /commerce/message/v1/send_message" = "message_send"
+"POST /commerce/message/v1/update_conversation" = "conversation_update"
+"POST /sell/account/v1/custom_policy/" = "custom_policy_create"
+"POST /sell/account/v1/fulfillment_policy/" = "fulfillment_policy_create"
+"POST /sell/account/v1/payment_policy" = "payment_policy_create"
+"POST /sell/account/v1/program/opt_in" = "program_opt_in"
+"POST /sell/account/v1/program/opt_out" = "program_opt_out"
+"POST /sell/account/v1/return_policy" = "return_policy_create"
+"POST /sell/fulfillment/v1/order/{orderId}/shipping_fulfillment" = "shipment_create"
+"POST /sell/fulfillment/v1/payment_dispute/{payment_dispute_id}/accept" = "dispute_accept"
+"POST /sell/fulfillment/v1/payment_dispute/{payment_dispute_id}/add_evidence" = "dispute_evidence_add"
+"POST /sell/fulfillment/v1/payment_dispute/{payment_dispute_id}/contest" = "dispute_contest"
+"POST /sell/fulfillment/v1/payment_dispute/{payment_dispute_id}/update_evidence" = "dispute_evidence_update"
+"POST /sell/inventory/v1/bulk_get_inventory_item" = "inventory_item_get_many"
+"POST /sell/inventory/v1/location/{merchantLocationKey}" = "location_create"
+"POST /sell/inventory/v1/location/{merchantLocationKey}/disable" = "location_disable"
+"POST /sell/inventory/v1/location/{merchantLocationKey}/enable" = "location_enable"
+"POST /sell/inventory/v1/location/{merchantLocationKey}/update_location_details" = "location_update"
+"POST /sell/inventory/v1/offer" = "offer_create"
+"POST /sell/inventory/v1/offer/get_listing_fees" = "listing_fee_get"
+"POST /sell/inventory/v1/offer/publish_by_inventory_item_group" = "offer_group_publish"
+"POST /sell/inventory/v1/offer/withdraw_by_inventory_item_group" = "offer_group_withdraw"
+"POST /sell/inventory/v1/offer/{offerId}/publish" = "offer_publish"
+"POST /sell/inventory/v1/offer/{offerId}/withdraw" = "offer_withdraw"
+"POST /sell/metadata/v1/compatibilities/get_compatibilities_by_specification" = "compatibility_search"
+"POST /sell/metadata/v1/compatibilities/get_compatibility_property_names" = "compatibility_property_list"
+"POST /sell/metadata/v1/compatibilities/get_compatibility_property_values" = "compatibility_value_list"
+"POST /sell/metadata/v1/compatibilities/get_multi_compatibility_property_values" = "compatibility_multi_value_list"
+"POST /sell/metadata/v1/compatibilities/get_product_compatibilities" = "product_compatibility_search"
+"POST /sell/negotiation/v1/send_offer_to_interested_buyers" = "buyer_offer_send"
+"POST /sell/recommendation/v1/find" = "listing_recommendation_find"
+"POST /sell/stores/v1/store/categories" = "store_category_create"
+"POST /sell/stores/v1/store/categories/move_category" = "store_category_move"
+"PUT /sell/account/v1/custom_policy/{custom_policy_id}" = "custom_policy_replace"
+"PUT /sell/account/v1/fulfillment_policy/{fulfillmentPolicyId}" = "fulfillment_policy_replace"
+"PUT /sell/account/v1/payment_policy/{payment_policy_id}" = "payment_policy_replace"
+"PUT /sell/account/v1/return_policy/{return_policy_id}" = "return_policy_replace"
+"PUT /sell/account/v1/sales_tax/{countryCode}/{jurisdictionId}" = "sales_tax_replace"
+"PUT /sell/inventory/v1/inventory_item/{sku}" = "inventory_item_replace"
+"PUT /sell/inventory/v1/inventory_item/{sku}/product_compatibility" = "product_compatibility_replace"
+"PUT /sell/inventory/v1/inventory_item_group/{inventoryItemGroupKey}" = "inventory_item_group_replace"
+"PUT /sell/inventory/v1/listing/{listingId}/sku/{sku}/locations" = "listing_location_replace"
+"PUT /sell/inventory/v1/offer/{offerId}" = "offer_replace"
+"PUT /sell/stores/v1/store/categories/{category_id}" = "store_category_rename"

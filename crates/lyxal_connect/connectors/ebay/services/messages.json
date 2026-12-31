@@ -1,0 +1,503 @@
+{
+  "operations": [
+    {
+      "id": "conversation_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/commerce.message"
+      ],
+      "labels": {
+        "fr": "Lister les conversations",
+        "en": "Get conversations"
+      },
+      "input": {
+        "fields": {
+          "conversation_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "conversation_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "other_party_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "message",
+          "v1",
+          "conversation"
+        ],
+        "query": {
+          "conversation_status": "input.conversation_status",
+          "conversation_type": "input.conversation_type",
+          "end_time": "input.end_time",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "other_party_username": "input.other_party_username",
+          "reference_id": "input.reference_id",
+          "reference_type": "input.reference_type",
+          "start_time": "input.start_time"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/conversations"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/conversations",
+        "key": "conversation"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "conversation_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/commerce.message"
+      ],
+      "labels": {
+        "fr": "Lire une conversation",
+        "en": "Get conversation"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "conversation_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "message",
+          "v1",
+          "conversation",
+          "input.conversation_id"
+        ],
+        "query": {
+          "conversation_type": "input.conversation_type",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/messages"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "message_send",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/commerce.message"
+      ],
+      "labels": {
+        "fr": "Envoyer un message",
+        "en": "Send message"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_copy_to_sender": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "message_media": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "mediaName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "mediaType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "mediaUrl": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "message_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "other_party_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reference": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "referenceId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "referenceType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "commerce",
+          "message",
+          "v1",
+          "send_message"
+        ],
+        "body": {
+          "json": {
+            "conversationId": "input.conversation_id",
+            "emailCopyToSender": "input.email_copy_to_sender",
+            "messageMedia": "input.message_media",
+            "messageText": "input.message_text",
+            "otherPartyUsername": "input.other_party_username",
+            "reference": "input.reference"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "conversation_update",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/commerce.message"
+      ],
+      "labels": {
+        "fr": "Modifier l'état d'une conversation",
+        "en": "Update conversation"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "conversation_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "conversation_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "read": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "commerce",
+          "message",
+          "v1",
+          "update_conversation"
+        ],
+        "body": {
+          "json": {
+            "conversationId": "input.conversation_id",
+            "conversationStatus": "input.conversation_status",
+            "conversationType": "input.conversation_type",
+            "read": "input.read"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    }
+  ]
+}

@@ -5252,3 +5252,33 @@ IF !record::exists(i18n_translation:["connect.ups.description", "fr", "installat
 IF !record::exists(i18n_translation:["connect.ups.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.ups.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ups.description⟩, locale: i18n_locale:⟨en⟩, text: "Shipping through UPS: labels, rates and transit times, tracking, pickups, access points, customs documents and intercept", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Expédition par UPS : étiquettes, tarifs et délais, suivi, enlèvements, points de retrait, documents douaniers et interception"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.ebay.name⟩) THEN (
+    CREATE i18n_key:⟨connect.ebay.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "ebay.name", full_key: "connect.ebay.name", description: "Nom du connecteur ebay", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ebay.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ebay.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ebay.name⟩, locale: i18n_locale:⟨fr⟩, text: "eBay", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("eBay"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ebay.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ebay.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ebay.name⟩, locale: i18n_locale:⟨en⟩, text: "eBay", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("eBay"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.ebay.description⟩) THEN (
+    CREATE i18n_key:⟨connect.ebay.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "ebay.description", full_key: "connect.ebay.description", description: "Description du connecteur ebay", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ebay.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ebay.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ebay.description⟩, locale: i18n_locale:⟨fr⟩, text: "Place de marché eBay : commandes et expéditions, stock et offres, règles de vente, litiges de paiement, messages, évaluations, catégories et recherche d'annonces", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Place de marché eBay : commandes et expéditions, stock et offres, règles de vente, litiges de paiement, messages, évaluations, catégories et recherche d'annonces"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ebay.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ebay.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ebay.description⟩, locale: i18n_locale:⟨en⟩, text: "eBay marketplace: orders and shipments, inventory and offers, selling policies, payment disputes, messages, feedback, categories and listing search", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Place de marché eBay : commandes et expéditions, stock et offres, règles de vente, litiges de paiement, messages, évaluations, catégories et recherche d'annonces"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.ebay.orders_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.ebay.orders_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "ebay.orders_polled", full_key: "connect.ebay.orders_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ebay.orders_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ebay.orders_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.ebay.orders_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Commande créée ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.ebay.orders_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.ebay.orders_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ebay.orders_polled⟩, locale: i18n_locale:⟨en⟩, text: "Order created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;

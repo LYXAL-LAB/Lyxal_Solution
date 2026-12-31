@@ -1,0 +1,1496 @@
+{
+  "operations": [
+    {
+      "id": "order_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly"
+        ],
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.fulfillment"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les commandes",
+        "en": "Get orders"
+      },
+      "input": {
+        "fields": {
+          "field_groups": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "order_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "order"
+        ],
+        "query": {
+          "fieldGroups": "input.field_groups",
+          "filter": "input.filter",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "orderIds": "input.order_ids"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/orders"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "order_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly"
+        ],
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.fulfillment"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire une commande",
+        "en": "Get order"
+      },
+      "input": {
+        "fields": {
+          "field_groups": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "order",
+          "input.order_id"
+        ],
+        "query": {
+          "fieldGroups": "input.field_groups"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "shipment_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly"
+        ],
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.fulfillment"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les expéditions d'une commande",
+        "en": "Get shipping fulfillments"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "order",
+          "input.order_id",
+          "shipping_fulfillment"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "shipment_create",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.fulfillment"
+      ],
+      "labels": {
+        "fr": "Déclarer l'expédition d'une commande",
+        "en": "Create shipping fulfillment"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "lineItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "shipped_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shipping_carrier_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "order",
+          "input.order_id",
+          "shipping_fulfillment"
+        ],
+        "body": {
+          "json": {
+            "lineItems": "input.line_items",
+            "shippedDate": "input.shipped_date",
+            "shippingCarrierCode": "input.shipping_carrier_code",
+            "trackingNumber": "input.tracking_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "shipment_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly"
+        ],
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.fulfillment"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire une expédition",
+        "en": "Get shipping fulfillment"
+      },
+      "input": {
+        "fields": {
+          "fulfillment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "order",
+          "input.order_id",
+          "shipping_fulfillment",
+          "input.fulfillment_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "dispute_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.payment.dispute"
+      ],
+      "labels": {
+        "fr": "Lire un litige de paiement",
+        "en": "Get payment dispute"
+      },
+      "input": {
+        "fields": {
+          "payment_dispute_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "payment_dispute",
+          "input.payment_dispute_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "dispute_accept",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.payment.dispute"
+      ],
+      "labels": {
+        "fr": "Accepter un litige de paiement",
+        "en": "Accept payment dispute"
+      },
+      "input": {
+        "fields": {
+          "payment_dispute_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "return_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "addressLine1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "addressLine2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ]
+                      },
+                      "county": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "fullName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "postalCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "primaryPhone": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "number": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "stateOrProvince": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "revision": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "payment_dispute",
+          "input.payment_dispute_id",
+          "accept"
+        ],
+        "body": {
+          "json": {
+            "returnAddress": "input.return_address",
+            "revision": "input.revision"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "dispute_activity_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.payment.dispute"
+      ],
+      "labels": {
+        "fr": "Lister les étapes d'un litige de paiement",
+        "en": "Get activities"
+      },
+      "input": {
+        "fields": {
+          "payment_dispute_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "payment_dispute",
+          "input.payment_dispute_id",
+          "activity"
+        ]
+      },
+      "output": {
+        "pointer": "/activity",
+        "key": "activity"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "dispute_evidence_add",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.payment.dispute"
+      ],
+      "labels": {
+        "fr": "Ajouter une preuve à un litige de paiement",
+        "en": "Add evidence"
+      },
+      "input": {
+        "fields": {
+          "payment_dispute_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "evidence_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "files": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fileId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "itemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "lineItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "payment_dispute",
+          "input.payment_dispute_id",
+          "add_evidence"
+        ],
+        "body": {
+          "json": {
+            "evidenceType": "input.evidence_type",
+            "files": "input.files",
+            "lineItems": "input.line_items"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "dispute_contest",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.payment.dispute"
+      ],
+      "labels": {
+        "fr": "Contester un litige de paiement",
+        "en": "Contest payment dispute"
+      },
+      "input": {
+        "fields": {
+          "payment_dispute_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "return_address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "addressLine1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "addressLine2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ]
+                      },
+                      "county": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "fullName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "postalCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "primaryPhone": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "number": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "stateOrProvince": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "revision": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "payment_dispute",
+          "input.payment_dispute_id",
+          "contest"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note",
+            "returnAddress": "input.return_address",
+            "revision": "input.revision"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "dispute_evidence_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.payment.dispute"
+      ],
+      "labels": {
+        "fr": "Télécharger une preuve d'un litige de paiement",
+        "en": "Fetch evidence content"
+      },
+      "input": {
+        "fields": {
+          "payment_dispute_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "evidence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "payment_dispute",
+          "input.payment_dispute_id",
+          "fetch_evidence_content"
+        ],
+        "query": {
+          "evidence_id": "input.evidence_id",
+          "file_id": "input.file_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "dispute_evidence_update",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.payment.dispute"
+      ],
+      "labels": {
+        "fr": "Modifier une preuve d'un litige de paiement",
+        "en": "Update evidence"
+      },
+      "input": {
+        "fields": {
+          "payment_dispute_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "evidence_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "evidence_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "files": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fileId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "itemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "lineItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "payment_dispute",
+          "input.payment_dispute_id",
+          "update_evidence"
+        ],
+        "body": {
+          "json": {
+            "evidenceId": "input.evidence_id",
+            "evidenceType": "input.evidence_type",
+            "files": "input.files",
+            "lineItems": "input.line_items"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "dispute_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.payment.dispute"
+      ],
+      "labels": {
+        "fr": "Lister les litiges de paiement",
+        "en": "Get payment dispute summaries"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "buyer_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "open_date_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "open_date_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payment_dispute_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "fulfillment",
+          "v1",
+          "payment_dispute_summary"
+        ],
+        "query": {
+          "order_id": "input.order_id",
+          "buyer_username": "input.buyer_username",
+          "open_date_from": "input.open_date_from",
+          "open_date_to": "input.open_date_to",
+          "payment_dispute_status": "input.payment_dispute_status",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/paymentDisputeSummaries"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/paymentDisputeSummaries",
+        "key": "payment_dispute_summary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "order_changes",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.fulfillment"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire les commandes modifiées depuis un repère",
+        "en": "Read orders changed since a cursor"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 20
+    }
+  ]
+}

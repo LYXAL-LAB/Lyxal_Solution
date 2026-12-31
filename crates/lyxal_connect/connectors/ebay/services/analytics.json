@@ -1,0 +1,240 @@
+{
+  "operations": [
+    {
+      "id": "service_metric_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.analytics.readonly"
+      ],
+      "labels": {
+        "fr": "Lire une mesure du service client",
+        "en": "Get customer service metric"
+      },
+      "input": {
+        "fields": {
+          "customer_service_metric_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "evaluation_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "evaluation_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "analytics",
+          "v1",
+          "customer_service_metric",
+          "input.customer_service_metric_type",
+          "input.evaluation_type"
+        ],
+        "query": {
+          "evaluation_marketplace_id": "input.evaluation_marketplace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "seller_standard_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.analytics.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les niveaux du vendeur",
+        "en": "Find seller standards profiles"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "analytics",
+          "v1",
+          "seller_standards_profile"
+        ]
+      },
+      "output": {
+        "pointer": "/standardsProfiles",
+        "key": "seller_standards_profile"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "seller_standard_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.analytics.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un niveau du vendeur",
+        "en": "Get seller standards profile"
+      },
+      "input": {
+        "fields": {
+          "cycle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "program": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "analytics",
+          "v1",
+          "seller_standards_profile",
+          "input.program",
+          "input.cycle"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "traffic_report_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.analytics.readonly"
+      ],
+      "labels": {
+        "fr": "Lire la fréquentation des annonces",
+        "en": "Get traffic report"
+      },
+      "input": {
+        "fields": {
+          "dimension": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "metric": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "analytics",
+          "v1",
+          "traffic_report"
+        ],
+        "query": {
+          "dimension": "input.dimension",
+          "filter": "input.filter",
+          "metric": "input.metric",
+          "sort": "input.sort"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    }
+  ]
+}
