@@ -258,28 +258,38 @@ async fn an_import_stops_where_it_must_and_goes_on_later() {
     assert_eq!(report.code.as_deref(), Some("CALENDAR_PERMISSION_DENIED"));
 }
 
-/// Un premier import crée la clé de l'organisation pendant que d'autres écrivent à son journal et
-/// dans le même agenda : aucun conflit de transaction ne l'arrête.
+/// Une autre écriture au journal de l'organisation arrive pendant que le premier import y crée la
+/// clé des textes : ce conflit de transaction ne l'arrête pas.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_first_import_goes_on_beside_other_writes() {
     let bench = bench().await;
     let jean = bench.colleague("jean").await;
     jean.send("PROPFIND", "", &[("depth", "1")], "").await;
     let file = events(20);
-    let writes = async {
-        // Huit rejeux au plus : moins d'écritures concurrentes que d'essais. Elles peuvent perdre, pas l'import
-        for round in 0..7 {
-            let journal =
-                "fn::secrets_audit_write({ tenant: auth_organization:alpha, action: 'essai' })";
-            bench.client.query(journal).await.unwrap();
-            if round < 3 {
-                let agenda = "UPDATE calendar_collection SET updated_at = time::now()";
-                bench.client.query(agenda).await.unwrap();
+    // La création de la clé dure : l'autre écriture arrive toujours avant sa fin. Une séquence
+    // avance hors des transactions : elle dit que la création a commencé
+    bench
+        .run(
+            "DEFINE SEQUENCE essai START 0;
+             DEFINE EVENT essai ON TABLE secrets_tenant_key WHEN $event = 'CREATE' THEN {
+                 LET $seen = sequence::nextval('essai');
+                 sleep(1s);
+             };",
+        )
+        .await;
+    let write = async {
+        for seen in 0.. {
+            let next: Vec<i64> = bench.values("RETURN [sequence::nextval('essai')]").await;
+            if next != [seen] {
+                break;
             }
-            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
         }
+        bench
+            .run("fn::secrets_audit_write({ tenant: auth_organization:alpha, action: 'essai' });")
+            .await;
     };
-    let (seen, ()) = tokio::join!(import(&bench, &jean, SKIP, file.as_bytes()), writes);
+    let (seen, ()) = tokio::join!(import(&bench, &jean, SKIP, file.as_bytes()), write);
     assert_eq!((seen.state, seen.counts.created), (ImportState::Done, 20));
 }
 
