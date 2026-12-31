@@ -1,0 +1,142 @@
+{
+  "id": "la_growth_machine",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.la_growth_machine.name",
+    "description": "connect.la_growth_machine.description"
+  },
+  "categories": [
+    "crm",
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.lagrowthmachine.com/",
+  "hosts": {
+    "exact": [
+      "apiv2.lagrowthmachine.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://apiv2.lagrowthmachine.com/flow",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "workspace_whoami"
+  },
+  "whoami": {
+    "operation": "workspace_whoami"
+  },
+  "services": [
+    {
+      "id": "audiences",
+      "labels": {
+        "fr": "Audiences",
+        "en": "Audiences"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes, étapes, messages et statistiques",
+        "en": "Campaigns, steps, messages and statistics"
+      }
+    },
+    {
+      "id": "company_blacklist",
+      "labels": {
+        "fr": "Entreprises écartées",
+        "en": "Blacklisted companies"
+      }
+    },
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Conversations",
+        "en": "Conversations"
+      }
+    },
+    {
+      "id": "credits",
+      "labels": {
+        "fr": "Crédits d'enrichissement",
+        "en": "Enrichment credits"
+      }
+    },
+    {
+      "id": "crm",
+      "labels": {
+        "fr": "Recherche dans le CRM relié",
+        "en": "Search in the connected CRM"
+      }
+    },
+    {
+      "id": "identities",
+      "labels": {
+        "fr": "Identités et préférences",
+        "en": "Identities and preferences"
+      }
+    },
+    {
+      "id": "inbox",
+      "labels": {
+        "fr": "Envoi de messages",
+        "en": "Sending messages"
+      }
+    },
+    {
+      "id": "leads",
+      "labels": {
+        "fr": "Contacts, imports et enrichissement",
+        "en": "Leads, imports and enrichment"
+      }
+    },
+    {
+      "id": "manual_tasks",
+      "labels": {
+        "fr": "Tâches manuelles",
+        "en": "Manual tasks"
+      }
+    },
+    {
+      "id": "members",
+      "labels": {
+        "fr": "Membres",
+        "en": "Members"
+      }
+    },
+    {
+      "id": "posts",
+      "labels": {
+        "fr": "Publications LinkedIn",
+        "en": "LinkedIn posts"
+      }
+    },
+    {
+      "id": "workspace",
+      "labels": {
+        "fr": "Espaces de travail",
+        "en": "Workspaces"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "replies_polled",
+      "kind": "polling",
+      "operation": "conversation_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.la_growth_machine.replies_polled"
+      }
+    }
+  ]
+}
