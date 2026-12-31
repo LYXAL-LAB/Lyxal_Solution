@@ -289,9 +289,12 @@ fn decode_base64(content: &[u8]) -> Result<Vec<u8>, Refusal> {
         .map_err(|_| "partie en Base64 illisible")
 }
 
+/// Paramètres d'un en-tête : nom en minuscules et valeur.
+type Parameters = Vec<(String, String)>;
+
 /// Valeur principale d'un en-tête et ses paramètres (`a/b; nom=valeur; nom="valeur"`), noms en
 /// minuscules.
-fn parameters(value: &str) -> Result<(&str, Vec<(String, String)>), Refusal> {
+fn parameters(value: &str) -> Result<(&str, Parameters), Refusal> {
     const REFUSED: Refusal = "paramètre d'en-tête illisible";
     let (main, mut rest) = value.split_once(';').unwrap_or((value, ""));
     let mut found = Vec::new();
