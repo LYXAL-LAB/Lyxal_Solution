@@ -11,7 +11,7 @@
 DEFINE FUNCTION OVERWRITE fn::contacts_readable($person: object, $ids: array) -> array {
     LET $tenant = $person.tenant;
     LET $identity = $person.identity;
-    LET $books = (SELECT id, owner, epoch, seq, floor FROM $ids WHERE state = "active" AND tenant = $tenant);
+    LET $books = (SELECT id, owner, epoch, seq, floor, card_count FROM $ids WHERE state = "active" AND tenant = $tenant);
     -- Partages lus une fois pour tous les carnets
     LET $shares = IF $books.all(|$book| $book.owner = $identity) { [] } ELSE {
         LET $grantees = fn::contacts_grantees($person);
@@ -20,7 +20,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_readable($person: object, $ids: array) ->
     RETURN $books.map(|$book| object::extend($book, {
         level: IF $book.owner = $identity { "owner" } ELSE { fn::contacts_best_level($shares.filter(|$share| $share.out = $book.id).level) }
     })).filter(|$book| fn::contacts_level_allows($book.level, "read"));
-} COMMENT "Interne : parmi ces carnets ($ids), ceux que la personne ($person : { identity, tenant }) lit, masqués compris : { id, owner, epoch, seq, floor, level }";
+} COMMENT "Interne : parmi ces carnets ($ids), ceux que la personne ($person : { identity, tenant }) lit, masqués compris : { id, owner, epoch, seq, floor, card_count, level }";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_account_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -35,9 +35,10 @@ DEFINE FUNCTION OVERWRITE fn::contacts_account_list($params: object) {
     LET $tenant = $person.tenant;
     LET $mine = (SELECT book.* AS book, $this AS view, "owner" AS level, name FROM contacts_view WHERE identity = $identity AND tenant = $tenant)
         .filter(|$one| $one.book.owner = $identity AND $one.book.state = "active");
-    LET $first = (SELECT book.id AS id, book.created_at AS created_at FROM $mine ORDER BY created_at, id LIMIT 1)[0].id;
+    -- Le dernier choisi, sinon le premier créé
+    LET $chosen = (SELECT book.id AS id, book.created_at AS created_at, view.default_at AS default_at FROM $mine ORDER BY default_at DESC, created_at, id LIMIT 1)[0].id;
     LET $books = (SELECT book.owner AS owner, book.created_at AS created_at, {
-        id: book.id, book: view.key, name: view.name ?? name, description: view.description, subscribed: !(view.hidden ?? false), default: book.id = $first,
+        id: book.id, book: view.key, name: view.name ?? name, description: view.description, sort_order: view.sort_order ?? 0, subscribed: !(view.hidden ?? false), default: book.id = $chosen,
         level: level, epoch: book.epoch, seq: book.seq, floor: book.floor, card_count: book.card_count
     } AS book FROM array::concat($mine, fn::contacts_shared($person)) ORDER BY created_at);
     LET $owners = array::distinct(array::concat([$identity], $books.owner));
@@ -50,7 +51,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_account_list($params: object) {
     RETURN fn::result_ok($owners.map(|$owner| {
         owner: $owner, name: $names.find(|$one| $one.identity = $owner).name, books: $books.filter(|$one| $one.owner = $owner).book
     }));
-} COMMENT "Comptes d'une personne, un par propriétaire de carnets qu'elle lit, le sien d'abord, même vide ({}) : [{ owner (NONE : propriétaire supprimé), name (nom affiché, session système seulement ; vide ou absent sans nom), books : [{ id, book (son adresse ; absente s'il n'a jamais été ouvert), name, description, subscribed (faux : ôté de chez soi), default (le premier créé), level, epoch, seq, floor, card_count }] }]. Droit : contacts.access, ou session système au nom de person ({ identity, tenant })";
+} COMMENT "Comptes d'une personne, un par propriétaire de carnets qu'elle lit, le sien d'abord, même vide ({}) : [{ owner (NONE : propriétaire supprimé), name (nom affiché, session système seulement ; vide ou absent sans nom), books : [{ id, book (son adresse ; absente s'il n'a jamais été ouvert), name, description, sort_order, subscribed (faux : ôté de chez soi), default (fn::contacts_book_default_set), level, epoch, seq, floor, card_count }] }]. Droit : contacts.access, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_account_changes($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -161,3 +162,51 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_find($params: object) {
     );
     RETURN fn::result_ok({ books: $books, items: $items });
 } COMMENT "Lit des contacts par leur identifiant ({ cards (1 à 500), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { books : [{ id, level, epoch }] (carnets lus), items : [{ id, book, card, content, sealed_key, too_long }] }, dans l'ordre demandé ; inconnu et interdit : id seul ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Droit : lire le carnet de chacun, ou session système au nom de person ({ identity, tenant })";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_card_scan($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        books: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| fn::validation_array_of_records($v, "contacts_book", false)], required: true },
+        uid: { checks: [|$v: any| fn::validation_required_string($v, 1, 1024)] },
+        after: { checks: [|$v: any| fn::validation_fields_execute($v, {
+            book: { checks: [|$x: any| object::extend(fn::validation_array_of_records([$x], "contacts_book", false), { value: $x })], required: true }, seq: { checks: [|$x: any| fn::validation_integer($x, 0, 9007199254740991)], required: true }
+        }, "reject")] },
+        limit: { checks: [|$v: any| fn::validation_integer($v, 1, 5000)], default: 5000 },
+        person: { checks: [|$v: any| fn::contacts_person_check($v)] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    LET $ids = $p.books;
+    IF array::len(array::distinct($ids)) != array::len($ids) { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", $p.language, { fields: { books: ["duplicate"] } }); };
+    IF $p.after IS NOT NONE AND $p.after.book NOT IN $ids { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", $p.language, { fields: { after: ["unknown"] } }); };
+    LET $person = fn::contacts_person({ person: $p.person });
+    IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
+    LET $found = fn::contacts_readable($person, $ids);
+    IF array::len($found) != array::len($ids) { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
+    IF $p.uid IS NOT NONE {
+        LET $uid = $p.uid;
+        LET $holders = array::flatten($ids.map(|$book| (SELECT * FROM contacts_card WHERE book = $book AND uid = $uid LIMIT 1)));
+        RETURN fn::result_ok({ items: fn::contacts_cards_light($holders), next: NONE });
+    };
+    LET $from = IF $p.after IS NONE { 0 } ELSE { array::find_index($ids, $p.after.book) };
+    LET $since = $p.after.seq ?? 0;
+    LET $order = array::slice($ids, $from).map(|$id| {
+        LET $book = $found.find(|$one| $one.id = $id);
+        LET $start = IF $id = $p.after.book { $since } ELSE { 0 };
+        RETURN { id: $id, since: $start, most: math::min([$book.card_count, $book.seq - $start]) };
+    });
+    -- Carnets qui tiennent entiers dans la page, puis le premier qui déborde, lu à part et borné : dans une fermeture, LIMIT
+    -- ne borne pas la lecture
+    LET $fit = array::fold($order, { left: $p.limit, count: 0, open: true }, |$acc, $one| {
+        LET $left = $acc.left - $one.most;
+        RETURN IF $acc.open AND $left >= 0 { { left: $left, count: $acc.count + 1, open: true } } ELSE { object::extend($acc, { open: false }) };
+    });
+    LET $whole = array::flatten(array::slice($order, 0, $fit.count).filter(|$one| $one.most > 0).map(|$one| (SELECT * FROM contacts_card WHERE book = $one.id AND seq > $one.since)));
+    LET $large = $order[$fit.count];
+    IF $large == NONE { RETURN fn::result_ok({ items: fn::contacts_cards_light($whole), next: NONE }); };
+    LET $place = $large.id;
+    LET $start = $large.since;
+    LET $left = $fit.left;
+    LET $rows = IF $left = 0 { [] } ELSE { (SELECT * FROM contacts_card WHERE book = $place AND seq > $start ORDER BY seq LIMIT $left) };
+    RETURN fn::result_ok({ items: fn::contacts_cards_light(array::concat($whole, $rows)), next: { book: $place, seq: array::last($rows).seq ?? $start } });
+} COMMENT "Fiches légères de carnets, pour filtrer et trier sans ouvrir de texte ({ books (1 à 1 000), uid (seulement celles qui le portent), after (le next de la page d'avant, mêmes books), limit (5 000 au plus), person }) : { items : [{ id, book, uid, kind, display_name, given, surname, organization, emails, members, created et updated (dates dites par la fiche), size, seq }], next (absent : fini) }. Une fiche modifiée entre deux pages peut revenir, avec un seq plus grand ; aucune n'est oubliée tant qu'elle reste dans son carnet. CONTACTS_NOT_FOUND : un carnet n'est pas lisible. Droit : lire chaque carnet, ou session système au nom de person ({ identity, tenant })";

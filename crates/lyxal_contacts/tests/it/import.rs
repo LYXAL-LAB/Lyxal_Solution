@@ -14,7 +14,7 @@ use lyxal_surreal::ToSql;
 use surrealdb::types::RecordId;
 use tokio_util::sync::CancellationToken;
 
-const SKIP: ImportOptions = ImportOptions {
+pub const SKIP: ImportOptions = ImportOptions {
     on_duplicate: OnDuplicate::Skip,
     similar: OnSimilar::Import,
 };
@@ -24,7 +24,7 @@ const REPLACE: ImportOptions = ImportOptions {
 };
 
 /// Jean, qui a le droit d'avoir des carnets et un premier carnet.
-async fn jean(bench: &Bench) -> Person {
+pub async fn jean(bench: &Bench) -> Person {
     let jean = bench.person("jean").await;
     bench
         .run(
@@ -68,7 +68,7 @@ fn imports(bench: &Bench) -> ContactsImports {
 }
 
 /// Importe pour jean ; le suivi qu'il lit dit la même chose que l'hôte.
-async fn import(bench: &Bench, jean: &Person, options: ImportOptions, file: &[u8]) -> Import {
+pub async fn import(bench: &Bench, jean: &Person, options: ImportOptions, file: &[u8]) -> Import {
     let job = job(bench, options, file).await;
     let import = job.import.to_sql();
     let report = imports(bench).run(job, &CancellationToken::new()).await;

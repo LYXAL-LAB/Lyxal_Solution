@@ -111,3 +111,30 @@ IF !record::exists(error_definition:CONTACTS_OWNER_PRESENT) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONTACTS_BOOK_NOT_EMPTY) THEN (
+    CREATE error_definition:CONTACTS_BOOK_NOT_EMPTY CONTENT {
+        code: "CONTACTS_BOOK_NOT_EMPTY",
+        module: "contacts",
+        domain: "carnets",
+        category: "conflict",
+        severity: "error",
+        message: "Address book not empty",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Carnet non vide",
+                description: "Ce carnet contient encore des contacts.",
+                resolution: "Confirmez leur suppression, ou déplacez-les."
+            },
+            en: {
+                label: "Address book not empty",
+                description: "This address book still has contacts.",
+                resolution: "Confirm their deletion, or move them."
+            }
+        }
+    }
+) END;

@@ -192,3 +192,30 @@ IF !record::exists(error_definition:CONTACTS_QUOTA_EXCEEDED) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONTACTS_UID_EXISTS) THEN (
+    CREATE error_definition:CONTACTS_UID_EXISTS CONTENT {
+        code: "CONTACTS_UID_EXISTS",
+        module: "contacts",
+        domain: "contacts",
+        category: "conflict",
+        severity: "error",
+        message: "UID already in use in another address book",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Contact déjà présent",
+                description: "Un contact d'un de ces carnets porte le même identifiant (UID).",
+                resolution: "Modifiez le contact existant."
+            },
+            en: {
+                label: "Contact already present",
+                description: "A contact of one of these address books has the same identifier (UID).",
+                resolution: "Edit the existing contact."
+            }
+        }
+    }
+) END;

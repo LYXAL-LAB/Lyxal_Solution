@@ -105,8 +105,12 @@ DEFINE FUNCTION OVERWRITE fn::contacts_import_item_check($v: any) -> object {
     RETURN fn::validation_fields_execute($v, {
         card: { checks: [|$x: any| fn::validation_record($x, "contacts_card")], required: true },
         uid: { checks: [|$x: any| fn::validation_required_string($x, 1, 1024)], required: true },
-        kind: { checks: [|$x: any| fn::validation_enum($x, ["individual", "group"], true)], required: true },
+        kind: { checks: [|$x: any| fn::validation_enum($x, ["individual", "group", "org", "location", "device", "application"], true)], required: true },
         display_name: { checks: [|$x: any| fn::validation_max_length($x, 255)], required: true },
+        given: { checks: [|$x: any| fn::validation_max_length($x, 255)] },
+        surname: { checks: [|$x: any| fn::validation_max_length($x, 255)] },
+        card_created: { checks: [|$x: any| fn::validation_datetime($x, NONE, NONE)] },
+        card_updated: { checks: [|$x: any| fn::validation_datetime($x, NONE, NONE)] },
         organization: { checks: [|$x: any| fn::validation_max_length($x, 255)] },
         emails: { checks: [|$x: any| fn::validation_array_of_strings($x, true, NONE, 320), |$x: any| fn::validation_array_length($x, 0, 50)], default: [] },
         members: { checks: [|$x: any| fn::validation_array_length($x, 0, 5000), |$x: any| object::extend(fn::validation_array_of_strings($x, true, NONE, 1024), { value: $x })], default: [] },

@@ -9,6 +9,10 @@ DEFINE FUNCTION OVERWRITE fn::contacts_cards_project($rows: array) -> array {
     RETURN (SELECT id, name, uid, kind, display_name, organization, emails, seq, size, created_at, updated_at AS modified_at FROM $rows);
 } COMMENT "Interne : fiches de contacts rendues à l'appelant, dans l'ordre de $rows";
 
+DEFINE FUNCTION OVERWRITE fn::contacts_cards_light($rows: array) -> array {
+    RETURN (SELECT id, book, uid, kind, display_name, given, surname, organization, emails, members, card_created AS created, card_updated AS updated, size, seq FROM $rows);
+} COMMENT "Interne : ce qui se lit en clair de fiches ($rows), pour les filtrer et les trier";
+
 DEFINE FUNCTION OVERWRITE fn::contacts_card_get_many($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         book: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
