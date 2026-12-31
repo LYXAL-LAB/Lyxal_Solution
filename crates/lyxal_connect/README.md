@@ -2849,6 +2849,7 @@ adresses de téléchargement signées, clés d'abonnement d'un navigateur. Les a
 * systeme.io : forme de la signature ; débit ; champs effacés par `null` ;
 * Octopush : **en-tête personnalisé possible sur une adresse de rappel** ; forme des alertes ; débit ;
 * Batch : secret posé dans l'en-tête par Batch ; forme d'un lot d'événements ;
+* Cal.com (lot C12 a) : forme de la liste des membres d'une équipe ;
 * Customer.io : **une seule clé privée acceptée par les deux API (App et Track)** ; formes des listes du studio.
 
 **Essais.** Cas rejoués (`recorded_cases_lot_p12_messages`, `_systeme_io`, `_customer_io`), un fichier SurrealQL par connecteur.

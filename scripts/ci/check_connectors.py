@@ -17,6 +17,10 @@ ce script lance le binaire `lyxal-connect-check` et vérifie que
 1 quater. aucune opération paginée, de connecteur généré ou écrit à la main, n'offre un paramètre
    contraire à son curseur de page (`scripts/connect/paging_names.py`, lot C9 a) ; toute liste
    suivie page par page déclare `max_pages` (absent, il vaut 1 : une seule page rendue) ;
+   Une liste déclarée (`pagination.items`, sinon la sortie) est une liste dans la réponse
+   enregistrée de l'opération, sauf exception motivée (`[pagination.exceptions]` des réglages) :
+   une pagination par défaut héritée par une réponse d'une autre forme finirait sans erreur dès la
+   première page ;
 1 quinquies. tout paquet à destination déclarée nomme ses hôtes, et chacune de ses adresses (base,
    autorisation, jeton, révocation, connexion, déconnexion, hôtes d'un choix fermé) est sur l'un
    d'eux : sinon son installation serait refusée par `fn::connect_definition_check` ;
@@ -239,6 +243,46 @@ def missing_max_pages(directory: Path) -> list[str]:
                  or ((operation.get("functions") or {}).get("response") and FOLLOWED.search(operation["id"])))]
 
 
+def pointed(value, pointer: str):
+    """Valeur d'un pointeur JSON ; `None` si un nom manque."""
+    for key in pointer.split("/")[1:]:
+        key = key.replace("~1", "/").replace("~0", "~")
+        if isinstance(value, list) and key.lstrip("-").isdigit() and -len(value) <= int(key) < len(value):
+            value = value[int(key)]
+        elif isinstance(value, dict):
+            value = value.get(key)
+        else:
+            return None
+    return value
+
+
+def unlisted_pages(directory: Path, cases: Path | None = None) -> list[str]:
+    """Listes paginées dont le pointeur ne désigne pas une liste dans la réponse enregistrée (lot P12). Une réponse
+    lue par une fonction propre trouve elle-même ses éléments : elle n'est pas concernée."""
+    cases = cases or CONNECT / "tests" / "fixtures" / "recorded" / directory.name
+    settings = directory / "generate.toml"
+    exceptions = tomllib.loads(settings.read_text(encoding="utf-8")).get("pagination", {}).get("exceptions", {}) if settings.exists() else {}
+    if not isinstance(exceptions, dict) or not all(isinstance(reason, str) and reason.strip() for reason in exceptions.values()):
+        return [f"{directory.name} : [pagination.exceptions] : {{ <opération> = \"<raison>\" }} attendu"]
+    failures, used = [], set()
+    for service in sorted((directory / "services").glob("*.json")):
+        for operation in json.loads(service.read_text(encoding="utf-8"))["operations"]:
+            pagination, case = operation.get("pagination") or {}, cases / f"{operation['id']}.json"
+            if pagination.get("style", "none") == "none" or (operation.get("functions") or {}).get("response") or not case.exists():
+                continue
+            pointer = pagination.get("items") or (operation.get("output") or {}).get("pointer")
+            counted = pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty")
+            if pointer is None and not counted:
+                continue
+            if isinstance(pointed(json.loads(case.read_text(encoding="utf-8"))["response"].get("body"), pointer or ""), list):
+                continue
+            used.add(operation["id"])
+            if operation["id"] not in exceptions:
+                failures.append(f"{directory.name} : opération {operation['id']}, {pointer or 'la réponse'} n'est pas une liste dans sa réponse "
+                                "enregistrée : corriger la pagination ([pagination.operations]), ou l'accepter avec sa raison ([pagination.exceptions])")
+    return failures + [f"{directory.name} : exception de pagination jamais rencontrée ({name})" for name in sorted(set(exceptions) - used)]
+
+
 def possible_hosts(url: str, labels: dict) -> list[str | None]:
     """Hôtes que peut donner une adresse : un par valeur d'un choix fermé (`{region.api}`), sinon
     celui de l'adresse dont chaque étiquette (`{shop}`, `{instance.*}`) reçoit une valeur d'exemple."""
@@ -289,6 +333,7 @@ def main() -> int:
         failures += secret_inputs(directory)
         failures += contrary_filters(directory)
         failures += missing_max_pages(directory)
+        failures += unlisted_pages(directory)
         failures += undeclared_hosts(directory)
     refused = sorted((CONNECT / "tests" / "fixtures" / "connectors_refused").glob("*.surql"))
     accepted = sorted((CONNECT / "tests" / "fixtures" / "connectors_accepted").glob("*.surql"))

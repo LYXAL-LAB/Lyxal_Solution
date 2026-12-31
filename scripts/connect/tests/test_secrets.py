@@ -53,6 +53,32 @@ class PagedLists(unittest.TestCase):
         paged["http"]["query"].pop("before")
         self.assertEqual(self.failures({**paged, "max_pages": 50}), ([], []))
 
+    def test_a_declared_list_is_a_list_in_the_recorded_answer(self):
+        """Défaut de Lightspeed Retail et d'Edusign (lot P12) : pointeur d'une autre forme, passe finie sans erreur."""
+        def failures(pagination: dict, body, settings: str = "", output: dict | None = None) -> int:
+            with tempfile.TemporaryDirectory() as place:
+                directory, cases = Path(place) / "essai", Path(place) / "cas"
+                (directory / "services").mkdir(parents=True)
+                cases.mkdir()
+                (directory / "services" / "a.json").write_text(json.dumps({"operations": [
+                    {"id": "widget_list", "pagination": pagination, "output": output}]}), encoding="utf-8")
+                (cases / "widget_list.json").write_text(json.dumps({"response": {"status": 200, "body": body}}), encoding="utf-8")
+                (directory / "generate.toml").write_text(settings, encoding="utf-8")
+                return len(check.unlisted_pages(directory, cases))
+
+        pages = {"style": "page_number", "param": "page"}
+        cursor = {"style": "cursor_param", "param": "after", "next": "/version", "items": "/data", "stop_on_empty": True}
+        self.assertEqual(failures(cursor, {"Quotes": [], "version": 3}), 1)
+        self.assertEqual(failures(cursor, {"data": [], "version": 3}), 0)
+        self.assertEqual(failures({**pages, "items": "/result"}, {"result": {"data": []}}), 1)
+        self.assertEqual(failures({**pages, "items": "/result/data"}, {"result": {"data": []}}), 0)
+        self.assertEqual((failures(pages, []), failures(pages, {"data": []})), (0, 1))
+        self.assertEqual(failures(pages, {"data": []}, output={"pointer": "/data"}), 0)
+        accepted = '[pagination.exceptions]\nwidget_list = "exemple du service incomplet"\n'
+        self.assertEqual(failures(pages, {"data": {}}, accepted, {"pointer": "/data"}), 0)
+        self.assertEqual(failures(pages, [], accepted), 1)
+        self.assertEqual(failures(pages, [], '[pagination.exceptions]\nwidget_list = ""\n'), 1)
+
     def test_a_package_names_the_hosts_of_all_its_addresses(self):
         def failures(header: dict) -> list[str]:
             with tempfile.TemporaryDirectory() as place:

@@ -6201,6 +6201,19 @@ la limite n'est la dernière que si le service le dit.
 | `smartsheet` `sheet_row_changes` | `totalRowCount` compte toute la feuille, pas les lignes filtrées par `rowsModifiedSince` | inchangé |
 | `innovorder`, `hubrise` | corrigés dans la PR du lot P10 | — |
 
+**Pointeur d'une liste.** Les 5 241 réponses enregistrées d'opérations paginées ont été comparées à leur pointeur de liste. Sept n'y
+trouvaient pas de liste. `check_connectors.py` (`unlisted_pages`) refuse désormais ce cas, sauf raison écrite dans
+`[pagination.exceptions]`.
+
+| Opération | Documentation | Suite donnée |
+| :--- | :--- | :--- |
+| `edusign` `event_list` | page « Get all events » : liste dans `result.data`, à côté de `total`, `page`, `limit` | corrigé (`/result/data`), essai ajouté |
+| `lightspeed_retail` `quote_list`, `service_list` | `Quotes` et `jobs`, suite par `HasNext` et `has_next` | corrigés à la reprise du lot P10 |
+| `customer_io` `collection_row_list` | sans `limit`, la réponse est un texte (une ligne JSON par rangée) ; avec, un objet `rows` | corrigé : `limit` exigé |
+| `cal_com` `team_member_list` | schéma : un objet ; texte : des membres, par pages (`take`, `skip`) | exception, à confirmer aux essais réels |
+| `activecampaign` `deal_activity_list` | exemple mal formé, mais nommant la liste `dealActivities` | exception |
+| `close` `event_list` | exemple réduit à `cursor_next` ; le texte nomme la liste `data` | exception |
+
 Un total ou un en-tête absent de la réponse laisse la règle de la page pleine. Les autres fonctions propres suivent déjà un curseur,
 un « encore » ou un total, ou vont jusqu'à la page vide.
 

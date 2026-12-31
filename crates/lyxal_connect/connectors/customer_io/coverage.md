@@ -4,7 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Customer.io API Reference, version `1.0.0` (OpenAPI 3.1.0)
-* Empreinte de la spécification : `sha256:a04cd9e2664e886ef03536fb89eb82b7ecfc6efa661a9c32da33cc3170ee1657`
+* Empreinte de la spécification : `sha256:c65735a45b2227d1e182896adf7a9863aa8162eed1206308f0ed3b0121c1bd17`
 * Source : https://docs.customer.io/integrations/api/ (description OpenAPI, lue le 2026-12-31)
 * Licence de la spécification : aucune : non recopiée dans le dépôt (empreinte dans coverage.md)
 * Version du connecteur : `0.1.0`

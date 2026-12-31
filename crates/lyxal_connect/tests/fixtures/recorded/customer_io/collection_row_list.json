@@ -5,12 +5,15 @@
     "region": "eu"
   },
   "input": {
-    "collection_id": 1
+    "collection_id": 1,
+    "limit": 1
   },
   "request": {
     "method": "GET",
     "path": "/v1/collections/1/content",
-    "query": {},
+    "query": {
+      "limit": "1"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai"
     }
@@ -20,7 +23,33 @@
     "headers": {
       "content-type": "application/json"
     },
-    "body": "{\"sku\":\"A-100\",\"price\":19}\n{\"sku\":\"A-101\",\"price\":24}\n{\"sku\":\"A-102\",\"price\":12}\n"
+    "body": {
+      "rows": [
+        {
+          "sku": "A-100",
+          "price": 19
+        },
+        {
+          "sku": "A-101",
+          "price": 24
+        }
+      ],
+      "next_cursor": "MS40NTg3NzM3ODMwNTQwNzA1Nzky"
+    }
   },
-  "output": "{\"sku\":\"A-100\",\"price\":19}\n{\"sku\":\"A-101\",\"price\":24}\n{\"sku\":\"A-102\",\"price\":12}\n"
+  "output": {
+    "content": [
+      {
+        "sku": "A-100",
+        "price": 19
+      },
+      {
+        "sku": "A-101",
+        "price": 24
+      }
+    ]
+  },
+  "next": {
+    "cursor": "MS40NTg3NzM3ODMwNTQwNzA1Nzky"
+  }
 }

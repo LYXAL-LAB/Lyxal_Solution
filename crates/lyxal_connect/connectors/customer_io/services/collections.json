@@ -466,7 +466,8 @@
                   "max_value": 1000
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "cursor": {
             "pipeline": [
@@ -502,6 +503,10 @@
         "items": "/rows"
       },
       "max_pages": 50,
+      "output": {
+        "pointer": "/rows",
+        "key": "content"
+      },
       "errors": {
         "style": "json_pointer",
         "code": "/errors/0/code"

@@ -287,6 +287,9 @@ Options de la pagination (lot F1) :
   choisir dès que le maximum du service n'est pas connu, ou s'il rend moins que demandé (BDNB : 10
   lignes) : une page plus courte que demandé ne prouve pas la fin. Avec `size`, l'entrée de taille
   porte ce maximum.
+* **Liste contrôlée** (lot P12) : `items`, sinon `output.pointer`, doit désigner une liste dans la réponse enregistrée de
+  l'opération ; la CI le refuse sinon. `[pagination.exceptions]` des réglages : `{ <opération> = "<raison>" }`, pour un exemple
+  du service incomplet ou mal formé.
 * **`max_rank`** (`page_number`, `offset_limit` avec `size`, lot F5) : rang au-delà duquel le service
   refuse de lire (10 000 pour Opendatasoft). La page qui le dépasserait n'est pas demandée ; si elle
   pouvait exister, la sortie de l'appel porte `truncated: true`.
