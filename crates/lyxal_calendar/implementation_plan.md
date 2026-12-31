@@ -1897,7 +1897,12 @@ L'index des fins sert le cas courant ; un mois ancien reste sous 60 ms, loin des
 **Enregistrement, objectif révisé par le CTO le 2026-12-31 (délégation).** L'objectif était + 2 ms. Mesuré en base en mémoire, temps
 le plus court de 150 appels : créer 16,8 → 19,9 ms, modifier 16,7 → 19,6 ms. La moitié vient du contrôle de ce que l'hôte a lu du
 texte (`facts`) par `fn::validation_fields_execute` ; `fn::validation_checks_report` coûterait moins, mais reste réservé aux
-fonctions du worker appelées par lots.
+fonctions du worker appelées par lots. Un lot de 100 éléments importés coûte de même environ 3 ms de plus par élément (0,9 → 1,2 s).
+
+**Relevés du 31 décembre 2026** (version optimisée, base embarquée en mémoire, machine chargée ; p95) : mois développé (604 réponses)
+186 ms, année développée (7 765 réponses) 649 ms, tenus ; un mot dans 3 400 événements 2,6 s, soit environ 3,8 s pour 5 000 : **non
+tenu** ; titre d'une série 287 ms (médiane 175), une date 208 ms (médiane 112) : **non tenus**. Une écriture relit l'événement, le
+convertit, le chiffre et passe par le même chemin que CalDAV, qui prend à lui seul 80 ms dans ces conditions.
 
 ### 17.10 Décisions — validées par le CTO le 2026-12-31 (délégation), les dix selon la recommandation
 
