@@ -104,6 +104,77 @@ pub(crate) fn expand_available(
     expanded(context, &series, window)
 }
 
+/// Occurrence, et l'heure écrite de sa date d'origine dans la forme de la série.
+pub(crate) struct Dated {
+    pub occurrence: Occurrence,
+    /// `None` si le composant ne se répète pas.
+    pub origin: Option<Moment>,
+}
+
+/// Comme [`expand`], avec la date d'origine de chacune ; faux s'il peut en manquer.
+pub(crate) fn expand_dated(
+    calendar: &Calendar,
+    window: &Window,
+    zones: &ZoneResolver<'_>,
+    budget: &mut Budget,
+) -> (Vec<Dated>, bool) {
+    let mut context = Context::new(calendar, zones, budget);
+    let all = series::read(&mut context);
+    let mut search = Search::new(window, MAX_OCCURRENCES);
+    for series in &all {
+        search.series(&mut context, series);
+    }
+    search.sort();
+    let complete = search.complete && !context.budget.is_exhausted();
+    (search.dated(&context, &all), complete)
+}
+
+/// Occurrences du maître `component` à ces dates d'origine, à l'heure locale de la série, ou en UTC
+/// si `utc` ; `None` pour une date qu'elle n'a pas.
+pub(crate) fn at_origins(
+    calendar: &Calendar,
+    component: ComponentId,
+    dates: &[i64],
+    utc: bool,
+    zones: &ZoneResolver<'_>,
+    budget: &mut Budget,
+) -> Vec<Option<Dated>> {
+    let mut context = Context::new(calendar, zones, budget);
+    let all = series::read(&mut context);
+    let found = all.iter().find_map(|series| {
+        let mut masters = series.masters.iter().enumerate();
+        let (rank, master) = masters.find(|(_, master)| master.event.id == component)?;
+        Some((series, rank, master))
+    });
+    let Some((series, rank, master)) = found else {
+        return dates.iter().map(|_| None).collect();
+    };
+    // Les exceptions sont celles du premier maître.
+    let overrides: &[Override<'_>] = if rank == 0 { &series.overrides } else { &[] };
+    let everything = Window {
+        start: None,
+        end: Timestamp::MAX,
+    };
+    let one = |date: &i64| {
+        let start = &master.event.start;
+        let date = if utc {
+            context.place_instant(*date, &start.zone).local
+        } else {
+            *date
+        };
+        let mut search = Search::new(&everything, MAX_OCCURRENCES);
+        search.only = Some(date);
+        search.series = 1;
+        if search.overrides(&mut context, overrides, Some(start)) {
+            search.master(&mut context, master, overrides);
+        }
+        search.sort();
+        let one = std::slice::from_ref(series);
+        search.dated(&context, one).into_iter().next()
+    };
+    dates.iter().map(one).collect()
+}
+
 fn expanded<'c>(mut context: Context<'c, '_>, series: &[Series<'c>], window: &Window) -> Expansion {
     let mut search = Search::new(window, MAX_OCCURRENCES);
     for series in series {
@@ -197,6 +268,8 @@ struct Found {
     at: i64,
     /// Date d'origine : instant, ou heure locale d'une série sans fuseau.
     key: i64,
+    /// Heure écrite de la date d'origine.
+    written: i64,
     occurrence: Occurrence,
 }
 
@@ -211,6 +284,8 @@ struct Search {
     series: usize,
     /// La fenêtre finit avant de commencer.
     empty: bool,
+    /// Seule date d'origine cherchée : heure écrite, dans la forme de la série.
+    only: Option<i64>,
 }
 
 /// Bord d'une fenêtre. `jiff` compte la fraction vers zéro : négative avant 1970.
@@ -242,6 +317,7 @@ impl Search {
             complete: true,
             series: 0,
             empty: window.start.is_some_and(|start| start >= window.end),
+            only: None,
         }
     }
 
@@ -251,7 +327,31 @@ impl Search {
             return;
         }
         self.series += 1;
-        for exception in &series.overrides {
+        let start = series.masters.first().map(|master| &master.event.start);
+        if !self.overrides(context, &series.overrides, start) {
+            return;
+        }
+        let mut followers = series.overrides.as_slice();
+        for master in &series.masters {
+            if !self.master(context, master, followers) {
+                return;
+            }
+            // Deux maîtres de même `UID` : les exceptions sont celles du premier.
+            followers = &[];
+        }
+    }
+
+    /// Ajoute les exceptions d'une série qui commence en `start`. Faux s'il faut s'arrêter.
+    fn overrides(
+        &mut self,
+        context: &mut Context<'_, '_>,
+        overrides: &[Override<'_>],
+        start: Option<&Moment>,
+    ) -> bool {
+        for exception in overrides {
+            if self.is_other(context, start, &exception.origin) {
+                continue;
+            }
             let event = &exception.event;
             let end = context.after(&event.start, event.length, &event.end_zone);
             if self.meets(event, &event.start, &end) {
@@ -264,18 +364,45 @@ impl Search {
                     &event.start,
                     &end,
                 ) {
-                    return;
+                    return false;
                 }
             }
         }
-        let mut followers = series.overrides.as_slice();
-        for master in &series.masters {
-            if !self.master(context, master, followers) {
-                return;
+        true
+    }
+
+    /// Une autre date que celle qui est cherchée ?
+    fn is_other(&self, context: &Context<'_, '_>, start: Option<&Moment>, origin: &Moment) -> bool {
+        self.only.is_some_and(|only| {
+            let date = start.map(|start| series::in_series(context, start, origin));
+            date.map_or(origin.local, |date| date.local) != only
+        })
+    }
+
+    /// Occurrences triées, avec leur date d'origine.
+    fn dated(self, context: &Context<'_, '_>, all: &[Series<'_>]) -> Vec<Dated> {
+        let found = self.found.into_iter();
+        let dated = found.map(|found| {
+            let series = found.series.checked_sub(1).and_then(|rank| all.get(rank));
+            let masters = series.map_or(&[][..], |series| &series.masters);
+            let master = masters
+                .iter()
+                .find(|master| master.event.id == found.occurrence.component)
+                .or(masters.first());
+            let origin = found.occurrence.recurrence_id.as_ref().map(|date| {
+                let mut origin = Moment::from(date);
+                origin.local = found.written;
+                match master {
+                    Some(master) => series::in_series(context, &master.event.start, &origin),
+                    None => origin,
+                }
+            });
+            Dated {
+                occurrence: found.occurrence,
+                origin,
             }
-            // Deux maîtres de même `UID` : les exceptions sont celles du premier.
-            followers = &[];
-        }
+        });
+        dated.collect()
     }
 
     fn master(
@@ -354,6 +481,12 @@ impl Search {
         master: &Master<'_>,
         variants: &[Variant<'_>],
     ) -> Range {
+        if let Some(only) = self.only {
+            return Range {
+                lower: only,
+                upper: only,
+            };
+        }
         let reach = variants
             .iter()
             .map(|variant| {
@@ -392,6 +525,9 @@ impl Search {
         origin: &Moment,
         period: Option<&(Length, Zone)>,
     ) -> bool {
+        if self.is_other(context, Some(&master.event.start), origin) {
+            return context.budget.spend(1);
+        }
         let key = if origin.is_floating() {
             origin.local
         } else {
@@ -447,6 +583,7 @@ impl Search {
             series: self.series,
             at: start.at,
             key,
+            written: origin.map_or(start.local, |origin| origin.local),
             occurrence: Occurrence {
                 component: event.id,
                 recurrence_id: origin.map(Moment::identity),

@@ -15,6 +15,7 @@ mod extensions;
 mod jcal;
 mod kept;
 mod links;
+mod occurrence;
 mod overrides;
 mod people;
 mod places;
@@ -32,6 +33,7 @@ use crate::{
     Budget, Parsed,
 };
 use kept::ICALENDAR;
+pub use occurrence::{EventOccurrence, EventOccurrences, RecurrenceKey};
 
 /// Événements d'un texte, vus en JSCalendar.
 #[derive(Clone)]
@@ -155,6 +157,13 @@ impl EventObject {
     /// Objet `Event` complet.
     pub fn object(&self) -> &Object {
         &self.object
+    }
+
+    /// Une série ? Une exception reçue sans la sienne n'en est pas une.
+    pub fn is_series(&self) -> bool {
+        let has = |name| self.object.contains_key(name);
+        let repeats = has("recurrenceRule") || has("recurrenceOverrides") || self.fixed.is_some();
+        repeats && !has("recurrenceId")
     }
 
     /// Dates que l'objet ne montre pas toutes ; `None` si elles y sont.

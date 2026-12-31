@@ -14,7 +14,7 @@ mod places;
 mod plan;
 mod render;
 mod series;
-mod wanted;
+pub(super) mod wanted;
 
 use super::{read, EventView};
 use crate::{
