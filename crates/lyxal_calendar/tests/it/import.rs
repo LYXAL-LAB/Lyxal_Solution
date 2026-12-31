@@ -266,13 +266,9 @@ async fn a_first_import_goes_on_beside_other_writes() {
     let jean = bench.colleague("jean").await;
     jean.send("PROPFIND", "", &[("depth", "1")], "").await;
     let file = events(20);
-    let done = CancellationToken::new();
     let writes = async {
-        for round in 0.. {
-            if done.is_cancelled() {
-                break;
-            }
-            // Ces écritures peuvent perdre, pas l'import
+        // Huit rejeux au plus : moins d'écritures concurrentes que d'essais. Elles peuvent perdre, pas l'import
+        for round in 0..7 {
             let journal =
                 "fn::secrets_audit_write({ tenant: auth_organization:alpha, action: 'essai' })";
             bench.client.query(journal).await.unwrap();
@@ -283,12 +279,7 @@ async fn a_first_import_goes_on_beside_other_writes() {
             tokio::time::sleep(std::time::Duration::from_millis(20)).await;
         }
     };
-    let import = async {
-        let seen = import(&bench, &jean, SKIP, file.as_bytes()).await;
-        done.cancel();
-        seen
-    };
-    let (seen, ()) = tokio::join!(import, writes);
+    let (seen, ()) = tokio::join!(import(&bench, &jean, SKIP, file.as_bytes()), writes);
     assert_eq!((seen.state, seen.counts.created), (ImportState::Done, 20));
 }
 

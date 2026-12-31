@@ -86,12 +86,13 @@ DEFINE FUNCTION OVERWRITE fn::calendar_changes_read($states: array, $limit: int)
         fn::calendar_changes_expand((SELECT id, seq, create_seq, instances FROM calendar_object WHERE collection = $one.id AND component = "VEVENT" AND seq > $one.since AND privacy IN $one.seen), $one.base),
         (SELECT object AS id, instance, IF instance IS NONE { object } ELSE { [object, instance] } AS key, seq, false AS arrived, true AS gone FROM calendar_tombstone WHERE collection = $one.id AND seq > $one.since AND object IS NOT NONE AND secret IN $one.stones)
     ) });
-    LET $large = IF $fit.left > 0 { $moved[$fit.count] } ELSE { NONE };
+    -- Une ligne de plus que la place restante : une lecture coupée se voit toujours, au numéro où elle s'arrête
+    LET $room = $limit - array::len(array::flatten($parts.rows)) + 1;
+    LET $large = IF $room > 1 { $moved[$fit.count] } ELSE { NONE };
     LET $place = $large.id;
     LET $since = $large.since;
     LET $seen = $large.seen;
     LET $stones = $large.stones;
-    LET $room = $fit.left + 1;
     LET $tail = IF $large == NONE { [] } ELSE { [{ place: $place, rows: array::concat(
         fn::calendar_changes_expand((SELECT id, seq, create_seq, instances FROM calendar_object WITH INDEX calendar_object_seq WHERE collection = $place AND component = "VEVENT" AND seq > $since AND privacy IN $seen LIMIT $room), $large.base),
         (SELECT object AS id, instance, IF instance IS NONE { object } ELSE { [object, instance] } AS key, seq, false AS arrived, true AS gone FROM calendar_tombstone WITH INDEX calendar_tombstone_seq WHERE collection = $place AND seq > $since AND object IS NOT NONE AND secret IN $stones LIMIT $room)

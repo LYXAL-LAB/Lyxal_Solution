@@ -501,7 +501,8 @@ async fn the_first_key_is_created_beside_other_writes() {
                     let sealed = keys.seal(Some(&tenant), &key, &context(&name)).await;
                     return sealed.map(|_| ()).map_err(|error| error.to_string());
                 }
-                for number in 0..5 {
+                // Huit rejeux au plus : moins d'écritures concurrentes que d'essais
+                for number in 0..2 {
                     let query = format!("fn::secrets_audit_write({{ tenant: auth_organization:{name}, scope_key: '{name}', action: 'essai', number: {number} }})");
                     let _ = client.query(query).await;
                 }

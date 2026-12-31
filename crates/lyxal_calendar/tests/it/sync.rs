@@ -342,7 +342,8 @@ async fn clients_that_only_apply_the_answers_end_with_everything() {
     let given = std::env::var("LYXAL_SEED").ok();
     let seeds = match given.and_then(|seed| seed.parse().ok()) {
         Some(seed) => vec![seed],
-        None => vec![7, drawn],
+        // La première : un numéro à plusieurs dates coupé par la place d'une page de trois
+        None => vec![1_798_744_153_555_236_869, drawn],
     };
     for seed in seeds {
         run(seed).await;
