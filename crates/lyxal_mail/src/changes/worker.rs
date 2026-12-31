@@ -175,13 +175,28 @@ impl ChangesWorker {
         }
     }
 
-    /// Relit les comptes suivis après chaque ouverture d'une requête, et à intervalle régulier tant
-    /// qu'il en manque une.
-    async fn reread(&self) {
+    /// Relit les comptes suivis après chaque ouverture d'une requête, une seconde fois quand les
+    /// écritures alors en cours sont finies, et à intervalle régulier tant qu'il en manque une.
+    /// `woken` : ouvertures de la requête des comptes avant celles de ce worker.
+    async fn reread(&self, mut woken: u64) {
         let settings = self.hub.settings();
+        let mut settle: Option<tokio::time::Instant> = None;
         loop {
             tokio::select! {
-                () = self.hub.reread_due() => {}
+                () = self.hub.reread_due() => {
+                    settle = Some(tokio::time::Instant::now() + settings.settle_delay);
+                }
+                () = tokio::time::sleep_until(settle.unwrap_or_else(tokio::time::Instant::now)),
+                    if settle.is_some() =>
+                {
+                    settle = None;
+                    // Les sessions IMAP n'attendent que la requête des comptes
+                    let opened = self.hub.generation();
+                    if opened != woken {
+                        woken = opened;
+                        self.hub.wake_all();
+                    }
+                }
                 () = tokio::time::sleep(settings.fallback_interval) => {
                     if self.hub.all_live() {
                         continue;
@@ -242,6 +257,7 @@ impl LyxalWorker for ChangesWorker {
     async fn run(&self, ctx: WorkerContext) -> Result<(), RuntimeError> {
         let _inactive = InactiveOnDrop(&self.hub);
         let cancelled = &ctx.cancellation;
+        let opened = self.hub.generation();
         let accounts = self.hold(
             Feed::Accounts,
             cancelled,
@@ -261,7 +277,7 @@ impl LyxalWorker for ChangesWorker {
                     .objects_notified(&row.account().to_sql(), &row.change);
             }
         });
-        tokio::join!(accounts, objects, race(cancelled, self.reread()));
+        tokio::join!(accounts, objects, race(cancelled, self.reread(opened)));
         Ok(())
     }
 }

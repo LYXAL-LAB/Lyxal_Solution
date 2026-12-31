@@ -21,6 +21,9 @@ pub struct ChangeHubSettings {
     pub probe_interval: Duration,
     /// Attente avant de rouvrir une requête après une coupure (2 s).
     pub reconnect_delay: Duration,
+    /// Relecture de plus après chaque ouverture d'une requête (30 s). Une écriture commencée avant
+    /// l'ouverture et validée après la première relecture n'est vue ni de l'une ni de l'autre.
+    pub settle_delay: Duration,
     /// Inactivité d'une requête au-delà de laquelle la sonde passe à « dégradé » (1 min).
     pub degraded_after: Duration,
     /// Une connexion de notification se ferme quand ni requête `LIVE` ni relecture, ou aucun
@@ -35,6 +38,7 @@ impl Default for ChangeHubSettings {
             fallback_interval: Duration::from_secs(30),
             probe_interval: Duration::from_secs(60),
             reconnect_delay: Duration::from_secs(2),
+            settle_delay: Duration::from_secs(30),
             degraded_after: Duration::from_secs(60),
             give_up_after: Duration::from_secs(300),
         }
@@ -395,7 +399,7 @@ impl ChangeHub {
     }
 
     /// Réveille toutes les sessions IMAP (requête rouverte : des changements ont pu être manqués).
-    fn wake_all(&self) {
+    pub(super) fn wake_all(&self) {
         for subscribers in lock(&self.inner.sessions).values() {
             for (_, sender) in subscribers {
                 sender.send_modify(|(_, epoch)| *epoch = epoch.wrapping_add(1));

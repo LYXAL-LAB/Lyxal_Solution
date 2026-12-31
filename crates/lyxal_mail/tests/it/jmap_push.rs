@@ -94,8 +94,48 @@ fn quick() -> ChangeHub {
     ChangeHub::new(ChangeHubSettings {
         fallback_interval: Duration::from_millis(200),
         reconnect_delay: Duration::from_millis(50),
+        settle_delay: Duration::from_secs(2),
         ..ChangeHubSettings::default()
     })
+}
+
+/// Écriture commencée avant l'ouverture des requêtes `LIVE` et validée après la première
+/// relecture : ni l'une ni l'autre ne la voit, la seconde relecture l'annonce. IMAP est réveillé
+/// de même.
+#[tokio::test]
+async fn a_write_already_running_when_the_queries_open_is_told() {
+    let (bench, jean, _) = two().await;
+    let hub = quick();
+    let jmap = Jmap::open(&bench, &jean).await;
+    // La fiche des états existe
+    let set = json!({ "update": { "singleton": { "isEnabled": true } } });
+    jmap.call("VacationResponse/set", set).await;
+    let mut follower = follow(&jmap, &hub, &Fake::new(&jean)).await;
+    follower.enable(PushTypes::All, None);
+    let mut imap = hub.subscribe(&jean.account.to_string());
+    let write = format!(
+        "BEGIN; UPDATE {account} SET states.email += 1, modseq += 1; \
+         UPDATE mail_object_state SET vacation = (vacation ?? 0) + 1; SLEEP 1s; COMMIT;",
+        account = jean.account
+    );
+    let open = async {
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        let worker = run_worker(&hub, &bench);
+        until_live(&hub, 1).await;
+        imap.mark_seen();
+        worker
+    };
+    let ((), worker) = tokio::join!(bench.run(&write), open);
+    let (told, _) = message(&mut follower, &jmap.account).await;
+    assert_eq!(told["Email"], state(&jmap, "Email").await);
+    assert_eq!(
+        told["VacationResponse"],
+        state(&jmap, "VacationResponse").await
+    );
+    let woken = tokio::time::timeout(Duration::from_secs(5), imap.changed()).await;
+    assert!(woken.is_ok());
+    drop((follower, imap));
+    worker.stop().await;
 }
 
 async fn follow(jmap: &Jmap, hub: &ChangeHub, fake: &Fake) -> Follower {
@@ -431,6 +471,29 @@ async fn connections_of_one_session_share_a_check() {
     assert!(last.is_err());
     other.refused.store(true, Ordering::SeqCst);
     assert_eq!(tasks.join_next().await.unwrap().unwrap(), PushEnd::Denied);
+    worker.stop().await;
+}
+
+/// Une connexion que son client ne lit plus n'attend plus rien : son contrôle en cours finit quand même,
+/// et ne retient pas celui des autres connexions de la même session.
+#[tokio::test]
+async fn an_unread_connection_does_not_hold_the_checks() {
+    let (bench, jean, _) = two().await;
+    let hub = ChangeHub::default();
+    let worker = run_worker(&hub, &bench);
+    until_live(&hub, 1).await;
+    let jmap = Jmap::open(&bench, &jean).await;
+    let fake = Fake::new(&jean);
+    let mut unread = follow(&jmap, &hub, &fake).await;
+    let mut read = follow(&jmap, &hub, &fake).await;
+    unread.check_now();
+    // Le contrôle commence, et la connexion n'est plus suivie
+    let started = tokio::time::timeout(Duration::from_millis(5), unread.next()).await;
+    assert!(started.is_err());
+    read.check_now();
+    let next = tokio::time::timeout(Duration::from_secs(5), read.next()).await;
+    assert!(matches!(next, Ok(PushEvent::Confirmed)), "{next:?}");
+    drop((unread, read));
     worker.stop().await;
 }
 

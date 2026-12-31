@@ -15,6 +15,9 @@ use super::request::{CoreLimits, Request, Response};
 
 /// Nom du sous-protocole.
 pub const SUBPROTOCOL: &str = "jmap";
+/// Taille d'un identifiant de requête, en octets. Il revient dans toute réponse, refus compris : sans
+/// borne, un refus pèserait autant que la requête.
+pub const MAX_REQUEST_ID: usize = 256;
 
 /// Message d'un client.
 #[derive(Clone, Debug, PartialEq)]
@@ -124,7 +127,10 @@ impl ClientMessage {
 type Members = Map<String, Value>;
 
 fn take_id(mut fields: Fields) -> Result<(Option<String>, Members), RequestError> {
-    let id = fields.nullable("id");
+    let id: Option<String> = fields.nullable("id");
+    if id.as_ref().is_some_and(|id| id.len() > MAX_REQUEST_ID) {
+        return Err(RequestError::NotRequest);
+    }
     let members = fields.take_rest();
     fields
         .object(Some((id, members)))
@@ -277,6 +283,24 @@ mod tests {
                 "{bad}"
             );
         }
+    }
+
+    #[test]
+    fn ne_repete_pas_un_identifiant_trop_long() {
+        // La requête serait refusée de toute façon : l'identifiant ne doit pas revenir
+        let ask = |length: usize| {
+            let id = "i".repeat(length);
+            parse(
+                &json!({ "@type": "Request", "id": id, "using": ["urn:autre"], "methodCalls": [] }),
+            )
+            .unwrap_err()
+        };
+        let kept = ask(MAX_REQUEST_ID);
+        assert_eq!(kept.request_id.map(|id| id.len()), Some(MAX_REQUEST_ID));
+        assert_eq!(kept.error, RequestError::UnknownCapability.into());
+        let long = ask(MAX_REQUEST_ID + 1);
+        assert_eq!(long.request_id, None);
+        assert_eq!(long.error, RequestError::NotRequest.into());
     }
 
     #[test]
