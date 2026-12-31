@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "recipient": {
+      "to": "33600000000"
+    },
+    "body": {
+      "text": "message"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sms/v1/messages/simulate",
+    "query": {},
+    "body_json": {
+      "recipient": {
+        "to": "33600000000"
+      },
+      "body": {
+        "text": "message"
+      }
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "channel": {
+        "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+        "name": "marketing_channel",
+        "type": "SMS",
+        "flow": "MARKETING",
+        "dailyConsumptionLimit": 1000,
+        "dailyConsumption": 12.5,
+        "monthlyConsumptionLimit": 10000,
+        "monthlyConsumption": 250.75
+      },
+      "type": "SMS",
+      "direction": "MT",
+      "recipient": {
+        "to": "3600000000"
+      },
+      "from": "36034",
+      "body": {
+        "text": "message",
+        "encoding": "GSM7",
+        "messagePartCount": 1,
+        "length": 7
+      },
+      "price": {
+        "amount": 0.044,
+        "currency": "EUR"
+      }
+    }
+  },
+  "output": {
+    "channel": {
+      "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+      "name": "marketing_channel",
+      "type": "SMS",
+      "flow": "MARKETING",
+      "dailyConsumptionLimit": 1000,
+      "dailyConsumption": 12.5,
+      "monthlyConsumptionLimit": 10000,
+      "monthlyConsumption": 250.75
+    },
+    "type": "SMS",
+    "direction": "MT",
+    "recipient": {
+      "to": "3600000000"
+    },
+    "from": "36034",
+    "body": {
+      "text": "message",
+      "encoding": "GSM7",
+      "messagePartCount": 1,
+      "length": 7
+    },
+    "price": {
+      "amount": 0.044,
+      "currency": "EUR"
+    }
+  }
+}

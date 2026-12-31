@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organisation_destination": {
+      "organisationId": "dde9c6c5-7cdc-4a95-9dc5-0b5e212aabad"
+    },
+    "amount": 100.0
+  },
+  "request": {
+    "method": "POST",
+    "path": "/commons/v1/transfers",
+    "query": {},
+    "body_json": {
+      "organisationDestination": {
+        "organisationId": "dde9c6c5-7cdc-4a95-9dc5-0b5e212aabad"
+      },
+      "amount": 100.0
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transferId": "28ba3dd9-1f14-4a8b-a227-3110db12b041",
+      "type": "DEBIT",
+      "organisationSource": {
+        "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+        "name": "parent-organisation"
+      },
+      "organisationDestination": {
+        "organisationId": "dde9c6c5-7cdc-4a95-9dc5-0b5e212aabad",
+        "name": "child-organisation"
+      },
+      "amount": 100.0,
+      "currency": "EUR",
+      "creationDate": "2021-10-14T12:00:00",
+      "href": "https://rest.smsmode.com/commons/v1/transfers/28ba3dd9-1f14-4a8b-a227-3110db12b041"
+    }
+  },
+  "output": {
+    "transferId": "28ba3dd9-1f14-4a8b-a227-3110db12b041",
+    "type": "DEBIT",
+    "organisationSource": {
+      "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+      "name": "parent-organisation"
+    },
+    "organisationDestination": {
+      "organisationId": "dde9c6c5-7cdc-4a95-9dc5-0b5e212aabad",
+      "name": "child-organisation"
+    },
+    "amount": 100.0,
+    "currency": "EUR",
+    "creationDate": "2021-10-14T12:00:00",
+    "href": "https://rest.smsmode.com/commons/v1/transfers/28ba3dd9-1f14-4a8b-a227-3110db12b041"
+  }
+}

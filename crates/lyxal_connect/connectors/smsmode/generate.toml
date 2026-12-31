@@ -1,0 +1,142 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur smsmode (lot P12 ; plan §17.60).
+# smsmode : SMS et campagnes, réponses reçues, canaux, organisations, consommations et transferts de crédit.
+#
+# Deux descriptions OpenAPI publiques (SMS et gestion), sans licence et non recopiées dans le dépôt, réunies avant la
+# génération : chemins courts de la documentation (canal ou organisation de la clé), adresses de rappel non reprises, tri
+# écrit un paramètre par champ, éléments de chaque liste typés selon l'opération.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/smsmode --spec <fichier réuni>
+
+[connector]
+id = "smsmode"
+version = "0.1.0"
+stability = "beta"
+categories = ["telephony", "marketing"]
+keep = ["reply_changes"]
+documentation = "https://dev.smsmode.com/"
+base_url = "https://rest.smsmode.com"
+
+[source]
+url = "https://dev.smsmode.com/sms/openapi/rest-sms.yml (v1.16) et https://dev.smsmode.com/commons/openapi/rest-commons.yml (v1.15), lues le 2026-12-31"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "x-api-key" },
+]
+
+[cases]
+auth = "api_key_header"
+
+[test]
+operation = "channel_list"
+
+[errors]
+style = "json_pointer"
+code = "/errorCode"
+
+# Pages comptées depuis 1, total annoncé
+[pagination.operations]
+message_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items", total = "/totalCount" }
+campaign_message_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items", total = "/totalCount" }
+campaign_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items", total = "/totalCount" }
+organisation_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items", total = "/totalCount" }
+channel_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items", total = "/totalCount" }
+consumption_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items", total = "/totalCount" }
+transfer_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items", total = "/totalCount" }
+
+# Simulations : prix et contrôle d'un envoi, rien n'est envoyé
+[effects]
+"POST /sms/v1/messages/simulate" = "read"
+"POST /sms/v1/campaigns/simulate" = "read"
+
+# Envois facturés, envois programmés changés, crédit déplacé, sous-compte créé
+[writes]
+sensitive = ["message_send", "campaign_message_send", "campaign_send", "message_update", "campaign_update", "transfer_create", "organisation_create"]
+
+# Adresses de rappel réglées chez smsmode : elles peuvent porter un jeton
+[secrets]
+redact = ["callbackUrlStatus", "callbackUrlMo", "defaultCallbackUrlStatus", "defaultCallbackUrlMo"]
+
+[services.map]
+"Message" = "messages"
+"Simulate Message" = "messages"
+"Campaign" = "campaigns"
+"Simulate Campaign" = "campaigns"
+"Organisation" = "account"
+"Channel" = "account"
+"Consumption" = "account"
+"Transfer" = "account"
+"Lookup" = "account"
+
+[services.labels.messages]
+fr = "Messages"
+en = "Messages"
+
+[services.labels.campaigns]
+fr = "Campagnes"
+en = "Campaigns"
+
+[services.labels.account]
+fr = "Compte, canaux et consommation"
+en = "Account, channels and usage"
+
+[labels_fr]
+campaign_cancel = "Annuler une campagne programmée"
+campaign_get = "Lire une campagne"
+campaign_list = "Lister les campagnes"
+campaign_message_list = "Lister les SMS d'une campagne"
+campaign_message_send = "Envoyer un SMS dans une campagne"
+campaign_send = "Envoyer une campagne"
+campaign_simulate = "Simuler l'envoi d'une campagne"
+campaign_update = "Modifier une campagne programmée"
+channel_create = "Créer un canal"
+channel_get = "Lire un canal"
+channel_list = "Lister les canaux"
+channel_update = "Modifier un canal"
+consumption_get = "Lire une consommation"
+consumption_list = "Lister les consommations"
+message_cancel = "Annuler un SMS programmé"
+message_get = "Lire un SMS"
+message_list = "Lister les SMS envoyés ou reçus"
+message_send = "Envoyer un SMS"
+message_simulate = "Simuler l'envoi d'un SMS"
+message_update = "Modifier un SMS programmé"
+number_lookup = "Chercher l'opérateur d'un numéro de mobile"
+organisation_create = "Créer une organisation"
+organisation_get = "Lire une organisation"
+organisation_list = "Lister les organisations"
+organisation_update = "Modifier une organisation"
+transfer_create = "Transférer du crédit à une organisation"
+transfer_get = "Lire un transfert de crédit"
+transfer_list = "Lister les transferts de crédit"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /sms/v1/campaigns/{campaignId}" = "campaign_cancel"
+"DELETE /sms/v1/messages/{messageId}" = "message_cancel"
+"GET /commons/v1/channels" = "channel_list"
+"GET /commons/v1/channels/{channelId}" = "channel_get"
+"GET /commons/v1/consumptions" = "consumption_list"
+"GET /commons/v1/consumptions/{consumptionId}" = "consumption_get"
+"GET /commons/v1/lookup/{msisdn}" = "number_lookup"
+"GET /commons/v1/organisations" = "organisation_list"
+"GET /commons/v1/organisations/{organisationId}" = "organisation_get"
+"GET /commons/v1/transfers" = "transfer_list"
+"GET /commons/v1/transfers/{transferId}" = "transfer_get"
+"GET /sms/v1/campaigns" = "campaign_list"
+"GET /sms/v1/campaigns/{campaignId}" = "campaign_get"
+"GET /sms/v1/campaigns/{campaignId}/messages" = "campaign_message_list"
+"GET /sms/v1/messages" = "message_list"
+"GET /sms/v1/messages/{messageId}" = "message_get"
+"PATCH /commons/v1/channels/{channelId}" = "channel_update"
+"PATCH /commons/v1/organisations/{organisationId}" = "organisation_update"
+"PATCH /sms/v1/campaigns/{campaignId}" = "campaign_update"
+"PATCH /sms/v1/messages/{messageId}" = "message_update"
+"POST /commons/v1/channels" = "channel_create"
+"POST /commons/v1/organisations" = "organisation_create"
+"POST /commons/v1/transfers" = "transfer_create"
+"POST /sms/v1/campaigns" = "campaign_send"
+"POST /sms/v1/campaigns/simulate" = "campaign_simulate"
+"POST /sms/v1/campaigns/{campaignId}/messages" = "campaign_message_send"
+"POST /sms/v1/messages" = "message_send"
+"POST /sms/v1/messages/simulate" = "message_simulate"

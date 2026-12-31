@@ -93,6 +93,8 @@ RESERVED_HEADERS = {
 MAX_DEPTH = 4
 # Type de contenu des documents JSON:API (https://jsonapi.org), exigé en requête par ces services
 JSON_API = "application/vnd.api+json"
+# Corps d'une modification partielle (RFC 7386), exigé par certains services (Systeme.io, 415 sinon)
+MERGE_PATCH = "application/merge-patch+json"
 # Moyens OAuth qui demandent des portées (portées offertes à l'autorisation : offered_scopes)
 OAUTH_SCOPED = ("oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer")
 # Types de SurrealDB (type::of) admis par une union oneOf / anyOf de formes mêlées
@@ -3580,6 +3582,9 @@ class Operation:
             # Formulaire décrit sans aucun champ (Chargebee) : aucun corps
             self.body_media, self.body_schema = None, {}
         self.json_api_body = bool(self.body_media) and is_json_api(body.get("content", {}))
+        # Type de contenu déclaré à la place d'application/json, s'il est le seul décrit
+        self.json_body_type = JSON_API if self.json_api_body else (
+            MERGE_PATCH if [key.split(";")[0].strip().lower() for key in body.get("content") or {}] == [MERGE_PATCH] else None)
         self.json_api: dict | None = None
         # Listes du corps ramenées à un seul élément ([inputs] single_items)
         self.single_items: set[str] = set()
@@ -5530,9 +5535,9 @@ class Generator:
             http["query"] = query
         self.add_headers(name, service, fields, headers, model)
         headers.update(fixed)
-        if operation.json_api_body:
-            # Type de contenu exigé par JSON:API (415 sinon) : déclaré, gardé par le client Rust
-            headers["content-type"] = JSON_API
+        if operation.json_body_type:
+            # Type de contenu exigé (415 sinon) : déclaré, gardé par le client Rust
+            headers["content-type"] = operation.json_body_type
         if headers:
             http["headers"] = dict(sorted(headers.items()))
         if operation.media == "upload":
@@ -6104,7 +6109,7 @@ class Generator:
                 headers[name] = as_text(values[field_name])
         headers.update(model.get("fixed_headers") or {})
         if model["body_kind"] == "json":
-            headers["content-type"] = JSON_API if operation.json_api_body else "application/json"
+            headers["content-type"] = operation.json_body_type or "application/json"
             if model["body"] == "body":
                 request["body_json"] = values.get("body")
             else:

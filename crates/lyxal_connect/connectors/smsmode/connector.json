@@ -1,0 +1,66 @@
+{
+  "id": "smsmode",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.smsmode.name",
+    "description": "connect.smsmode.description"
+  },
+  "categories": [
+    "telephony",
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://dev.smsmode.com/",
+  "hosts": {
+    "exact": [
+      "rest.smsmode.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://rest.smsmode.com",
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-api-key"
+    }
+  ],
+  "test": {
+    "operation": "channel_list"
+  },
+  "services": [
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages",
+        "en": "Messages"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes",
+        "en": "Campaigns"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte, canaux et consommation",
+        "en": "Account, channels and usage"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "replies_polled",
+      "kind": "polling",
+      "operation": "reply_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.smsmode.replies_polled"
+      }
+    }
+  ]
+}
