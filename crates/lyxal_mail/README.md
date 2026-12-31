@@ -2223,8 +2223,16 @@ Ces types n'ont ni `/changes` ni `/queryChanges` (RFC 8621 §8, RFC 9661) : `unk
 * **Texte.** Engendré par `lyxal_mail_proto::sieve::absence` : les textes entrent comme des chaînes,
   jamais comme du code ; HTML envoyé tel quel, sans ressource ajoutée ; en-têtes ASCII. Sans texte :
   une phrase en français et une en anglais.
-* **Compte désactivé** : rien n'est remis, donc rien ne répond. **Permission `mail.send` retirée** : la
-  réponse part quand même, comme celle d'un script ; elle est déposée par le service de remise.
+* **Compte désactivé** : rien n'est remis, donc rien ne répond.
+* **Retirer `mail.send` n'arrête pas les réponses automatiques.** Une absence ou un script `vacation`
+  répond encore : la réponse est déposée par le service de remise, sans contrôle de cette
+  permission. Pour les arrêter, un administrateur a deux moyens :
+  * **une personne** : désactiver son compte, `fn::mail_account_update({ account, state: "disabled" })`
+    (permission `mail.domain.manage`). Le compte ne reçoit alors plus de courrier ;
+  * **tout un nœud** : `[sieve] enabled = false`. Filtres et absences de tous ses comptes s'arrêtent.
+
+  Il ne peut pas arrêter les seules réponses d'une personne : elle seule lit et règle son absence et
+  ses scripts (`ROADMAP.md`). Une réponse déjà en file part quand même.
 * **Activation d'un script** : dans la même requête, seulement si tous les objets ont réussi ; arrêt
   puis mise en service en une transaction. Un script actif le reste quand son texte change. Une
   écriture par ManageSieve change l'état JMAP.

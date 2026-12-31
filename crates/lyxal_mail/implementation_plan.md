@@ -1348,7 +1348,7 @@ Résultats (`jmap_submission_measures`, 30 décembre 2026, serveur SurrealDB 3.3
 
 # Sous-lot 12g — réponse d'absence et scripts Sieve par JMAP
 
-> **État : validé (délégation, 2026-12-30)**, G-1 à G-8 selon les recommandations, avec les précisions du §G10.
+> **État : validé et réalisé (délégation, 2026-12-31).** G-1 à G-8 selon les recommandations, précisions du §G10. Écarts validés : adresse de retour `rp=` en expéditeur d'enveloppe sur la route locale ; `${…}` interprété seulement avec `variables` ou `encoded-character` ; en-têtes ASCII ; adresse principale en premier ; ni cache ni `version` de l'absence.
 
 ## G1. Objet
 
@@ -1514,3 +1514,261 @@ Taille : environ 2 000 lignes, essais compris.
 5. **Texte vers l'extérieur.** `htmlBody` part tel quel : ni ressource, ni lien, ni image ajoutés. Les en-têtes sont écrits en ASCII (RFC 2047), sans retour à la ligne venu du message reçu ni de la fiche. Le message est borné après encodage.
 6. **Nom `vacation`.** Libéré partout : fonctions, erreurs, README et essais du lot 10.
 7. **Administrateur.** Besoin noté dans `ROADMAP.md`.
+
+---
+
+# Sous-lot 12h — temps réel : EventSource et WebSocket
+
+> **État : à valider.** Suit J1 à J16. Le découpage validé met EventSource et WebSocket au 12h et `PushSubscription` au 12i. Les deux plans sont écrits ensemble, car ils partagent la même source de changements ; chacun reste une PR.
+
+## H1. Objet
+
+Un logiciel ouvert apprend aussitôt que quelque chose a changé, puis demande les changements par les méthodes existantes. Il ne reçoit que des **numéros d'état**, jamais un sujet, une adresse ni un identifiant de message.
+
+| Reçoit | Contenu |
+| :--- | :--- |
+| `GET /jmap/eventsource/?types=&closeafter=&ping=` | flux `text/event-stream` (RFC 8620 §7.3) |
+| `GET /jmap/ws/` | WebSocket, sous-protocole `jmap` (RFC 8887) : mêmes requêtes que `POST /jmap/api`, et notifications |
+
+**Types annoncés** : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `EmailSubmission`, `VacationResponse`, `SieveScript`, `Quota`. Le dernier est **obligatoire** (RFC 9425 §6) ; il manquait au §9. Chaque valeur est celle que rend `Foo/get` au même moment.
+
+## H2. Source des changements
+
+`ChangeHub` sort de `imap` vers `lm/src/changes` et sert IMAP et JMAP. Le worker `lyxal_mail:mail.changes` remplace `lyxal_mail:mail.imap_changes`. Il tient **deux requêtes `LIVE` par nœud, une par table**, sur la connexion fixe de la session système :
+
+```surql
+LIVE SELECT id, modseq, states, used_bytes, quota_bytes FROM mail_account;
+LIVE SELECT id, account, identity, submission, vacation, sieve FROM mail_object_state;
+```
+
+* **Aucune requête par connexion**, ni `LIVE` ni lecture : la notification porte déjà les numéros.
+* **Filtrage par compte** : une connexion s'abonne au seul compte prouvé par son `AccountGrant`. Le hub ne lui remet rien d'un autre.
+* **Rien ne grossit** : le hub garde pour chaque abonné le plus haut numéro de chaque type, pas une file.
+* **Compte supprimé** : la notification `DELETE` ferme ses connexions.
+* **IMAP** ne change pas : même signal, mêmes réveils. `mail_object_state` ne le réveille jamais.
+
+**Repli si `LIVE` tombe.** Chaque requête est contrôlée et rouverte à part, comme aujourd'hui. Tant qu'une manque, et une fois après sa réouverture, **le worker** relit les états des seuls comptes abonnés, par lots de 500, toutes les 30 s (`fn::mail_change_states`). Les connexions n'ont rien à faire. Sonde « dégradé » après une minute. Si ni `LIVE` ni relecture ne réussit pendant 5 minutes, le nœud ferme ses connexions de notification : le client se reconnecte, au lieu d'attendre sans le savoir.
+
+## H3. Une connexion, pas à pas
+
+1. Mot de passe d'application, protocole `jmap`, `mail.mailbox.access` : porte commune (`Door`), refus identiques.
+2. Une place dans les bornes (H5), puis une réserve de 16 Kio sur `MemoryBudget`. Sinon `429` ou `503` avec `Retry-After`.
+3. `AccountGrant::check`, **abonnement au hub, puis** lecture des états : un changement entre les deux n'est pas perdu.
+4. Le client a donné `Last-Event-ID` ou `pushState` : s'il diffère des états lus, ou s'il est illisible, un `StateChange` part aussitôt. Sinon, l'événement `id:` seul donne au client l'identifiant à rendre (H8, H-3).
+5. À chaque changement voulu : attente de 100 ms pour regrouper une remise, puis au plus un `StateChange` par seconde. `closeafter=state` ferme après le premier.
+6. Signe de vie : `ping` demandé, borné de 30 à 300 s ; avec `ping=0`, une ligne de commentaire toutes les 60 s, qui n'est pas un événement et révèle un client parti.
+
+**Identifiant d'événement** (`id:`, `pushState`) : les numéros de tous les types, dans un ordre fixe. On compare « différent », pas « plus grand » : un identifiant d'un autre compte ou inventé donne au pire un `StateChange` de trop.
+
+**Droits contrôlés pendant la connexion.** Toutes les 30 s, décalées au hasard, la connexion refait `fn::mail_account_scope` **au nom de la personne**, et avant chaque requête WebSocket. Mot de passe révoqué, session expirée, personne désactivée, droit retiré, organisation quittée : la connexion se ferme dans les 30 s. Des droits changés mais encore suffisants font renouveler le jeton une fois. Une base injoignable ne ferme rien : nouvel essai, puis fermeture après 5 minutes.
+
+**Fin** : EventSource finit sa réponse ; WebSocket envoie `1008` (droit perdu), `1001` (arrêt du nœud), `1003` (trame binaire), `1009` (message trop grand), `1013` (mémoire du nœud épuisée). Une réponse HTTP/2 qui finit ne ferme pas les autres.
+
+**Arrêt propre.** Sans soin, un flux qui ne finit jamais bloquerait l'arrêt de l'écoute. Chaque connexion écoute donc le jeton d'arrêt du nœud. Une connexion passée en WebSocket quitte `hyper` : elle garde sa place dans les limites par réseau et reste suivie par le worker de l'écoute jusqu'à sa fin.
+
+**Client lent** : écriture bloquée 30 s, connexion coupée. Aucune file de sortie : un seul état en attente, le plus récent.
+
+## H4. WebSocket
+
+* Poignée de main HTTP/1.1 (`Upgrade`). RFC 8887 §4.2 admet aussi HTTP/2 (RFC 8441) : non fait, un client ouvre alors une connexion HTTP/1.1.
+* Le sous-protocole `jmap` est exigé, sinon `400`. En-tête `Origin` présent : `403` (J3). Aucune compression négociée.
+* Mêmes méthodes, mêmes bornes et même exécuteur que `POST`. Les 4 requêtes simultanées et les 600 par minute se comptent **avec** celles de `POST` (RFC 8887 §4.3.2). Au-delà : `RequestError` `limit`, la connexion reste.
+* **Mémoire.** `tokio-tungstenite` range un message entier avant de le rendre, hors de notre budget, et réserve 128 Kio par connexion par défaut. Le flux est donc enveloppé : chaque lecture est d'abord réservée sur `MemoryBudget`, et les tampons de départ descendent à 8 Kio. Message borné à `maxSizeRequest`.
+* Dépendance `tokio-tungstenite` 0.28 (licence MIT) dans l'hôte seul (J15), sans connexion sortante ni TLS.
+
+## H5. Bornes
+
+Section `[jmap]` ; par nœud.
+
+| Réglage | Défaut | Bornes |
+| :--- | ---: | :--- |
+| `streams_per_account` | 10 | 1 à 100 |
+| `streams_per_person` (toutes organisations) | 20 | 1 à 200 |
+| `streams_per_node` | 2 000 | 1 à 50 000 |
+| Ouvertures par minute et par compte | celles des requêtes, 600 | — |
+
+EventSource et WebSocket partagent ces places. Elles sont comptées à part des requêtes : HTTP/2 en porte 16 par connexion, donc compter les connexions ne suffit pas. Le plafond du nœud répond `503`, ceux d'un compte et d'une personne `429`.
+
+## H6. SurrealQL et Rust
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_change_states` (**nouvelle**, publique) | `{ accounts : 1 à 500 }` → `{ accounts: [{ account, modseq, states, used_bytes, quota_bytes, identity, submission, vacation, sieve }] }`. Session système seule. Un compte absent n'est pas rendu |
+| `fn::mail_account_scope` (modifiée) | rend aussi `quota_bytes`, limite effective (compte, sinon réglages) : un réglage d'organisation changé est vu au contrôle suivant |
+
+Aucune table, aucun champ, aucun événement nouveau. Validation par `fn::validation_fields_execute`, `fn::validation_array_of_records`, `fn::validation_array_length`. Aucune erreur nouvelle : `MAIL_INVALID_PARAMETERS`, `MAIL_PERMISSION_DENIED`.
+
+* `lm/src/changes/{mod,hub,worker}.rs` ; `lm/src/jmap/push/{states,stream}.rs` : états, identifiant, regroupement, contrôle des droits, **sans HTTP**.
+* `apps/lyxal-groupware/src/jmap/{event_source,websocket}.rs` ; places dans `src/web`.
+* `lyxal_mail_proto::jmap` : `EmailDelivery` et `Quota` parmi les types ; le reste est fait au 12b.
+* Mesures sans donnée personnelle : connexions ouvertes par sorte, refus par borne, fins par cause, `StateChange` envoyés, relectures de repli, retard entre la notification et l'envoi.
+
+**`lyxal_core`** : aucun manque. **`lyxal_crypto`** : aucun besoin. **`lyxal_auth`** : aucun changement.
+
+## H7. Possibilités SurrealDB évaluées
+
+Essais sur le binaire 3.3.4, 1 000 comptes, machine partagée. Durée d'une écriture d'un compte, vue du client :
+
+| Requêtes `LIVE` ouvertes sur la table | Mémoire, p50 / p95 | RocksDB, p50 / p95 |
+| :--- | ---: | ---: |
+| aucune | 0,21 / 0,30 ms | 0,71 / 1,27 ms |
+| 1 | 0,40 / 0,76 ms | 0,91 / 3,38 ms |
+| 100, filtrées par compte | 1,57 / 2,17 ms | 1,93 / 6,07 ms |
+| 1 000, filtrées par compte | 10,8 / 20,7 ms | 15,4 / 24,0 ms |
+
+| Possibilité | Choix |
+| :--- | :--- |
+| `LIVE SELECT` | **utilisée**, une par table et par nœud. Une par connexion : **non retenue**, chaque écriture de tous les comptes paierait 10 à 15 ms de plus à 1 000 connexions |
+| Forme des notifications | projection de champs et d'objets imbriqués rendue ; suppression d'une fiche signalée ; transaction annulée : aucune notification ; deux écritures d'une transaction : deux notifications, d'où le regroupement |
+| `CHANGEFEED`, `SHOW CHANGES` | non retenu : refusé dans une fonction, sans filtre par compte (essai A6) |
+| Lecture par liste d'identifiants | **utilisée** pour le repli : 500 comptes en 6,7 ms p50 (mémoire), 8,1 ms (RocksDB) |
+| `DEFINE EVENT` vers une table de notifications | non retenu : une écriture de plus par remise, à purger, pour ce que `LIVE` donne déjà |
+| Permissions, `DEFINE ACCESS` | **réutilisées** : contrôle au nom de la personne ; `LIVE` sous la session système, qui ne porte que des numéros |
+| Transactions | sans objet : aucune écriture |
+| Relations, plein texte, similarité, séquences, vues, champs calculés, index nouveaux, objets imbriqués nouveaux, `FLEXIBLE` | sans objet : aucune table ni recherche nouvelle |
+
+## H8. Décisions à prendre
+
+| N° | Question | Recommandation |
+| :--- | :--- | :--- |
+| **H-1** | Retard d'une fermeture quand le droit disparaît | **30 s**, comme la veille IMAP. Coût : 33 contrôles par seconde pour 1 000 connexions, à mesurer. Pendant ce délai, seuls des numéros peuvent partir |
+| **H-2** | `Quota` change à chaque remise ; un client abonné à tout le reçoit donc aussi | **oui**, la RFC l'impose ; le regroupement en fait un seul message |
+| **H-3** | À l'ouverture sans `Last-Event-ID` | envoyer **`id:` seul**, sans événement. Permis par le format EventSource, absent de RFC 8620. Sans lui, une coupure avant le premier changement n'est pas rattrapée. Envoyer un `StateChange` complet ferait boucler `closeafter=state` |
+| **H-4** | WebSocket sur HTTP/2 | **non** |
+| **H-5** | Renommer le worker `mail.imap_changes` en `mail.changes` | **oui** : un seul worker pour les deux protocoles (régime §0) |
+
+## H9. Essais et mesures
+
+* **Source** : changement de chacun des neuf types vu une fois ; même valeur que `Foo/get` ; écriture par IMAP, SMTP, ManageSieve et JMAP.
+* **Aucune perte** : modèle aléatoire, écritures pendant l'ouverture, coupure de `LIVE`, reconnexion par identifiant ; l'état final connu du client est celui de la base.
+* **Isolement** : autre personne, autre organisation, administrateur, compte de service, mot de passe d'un autre protocole ; aucun numéro d'un autre compte.
+* **Fin** : révocation, permission retirée, personne désactivée, compte supprimé, session expirée, sur les deux protocoles ; droits changés mais suffisants : la connexion reste.
+* **Pannes** : une `LIVE` coupée, les deux, base arrêtée puis revenue, worker arrêté.
+* **Bornes** : 11ᵉ connexion d'un compte, places rendues à chaque sorte de fin, client qui ne lit plus, message fragmenté trop grand, mémoire épuisée.
+* **Arrêt** : 1 000 connexions ouvertes, nœud arrêté dans son délai de drainage.
+* **RFC** : exemples de RFC 8620 §7 et de RFC 8887 §4.4. **Fuzzing** : identifiant d'événement, suite de trames WebSocket.
+
+**Mesures avec 1 000 connexions**, à travers TLS et l'hôte, base RocksDB : 1 000 comptes à une connexion, puis 100 comptes à dix ; EventSource, puis WebSocket.
+
+| Mesure | Objectif |
+| :--- | ---: |
+| Écriture → `StateChange` reçu, p95, à 50 écritures par seconde | 500 ms |
+| Mémoire résidente par connexion | 100 Kio |
+| Processeur au repos, contrôles des droits compris | 5 % d'un cœur |
+| Écriture d'un compte, avec et sans les 1 000 connexions | aucun écart mesurable |
+| Ouverture des 1 000 connexions | relevée |
+
+Taille : environ 3 000 lignes, essais compris.
+
+---
+
+# Sous-lot 12i — notifications application fermée (`PushSubscription`)
+
+> **État : à valider**, à coder après le 12h.
+
+## I1. Objet
+
+`PushSubscription/get` et `/set` (RFC 8620 §7.2), envoi des `StateChange` à l'adresse du service push de l'appareil, chiffrés (RFC 8291), signés VAPID (RFC 9749).
+
+**Contenu envoyé** : `{ "@type": "StateChange", "changed": { "<compte>": { "Email": "1.42" } } }`, chiffré. Jamais de sujet, d'adresse ni de nom. Le service push voit seulement l'heure et la taille.
+
+## I2. Un abonnement, pas à pas
+
+1. **Création** : `url`, `keys`, `deviceClientId`, `types`, `expires`. Clés **exigées** (J9), sinon `invalidProperties`. Adresse `https://` d'un service connu ou ajouté par l'exploitant (`[jmap] push_hosts`), sinon `invalidProperties`.
+2. **Vérification** : un `PushVerification` part aussitôt, avec un code de 32 octets tiré par `OsRng`. **Un seul envoi, jamais refait** : RFC 8620 interdit toute autre requête avant la preuve. L'envoi est noté avant d'être fait ; un arrêt entre les deux le perd et le client recrée son abonnement.
+3. **Preuve** : le client rend le code ; un code faux donne `invalidProperties`. Un abonnement non vérifié est détruit après 24 h.
+4. **Envoi** : dès qu'un type voulu diffère des derniers numéros envoyés, 10 s au moins entre deux envois.
+5. **Fin** : expiration, `404` ou `410` du service, destruction par le client, mot de passe d'application révoqué, expiré ou supprimé. La fiche est effacée, donc aussi l'adresse et les clés.
+
+**Expiration** : 7 jours par défaut et au plus 30, jamais après celle du mot de passe. Une demande plus lointaine est ramenée ; la valeur retenue est rendue.
+
+**Lié au mot de passe d'application** (RFC 8620 §7.2) : `get` et `set` ne voient que les abonnements créés avec le même mot de passe. Celui d'un autre mot de passe de la même personne répond comme un absent.
+
+## I3. Envoi
+
+* **Qui** : `LyxalWorker` `lyxal_mail:mail.jmap_push` sur chaque nœud, réveillé par le hub du 12h. Il ne garde en mémoire que la liste des comptes qui ont un abonnement vérifié.
+* **Un seul envoi** : réservation de chaque abonnement en base, sous bail de 2 minutes et génération. Pas de chef élu, contrairement au §9.3 : la réservation suffit, comme pour la file d'envoi.
+* **Rien n'est perdu** : ce qui est comparé est l'état, pas un événement. Un balayage par minute compare les numéros envoyés à ceux des comptes ; il couvre `LIVE` coupée, arrêt et redémarrage.
+* **Transport** : `lyxal_outbound`, destination `UserChosen` avec la liste d'hôtes : résolution contrôlée et épinglée à chaque envoi, réseaux internes refusés, aucune redirection, 10 s, réponse bornée, un essai. 16 envois à la fois par nœud, 4 par hôte.
+* **Requête** : `Content-Type: application/json`, `Content-Encoding: aes128gcm`, `TTL` d'un jour, `Urgency: normal` si `EmailDelivery` change, `low` sinon.
+* **Échecs** : `429` et `Retry-After` respectés, `5xx` et réseau repris de 1 minute à 6 heures ; `404` et `410` détruisent ; dix échecs définitifs de suite (`400`, `403`, adresse interdite) détruisent aussi. Numéros envoyés notés **après** la réponse seulement ; un doublon est sans effet.
+
+## I4. Secrets
+
+| Secret | Rangement |
+| :--- | :--- |
+| Adresse et clés de l'appareil | une enveloppe `enc:v2` par abonnement, `CryptoEngine::seal`, `SecretContext::with_tenant(organisation, "lyxal_mail", "mail_push_subscription", <clé>, "target")`, clé applicative de l'hôte ; aucune lecture par les tables |
+| Clé VAPID P-256, une par installation | créée par `EcdsaP256SigningKey::generate`, rangée dans `lyxal_secrets` (`mail/jmap/vapid`, installation) |
+
+Clé VAPID remplacée : les abonnements liés à l'ancienne sont détruits (RFC 9749 §5) ; la clé publique change dans la session, donc `sessionState` aussi, et le client recrée.
+
+`lyxal_crypto` suffit : `webpush_encrypt`, `sign_es256`, `generate`, `CryptoEngine`. **Aucune primitive nouvelle.**
+
+## I5. SurrealQL
+
+**Table `mail_push_subscription`** : `account`, `tenant`, `owner`, `app_password` (`record<auth_app_password>`, `ON DELETE CASCADE`), `device_client_id`, `types`, `target` (scellé), `vapid_key`, `code`, `verification_sent_at`, `verified_at`, `expires_at`, `sent` (numéros par type), `last_sent_at`, `due_at`, `claimed_until`, `generation`, `failures`, `created_at`. Index : `(app_password)`, `(account)`, `(due_at)`, `(expires_at)`. Lecture et écriture par la session système seule.
+
+| Fonction nouvelle | Contrat |
+| :--- | :--- |
+| `fn::mail_push_subscription_list` | `{ account, app_password }` → abonnements, sans adresse, clés ni code non vérifié |
+| `fn::mail_push_subscription_create` | fiche scellée → `{ id, expires }` ; 20 par compte, 20 créations par heure et par compte |
+| `fn::mail_push_subscription_update` | `{ account, app_password, id, code?, expires?, types? }` → `{ expires }` |
+| `fn::mail_push_subscription_delete` | `{ account, app_password, id }` |
+| `fn::mail_push_claim` | `{ accounts?, limit }` → réservés, avec leurs numéros du moment ; mot de passe revérifié, sinon détruit |
+| `fn::mail_push_record` | `{ id, generation, outcome, sent?, retry_after? }` ; génération dépassée : refusé |
+| `fn::mail_push_revoke` | `{ app_password }` → nombre détruit |
+
+Purge des expirés et des non vérifiés par `mail.maintenance`. **Erreurs** (`error/jmap/`) : `MAIL_PUSH_LIMIT_REACHED`, `MAIL_PUSH_RATE_LIMITED`, `MAIL_PUSH_NOT_FOUND`, `MAIL_PUSH_VERIFICATION_INVALID`, `MAIL_PUSH_STALE_CLAIM`.
+
+**Core** : `fn::validation_fields_execute`, `_record`, `_datetime`, `_enum`, `_integer_range`, `_array_of_strings`. Aucun manque.
+
+## I6. Autres modules (à valider ici)
+
+| Module | Changement |
+| :--- | :--- |
+| `lyxal_auth` | **`fn::auth_app_password_permitted({ app_password, permission, protocol })`** → `{ permitted, expires_at }`, session système : mot de passe, personne, organisation et permission encore valides. Rien ne le dit aujourd'hui sans ouvrir une session ; `fn::auth_members_permitted` ne connaît pas le mot de passe |
+| `lyxal_outbound` | `auth::vapid` (RFC 8292) et liste des services push connus, venus de `lyxal_notification` (J10) |
+| `lyxal_notification` | appelle `lyxal_outbound` pour les deux ; comportement inchangé |
+
+**Événement** : `lyxal_mail` s'abonne à `auth.app_password.revoked` et détruit aussitôt (`fn::mail_push_revoke`), en plus du contrôle avant chaque envoi. Handler rejouable, premier du module.
+
+**Réglages** `[jmap]` : `push` (faux par défaut), `push_contact` (exigé quand `push` est vrai : adresse `mailto:` ou `https:` du jeton VAPID), `push_hosts`. Sans `push`, ni la capacité ni les méthodes ne sont servies.
+
+## I7. Possibilités SurrealDB évaluées
+
+Essais sur le binaire 3.3.4, 10 000 abonnements.
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Index `(due_at)` et `ORDER BY … LIMIT` | **utilisé** : 100 échus sur 300 en 0,8 ms p50 |
+| `due_at <= time::now()` sur un champ facultatif | **piège vérifié** : `NONE` est plus petit que toute date, et l'index rend les fiches **sans** échéance. Une borne basse est écrite et essayée |
+| Réservation concurrente | quatre clients, 300 échus : 300 réservés, 300 distincts, 6 transactions en conflit à rejouer |
+| Balayage par lien (`account.states.email`) | **utilisé** pour le contrôle d'une minute : 44 ms (mémoire), 62 ms (RocksDB) pour les 10 000 |
+| `DEFINE EVENT` sur `mail_account` pour marquer l'échéance | non retenu : chaque remise écrirait aussi ses abonnements |
+| `LIVE SELECT` sur la nouvelle table | non retenue : le nœud qui crée connaît l'abonnement ; les autres le voient au balayage |
+| `REFERENCE ON DELETE CASCADE` | **utilisée** : compte et mot de passe supprimés |
+| Permissions par table | **utilisées** : session système seule |
+| Transactions | **utilisées** : réservation et compte des créations |
+| Objets imbriqués | **utilisés** : `sent` |
+| Relations, plein texte, similarité, `CHANGEFEED`, séquences, vues, champs calculés, `FLEXIBLE` | non retenus : un lien indexé suffit, ni recherche ni agrégat, formes connues |
+
+## I8. Décisions à prendre
+
+| N° | Question | Recommandation |
+| :--- | :--- | :--- |
+| **I-1** | Un chef par base, ou réservation seule | **réservation seule** |
+| **I-2** | Fonction nouvelle dans `lyxal_auth` | **oui** : sans elle, il faudrait lire ses tables |
+| **I-3** | `push` coupé par défaut | **oui** : il fait sortir des requêtes vers Google, Mozilla, Apple ou Microsoft |
+| **I-4** | 10 s entre deux envois à un appareil | **oui** ; le premier part tout de suite |
+| **I-5** | Durée maximale | **30 jours** (la RFC demande 48 h au moins et conseille 7 jours) |
+
+## I9. Essais et mesures
+
+* **RFC 8620 §7.2** : exemple rejoué ; `url` ou `keys` demandés → `forbidden` ; immuables ; code faux ; aucun envoi avant la preuve, compté au faux service.
+* **SSRF** : adresse interne, nom qui y mène, nom qui change après la création, redirection, port, identifiants dans l'adresse.
+* **Isolement** : autre mot de passe, autre personne, autre organisation, administrateur, sur les quatre fonctions.
+* **Fin** : révocation (événement arrêté compris), expiration, personne désactivée ; adresse absente de la base, des journaux et des mesures.
+* **Envoi** : `429`, `5xx`, `410`, délai ; deux nœuds ; arrêt après réservation ; `LIVE` coupée ; corps déchiffré et relu, sans aucune donnée du message.
+* **Mesures** : remise → requête reçue par le faux service, p95 ≤ 2 s ; 1 000 abonnements prévenus d'un coup ; coût d'une remise pour un compte sans abonnement : aucun.
+
+Taille : environ 3 000 lignes, essais compris. Service push réel : lot 22.
