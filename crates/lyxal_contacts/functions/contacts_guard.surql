@@ -47,6 +47,11 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_apply($previous: any, $next: any) ->
     RETURN NONE;
 } COMMENT "Interne : suites d'une écriture de contact ($previous, $next) : numéro et compteurs du carnet, pierre tombale posée où il n'est plus et retirée où il arrive. Sans effet dans un carnet en cours de suppression";
 
+DEFINE FUNCTION OVERWRITE fn::contacts_turn_take($tenant: record<auth_organization>, $place: record) -> none {
+    UPSERT type::record("contacts_turn", [$tenant, $place]) SET tenant = $tenant, place = $place, taken = (taken ?? 0) + 1 RETURN NONE;
+    RETURN NONE;
+} COMMENT "Interne : prend le tour de créer sous un plafond ($place : personne ou carnet), avant de compter ; deux créations simultanées se heurtent ici et l'une est rejouée";
+
 DEFINE FUNCTION OVERWRITE fn::contacts_book_refusal($previous: any, $next: any) -> option<string> {
     IF $previous == NONE {
         IF $next.state != "active" OR $next.seq != 0 OR $next.floor != 0 OR $next.card_count != 0 OR $next.total_size != 0 OR $next.departed_at IS NOT NONE { RETURN "CONTACTS_WRITE_FORBIDDEN"; };

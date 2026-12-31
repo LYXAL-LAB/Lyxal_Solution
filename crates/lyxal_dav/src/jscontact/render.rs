@@ -10,9 +10,10 @@ use super::{
     normal::same,
     read::{ElementId, Lines, Role, NAME},
     spec::{Form, Spec},
+    validate::element_shape,
 };
 use crate::{
-    json::{self, apply_patch, Blobs, ConvertError, JsonLimits, Object},
+    json::{self, apply_patch, Blobs, ConvertError, JsonLimits, Object, Shape},
     text::Param,
     vcard::{Entry, Property, Value, VcardVersion},
 };
@@ -256,8 +257,15 @@ fn translated(
     }
     let (kept, params) = (main.remove("vCardParams"), other.remove("vCardParams"));
     let plain = params == kept || (spec.is_none() && params.is_none());
-    let found: Object = element::differences(&main, &other).into_iter().collect();
-    (plain && same(&found.into(), &patch.clone().into())).then_some(entry)
+    let shape = element_shape(spec.map_or(NAME, |spec| spec.collection));
+    let found: Object = element::differences(shape, &main, &other)
+        .into_iter()
+        .collect();
+    let patch_shape = match shape {
+        Shape::Object(kind) => Shape::Patch(kind),
+        shape => shape,
+    };
+    (plain && same(patch_shape, &found.into(), &patch.clone().into())).then_some(entry)
 }
 
 /// Ligne d'une prononciation dans une autre langue, si elle se relit en ce seul patch.

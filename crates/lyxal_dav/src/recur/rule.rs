@@ -42,22 +42,22 @@ pub(crate) enum Until {
 /// Règle lue. Les listes sont triées et sans doublon ; vides si la partie est absente.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Rule {
-    pub(super) frequency: Frequency,
-    pub(super) interval: i64,
-    pub(super) count: Option<u32>,
-    pub(super) until: Option<Until>,
-    pub(super) skip: Skip,
-    pub(super) week_start: i64,
-    pub(super) by_month: Vec<i64>,
-    pub(super) by_week: Vec<i64>,
-    pub(super) by_year_day: Vec<i64>,
-    pub(super) by_month_day: Vec<i64>,
+    pub(crate) frequency: Frequency,
+    pub(crate) interval: i64,
+    pub(crate) count: Option<u32>,
+    pub(crate) until: Option<Until>,
+    pub(crate) skip: Skip,
+    pub(crate) week_start: i64,
+    pub(crate) by_month: Vec<i64>,
+    pub(crate) by_week: Vec<i64>,
+    pub(crate) by_year_day: Vec<i64>,
+    pub(crate) by_month_day: Vec<i64>,
     /// Rang (0 : tous) et jour de la semaine.
-    pub(super) by_day: Vec<(i64, i64)>,
-    pub(super) by_hour: Vec<i64>,
-    pub(super) by_minute: Vec<i64>,
-    pub(super) by_second: Vec<i64>,
-    pub(super) by_position: Vec<i64>,
+    pub(crate) by_day: Vec<(i64, i64)>,
+    pub(crate) by_hour: Vec<i64>,
+    pub(crate) by_minute: Vec<i64>,
+    pub(crate) by_second: Vec<i64>,
+    pub(crate) by_position: Vec<i64>,
 }
 
 /// Raison pour laquelle une règle n'est pas développée.
@@ -190,7 +190,7 @@ impl Rule {
     /// Sans heure, `BYHOUR`, `BYMINUTE` et `BYSECOND` sont ignorés (RFC 5545 §3.3.10) ; `None` si
     /// la règle se répète plus souvent que chaque jour. Sans fuseau, un `UNTIL` en UTC se compare
     /// à l'heure d'horloge, `doubt` secondes plus tard : la série ne dépend pas de qui la lit.
-    pub(super) fn for_start(mut self, date_only: bool, floating: bool, doubt: i64) -> Option<Self> {
+    pub(crate) fn for_start(mut self, date_only: bool, floating: bool, doubt: i64) -> Option<Self> {
         if date_only {
             if self.frequency >= Frequency::Hourly {
                 return None;

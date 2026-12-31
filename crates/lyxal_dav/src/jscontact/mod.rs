@@ -10,6 +10,7 @@ mod derive;
 mod element;
 mod jcard;
 mod normal;
+mod orphans;
 mod read;
 mod render;
 mod spec;
@@ -17,7 +18,10 @@ mod validate;
 mod write;
 
 use crate::{
-    json::{self, check_received, Blobs, ConvertError, JsonLimits, NoBlobs, Object},
+    json::{
+        self, check_received, widened, ConvertError, JsonLimits, Object, ReadOptions, Shape,
+        WriteOptions,
+    },
     text::Edit,
     vcard::{parse_vcards, Vcard, ANNIVERSARY_LABEL},
     Limits, Parsed,
@@ -27,26 +31,6 @@ use read::{Reading, Role, NAME};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use write::{Plan, Planner};
-
-/// Réglages d'une lecture.
-#[derive(Clone, Copy)]
-pub struct ReadOptions<'a> {
-    /// `uid` d'une carte qui n'en a pas ; `None` pour une valeur tirée du texte.
-    pub fallback_uid: Option<&'a str>,
-    /// Magasin des photos et des clés.
-    pub blobs: &'a dyn Blobs,
-    /// Bornes du JSON.
-    pub limits: &'a JsonLimits,
-}
-
-/// Réglages d'une création.
-#[derive(Clone, Copy)]
-pub struct WriteOptions<'a> {
-    /// Magasin des photos et des clés.
-    pub blobs: &'a dyn Blobs,
-    /// Bornes du JSON.
-    pub limits: &'a JsonLimits,
-}
 
 /// Carte vue en JSContact.
 pub struct CardView<'a> {
@@ -75,7 +59,8 @@ fn text_limits() -> Limits {
 }
 
 impl<'a> CardView<'a> {
-    /// Lit une carte.
+    /// Lit une carte. Jusqu'à 0,1 s pour une très grosse : au-delà de 64 Kio, à appeler hors de la
+    /// boucle asynchrone.
     pub fn read(card: &Vcard, options: &ReadOptions<'a>) -> Result<Parsed<Self>, ConvertError> {
         let mut diagnostics = Vec::new();
         let options = *options;
@@ -116,17 +101,31 @@ impl<'a> CardView<'a> {
         let object = self.object().iter();
         let object = object.filter(|(name, _)| !VCARD_PROPERTIES.contains(&name.as_str()));
         object
-            .map(|(name, value)| (name.clone(), public(value)))
+            .map(|(name, value)| {
+                let shape = Shape::Object(&validate::CARD).child(name, value);
+                (name.clone(), shape.without(value, &VCARD_PROPERTIES))
+            })
             .collect()
     }
 
     /// Éditions de [`Self::card`] qui lui font dire `wanted`, l'objet complet modifié. Vide si rien
     /// ne change. L'objet doit se relire à l'identique dans le texte produit ; sinon la propriété
     /// en cause est refusée.
+    ///
+    /// Le texte produit peut dire moins que `wanted`, et l'appelant doit alors relire la carte : une
+    /// traduction que la modification prive de ce qu'elle traduit est retirée, comme les lignes qui
+    /// répètent une propriété retirée. Une traduction sans objet écrite par le client est refusée.
+    ///
+    /// Une très grosse carte demande jusqu'à 0,4 s : au-delà de 64 Kio, à appeler hors de la boucle
+    /// asynchrone.
     pub fn edits(&self, wanted: &Object) -> Result<Vec<Edit>, ConvertError> {
         check_received(wanted, &widened(self.options.limits, self.object()))?;
-        validate::validate(wanted, self.object(), self.options.limits)?;
         let mut wanted = wanted.clone();
+        let received = wanted.get("localizations").cloned();
+        orphans::remove(self.object(), &mut wanted, self.options.limits);
+        // Des traductions que le client n'a pas touchées ne sont pas rejugées.
+        let is_same = received.as_ref() == self.object().get("localizations");
+        validate::validate(&wanted, self.object(), is_same, self.options.limits)?;
         // Les paramètres d'un `N` disparaissent avec lui.
         if let Some(Value::Object(name)) = wanted.get_mut(NAME) {
             if name.get("components").is_none() {
@@ -280,34 +279,6 @@ impl<'a> CardView<'a> {
     }
 }
 
-/// Une carte lue peut dire plus que ce qu'un client a le droit d'envoyer de neuf : elle ne bloque
-/// pas sa propre modification.
-fn widened(limits: &JsonLimits, read: &Object) -> JsonLimits {
-    let size: usize = read
-        .iter()
-        .map(|(name, value)| name.len() + bytes(value))
-        .sum();
-    JsonLimits {
-        max_received_bytes: limits
-            .max_received_bytes
-            .max(size + limits.max_received_bytes),
-        ..limits.clone()
-    }
-}
-
-/// Octets des textes et des clés ; l'imbrication d'un objet lu est bornée.
-fn bytes(value: &Value) -> usize {
-    match value {
-        Value::String(text) => text.len(),
-        Value::Array(items) => items.iter().map(bytes).sum(),
-        Value::Object(fields) => fields
-            .iter()
-            .map(|(name, value)| name.len() + bytes(value))
-            .sum(),
-        Value::Null | Value::Bool(_) | Value::Number(_) => 0,
-    }
-}
-
 fn top(path: &str) -> &str {
     path.split('/').next().unwrap_or_default()
 }
@@ -384,21 +355,8 @@ fn settle(wanted: &Object, reading: &Reading) -> (Object, Object) {
     (wanted, read)
 }
 
-/// Retire à tous les niveaux ce qui ne décrit que le texte vCard.
-fn public(value: &Value) -> Value {
-    match value {
-        Value::Object(fields) => fields
-            .iter()
-            .filter(|(name, _)| !VCARD_PROPERTIES.contains(&name.as_str()))
-            .map(|(name, value)| (name.clone(), public(value)))
-            .collect::<Object>()
-            .into(),
-        Value::Array(items) => items.iter().map(public).collect(),
-        other => other.clone(),
-    }
-}
-
-/// Texte d'une carte 4.0 neuve qui dit cet objet `Card`.
+/// Texte d'une carte 4.0 neuve qui dit cet objet `Card`. Même durée que [`CardView::edits`] : hors de
+/// la boucle asynchrone au-delà de 64 Kio.
 pub fn write_card(wanted: &Object, options: &WriteOptions) -> Result<String, ConvertError> {
     let empty = single("BEGIN:VCARD\r\nVERSION:4.0\r\nEND:VCARD\r\n")?;
     let options = ReadOptions {
@@ -415,23 +373,4 @@ pub fn write_card(wanted: &Object, options: &WriteOptions) -> Result<String, Con
 /// Applique un `PatchObject` à un objet complet : tout ou rien.
 pub fn apply_patch(object: &mut Object, patch: &Object) -> Result<(), ConvertError> {
     json::apply_patch(object, patch, &JsonLimits::default())
-}
-
-impl Default for ReadOptions<'_> {
-    fn default() -> Self {
-        Self {
-            fallback_uid: None,
-            blobs: &NoBlobs,
-            limits: JsonLimits::shared(),
-        }
-    }
-}
-
-impl Default for WriteOptions<'_> {
-    fn default() -> Self {
-        Self {
-            blobs: &NoBlobs,
-            limits: JsonLimits::shared(),
-        }
-    }
 }

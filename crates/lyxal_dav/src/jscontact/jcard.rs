@@ -3,11 +3,12 @@
 //! Une ligne sans équivalent JSContact, en forme jCard (RFC 7095 §3.3) : `vCardProps`.
 
 use crate::{
+    json::jcal_params,
     text::{is_token, Head, Param},
     vcard::{Dialect, Entry, PartialDate, Property, Shape, Value, ValueType, Vcard, VcardVersion},
     Limits,
 };
-use serde_json::{json, Map, Value as Json};
+use serde_json::{json, Value as Json};
 
 const UNKNOWN: &str = "unknown";
 
@@ -25,37 +26,6 @@ fn is_date(kind: ValueType) -> bool {
         kind,
         ValueType::Date | ValueType::DateAndOrTime | ValueType::DateTime | ValueType::Timestamp
     )
-}
-
-/// Paramètres sans équivalent, `VALUE` et `PROP-ID` mis à part ; ceux de même nom sont réunis. Un
-/// nom contraire à la norme n'est pas rendu.
-pub(super) fn params<'p>(params: impl Iterator<Item = &'p Param>) -> Map<String, Json> {
-    let mut out: Map<String, Json> = Map::new();
-    for param in params.filter(|param| is_token(param.name())) {
-        let values = param
-            .values()
-            .iter()
-            .map(|value| Json::from(value.as_str()));
-        add(&mut out, param.name(), values);
-    }
-    out
-}
-
-/// Ajoute des valeurs à un paramètre : un texte seul, ou une liste.
-pub(super) fn add(
-    params: &mut Map<String, Json>,
-    name: &str,
-    values: impl IntoIterator<Item = Json>,
-) {
-    for value in values {
-        match params.get_mut(&name.to_ascii_lowercase()) {
-            Some(Json::Array(items)) => items.push(value),
-            Some(first) => *first = json!([first.take(), value]),
-            None => {
-                params.insert(name.to_ascii_lowercase(), value);
-            }
-        }
-    }
 }
 
 /// Ligne en jCard ; `None` si, contraire à la norme, elle ne pourrait pas être réécrite.
@@ -82,7 +52,7 @@ fn line(card: &Vcard, entry: &Entry) -> Option<Json> {
     };
     let mut line = vec![Json::from(name.as_str().to_ascii_lowercase())];
     let known = entry.params().iter();
-    let mut params = params(known.filter(|param| !param.is("VALUE")));
+    let mut params = jcal_params(known.filter(|param| !param.is("VALUE")));
     if let Some(group) = entry.group() {
         params.insert("group".into(), group.into());
     }

@@ -4,52 +4,17 @@
 //! propriété inconnue est permise.
 
 use super::element::is_utc;
-use crate::json::{apply_patch, is_id, ConvertError, JsonLimit, JsonLimits, Object};
+use crate::json::{
+    apply_patch, types, ConvertError, JsonLimit, JsonLimits, Kind, Object, Shape, Type,
+};
 use serde_json::Value;
 
-enum Kind {
-    Text,
-    Number,
-    /// De 1 à 100.
-    Preference,
-    Flag,
-    Utc,
-    /// Clés de valeur `true`.
-    Set,
-    /// Textes nommés.
-    Texts,
-    Is(&'static Type),
-    Map(&'static Type),
-    /// Clés libres.
-    Named(&'static Type),
-    List(&'static Type),
-    /// `PartialDate` ou `Timestamp`.
-    Date,
-    Object,
-    Array,
-}
-
-struct Type {
-    name: &'static str,
-    mandatory: &'static [&'static str],
-    fields: &'static [(&'static str, Kind)],
-}
-
-macro_rules! types {
-    ($($id:ident = $name:literal [$($mandatory:literal),*] { $($field:literal: $kind:expr),* $(,)? })*) => {
-        $(static $id: Type = Type {
-            name: $name,
-            mandatory: &[$($mandatory),*],
-            fields: &[$(($field, $kind)),*],
-        };)*
-    };
-}
-
 types! {
+    /// Carte.
     CARD = "Card" ["uid"] {
-        "version": Kind::Text, "created": Kind::Utc, "kind": Kind::Text, "language": Kind::Text,
+        "version": Kind::Text, "created": Kind::Matches(is_utc), "kind": Kind::Text, "language": Kind::Text,
         "members": Kind::Set, "prodId": Kind::Text, "relatedTo": Kind::Named(&RELATION),
-        "uid": Kind::Text, "updated": Kind::Utc, "name": Kind::Is(&NAME),
+        "uid": Kind::Text, "updated": Kind::Matches(is_utc), "name": Kind::Is(&NAME),
         "nicknames": Kind::Map(&NICKNAME), "organizations": Kind::Map(&ORGANIZATION),
         "speakToAs": Kind::Is(&SPEAK_TO_AS), "titles": Kind::Map(&TITLE),
         "emails": Kind::Map(&EMAIL), "onlineServices": Kind::Map(&SERVICE),
@@ -57,7 +22,7 @@ types! {
         "calendars": Kind::Map(&CALENDAR), "schedulingAddresses": Kind::Map(&SCHEDULING),
         "addresses": Kind::Map(&ADDRESS), "cryptoKeys": Kind::Map(&KEY),
         "directories": Kind::Map(&DIRECTORY), "links": Kind::Map(&LINK), "media": Kind::Map(&MEDIA),
-        "localizations": Kind::Object, "anniversaries": Kind::Map(&ANNIVERSARY),
+        "localizations": Kind::Patches(&CARD, Value::is_object), "anniversaries": Kind::Map(&ANNIVERSARY),
         "keywords": Kind::Set, "notes": Kind::Map(&NOTE), "personalInfo": Kind::Map(&PERSONAL),
         "vCardProps": Kind::Array,
     }
@@ -74,7 +39,7 @@ types! {
         "kind": Kind::Text, "value": Kind::Text, "phonetic": Kind::Text,
     }
     NICKNAME = "Nickname" ["name"] {
-        "name": Kind::Text, "contexts": Kind::Set, "pref": Kind::Preference,
+        "name": Kind::Text, "contexts": Kind::Set, "pref": Kind::Between(1, 100),
         "vCardParams": Kind::Object,
     }
     ORGANIZATION = "Organization" [] {
@@ -86,7 +51,7 @@ types! {
         "grammaticalGender": Kind::Text, "pronouns": Kind::Map(&PRONOUNS),
     }
     PRONOUNS = "Pronouns" ["pronouns"] {
-        "pronouns": Kind::Text, "contexts": Kind::Set, "pref": Kind::Preference,
+        "pronouns": Kind::Text, "contexts": Kind::Set, "pref": Kind::Between(1, 100),
         "vCardParams": Kind::Object,
     }
     TITLE = "Title" ["name"] {
@@ -94,69 +59,69 @@ types! {
         "vCardParams": Kind::Object,
     }
     EMAIL = "EmailAddress" ["address"] {
-        "address": Kind::Text, "contexts": Kind::Set, "pref": Kind::Preference,
+        "address": Kind::Text, "contexts": Kind::Set, "pref": Kind::Between(1, 100),
         "label": Kind::Text, "vCardParams": Kind::Object,
     }
     SERVICE = "OnlineService" [] {
         "service": Kind::Text, "uri": Kind::Text, "user": Kind::Text, "contexts": Kind::Set,
-        "pref": Kind::Preference, "label": Kind::Text, "vCardParams": Kind::Object,
+        "pref": Kind::Between(1, 100), "label": Kind::Text, "vCardParams": Kind::Object,
         "vCardName": Kind::Text,
     }
     PHONE = "Phone" ["number"] {
         "number": Kind::Text, "features": Kind::Set, "contexts": Kind::Set,
-        "pref": Kind::Preference, "label": Kind::Text, "vCardParams": Kind::Object,
+        "pref": Kind::Between(1, 100), "label": Kind::Text, "vCardParams": Kind::Object,
     }
     LANGUAGE = "LanguagePref" ["language"] {
-        "language": Kind::Text, "contexts": Kind::Set, "pref": Kind::Preference,
+        "language": Kind::Text, "contexts": Kind::Set, "pref": Kind::Between(1, 100),
         "vCardParams": Kind::Object,
     }
     CALENDAR = "Calendar" ["kind"] {
         "kind": Kind::Text, "uri": Kind::Text, "blobId": Kind::Text, "mediaType": Kind::Text,
-        "contexts": Kind::Set, "pref": Kind::Preference, "label": Kind::Text,
+        "contexts": Kind::Set, "pref": Kind::Between(1, 100), "label": Kind::Text,
         "vCardParams": Kind::Object,
     }
     SCHEDULING = "SchedulingAddress" ["uri"] {
-        "uri": Kind::Text, "contexts": Kind::Set, "pref": Kind::Preference, "label": Kind::Text,
+        "uri": Kind::Text, "contexts": Kind::Set, "pref": Kind::Between(1, 100), "label": Kind::Text,
         "vCardParams": Kind::Object,
     }
     ADDRESS = "Address" [] {
         "components": Kind::List(&ADDRESS_COMPONENT), "isOrdered": Kind::Flag,
         "countryCode": Kind::Text, "coordinates": Kind::Text, "timeZone": Kind::Text,
         "contexts": Kind::Set, "full": Kind::Text, "defaultSeparator": Kind::Text,
-        "pref": Kind::Preference, "phoneticScript": Kind::Text, "phoneticSystem": Kind::Text,
+        "pref": Kind::Between(1, 100), "phoneticScript": Kind::Text, "phoneticSystem": Kind::Text,
         "vCardParams": Kind::Object,
     }
     KEY = "CryptoKey" [] {
         "kind": Kind::Text, "uri": Kind::Text, "blobId": Kind::Text, "mediaType": Kind::Text,
-        "contexts": Kind::Set, "pref": Kind::Preference, "label": Kind::Text,
+        "contexts": Kind::Set, "pref": Kind::Between(1, 100), "label": Kind::Text,
         "vCardParams": Kind::Object,
     }
     DIRECTORY = "Directory" ["kind"] {
         "kind": Kind::Text, "uri": Kind::Text, "blobId": Kind::Text, "mediaType": Kind::Text,
-        "contexts": Kind::Set, "pref": Kind::Preference, "label": Kind::Text,
+        "contexts": Kind::Set, "pref": Kind::Between(1, 100), "label": Kind::Text,
         "listAs": Kind::Number, "vCardParams": Kind::Object,
     }
     LINK = "Link" [] {
         "kind": Kind::Text, "uri": Kind::Text, "blobId": Kind::Text, "mediaType": Kind::Text,
-        "contexts": Kind::Set, "pref": Kind::Preference, "label": Kind::Text,
+        "contexts": Kind::Set, "pref": Kind::Between(1, 100), "label": Kind::Text,
         "vCardParams": Kind::Object,
     }
     MEDIA = "Media" ["kind"] {
         "kind": Kind::Text, "uri": Kind::Text, "blobId": Kind::Text, "mediaType": Kind::Text,
-        "contexts": Kind::Set, "pref": Kind::Preference, "label": Kind::Text,
+        "contexts": Kind::Set, "pref": Kind::Between(1, 100), "label": Kind::Text,
         "vCardParams": Kind::Object,
     }
     ANNIVERSARY = "Anniversary" ["kind", "date"] {
-        "kind": Kind::Text, "date": Kind::Date, "place": Kind::Is(&ADDRESS),
+        "kind": Kind::Text, "date": Kind::OneOf(date_type), "place": Kind::Is(&ADDRESS),
         "vCardParams": Kind::Object,
     }
     PARTIAL_DATE = "PartialDate" [] {
         "year": Kind::Number, "month": Kind::Number, "day": Kind::Number,
         "calendarScale": Kind::Text,
     }
-    TIMESTAMP = "Timestamp" ["utc"] { "utc": Kind::Utc }
+    TIMESTAMP = "Timestamp" ["utc"] { "utc": Kind::Matches(is_utc) }
     NOTE = "Note" ["note"] {
-        "note": Kind::Text, "created": Kind::Utc, "author": Kind::Is(&AUTHOR),
+        "note": Kind::Text, "created": Kind::Matches(is_utc), "author": Kind::Is(&AUTHOR),
         "vCardParams": Kind::Object,
     }
     AUTHOR = "Author" [] { "name": Kind::Text, "uri": Kind::Text }
@@ -167,10 +132,12 @@ types! {
 }
 
 /// Contrôle ce qui change entre `read` et `card` : ce que le texte disait déjà n'est pas en cause.
-/// L'erreur nomme la propriété de premier niveau.
+/// L'erreur nomme la propriété de premier niveau. `same_localizations` : le client n'a pas touché
+/// aux traductions.
 pub(super) fn validate(
     card: &Object,
     read: &Object,
+    same_localizations: bool,
     limits: &JsonLimits,
 ) -> Result<(), ConvertError> {
     for name in CARD.mandatory {
@@ -186,13 +153,13 @@ pub(super) fn validate(
         let valid = match name.as_str() {
             "@type" => value == CARD.name,
             "version" => value == "1.0",
-            _ => is_field(&CARD, name, value),
+            _ => CARD.accepts(name, value),
         };
         if !valid {
             return Err(ConvertError::invalid(name));
         }
     }
-    if card.get("localizations") == read.get("localizations") {
+    if same_localizations {
         return Ok(());
     }
     localizations(card, limits)
@@ -224,7 +191,7 @@ fn localizations(card: &Object, limits: &JsonLimits) -> Result<(), ConvertError>
         }
         apply_patch(&mut translated, patch, limits).map_err(|_| invalid())?;
         let mut translated = translated.iter();
-        if !translated.all(|(name, value)| is_field(&CARD, name, value)) {
+        if !translated.all(|(name, value)| CARD.accepts(name, value)) {
             return Err(invalid());
         }
     }
@@ -272,66 +239,30 @@ fn size(value: &Value) -> usize {
 }
 
 fn is_map(name: &str) -> bool {
-    let field = CARD.fields.iter().find(|(field, _)| *field == name);
-    matches!(field, Some((_, Kind::Map(_))))
+    matches!(CARD.field(name), Some(Kind::Map(_)))
 }
 
-fn is_field(kind: &Type, name: &str, value: &Value) -> bool {
-    let field = kind.fields.iter().find(|(field, _)| *field == name);
-    match field {
-        Some((_, kind)) => is_kind(kind, value),
-        // Rien ne dit ce que serait une propriété inconnue nulle.
-        None => !value.is_null(),
+/// `PartialDate` ou `Timestamp`.
+fn date_type(value: &Value) -> Option<&'static Type> {
+    let named = value.get("@type").and_then(Value::as_str);
+    let is_instant =
+        named == Some(TIMESTAMP.name) || (named.is_none() && value.get("utc").is_some());
+    Some(if is_instant {
+        &TIMESTAMP
+    } else {
+        &PARTIAL_DATE
+    })
+}
+
+/// Forme d'un élément d'une collection (`speakToAs/pronouns`), ou d'un objet seul (`name`).
+pub(super) fn element_shape(collection: &str) -> Shape {
+    let shape = collection
+        .split('/')
+        .fold(Shape::Object(&CARD), |shape, name| {
+            shape.child(name, &Value::Null)
+        });
+    match shape {
+        Shape::Many(kind) => Shape::Object(kind),
+        shape => shape,
     }
-}
-
-fn is_kind(kind: &Kind, value: &Value) -> bool {
-    match kind {
-        Kind::Text => value.is_string(),
-        Kind::Number => value.is_u64(),
-        Kind::Preference => value.as_u64().is_some_and(|pref| (1..=100).contains(&pref)),
-        Kind::Flag => value.is_boolean(),
-        Kind::Utc => value.as_str().is_some_and(is_utc),
-        Kind::Set => entries(value, |_, value| *value == Value::Bool(true)),
-        Kind::Texts => entries(value, |_, value| value.is_string()),
-        Kind::Is(kind) => is_type(kind, value),
-        Kind::Map(kind) => entries(value, |key, value| is_id(key) && is_type(kind, value)),
-        Kind::Named(kind) => entries(value, |_, value| is_type(kind, value)),
-        Kind::List(kind) => value
-            .as_array()
-            .is_some_and(|items| items.iter().all(|item| is_type(kind, item))),
-        Kind::Date => {
-            let named = value.get("@type").and_then(Value::as_str);
-            let is_instant =
-                named == Some(TIMESTAMP.name) || (named.is_none() && value.get("utc").is_some());
-            is_type(
-                if is_instant {
-                    &TIMESTAMP
-                } else {
-                    &PARTIAL_DATE
-                },
-                value,
-            )
-        }
-        Kind::Object => value.is_object(),
-        Kind::Array => value.is_array(),
-    }
-}
-
-fn entries(value: &Value, valid: impl Fn(&str, &Value) -> bool) -> bool {
-    let entries = value.as_object();
-    entries.is_some_and(|entries| entries.iter().all(|(key, value)| valid(key, value)))
-}
-
-fn is_type(kind: &Type, value: &Value) -> bool {
-    let Some(object) = value.as_object() else {
-        return false;
-    };
-    let named = object.get("@type").is_none_or(|name| name == kind.name);
-    named
-        && kind.mandatory.iter().all(|name| object.contains_key(*name))
-        && object
-            .iter()
-            .filter(|(name, _)| *name != "@type")
-            .all(|(name, value)| is_field(kind, name, value))
 }

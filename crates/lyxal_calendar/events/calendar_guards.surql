@@ -10,6 +10,7 @@
 DEFINE EVENT OVERWRITE calendar_collection_guard ON TABLE calendar_collection
 WHEN $event IN ["CREATE", "UPDATE"]
 THEN {
+    IF $event = "CREATE" AND $after.owner IS NOT NONE { fn::calendar_turn_take($after.tenant, $after.owner); };
     LET $refusal = fn::calendar_collection_refusal($before, $after);
     IF $refusal IS NOT NONE { THROW $refusal; };
     IF $event = "UPDATE" AND ($before.owner != $after.owner OR $before.state != $after.state) { fn::calendar_feed_cut($after.id); };
@@ -32,6 +33,7 @@ THEN {
 DEFINE EVENT OVERWRITE calendar_access_guard ON TABLE calendar_access
 WHEN $event IN ["CREATE", "UPDATE"]
 THEN {
+    IF $event = "CREATE" AND record::exists($after.out) { fn::calendar_turn_take($after.tenant, $after.out); };
     -- Seule la garde sait si le bénéficiaire existe : qui partage ne lit pas forcément l'annuaire
     LET $refusal = IF record::exists($after.in) { fn::calendar_access_refusal($before, $after) } ELSE { "CALENDAR_GRANTEE_INVALID" };
     IF $refusal IS NOT NONE { THROW $refusal; };

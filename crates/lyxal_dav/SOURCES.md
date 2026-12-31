@@ -98,6 +98,10 @@ dont les exemples sont dans `tests/jscontact/rfc9555.rs`. Comparée à la lectur
 | Traduction d'une propriété | la première langue du nom seulement | chaque langue |
 | Étiquette d'Apple | rendue telle quelle (`_$!<Mobile>!$_`) | sans son habillage |
 
+La conversion JSCalendar (`src/jscalendar/`) est écrite d'après `draft-ietf-calext-jscalendarbis-25` et
+`draft-ietf-calext-jscalendar-icalendar-33`, dont les exemples sont dans `tests/jscalendar/draft33.rs`, et
+la RFC 7265 (jCal). Les dates viennent de `src/recur/`.
+
 `src/civil.rs` suit les algorithmes de calendrier publiés par Howard Hinnant (domaine public), écrits
 ici en Rust. La base IANA vient de `jiff-tzdb` (domaine public). `python-dateutil` (BSD-3-Clause ou
 Apache-2.0) sert d'oracle hors du dépôt : aucun code n'en est repris.

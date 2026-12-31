@@ -6,13 +6,10 @@
 use super::{
     components::{rank, Layout},
     spec::SPECS,
+    validate,
 };
-use crate::{
-    json::{escape_token, Object},
-    vcard::Binary,
-};
+use crate::json::{clean, escape_token, is_empty, is_unknown, Object, Shape};
 use serde_json::{Map, Value};
-use std::borrow::Cow;
 
 /// Forme comparable d'une carte.
 pub(super) fn normal(card: &Object) -> Object {
@@ -27,22 +24,24 @@ pub(super) fn normal(card: &Object) -> Object {
             continue;
         }
         let value = match name.as_str() {
-            "name" => component_owner(Layout::Name, value),
+            "name" => component_owner(Layout::Name, CARD.child(name, value), value),
             "vCardProps" => sorted(value),
             // Un élément vide existe encore : `relatedTo` nomme une carte sans dire le lien.
             _ if is_collection(name) => elements(name, value),
-            _ => clean(value),
+            _ => clean(CARD.child(name, value), value),
         };
-        if !is_empty(&value) {
+        if !is_empty(&value) || is_unknown(CARD.child(name, &value)) {
             out.insert(name.clone(), value);
         }
     }
     out
 }
 
-/// Même sens.
-pub(super) fn same(one: &Value, other: &Value) -> bool {
-    one == other || clean(one) == clean(other)
+const CARD: Shape = Shape::Object(&validate::CARD);
+
+/// Même sens, pour deux valeurs de cette forme.
+pub(super) fn same(shape: Shape, one: &Value, other: &Value) -> bool {
+    one == other || clean(shape, one) == clean(shape, other)
 }
 
 fn is_collection(name: &str) -> bool {
@@ -50,13 +49,15 @@ fn is_collection(name: &str) -> bool {
 }
 
 fn elements(collection: &str, value: &Value) -> Value {
+    let all = CARD.child(collection, value);
     let Some(elements) = value.as_object() else {
-        return clean(value);
+        return clean(all, value);
     };
     let elements = elements.iter().map(|(key, element)| {
+        let shape = all.child(key, element);
         let mut element = match collection {
-            "addresses" => component_owner(Layout::Address, element),
-            _ => clean(element),
+            "addresses" => component_owner(Layout::Address, shape, element),
+            _ => clean(shape, element),
         };
         if let Some(fields) = element.as_object_mut() {
             if collection == "titles" && fields.get("kind").is_some_and(|kind| kind == "title") {
@@ -83,8 +84,8 @@ fn elements(collection: &str, value: &Value) -> Value {
 }
 
 /// Nom ou adresse : des composants non ordonnés sont comparés dans l'ordre de leurs sortes.
-fn component_owner(layout: Layout, value: &Value) -> Value {
-    let mut value = clean(value);
+fn component_owner(layout: Layout, shape: Shape, value: &Value) -> Value {
+    let mut value = clean(shape, value);
     if let Some(fields) = value.as_object_mut() {
         if fields.get("isOrdered") == Some(&Value::Bool(false)) {
             fields.remove("isOrdered");
@@ -112,54 +113,6 @@ fn sorted(lines: &Value) -> Value {
     lines
 }
 
-fn is_empty(value: &Value) -> bool {
-    match value {
-        Value::Object(fields) => fields.is_empty(),
-        Value::Array(items) => items.is_empty(),
-        _ => false,
-    }
-}
-
-/// Retire `@type` et les vides ; sauts de ligne et adresses `data:` dans leur seule forme écrite.
-fn clean(value: &Value) -> Value {
-    match value {
-        Value::Object(fields) => {
-            let mut out = Map::new();
-            for (name, value) in fields {
-                if name == "@type" {
-                    continue;
-                }
-                let value = match (name.as_str(), value) {
-                    ("uri", Value::String(uri)) if uri.len() > 5 => {
-                        let binary = Binary::from_data_uri(uri);
-                        binary.map_or_else(|| clean(value), |b| b.to_data_uri().into())
-                    }
-                    _ => clean(value),
-                };
-                if !is_empty(&value) {
-                    out.insert(name.clone(), value);
-                }
-            }
-            Value::Object(out)
-        }
-        Value::Array(items) => items.iter().map(clean).collect(),
-        Value::String(text) => match line_feeds(text) {
-            Cow::Borrowed(_) => value.clone(),
-            Cow::Owned(text) => text.into(),
-        },
-        other => other.clone(),
-    }
-}
-
-/// `CRLF` et `CR` en `LF`, seuls sauts de ligne que le texte sait porter.
-pub(super) fn line_feeds(text: &str) -> Cow<'_, str> {
-    if text.contains('\r') {
-        Cow::Owned(text.replace("\r\n", "\n").replace('\r', "\n"))
-    } else {
-        Cow::Borrowed(text)
-    }
-}
-
 /// Ce que `wanted` a de plus que `read` : chemin et valeur, telle que reçue. Une erreur nomme la
 /// propriété dont le texte dit autre chose.
 pub(super) fn additions(wanted: &Object, read: &Object) -> Result<Vec<(String, Value)>, String> {
@@ -170,23 +123,25 @@ pub(super) fn additions(wanted: &Object, read: &Object) -> Result<Vec<(String, V
     }
     for (name, value) in &cleaned {
         let raw = wanted.get(name).unwrap_or(value);
-        extra(name, value, raw, read.get(name), &mut found).ok_or_else(|| name.clone())?;
+        extra(name, (CARD, name), (value, raw), read.get(name), &mut found)
+            .ok_or_else(|| name.clone())?;
     }
     Ok(found)
 }
 
-/// `None` si les deux valeurs ne s'accordent pas.
+/// `None` si les deux valeurs ne s'accordent pas. `place` : forme de l'objet, et nom dans cet objet.
 fn extra(
     path: &str,
-    wanted: &Value,
-    raw: &Value,
+    place: (Shape, &str),
+    (wanted, raw): (&Value, &Value),
     read: Option<&Value>,
     found: &mut Vec<(String, Value)>,
 ) -> Option<()> {
     let Some(read) = read else {
         // Ces propriétés décrivent des lignes : elles ne se rangent pas à côté d'elles.
-        let name = path.rsplit('/').next().unwrap_or_default();
-        let about_lines = ["vCardProps", "vCardParams", "vCardName", "uid"].contains(&name);
+        let (parent, name) = place;
+        let about_lines = matches!(parent, Shape::Object(_))
+            && ["vCardProps", "vCardParams", "vCardName", "uid"].contains(&name);
         if about_lines || raw.is_null() {
             return None;
         }
@@ -196,13 +151,15 @@ fn extra(
     if wanted == read {
         return Some(());
     }
+    let shape = place.0.child(place.1, raw);
     let (wanted, raw, read) = (wanted.as_object()?, raw.as_object()?, read.as_object()?);
     if read.keys().any(|name| !wanted.contains_key(name)) {
         return None;
     }
     for (name, value) in wanted {
         let path = format!("{path}/{}", escape_token(name));
-        extra(&path, value, raw.get(name)?, read.get(name), found)?;
+        let values = (value, raw.get(name)?);
+        extra(&path, (shape, name), values, read.get(name), found)?;
     }
     Some(())
 }

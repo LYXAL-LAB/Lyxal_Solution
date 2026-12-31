@@ -34,7 +34,8 @@ impl DavEngine {
             }),
         };
         let query = PropertyQuery::Named(Vec::new());
-        let mut busy = BusyTimes::new(period, calendar.zone().unwrap_or(Zone::Utc));
+        let owner = self.store.calendar_owner(&calendar.path).await?;
+        let mut busy = BusyTimes::new(period, calendar.zone().unwrap_or(Zone::Utc)).of(owner);
         let mut after: Option<String> = None;
         loop {
             hold(memory, PAGE_MEMORY)?;

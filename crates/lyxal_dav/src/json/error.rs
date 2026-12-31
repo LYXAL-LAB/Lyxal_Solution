@@ -59,4 +59,8 @@ impl ConvertError {
     pub(crate) fn unwritable(property: &str) -> Self {
         Self::Unwritable(Rejected::new(property))
     }
+
+    pub(crate) fn unknown_blob(property: &str) -> Self {
+        Self::UnknownBlob(Rejected::new(property))
+    }
 }
