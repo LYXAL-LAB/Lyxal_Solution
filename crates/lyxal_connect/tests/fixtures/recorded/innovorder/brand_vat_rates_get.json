@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/brands/1/vat-rates",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "fetch_brand_vat_rates_succeed",
+      "message": "The VAT rates for the given brand have been successfully fetched.",
+      "data": {
+        "brandId": 3325,
+        "vatGroupsEnabled": true,
+        "operationZone": {
+          "operationZoneId": 1,
+          "code": "FR_MAINLAND",
+          "name": "France (mainland)",
+          "countryCode": "FR",
+          "isPrimary": true,
+          "fiscalityType": "NONE"
+        },
+        "vatGroups": [
+          {
+            "vatGroupId": 1,
+            "code": "FOOD",
+            "name": "Food",
+            "eatIn": 1000,
+            "takeAway": 550,
+            "delivery": 550
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "fetch_brand_vat_rates_succeed",
+    "message": "The VAT rates for the given brand have been successfully fetched.",
+    "data": {
+      "brandId": 3325,
+      "vatGroupsEnabled": true,
+      "operationZone": {
+        "operationZoneId": 1,
+        "code": "FR_MAINLAND",
+        "name": "France (mainland)",
+        "countryCode": "FR",
+        "isPrimary": true,
+        "fiscalityType": "NONE"
+      },
+      "vatGroups": [
+        {
+          "vatGroupId": 1,
+          "code": "FOOD",
+          "name": "Food",
+          "eatIn": 1000,
+          "takeAway": 550,
+          "delivery": 550
+        }
+      ]
+    }
+  }
+}

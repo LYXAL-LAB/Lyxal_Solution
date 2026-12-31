@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "pickup_point_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pickup_points/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "pickup_points_found",
+      "message": "The pickup points have been found.",
+      "data": {
+        "pickupPointId": 10,
+        "brandId": 100,
+        "restaurantId": 200,
+        "addressId": 500,
+        "name": "Main Entrance Counter",
+        "address": "Innovorder Burgers Paris, 10 Rue de la Paix, 75002 Paris",
+        "additionalInfo": "Collect orders at the main counter."
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "pickup_points_found",
+    "message": "The pickup points have been found.",
+    "data": {
+      "pickupPointId": 10,
+      "brandId": 100,
+      "restaurantId": 200,
+      "addressId": 500,
+      "name": "Main Entrance Counter",
+      "address": "Innovorder Burgers Paris, 10 Rue de la Paix, 75002 Paris",
+      "additionalInfo": "Collect orders at the main counter."
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "name": "Gluten Free",
+    "color": "#ffff00",
+    "is_enabled": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/menus/1/tags",
+    "query": {},
+    "body_json": {
+      "name": "Gluten Free",
+      "color": "#ffff00",
+      "is_enabled": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 201,
+      "code": "tag_create_succeed",
+      "message": "Tag has been successfully created.",
+      "data": {
+        "tagId": 103,
+        "name": "Gluten Free",
+        "color": "#ffff00",
+        "brandId": 3325,
+        "posLocalId": null,
+        "is_enabled": true,
+        "created_at": "2026-07-11T10:00:00.000Z",
+        "updated_at": "2026-07-11T10:00:00.000Z"
+      }
+    }
+  },
+  "output": {
+    "status": 201,
+    "code": "tag_create_succeed",
+    "message": "Tag has been successfully created.",
+    "data": {
+      "tagId": 103,
+      "name": "Gluten Free",
+      "color": "#ffff00",
+      "brandId": 3325,
+      "posLocalId": null,
+      "is_enabled": true,
+      "created_at": "2026-07-11T10:00:00.000Z",
+      "updated_at": "2026-07-11T10:00:00.000Z"
+    }
+  }
+}

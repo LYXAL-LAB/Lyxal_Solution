@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "group_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/guest_groups/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "guest_groups_succeed",
+      "message": "Guest group retrieved.",
+      "data": {
+        "guestGroupId": 687,
+        "name": "DFR",
+        "depth": 0,
+        "parentGuestGroupId": null,
+        "brandId": 496,
+        "pricingRules": [
+          {
+            "pricingRuleId": 11469,
+            "code": "DFR RHL RH"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "guest_groups_succeed",
+    "message": "Guest group retrieved.",
+    "data": {
+      "guestGroupId": 687,
+      "name": "DFR",
+      "depth": 0,
+      "parentGuestGroupId": null,
+      "brandId": 496,
+      "pricingRules": [
+        {
+          "pricingRuleId": 11469,
+          "code": "DFR RHL RH"
+        }
+      ]
+    }
+  }
+}

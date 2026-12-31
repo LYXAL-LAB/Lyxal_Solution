@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "financial-api"
+  ],
+  "input": {
+    "business_location_id": 45454565682155
+  },
+  "request": {
+    "method": "GET",
+    "path": "/f/finance/45454565682155/tax-rates",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_embedded": {
+        "taxRateList": [
+          {
+            "code": "VAT20",
+            "description": "VAT 20%",
+            "rate": 1.2,
+            "taxIncluded": false,
+            "accountingReference": "exemple"
+          }
+        ]
+      },
+      "_links": {
+        "self": {
+          "href": "https://api.ikentoo.com/f/finance/141948669132802/tax-rates"
+        }
+      }
+    }
+  },
+  "output": {
+    "_embedded": {
+      "taxRateList": [
+        {
+          "code": "VAT20",
+          "description": "VAT 20%",
+          "rate": 1.2,
+          "taxIncluded": false,
+          "accountingReference": "exemple"
+        }
+      ]
+    },
+    "_links": {
+      "self": {
+        "href": "https://api.ikentoo.com/f/finance/141948669132802/tax-rates"
+      }
+    }
+  }
+}

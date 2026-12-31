@@ -1,0 +1,128 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 2285,
+    "channel_id": 2,
+    "consumption_mode": "MODE_TAKE_AWAY",
+    "menu_id": 24194,
+    "cart": [
+      {
+        "productId": 1670891,
+        "quantity": 1,
+        "steps": [
+          {
+            "stepId": 501,
+            "products": [
+              {
+                "productId": 9901,
+                "quantity": 1,
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "customer_id": 1008881,
+    "expected_at": "2025-12-03T15:53:44.311Z",
+    "payments": [
+      {
+        "paymentMethodId": 22521,
+        "amount": 273,
+        "quantity": 1,
+        "paymentMethodCode": "EWallet"
+      }
+    ],
+    "comment": "No cutlery please"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/orders",
+    "query": {},
+    "body_json": {
+      "restaurantId": 2285,
+      "channelId": 2,
+      "consumptionMode": "MODE_TAKE_AWAY",
+      "menuId": 24194,
+      "cart": [
+        {
+          "productId": 1670891,
+          "quantity": 1,
+          "steps": [
+            {
+              "stepId": 501,
+              "products": [
+                {
+                  "productId": 9901,
+                  "quantity": 1,
+                  "steps": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "customerId": 1008881,
+      "expectedAt": "2025-12-03T15:53:44.311Z",
+      "payments": [
+        {
+          "paymentMethodId": 22521,
+          "amount": 273,
+          "quantity": 1,
+          "paymentMethodCode": "EWallet"
+        }
+      ],
+      "comment": "No cutlery please"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/table_layout",
+    "query": {
+      "restaurantId": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "table_layout_success",
+      "message": "Table layout retrieved.",
+      "data": {
+        "tableLayoutId": "7c1a2c4e-0d7d-4f7a-9b3e-2f4f4b3a1d20",
+        "name": "Plan principal",
+        "restaurantId": 920,
+        "updatedAt": "2026-06-10T07:12:00.000Z",
+        "source": "box",
+        "rooms": [
+          {
+            "roomId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "name": "Main dining room",
+            "position": 1,
+            "tables": [
+              {
+                "tableId": "9be05f3a-6a52-4f6e-bb0e-95c2a1f0d811",
+                "name": "12"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "table_layout_success",
+    "message": "Table layout retrieved.",
+    "data": {
+      "tableLayoutId": "7c1a2c4e-0d7d-4f7a-9b3e-2f4f4b3a1d20",
+      "name": "Plan principal",
+      "restaurantId": 920,
+      "updatedAt": "2026-06-10T07:12:00.000Z",
+      "source": "box",
+      "rooms": [
+        {
+          "roomId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "name": "Main dining room",
+          "position": 1,
+          "tables": [
+            {
+              "tableId": "9be05f3a-6a52-4f6e-bb0e-95c2a1f0d811",
+              "name": "12"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

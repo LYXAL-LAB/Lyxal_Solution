@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "signature": "exemple",
+    "quantity": 25
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/menus/1/products/exemple/quantity",
+    "query": {},
+    "body_json": {
+      "quantity": 25
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "product_quantity_succeed",
+      "message": "Products quantity was update successfully.",
+      "data": {
+        "productId": 464471,
+        "signature": "9b2f4c1a7e3d",
+        "currentQuantity": 25
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "product_quantity_succeed",
+    "message": "Products quantity was update successfully.",
+    "data": {
+      "productId": 464471,
+      "signature": "9b2f4c1a7e3d",
+      "currentQuantity": 25
+    }
+  }
+}

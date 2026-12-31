@@ -1,0 +1,32 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "services:read"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "customer_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10/service_items/customer/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

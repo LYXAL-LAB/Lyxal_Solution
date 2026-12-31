@@ -1,0 +1,172 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 2285,
+    "channel_id": 2,
+    "consumption_mode": "MODE_TAKE_AWAY",
+    "menu_id": 24194,
+    "cart": [
+      {
+        "productId": 1670891,
+        "quantity": 1,
+        "steps": [
+          {
+            "stepId": 501,
+            "products": [
+              {
+                "productId": 9901,
+                "quantity": 1,
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "customer_id": 1008881,
+    "expected_at": "2025-12-03T15:53:44.311Z",
+    "payments": [
+      {
+        "paymentMethodId": 22521,
+        "amount": 273,
+        "quantity": 1,
+        "paymentMethodCode": "EWallet"
+      }
+    ],
+    "comment": "No cutlery please"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/orders",
+    "query": {},
+    "body_json": {
+      "restaurantId": 2285,
+      "channelId": 2,
+      "consumptionMode": "MODE_TAKE_AWAY",
+      "menuId": 24194,
+      "cart": [
+        {
+          "productId": 1670891,
+          "quantity": 1,
+          "steps": [
+            {
+              "stepId": 501,
+              "products": [
+                {
+                  "productId": 9901,
+                  "quantity": 1,
+                  "steps": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "customerId": 1008881,
+      "expectedAt": "2025-12-03T15:53:44.311Z",
+      "payments": [
+        {
+          "paymentMethodId": 22521,
+          "amount": 273,
+          "quantity": 1,
+          "paymentMethodCode": "EWallet"
+        }
+      ],
+      "comment": "No cutlery please"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "order_created",
+      "message": "Your order was successfully created.",
+      "data": {
+        "orderId": 1927055,
+        "brandId": 2285,
+        "restaurantId": 2285,
+        "channelId": 2,
+        "menuId": 24194,
+        "ticketNumber": "1747_2285_2025-12-03_2",
+        "mainStatus": "VALIDATED",
+        "paymentStatus": "PAID",
+        "consommationMode": 2,
+        "ttcTotalPrice": 273,
+        "vatTotalPrice": 25,
+        "currency": "EUR",
+        "expectedDate": "2025-12-03T15:53:44.000Z",
+        "created_at": "2025-12-03T15:50:00.000Z",
+        "updated_at": "2025-12-03T15:50:00.000Z",
+        "userName": "Alice",
+        "metadata": null,
+        "orderUuid": "c4d2261e-2779-4eb6-beb0-cb41235c751e"
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "order_created",
+    "message": "Your order was successfully created.",
+    "data": {
+      "orderId": 1927055,
+      "brandId": 2285,
+      "restaurantId": 2285,
+      "channelId": 2,
+      "menuId": 24194,
+      "ticketNumber": "1747_2285_2025-12-03_2",
+      "mainStatus": "VALIDATED",
+      "paymentStatus": "PAID",
+      "consommationMode": 2,
+      "ttcTotalPrice": 273,
+      "vatTotalPrice": 25,
+      "currency": "EUR",
+      "expectedDate": "2025-12-03T15:53:44.000Z",
+      "created_at": "2025-12-03T15:50:00.000Z",
+      "updated_at": "2025-12-03T15:50:00.000Z",
+      "userName": "Alice",
+      "metadata": null,
+      "orderUuid": "c4d2261e-2779-4eb6-beb0-cb41235c751e"
+    }
+  }
+}

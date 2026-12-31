@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "financial-api"
+  ],
+  "input": {
+    "business_location_id": 45454565682155,
+    "date": "2023-01-01"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/f/v2/beta/business-location/45454565682155/aborted-orders",
+    "query": {
+      "date": "2023-01-01"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "staffName": "Employee 1",
+        "timeOfAbortedOrder": "2023-03-14T19:58:48.224Z",
+        "totalAmountAborted": "33.32",
+        "abortedLineItems": [
+          {
+            "itemName": "Soda",
+            "itemSku": "9",
+            "itemQuantity": "4.000",
+            "itemAmount": "33.32",
+            "itemPrice": "8.33"
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "staffName": "Employee 1",
+      "timeOfAbortedOrder": "2023-03-14T19:58:48.224Z",
+      "totalAmountAborted": "33.32",
+      "abortedLineItems": [
+        {
+          "itemName": "Soda",
+          "itemSku": "9",
+          "itemQuantity": "4.000",
+          "itemAmount": "33.32",
+          "itemPrice": "8.33"
+        }
+      ]
+    }
+  ]
+}

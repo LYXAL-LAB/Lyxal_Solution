@@ -1,0 +1,1245 @@
+{
+  "operations": [
+    {
+      "id": "audit_event_list",
+      "effect": "read",
+      "scopes": [
+        "audit:read"
+      ],
+      "labels": {
+        "fr": "Lister les événements d'audit",
+        "en": "List audit events"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "auditlog_events"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "offset": "input.offset",
+          "from": "input.from",
+          "to": "input.to",
+          "order": "input.order",
+          "user_id": "input.user_id",
+          "type": "input.type"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "auditlog_events"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "retailer_get",
+      "effect": "read",
+      "scopes": [
+        "retailer:read",
+        "payment_types:read"
+      ],
+      "labels": {
+        "fr": "Lire l'entreprise et ses réglages",
+        "en": "Get information about this retailer"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "retailer"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "security_event_list",
+      "effect": "read",
+      "scopes": [
+        "audit:read"
+      ],
+      "labels": {
+        "fr": "Lister les événements de sécurité",
+        "en": "List security events for current user"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "security_events"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "offset": "input.offset",
+          "from": "input.from",
+          "to": "input.to",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "security_events"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "current_user_get",
+      "effect": "read",
+      "scopes": [
+        "users:read"
+      ],
+      "labels": {
+        "fr": "Lire l'utilisateur connecté",
+        "en": "Get current user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "scopes": [
+        "users:read"
+      ],
+      "labels": {
+        "fr": "Lister les utilisateurs",
+        "en": "List users"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_app_users": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_primary_admin": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1",
+                    "false",
+                    "true"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users"
+        ],
+        "query": {
+          "after": "input.after",
+          "deleted": "input.deleted",
+          "page_size": "input.page_size",
+          "include_app_users": "input.include_app_users",
+          "is_primary_admin": "input.is_primary_admin"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/version/max",
+        "items": "/data",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "users"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_search",
+      "effect": "read",
+      "scopes": [
+        "users:read"
+      ],
+      "labels": {
+        "fr": "Rechercher les utilisateurs",
+        "en": "Get multiple users by id"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "bulk"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "scopes": [
+        "users:read"
+      ],
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "Get a single user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_delete",
+      "effect": "write",
+      "scopes": [
+        "users:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un utilisateur",
+        "en": "Delete a single user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "users",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_sale_totals_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les totaux de vente d'un utilisateur",
+        "en": "Get the sales totals for a single user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.id",
+          "sale_totals"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "sale_totals"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_session_delete",
+      "effect": "write",
+      "scopes": [
+        "users:write"
+      ],
+      "labels": {
+        "fr": "Fermer les sessions d'un utilisateur",
+        "en": "Delete user sessions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "users",
+          "input.id",
+          "sessions"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_list",
+      "effect": "read",
+      "scopes": [
+        "custom_fields:read"
+      ],
+      "labels": {
+        "fr": "Lister les champs personnalisés",
+        "en": "List custom field definitions"
+      },
+      "input": {
+        "fields": {
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sale",
+                    "line_item",
+                    "customer",
+                    "product",
+                    "stock_transfer",
+                    "stock_transfer_line_item",
+                    "purchase_order",
+                    "purchase_order_line_item"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workflows",
+          "custom_fields"
+        ],
+        "query": {
+          "entity": "input.entity"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "custom_fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_create",
+      "effect": "write",
+      "scopes": [
+        "custom_fields:write"
+      ],
+      "labels": {
+        "fr": "Créer un champ personnalisé",
+        "en": "Define a new custom field"
+      },
+      "input": {
+        "fields": {
+          "editable_in_ui": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sale",
+                    "line_item",
+                    "customer",
+                    "product",
+                    "stock_transfer",
+                    "stock_transfer_line_item",
+                    "purchase_order",
+                    "purchase_order_line_item"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 63
+                }
+              }
+            ],
+            "required": true
+          },
+          "print_on_receipt": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 127
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "string",
+                    "integer",
+                    "boolean",
+                    "date",
+                    "product_id",
+                    "qrcode",
+                    "string_array",
+                    "link"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "visible_in_ui": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workflows",
+          "custom_fields"
+        ],
+        "body": {
+          "json": {
+            "editable_in_ui": "input.editable_in_ui",
+            "entity": "input.entity",
+            "name": "input.name",
+            "print_on_receipt": "input.print_on_receipt",
+            "title": "input.title",
+            "type": "input.type",
+            "visible_in_ui": "input.visible_in_ui"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_value_list",
+      "effect": "read",
+      "scopes": [
+        "custom_fields:read"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs de champs personnalisés",
+        "en": "List custom field values"
+      },
+      "input": {
+        "fields": {
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sale",
+                    "line_item",
+                    "customer",
+                    "product",
+                    "stock_transfer",
+                    "stock_transfer_line_item",
+                    "purchase_order",
+                    "purchase_order_line_item"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workflows",
+          "custom_fields",
+          "values"
+        ],
+        "query": {
+          "entity": "input.entity",
+          "entity_id": "input.entity_id"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "values"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_value_set",
+      "effect": "write",
+      "scopes": [
+        "custom_fields:write"
+      ],
+      "labels": {
+        "fr": "Définir des valeurs de champs personnalisés",
+        "en": "Set new custom field values"
+      },
+      "input": {
+        "fields": {
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sale",
+                    "line_item",
+                    "customer",
+                    "product",
+                    "stock_transfer",
+                    "stock_transfer_line_item",
+                    "purchase_order",
+                    "purchase_order_line_item"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "values": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "boolean_value": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "integer_value": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "string_array_value": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1024
+                                  }
+                                }
+                              ]
+                            },
+                            "string_value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workflows",
+          "custom_fields",
+          "values"
+        ],
+        "body": {
+          "json": {
+            "entity": "input.entity",
+            "entity_id": "input.entity_id",
+            "values": "input.values"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_update",
+      "effect": "write",
+      "scopes": [
+        "custom_fields:write"
+      ],
+      "labels": {
+        "fr": "Modifier un champ personnalisé",
+        "en": "Update a custom field"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "editable_in_ui": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "print_on_receipt": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 127
+                }
+              }
+            ]
+          },
+          "visible_in_ui": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "workflows",
+          "custom_fields",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "editable_in_ui": "input.editable_in_ui",
+            "print_on_receipt": "input.print_on_receipt",
+            "title": "input.title",
+            "visible_in_ui": "input.visible_in_ui"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_field_delete",
+      "effect": "write",
+      "scopes": [
+        "custom_fields:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un champ personnalisé",
+        "en": "Delete a custom field"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "workflows",
+          "custom_fields",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_rule_list",
+      "effect": "read",
+      "scopes": [
+        "business_rules:read"
+      ],
+      "labels": {
+        "fr": "Lister les règles de gestion",
+        "en": "List rules"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workflows",
+          "rules"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "rules"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_rule_create",
+      "effect": "write",
+      "scopes": [
+        "business_rules:write"
+      ],
+      "labels": {
+        "fr": "Créer une règle de gestion",
+        "en": "Create rule"
+      },
+      "input": {
+        "fields": {
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sale.ready_for_payment",
+                    "sale.line_items.added",
+                    "sale.line_items.updated",
+                    "sale.line_items.deleted",
+                    "sale.customer.changed",
+                    "sale.created",
+                    "sale.updated",
+                    "customer.save",
+                    "stock_transfer.save",
+                    "stock_transfer.line_items.added",
+                    "purchase_order.save",
+                    "purchase_order.line_items.added"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "remote_rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workflows",
+          "rules"
+        ],
+        "body": {
+          "json": {
+            "event_type": "input.event_type",
+            "remote_rule_id": "input.remote_rule_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_rule_delete",
+      "effect": "write",
+      "scopes": [
+        "business_rules:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une règle de gestion",
+        "en": "Delete a business rule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "workflows",
+          "rules",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'entreprise connectée (qui suis-je)",
+        "en": "Read the connected retailer (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "scopes": [
+        "retailer:read",
+        "payment_types:read"
+      ]
+    }
+  ]
+}

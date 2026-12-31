@@ -1,0 +1,57 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "financial-api"
+  ],
+  "input": {
+    "business_location_id": 45454565682155
+  },
+  "request": {
+    "method": "GET",
+    "path": "/f/finance/45454565682155/paymentMethods",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_embedded": {
+        "paymentMethodList": [
+          {
+            "name": "Cash",
+            "code": "CASH",
+            "accountingReference": "cash-payment",
+            "pmId": 1234567890
+          }
+        ]
+      },
+      "_links": {
+        "self": {
+          "href": "https:///api.ikentoo.com/finance/1234567/paymentMethodss"
+        }
+      }
+    }
+  },
+  "output": {
+    "_embedded": {
+      "paymentMethodList": [
+        {
+          "name": "Cash",
+          "code": "CASH",
+          "accountingReference": "cash-payment",
+          "pmId": 1234567890
+        }
+      ]
+    },
+    "_links": {
+      "self": {
+        "href": "https:///api.ikentoo.com/finance/1234567/paymentMethodss"
+      }
+    }
+  }
+}

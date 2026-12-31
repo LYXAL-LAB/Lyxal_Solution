@@ -1,0 +1,135 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur thefork (lot P10 ; plan §17.58).
+# TheFork (LaFourchette) : réservations, disponibilités, offres, clients et avis d'un restaurant.
+#
+# Description lue page par page dans la référence publique de l'API B2B, sans licence et non recopiée
+# dans le dépôt. L'API des caisses (/pos), réservée aux éditeurs de caisse et à clé propre, n'est pas
+# reprise ; la recherche d'un client par téléphone emploie la méthode HTTP QUERY, que les connecteurs
+# n'envoient pas.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/thefork --spec <fichier>
+
+[connector]
+id = "thefork"
+version = "0.1.0"
+stability = "beta"
+categories = ["point_of_sale"]
+keep = ["service_check", "reservation_changes"]
+documentation = "https://docs.thefork.io/B2B-API/introduction"
+base_url = "https://api.thefork.io"
+
+[source]
+url = "https://docs.thefork.io/B2B-API/introduction (pages de la référence lues le 2026-12-31 et réunies ; sans la méthode QUERY)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Le service de jetons exige l'adresse de l'API en champ audience : texte fixe, jamais une destination
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://auth.thefork.io/oauth/token", client_auth = "client_secret_post", token_params = [{ name = "audience", value = "https://api.thefork.io" }] },
+]
+
+[test]
+operation = "service_check"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+[errors]
+style = "json_pointer"
+code = "/data/code"
+
+[services.map]
+"reservations" = "reservations"
+"restaurants" = "restaurants"
+"customers" = "customers"
+"reviews" = "reviews"
+
+[services.labels.reservations]
+fr = "Réservations"
+en = "Reservations"
+
+[services.labels.restaurants]
+fr = "Disponibilités et offres"
+en = "Availability and offers"
+
+[services.labels.customers]
+fr = "Clients"
+en = "Customers"
+
+[services.labels.reviews]
+fr = "Avis"
+en = "Reviews"
+
+[pagination.operations]
+reservation_list = { style = "page_number", param = "page", start = 1, size = "input.limit", items = "/data", total = "/totalCount" }
+customer_list = { style = "page_number", param = "page", start = 1, size = "input.limit", items = "/data", total = "/totalCount" }
+review_list = { style = "page_number", param = "page", start = 1, size = "input.limit", items = "/data", has_more = "/hasNext" }
+
+# Taille d'une page sans précision : 100, écrite dans le texte de la référence
+[inputs.defaults.reservation_list]
+limit = 100
+
+[inputs.defaults.customer_list]
+limit = 100
+
+# Le client est prévenu par TheFork ; la disponibilité est celle vue par le public
+[writes]
+sensitive = ["reservation_create", "reservation_update", "reservation_cancel", "availability_override", "review_reply_set"]
+
+[exclude]
+"POST /pos/v1/create" = "API des éditeurs de caisse, à clé propre : reçoit des secrets"
+"PUT /pos/v1/orders/{orderUuid}" = "API des éditeurs de caisse, à clé propre"
+"PUT /pos/v1/{posUuid}/logo" = "API des éditeurs de caisse, à clé propre"
+"GET /manager/v1/restaurants/{id}/customers/phone/{phoneNumber}" = "dépréciée ; mettrait un numéro de téléphone dans l'adresse"
+"PATCH /manager/v1/integrationStatus" = "suivi d'installation réservé aux partenaires de téléphonie ; donne un accès durable au groupe"
+"POST /manager/v1/callCenter/callRecognitions" = "réservée aux partenaires de téléphonie"
+
+[labels_fr]
+availability_override = "Ouvrir ou fermer les réservations d'une période"
+available_date_list = "Lister les jours où il reste des places"
+customer_get = "Lire un client"
+customer_list = "Lister les clients créés ou modifiés sur une période"
+offer_list = "Lister les offres réservables"
+party_size_list = "Lister les tailles de table disponibles"
+reservation_cancel = "Annuler une réservation"
+reservation_create = "Créer une réservation"
+reservation_get = "Lire une réservation"
+reservation_list = "Lister les réservations d'une période"
+reservation_update = "Modifier une réservation"
+review_get = "Lire un avis"
+review_list = "Lister les avis d'une période"
+review_reply_set = "Répondre à un avis"
+timeslot_list = "Lister les créneaux d'un jour"
+
+[labels_en]
+availability_override = "Open or close online availability for a time range"
+available_date_list = "List dates with availability"
+customer_get = "Get a customer"
+customer_list = "List customers created or updated in a date range"
+offer_list = "List bookable offers"
+party_size_list = "List available party sizes"
+reservation_cancel = "Cancel a reservation"
+reservation_create = "Create a reservation"
+reservation_get = "Get a reservation"
+reservation_list = "List reservations in a date range"
+reservation_update = "Update a reservation"
+review_get = "Get a review"
+review_list = "List reviews in a date range"
+review_reply_set = "Reply to a review"
+timeslot_list = "List bookable timeslots of a day"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /manager/v1/customers" = "customer_list"
+"GET /manager/v1/customers/{id}" = "customer_get"
+"GET /manager/v1/reservations" = "reservation_list"
+"GET /manager/v1/reservations/{id}" = "reservation_get"
+"GET /manager/v1/restaurants/{id}/availabilities" = "available_date_list"
+"GET /manager/v1/restaurants/{id}/offers" = "offer_list"
+"GET /manager/v1/restaurants/{id}/partySizes" = "party_size_list"
+"GET /manager/v1/restaurants/{id}/timeslots" = "timeslot_list"
+"GET /manager/v1/reviews" = "review_list"
+"GET /manager/v1/reviews/{id}" = "review_get"
+"PATCH /manager/v1/reservations/{id}" = "reservation_update"
+"PATCH /manager/v1/reservations/{id}/cancel" = "reservation_cancel"
+"POST /manager/v1/restaurants/{id}/reservations" = "reservation_create"
+"PUT /manager/v1/restaurants/{id}/availabilities/override" = "availability_override"
+"PUT /manager/v1/reviews/{id}/reply" = "review_reply_set"

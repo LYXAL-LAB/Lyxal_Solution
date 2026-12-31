@@ -1,0 +1,133 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "signature": "exemple",
+    "name": "Cooking Level",
+    "type": 1,
+    "min_choice": 1,
+    "max_choice": 1,
+    "web_availability": true,
+    "kiosk_availability": true,
+    "step_product": [
+      {
+        "productId": 991,
+        "step_product": {
+          "price": 0,
+          "position": 1
+        }
+      },
+      {
+        "productId": 992,
+        "step_product": {
+          "price": 0,
+          "position": 2
+        }
+      },
+      {
+        "productId": 993,
+        "step_product": {
+          "price": 100,
+          "position": 3
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/menus/1/steps/exemple",
+    "query": {},
+    "body_json": {
+      "name": "Cooking Level",
+      "type": 1,
+      "minChoice": 1,
+      "maxChoice": 1,
+      "webAvailability": true,
+      "kioskAvailability": true,
+      "stepProduct": [
+        {
+          "productId": 991,
+          "step_product": {
+            "price": 0,
+            "position": 1
+          }
+        },
+        {
+          "productId": 992,
+          "step_product": {
+            "price": 0,
+            "position": 2
+          }
+        },
+        {
+          "productId": 993,
+          "step_product": {
+            "price": 100,
+            "position": 3
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "step_update_succeed",
+      "data": {
+        "stepId": 561,
+        "signature": "7f3a9c1e5b2d",
+        "name": "Cooking Level",
+        "type": 1
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "step_update_succeed",
+    "data": {
+      "stepId": 561,
+      "signature": "7f3a9c1e5b2d",
+      "name": "Cooking Level",
+      "type": 1
+    }
+  }
+}

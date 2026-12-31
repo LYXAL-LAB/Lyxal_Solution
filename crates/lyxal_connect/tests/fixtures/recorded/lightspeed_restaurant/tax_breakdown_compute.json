@@ -1,0 +1,81 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders-api"
+  ],
+  "input": {
+    "business_location_id": 45454565682155
+  },
+  "request": {
+    "method": "POST",
+    "path": "/tp/v1/business-locations/45454565682155/tax-breakdown",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transactions": [
+        {
+          "sku": "UGG-BB-PUR-06",
+          "quantity": 2,
+          "unitPrice": 2,
+          "netAmount": 2,
+          "grossAmount": 2,
+          "taxAmount": 2
+        }
+      ],
+      "taxLines": [
+        {
+          "description": "exemple",
+          "taxRate": "exemple",
+          "taxCode": "exemple",
+          "taxName": "exemple",
+          "netAmount": 2,
+          "grossAmount": 2,
+          "taxAmount": 2,
+          "taxIncluded": false
+        }
+      ],
+      "totalNetAmountInCents": 1,
+      "totalGrossAmountInCents": 1,
+      "totalTaxAmountInCents": 1,
+      "amountDue": 2
+    }
+  },
+  "output": {
+    "transactions": [
+      {
+        "sku": "UGG-BB-PUR-06",
+        "quantity": 2,
+        "unitPrice": 2,
+        "netAmount": 2,
+        "grossAmount": 2,
+        "taxAmount": 2
+      }
+    ],
+    "taxLines": [
+      {
+        "description": "exemple",
+        "taxRate": "exemple",
+        "taxCode": "exemple",
+        "taxName": "exemple",
+        "netAmount": 2,
+        "grossAmount": 2,
+        "taxAmount": 2,
+        "taxIncluded": false
+      }
+    ],
+    "totalNetAmountInCents": 1,
+    "totalGrossAmountInCents": 1,
+    "totalTaxAmountInCents": 1,
+    "amountDue": 2
+  }
+}

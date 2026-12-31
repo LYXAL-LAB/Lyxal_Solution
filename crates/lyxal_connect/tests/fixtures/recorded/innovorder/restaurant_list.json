@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/brands/1/restaurants",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "restaurant_succeed",
+      "data": [
+        {
+          "restaurantId": 200,
+          "name": "Innovorder Burgers Paris",
+          "contactPhone": "+33 1 23 45 67 89",
+          "brandId": 100,
+          "address": {
+            "addressId": 731239,
+            "locality": "Paris",
+            "postalCode": "75001",
+            "streetNumber": "10",
+            "route": "Rue de la Paix",
+            "lat": 48.868,
+            "lng": 2.329
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "restaurants": [
+      {
+        "restaurantId": 200,
+        "name": "Innovorder Burgers Paris",
+        "contactPhone": "+33 1 23 45 67 89",
+        "brandId": 100,
+        "address": {
+          "addressId": 731239,
+          "locality": "Paris",
+          "postalCode": "75001",
+          "streetNumber": "10",
+          "route": "Rue de la Paix",
+          "lat": 48.868,
+          "lng": 2.329
+        }
+      }
+    ]
+  }
+}

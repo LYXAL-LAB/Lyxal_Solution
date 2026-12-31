@@ -1,0 +1,71 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/token",
+      "body_contains": [
+        "grant_type=client_credentials",
+        "audience=https%3A%2F%2Fapi.thefork.io"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "cursor": "2026-01-02",
+    "restaurant_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/manager/v1/reservations",
+    "query": {
+      "restaurantUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "startDate": "2026-01-02",
+      "endDate": "2026-01-02",
+      "filterBy": "updatedDate",
+      "limit": "500",
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
+      "totalCount": 1,
+      "page": 1,
+      "limit": 500
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "7c9e6679-7425-40de-944b-e07fc1f90ae7|2026-01-02",
+        "type": "reservation.changed",
+        "data": {
+          "reservation_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          "restaurant_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "changed_on": "2026-01-02"
+        }
+      }
+    ]
+  }
+}

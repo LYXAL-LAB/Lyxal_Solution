@@ -1,0 +1,57 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/token",
+      "body_contains": [
+        "grant_type=client_credentials",
+        "audience=https%3A%2F%2Fapi.thefork.io"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "id": "c564869f-225a-4cb6-b124-2214a6216ec1",
+    "start_date": "2022-01-01",
+    "offer_uuid": "a114c986-9d5b-4c34-a86b-427137dae3d4",
+    "end_date": "2022-09-02",
+    "party_size": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/manager/v1/restaurants/c564869f-225a-4cb6-b124-2214a6216ec1/availabilities",
+    "query": {
+      "startDate": "2022-01-01",
+      "offerUuid": "a114c986-9d5b-4c34-a86b-427137dae3d4",
+      "endDate": "2022-09-02",
+      "partySize": "2"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "code": "not_found"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

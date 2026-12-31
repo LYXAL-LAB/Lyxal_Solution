@@ -1,0 +1,136 @@
+{
+  "id": "innovorder",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.innovorder.name",
+    "description": "connect.innovorder.description"
+  },
+  "categories": [
+    "point_of_sale"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.innovorder.io/",
+  "hosts": {
+    "exact": [
+      "api-preprod.innovorder.fr",
+      "api.innovorder.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.innovorder.fr"
+        },
+        "preproduction": {
+          "api": "api-preprod.innovorder.fr"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "parts": [
+        "username",
+        "password"
+      ],
+      "login": {
+        "url": "https://{environment.api}/oauth/login",
+        "body": {
+          "form": {
+            "grant_type": "password",
+            "rememberMe": "false",
+            "username": "secret.username",
+            "password": "secret.password"
+          }
+        },
+        "token": "/access_token",
+        "ttl_seconds": 86400
+      }
+    }
+  ],
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "menus",
+      "labels": {
+        "fr": "Cartes et articles",
+        "en": "Menus and items"
+      }
+    },
+    {
+      "id": "stock",
+      "labels": {
+        "fr": "Stocks",
+        "en": "Stock"
+      }
+    },
+    {
+      "id": "restaurants",
+      "labels": {
+        "fr": "Enseignes et restaurants",
+        "en": "Brands and restaurants"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients et soldes",
+        "en": "Customers and balances"
+      }
+    },
+    {
+      "id": "pricing",
+      "labels": {
+        "fr": "Remises et tarifs",
+        "en": "Discounts and pricing"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "orders_polled",
+      "kind": "polling",
+      "operation": "order_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,15}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.innovorder.orders_polled"
+      }
+    }
+  ]
+}

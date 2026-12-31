@@ -1,0 +1,602 @@
+{
+  "operations": [
+    {
+      "id": "reservation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réservations d'une période",
+        "en": "List reservations in a date range"
+      },
+      "input": {
+        "fields": {
+          "group_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "restaurant_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "filter_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "updatedDate",
+                    "mealDate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 100
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager",
+          "v1",
+          "reservations"
+        ],
+        "query": {
+          "groupUuid": "input.group_uuid",
+          "restaurantUuid": "input.restaurant_uuid",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "filterBy": "input.filter_by",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "start": 1,
+        "size": "input.limit",
+        "items": "/data",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "reservations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "reservation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une réservation",
+        "en": "Get a reservation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager",
+          "v1",
+          "reservations",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "reservation_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une réservation",
+        "en": "Update a reservation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "meal_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "party_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "restaurant_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 3000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "manager",
+          "v1",
+          "reservations",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "mealDate": "input.meal_date",
+            "partySize": "input.party_size",
+            "restaurantNote": "input.restaurant_note"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "reservation_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une réservation",
+        "en": "Cancel a reservation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "manager",
+          "v1",
+          "reservations",
+          "input.id",
+          "cancel"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "reservation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une réservation",
+        "en": "Create a reservation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "meal_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "party_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "offer_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "customer_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "restaurant_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "email",
+                            "options": {
+                              "max_length": 254
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "firstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "lastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "phone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^\\+[1-9]\\d{1,14}$"
+                            }
+                          }
+                        ]
+                      },
+                      "locale": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^([a-z]{2,3})(?:_([A-Z]{2}))?$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "civility": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "mr",
+                                "mrs",
+                                "ms",
+                                "mr_and_mrs",
+                                "mx",
+                                "doctor",
+                                "professor",
+                                "counsel",
+                                "ambassador",
+                                "madam_ambassador",
+                                "president",
+                                "madam_president",
+                                "magister",
+                                "chef",
+                                "lord",
+                                "prince",
+                                "princess",
+                                "count",
+                                "countess",
+                                "duke",
+                                "duchess",
+                                "sir",
+                                "lady",
+                                "highness",
+                                "baron",
+                                "baroness",
+                                "company"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "optins": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "restaurantNewsletter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "manager",
+          "v1",
+          "restaurants",
+          "input.id",
+          "reservations"
+        ],
+        "body": {
+          "json": {
+            "mealDate": "input.meal_date",
+            "partySize": "input.party_size",
+            "offerUuid": "input.offer_uuid",
+            "customerNote": "input.customer_note",
+            "restaurantNote": "input.restaurant_note",
+            "customer": "input.customer"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "service_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier l'accès à l'API",
+        "en": "Check the API access"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "reservation_changes",
+      "effect": "read",
+      "max_pages": 10,
+      "labels": {
+        "fr": "Lister les réservations créées ou modifiées depuis un jour",
+        "en": "List reservations created or updated since a day"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                }
+              }
+            ]
+          },
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

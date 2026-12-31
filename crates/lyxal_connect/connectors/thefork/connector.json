@@ -1,0 +1,96 @@
+{
+  "id": "thefork",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.thefork.name",
+    "description": "connect.thefork.description"
+  },
+  "categories": [
+    "point_of_sale"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.thefork.io/B2B-API/introduction",
+  "hosts": {
+    "exact": [
+      "api.thefork.io",
+      "auth.thefork.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.thefork.io",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://auth.thefork.io/oauth/token",
+      "client_auth": "client_secret_post",
+      "token_params": [
+        {
+          "name": "audience",
+          "value": "https://api.thefork.io"
+        }
+      ]
+    }
+  ],
+  "test": {
+    "operation": "service_check"
+  },
+  "services": [
+    {
+      "id": "reservations",
+      "labels": {
+        "fr": "Réservations",
+        "en": "Reservations"
+      }
+    },
+    {
+      "id": "restaurants",
+      "labels": {
+        "fr": "Disponibilités et offres",
+        "en": "Availability and offers"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients",
+        "en": "Customers"
+      }
+    },
+    {
+      "id": "reviews",
+      "labels": {
+        "fr": "Avis",
+        "en": "Reviews"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "reservations_polled",
+      "kind": "polling",
+      "operation": "reservation_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.thefork.reservations_polled"
+      }
+    }
+  ]
+}

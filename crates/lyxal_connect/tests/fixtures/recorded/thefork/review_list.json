@@ -1,0 +1,68 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/token",
+      "body_contains": [
+        "grant_type=client_credentials",
+        "audience=https%3A%2F%2Fapi.thefork.io"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "restaurant_uuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "start_date": "2022-01-01",
+    "end_date": "2022-09-02",
+    "with_comment_only": false,
+    "limit": 1,
+    "page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/manager/v1/reviews",
+    "query": {
+      "restaurantUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "startDate": "2022-01-01",
+      "endDate": "2022-09-02",
+      "withCommentOnly": "false",
+      "limit": "1",
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afb4"
+      ],
+      "hasNext": true
+    }
+  },
+  "output": {
+    "reviews": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afb4"
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

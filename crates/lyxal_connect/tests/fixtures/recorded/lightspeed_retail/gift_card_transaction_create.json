@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "gift_cards:write:redeem"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "card_number": "exemple",
+    "amount": 2,
+    "client_id": "exemple",
+    "type": "REDEEMING"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10/gift_cards/exemple/transactions",
+    "query": {},
+    "body_json": {
+      "amount": 2,
+      "client_id": "exemple",
+      "type": "REDEEMING"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "amount": "exemple",
+        "client_id": "exemple",
+        "created_at": "2026-01-15T10:00:00Z",
+        "id": "exemple",
+        "source": "exemple",
+        "source_id": "exemple",
+        "type": "ACTIVATION",
+        "user_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "amount": "exemple",
+      "client_id": "exemple",
+      "created_at": "2026-01-15T10:00:00Z",
+      "id": "exemple",
+      "source": "exemple",
+      "source_id": "exemple",
+      "type": "ACTIVATION",
+      "user_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "id-cards"
+  ],
+  "input": {
+    "business_location_id": 1,
+    "card_id": 1,
+    "first_name": "Maria",
+    "last_name": "Rossi"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/id-cards/v1/business-locations/1/cards/1/consumer",
+    "query": {},
+    "body_json": {
+      "firstName": "Maria",
+      "lastName": "Rossi"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cardId": 98765,
+      "consumerId": 13579,
+      "firstName": "Maria",
+      "lastName": "Rossi"
+    }
+  },
+  "output": {
+    "cardId": 98765,
+    "consumerId": 13579,
+    "firstName": "Maria",
+    "lastName": "Rossi"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "loyalty_card_id": 1,
+    "brand_id": 1
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/loyalty_cards/1",
+    "query": {
+      "brand_id": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "loyalty_card_delete_success",
+      "message": "This card has been successfully deleted.",
+      "data": {
+        "loyaltyCardId": 1001,
+        "cardNumber": "CARD-001234",
+        "customerId": 5001,
+        "brandId": 100
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "loyalty_card_delete_success",
+    "message": "This card has been successfully deleted.",
+    "data": {
+      "loyaltyCardId": 1001,
+      "cardNumber": "CARD-001234",
+      "customerId": 5001,
+      "brandId": 100
+    }
+  }
+}

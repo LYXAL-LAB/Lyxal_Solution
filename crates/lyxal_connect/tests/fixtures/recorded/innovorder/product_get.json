@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "signature": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/menus/1/products/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "products_succeed",
+      "data": {
+        "productId": 464462,
+        "menuId": 106477,
+        "signature": "d41d8cd98f00b204",
+        "name": "Cheeseburger",
+        "price": 1200,
+        "vat": 1000,
+        "tags": [
+          {
+            "tagId": 101,
+            "name": "Burgers"
+          }
+        ],
+        "productStep": []
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "products_succeed",
+    "data": {
+      "productId": 464462,
+      "menuId": 106477,
+      "signature": "d41d8cd98f00b204",
+      "name": "Cheeseburger",
+      "price": 1200,
+      "vat": 1000,
+      "tags": [
+        {
+          "tagId": 101,
+          "name": "Burgers"
+        }
+      ],
+      "productStep": []
+    }
+  }
+}

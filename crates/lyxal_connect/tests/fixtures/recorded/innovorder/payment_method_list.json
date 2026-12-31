@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "channel_id": 1,
+    "restaurant_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/payment_methods",
+    "query": {
+      "channelId": "1",
+      "restaurantId": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "data": [
+        {
+          "id": 144076,
+          "code": "CreditCard",
+          "label": "CB",
+          "active": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_methods": [
+      {
+        "id": 144076,
+        "code": "CreditCard",
+        "label": "CB",
+        "active": true
+      }
+    ]
+  }
+}

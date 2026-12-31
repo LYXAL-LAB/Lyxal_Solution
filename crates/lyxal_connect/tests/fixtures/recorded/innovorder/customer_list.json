@@ -1,0 +1,123 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/customers",
+    "query": {
+      "brandId": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "customers_succeed",
+      "message": "Vous pouvez accéder à ces clients",
+      "data": {
+        "count": 2695,
+        "customers": [
+          {
+            "customerId": 2792744,
+            "firstName": "G CAVADINI",
+            "lastName": "QUALITE INVITE",
+            "email": "399@sodexo.com",
+            "badgeNumber": "399",
+            "studentNumber": "399",
+            "class": "NEWTON",
+            "section": "INVITE",
+            "subSection": null,
+            "pricingRuleCode": "INVITE",
+            "accountPaymentType": "POSTPAYMENT",
+            "guestGroupId": 3043,
+            "balance": 0
+          },
+          {
+            "customerId": 2792746,
+            "firstName": "FONDATION",
+            "lastName": "CARTE INVITE",
+            "email": "30126@sodexo.com",
+            "class": "BEL",
+            "section": "INVITE",
+            "subSection": null,
+            "guestGroupId": 3219
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "customers_succeed",
+    "message": "Vous pouvez accéder à ces clients",
+    "data": {
+      "count": 2695,
+      "customers": [
+        {
+          "customerId": 2792744,
+          "firstName": "G CAVADINI",
+          "lastName": "QUALITE INVITE",
+          "email": "399@sodexo.com",
+          "badgeNumber": "399",
+          "studentNumber": "399",
+          "class": "NEWTON",
+          "section": "INVITE",
+          "subSection": null,
+          "pricingRuleCode": "INVITE",
+          "accountPaymentType": "POSTPAYMENT",
+          "guestGroupId": 3043,
+          "balance": 0
+        },
+        {
+          "customerId": 2792746,
+          "firstName": "FONDATION",
+          "lastName": "CARTE INVITE",
+          "email": "30126@sodexo.com",
+          "class": "BEL",
+          "section": "INVITE",
+          "subSection": null,
+          "guestGroupId": 3219
+        }
+      ]
+    }
+  }
+}

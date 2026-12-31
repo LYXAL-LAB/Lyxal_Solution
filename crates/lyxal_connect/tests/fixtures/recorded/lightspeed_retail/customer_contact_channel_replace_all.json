@@ -1,0 +1,99 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "customers:write"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "customer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "data": [
+      {
+        "id": "42",
+        "is_default": true,
+        "note": "Preferred for receipts",
+        "sort_order": 0,
+        "type": "email",
+        "value": "tony@starkinc.com"
+      },
+      {
+        "is_default": false,
+        "sort_order": 1,
+        "type": "mobile",
+        "value": "+64211234567"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/2026-10/customers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/contact_channels",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "id": "42",
+          "is_default": true,
+          "note": "Preferred for receipts",
+          "sort_order": 0,
+          "type": "email",
+          "value": "tony@starkinc.com"
+        },
+        {
+          "is_default": false,
+          "sort_order": 1,
+          "type": "mobile",
+          "value": "+64211234567"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "42",
+          "is_default": true,
+          "note": "Preferred for receipts",
+          "sort_order": 0,
+          "type": "email",
+          "value": "tony@starkinc.com"
+        },
+        {
+          "id": "43",
+          "is_default": false,
+          "sort_order": 1,
+          "type": "mobile",
+          "value": "+64211234567"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "id": "42",
+        "is_default": true,
+        "note": "Preferred for receipts",
+        "sort_order": 0,
+        "type": "email",
+        "value": "tony@starkinc.com"
+      },
+      {
+        "id": "43",
+        "is_default": false,
+        "sort_order": 1,
+        "type": "mobile",
+        "value": "+64211234567"
+      }
+    ]
+  }
+}

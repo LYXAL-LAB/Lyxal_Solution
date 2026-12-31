@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "customer_id": 1,
+    "value": "88293778",
+    "type": "classic",
+    "is_default": true,
+    "is_blocked": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/customers/1/badges",
+    "query": {},
+    "body_json": {
+      "value": "88293778",
+      "type": "classic",
+      "isDefault": true,
+      "isBlocked": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "customer_badge_created",
+      "message": "Badge created successfully.",
+      "data": {
+        "customerId": 5337578,
+        "badges": [
+          {
+            "badgeId": 5778270,
+            "value": "88293778",
+            "type": "classic",
+            "isDefault": true,
+            "isBlocked": false
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "customer_badge_created",
+    "message": "Badge created successfully.",
+    "data": {
+      "customerId": 5337578,
+      "badges": [
+        {
+          "badgeId": 5778270,
+          "value": "88293778",
+          "type": "classic",
+          "isDefault": true,
+          "isBlocked": false
+        }
+      ]
+    }
+  }
+}

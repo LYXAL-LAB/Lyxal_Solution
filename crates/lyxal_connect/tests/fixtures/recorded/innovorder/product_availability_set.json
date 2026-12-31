@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "channel_id": 1,
+    "product_id": 1,
+    "action_id": 464462,
+    "availability": false,
+    "channel": 2,
+    "body_menu_id": 106477
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/availability/1/1/product/1",
+    "query": {},
+    "body_json": {
+      "actionId": 464462,
+      "availability": false,
+      "channel": 2,
+      "menuId": 106477
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "message": "OK"
+    }
+  },
+  "output": {
+    "status": 200,
+    "message": "OK"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 2285,
+    "channel_id": 2,
+    "consumption_mode": "MODE_DELIVERY",
+    "menu_id": 24194,
+    "cart": [
+      {
+        "productId": 1670891,
+        "quantity": 1,
+        "steps": []
+      }
+    ],
+    "address_id": 12345,
+    "expected_at": "2025-12-03T19:00:00.000Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/orders/preview",
+    "query": {},
+    "body_json": {
+      "restaurantId": 2285,
+      "channelId": 2,
+      "consumptionMode": "MODE_DELIVERY",
+      "menuId": 24194,
+      "cart": [
+        {
+          "productId": 1670891,
+          "quantity": 1,
+          "steps": []
+        }
+      ],
+      "addressId": 12345,
+      "expectedAt": "2025-12-03T19:00:00.000Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "order_parameters_validated",
+      "message": "...",
+      "data": {
+        "recap": {
+          "currency": "EUR",
+          "totalPrice": {
+            "totalInclTax": 1500,
+            "totalInclTaxWithDiscount": 1200
+          },
+          "discounts": [
+            {
+              "id": "42",
+              "label": "Guest lunch discount",
+              "amount": 300,
+              "discountables": [
+                {
+                  "id": "1670891",
+                  "discountableType": "PRODUCT",
+                  "taxRate": 1000,
+                  "discountedAmountInclTax": 300,
+                  "discountedAmountExclTax": 273
+                }
+              ]
+            }
+          ]
+        },
+        "appliedPromocode": null,
+        "emittedRoyalties": 120
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "order_parameters_validated",
+    "message": "...",
+    "data": {
+      "recap": {
+        "currency": "EUR",
+        "totalPrice": {
+          "totalInclTax": 1500,
+          "totalInclTaxWithDiscount": 1200
+        },
+        "discounts": [
+          {
+            "id": "42",
+            "label": "Guest lunch discount",
+            "amount": 300,
+            "discountables": [
+              {
+                "id": "1670891",
+                "discountableType": "PRODUCT",
+                "taxRate": 1000,
+                "discountedAmountInclTax": 300,
+                "discountedAmountExclTax": 273
+              }
+            ]
+          }
+        ]
+      },
+      "appliedPromocode": null,
+      "emittedRoyalties": 120
+    }
+  }
+}

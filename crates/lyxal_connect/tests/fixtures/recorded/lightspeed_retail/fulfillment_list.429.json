@@ -1,0 +1,69 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "sales:read",
+    "fulfillments:read"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "outlet_id": [
+      "e058ea02-c565-405f-be27-cefaeeca1f92",
+      "aea44f85-b729-448b-bcd4-bd2b8757396f"
+    ],
+    "sale_id": [
+      "81b37e5f-aa50-4fe3-95d3-a3cec73a7e2c",
+      "81d2fc44-e4d4-4180-8f1e-b36de2acf438"
+    ],
+    "fulfillment_type": [
+      "PICKUP",
+      "DISPATCH"
+    ],
+    "fulfillment_state": [
+      "OPEN",
+      "STARTED"
+    ],
+    "page_number": 1,
+    "page_size": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10/fulfillments",
+    "query": {
+      "outlet_id": [
+        "e058ea02-c565-405f-be27-cefaeeca1f92",
+        "aea44f85-b729-448b-bcd4-bd2b8757396f"
+      ],
+      "sale_id": [
+        "81b37e5f-aa50-4fe3-95d3-a3cec73a7e2c",
+        "81d2fc44-e4d4-4180-8f1e-b36de2acf438"
+      ],
+      "fulfillment_type": [
+        "PICKUP",
+        "DISPATCH"
+      ],
+      "fulfillment_state": [
+        "OPEN",
+        "STARTED"
+      ],
+      "page_number": "1",
+      "page_size": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,159 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/areas/restaurant/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "fetch_areas_succeed",
+      "message": "The areas for the given restaurant have been successfully fetched.",
+      "data": [
+        {
+          "areaId": 31,
+          "uuid": "c4d5e6f7-a8b9-0123-cdef-456789abcdef",
+          "restaurantId": 200,
+          "name": "Paris Center",
+          "deliveryFee": 250,
+          "deliveryDelay": 30,
+          "isActivated": true,
+          "minimumAmount": 1500,
+          "paymentLater": false,
+          "minimumAmountForFreeDelivery": 3000,
+          "forceOnlinePayment": true,
+          "priority": 1,
+          "isScheduleModeEnabled": true,
+          "points": [
+            {
+              "lat": 48.8738,
+              "lng": 2.295
+            },
+            {
+              "lat": 48.8738,
+              "lng": 2.36
+            },
+            {
+              "lat": 48.845,
+              "lng": 2.36
+            },
+            {
+              "lat": 48.845,
+              "lng": 2.295
+            }
+          ],
+          "schedules": [
+            {
+              "start": 690,
+              "end": 840,
+              "day": "MON",
+              "orderingQuota": 20
+            },
+            {
+              "start": 1080,
+              "end": 1320,
+              "day": "MON",
+              "orderingQuota": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "fetch_areas_succeed",
+    "message": "The areas for the given restaurant have been successfully fetched.",
+    "data": [
+      {
+        "areaId": 31,
+        "uuid": "c4d5e6f7-a8b9-0123-cdef-456789abcdef",
+        "restaurantId": 200,
+        "name": "Paris Center",
+        "deliveryFee": 250,
+        "deliveryDelay": 30,
+        "isActivated": true,
+        "minimumAmount": 1500,
+        "paymentLater": false,
+        "minimumAmountForFreeDelivery": 3000,
+        "forceOnlinePayment": true,
+        "priority": 1,
+        "isScheduleModeEnabled": true,
+        "points": [
+          {
+            "lat": 48.8738,
+            "lng": 2.295
+          },
+          {
+            "lat": 48.8738,
+            "lng": 2.36
+          },
+          {
+            "lat": 48.845,
+            "lng": 2.36
+          },
+          {
+            "lat": 48.845,
+            "lng": 2.295
+          }
+        ],
+        "schedules": [
+          {
+            "start": 690,
+            "end": 840,
+            "day": "MON",
+            "orderingQuota": 20
+          },
+          {
+            "start": 1080,
+            "end": 1320,
+            "day": "MON",
+            "orderingQuota": null
+          }
+        ]
+      }
+    ]
+  }
+}

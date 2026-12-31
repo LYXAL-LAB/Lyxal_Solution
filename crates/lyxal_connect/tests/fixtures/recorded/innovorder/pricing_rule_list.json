@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/pricing_rules",
+    "query": {
+      "brandId": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "pricing_rules_found",
+      "message": "Pricing rules found.",
+      "data": [
+        {
+          "pricingRuleId": 11469,
+          "code": "DFR RHL RH",
+          "applyScope": [
+            "FEE",
+            "PRODUCT"
+          ],
+          "entranceFees": [
+            {
+              "entranceFeeId": 3018,
+              "code": "ADM DFR",
+              "amount": 400
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "pricing_rules": [
+      {
+        "pricingRuleId": 11469,
+        "code": "DFR RHL RH",
+        "applyScope": [
+          "FEE",
+          "PRODUCT"
+        ],
+        "entranceFees": [
+          {
+            "entranceFeeId": 3018,
+            "code": "ADM DFR",
+            "amount": 400
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "customer_id": 1,
+    "provider_id": "ChIJU8mBWrBv5kcRT7nMUR_aO4U",
+    "displayed_address": "43 Rue de Saussure, 75017 Paris, France",
+    "lng": 2.3151972,
+    "lat": 48.8849947,
+    "phone": "0101010101",
+    "digi_code": "1234",
+    "apartment_number": "2",
+    "additional_info": "Appelez moi en bas",
+    "name": "Maison",
+    "body_customer_id": 5501207
+  },
+  "request": {
+    "method": "POST",
+    "path": "/customers/1/address",
+    "query": {},
+    "body_json": {
+      "providerId": "ChIJU8mBWrBv5kcRT7nMUR_aO4U",
+      "displayedAddress": "43 Rue de Saussure, 75017 Paris, France",
+      "lng": 2.3151972,
+      "lat": 48.8849947,
+      "phone": "0101010101",
+      "digiCode": "1234",
+      "apartmentNumber": "2",
+      "additionalInfo": "Appelez moi en bas",
+      "name": "Maison",
+      "customerId": 5501207
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "address_create_succeed",
+      "message": "L'adresse a été créée.",
+      "data": {
+        "addressId": 778201,
+        "phone": "0101010101",
+        "locality": "Paris",
+        "route": "Rue de Saussure",
+        "postalCode": "75017",
+        "streetNumber": "43",
+        "administrativeAreaLevel1": "Île-de-France",
+        "administrativeAreaLevel2": "Paris",
+        "country": "France",
+        "name": "Maison",
+        "providerId": "ChIJU8mBWrBv5kcRT7nMUR_aO4U",
+        "lat": 48.8849947,
+        "lng": 2.3151972,
+        "customerId": 5501207,
+        "digiCode": "1234",
+        "apartmentNumber": "2",
+        "additionalInfo": "Appelez moi en bas",
+        "googlePlaceId": ""
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "address_create_succeed",
+    "message": "L'adresse a été créée.",
+    "data": {
+      "addressId": 778201,
+      "phone": "0101010101",
+      "locality": "Paris",
+      "route": "Rue de Saussure",
+      "postalCode": "75017",
+      "streetNumber": "43",
+      "administrativeAreaLevel1": "Île-de-France",
+      "administrativeAreaLevel2": "Paris",
+      "country": "France",
+      "name": "Maison",
+      "providerId": "ChIJU8mBWrBv5kcRT7nMUR_aO4U",
+      "lat": 48.8849947,
+      "lng": 2.3151972,
+      "customerId": 5501207,
+      "digiCode": "1234",
+      "apartmentNumber": "2",
+      "additionalInfo": "Appelez moi en bas",
+      "googlePlaceId": ""
+    }
+  }
+}

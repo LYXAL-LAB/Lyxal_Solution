@@ -1,0 +1,153 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1,
+    "channel_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumption_modes",
+    "query": {
+      "restaurant_id": "1",
+      "channel_id": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "consumption_modes_succeed",
+      "data": [
+        {
+          "consumptionModeId": 15,
+          "restaurantId": 200,
+          "brandId": 100,
+          "channelId": 2,
+          "type": "MODE_DELIVERY",
+          "flags": 0,
+          "fee": 250,
+          "labelFee": "Delivery fee",
+          "reduction": 0,
+          "labelReduction": null,
+          "delay": 30,
+          "additionalInformationTitle": null,
+          "additionalInformationType": null,
+          "additionalInformationValueIfSkipped": null,
+          "tableListChoice": null,
+          "additionalInformationAllowSkip": null,
+          "isTimeSlotModeEnabled": false,
+          "customerShowUpNotification": false,
+          "sendReminderEmailShowUpNotification": false,
+          "delayBeforeSendingReminderEmailShowUpNotification": 0
+        },
+        {
+          "consumptionModeId": 16,
+          "restaurantId": 200,
+          "brandId": 100,
+          "channelId": 2,
+          "type": "MODE_SIT_IN",
+          "flags": 0,
+          "fee": 0,
+          "labelFee": null,
+          "reduction": 0,
+          "labelReduction": null,
+          "delay": 15,
+          "additionalInformationTitle": "Table number",
+          "additionalInformationType": "TABLE_NUMBER",
+          "additionalInformationValueIfSkipped": null,
+          "tableListChoice": null,
+          "additionalInformationAllowSkip": false,
+          "isTimeSlotModeEnabled": false,
+          "customerShowUpNotification": false,
+          "sendReminderEmailShowUpNotification": false,
+          "delayBeforeSendingReminderEmailShowUpNotification": 0
+        }
+      ]
+    }
+  },
+  "output": {
+    "consumption_modes": [
+      {
+        "consumptionModeId": 15,
+        "restaurantId": 200,
+        "brandId": 100,
+        "channelId": 2,
+        "type": "MODE_DELIVERY",
+        "flags": 0,
+        "fee": 250,
+        "labelFee": "Delivery fee",
+        "reduction": 0,
+        "labelReduction": null,
+        "delay": 30,
+        "additionalInformationTitle": null,
+        "additionalInformationType": null,
+        "additionalInformationValueIfSkipped": null,
+        "tableListChoice": null,
+        "additionalInformationAllowSkip": null,
+        "isTimeSlotModeEnabled": false,
+        "customerShowUpNotification": false,
+        "sendReminderEmailShowUpNotification": false,
+        "delayBeforeSendingReminderEmailShowUpNotification": 0
+      },
+      {
+        "consumptionModeId": 16,
+        "restaurantId": 200,
+        "brandId": 100,
+        "channelId": 2,
+        "type": "MODE_SIT_IN",
+        "flags": 0,
+        "fee": 0,
+        "labelFee": null,
+        "reduction": 0,
+        "labelReduction": null,
+        "delay": 15,
+        "additionalInformationTitle": "Table number",
+        "additionalInformationType": "TABLE_NUMBER",
+        "additionalInformationValueIfSkipped": null,
+        "tableListChoice": null,
+        "additionalInformationAllowSkip": false,
+        "isTimeSlotModeEnabled": false,
+        "customerShowUpNotification": false,
+        "sendReminderEmailShowUpNotification": false,
+        "delayBeforeSendingReminderEmailShowUpNotification": 0
+      }
+    ]
+  }
+}

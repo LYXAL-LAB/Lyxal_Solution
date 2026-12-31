@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/oauth/me",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "user_succeed",
+      "data": {
+        "userId": 100500,
+        "firstName": "Compte Exemple",
+        "email": "integration@example.com",
+        "role": "brand",
+        "brandId": 100,
+        "brands": [
+          {
+            "brandId": 100,
+            "name": "Enseigne Exemple"
+          }
+        ],
+        "restaurants": [
+          {
+            "restaurantId": 200,
+            "name": "Restaurant Exemple",
+            "brandId": 100
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "account_id": "100500",
+    "account_label": "Enseigne Exemple",
+    "role": "brand",
+    "brands": [
+      {
+        "id": 100,
+        "name": "Enseigne Exemple"
+      }
+    ],
+    "restaurants": [
+      {
+        "id": 200,
+        "name": "Restaurant Exemple",
+        "brand_id": 100
+      }
+    ]
+  }
+}

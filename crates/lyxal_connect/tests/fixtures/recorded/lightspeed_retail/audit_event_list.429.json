@@ -1,0 +1,36 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "audit:read"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "from": "2020-02-03T00:00:00",
+    "to": "2020-02-05T23:59:59"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/2026-10/auditlog_events",
+    "query": {
+      "from": "2020-02-03T00:00:00",
+      "to": "2020-02-05T23:59:59"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

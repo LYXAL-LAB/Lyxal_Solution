@@ -1,0 +1,131 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/restaurants/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "restaurant_succeed",
+      "message": "You can access to these restaurants.",
+      "data": {
+        "restaurantId": 200,
+        "name": "Innovorder Burgers Paris",
+        "brandId": 100,
+        "contactPhone": "+33123456789",
+        "contactEmail": "paris@innovorder.com",
+        "externalId": null,
+        "address": {
+          "addressId": 731239,
+          "locality": "Paris",
+          "postalCode": "75001",
+          "streetNumber": "10",
+          "route": "Rue de la Paix",
+          "lat": 48.868,
+          "lng": 2.329
+        },
+        "restaurantTags": [
+          {
+            "value": "downtown"
+          }
+        ],
+        "brandRestaurantFamilies": [
+          {
+            "brandRestaurantFamilyId": 1
+          }
+        ],
+        "options": {
+          "ENABLE_ORDER_DETAIL_V2": {
+            "optionId": 11664,
+            "nameValue": "ENABLE_ORDER_DETAIL_V2",
+            "isActivated": true
+          }
+        },
+        "operationZone": null
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "restaurant_succeed",
+    "message": "You can access to these restaurants.",
+    "data": {
+      "restaurantId": 200,
+      "name": "Innovorder Burgers Paris",
+      "brandId": 100,
+      "contactPhone": "+33123456789",
+      "contactEmail": "paris@innovorder.com",
+      "externalId": null,
+      "address": {
+        "addressId": 731239,
+        "locality": "Paris",
+        "postalCode": "75001",
+        "streetNumber": "10",
+        "route": "Rue de la Paix",
+        "lat": 48.868,
+        "lng": 2.329
+      },
+      "restaurantTags": [
+        {
+          "value": "downtown"
+        }
+      ],
+      "brandRestaurantFamilies": [
+        {
+          "brandRestaurantFamilyId": 1
+        }
+      ],
+      "options": {
+        "ENABLE_ORDER_DETAIL_V2": {
+          "optionId": 11664,
+          "nameValue": "ENABLE_ORDER_DETAIL_V2",
+          "isActivated": true
+        }
+      },
+      "operationZone": null
+    }
+  }
+}

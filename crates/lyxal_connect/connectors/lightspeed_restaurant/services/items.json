@@ -1,0 +1,1732 @@
+{
+  "operations": [
+    {
+      "id": "allergen_list",
+      "effect": "read",
+      "scopes": [
+        "orders-api"
+      ],
+      "labels": {
+        "fr": "Lister les allergènes",
+        "en": "List allergens"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "i",
+          "allergens"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "locale_get",
+      "effect": "read",
+      "scopes": [
+        "orders-api"
+      ],
+      "labels": {
+        "fr": "Lire les langues de l'entreprise",
+        "en": "Get the business locales"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "i",
+          "locales",
+          "input.business_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "locale_update",
+      "effect": "write",
+      "scopes": [
+        "orders-api"
+      ],
+      "labels": {
+        "fr": "Modifier les langues de l'entreprise",
+        "en": "Update the business locales"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "i",
+          "locales",
+          "input.business_id"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rich_item_list",
+      "effect": "read",
+      "scopes": [
+        "orders-api"
+      ],
+      "labels": {
+        "fr": "Lister les fiches détaillées d'articles",
+        "en": "List rich items"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "i",
+          "richItem",
+          "input.business_id"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "start": 0,
+        "items": "/_embedded/richItemDtoList"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rich_item_search",
+      "effect": "read",
+      "scopes": [
+        "orders-api"
+      ],
+      "labels": {
+        "fr": "Rechercher des fiches détaillées par références",
+        "en": "Search rich items by SKUs"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 25
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "i",
+          "richItem",
+          "input.business_id",
+          "itemsBySkus"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rich_item_picture_spec_get",
+      "effect": "read",
+      "scopes": [
+        "orders-api"
+      ],
+      "labels": {
+        "fr": "Lire les formats d'image des fiches",
+        "en": "Get the rich item picture specifications"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "i",
+          "richItem",
+          "input.business_id",
+          "pictureSpec"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rich_item_get",
+      "effect": "read",
+      "scopes": [
+        "orders-api"
+      ],
+      "labels": {
+        "fr": "Lire la fiche détaillée d'un article",
+        "en": "Get a rich item"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "i",
+          "richItem",
+          "input.business_id",
+          "input.sku"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rich_item_replace",
+      "effect": "write",
+      "scopes": [
+        "orders-api"
+      ],
+      "labels": {
+        "fr": "Remplacer la fiche détaillée d'un article",
+        "en": "Replace a rich item"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_business_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          },
+          "allergen_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "descriptions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "localeCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 2,
+                                    "max_length": 7
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4000
+                                  }
+                                }
+                              ]
+                            },
+                            "displayName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "i",
+          "richItem",
+          "input.business_id",
+          "input.sku"
+        ],
+        "body": {
+          "json": {
+            "businessId": "input.body_business_id",
+            "sku": "input.body_sku",
+            "allergenCodes": "input.allergen_codes",
+            "descriptions": "input.descriptions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "rich_item_delete",
+      "effect": "write",
+      "scopes": [
+        "orders-api"
+      ],
+      "labels": {
+        "fr": "Supprimer la fiche détaillée d'un article",
+        "en": "Delete a rich item"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "i",
+          "richItem",
+          "input.business_id",
+          "input.sku"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "location_item_create",
+      "effect": "write",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Créer un article d'un établissement",
+        "en": "Create a business location item"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 180
+                }
+              }
+            ],
+            "required": true
+          },
+          "docket_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "barcodes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 64
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "accounting_group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cost_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "default_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "price_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AMOUNT",
+                    "PERCENT",
+                    "POSITIVE_OPEN_PRICE",
+                    "NEGATIVE_OPEN_PRICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sharing": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sharingType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "GLOBAL",
+                                "LOCAL",
+                                "SHARED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "businessLocationIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "menu_placements": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "screenId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "items",
+          "integration",
+          "v2",
+          "business-locations",
+          "input.business_location_id",
+          "items"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "docketName": "input.docket_name",
+            "sku": "input.sku",
+            "active": "input.active",
+            "barcodes": "input.barcodes",
+            "accountingGroupId": "input.accounting_group_id",
+            "costPrice": "input.cost_price",
+            "defaultPrice": "input.default_price",
+            "priceMode": "input.price_mode",
+            "sharing": "input.sharing",
+            "menuPlacements": "input.menu_placements"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "location_item_get",
+      "effect": "read",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Lire un article d'un établissement",
+        "en": "Get a business location item"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "items",
+          "integration",
+          "v2",
+          "business-locations",
+          "input.business_location_id",
+          "items",
+          "input.item_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "item_screens_add",
+      "effect": "write",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Ajouter un article à des écrans",
+        "en": "Add an item to screens"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "screen_placements": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "screenId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "items",
+          "integration",
+          "v2",
+          "business-locations",
+          "input.business_location_id",
+          "items",
+          "input.item_id",
+          "screens"
+        ],
+        "body": {
+          "json": {
+            "screenPlacements": "input.screen_placements"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "item_screen_add",
+      "effect": "write",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Ajouter un article à un écran",
+        "en": "Add an item to a screen"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "screen_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "items",
+          "integration",
+          "v2",
+          "business-locations",
+          "input.business_location_id",
+          "items",
+          "input.item_id",
+          "screens",
+          "input.screen_id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "menu_create",
+      "effect": "write",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Créer ou copier une carte",
+        "en": "Create or duplicate a menu"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".*\\S.*"
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_menu_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "items",
+          "integration",
+          "v2",
+          "business-locations",
+          "input.business_location_id",
+          "menus"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "sourceMenuId": "input.source_menu_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "menu_item_remove",
+      "effect": "write",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Retirer un article d'une carte",
+        "en": "Remove an item from a menu"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "menu_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "items",
+          "integration",
+          "v2",
+          "business-locations",
+          "input.business_location_id",
+          "menus",
+          "input.menu_id",
+          "items",
+          "input.item_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "menu_screen_item_remove",
+      "effect": "write",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Retirer un article d'un écran de carte",
+        "en": "Remove an item from a menu screen"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "menu_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "screen_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "items",
+          "integration",
+          "v2",
+          "business-locations",
+          "input.business_location_id",
+          "menus",
+          "input.menu_id",
+          "screens",
+          "input.screen_id",
+          "items",
+          "input.item_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "item_list",
+      "effect": "read",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Lister les articles",
+        "en": "List items"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 180
+                }
+              }
+            ]
+          },
+          "accounting_group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "item_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "items",
+          "v1",
+          "items"
+        ],
+        "query": {
+          "businessLocationId": "input.business_location_id",
+          "sku": "input.sku",
+          "name": "input.name",
+          "accountingGroupId": "input.accounting_group_id",
+          "itemIds": "input.item_ids",
+          "offset": "input.offset",
+          "amount": "input.amount"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.amount",
+        "items": ""
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "item_create",
+      "effect": "write",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Créer un article",
+        "en": "Create an item"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 180
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "docket_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "barcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "barcodes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 64
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "accounting_group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cost_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "default_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "price_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AMOUNT",
+                    "PERCENT",
+                    "POSITIVE_OPEN_PRICE",
+                    "NEGATIVE_OPEN_PRICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "items",
+          "v1",
+          "items"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "businessLocationId": "input.business_location_id",
+            "docketName": "input.docket_name",
+            "sku": "input.sku",
+            "active": "input.active",
+            "barcode": "input.barcode",
+            "barcodes": "input.barcodes",
+            "accountingGroupId": "input.accounting_group_id",
+            "costPrice": "input.cost_price",
+            "defaultPrice": "input.default_price",
+            "priceMode": "input.price_mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "item_get",
+      "effect": "read",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Lire un article",
+        "en": "Get an item"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "items",
+          "v1",
+          "items",
+          "input.id"
+        ],
+        "query": {
+          "businessLocationId": "input.business_location_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "item_update",
+      "effect": "write",
+      "scopes": [
+        "items"
+      ],
+      "labels": {
+        "fr": "Modifier un article",
+        "en": "Update an item"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 180
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "docket_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "barcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "barcodes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 64
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "accounting_group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cost_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "default_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "price_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AMOUNT",
+                    "PERCENT",
+                    "POSITIVE_OPEN_PRICE",
+                    "NEGATIVE_OPEN_PRICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "items",
+          "v1",
+          "items",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "businessLocationId": "input.business_location_id",
+            "docketName": "input.docket_name",
+            "sku": "input.sku",
+            "active": "input.active",
+            "barcode": "input.barcode",
+            "barcodes": "input.barcodes",
+            "accountingGroupId": "input.accounting_group_id",
+            "costPrice": "input.cost_price",
+            "defaultPrice": "input.default_price",
+            "priceMode": "input.price_mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

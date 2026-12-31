@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "table_layout_uuid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/table-layouts/0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "table_layout_succeed",
+      "message": "Table layout found.",
+      "data": {
+        "tableLayoutUuid": "f0e1d2c3-b4a5-6789-0fed-cba987654321",
+        "restaurantId": 200,
+        "name": "Ground Floor Layout",
+        "rooms": [
+          {
+            "roomId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "name": "Main Dining Hall",
+            "position": 0,
+            "tables": [
+              {
+                "tableId": "11112222-3333-4444-5555-666677778888",
+                "name": "T1",
+                "positionX": 100,
+                "positionY": 200,
+                "height": 80,
+                "width": 80
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "table_layout_succeed",
+    "message": "Table layout found.",
+    "data": {
+      "tableLayoutUuid": "f0e1d2c3-b4a5-6789-0fed-cba987654321",
+      "restaurantId": 200,
+      "name": "Ground Floor Layout",
+      "rooms": [
+        {
+          "roomId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "name": "Main Dining Hall",
+          "position": 0,
+          "tables": [
+            {
+              "tableId": "11112222-3333-4444-5555-666677778888",
+              "name": "T1",
+              "positionX": 100,
+              "positionY": 200,
+              "height": 80,
+              "width": 80
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

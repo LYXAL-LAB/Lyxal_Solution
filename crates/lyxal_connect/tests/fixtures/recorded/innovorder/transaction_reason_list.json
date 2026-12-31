@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/transaction_reasons",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "get_transaction_reasons_succeed",
+      "message": "Transaction reasons retrieved successfully.",
+      "data": [
+        {
+          "transactionReasonId": 3,
+          "code": "LOYALTY",
+          "label": "Loyalty adjustment",
+          "allowedDirection": "CREDIT",
+          "displayOrder": 3,
+          "isActive": true,
+          "createdAt": "2026-01-10T09:00:00.000Z",
+          "updatedAt": "2026-01-10T09:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "transaction_reasons": [
+      {
+        "transactionReasonId": 3,
+        "code": "LOYALTY",
+        "label": "Loyalty adjustment",
+        "allowedDirection": "CREDIT",
+        "displayOrder": 3,
+        "isActive": true,
+        "createdAt": "2026-01-10T09:00:00.000Z",
+        "updatedAt": "2026-01-10T09:00:00.000Z"
+      }
+    ]
+  }
+}
