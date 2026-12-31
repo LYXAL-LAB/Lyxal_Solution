@@ -1316,7 +1316,10 @@ Un objet qui part et revient laisse ses pierres tombales : c'est elles qui disen
 
 Mesuré avant le changement (`surreal` 3.3.4, vrai schéma, carnet et agenda de 10 000, 30 écritures, médiane) : une
 suppression 45 à 49 ms et la reprise d'un nom 38 à 46 ms sur RocksDB, contre 27 à 32 ms pour une autre écriture ;
-18 à 26 ms sur SurrealKV. La garde ne cherche plus de ligne à effacer là d'où part l'objet : un nom porté n'en a pas.
+18 à 26 ms sur SurrealKV. Après, avant et après rejoués en alternance sur la même machine chargée (contacts, RocksDB,
+deux passages au plus calme) : reprise d'un nom 26 ms contre 32 à 35 ; suppression 27 contre 29 à 31 ; création,
+modification, renommage et déplacement à 2 ms près. SurrealKV : aucun écart visible au-delà du bruit. La purge coûte comme
+avant 7 ms par ligne sur RocksDB, 2 à 3 sur SurrealKV. La garde ne cherche plus de ligne à effacer là d'où part l'objet : un nom porté n'en a pas.
 
 **Précision du CTO** : ces lignes sans nom suivent la même purge et la même borne `floor` que les autres ; une fiche reprise
 dix fois sous le même nom ne laisse donc que des lignes bornées par la purge.
@@ -1337,6 +1340,7 @@ qui ne l'a jamais reçu. Environ 20 caractères par carnet, 1 Kio pour 50.
 | fiche présente, arrivée depuis, avec une pierre tombale `create_seq` ≤ `base` < `seq` dans un carnet connu du compte | « modifiée » : elle a seulement changé de place. Sans `base` < `seq`, une fiche sortie du compte avant l'état du client puis revenue serait dite « modifiée » à qui ne l'a plus |
 | fiche présente, sinon | « créée » |
 | pierre tombale d'une fiche encore présente dans un carnet visible du compte | rien : la fiche est dite de l'autre côté |
+| objet qui n'est pas, ou plus, un événement (agendas) | jamais dit ; un événement qui devient une tâche ou une note laisse une pierre tombale sans nom, et repart d'un numéro d'arrivée neuf : « supprimé », puis « modifié » ou « créé » s'il redevient un événement |
 | pierre tombale, sinon | « supprimée » si l'une des pierres tombales de la fiche dans le compte dit que le client l'avait (`create_seq` ≤ numéro reçu, `seq` > `base`), rien sinon. Toutes, et non la seule de cette page : une fiche déplacée entre deux pages puis supprimée serait oubliée |
 
 **Carnets et agendas.** Leur état est la liste de leurs identifiants avec 8 caractères tirés de ce que la personne en
@@ -1441,7 +1445,23 @@ incomplète présentée comme complète.
 
 ### 16.8 Possibilités SurrealDB évaluées
 
-Essais sur `surreal` 3.3.4, RocksDB, tables réduites à ces champs, un carnet de 10 000 fiches parmi 20 000, quatre
+**Refait sur le vrai schéma** (20g-1 ; 50 carnets, deux de 10 000 ; médianes en ms, machine chargée ; contacts puis agendas) :
+
+| Lecture | RocksDB | SurrealKV |
+| :--- | :--- | :--- |
+| comptes de la personne | 14 à 19 ; 28 | 11 à 22 ; 13 |
+| changements, rien de neuf, 50 carnets | 20 à 23 ; 29 | 17 à 27 ; 20 |
+| le même, 2 carnets | 7 à 8 | non mesuré |
+| page de 500, client en retard | 168 à 172 ; 215 | 108 ; 83 |
+| page de 5 000, compte neuf | 206 à 238 ; 286 | 252 ; 182 |
+| 500 suppressions | 210 à 240 ; 237 | 98 ; 84 |
+| 500 par identifiant, sans texte puis avec | 57 et 70 ; 87 et 104 | 66 et 101 ; 61 et 75 |
+
+Dans une fermeture, `LIMIT` ne borne pas la lecture d'un index sur 3.3.4 : 135 ms pour 501 lignes d'un carnet de 10 000, contre 8 hors
+fermeture, même par une fonction appelée. La page lit donc entiers les carnets qui y tiennent à coup sûr, et hors
+fermeture le premier qui déborde.
+
+Premiers essais, sur `surreal` 3.3.4, RocksDB, tables réduites à ces champs, un carnet de 10 000 fiches parmi 20 000, quatre
 passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 
 | Possibilité | Décision proposée |
@@ -1501,6 +1521,10 @@ passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
   comparées à une lecture entière.
 * Une écriture qui compte puis crée prend le tour (`contacts_turn`, `calendar_turn`). Le 20g-1 n'en ajoute aucune.
 * Les essais CardDAV et CalDAV existants ne changent pas.
+
+* Reportés au 20g-2, avec leur premier appelant : la lecture Rust de `_card_find` et `_object_find`, `sort_order` et `default_at` des carnets.
+* Un carnet neuf dont la première page s'arrête sous `floor` fait tout relire une fois (`_SYNC_TOKEN_EXPIRED`) ; un identifiant
+  arrivé puis parti pendant une suite de pages peut être dit supprimé sans avoir été dit créé (RFC 8620 §5.2 : permis).
 
 Points incertains : la date du 20d dépend du lot 12 ; aucun logiciel tiers de contacts JMAP n'est encore choisi
 pour les essais réels ; un UID écrit au même instant dans deux carnets du compte peut passer deux fois, cas déjà toléré

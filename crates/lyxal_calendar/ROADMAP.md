@@ -10,7 +10,7 @@ dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de 
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP ; route HTTP pour allumer les rappels d'un agenda ; plan : [`implementation_plan.md`](implementation_plan.md) | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
+| 20 — JMAP agendas et contacts | méthodes JMAP (JSCalendar et synchronisation par identifiant sont faits) ; route HTTP pour allumer les rappels d'un agenda ; plan : [`implementation_plan.md`](implementation_plan.md) | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
 | 21 — Durcissement et conformité | Suites de conformité (CalDAVTester, `caldav-server-tester`, litmus), essais de charge, corrections | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
 
