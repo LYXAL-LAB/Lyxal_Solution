@@ -78,8 +78,10 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, l'`email_id` et le fil du message, pour `QRESYNC` et `Email/changes` |
 | `mail_thread` | Fils d'un compte vus par JMAP (sous-lot 12a) : voir « État actuel : synchronisation JMAP » |
 | `mail_upload` | Fichiers téléversés par JMAP et pas encore utilisés (sous-lot 12e) : voir « État actuel : JMAP en écriture » |
+| `mail_identity` | Identités d'envoi d'un compte (adresse fixe, nom, `reply_to`, `bcc`, deux signatures), automatiques ou créées par la personne (sous-lot 12f) : voir « État actuel : identités et envoi JMAP » |
+| `mail_submission_state` | Une fiche par compte : numéros d'état `identity` et `submission` (sous-lot 12f), à part de celui du compte pour que l'issue d'un envoi ne gêne ni les remises ni IMAP |
 | `mail_upload_account` | Une fiche par compte, écrite à chaque réservation d'un téléversement : deux réservations simultanées ne comptent jamais la même place |
-| `mail_submission`, `mail_queue_recipient`, `mail_queue_due`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
+| `mail_submission`, `mail_queue_recipient`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
 | `mail_domain_dns` | Publication DNS d'un domaine par `lyxal_infra` : voir « État actuel : publication DNS » |
 | `mail_search_doc` | Index plein texte (lot 9) : voir « État actuel : index plein texte » |
 | `mail_sieve_script`, `mail_sieve_seen` | Filtres Sieve (lot 10) : voir « État actuel : filtres Sieve » |
@@ -158,7 +160,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
 | Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
-| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes`, `mail_email_query`, `mail_email_query_changes`, `mail_search_account_resolve` ; écriture, session système : `mail_email_create`, `_update`, `_destroy`, `mail_jmap_mailbox_create`, `_update`, `_destroy`, `mail_upload_begin`, `_commit`, `_release`, `_open`, `_purge` (§ « État actuel : synchronisation JMAP », « JMAP en lecture », « recherche JMAP », « JMAP en écriture ») |
+| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes`, `mail_email_query`, `mail_email_query_changes`, `mail_search_account_resolve` ; écriture, session système : `mail_email_create`, `_update`, `_destroy`, `mail_jmap_mailbox_create`, `_update`, `_destroy`, `mail_upload_begin`, `_commit`, `_release`, `_open`, `_purge` ; envoi, session système : `mail_identity_list`, `_changes`, `_create`, `_update`, `_delete`, `mail_jmap_submission_list`, `_recipients`, `_changes`, `_query`, `_delete` (§ « État actuel : synchronisation JMAP », « JMAP en lecture », « recherche JMAP », « JMAP en écriture », « identités et envoi JMAP ») |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` ; quarantaine : `mail_quarantine_list`, `_release`, `_delete` (titulaire), `_summary` (administrateur) (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
@@ -1679,7 +1681,6 @@ réception (6f) s'appuient sur ces fonctions.
 | :--- | :--- |
 | `mail_submission` | Envoi `mail_submission:s<UUID v7 en hexadécimal>` : origine (`submission` : dépôt authentifié ; `module` : contrat public ; `forward` : transfert ; `dsn` : avis vers l'extérieur), compte et titulaire, expéditeur, adresses des champs d'en-tête contrôlées, adresse d'enveloppe et jeton de retour (unique, lisible du compte de service seulement), référence du module appelant, contenu (fichier chiffré `queue/<clé>.eml` du bucket `lyxal-mail`), préfixe (`DKIM-Signature`, compte de service seulement), demande d'avis (`RET`, `ENVID`), réception d'origine d'un transfert (`spf`, `envelope_dkim`), états `pending` → `queued` → `done`, destinataires ouverts, abandon, fin de vie (`expire_hours`) |
 | `mail_queue_recipient` | Destinataire en file `⟨<clé de l'envoi>_<10^3 + rang>⟩` : adresse, domaine, route locale, `NOTIFY`, `ORCPT`, état (`scheduled`, `running`, `delivered`, `relayed`, `failed`, `expired`, `canceled`, `bounced`), essais, échéance, bail et jeton de réservation (compte de service seulement), dernier résultat (étape, codes, texte assaini, serveur, TLS), retard, avis produits |
-| `mail_queue_due` | Échéancier par seconde `⟨<10^10 + seconde Unix>⟩` (E5, mesure du sous-lot 6d) : une fiche par seconde où des destinataires sont programmés, posée par l'événement des destinataires, jamais remise à jour ; les destinataires d'une seconde se lisent par l'index d'égalité `due_second` (calculé), les baux expirés par l'index `(state, locked_until)` ; secondes vides retirées par la maintenance, sautées d'ici là par la réservation ; fermé à l'écriture directe |
 | `mail_queue_destination` | Suspension d'une destination injoignable (5 min doublé, 2 h au plus) et échecs consécutifs |
 | `mail_dkim_key` | Fiche publique d'une clé DKIM (`rsa-sha256` 2 048 bits, `ed25519-sha256`) : sélecteur, `p=`, chemin du secret `mail/dkim/<domaine>/<sélecteur>` (compte de service seulement), `pending` → `active` ; `dns_state` : état de son enregistrement dans `lyxal_infra` |
 | `mail_send_counter` | Limites d'envoi : messages et destinataires d'un compte par jour UTC, messages des modules d'une organisation par heure, transferts par jour ; pris par l'événement de création d'un envoi, rendus à l'abandon, purgés |
@@ -1717,7 +1718,7 @@ même organisation, et au nom de la même personne, rend l'envoi déjà en file.
 | `fn::mail_submission_begin` | Dépôt pending : droit, expéditeur (une seule règle, `fn::mail_sender_allowed`, revérifiée par la garde), destinataires, taille, limites ; transfert ou avis : clé d'idempotence exigée, envoi déjà en file sous cette clé rendu tel quel (`queued`) | `mail.send`, `mail.relay` ou session système, `mail.worker` (transfert, avis, module au nom d'une personne) |
 | `fn::mail_submission_commit` | Fichier contrôlé, destinataires mis en file (route locale posée), une transaction | compte de service, session système ; `mail.relay` pour un module |
 | `fn::mail_submission_abort`, `_get`, `_cancel` | Abandon (compteurs rendus), lecture, annulation des destinataires en attente | titulaire, `mail.relay` (modules), compte de service ; jamais un administrateur |
-| `fn::mail_queue_claim` | Réservation par une plage bornée de l'échéancier : échus et baux expirés (reprise après un arrêt brutal, sans essai compté), destinations suspendues et domaines saturés écartés, jeton et bail | compte de service, session système |
+| `fn::mail_queue_claim` | Réservation dans l'ordre des échéances, par pages bornées de l'index `due_second` : échus et baux expirés (reprise après un arrêt brutal, sans essai compté), destinations suspendues et domaines saturés écartés, jeton et bail | compte de service, session système |
 | `fn::mail_queue_renew`, `_prepare`, `_complete`, `_fail`, `_release` | Bail renouvelé ; préparation à la première réservation (jeton de retour, préfixe, message illisible) ; remises, échecs (échéance suivante, retard une fois, expiration 4.4.7, suspension) ; rendu sans essai ; toujours sous la garde du jeton (`lost`, `MAIL_QUEUE_CLAIM_LOST`) | idem |
 | `fn::mail_queue_dsn_done`, `_stats`, `_purge` | Avis produits notés une fois ; mesures ; maintenance (fichiers des envois finis, envois de plus de 14 jours, dépôts abandonnés, jetons et compteurs échus) | idem |
 | `fn::mail_return_record` | Avis reçu sur une adresse de retour : chaque élément (`final_recipient`, `original_recipient`, `action`, `status`, `diagnostic`) désigne le destinataire de l'envoi dont l'adresse est l'adresse finale ou d'origine (casse ignorée) ; un échec d'un destinataire remis ou relayé → `bounced` ; les autres comptés | idem |
@@ -1740,55 +1741,41 @@ Banc : `tests/envoi.test.surql`, `file.test.surql`, `dkim.test.surql`, `retours.
 (droits d'expéditeur et usurpations, limites et compteurs, clôture, isolement des
 organisations et de l'administrateur, contrat des modules, réservation et garde du jeton,
 reprise d'un bail expiré, tentatives, retard, expiration, suspension, avis dus une fois,
-événements sans donnée personnelle, échéancier égal à la table, adresses de retour) ;
+événements sans donnée personnelle, clé de lecture de chaque destinataire programmé, adresses de retour) ;
 `tests/it/queue.rs` (wrappers, reprise d'un bail, contrat des modules appelé par le nom des
 fonctions sans type de `lyxal_mail`).
 
-**Mesure de la réservation** (binaire `surreal` 3.3.4, serveur en mémoire par HTTP, une
-requête par appel, session racine : chaque requête paie environ 22 ms d'authentification
-Basic, comprises dans les chiffres ; machine de développement à 4 cœurs partagés ; banc Python du
-sous-lot, file de 100 000 destinataires programmés le lendemain, puis 500 échus ; 20
-réservations rendues aussitôt). Avant (sous-lot 6c, une fiche de l'échéancier par destinataire,
-retirée à chaque réservation et à chaque résultat) : 1,8 ms par destinataire réservé, dont
-1,35 ms pour le `DELETE` ; 500 destinataires : médiane 908 ms, p95 1 073 ms ; même code relancé
-au sous-lot 6d dans une file de 10 000 : 500 en 944 ms (p95 1 031 ms), **50 en 120 ms (p95
-144 ms)**. Cause mesurée au sous-lot 6d : un `DELETE` coûte environ 1 ms dans une
-base de Lyxal OS quelle que soit la table, proportionnellement au nombre de tables définies (0,14
-ms avec 100 tables, 0,27 ms avec 100 tables à champs `REFERENCE`, 0,01 ms dans une base vide),
-même par lot (`DELETE` de 500 fiches en une instruction : même coût par fiche) ; un `UPDATE` ou
-un `CREATE` coûte environ 0,015 ms. Ces chiffres sont ceux du moteur en mémoire : sur disque,
-un `DELETE` coûte 10 à 33 ms (RocksDB) ou 3,5 à 10 ms (SurrealKV). Choix (voies du plan comparées, `ROADMAP.md`) :
+**Mesure de la réservation** (binaire `surreal` 3.3.4 par HTTP, une requête par appel, environ
+25 ms d'authentification comprises dans les réservations ; machine de développement partagée).
+La réservation lit l'index d'un seul champ `due_second` (seconde Unix de l'échéance, calculée,
+absente hors de l'état `scheduled`) : nommé par `WITH INDEX`, entre deux bornes et sans
+`ORDER BY`, SurrealDB 3.3.4 y arrête une lecture à `LIMIT` et rend les secondes dans l'ordre ; les
+destinataires d'une page sont ensuite triés par échéance, la dernière seconde d'une page pleine étant
+relue entière. Aucune fiche d'échéancier n'est tenue ni retirée : un `DELETE` coûte de 10 à 33 ms
+sur RocksDB. Un domaine trouvé suspendu dans une page n'est plus rendu dans les suivantes.
 
-* **index seul** (repli du plan) écarté tel quel : dans une fonction, SurrealDB 3.3.4 n'applique
-  pas `LIMIT` au parcours d'un index (constat P1, confirmé : 20 000 échus lus pour en rendre 500,
-  65 ms de plus ; `LIMIT` n'arrête le parcours que si l'index est
-  nommé par `WITH INDEX`, porte un seul champ et que la requête n'a pas d'`ORDER BY`) et ne borne une lecture d'index par dates que d'un côté (l'autre borne est un
-  filtre : avec 100 000 programmés plus tard, toute la fin de l'index est parcourue) ; une borne
-  exactement à la seconde ronde ne rendait même aucune ligne dans une fonction ;
-* **fiches réutilisées** : impossible pour une clé qui porte l'instant (l'identifiant d'une fiche
-  ne change pas) ; garder les fiches périmées et les purger plus tard reporterait le même
-  `DELETE` (environ 2 par destinataire envoyé) sur la maintenance ;
-* **retenu : échéancier par seconde** (fiches jamais retirées à la réservation, plage
-  d'identifiants bornée qui respecte `LIMIT`) + **égalité d'index** sur un entier calculé
-  (`due_second`) pour les destinataires d'une seconde + **lots plus petits** (50 par
-  réservation, réglage `outbound.claim_batch`, plusieurs lectures au fil de l'envoi). Le `DELETE`
-  ne reste qu'une fois par seconde passée et vide, à la maintenance seule. Chaque page de la
-  réservation part de la première seconde non vide : avec 0, 100, 900 ou 3 000 secondes vides en
-  tête, 20 destinataires se réservent en 44, 44, 45 et 48 ms (RocksDB, base de l'hôte, dont
-  environ 25 ms d'authentification).
+| Lecture seule, 100 destinataires demandés | RocksDB | SurrealKV |
+| :--- | :--- | :--- |
+| 1 800 échus sur quinze minutes | 39 ms | 49 ms |
+| 1 800 échus écartés (domaine exclu, destination suspendue) devant 700 autres | 105 ms | 69 ms |
+| 1 300 échus dans deux secondes | 62 ms | 63 ms |
+| rien d'échu, après 5 600 destinataires passés | 11 ms | 7 ms |
 
-Après (même banc, secondes vides du chargement retirées par la maintenance comme en service) :
-500 destinataires parmi 100 000 : médiane 241 ms, p95 253 ms (4 fois moins) ; **50 destinataires :
-médiane 58 ms, p95 72 ms**, soit environ 36 ms et 0,45 ms par destinataire réservé, hors
-authentification. Le reste est le coût d'un `UPDATE` d'un destinataire avec ses gardes et ses
-quatre événements (0,2 ms sans aucun événement, mesure isolée). Objectif retenu par le CTO :
-**0,5 ms par destinataire réservé au plus** (500 en 250 ms environ, soit 2 000 destinataires par
-seconde et par nœud), **tenu** ; les 20 ms pour 500 du plan supposaient moins de 0,04 ms par
-destinataire, sous le coût d'un `UPDATE` seul dans une fonction de SurrealDB 3.3.4. Les écritures des
-résultats (`_complete`, `_fail`) ne paient plus de `DELETE` non plus (1,35 ms de moins par
-destinataire envoyé). Base embarquée dans un binaire d'essai non optimisé (`tests/it/outbound.rs`,
-`measure_claim_in_a_large_queue`, 10 000 en attente) : 50 en 80 ms, 500 en 641 ms (moteur
-SurrealDB compilé sans optimisation : non représentatif).
+| Réservation, 5 passes, base complète de l'hôte (150 tables) | RocksDB | SurrealKV |
+| :--- | :--- | :--- |
+| 20 destinataires, aucune seconde déjà vidée devant | 73 ms | 54 ms |
+| 20 destinataires, derrière 900 secondes vidées | 68 ms | 78 ms |
+| 20 destinataires, derrière 3 000 secondes vidées | 62 ms | 60 ms |
+| 50 destinataires, dans une file de 20 000 à venir | 97 ms | 78 ms |
+| 500 destinataires, dans la même file | 358 ms | 298 ms |
+| 50 destinataires, derrière 17 000 échus vers une destination suspendue | 325 ms | 362 ms |
+
+Un `UPDATE` d'un destinataire avec ses gardes et ses quatre événements fait l'essentiel d'une
+réservation (0,2 ms sans aucun événement, mesure isolée). Objectif retenu par le CTO :
+**0,5 ms par destinataire réservé au plus**, soit 2 000 destinataires par seconde et par nœud. Mesuré
+ici à 0,67 ms par lot de 500 (333 ms hors authentification) sur une machine déjà chargée au-delà de
+ses 4 cœurs : à remesurer sur une machine au repos. Les écritures des résultats (`_complete`,
+`_fail`) ne font aucun `DELETE`.
 
 ## État actuel : worker d'envoi (sous-lot 6d du lot 6)
 
@@ -1797,7 +1784,7 @@ Décisions E2 à E13, E18, E22, E24, E28. Rust : `src/outbound/`, `src/dkim.rs`,
 
 | Élément | Rôle |
 | :--- | :--- |
-| `OutboundDispatcher` | Worker `lyxal_mail:mail.outbound` (criticité `Required`), un par nœud : réservation par lots de `claim_batch` (50), domaines saturés du nœud écartés ; préparation des envois pas encore préparés ; groupes (envoi, destination) de `recipients_per_transaction` au plus, un envoi par groupe dans le `JoinSet` du worker ; résultat écrit **après chaque transaction** ; avis dus produits ; bail renouvelé toutes les 2 minutes ; lecture de la file toutes les secondes (5 s après une lecture vide), réveil immédiat par `waker()` ; arrêt propre : envois drainés (`drain_timeout`), destinataires non écrits rendus sans essai compté, connexions closes par `QUIT` ; arrêt brutal : baux expirés repris par la réservation suivante |
+| `OutboundDispatcher` | Worker `lyxal_mail:mail.outbound` (criticité `Required`), un par nœud : réservation par lots de `claim_batch` (50), domaines saturés du nœud écartés ; préparation des envois pas encore préparés ; groupes (envoi, destination) de `recipients_per_transaction` au plus, un envoi par groupe dans le `JoinSet` du worker ; résultat écrit **après chaque transaction** ; avis dus produits ; bail renouvelé toutes les 2 minutes ; lecture de la file toutes les secondes (5 s après une lecture vide), réveil immédiat par `waker()` ; arrêt propre : envois drainés (`drain_timeout`), destinataires non envoyés rendus sans essai compté, connexions closes par `QUIT` ; arrêt brutal : baux expirés repris par la réservation suivante ; base injoignable : « Résultat d'un envoi et panne de la base » |
 | `Preparer` | À la première réservation, sous la garde du jeton : fichier lu en flux (empreinte du corps `relaxed`), en-tête contrôlé (un `From`, adresses égales à celles du dépôt, sinon message illisible `5.6.0`), `Message-ID` et `Date` ajoutés s'ils manquent, signatures DKIM des domaines d'auteur (2 au plus), jeton de retour (`OsRng`), préfixe rangé par `fn::mail_queue_prepare` |
 | `MxPlan` | MX du résolveur du nœud, triés et mélangés entre préférences égales, 5 MX et 2 adresses par MX, IPv4 puis IPv6 ; MX implicite ; MX nul `5.1.10` et domaine inexistant `5.1.2` définitifs ; panne DNS réessayée ; adresses privées, réservées et du nœud refusées hors essais (`4.4.4`, réessayé) |
 | `SmtpConnection` | Accueil, `EHLO` (repli `HELO`), `STARTTLS` opportuniste puis nouvel `EHLO` (une reconnexion en clair après une poignée de main ratée), `AUTH PLAIN` du relais, `PIPELINING` (sinon une commande à la fois), `SIZE`, 8 bits et `SMTPUTF8` contrôlés avant l'envoi (`5.3.4`, `5.6.3`, `5.6.7`), paramètres DSN transmis si `DSN` est annoncé, délais de la RFC 5321 §4.5.3.2, contenu bourré au fil de sa lecture (préfixe puis fichier déchiffré), arrêt avant le `.` final sur un segment altéré |
@@ -1808,12 +1795,36 @@ Décisions E2 à E13, E18, E22, E24, E28. Rust : `src/outbound/`, `src/dkim.rs`,
 | `DsnComposer` | Avis des dépôts authentifiés déposés dans la boîte de réception du compte expéditeur (`MAILER-DAEMON@<smtp.hostname>`, déterministe : une reprise ne fait pas de doublon) ; avis d'un transfert **mis en file** vers l'adresse d'enveloppe d'origine (envoi d'origine `dsn`, `MAIL FROM:<>`), seulement si elle était authentifiée à la réception (SPF `pass` sur `MAIL FROM`, ou DKIM `d=` de son domaine ou de son domaine d'organisation : `fn::mail_queue_dsn_wanted`) ; puis notés (`fn::mail_queue_dsn_done`) ; rien pour un module ; compte sans boîte ou adresse refusée par la file : aucun avis, compté |
 | `OutboundMetrics`, sonde | Compteurs nommés sans adresse ni domaine (`/metrics` de l'hôte) ; sonde « dégradé » si l'échéance la plus ancienne a plus de 15 minutes de retard, si une clé DKIM attend sa publication depuis plus de 24 heures, ou si un contenu a été illisible dans l'heure |
 
+**Résultat d'un envoi et panne de la base.** Quand le serveur distant a répondu, le message est
+parti : si la base ne prend pas le résultat (coupée, sans réponse après 30 s, conflit qui dure), le
+travail d'envoi le garde en mémoire et le réécrit après 250 ms, puis en doublant jusqu'à 10 s, sans
+limite de durée. Aucun nœud ne renvoie un message dont il connaît le résultat :
+
+* mémoire : ces travaux comptent dans `max_connections` (au plus `recipients_per_transaction`
+  résultats chacun) ; quand tous attendent, plus rien n'est réservé ;
+* bail : renouvelé dès que la base répond. Tant qu'il ne l'est pas, le nœud ne réserve rien. Un bail
+  échu que personne n'a repris reste tenu par son jeton : le résultat est encore écrit. Repris par un
+  autre nœud, il est perdu, et la perte est comptée (`recipients_lost`) et journalisée ;
+* arrêt propre : les résultats sont réécrits aussitôt, dans le délai `drain_timeout`. Ceux que la base
+  refuse encore ne sont pas rendus à la file, et leur nombre est journalisé en erreur ;
+* refus définitif (contrôle, garde, permission), rendu trois fois : le lot est repris un destinataire
+  à la fois, puis le fautif est réécrit sous une forme réduite (état et code, sans texte ni nom du
+  serveur distant). Refusé encore, il est mis de côté : erreur au journal avec son seul code, place
+  rendue, bail renouvelé et nouvel essai à chaque renouvellement et à l'arrêt propre. Le nœud ne
+  renvoie jamais le message ; au-delà de 10 000 résultats mis de côté, il ne réserve plus rien ;
+* mesures `results_waiting` (lots en attente), `results_aside` (mis de côté) et `results_refused`
+  (total) ; sonde à « dégradé » tant que l'une des deux premières n'est pas nulle.
+
+**Limite (SMTP livre au moins une fois).** Un message peut partir deux fois si le nœud s'arrête
+pendant la panne, brutalement ou au bout de `drain_timeout`, s'il s'arrête avec un résultat mis de
+côté que la base refuse toujours, ou si la panne dure plus que le bail et
+qu'un autre nœud retrouve la base le premier.
+
 Journal (décision E28) : une ligne par transaction (envoi, nombre de destinataires, destination
 désignée par une empreinte BLAKE3 de 12 caractères, sauf `log_recipient_domain = "full"`, route,
-étape, durée), sans adresse ni contenu. Changements de 6c faits ici : échéancier par seconde (voir
-ci-dessus), `iprev` `none` accepté pour une remise sans réseau (route locale, avis),
-`created_at` rendu par `fn::mail_dkim_pending` (sonde), `seconds` rendu par
-`fn::mail_queue_purge`, `not_before` de `fn::mail_queue_release` jamais dans le passé.
+étape, durée), sans adresse ni contenu. `iprev` `none` est accepté pour une
+remise sans réseau (route locale, avis) ; `not_before` de `fn::mail_queue_release` n'est jamais dans
+le passé.
 
 Essais : `tests/it/outbound.rs` contre un faux MX scripté sur une socket locale (envoi signé
 vérifié par notre vérificateur, en-tête sur-signé ajouté → `fail`, `PIPELINING`, STARTTLS et
@@ -1948,7 +1959,7 @@ limites : [`lyxal-groupware`](../../apps/lyxal-groupware/README.md), §4 terdeci
 | Méthodes | Particularités |
 | :--- | :--- |
 | `Core/echo` | |
-| `Mailbox/get`, `/changes` | `updatedProperties` quand seuls les compteurs ont changé ; `myRights` : tout, sauf renommer et supprimer un dossier à rôle, et envoyer (12f) |
+| `Mailbox/get`, `/changes` | `updatedProperties` quand seuls les compteurs ont changé ; `myRights` : tout, sauf renommer et supprimer un dossier à rôle |
 | `Thread/get`, `/changes` | messages visibles, du plus ancien au plus récent |
 | `Email/get`, `/changes` | toutes les propriétés, dont `header:…`, corps et aperçu |
 | `Email/parse` | message joint, encodé ou non, ou message entier |
@@ -2059,7 +2070,7 @@ froid manque son objectif ; une boîte de 100 000 messages n'a pas été mesuré
 
 ## État actuel : JMAP en écriture (sous-lot 12e du lot 12)
 
-Un logiciel téléverse, écrit un brouillon, range, étiquette et supprime. Pas encore d'envoi.
+Un logiciel téléverse, écrit un brouillon, range, étiquette et supprime ; l'envoi est à la section suivante.
 
 | Méthodes | Particularités |
 | :--- | :--- |
@@ -2124,6 +2135,65 @@ mais SurrealDB sur disque (RocksDB) et boîte de 2 000 messages, une seule passe
 
 Ranger et supprimer sont lents pour tous les protocoles : voir « Suppressions lentes de SurrealDB »
 dans la [`ROADMAP.md`](ROADMAP.md).
+
+## État actuel : identités et envoi JMAP (sous-lot 12f du lot 12)
+
+Un logiciel envoie un message rangé, tout de suite ou plus tard, suit son sort et l'annule.
+Méthodes et capacité `submission` : seulement avec la permission `mail.send`.
+
+| Méthodes | Particularités |
+| :--- | :--- |
+| `Identity/get`, `/changes`, `/set` | une identité automatique par adresse permise (compte, alias qui le nomme dans `senders`), qu'on règle sans pouvoir la supprimer ; 50 autres au plus ; une adresse retirée emporte les siennes |
+| `EmailSubmission/get`, `/changes`, `/query`, `/queryChanges` | envois faits par JMAP, jusqu'à 14 jours après leur fin ; 10 000 au plus par requête ; `dsnBlobIds` toujours vide ; `queryChanges` toujours refusé (`cannotCalculateChanges`) |
+| `EmailSubmission/set` | envoi, annulation, retrait de l'historique (l'envoi continue) ; `onSuccessUpdateEmail`, `onSuccessDestroyEmail` ajoutent la réponse d'un `Email/set` |
+
+* **Mêmes contrôles que les ports 587 et 465** (`submission::submit`) : un seul `From`, adresses
+  permises, antivirus, limites et compteurs. `From` doit en plus contenir l'adresse de l'identité.
+  Le message mis en file est une copie sans `Bcc` ; celle rangée chez la personne le garde.
+* **Paramètres d'enveloppe** : `HOLDFOR`, `HOLDUNTIL`, `RET`, `ENVID`, `SMTPUTF8`, `BODY`, `SIZE`,
+  `REQUIRETLS` ; `NOTIFY`, `ORCPT`. Tout autre est refusé, jamais ignoré.
+* **Départ différé** : 30 jours au plus, 100 envois en attente par compte. Compte, organisation,
+  identité et droit d'expéditeur sont relus au départ ; s'il en manque un, compte suspendu compris,
+  l'envoi échoue (`5.7.1`) et la personne reçoit l'avis habituel. Un avis rappelle la demande
+  (`Future-Release-Request`).
+* **Annulation** tout ou rien. `undoStatus: "pending"` et la réussite de l'annulation reposent sur la
+  même fonction, `fn::mail_submission_undo` : l'envoi n'est pas encore préparé. Réglage
+  d'organisation `send_undo_seconds` (0 à 120, 0 par défaut) : délai avant le premier essai.
+* **Coupure.** L'identifiant de l'envoi est connu avant la mise en file : le serveur le relit et ne
+  refait jamais un envoi. Coupé avant le rangement, le brouillon reste en place et l'envoi se lit par
+  `EmailSubmission/get`. Si personne ne sait : `serverPartialFail`.
+* **Droit retiré en cours de session** : `forbiddenToSend` ; l'historique reste lisible.
+* **Isolation.** Email et identité doivent être du compte contrôlé ; ceux d'autrui répondent comme
+  absents (`invalidProperties`). L'administrateur ne lit aucun envoi.
+* **Mémoire** prise avant la lecture du message (taille connue de la base) et avant celle des
+  destinataires. **Mesures** : envois, différés, annulations, refus par type ; jamais d'adresse, de
+  sujet ni de réponse d'un serveur.
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_identity_list`, `_changes` | identités du compte, changements et état |
+| `fn::mail_identity_create`, `_update`, `_delete` | `{ account, if_state?, … }` → `{ identity, old_state, new_state }` |
+| `fn::mail_jmap_submission_list`, `_recipients` | envois, puis leurs destinataires (5 000 par appel) |
+| `fn::mail_jmap_submission_changes`, `_query`, `_delete` | changements ; critères et clés de tri ; retrait de l'historique |
+| `fn::mail_submission_begin` (`jmap`), `_commit` (`if_state`), `_cancel` | dépôt, mise en file et annulation communs à tous les envois |
+
+**Rust.** `lyxal_mail::jmap::{identity, submission, metrics}`, `lyxal_mail::submission::submit`.
+
+**Essais.** `tests/jmap_envoi.test.surql`, `tests/identites.test.surql` ; `tests/it/jmap_submission.rs`
+(vrai worker et serveur de destination, dont coupures à chaque étape et suite tirée au hasard tenue par
+`/changes`) ; `jmap_submission.rs` de l'hôte, en HTTPS, entre deux personnes.
+
+**Mesures** (`jmap_submission_measures`, 30 décembre 2026, serveur SurrealDB sur la même machine,
+essais compilés sans optimisation ; médianes) :
+
+| Mesure | RocksDB | SurrealKV |
+| :--- | ---: | ---: |
+| Envoi d'un message de 10 Kio | 142 ms | 123 ms |
+| Envoi d'un message de 25 Mio | 6,1 s | 5,5 s |
+| Annulation | 34 ms | 28 ms |
+| 50 envois simultanés d'un compte, jusqu'au dernier résultat écrit | 4,8 s | 3,9 s |
+| `EmailSubmission/get`, 500 envois | 277 ms | 296 ms |
+| `EmailSubmission/query`, 500 envois | 28 ms | 36 ms |
 
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 

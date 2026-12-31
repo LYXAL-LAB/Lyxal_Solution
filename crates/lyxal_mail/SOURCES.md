@@ -296,12 +296,6 @@ aucun code n'est copié. Modèles :
 | `dsn/mod.rs` : avis groupés par envoi, une fois par destinataire | Mox | `b32f0de` | MIT | `queue/dsn.go` | modèle |
 | `dsn/bounce.rs`, `smtp/session/returns.rs` : avis reçu relié à son envoi par l'identifiant porté dans l'adresse d'enveloppe ; refus des avis à expéditeur vide vers une adresse ordinaire | Mox ; brouillon BATV (`draft-levine-smtp-batv`, idée seulement) | `b32f0de` | MIT | `queue/queue.go` (`FromID`) | modèle (sous-lot 6f ; jeton tiré au hasard et rangé en base, sans HMAC : décision E20) |
 
-### 3.5. Échéancier de la file (mesure du sous-lot 6d)
-
-`schema/14_mail_queue_due.surql` range une fiche par **seconde** programmée (au lieu d'une fiche
-par destinataire, sous-lot 6c) : écrit pour Lyxal, sans modèle extérieur ; raison et mesures dans
-le `README.md` (« Mesure de la réservation »).
-
 ### 3.6. Sous-lot 8c : session IMAP (`src/imap/`, `src/login.rs`)
 
 | Fichier Lyxal | Nature | Source |

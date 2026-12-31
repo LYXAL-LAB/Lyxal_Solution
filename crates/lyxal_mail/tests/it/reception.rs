@@ -76,6 +76,7 @@ fn received(account: &str, tenant: &str, message: Bytes, key: String) -> Receive
         reception: reception(),
         terms: None,
         learn: None,
+        notice: false,
     }
 }
 
@@ -519,6 +520,7 @@ async fn prepared_item(bench: &Bench, person: &Person, id: &str, subject: String
             account: person.account.clone(),
             size: message.len() as i64,
             delivery_key: key.clone(),
+            notice: false,
         })
         .await
         .expect("ouverture");
@@ -599,9 +601,9 @@ async fn an_item_outside_the_schema_fails_alone_when_its_batch_is_replayed() {
     let other = prepared_item(&bench, &jean, "schema-3", "Sujet".to_string()).await;
     let queue = AccountQueue::new(bench.system.clone());
     let (one, two, three) = tokio::join!(
-        queue.commit(&jean.account, good),
-        queue.commit(&jean.account, outside),
-        queue.commit(&jean.account, other),
+        queue.commit(&jean.account, good, false),
+        queue.commit(&jean.account, outside, false),
+        queue.commit(&jean.account, other, false),
     );
     assert_eq!(one.as_ref().ok().and_then(first_uid), Some(2));
     assert_eq!(three.as_ref().ok().and_then(first_uid), Some(3));

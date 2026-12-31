@@ -341,6 +341,7 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
             idempotency_key: None,
             require_tls: None,
             tls_required_no: None,
+            jmap: None,
         })
         .await
         .unwrap();
@@ -367,6 +368,7 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
         .submission_commit(SubmissionCommitParams {
             submission: reserved.submission.to_sql(),
             object,
+            if_state: None,
         })
         .await
         .unwrap();

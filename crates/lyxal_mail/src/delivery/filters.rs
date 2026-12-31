@@ -87,7 +87,12 @@ pub(crate) async fn deliver(
 ) -> MailResult<DeliveryOutcome> {
     let ingest = input.ingest;
     let reserved = match ingest
-        .reserve(&delivery.account, &delivery.raw, &delivery.delivery_key)
+        .reserve(
+            &delivery.account,
+            &delivery.raw,
+            &delivery.delivery_key,
+            delivery.notice,
+        )
         .await?
     {
         Reservation::Duplicate { messages, rejected } => {
@@ -194,6 +199,7 @@ pub(crate) async fn deliver(
                 reception: delivery.reception.clone(),
                 terms: None,
                 learn: None,
+                notice: false,
             })
             .await?;
         if let DeliveryOutcome::Delivered { messages } = outcome {
@@ -294,6 +300,7 @@ async fn redirect(
         idempotency_key: Some(key),
         require_tls: Some(input.require_tls),
         tls_required_no: None,
+        jmap: None,
     };
     queue(input, params, content).await
 }
@@ -332,6 +339,7 @@ async fn vacation(
         idempotency_key: Some(key.clone()),
         require_tls: Some(input.require_tls),
         tls_required_no: None,
+        jmap: None,
     };
     let first = params(&content, header_from.clone());
     match submit(input, first, content.clone()).await {

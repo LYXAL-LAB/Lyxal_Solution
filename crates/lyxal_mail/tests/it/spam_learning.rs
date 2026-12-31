@@ -119,6 +119,7 @@ pub(crate) async fn deposit(
             ),
             terms: None,
             learn: None,
+            notice: false,
         })
         .await
         .expect("remise");

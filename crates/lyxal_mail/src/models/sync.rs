@@ -32,6 +32,8 @@ pub struct AccountScope {
     pub name: Option<String>,
     /// Taille d'un message au plus, en octets.
     pub max_message_bytes: i64,
+    /// La personne a le droit d'envoyer (`mail.send`).
+    pub may_send: bool,
 }
 
 /// États JMAP d'un compte : numéro de modification du dernier changement de chaque type.
@@ -45,6 +47,10 @@ pub struct JmapStates {
     pub thread: i64,
     /// Messages remis (`EmailDelivery`).
     pub delivery: i64,
+    /// Identités d'envoi (`Identity`).
+    pub identity: i64,
+    /// Envois (`EmailSubmission`).
+    pub submission: i64,
 }
 
 /// Point d'une synchronisation : tout est rendu jusqu'à `state`, et le client tenait `base`

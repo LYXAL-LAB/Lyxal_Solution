@@ -28,14 +28,12 @@ use axum::response::{IntoResponse, Response};
 use error::JmapError;
 use futures::StreamExt;
 use lyxal_auth::services::AppProtocol;
-use lyxal_mail::content::MailContent;
 use lyxal_mail::jmap::service::{
     request_weight, CoreLimits, JmapServer, JmapUrls, Meter, Request as JmapRequest, RequestError,
 };
-use lyxal_mail::jmap::{Download, MailJmap};
+use lyxal_mail::jmap::{Download, MailJmap, MailParts};
 use lyxal_mail::login::MAILBOX_PERMISSION;
 use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget, MemoryClass};
-use lyxal_mail::{MailIngest, MailStore, SearchIndex};
 use lyxal_surreal::SurrealPool;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -74,15 +72,6 @@ pub(crate) struct JmapSite {
     /// Places de téléversement de chaque compte.
     uploads: Arc<AccountLimits>,
     metrics: Arc<WebMetrics>,
-}
-
-/// Courrier du nœud, sous la session système de l'hôte.
-pub(crate) struct MailParts {
-    pub(crate) store: MailStore,
-    pub(crate) content: MailContent,
-    pub(crate) ingest: MailIngest,
-    /// Index plein texte.
-    pub(crate) search: Option<SearchIndex>,
 }
 
 /// Ce qui est servi à une adresse.
@@ -166,14 +155,7 @@ impl JmapSite {
             max_concurrent_requests: section.concurrent_requests_per_account.into(),
             ..CoreLimits::default()
         };
-        let mail = MailJmap::new(
-            parts.store,
-            parts.content,
-            parts.ingest,
-            budget.clone(),
-            parts.search,
-            limits,
-        );
+        let mail = MailJmap::new(parts, budget.clone(), limits);
         let base = format!("https://{host}");
         let urls = JmapUrls {
             api: format!("{base}{API}"),
@@ -217,7 +199,9 @@ impl JmapSite {
 
     /// Mesures.
     pub(crate) fn snapshot(&self) -> BTreeMap<String, u64> {
-        self.metrics.snapshot()
+        let mut values = self.metrics.snapshot();
+        values.extend(self.mail.snapshot());
+        values
     }
 
     /// Réponse à une requête en HTTPS pour ce site.

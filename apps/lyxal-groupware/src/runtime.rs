@@ -10,7 +10,7 @@
 use crate::config::GroupwareConfig;
 use crate::dav::{DavService, DavSite, ImportWorker};
 use crate::error::GroupwareError;
-use crate::jmap::{JmapSite, MailParts};
+use crate::jmap::JmapSite;
 use crate::modules;
 use crate::net::bind::BoundListener;
 use crate::net::certificates::Certificates;
@@ -18,6 +18,7 @@ use crate::net::https::{HttpsSockets, HttpsWorker, Sites};
 use crate::net::{MailNet, PolicyService};
 use crate::services::{self, MailHost};
 use lyxal_host::database::Database;
+use lyxal_mail::jmap::MailParts;
 use lyxal_mail::net::{MailProtocol, MemoryBudget, SessionHandler};
 use lyxal_runtime::lock::SurrealInstallationLeaseManager;
 use lyxal_runtime::{
@@ -299,6 +300,12 @@ fn https_worker(
                 content: host.content.clone(),
                 ingest: host.ingest.clone(),
                 search: host.search.clone(),
+                scanner: host.scanner.clone(),
+                hostname: config
+                    .smtp
+                    .hostname
+                    .clone()
+                    .unwrap_or_else(|| name.to_owned()),
             },
         );
         Some(Arc::new(site))

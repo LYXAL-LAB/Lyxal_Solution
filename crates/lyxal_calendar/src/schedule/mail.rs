@@ -231,6 +231,7 @@ impl InvitationMail {
             idempotency_key: Some(lyxal_crypto::hash::blake3_hex(reference.as_bytes())),
             require_tls: None,
             tls_required_no: None,
+            jmap: None,
         };
         let queued = self.ingest.queue_submission(&self.system, params, raw);
         queued.await?;

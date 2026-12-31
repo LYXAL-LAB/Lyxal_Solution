@@ -40,8 +40,8 @@ use crate::models::{
     QueuePrepareParams, QueuePrepared, QueuePurgeParams, QueuePurged, QueueReleaseParams,
     QueueReleased, QueueRenewParams, QueueRenewed, QueueStats, QueueStatsParams,
     ReturnRecordParams, ReturnRecorded, SenderCheck, SenderCheckParams, Submission,
-    SubmissionBeginParams, SubmissionCanceled, SubmissionCommitParams, SubmissionQueued,
-    SubmissionRefParams, SubmissionReleased, SubmissionReservation,
+    SubmissionBeginParams, SubmissionCancelParams, SubmissionCanceled, SubmissionCommitParams,
+    SubmissionQueued, SubmissionRefParams, SubmissionReleased, SubmissionReservation,
 };
 use crate::models::{
     DmarcRowsParams, DmarcTallyFlushParams, EmittedRows, ReportCloseParams, ReportClosed,
@@ -56,6 +56,12 @@ use crate::models::{
     JmapMailboxDestroyed, JmapMailboxUpdateParams, JmapMailboxUpdated, UploadBeginParams,
     UploadCommitParams, UploadOpenParams, UploadReleaseParams, UploadReleased, UploadReservation,
     UploadRows, UploadStored, UploadsPurged,
+};
+use crate::models::{
+    IdentityCreateParams, IdentityDeleteParams, IdentityListParams, IdentityRows,
+    IdentityUpdateParams, IdentityWritten, JmapRecipientsPage, JmapRecipientsParams,
+    JmapSubmissionDeleteParams, JmapSubmissionListParams, JmapSubmissionQuery, JmapSubmissions,
+    SendingDestroyed,
 };
 use crate::models::{KeyResealList, KeyResealListParams, KeyResealParams, KeyResealed};
 use crate::models::{
@@ -613,7 +619,10 @@ impl MailStore {
     }
 
     /// `fn::mail_submission_cancel` : destinataires en attente annulés.
-    pub async fn submission_cancel(&self, params: SubmissionRefParams) -> Call<SubmissionCanceled> {
+    pub async fn submission_cancel(
+        &self,
+        params: SubmissionCancelParams,
+    ) -> Call<SubmissionCanceled> {
         self.call_fn("mail_submission_cancel", params).await
     }
 
@@ -1000,5 +1009,68 @@ impl MailStore {
         params: JmapMailboxDestroyParams,
     ) -> Call<JmapMailboxDestroyed> {
         self.call_fn("mail_jmap_mailbox_destroy", params).await
+    }
+
+    /// `fn::mail_identity_list` : identités d'envoi d'un compte.
+    pub async fn identity_list(&self, params: IdentityListParams) -> Call<IdentityRows> {
+        self.call_fn("mail_identity_list", params).await
+    }
+
+    /// `fn::mail_identity_changes` : identités changées depuis un état.
+    pub async fn identity_changes(&self, params: JmapChangesParams) -> Call<JmapChanges> {
+        self.call_fn("mail_identity_changes", params).await
+    }
+
+    /// `fn::mail_identity_create` : crée une identité.
+    pub async fn identity_create(&self, params: IdentityCreateParams) -> Call<IdentityWritten> {
+        self.call_fn("mail_identity_create", params).await
+    }
+
+    /// `fn::mail_identity_update` : modifie une identité.
+    pub async fn identity_update(&self, params: IdentityUpdateParams) -> Call<IdentityWritten> {
+        self.call_fn("mail_identity_update", params).await
+    }
+
+    /// `fn::mail_identity_delete` : détruit une identité.
+    pub async fn identity_delete(&self, params: IdentityDeleteParams) -> Call<SendingDestroyed> {
+        self.call_fn("mail_identity_delete", params).await
+    }
+
+    /// `fn::mail_jmap_submission_list` : envois JMAP d'un compte, sans leurs destinataires.
+    pub async fn jmap_submissions(
+        &self,
+        params: JmapSubmissionListParams,
+    ) -> Call<JmapSubmissions> {
+        self.call_fn("mail_jmap_submission_list", params).await
+    }
+
+    /// `fn::mail_jmap_submission_recipients` : destinataires d'envois JMAP.
+    pub async fn jmap_submission_recipients(
+        &self,
+        params: JmapRecipientsParams,
+    ) -> Call<JmapRecipientsPage> {
+        self.call_fn("mail_jmap_submission_recipients", params)
+            .await
+    }
+
+    /// `fn::mail_jmap_submission_changes` : envois changés depuis un état.
+    pub async fn jmap_submission_changes(&self, params: JmapChangesParams) -> Call<JmapChanges> {
+        self.call_fn("mail_jmap_submission_changes", params).await
+    }
+
+    /// `fn::mail_jmap_submission_query` : critères et clés de tri des envois d'un compte.
+    pub async fn jmap_submission_query(
+        &self,
+        params: AccountScopeParams,
+    ) -> Call<JmapSubmissionQuery> {
+        self.call_fn("mail_jmap_submission_query", params).await
+    }
+
+    /// `fn::mail_jmap_submission_delete` : retire un envoi de l'historique.
+    pub async fn jmap_submission_delete(
+        &self,
+        params: JmapSubmissionDeleteParams,
+    ) -> Call<SendingDestroyed> {
+        self.call_fn("mail_jmap_submission_delete", params).await
     }
 }

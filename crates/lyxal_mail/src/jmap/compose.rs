@@ -12,7 +12,7 @@ use bytes::Bytes;
 use lyxal_mail_proto::imap::Flag;
 use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, SetError};
 use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::{CopyArguments, CopyResponse, SetResponse};
+use lyxal_mail_proto::jmap::core::method::{CopyArguments, CopyResponse};
 use lyxal_mail_proto::jmap::core::types::{Id, IdRef};
 use lyxal_mail_proto::jmap::mail::blob::{BlobRef, BlobSource, PartPath};
 use lyxal_mail_proto::jmap::mail::build::{BuildOptions, BUILD_OVERHEAD};
@@ -198,7 +198,10 @@ impl MailScope {
             Ok::<_, SetError>((raw, parsed))
         };
         let (raw, parsed) = meter.blocking(0, work).await??;
-        // Le message et sa structure sont déjà comptés
+        // Compté jusqu'à la fin de son rangement
+        meter
+            .take(raw.len() as u64)
+            .map_err(|error| self.not_ready(error))?;
         let message = Message {
             raw: raw.into(),
             parsed,
@@ -233,6 +236,10 @@ impl MailScope {
                 MimeError::TooLarge { .. } => self.too_large(),
                 _ => SetError::new(INVALID_EMAIL),
             })?;
+        // Compté jusqu'à la fin de son rangement
+        meter
+            .take(raw.len() as u64)
+            .map_err(|error| self.not_ready(error))?;
         Ok(Some(Message {
             raw: raw.into(),
             parsed,
@@ -368,34 +375,13 @@ impl MailScope {
             .await?;
         if copy.on_success_destroy_original && !originals.is_empty() {
             let expected = copy.destroy_from_if_in_state.as_deref();
-            let destroyed = from.destroy_originals(originals, expected, call).await;
+            let originals = originals.into_iter().map(IdRef::Id).collect();
+            let destroyed = from
+                .implicit_email_set(Vec::new(), originals, expected, call)
+                .await;
             call.also = Some(("Email/set", destroyed));
         }
         Ok(response)
-    }
-
-    /// `Email/set` implicite sur le compte d'origine : son échec est le sien, pas celui de la
-    /// copie.
-    async fn destroy_originals(
-        &self,
-        originals: Vec<Id>,
-        if_in_state: Option<&str>,
-        call: &mut Call<'_>,
-    ) -> Result<Value, MethodError> {
-        let copied = std::mem::replace(&mut call.wrote, false);
-        let work = async {
-            let mut writer = Writer::open(self, Written::Email, if_in_state).await?;
-            let mut response = SetResponse::default();
-            let originals = originals.into_iter().map(IdRef::Id).collect();
-            self.destroy_emails(originals, &mut response, &mut writer, call)
-                .await?;
-            writer.finish(&mut response).await?;
-            json_of(&response)
-        };
-        let result = work.await;
-        let result = result.map_err(|error| call.failure(error));
-        call.wrote |= copied;
-        result
     }
 
     async fn copy_one(

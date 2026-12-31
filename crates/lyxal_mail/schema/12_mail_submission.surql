@@ -176,12 +176,56 @@ DEFINE FIELD OVERWRITE aborted_at ON TABLE mail_submission
     TYPE option<datetime>
     COMMENT "Dépôt abandonné avant la clôture (fn::mail_submission_abort) : compteurs d'envoi rendus, envoi et fichier retirés par la maintenance";
 
+-- Envoi JMAP (EmailSubmission, RFC 8621 §7, sous-lot 12f) : champs absents d'un dépôt SMTP. L'Email
+-- et l'identité sont gardés en texte : l'envoi leur survit. Le numéro modseq est posé à la clôture :
+-- un envoi pending reste invisible. Un envoi détruit est marqué, et continue.
+
+DEFINE FIELD OVERWRITE email_id ON TABLE mail_submission
+    TYPE option<string>
+    READONLY
+    ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 64)
+    COMMENT "Email envoyé (email_id de mail_message) ; NONE : dépôt SMTP, module ou service";
+DEFINE FIELD OVERWRITE thread ON TABLE mail_submission TYPE option<string> READONLY COMMENT "Fil de l'Email au moment du dépôt";
+DEFINE FIELD OVERWRITE sender_identity ON TABLE mail_submission
+    TYPE option<string>
+    READONLY
+    ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 64)
+    COMMENT "Identité d'envoi (clé de mail_identity)";
+DEFINE FIELD OVERWRITE parameters ON TABLE mail_submission
+    TYPE option<object> FLEXIBLE
+    READONLY
+    COMMENT "Paramètres de l'adresse de retour demandés par le client ({ NOM: valeur ou null }), rendus dans envelope";
+DEFINE FIELD OVERWRITE hold ON TABLE mail_submission
+    TYPE option<string>
+    READONLY
+    ASSERT $value IS NONE OR string::len($value) <= 64
+    COMMENT "Départ différé demandé (RFC 4865 : for;<secondes> ou until;<date>), rendu dans un avis (Future-Release-Request)";
+DEFINE FIELD OVERWRITE send_at ON TABLE mail_submission
+    TYPE option<datetime>
+    READONLY
+    COMMENT "Départ demandé (sendAt) : date du dépôt sans demande ; expiration et avis de retard comptés depuis cette date";
+DEFINE FIELD OVERWRITE canceled_at ON TABLE mail_submission
+    TYPE option<datetime>
+    COMMENT "Envoi annulé par fn::mail_submission_cancel avant sa préparation : ses destinataires passent tous à canceled (événement)";
+DEFINE FIELD OVERWRITE modseq ON TABLE mail_submission
+    TYPE option<int>
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Numéro du dernier changement visible (compteur submission de mail_submission_state), posé à la clôture par les événements";
+DEFINE FIELD OVERWRITE create_modseq ON TABLE mail_submission
+    TYPE option<int>
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Numéro de la clôture";
+DEFINE FIELD OVERWRITE destroyed_at ON TABLE mail_submission
+    TYPE option<datetime>
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Retiré de l'historique JMAP (par la personne, ou 14 jours après sa fin) ; l'envoi en cours continue ; fiche supprimée 30 jours après";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_submission TYPE datetime DEFAULT time::now() READONLY COMMENT "Dépôt";
 DEFINE FIELD OVERWRITE pending_expires_at ON TABLE mail_submission TYPE datetime READONLY COMMENT "Fin du délai de clôture (dépôt + 1 h) : un envoi pending non clos est retiré par la maintenance";
 DEFINE FIELD OVERWRITE expires_at ON TABLE mail_submission
     TYPE datetime
     PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
-    COMMENT "Fin de vie en file (dépôt + expire_hours) : un destinataire non remis expire (4.4.7) ; avancée ou reculée par l'exploitation seulement";
+    COMMENT "Fin de vie en file (dépôt, ou send_at, + expire_hours) : un destinataire non remis expire (4.4.7) ; avancée ou reculée par l'exploitation seulement";
 DEFINE FIELD OVERWRITE queued_at ON TABLE mail_submission
     TYPE option<datetime>
     PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" }) OR fn::mail_can({ action: "relay" })
@@ -197,3 +241,5 @@ DEFINE INDEX OVERWRITE mail_submission_state ON TABLE mail_submission FIELDS sta
 DEFINE INDEX OVERWRITE mail_submission_pending ON TABLE mail_submission FIELDS state, pending_expires_at;
 DEFINE INDEX OVERWRITE mail_submission_return_expires ON TABLE mail_submission FIELDS return_expires_at;
 DEFINE INDEX OVERWRITE mail_submission_idempotency ON TABLE mail_submission FIELDS idempotency_key;
+DEFINE INDEX OVERWRITE mail_submission_changes ON TABLE mail_submission FIELDS account, modseq;
+DEFINE INDEX OVERWRITE mail_submission_send_at ON TABLE mail_submission FIELDS account, send_at;

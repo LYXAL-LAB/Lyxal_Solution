@@ -35,7 +35,7 @@ use crate::error::{MailError, MailResult};
 use crate::models::{
     ClaimedRecipient, DkimSignersParams, DsnDue, QueuePrepareParams, SubmissionOrigin,
 };
-use crate::outbound::content;
+use crate::outbound::{content, AccountTurns, WRITE_REPLAY};
 use crate::smtp::rfc5322_date;
 use crate::store::MailStore;
 
@@ -51,13 +51,16 @@ pub struct Preparation {
     pub prefix: String,
     /// Adresse d'enveloppe posée (adresse de retour), `None` pour `<>`.
     pub envelope_from: Option<String>,
-    /// Message illisible : ses destinataires sont en échec.
+    /// Message illisible, pour les mesures.
     pub malformed: bool,
+    /// Envoi arrêté par la base (message illisible, ou droit perdu pendant un départ différé) :
+    /// ses destinataires sont déjà en échec.
+    pub stopped: bool,
     /// Signatures DKIM posées.
     pub signatures: usize,
     /// Scellement ARC (sous-lot 7d).
     pub arc: ArcSealing,
-    /// Avis dus (message illisible).
+    /// Avis dus (envoi arrêté).
     pub dsn: Vec<DsnDue>,
 }
 
@@ -100,6 +103,7 @@ pub struct Preparer {
     keys: Arc<DkimKeyCache>,
     hostname: String,
     authserv_id: String,
+    pub(super) turns: Arc<AccountTurns>,
 }
 
 fn addresses(entries: &[AddressEntry]) -> BTreeSet<String> {
@@ -141,6 +145,7 @@ impl Preparer {
             keys,
             hostname: hostname.into(),
             authserv_id: authserv_id.into(),
+            turns: Arc::new(AccountTurns::new()),
         }
     }
 
@@ -264,20 +269,22 @@ impl Preparer {
             Some(_) => Some(ReturnToken::generate()?),
             None => None,
         };
-        let prepared = self
-            .store
-            .queue_prepare(QueuePrepareParams {
-                claim: claim.to_string(),
-                submission: item.submission.to_sql(),
-                return_token: token.as_ref().map(|token| token.as_str().to_string()),
-                prefix: (!prefix.is_empty()).then(|| prefix.clone()),
-                malformed: Some(malformed),
-            })
+        let params = QueuePrepareParams {
+            claim: claim.to_string(),
+            submission: item.submission.to_sql(),
+            return_token: token.as_ref().map(|token| token.as_str().to_string()),
+            prefix: (!prefix.is_empty()).then(|| prefix.clone()),
+            malformed: Some(malformed),
+        };
+        let _turn = self.turns.take(item.account.as_ref()).await;
+        let prepared = WRITE_REPLAY
+            .run(|| self.store.queue_prepare(params.clone()))
             .await?;
         Ok(Preparation {
             prefix,
             envelope_from: prepared.envelope_from,
             malformed,
+            stopped: prepared.stopped,
             signatures,
             arc: ArcSealing::NotForwarded,
             dsn: prepared.dsn,
@@ -319,20 +326,21 @@ impl Preparer {
                 }
             }
         };
-        let prepared = self
-            .store
-            .queue_prepare(QueuePrepareParams {
-                claim: claim.to_string(),
-                submission: item.submission.to_sql(),
-                return_token: None,
-                prefix: (!prefix.is_empty()).then(|| prefix.clone()),
-                malformed: Some(false),
-            })
+        let params = QueuePrepareParams {
+            claim: claim.to_string(),
+            submission: item.submission.to_sql(),
+            return_token: None,
+            prefix: (!prefix.is_empty()).then(|| prefix.clone()),
+            malformed: Some(false),
+        };
+        let prepared = WRITE_REPLAY
+            .run(|| self.store.queue_prepare(params.clone()))
             .await?;
         Ok(Preparation {
             prefix,
             envelope_from: prepared.envelope_from,
             malformed: false,
+            stopped: prepared.stopped,
             signatures: 0,
             arc,
             dsn: prepared.dsn,

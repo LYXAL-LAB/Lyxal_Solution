@@ -8,14 +8,18 @@ use std::sync::Arc;
 use bytes::Bytes;
 use lyxal_mail::content::MailContent;
 use lyxal_mail::jmap::service::{CoreLimits, JmapServer, JmapSession, JmapUrls, Meter};
-use lyxal_mail::jmap::{MailJmap, UploadError};
+use lyxal_mail::jmap::{MailJmap, MailParts, UploadError};
 use lyxal_mail::net::{MemoryBudget, MemoryClass};
 use lyxal_surreal::SurrealPool;
 use serde_json::{json, Value};
 
 use crate::support::{bench, Bench, Person};
 
-const USING: [&str; 2] = ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:mail"];
+const USING: [&str; 3] = [
+    "urn:ietf:params:jmap:core",
+    "urn:ietf:params:jmap:mail",
+    "urn:ietf:params:jmap:submission",
+];
 /// Budget du nœud des essais.
 const BUDGET: u64 = 256 << 20;
 
@@ -39,11 +43,15 @@ impl Jmap {
         let budget = MemoryBudget::new(BUDGET);
         let limits = CoreLimits::default();
         let mail = MailJmap::new(
-            bench.system.clone(),
-            MailContent::new(bench.storage.clone()),
-            bench.ingest.clone(),
+            MailParts {
+                store: bench.system.clone(),
+                content: MailContent::new(bench.storage.clone()),
+                ingest: bench.ingest.clone(),
+                search: None,
+                scanner: None,
+                hostname: "mail.example.test".into(),
+            },
             budget.clone(),
-            None,
             limits,
         );
         let url = String::new;
@@ -126,7 +134,7 @@ impl Jmap {
             .take()
     }
 
-    fn assert_no_memory(&self) {
+    pub fn assert_no_memory(&self) {
         assert_eq!(self.budget.used(), 0, "mémoire non rendue");
     }
 }

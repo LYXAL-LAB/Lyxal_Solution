@@ -66,6 +66,13 @@ pub(crate) fn sender_addresses(headers: &MessageHeaders<'_>) -> Result<Vec<Strin
     Ok(addresses)
 }
 
+/// Adresses du champ `From` seul, normalisées, dans leur ordre : celles que compare une identité
+/// d'envoi (RFC 8621 §9.6).
+pub(crate) fn from_addresses(headers: &MessageHeaders<'_>) -> Result<Vec<String>, SenderRefusal> {
+    let field = headers.fields.iter().find(|field| field.is("From"));
+    field_addresses(field.ok_or(SenderRefusal::Malformed)?.value)
+}
+
 /// Adresses d'un champ, lues comme celles d'un `From` par la lecture MIME.
 fn field_addresses(value: &[u8]) -> Result<Vec<String>, SenderRefusal> {
     let mut raw = Vec::with_capacity(value.len() + 9);
@@ -190,6 +197,15 @@ mod tests {
             addresses("From: jéan@alpha.test\r\n\r\n"),
             Err(SenderRefusal::Forbidden)
         );
+    }
+
+    #[test]
+    fn only_the_from_field_is_compared_with_an_identity() {
+        let raw = "Sender: jean@alpha.test\r\nFrom: Paul <Paul@Alpha.test>\r\n\
+                   Resent-From: marie@alpha.test\r\n\r\n";
+        let headers = MessageHeaders::parse(raw.as_bytes()).unwrap();
+        assert_eq!(from_addresses(&headers).unwrap(), ["paul@alpha.test"]);
+        assert_eq!(sender_addresses(&headers).unwrap().len(), 3);
     }
 
     #[test]

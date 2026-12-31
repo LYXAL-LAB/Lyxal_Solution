@@ -88,6 +88,40 @@ impl MailScope {
         json_of(&response)
     }
 
+    /// `Email/set` implicite qui suit une autre méthode (copie, envoi) : son échec est le sien, pas
+    /// celui de cette méthode. Un message modifié et détruit n'est que détruit.
+    pub(super) async fn implicit_email_set(
+        &self,
+        mut update: Vec<(IdRef, Result<PatchObject, SetError>)>,
+        destroy: Vec<IdRef>,
+        if_in_state: Option<&str>,
+        call: &mut Call<'_>,
+    ) -> Result<Value, MethodError> {
+        let wrote = std::mem::replace(&mut call.wrote, false);
+        let work = async {
+            let mut writer = Writer::open(self, Written::Email, if_in_state).await?;
+            let mut response = SetResponse::default();
+            update.retain(|(id, _)| {
+                let doomed = destroy.contains(id);
+                if doomed {
+                    let refused = SetError::new(SetError::WILL_DESTROY);
+                    response.not_updated.insert(id.to_string(), refused);
+                }
+                !doomed
+            });
+            self.update_emails(update, &mut response, &mut writer, call)
+                .await?;
+            self.destroy_emails(destroy, &mut response, &mut writer, call)
+                .await?;
+            writer.finish(&mut response).await?;
+            json_of(&response)
+        };
+        let result = work.await;
+        let result = result.map_err(|error| call.failure(error));
+        call.wrote |= wrote;
+        result
+    }
+
     async fn update_emails(
         &self,
         updates: Vec<(IdRef, Result<PatchObject, SetError>)>,
@@ -187,7 +221,7 @@ impl MailScope {
     }
 
     /// Efface des messages.
-    pub(super) async fn destroy_emails(
+    async fn destroy_emails(
         &self,
         destroy: Vec<IdRef>,
         response: &mut SetResponse,
