@@ -68,6 +68,18 @@ comprise. L'hôte tient ce compte lui-même :
   connexion muette n'est pas interrompue avant l'abandon du réseau par le système ;
 * une connexion vide se ferme quand les autres gardent la moitié de leurs places libres.
 
+Mesures (binaire optimisé, base en mémoire, machine partagée à 4 cœurs ; `person_sessions_measures`) :
+
+| Sessions ouvertes | Façon | Ouverture, 25 à la fois, p50 / p95 | Requête, 50 à la fois, p50 / p95 | Mémoire par session, nœud / base |
+| --: | :-- | :-: | :-: | :-: |
+| 250 | une seule connexion | 4 / 45 à 48 ms | 47 / 52 à 55 ms | 58 / 57 à 59 Kio |
+| 250 | plusieurs connexions (2) | 4 à 5 / 44 à 48 ms | 47 / 52 à 55 ms | 58 / 47 Kio |
+| 1 000 | plusieurs connexions (5) | 5 à 6 / 48 à 55 ms | 6 à 8 / 48 à 52 ms | 48 / 16 à 17 Kio |
+
+Au-delà de 255 sessions, une seule connexion refuse. Sur l'hôte réel (`lyxal-groupware`, essai
+`person_sessions::six_hundred_people_on_a_default_database`, base à sa limite par défaut) : 600 sessions
+IMAP ouvertes en 36 s, dix à la fois, sur 3 ou 4 connexions ; connexion muette remplacée en 37 s.
+
 Aucun client du pool ne reçoit de changement d'état de session. Deux appels simultanés d'un même
 nœud peuvent se heurter dans la base comme ceux de deux nœuds, sur plusieurs connexions comme sur
 une seule (ses requêtes s'entrelacent) : les modules rejouent ces conflits (`lyxal_scheduler`,
@@ -112,6 +124,7 @@ environnement, `0` refusé) et ceux des sessions des personnes ; sections commun
 supports, antivirus, support `default` déclaré deux fois, clé secrète S3 refusée dans un fichier,
 supports construits, trousseau maître sans identifiant ou sans clé active refusé). `tests/serve.rs` : adresse du client transmise
 aux routes, client qui cesse de lire déconnecté après le délai d'écriture, arrêt qui laisse
-finir les requêtes en cours. Le reste (base, santé, socle, modules embarqués) est exercé par la
+finir les requêtes en cours. Sessions des personnes (`persons`, vrai serveur SurrealDB) : droits, plafond,
+1 000 ouvertures et fermetures sans fuite, connexion coupée, muette, base entière en panne. Le reste (base, santé, socle, modules embarqués) est exercé par la
 suites de `lyxal-server` et de `lyxal-groupware` (`cargo test -p lyxal-server -p
 lyxal-groupware`), qui démarrent les hôtes réels.

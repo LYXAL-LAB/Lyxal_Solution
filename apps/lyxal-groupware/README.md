@@ -947,6 +947,8 @@ un protocole d'essai (mise à niveau, injection refusée, écoute sans STARTTLS,
 à l'adresse de l'en-tête) ; rechargement à chaud (nouveau certificat, connexion ouverte
 inchangée, fichier invalide écarté puis corrigé, worker de relecture, clé lisible par d'autres
 refusée, nom non couvert refusé) ;
+sessions des personnes sur un vrai serveur SurrealDB (`person_sessions` : 600 sessions IMAP à la fois,
+une connexion à la base coupée puis une autre muette, refus nommé de chaque protocole) ;
 cycle de vie complet (santé, mesures, arrêt avec drainage, session qui ignore l'arrêt abandonnée
 au délai, port déjà pris) ; services du courrier (`mail_service` : démarrage avec clé maîtresse
 et support disque, sonde saine, dépôt puis lecture d'un message chiffré sur le disque,
