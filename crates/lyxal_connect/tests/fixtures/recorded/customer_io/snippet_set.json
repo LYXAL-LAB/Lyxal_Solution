@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "address",
+    "value": "<strong>My Company</strong></br>1234 Fake St<br/>Fake,NY<br/>10111"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/snippets",
+    "query": {},
+    "body_json": {
+      "name": "address",
+      "value": "<strong>My Company</strong></br>1234 Fake St<br/>Fake,NY<br/>10111"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "snippet": {
+        "name": "address",
+        "value": "<strong>My Company</strong></br>1234 Fake St<br/>Fake,NY<br/>10111",
+        "updated_at": 1582500000
+      }
+    }
+  },
+  "output": {
+    "snippet": {
+      "name": "address",
+      "value": "<strong>My Company</strong></br>1234 Fake St<br/>Fake,NY<br/>10111",
+      "updated_at": 1582500000
+    }
+  }
+}

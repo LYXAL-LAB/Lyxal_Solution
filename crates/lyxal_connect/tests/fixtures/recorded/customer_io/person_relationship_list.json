@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "customer_id": "cio_03000001"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers/cio_03000001/relationships",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cio_relationships": [
+        {
+          "object_type_id": 1,
+          "identifiers": {
+            "object_id": "exemple",
+            "cio_object_id": "exemple"
+          },
+          "attributes": {},
+          "timestamps": {}
+        }
+      ],
+      "next": "exemple"
+    }
+  },
+  "output": {
+    "relationships": [
+      {
+        "object_type_id": 1,
+        "identifiers": {
+          "object_id": "exemple",
+          "cio_object_id": "exemple"
+        },
+        "attributes": {},
+        "timestamps": {}
+      }
+    ]
+  },
+  "next": {
+    "start": "exemple"
+  }
+}

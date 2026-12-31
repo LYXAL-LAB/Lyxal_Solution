@@ -1,0 +1,1266 @@
+{
+  "operations": [
+    {
+      "id": "activity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les activités des personnes",
+        "en": "List activities"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "add_relationship",
+                    "anon_merge",
+                    "attempted_action",
+                    "attempted_email",
+                    "attempted_in_app",
+                    "attempted_push",
+                    "attempted_slack",
+                    "attempted_twilio",
+                    "attempted_webhook",
+                    "attempted_whatsapp",
+                    "attribute_change",
+                    "bounced_action",
+                    "bounced_email",
+                    "bounced_push",
+                    "bounced_twilio",
+                    "bounced_whatsapp",
+                    "clicked_action",
+                    "clicked_content",
+                    "clicked_email",
+                    "clicked_in_app",
+                    "clicked_push",
+                    "clicked_twilio",
+                    "clicked_webhook",
+                    "consent",
+                    "converted_action",
+                    "converted_content",
+                    "converted_email",
+                    "converted_in_app",
+                    "converted_slack",
+                    "converted_twilio",
+                    "converted_webhook",
+                    "converted_whatsapp",
+                    "deferred_action",
+                    "deferred_email",
+                    "deferred_in_app",
+                    "deferred_push",
+                    "deferred_slack",
+                    "deferred_twilio",
+                    "deferred_webhook",
+                    "deferred_whatsapp",
+                    "delete_relationship",
+                    "delivered_action",
+                    "delivered_email",
+                    "delivered_push",
+                    "delivered_twilio",
+                    "delivered_whatsapp",
+                    "device_change",
+                    "drafted_action",
+                    "drafted_email",
+                    "drafted_in_app",
+                    "drafted_push",
+                    "drafted_slack",
+                    "drafted_twilio",
+                    "drafted_webhook",
+                    "dropped_action",
+                    "dropped_email",
+                    "dropped_push",
+                    "dropped_twilio",
+                    "dropped_webhook",
+                    "dropped_whatasapp",
+                    "event",
+                    "failed_action",
+                    "failed_attribute_change",
+                    "failed_batch_update",
+                    "failed_email",
+                    "failed_event",
+                    "failed_in_app",
+                    "failed_object_journeys",
+                    "failed_push",
+                    "failed_query_collection",
+                    "failed_slack",
+                    "failed_twilio",
+                    "failed_webhook",
+                    "failed_whatsapp",
+                    "opened_action",
+                    "opened_email",
+                    "opened_in_app",
+                    "opened_push",
+                    "page",
+                    "profile_create",
+                    "profile_delete",
+                    "profile_merge",
+                    "relationship_attribute_change",
+                    "relationship_failed_attribute_change",
+                    "screen",
+                    "sent_action",
+                    "sent_email",
+                    "sent_in_app",
+                    "sent_push",
+                    "sent_slack",
+                    "sent_twilio",
+                    "sent_webhook",
+                    "sent_whatsapp",
+                    "skipped_update",
+                    "spammed_email",
+                    "suppressed_twilio",
+                    "suppressed_whatsapp",
+                    "topic_unsubscribed_email",
+                    "undeliverable_action",
+                    "undeliverable_email",
+                    "undeliverable_in_app",
+                    "undeliverable_push",
+                    "undeliverable_slack",
+                    "undeliverable_twilio",
+                    "undeliverable_webhook",
+                    "undeliverable_whatsapp",
+                    "unsubscribed_action",
+                    "unsubscribed_email",
+                    "viewed_content",
+                    "webhook_event",
+                    "_o:<object_type_id>:add_relationship",
+                    "_o:<object_type_id>:attribute_change",
+                    "_o:<object_type_id>:create",
+                    "_o:<object_type_id>:delete",
+                    "_o:<object_type_id>:delete_relationship",
+                    "_o:<object_type_id>:failed_attribute_change",
+                    "_r:<object_type_id>:attribute_change",
+                    "_r:<object_type_id>:failed_attribute_change"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "email",
+                    "phone",
+                    "cio_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "activities"
+        ],
+        "query": {
+          "start": "input.start",
+          "type": "input.type",
+          "name": "input.name",
+          "deleted": "input.deleted",
+          "customer_id": "input.customer_id",
+          "id_type": "input.id_type",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/activities"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/activities",
+        "key": "activities"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_find",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher une personne par son adresse électronique",
+        "en": "Get customers by email"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "customers"
+        ],
+        "query": {
+          "email": "input.email"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "customers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des personnes par un filtre",
+        "en": "Search for customers"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "customers"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        },
+        "body": {
+          "json": {
+            "filter": "input.filter"
+          }
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/identifiers"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_batch_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les attributs et les appareils de plusieurs personnes",
+        "en": "List customers, attributes, and devices"
+      },
+      "input": {
+        "fields": {
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "email",
+                    "phone",
+                    "cio_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "customers",
+          "attributes"
+        ],
+        "query": {
+          "id_type": "input.id_type"
+        },
+        "body": {
+          "json": {
+            "ids": "input.ids"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/customers",
+        "key": "attributes",
+        "redact": [
+          "webpush_auth",
+          "webpush_p256dh"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_activity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les activités d'une personne",
+        "en": "Lookup a customer's activities"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "email",
+                    "phone",
+                    "cio_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "add_relationship",
+                    "anon_merge",
+                    "attempted_action",
+                    "attempted_email",
+                    "attempted_in_app",
+                    "attempted_push",
+                    "attempted_slack",
+                    "attempted_twilio",
+                    "attempted_webhook",
+                    "attempted_whatsapp",
+                    "attribute_change",
+                    "bounced_action",
+                    "bounced_email",
+                    "bounced_push",
+                    "bounced_twilio",
+                    "bounced_whatsapp",
+                    "clicked_action",
+                    "clicked_content",
+                    "clicked_email",
+                    "clicked_in_app",
+                    "clicked_push",
+                    "clicked_twilio",
+                    "clicked_webhook",
+                    "consent",
+                    "converted_action",
+                    "converted_content",
+                    "converted_email",
+                    "converted_in_app",
+                    "converted_slack",
+                    "converted_twilio",
+                    "converted_webhook",
+                    "converted_whatsapp",
+                    "deferred_action",
+                    "deferred_email",
+                    "deferred_in_app",
+                    "deferred_push",
+                    "deferred_slack",
+                    "deferred_twilio",
+                    "deferred_webhook",
+                    "deferred_whatsapp",
+                    "delete_relationship",
+                    "delivered_action",
+                    "delivered_email",
+                    "delivered_push",
+                    "delivered_twilio",
+                    "delivered_whatsapp",
+                    "device_change",
+                    "drafted_action",
+                    "drafted_email",
+                    "drafted_in_app",
+                    "drafted_push",
+                    "drafted_slack",
+                    "drafted_twilio",
+                    "drafted_webhook",
+                    "dropped_action",
+                    "dropped_email",
+                    "dropped_push",
+                    "dropped_twilio",
+                    "dropped_webhook",
+                    "dropped_whatasapp",
+                    "event",
+                    "failed_action",
+                    "failed_attribute_change",
+                    "failed_batch_update",
+                    "failed_email",
+                    "failed_event",
+                    "failed_in_app",
+                    "failed_object_journeys",
+                    "failed_push",
+                    "failed_query_collection",
+                    "failed_slack",
+                    "failed_twilio",
+                    "failed_webhook",
+                    "failed_whatsapp",
+                    "opened_action",
+                    "opened_email",
+                    "opened_in_app",
+                    "opened_push",
+                    "page",
+                    "profile_create",
+                    "profile_delete",
+                    "profile_merge",
+                    "relationship_attribute_change",
+                    "relationship_failed_attribute_change",
+                    "screen",
+                    "sent_action",
+                    "sent_email",
+                    "sent_in_app",
+                    "sent_push",
+                    "sent_slack",
+                    "sent_twilio",
+                    "sent_webhook",
+                    "sent_whatsapp",
+                    "skipped_update",
+                    "spammed_email",
+                    "suppressed_twilio",
+                    "suppressed_whatsapp",
+                    "topic_unsubscribed_email",
+                    "undeliverable_action",
+                    "undeliverable_email",
+                    "undeliverable_in_app",
+                    "undeliverable_push",
+                    "undeliverable_slack",
+                    "undeliverable_twilio",
+                    "undeliverable_webhook",
+                    "undeliverable_whatsapp",
+                    "unsubscribed_action",
+                    "unsubscribed_email",
+                    "viewed_content",
+                    "webhook_event",
+                    "_o:<object_type_id>:add_relationship",
+                    "_o:<object_type_id>:attribute_change",
+                    "_o:<object_type_id>:create",
+                    "_o:<object_type_id>:delete",
+                    "_o:<object_type_id>:delete_relationship",
+                    "_o:<object_type_id>:failed_attribute_change",
+                    "_r:<object_type_id>:attribute_change",
+                    "_r:<object_type_id>:failed_attribute_change"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "customers",
+          "input.customer_id",
+          "activities"
+        ],
+        "query": {
+          "id_type": "input.id_type",
+          "start": "input.start",
+          "limit": "input.limit",
+          "type": "input.type",
+          "name": "input.name"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/activities"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/activities",
+        "key": "activities"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les attributs d'une personne",
+        "en": "Lookup a customer's attributes"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "email",
+                    "phone",
+                    "cio_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "customers",
+          "input.customer_id",
+          "attributes"
+        ],
+        "query": {
+          "id_type": "input.id_type"
+        }
+      },
+      "output": {
+        "redact": [
+          "webpush_auth",
+          "webpush_p256dh"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages envoyés à une personne",
+        "en": "Lookup messages sent to a customer"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "email",
+                    "phone",
+                    "cio_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "start_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "customers",
+          "input.customer_id",
+          "messages"
+        ],
+        "query": {
+          "id_type": "input.id_type",
+          "start": "input.start",
+          "limit": "input.limit",
+          "start_ts": "input.start_ts",
+          "end_ts": "input.end_ts"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/messages"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/messages",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_optout_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les refus de SMS et WhatsApp d'une personne",
+        "en": "Lookup a customer's opt-outs"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "email",
+                    "phone",
+                    "cio_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "customers",
+          "input.customer_id",
+          "optouts"
+        ],
+        "query": {
+          "id_type": "input.id_type"
+        }
+      },
+      "output": {
+        "pointer": "/optouts",
+        "key": "optouts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_optout_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les refus de SMS et WhatsApp d'une personne",
+        "en": "Update a customer's opt-outs"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "email",
+                    "phone",
+                    "cio_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "optouts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "from": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "optout": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "channel": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "sms",
+                                      "whatsapp"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "customers",
+          "input.customer_id",
+          "optouts"
+        ],
+        "query": {
+          "id_type": "input.id_type"
+        },
+        "body": {
+          "json": {
+            "optouts": "input.optouts"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_relationship_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les objets liés à une personne",
+        "en": "Lookup a customer's relationships"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "email",
+                    "phone",
+                    "cio_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "customers",
+          "input.customer_id",
+          "relationships"
+        ],
+        "query": {
+          "id_type": "input.id_type",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/cio_relationships"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/cio_relationships",
+        "key": "relationships"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_segment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les segments d'une personne",
+        "en": "Lookup a customer's segments"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "email",
+                    "phone",
+                    "cio_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "customers",
+          "input.customer_id",
+          "segments"
+        ],
+        "query": {
+          "id_type": "input.id_type"
+        }
+      },
+      "output": {
+        "pointer": "/segments",
+        "key": "segments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "person_subscription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les préférences d'abonnement d'une personne",
+        "en": "Lookup a customer's subscription preferences"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "email",
+                    "phone",
+                    "cio_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "customers",
+          "input.customer_id",
+          "subscription_preferences"
+        ],
+        "query": {
+          "id_type": "input.id_type",
+          "language": "input.language"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

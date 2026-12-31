@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "customer_id": "cio_03000001"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers/cio_03000001/subscription_preferences",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "customer": {
+        "id": "1",
+        "identifiers": {
+          "cio_id": "01000001",
+          "email": "me@example.com",
+          "id": "1"
+        },
+        "topics": [
+          {
+            "id": 1,
+            "subscribed": true,
+            "name": "Offers",
+            "description": "Description for topic 1, if any"
+          },
+          {
+            "id": 2,
+            "subscribed": true,
+            "name": "News and Programs",
+            "description": "Description for topic 2, if any"
+          },
+          {
+            "id": 3,
+            "subscribed": false,
+            "name": "Feedback",
+            "description": "Description for topic 3, if any"
+          }
+        ],
+        "unsubscribed": false,
+        "header": {
+          "title": "Manage your subscription preferences",
+          "subtitle": "Check the box next to each topic you'd like to subscribe to."
+        }
+      }
+    }
+  },
+  "output": {
+    "customer": {
+      "id": "1",
+      "identifiers": {
+        "cio_id": "01000001",
+        "email": "me@example.com",
+        "id": "1"
+      },
+      "topics": [
+        {
+          "id": 1,
+          "subscribed": true,
+          "name": "Offers",
+          "description": "Description for topic 1, if any"
+        },
+        {
+          "id": 2,
+          "subscribed": true,
+          "name": "News and Programs",
+          "description": "Description for topic 2, if any"
+        },
+        {
+          "id": 3,
+          "subscribed": false,
+          "name": "Feedback",
+          "description": "Description for topic 3, if any"
+        }
+      ],
+      "unsubscribed": false,
+      "header": {
+        "title": "Manage your subscription preferences",
+        "subtitle": "Check the box next to each topic you'd like to subscribe to."
+      }
+    }
+  }
+}

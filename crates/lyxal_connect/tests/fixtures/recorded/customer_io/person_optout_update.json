@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "customer_id": "cio_03000001",
+    "optouts": [
+      {
+        "from": "+33612345678",
+        "optout": true,
+        "channel": "sms"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/customers/cio_03000001/optouts",
+    "query": {},
+    "body_json": {
+      "optouts": [
+        {
+          "from": "+33612345678",
+          "optout": true,
+          "channel": "sms"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

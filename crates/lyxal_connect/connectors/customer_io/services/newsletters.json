@@ -1,0 +1,2643 @@
+{
+  "operations": [
+    {
+      "id": "newsletter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les envois",
+        "en": "List sends"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "sort": "input.sort",
+          "start": "input.start"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/newsletters"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/newsletters",
+        "key": "newsletters"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un envoi",
+        "en": "Create a one-time send or repeatable send"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 190
+                }
+              }
+            ],
+            "required": true
+          },
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "trigger_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "api"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "send_now": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "scheduled_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "subscription_topic_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "expires_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2592000
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "deduped": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "rate_limit_email_rate": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "rate_limit_time_period": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    60,
+                    3600,
+                    86400
+                  ]
+                }
+              }
+            ]
+          },
+          "rate_limit_spread": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "twilio",
+                    "push",
+                    "web_push",
+                    "in_app",
+                    "webhook",
+                    "inbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preheader_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_plain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "layout_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "web_origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_json": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "request_method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DELETE",
+                    "GET",
+                    "POST",
+                    "PUT",
+                    "PATCH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "newsletters"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "recipients": "input.recipients",
+            "trigger_mode": "input.trigger_mode",
+            "send_now": "input.send_now",
+            "scheduled_at": "input.scheduled_at",
+            "subscription_topic_id": "input.subscription_topic_id",
+            "expires_after": "input.expires_after",
+            "tag_ids": "input.tag_ids",
+            "deduped": "input.deduped",
+            "rate_limit_email_rate": "input.rate_limit_email_rate",
+            "rate_limit_time_period": "input.rate_limit_time_period",
+            "rate_limit_spread": "input.rate_limit_spread",
+            "type": "input.type",
+            "subject": "input.subject",
+            "preheader_text": "input.preheader_text",
+            "body": "input.body",
+            "body_plain": "input.body_plain",
+            "layout_id": "input.layout_id",
+            "from": "input.from",
+            "from_id": "input.from_id",
+            "web_origin": "input.web_origin",
+            "body_json": "input.body_json",
+            "request_method": "input.request_method"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un envoi",
+        "en": "Get a send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un envoi",
+        "en": "Delete a send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_activate",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer un envoi répété",
+        "en": "Activate a repeatable send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "activate"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_content_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contenus d'un envoi",
+        "en": "List send variants"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "contents"
+        ]
+      },
+      "output": {
+        "pointer": "/contents",
+        "key": "contents",
+        "redact": [
+          "/contents/*/headers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un contenu d'un envoi",
+        "en": "Get a send variant"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "contents",
+          "input.content_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/content/headers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_content_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un contenu d'un envoi",
+        "en": "Update a send variant"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_amp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_plain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preheader_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reply_to_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "contents",
+          "input.content_id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "body_amp": "input.body_amp",
+            "body_plain": "input.body_plain",
+            "subject": "input.subject",
+            "preheader_text": "input.preheader_text",
+            "from_id": "input.from_id",
+            "reply_to_id": "input.reply_to_id",
+            "recipient": "input.recipient",
+            "image_url": "input.image_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_content_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'un contenu d'un envoi",
+        "en": "Get metrics for a test or translation variant of a send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "push",
+                    "in_app",
+                    "inbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "contents",
+          "input.content_id",
+          "metrics"
+        ],
+        "query": {
+          "period": "input.period",
+          "steps": "input.steps",
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_content_link_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics des liens d'un contenu d'un envoi",
+        "en": "Get click metrics for links in send variants"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "push",
+                    "in_app",
+                    "inbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "contents",
+          "input.content_id",
+          "metrics",
+          "links"
+        ],
+        "query": {
+          "period": "input.period",
+          "steps": "input.steps",
+          "type": "input.type"
+        }
+      },
+      "output": {
+        "pointer": "/links",
+        "key": "links"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_language_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une traduction à un envoi",
+        "en": "Add a translation to a send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preheader_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_plain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_amp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_json": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "language"
+        ],
+        "body": {
+          "json": {
+            "language": "input.language",
+            "subject": "input.subject",
+            "preheader_text": "input.preheader_text",
+            "body": "input.body",
+            "body_plain": "input.body_plain",
+            "body_amp": "input.body_amp",
+            "body_json": "input.body_json"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_language_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la traduction d'un envoi",
+        "en": "Get a send translation"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "language",
+          "input.language"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/content/headers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_language_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la traduction d'un envoi",
+        "en": "Update a translation of a send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_amp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_plain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preheader_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reply_to_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "language",
+          "input.language"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "body_amp": "input.body_amp",
+            "body_plain": "input.body_plain",
+            "subject": "input.subject",
+            "preheader_text": "input.preheader_text",
+            "from_id": "input.from_id",
+            "reply_to_id": "input.reply_to_id",
+            "recipient": "input.recipient",
+            "image_url": "input.image_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_language_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer la traduction d'un envoi",
+        "en": "Delete a translation of a send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "language",
+          "input.language"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'un envoi",
+        "en": "Get delivery data for a send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "metric": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attempted",
+                    "sent",
+                    "delivered",
+                    "opened",
+                    "clicked",
+                    "converted",
+                    "bounced",
+                    "spammed",
+                    "unsubscribed",
+                    "dropped",
+                    "failed",
+                    "undeliverable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "get_tracked_responses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "messages"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit",
+          "metric": "input.metric",
+          "start_ts": "input.start_ts",
+          "end_ts": "input.end_ts",
+          "get_tracked_responses": "input.get_tracked_responses"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/messages"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/messages",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'un envoi",
+        "en": "Get send metrics"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "push",
+                    "in_app",
+                    "inbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "metrics"
+        ],
+        "query": {
+          "period": "input.period",
+          "steps": "input.steps",
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_link_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics des liens d'un envoi",
+        "en": "Get click metrics for send links"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unique": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "metrics",
+          "links"
+        ],
+        "query": {
+          "period": "input.period",
+          "steps": "input.steps",
+          "unique": "input.unique"
+        }
+      },
+      "output": {
+        "pointer": "/links",
+        "key": "links"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_schedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Programmer un envoi",
+        "en": "Schedule a one-time send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "scheduled_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tz_match_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "expires_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2592000
+                }
+              }
+            ]
+          },
+          "rate_limit_email_rate": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "rate_limit_time_period": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    60,
+                    3600,
+                    86400
+                  ]
+                }
+              }
+            ]
+          },
+          "rate_limit_spread": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "schedule"
+        ],
+        "body": {
+          "json": {
+            "scheduled_at": "input.scheduled_at",
+            "timezone": "input.timezone",
+            "tz_match_enabled": "input.tz_match_enabled",
+            "expires_after": "input.expires_after",
+            "rate_limit_email_rate": "input.rate_limit_email_rate",
+            "rate_limit_time_period": "input.rate_limit_time_period",
+            "rate_limit_spread": "input.rate_limit_spread"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer un envoi",
+        "en": "Trigger a one-time send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "rate_limit_email_rate": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "rate_limit_time_period": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    60,
+                    3600,
+                    86400
+                  ]
+                }
+              }
+            ]
+          },
+          "rate_limit_spread": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "expires_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2592000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "rate_limit_email_rate": "input.rate_limit_email_rate",
+            "rate_limit_time_period": "input.rate_limit_time_period",
+            "rate_limit_spread": "input.rate_limit_spread",
+            "expires_after": "input.expires_after"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_test_language_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une traduction à un groupe d'essai",
+        "en": "Add a translation to a send test group"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "test_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preheader_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_plain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_amp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_json": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "test_group",
+          "input.test_group_id",
+          "language"
+        ],
+        "body": {
+          "json": {
+            "language": "input.language",
+            "subject": "input.subject",
+            "preheader_text": "input.preheader_text",
+            "body": "input.body",
+            "body_plain": "input.body_plain",
+            "body_amp": "input.body_amp",
+            "body_json": "input.body_json"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_test_language_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la traduction d'un groupe d'essai",
+        "en": "Get a translation in a send test group"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "test_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "test_group",
+          "input.test_group_id",
+          "language",
+          "input.language"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/content/headers"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_test_language_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la traduction d'un groupe d'essai",
+        "en": "Update a translation in a send test group"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "test_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_amp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "body_plain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preheader_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reply_to_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "test_group",
+          "input.test_group_id",
+          "language",
+          "input.language"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "body_amp": "input.body_amp",
+            "body_plain": "input.body_plain",
+            "subject": "input.subject",
+            "preheader_text": "input.preheader_text",
+            "from_id": "input.from_id",
+            "reply_to_id": "input.reply_to_id",
+            "recipient": "input.recipient",
+            "image_url": "input.image_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_test_language_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer la traduction d'un groupe d'essai",
+        "en": "Delete a translation in a send test group"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "test_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "test_group",
+          "input.test_group_id",
+          "language",
+          "input.language"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_test_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes d'essai d'un envoi",
+        "en": "List a send's A/B test groups"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "test_groups"
+        ]
+      },
+      "output": {
+        "pointer": "/test_groups",
+        "key": "test_groups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_test_group_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un groupe d'essai à un envoi",
+        "en": "Create an A/B test group for a send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "test_groups"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_trigger",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclencher un envoi répété",
+        "en": "Trigger a repeatable send"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "scheduled_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "expires_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2592000
+                }
+              }
+            ]
+          },
+          "rate_limit": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "rate": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 1,
+                              "max_value": 10000000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "period": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "minute",
+                                "hour",
+                                "day"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "spread": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "email_ignore_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "email_add_duplicates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "phone_ignore_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "phone_add_duplicates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "id_ignore_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "per_user_data": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "data": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "phone": {
+                              "pipeline": [
+                                {
+                                  "rule": "phone"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "triggers"
+        ],
+        "body": {
+          "json": {
+            "data": "input.data",
+            "scheduled_at": "input.scheduled_at",
+            "expires_after": "input.expires_after",
+            "rate_limit": "input.rate_limit",
+            "recipients": "input.recipients",
+            "filter": "input.filter",
+            "emails": "input.emails",
+            "email_ignore_missing": "input.email_ignore_missing",
+            "email_add_duplicates": "input.email_add_duplicates",
+            "phones": "input.phones",
+            "phone_ignore_missing": "input.phone_ignore_missing",
+            "phone_add_duplicates": "input.phone_add_duplicates",
+            "ids": "input.ids",
+            "id_ignore_missing": "input.id_ignore_missing",
+            "per_user_data": "input.per_user_data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "newsletter_trigger_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un déclenchement d'envoi répété",
+        "en": "Cancel a repeatable send trigger"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "trigger_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "newsletters",
+          "input.newsletter_id",
+          "triggers",
+          "input.trigger_id",
+          "cancel"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}
