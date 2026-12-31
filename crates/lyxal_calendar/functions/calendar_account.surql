@@ -220,15 +220,12 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_find($params: object) {
         }).count
     } ELSE { array::len($rows) };
     LET $identity = $person.identity;
-    LET $read = array::slice($rows, 0, $kept).map(|$row| {
-        LET $object = $row.id;
-        IF $row.object == NONE { RETURN { id: $object }; };
-        RETURN {
-            id: $object, collection: $row.collection, object: $row.object, body: type::record("calendar_body", record::id($object)).{ content, sealed_key },
-            announced: IF $row.object.announced > 0 AND $row.collection IN $writable { type::record("calendar_announced", record::id($object)).{ content, sealed_key } } ELSE { NONE },
-            personal: IF $row.collection IN $own { NONE } ELSE { (SELECT id, seq, content, sealed_key FROM ONLY calendar_personal WHERE object = $object AND identity = $identity LIMIT 1) }
-        };
-    });
+    -- Un seul SELECT : une fermeture par ligne recopie toute la page
+    LET $read = (SELECT id, collection, object,
+            IF object != NONE { type::record("calendar_body", record::id(id)).{ content, sealed_key } } AS body,
+            IF object.announced > 0 AND collection IN $writable { type::record("calendar_announced", record::id(id)).{ content, sealed_key } } AS announced,
+            IF object != NONE AND collection NOT IN $own { (SELECT id, seq, content, sealed_key FROM ONLY calendar_personal WHERE object = $parent.id AND identity = $identity LIMIT 1) } AS personal
+        FROM array::slice($rows, 0, $kept));
     LET $items = array::concat(
         (SELECT id, collection, object, body.content AS content, body.sealed_key AS sealed_key, announced, personal FROM $read),
         (SELECT id, collection, object, true AS too_long FROM array::slice($rows, $kept, $kept + 1))

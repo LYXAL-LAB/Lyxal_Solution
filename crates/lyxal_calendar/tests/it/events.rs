@@ -5,7 +5,7 @@
 use crate::{
     invitations::{listed, read, team},
     sharing::share,
-    support::{bench, event, Bench, Person},
+    support::{bench, cpu_ms, event, Bench, Person},
 };
 use lyxal_calendar::{
     event::{Change, EventChange, EventError, EventPerson, EventSeen, EventUpdate, EventWriter},
@@ -637,9 +637,11 @@ async fn mesure_event() {
     let mut times = [const { Vec::new() }; 4];
     for rank in 0..50 {
         let title = || Change::Patch(object(json!({"title": format!("Titre {rank}")})));
+        let mut cpu = cpu_ms();
         let mut clock = std::time::Instant::now();
-        let mut lap = |times: &mut Vec<u128>| {
-            times.push(clock.elapsed().as_millis());
+        let mut lap = |times: &mut Vec<(u128, u64)>| {
+            times.push((clock.elapsed().as_millis(), cpu_ms() - cpu));
+            cpu = cpu_ms();
             clock = std::time::Instant::now();
         };
         jean.create(visit(&format!("neuf{rank}")), true)
@@ -660,7 +662,11 @@ async fn mesure_event() {
         .zip(&mut times)
     {
         times.sort_unstable();
-        println!("{name} : médiane {} ms, p95 {} ms", times[25], times[47]);
+        let cpu = times.iter().map(|(_, cpu)| cpu).sum::<u64>() / 50;
+        println!(
+            "{name} : médiane {} ms, p95 {} ms, processeur {cpu} ms",
+            times[25].0, times[47].0
+        );
     }
     drop(bench);
 }

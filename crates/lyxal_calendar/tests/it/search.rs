@@ -4,7 +4,7 @@
 
 use crate::{
     sharing::share,
-    support::{bench, event, Bench, Person},
+    support::{bench, cpu_ms, event, Bench, Person},
 };
 use jiff::{civil::DateTime, tz::TimeZone, Timestamp};
 use lyxal_calendar::{
@@ -615,6 +615,7 @@ async fn mesure_search() {
     ] {
         let mut times = Vec::new();
         let mut count = 0;
+        let cpu = cpu_ms();
         for _ in 0..20 {
             let mut asked = asked("jean", &places, filter.clone());
             asked.expand = expand;
@@ -628,8 +629,10 @@ async fn mesure_search() {
         }
         times.sort_unstable();
         println!(
-            "{name} : {count} réponses, médiane {} ms, p95 {} ms",
-            times[10], times[18]
+            "{name} : {count} réponses, médiane {} ms, p95 {} ms, processeur {} ms",
+            times[10],
+            times[18],
+            (cpu_ms() - cpu) / 20
         );
     }
 }
