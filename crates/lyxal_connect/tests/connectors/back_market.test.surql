@@ -60,3 +60,20 @@
         AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(403)).error.code = "CONNECT_REMOTE_REJECTED"
         AND !string::contains(<string> $refused(403), "phrase");
 };
+
+-- test: erreurs : statut lu, phrase du service jamais recopiée
+-- en tant que: runner
+{
+    LET $refused = |$status: int| fn::connect_op_back_market_v0_error({ language: "fr", response: { status: $status, headers: {}, body: { message: "phrase du service" } } });
+    RETURN ($refused(401)).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($refused(429)).error.code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(422)).error.code = "CONNECT_REMOTE_REJECTED"
+        AND !string::contains(<string> $refused(422), "phrase");
+};
+
+-- test: dates : fuseau absent lu en temps universel, fuseau écrit respecté, texte illisible écarté
+-- en tant que: runner
+{
+    RETURN fn::connect_op_back_market_v0_date("2026-01-02T10:00:00") = d"2026-01-02T10:00:00Z"
+        AND fn::connect_op_back_market_v0_date("2026-01-02T10:00:00+02:00") = d"2026-01-02T08:00:00Z"
+        AND fn::connect_op_back_market_v0_date("hier") IS NONE AND fn::connect_op_back_market_v0_date(NULL) IS NONE;
+};

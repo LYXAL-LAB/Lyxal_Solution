@@ -76,3 +76,16 @@
         AND ($read($from, NONE, { total: 1, orders: [$row("1", "hier")] })).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($read($from, NONE, {})).error.code = "CONNECT_RESPONSE_INVALID";
 };
+
+-- test: stock et erreurs : réponse commune des écritures d'un élément ; statut et numéro d'erreur lus, phrase du service jamais recopiée
+-- en tant que: runner
+{
+    LET $p = |$status: int, $body: any| { response: { status: $status, headers: {}, body: $body }, language: "fr" };
+    LET $refused = |$status: int| fn::connect_op_ebay_v0_error($p($status, { errors: [{ errorId: 1100, message: "phrase du service" }] }));
+    LET $ok = $p(200, { responses: [{ statusCode: 200, sku: "s" }] });
+    RETURN (fn::connect_op_ebay_v0_stock_quantity_update_response($ok)).data.output == { offer_id: NULL, sku: "s" }
+        AND fn::connect_op_ebay_v0_bulk_result($ok) == fn::connect_op_ebay_v0_stock_quantity_update_response($ok)
+        AND ($refused(401)).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($refused(429)).error.code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(403)).error.code = "CONNECT_REMOTE_REJECTED"
+        AND ($refused(403)).error.details.provider_code = "1100" AND !string::contains(<string> $refused(403), "phrase");
+};

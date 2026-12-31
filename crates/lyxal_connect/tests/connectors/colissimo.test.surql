@@ -68,3 +68,62 @@
         AND ($path({ environment: "essai" })).path[0] IS NONE
         AND ($path({})).body == { json: { letter: { parcel: { weight: 1 } } } };
 };
+
+-- test: messages et fichiers : numéros d'un type, document de la réponse, fichier vide écarté, fichier attendu exigé
+-- en tant que: runner
+{
+    LET $file = { size: 4, content_type: "application/pdf", content_base64: "JVBERg==" };
+    LET $messages = [{ id: 12, type: "WARNING" }, { id: "", type: "WARNING" }, { id: "0", type: "INFOS" }];
+    LET $given = { response: { status: 200, headers: {}, body: { jsonInfos: { messages: $messages }, label: $file, cn23: object::extend($file, { size: 0 }) } }, language: "fr" };
+    RETURN fn::connect_op_colissimo_v0_codes($messages, "WARNING") == ["12"]
+        AND (fn::connect_op_colissimo_v0_read($given)).data == { infos: { messages: $messages }, warnings: ["12"] }
+        AND (fn::connect_op_colissimo_v0_documents($given)).data.documents == { label: $file }
+        AND (fn::connect_op_colissimo_v0_documents(object::extend($given, { expected: "cn23" }))).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: requêtes : chaque méthode du service et ses champs, jamais ceux que l'appelant n'a pas donnés
+-- en tant que: runner
+{
+    LET $p = |$input: object| { input: $input, config: {}, account: {}, language: "fr" };
+    LET $letter = { service: { productCode: "DOM" } };
+    LET $sender = { countryCode: "FR" };
+    LET $direct = fn::connect_op_colissimo_v0_post($p({}), "getLabel", { parcelNumber: "6A1", outputPrintingType: NONE });
+    LET $made = [
+        fn::connect_op_colissimo_v0_label_check_request($p({ letter: $letter })),
+        fn::connect_op_colissimo_v0_label_get_request($p({ parcel_number: "6A1" })),
+        fn::connect_op_colissimo_v0_customs_document_create_request($p({ letter: $letter })),
+        fn::connect_op_colissimo_v0_handover_sheet_create_request($p({ parcel_numbers: ["6A1"] })),
+        fn::connect_op_colissimo_v0_international_product_get_request($p({ product_code: "COLI", country_code: "BE" })),
+        fn::connect_op_colissimo_v0_mailbox_pickup_date_list_request($p({ sender: $sender })),
+        fn::connect_op_colissimo_v0_mailbox_pickup_plan_request($p({ parcel_number: "6A1", mail_box_picking_date: "2026-01-02", sender: $sender }))
+    ];
+    RETURN array::all($made, |$r| $r.method = "POST" AND $r.auth = "default")
+        AND $made.map(|$r| $r.path[3]) == ["checkGenerateLabel", "getLabel", "generateCN23", "generateBordereauByParcelsNumbers", "getProductInter", "getListMailBoxPickingDates", "planPickup"]
+        AND $made.map(|$r| $r.body.json) == [
+            { letter: $letter }, { parcelNumber: "6A1" }, { letter: $letter }, { generateBordereauParcelNumberList: { parcelsNumbers: ["6A1"] } },
+            { productCode: "COLI", countryCode: "BE" }, { sender: $sender }, { parcelNumber: "6A1", mailBoxPickingDate: "2026-01-02", sender: $sender }
+        ]
+        AND $direct == $made[1];
+};
+
+-- test: réponses : contrôle, réimpression, douane, bordereau, produits et enlèvement ; ni société ni adresse rendue
+-- en tant que: runner
+{
+    LET $file = { size: 4, content_type: "application/pdf", content_base64: "JVBERg==" };
+    LET $ok = [{ id: "0", type: "INFOS" }];
+    LET $p = |$body: any| { response: { status: 200, headers: {}, body: $body }, input: {}, language: "fr" };
+    LET $sheet = fn::connect_op_colissimo_v0_handover_sheet_create_response($p({ jsonInfos: { messages: $ok, bordereauHeader: { bordereauNumber: 7, numberOfParcels: 2, company: "Société Exemple", address: "rue de l'Essai" } }, bordereau: $file }));
+    LET $products = fn::connect_op_colissimo_v0_international_product_get_response($p({ messages: $ok, product: ["COLI", "", 3], partnerType: "DPD", returnTypeChoice: NULL }));
+    LET $refused = $p({ messages: [{ id: "30204", type: "ERROR" }] });
+    RETURN (fn::connect_op_colissimo_v0_label_check_response($p({ messages: $ok }))).data.output == { accepted: true, warnings: [] }
+        AND (fn::connect_op_colissimo_v0_label_get_response($p({ jsonInfos: { messages: $ok }, label: $file }))).data.output == { documents: { label: $file }, warnings: [] }
+        AND (fn::connect_op_colissimo_v0_customs_document_create_response($p({ jsonInfos: { messages: $ok }, cn23: $file }))).data.output == { documents: { cn23: $file }, warnings: [] }
+        AND $sheet.data.output == { number: 7, parcel_count: 2, documents: { bordereau: $file }, warnings: [] }
+        AND $products.data.output == { product_codes: ["COLI"], partner_type: "DPD", return_choices: [], warnings: [] }
+        AND (fn::connect_op_colissimo_v0_mailbox_pickup_plan_response($p({ messages: $ok }))).data.output == { planned: true, warnings: [] }
+        AND array::all([
+            fn::connect_op_colissimo_v0_label_check_response($refused), fn::connect_op_colissimo_v0_label_get_response($refused),
+            fn::connect_op_colissimo_v0_customs_document_create_response($refused), fn::connect_op_colissimo_v0_handover_sheet_create_response($refused),
+            fn::connect_op_colissimo_v0_international_product_get_response($refused), fn::connect_op_colissimo_v0_mailbox_pickup_plan_response($refused)
+        ], |$r| $r.error.details.provider_code = "30204");
+};

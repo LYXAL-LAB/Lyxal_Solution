@@ -66,3 +66,20 @@
         AND ($read($from, NONE, [$row("a", "SUCCESS", "hier")], NULL)).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($read($from, NONE, NONE, NULL)).error.code = "CONNECT_RESPONSE_INVALID";
 };
+
+-- test: erreurs : statut lu, phrase du service jamais recopiée
+-- en tant que: runner
+{
+    LET $refused = |$status: int| fn::connect_op_shippo_v0_error({ language: "fr", response: { status: $status, headers: {}, body: { message: "phrase du service" } } });
+    RETURN ($refused(401)).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($refused(429)).error.code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(422)).error.code = "CONNECT_REMOTE_REJECTED"
+        AND !string::contains(<string> $refused(422), "phrase");
+};
+
+-- test: écritures confiées au transporteur : réponse commune sans identifiant ni statut invalide
+-- en tant que: runner
+{
+    LET $read = |$body: any| fn::connect_op_shippo_v0_settled({ response: { status: 201, headers: {}, body: $body }, language: "fr" });
+    RETURN ($read({ object_id: "a" })).error.code = "CONNECT_RESPONSE_INVALID" AND ($read({ status: "SUCCESS" })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read({ object_id: "a", status: "ERROR" })).error.details.provider_code = "ERROR";
+};

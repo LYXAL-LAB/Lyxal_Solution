@@ -62,3 +62,12 @@
         AND ($read($from, NONE, [$row("1", "hier")], NULL)).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($read($from, NONE, NONE, NULL)).error.code = "CONNECT_RESPONSE_INVALID";
 };
+
+-- test: erreurs : statut lu, phrase du service jamais recopiée
+-- en tant que: runner
+{
+    LET $refused = |$status: int| fn::connect_op_lengow_v0_error({ language: "fr", response: { status: $status, headers: {}, body: { message: "phrase du service" } } });
+    RETURN ($refused(401)).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($refused(429)).error.code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(422)).error.code = "CONNECT_REMOTE_REJECTED"
+        AND !string::contains(<string> $refused(422), "phrase");
+};
