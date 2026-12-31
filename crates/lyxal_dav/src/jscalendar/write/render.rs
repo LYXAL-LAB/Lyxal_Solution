@@ -271,11 +271,11 @@ impl Renderer<'_> {
 
     /// Propriété que seul un `JSPROP` sait dire.
     pub fn extension(&mut self, pointer: String, value: &Json) -> Result<()> {
-        let name = || pointer.split('/').next().unwrap_or_default();
+        let name = || json::first_token(&pointer);
         let place = parse_pointer(&pointer, self.options.limits);
         let place = place.filter(|place| !is_reserved(place, self.kind.object_type()));
         if place.is_none() {
-            return Err(ConvertError::unwritable(name()));
+            return Err(ConvertError::unwritable(&name()));
         }
         let entry = Entry::new(Property::parse("JSPROP"), Value::Text(value.to_string()));
         let entry = entry.with_param(Param::new("JSPTR", pointer.as_str()));

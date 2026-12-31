@@ -4,7 +4,7 @@
 -- MODULE : lyxal_contacts
 -- RÔLE   : Contacts d'un carnet
 -- ============================================================================
--- Ce qui sert à trouver, compléter une adresse et synchroniser ; le texte entier est à part, chiffré
+-- Ce qui sert à trouver, trier, compléter une adresse et synchroniser ; le texte entier est à part, chiffré
 -- (contacts_body) : téléphone, adresse postale, naissance et note ne sont que là. Le nom, l'UID et les
 -- valeurs d'une fiche sont ceux d'un tiers : jamais dans un événement ni un journal. Droit de lecture
 -- par fiche : règle allégée, par le propriétaire du carnet, puis par ceux qui le lisent ; un transfert ne réécrit donc qu'une ligne.
@@ -48,6 +48,12 @@ DEFINE FIELD OVERWRITE seq ON TABLE contacts_card
     ASSERT $value >= 1
     COMMENT "Numéro de la dernière modification dans le carnet (ETag avec l'époque)";
 
+DEFINE FIELD OVERWRITE create_seq ON TABLE contacts_card
+    TYPE int
+    DEFAULT $this.seq
+    ASSERT $value >= 1 AND $value <= $this.seq
+    COMMENT "Numéro de son arrivée dans le carnet actuel : ce qu'un client JMAP n'a pas encore reçu ; vérifié par la garde";
+
 DEFINE FIELD OVERWRITE size ON TABLE contacts_card
     TYPE int
     ASSERT $value >= 1
@@ -55,13 +61,35 @@ DEFINE FIELD OVERWRITE size ON TABLE contacts_card
 
 DEFINE FIELD OVERWRITE kind ON TABLE contacts_card
     TYPE string
-    ASSERT $value IN ["individual", "group"]
-    COMMENT "Personne (toute autre sorte comprise, RFC 6350 §6.1.4), ou groupe";
+    ASSERT $value IN ["individual", "group", "org", "location", "device", "application"]
+    COMMENT "Sorte de fiche (RFC 9553 §2.1.4) ; toute autre est une personne (RFC 6350 §6.1.4)";
 
 DEFINE FIELD OVERWRITE display_name ON TABLE contacts_card
     TYPE string
     ASSERT string::len($value) <= 255
     COMMENT "Nom affiché ; vide si la fiche n'en donne aucun";
+
+DEFINE FIELD OVERWRITE given ON TABLE contacts_card
+    TYPE option<string>
+    ASSERT $value IS NONE OR string::len($value) <= 255
+    COMMENT "Prénom, pour trier et chercher";
+
+DEFINE FIELD OVERWRITE surname ON TABLE contacts_card
+    TYPE option<string>
+    ASSERT $value IS NONE OR string::len($value) <= 255
+    COMMENT "Nom de famille, pour trier et chercher";
+
+DEFINE FIELD OVERWRITE alone ON TABLE contacts_card
+    TYPE option<bool>
+    COMMENT "Vrai : écrite en exigeant un UID seul chez le propriétaire. À l'arrivée dans un carnet, la garde prend alors le tour de celui-ci";
+
+DEFINE FIELD OVERWRITE card_created ON TABLE contacts_card
+    TYPE option<datetime>
+    COMMENT "Création dite par la fiche (CREATED), pour trier et chercher";
+
+DEFINE FIELD OVERWRITE card_updated ON TABLE contacts_card
+    TYPE option<datetime>
+    COMMENT "Dernière modification dite par la fiche (REV), pour trier et chercher";
 
 DEFINE FIELD OVERWRITE organization ON TABLE contacts_card
     TYPE option<string>

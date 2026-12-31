@@ -10,7 +10,7 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
 | 17b — Partage | Carnets partagés entre personnes, rôles et organisation, droits par niveau | RustiCal (partage par groupes) ; plan d'ensemble §6 | — |
-| 20 — JMAP agendas et contacts | JSContact, méthodes JMAP ; plan : [`lyxal_calendar`](../lyxal_calendar/implementation_plan.md) | Stalwart `jmap` (contacts) | lots 12, 18, 19 |
+| 20 — JMAP agendas et contacts | méthodes JMAP (JSContact et synchronisation par identifiant sont faits) ; plan : [`lyxal_calendar`](../lyxal_calendar/implementation_plan.md) | Stalwart `jmap` (contacts) | lots 12, 18, 19 |
 | 21 — Durcissement et conformité | Suites de conformité, corrections | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, documents définitifs | — | lot 21, moyens P11 |
 

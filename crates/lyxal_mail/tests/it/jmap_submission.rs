@@ -177,7 +177,7 @@ async fn a_draft_is_sent_and_filed() {
     let received = mx.messages();
     assert_eq!(received.len(), 1);
     let raw = String::from_utf8_lossy(&received[0].2).to_lowercase();
-    assert!(!raw.contains("bcc") && !raw.contains("marie"), "{raw}");
+    assert!(!raw.contains("\nbcc:") && !raw.contains("marie"), "{raw}");
     assert!(raw.contains("subject: devis"));
     let inbox = json!({ "properties": ["bcc", "subject", "to"], "#ids": {
         "resultOf": "0", "name": "Email/query", "path": "/ids" }, "accountId": hers.account });

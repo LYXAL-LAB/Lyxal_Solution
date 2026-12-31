@@ -31,6 +31,33 @@ fn properties_go_to_their_place() {
     assert_eq!(one["alerts"]["v"]["example.com:g"], 2);
 }
 
+/// `~0` et `~1` disent `~` et `/` ; un nom échappé n'écarte pas les autres lignes.
+#[test]
+fn escaped_names_are_read_and_written() {
+    let calendar = event(&format!(
+        "{START}JSPROP;JSPTR=\"example.com:a~1b~0c\":{{\"x/y\":1}}\nJSPROP;JSPTR=\"example.com:d\":2\n\
+         ATTACH;JSID=k:https://a\nJSPROP;JSPTR=\"links/k/example.com:e~01\":3"
+    ));
+    let (view, kinds) = read(&calendar).unwrap();
+    assert!(!kinds.contains(&DiagnosticKind::InvalidExtensions));
+    let mut one = view.objects()[0].object().clone();
+    assert_eq!(one["example.com:a/b~c"], json!({ "x/y": 1 }));
+    assert_eq!(one["example.com:d"], 2);
+    assert_eq!(one["links"]["k"]["example.com:e~1"], 3);
+
+    one["example.com:a/b~c"]["x/y"] = json!([5]);
+    one["links"]["k"]["example.com:f/"] = json!("~");
+    let edits = view.edits(0, &one, &mut Budget::default()).unwrap();
+    let edited = calendar
+        .apply(edits, &lyxal_dav::Limits::default())
+        .unwrap()
+        .value;
+    let same = single(&edited);
+    for name in ["example.com:a/b~c", "example.com:d", "links"] {
+        assert_eq!(same.object()[name], one[name], "{name}");
+    }
+}
+
 /// Ce que d'autres lignes disent, et ce que lisent les invitations, ne vient jamais d'ici.
 #[test]
 fn reserved_properties_are_refused() {

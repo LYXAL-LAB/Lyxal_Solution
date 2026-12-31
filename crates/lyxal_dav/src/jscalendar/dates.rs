@@ -104,7 +104,7 @@ pub(super) fn nominal_text(value: &Duration) -> String {
         }
     }
     let (hours, minutes, seconds) = (value.hours, value.minutes, value.seconds);
-    if text.len() == empty || hours + minutes.min(1) + seconds.min(1) > 0 {
+    if text.len() == empty || [hours, minutes, seconds] != [0; 3] {
         write_time(&mut text, hours.into(), minutes.into(), seconds.into());
     }
     text

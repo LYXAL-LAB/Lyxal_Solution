@@ -1280,7 +1280,7 @@ Aucun code d'erreur, événement, fonction `lyxal_core` ni primitive de `lyxal_c
 la validation de forme du JSON est celle d'un protocole, comme celle du XML de WebDAV ; les modules traduisent
 `ConvertError` en leurs codes au 20g et au 20i.
 
-## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation), 20g-1 lancé**
+## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation) ; 20g-1 fait et validé, 20g-2a fait**
 
 Contacts : RFC 9610, relue pour ce plan. Agendas : ce sous-lot prépare leur synchronisation en base ; leurs méthodes
 restent au 20h (lecture) et au 20i (écriture). Partage (`shareWith`, RFC 9670) et push : 20j.
@@ -1293,11 +1293,12 @@ CardDAV : mêmes numéros, mêmes quotas, mêmes droits.
 | Étape | Contenu | Attend | Taille |
 | :--- | :--- | :--- | :--- |
 | **20g-1** | socle en base des deux modules : suppressions par identifiant, numéro d'arrivée, états de compte, changements, lectures par identifiant | rien | M |
+| **20g-2a** | ce que les deux étapes suivantes ont sans `lyxal_jmap` : fonctions du §16.4, `public_edits`, photos, recherche | 20g-1 | M |
 | **20d** | crate `lyxal_jmap` (§2.2), déjà validé | une pause du lot 12, qui en est au 12h | S |
 | **20g-2** | contacts en lecture : `AddressBook/get`, `/changes`, `ContactCard/get`, `/changes`, `/query`, `/queryChanges`, photos à télécharger | 20g-1, 20d | M |
 | **20g-3** | contacts en écriture : `AddressBook/set`, `ContactCard/set`, `/copy`, photos téléversées | 20g-2 | M |
 
-**Seul le 20g-1 est lancé** ; les suivants attendent le 20d. Une étiquette et un rapport par étape.
+**20g-1 et 20g-2a sont faits** ; les suivants attendent le 20d. Une étiquette et un rapport par étape.
 
 ### 16.2 Le défaut à corriger d'abord : suppressions perdues
 
@@ -1354,7 +1355,7 @@ système au nom de `person`, ou la personne elle-même :
 
 | Fonction | Contrat |
 | :--- | :--- |
-| `fn::contacts_account_list`, `fn::calendar_account_list` | `{ person? }` → `[{ owner (NONE : carnet de l'organisation, propriétaire parti), name (son nom affiché, session système seule), books: [{ id, book, name, description, sort_order, subscribed, default, level, epoch, seq, floor, card_count }] }]`, partages jamais ouverts et ôtés de chez soi compris ; le compte de la personne d'abord, même vide. `sort_order` : agendas seulement jusqu'au 20g-2. Seul appel de contrôle d'une requête |
+| `fn::contacts_account_list`, `fn::calendar_account_list` | `{ person? }` → `[{ owner (NONE : carnet de l'organisation, propriétaire parti), name (son nom affiché, session système seule), books: [{ id, book, name, description, sort_order, subscribed, default, level, epoch, seq, floor, card_count }] }]`, partages jamais ouverts et ôtés de chez soi compris ; le compte de la personne d'abord, même vide. `<MODULE>_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms. Seul appel de contrôle d'une requête |
 | `fn::contacts_account_changes`, `fn::calendar_account_changes` | `{ books: [{ id, since, base }] (1 000 au plus), initial: [id], limit (500, au plus 5 000), person? }` → `{ created, updated, destroyed, reached: [{ id, seq }], more }`. Le droit de lire chaque carnet est relu. `reached` : carnets qui ont avancé. `<MODULE>_NOT_FOUND` : un carnet n'est plus lisible ; `<MODULE>_SYNC_TOKEN_EXPIRED` : sous `floor` ou numéro inconnu |
 | `fn::contacts_card_find`, `fn::calendar_object_find` | `{ cards (1 à 500), content, max_bytes, person? }` → `{ books: [{ id, level, epoch }], items: [{ id, book, card, content, sealed_key, too_long }] }` ; introuvable et interdit : même réponse, `id` seul. Agendas : `addresses` du propriétaire dans `books`, pour le masquage de l'hôte. Tient lieu de `_contact_get_many` du §3.6 |
 
@@ -1388,7 +1389,7 @@ nouveau, les écritures publient ceux d'aujourd'hui.
 | Où | Quoi |
 | :--- | :--- |
 | `lyxal_contacts::jmap` | `ContactsJmap` : `JmapService` ; comptes, états, lecture, recherche, écriture, photos ; une table d'erreurs |
-| `lyxal_dav::jscontact` | `CardView::restore` : remet ce que le client n'a pas pu voir (`vCardProps`, et `vCardParams` d'un élément de même clé) avant `edits` ; aujourd'hui, renvoyer `emails` en entier effacerait ces paramètres |
+| `lyxal_dav::jscontact` | `CardView::public_edits` (fait ; remplace le `restore` prévu) : écrit l'objet d'un client en gardant ce qu'il n'a pas pu voir (`vCardProps`, et `vCardParams` d'un élément de même clé). Remettre puis écrire en deux appels ne suffisait pas : des paramètres remis peuvent rendre l'écriture impossible, et il faut alors réessayer avec moins ; aujourd'hui, renvoyer `emails` en entier effacerait ces paramètres |
 | `lyxal_jmap` (20d) | un service ouvre plusieurs comptes ; un contenu (`blobId`) est demandé au service qui le connaît |
 | hôte | inscrit le service ; la porte accepte `mail.mailbox.access` ou `contacts.access` |
 
@@ -1401,7 +1402,7 @@ une boîte plus tard change donc cet identifiant : le client recharge tout, une 
 partage un carnet, nommé par son nom affiché, lu par une fonction publique de `lyxal_auth` à trouver ou à
 demander (§16.10, point 6).
 
-**Écrire une fiche.** Lire le texte, `CardView::read`, appliquer le patch, `restore`, `edits`, relire, sceller,
+**Écrire une fiche.** Lire le texte, `CardView::read`, appliquer le patch, `public_edits`, relire, sceller,
 `fn::contacts_card_put` avec l'état lu. Si la fiche a changé entre-temps, reprendre depuis la lecture, trois fois au
 plus : le patch d'un client ne vise que ce qu'il change. Nom de ressource d'une fiche neuve : son UUID et `.vcf`.
 `updated` est posé par le serveur si le client ne le donne pas, et rendu.
@@ -1461,6 +1462,17 @@ Dans une fermeture, `LIMIT` ne borne pas la lecture d'un index sur 3.3.4 : 135 m
 fermeture, même par une fonction appelée. La page lit donc entiers les carnets qui y tiennent à coup sûr, et hors
 fermeture le premier qui déborde.
 
+**Constat du 20g-2a** : `ORDER BY … LIMIT` relit tout l'index, même hors d'une fermeture ; sans `ORDER BY` et avec
+`WITH INDEX` sur `(book, seq)`, la lecture est bornée et les numéros sortent dans l'ordre (mémoire, RocksDB,
+SurrealKV). RocksDB, médianes en ms : page de 500 en retard 140 au lieu de 168 à 172, première page de 500 d'un compte
+neuf 33 au lieu de 108. `fn::contacts_card_scan`, carnet de 10 000, session système : page de 500 en 21, de 5 000 en
+120 ; 20 060 fiches en 650 ; un `UID` en 11. Par la session de la personne, 20 000 fiches prennent 10 s (permissions
+jugées ligne à ligne) : la recherche lit par la session système. 5 000 textes d'1 Kio lus en JSContact : 0,45 s.
+
+**Changements sans rien de neuf, 50 carnets** : 20 à 22 ms contre 15 visés, 7 à 8 pour 2 carnets. Le temps est
+dans l'interprète, pas dans les lectures : contrôle des 50 marques par `lyxal_core` 7 à 10, droits et carnets 5, session
+2, comparaison des états le reste. Rien n'est changé : seul l'abandon du contrôle des marques gagnerait assez, et §5.7.8 l'exclut.
+
 Premiers essais, sur `surreal` 3.3.4, RocksDB, tables réduites à ces champs, un carnet de 10 000 fiches parmi 20 000, quatre
 passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 
@@ -1487,7 +1499,7 @@ passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 | :--- | :--- |
 | SurrealQL | chaque fonction, chaque code, propriétaire, lecteur, écrivain, étranger, autre organisation ; **nom supprimé puis repris**, aller et retour entre carnets, purge des pierres tombales ; essais DAV existants inchangés. Nouveaux fichiers répétés 30 fois |
 | Modèle aléatoire | écritures CardDAV et JMAP mêlées, clients à plusieurs tailles de page qui n'appliquent que les réponses, état final comparé à une lecture entière ; graine affichée |
-| Conversion | `restore` sur le corpus et le modèle du 20e : renvoyer tel quel l'objet public, entier ou élément par élément, ne change pas le texte |
+| Conversion | `public_edits` sur le corpus et le modèle du 20e : renvoyer tel quel l'objet public, entier ou élément par élément, ne change pas le texte |
 | JMAP en HTTPS | chaque méthode, bornes, photo, fiche modifiée pendant l'écriture, partage retiré entre deux requêtes, personne sans boîte de courrier |
 
 | Mesure, version optimisée | Objectif |
@@ -1522,7 +1534,7 @@ passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 * Une écriture qui compte puis crée prend le tour (`contacts_turn`, `calendar_turn`). Le 20g-1 n'en ajoute aucune.
 * Les essais CardDAV et CalDAV existants ne changent pas.
 
-* Reportés au 20g-2, avec leur premier appelant : la lecture Rust de `_card_find` et `_object_find`, `sort_order` et `default_at` des carnets.
+* Reportées au 20d, avec leur premier appelant : les méthodes Rust de `_book_default_set`, `to_book`, `unique_uid`, `if_empty` et `_object_find`.
 * Un carnet neuf dont la première page s'arrête sous `floor` fait tout relire une fois (`_SYNC_TOKEN_EXPIRED`) ; un identifiant
   arrivé puis parti pendant une suite de pages peut être dit supprimé sans avoir été dit créé (RFC 8620 §5.2 : permis).
 

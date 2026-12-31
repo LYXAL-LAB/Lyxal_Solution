@@ -14,6 +14,7 @@ mod import;
 mod maintenance;
 pub mod models;
 mod module;
+pub mod search;
 mod store;
 mod text;
 

@@ -29,6 +29,11 @@ pub trait Blobs {
     /// pour le garder en adresse `data:`.
     fn id(&self, content: &[u8], media_type: Option<&str>) -> Option<String>;
 
+    /// Type reconnu à ces octets : il l'emporte sur celui que le texte ou un client annonce.
+    fn recognize(&self, _content: &[u8]) -> Option<&'static str> {
+        None
+    }
+
     /// Contenu d'un identifiant donné par un client ; `None` s'il est inconnu.
     fn content(&self, id: &str) -> Option<Blob>;
 }
@@ -47,18 +52,22 @@ impl Blobs for NoBlobs {
     }
 }
 
-/// Identifiant d'un fichier inclus dans le texte.
-pub(crate) fn read_content(blobs: &dyn Blobs, binary: &Binary) -> Option<String> {
-    blobs.id(&base64::decode(binary.base64())?, binary.media_type())
+/// Identifiant d'un fichier inclus dans le texte, et son type.
+pub(crate) fn read_content(blobs: &dyn Blobs, binary: &Binary) -> Option<(String, Option<String>)> {
+    let content = base64::decode(binary.base64())?;
+    let id = blobs.id(&content, binary.media_type())?;
+    let media_type = blobs.recognize(&content).or(binary.media_type());
+    Some((id, media_type.map(str::to_string)))
 }
 
-/// Fichier à inclure dans le texte ; `media_type` l'emporte sur celui du magasin.
+/// Fichier à inclure dans le texte ; `media_type` l'emporte sur celui du magasin, sauf reconnu.
 pub(crate) fn write_content(
     blobs: &dyn Blobs,
     id: &str,
     media_type: Option<&str>,
 ) -> Option<Binary> {
     let blob = blobs.content(id)?;
+    let media_type = blobs.recognize(&blob.content).or(media_type);
     let media_type = media_type.or(blob.media_type.as_deref());
     Binary::new(media_type, &base64::encode(&blob.content))
 }

@@ -16,4 +16,5 @@ mod proposals;
 mod reminders;
 mod sharing;
 mod support;
+mod sync;
 mod tasks;

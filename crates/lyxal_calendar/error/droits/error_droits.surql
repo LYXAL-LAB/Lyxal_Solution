@@ -138,3 +138,30 @@ IF !record::exists(error_definition:CALENDAR_ACCESS_LIMIT) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CALENDAR_NAMES_UNAVAILABLE) THEN (
+    CREATE error_definition:CALENDAR_NAMES_UNAVAILABLE CONTENT {
+        code: "CALENDAR_NAMES_UNAVAILABLE",
+        module: "calendar",
+        domain: "droits",
+        category: "dependency",
+        severity: "error",
+        message: "Owner names unavailable",
+        default_language: "fr",
+        http_status: 503,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Noms indisponibles",
+                description: "Les noms des propriétaires de vos agendas n'ont pas pu être lus.",
+                resolution: "Réessayez dans un instant."
+            },
+            en: {
+                label: "Names unavailable",
+                description: "The names of the owners of your calendars could not be read.",
+                resolution: "Try again in a moment."
+            }
+        }
+    }
+) END;

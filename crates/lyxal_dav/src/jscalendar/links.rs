@@ -30,7 +30,7 @@ pub(super) fn link(draft: &mut Draft, entry: &Entry, blobs: &dyn Blobs) -> bool 
     };
     let blob = binary.as_ref().and_then(|one| read_content(blobs, one));
     let (field, content) = match (blob, entry.values().first(), &binary) {
-        (Some(id), ..) => ("blobId", id),
+        (Some((id, _)), ..) => ("blobId", id),
         (None, Some(Value::Uri(uri)), _) if !uri.trim().is_empty() => ("href", uri.clone()),
         (None, _, Some(binary)) => ("href", binary.to_data_uri()),
         _ => return false,

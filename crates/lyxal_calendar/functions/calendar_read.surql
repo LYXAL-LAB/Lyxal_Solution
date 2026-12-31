@@ -104,7 +104,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_changes($params: object) {
         RETURN fn::error_result("CALENDAR_SYNC_TOKEN_EXPIRED", $p.language, {});
     };
     LET $present = (SELECT * FROM calendar_object WHERE collection = $collection.id AND seq > $p.since AND seq <= $until ORDER BY seq LIMIT $p.limit + 1);
-    LET $gone = IF $p.initial { [] } ELSE { (SELECT name, seq FROM calendar_tombstone WHERE collection = $collection.id AND seq > $p.since AND seq <= $until ORDER BY seq LIMIT $p.limit + 1) };
+    LET $gone = IF $p.initial { [] } ELSE { (SELECT name, seq FROM calendar_tombstone WHERE collection = $collection.id AND seq > $p.since AND seq <= $until AND name IS NOT NONE ORDER BY seq LIMIT $p.limit + 1) };
     LET $all = array::concat((SELECT name, seq, $this AS object FROM fn::calendar_objects_project($present)), $gone);
     LET $sorted = (SELECT * FROM $all ORDER BY seq);
     -- Un renommage laisse deux lignes au même numéro : la page ne les sépare pas

@@ -27,13 +27,15 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_apply($previous: any, $next: any) ->
     -- Le contact quitte son carnet : supprimé, déplacé ou renommé
     IF $previous != NONE AND ($next == NONE OR $next.book != $previous.book OR $next.name != $previous.name) {
         LET $home = $previous.book;
-        LET $name = $previous.name;
         LET $left = (SELECT id, tenant, seq, state FROM ONLY $home);
         IF $left != NONE AND $left.state = "active" AND record::exists($left.tenant) {
             LET $seq = IF $next != NONE AND $next.book = $previous.book { $next.seq } ELSE { $left.seq + 1 };
-            DELETE contacts_tombstone WHERE book = $home AND name = $name;
-            CREATE contacts_tombstone CONTENT { tenant: $left.tenant, book: $left.id, name: $previous.name, seq: $seq };
-            IF $next == NONE OR $next.book != $previous.book {
+            LET $leaves = $next == NONE OR $next.book != $previous.book;
+            CREATE contacts_tombstone CONTENT {
+                tenant: $left.tenant, book: $left.id, name: $previous.name, seq: $seq,
+                card: IF $leaves { $previous.id } ELSE { NONE }, create_seq: IF $leaves { $previous.create_seq } ELSE { NONE }
+            };
+            IF $leaves {
                 UPDATE $left.id SET seq = $seq, card_count -= 1, total_size -= $previous.size;
             };
         };
@@ -42,10 +44,14 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_apply($previous: any, $next: any) ->
     LET $same = $previous != NONE AND $previous.book = $next.book;
     LET $place = $next.book;
     LET $arriving = $next.name;
-    IF !$same OR $previous.name != $next.name { DELETE contacts_tombstone WHERE book = $place AND name = $arriving; };
+    IF !$same OR $previous.name != $next.name {
+        -- Au plus une : le nom est unique. Sans card, elle ne dit plus rien
+        LET $stone = (SELECT id, card FROM ONLY contacts_tombstone WHERE book = $place AND name = $arriving LIMIT 1);
+        IF $stone.card IS NOT NONE { UPDATE $stone.id SET name = NONE RETURN NONE; } ELSE IF $stone != NONE { DELETE $stone.id; };
+    };
     UPDATE $next.book SET seq = $next.seq, card_count += IF $same { 0 } ELSE { 1 }, total_size += $next.size - IF $same { $previous.size } ELSE { 0 };
     RETURN NONE;
-} COMMENT "Interne : suites d'une écriture de contact ($previous, $next) : numéro et compteurs du carnet, pierre tombale posée où il n'est plus et retirée où il arrive. Sans effet dans un carnet en cours de suppression";
+} COMMENT "Interne : suites d'une écriture de contact ($previous, $next) : numéro et compteurs du carnet, pierre tombale posée où il n'est plus, et son nom effacé où il arrive. Sans effet dans un carnet en cours de suppression";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_turn_take($tenant: record<auth_organization>, $place: record) -> none {
     UPSERT type::record("contacts_turn", [$tenant, $place]) SET tenant = $tenant, place = $place, taken = (taken ?? 0) + 1 RETURN NONE;

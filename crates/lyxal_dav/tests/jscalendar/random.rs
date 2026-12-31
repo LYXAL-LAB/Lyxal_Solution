@@ -94,6 +94,10 @@ const PARAMS: &[&str] = &[
     ";JSPTR=\"links/k/x:a\"",
     ";JSPTR=\"locations/k/x:a\"",
     ";JSPTR=\"participants/k/x:a\"",
+    ";JSPTR=\"x:a~1b\"",
+    ";JSPTR=\"x:a~0~1c/d\"",
+    ";JSPTR=\"links/k/x:~01\"",
+    ";JSPTR=\"x:~2\"",
     ";JSPTR=title",
     ";JSPTR=start",
     ";JSPTR=\"keywords/x\"",
@@ -156,6 +160,18 @@ const VALUES: &[&str] = &[
     "P1D",
     "-PT15M",
     "P1W",
+    "P1DT4294967295H1M",
+    "-P4294967295DT4294967295H4294967295M4294967295S",
+    "P4294967295W",
+    "PT4294967296S",
+    "4294967295",
+    "9223372036854775807",
+    "-9223372036854775808",
+    "99991231",
+    "FREQ=SECONDLY;INTERVAL=4294967295;COUNT=4294967295",
+    "FREQ=YEARLY;INTERVAL=4294967295",
+    "FREQ=YEARLY;BYMONTHDAY=-31;BYSETPOS=-366;BYYEARDAY=-366",
+    "FREQ=MONTHLY;BYDAY=-53SU,53MO;UNTIL=99991231T235959Z",
     "FREQ=DAILY",
     "FREQ=DAILY;COUNT=5",
     "FREQ=WEEKLY;UNTIL=20260301T000000Z",
@@ -171,6 +187,7 @@ const VALUES: &[&str] = &[
     "SGk=",
     "null",
     "{\"@type\":\"Link\"}",
+    "{\"a/b\":1\\,\"~\":{\"/\":null}}",
     "[1,{\"a\":null}]",
     "true",
     "\"t\"",
@@ -313,6 +330,21 @@ proptest! {
     #[test]
     fn any_calendar_is_read(events in prop::collection::vec(any_event(), 1..4)) {
         check(&calendar(&format!("{MAISON}{}", events.concat())));
+    }
+
+    /// Une propriété sans ligne garde son nom, `/` et `~` compris.
+    #[test]
+    fn a_property_keeps_any_name(series in a_series(), name in "[a-z/~:0-9]{1,8}") {
+        let calendar = calendar(&series);
+        let Ok((view, _)) = read(&calendar) else { return Ok(()) };
+        let Some(one) = view.objects().first() else { return Ok(()) };
+        let mut wanted = one.object().clone();
+        let name = format!("example.org:{name}");
+        wanted.insert(name.clone(), json!({ "/~": 1 }));
+        let edits = view.edits(0, &wanted, &mut Budget::default()).unwrap();
+        let after = calendar.apply(edits, &lyxal_dav::Limits::default()).unwrap().value;
+        let after = super::view(&after);
+        prop_assert_eq!(&after.objects()[0].object()[&name], &json!({ "/~": 1 }));
     }
 
     #[test]

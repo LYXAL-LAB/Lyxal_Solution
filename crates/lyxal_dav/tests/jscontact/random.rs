@@ -128,6 +128,11 @@ const PARAMS: &[&str] = &[
     ";JSPTR=\"name/x\"",
     ";JSPTR=\"name/full\"",
     ";JSPTR=\"/b\"",
+    ";JSPTR=\"a~1b\"",
+    ";JSPTR=\"a~1b/~0\"",
+    ";JSPTR=\"localizations/fr/a~01b\"",
+    ";PREF=4294967296",
+    ";INDEX=18446744073709551615",
     ";JSPTR=\"a/b\"",
     ";JSPTR=\"localizations/fr/a\"",
     ";ENCODING=b",
@@ -170,6 +175,8 @@ const VALUES: &[&str] = &[
     "urn:uuid:1",
     "http://a/",
     "data:image/png;base64,AAAA",
+    "data:image/png;base64,iVBORw0KGgpB",
+    "iVBORw0KGgpB",
     "data:a/b;c=d;base64,AAAA",
     "AAAA",
     "group",
@@ -186,6 +193,8 @@ const VALUES: &[&str] = &[
     "a\\,b\\;c\\nd",
     "true",
     "{\"a\":[1\\,2]}",
+    "{\"a/b\":{\"~\":1}\\,\"~1\":2}",
+    "9223372036854775807",
     "null",
     "\"x\"",
     "=C3=A9=",
@@ -254,6 +263,7 @@ fn some_uri() -> BoxedStrategy<Value> {
         "tel:+33",
         "urn:uuid:1",
         "data:image/png;base64,AAAA",
+        "data:image/png;base64,iVBORw0KGgpB",
     ])
 }
 
@@ -529,7 +539,10 @@ fn any_object() -> impl Strategy<Value = Object> {
                 Just(json!({ "urn:uuid:4": { "relation": { "friend": true } }, "Léa": {} }))
                     .boxed(),
             ),
-            ("example.com:z", maybe(vec![("a~/b", some_text())], vec![])),
+            (
+                "example.com:z/~1",
+                maybe(vec![("a~/b", some_text())], vec![]),
+            ),
         ],
     )
     .prop_map(object)

@@ -9,6 +9,10 @@ DEFINE FUNCTION OVERWRITE fn::contacts_cards_project($rows: array) -> array {
     RETURN (SELECT id, name, uid, kind, display_name, organization, emails, seq, size, created_at, updated_at AS modified_at FROM $rows);
 } COMMENT "Interne : fiches de contacts rendues à l'appelant, dans l'ordre de $rows";
 
+DEFINE FUNCTION OVERWRITE fn::contacts_cards_light($rows: array) -> array {
+    RETURN (SELECT id, book, uid, kind, display_name, given, surname, organization, emails, members, card_created AS created, card_updated AS updated, size, seq FROM $rows);
+} COMMENT "Interne : ce qui se lit en clair de fiches ($rows), pour les filtrer et les trier";
+
 DEFINE FUNCTION OVERWRITE fn::contacts_card_get_many($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         book: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
@@ -87,7 +91,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_changes($params: object) {
         RETURN fn::error_result("CONTACTS_SYNC_TOKEN_EXPIRED", $p.language, {});
     };
     LET $present = (SELECT * FROM contacts_card WHERE book = $book.id AND seq > $p.since AND seq <= $until ORDER BY seq LIMIT $p.limit + 1);
-    LET $gone = IF $p.initial { [] } ELSE { (SELECT name, seq FROM contacts_tombstone WHERE book = $book.id AND seq > $p.since AND seq <= $until ORDER BY seq LIMIT $p.limit + 1) };
+    LET $gone = IF $p.initial { [] } ELSE { (SELECT name, seq FROM contacts_tombstone WHERE book = $book.id AND seq > $p.since AND seq <= $until AND name IS NOT NONE ORDER BY seq LIMIT $p.limit + 1) };
     LET $all = array::concat((SELECT name, seq, $this AS card FROM fn::contacts_cards_project($present)), $gone);
     LET $sorted = (SELECT * FROM $all ORDER BY seq);
     -- Un renommage laisse deux lignes au même numéro : la page ne les sépare pas

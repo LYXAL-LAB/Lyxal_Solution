@@ -8,7 +8,7 @@ use super::{
     jcal::is_reserved,
     people::address,
     render::{Kind, Result},
-    wanted::{all_kept, group, hints, top, Wanted, OVERRIDES},
+    wanted::{all_kept, group, hints, Wanted, OVERRIDES},
 };
 use crate::{
     civil::DAY,
@@ -18,7 +18,7 @@ use crate::{
         kept::ICALENDAR,
         validate::EVENT,
     },
-    json::{clean, is_empty, is_unknown, ConvertError, JsonLimits, Object, Shape},
+    json::{clean, first_token, is_empty, is_unknown, ConvertError, JsonLimits, Object, Shape},
     tz::Zone,
 };
 use serde_json::Value as Json;
@@ -67,7 +67,7 @@ impl Comparison<'_> {
 
     fn occurrence(&self, key: &str, wanted: &Object, read: &Object) -> Result<()> {
         let heads = wanted.keys().chain(read.keys());
-        let heads: BTreeSet<String> = heads.map(|path| top(path)).collect();
+        let heads: BTreeSet<String> = heads.map(|path| first_token(path)).collect();
         // Les durées et les heures se comparent ensemble.
         let mut names = heads;
         group(&mut names);
@@ -92,7 +92,7 @@ impl Comparison<'_> {
         for (place, wanted) in all_kept(wanted) {
             let read = found.iter().find(|(other, _)| *other == place);
             let series = series.iter().find(|(other, _)| *other == place);
-            let kind = match top(&place).as_str() {
+            let kind = match first_token(&place).as_str() {
                 "participants" => Kind::Person,
                 "locations" => Kind::Place,
                 "alerts" => Kind::Alarm,
@@ -140,7 +140,7 @@ impl Comparison<'_> {
         for path in new.into_iter().flat_map(Object::keys) {
             let wanted = params(new, path);
             if wanted != params(old, path) && wanted != params(read, path) {
-                return Err(ConvertError::unwritable(&top(path)));
+                return Err(ConvertError::unwritable(&first_token(path)));
             }
         }
         Ok(())

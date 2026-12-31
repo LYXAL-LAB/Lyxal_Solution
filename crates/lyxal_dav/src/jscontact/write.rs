@@ -878,8 +878,8 @@ impl Plan {
         for (path, value) in additions {
             let entry = Entry::new(Property::parse("JSPROP"), Value::Text(value.to_string()));
             let entry = entry.with_param(Param::new("JSPTR", path.as_str()));
-            let property = path.split('/').next().unwrap_or_default();
-            self.append(entry, property);
+            let property = json::first_token(path);
+            self.append(entry, &property);
         }
     }
 
