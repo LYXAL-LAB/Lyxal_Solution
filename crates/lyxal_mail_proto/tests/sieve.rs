@@ -307,7 +307,14 @@ fn rfc6609_include_asks_for_the_script() {
 
 #[test]
 fn refused_extensions_fail_at_compile_time() {
-    for extension in [
+    // Extension du banc Pigeonhole : compilée par la seule fonctionnalité `sieve-testsuite`,
+    // jamais dans le profil annoncé
+    let testsuite = "vnd.dovecot.testsuite";
+    let allowed = cfg!(feature = "sieve-testsuite");
+    let compiled = compile(&format!("require \"{testsuite}\";\nkeep;"));
+    assert_eq!(compiled.is_ok(), allowed);
+    assert!(!Profile::lyxal().contains(testsuite));
+    let refused = [
         "enotify",
         "extlists",
         "mboxmetadata",
@@ -319,8 +326,9 @@ fn refused_extensions_fail_at_compile_time() {
         "convert",
         "imapsieve",
         "vnd.stalwart.expressions",
-        "vnd.dovecot.testsuite",
-    ] {
+    ];
+    let testsuite = (!allowed).then_some(testsuite);
+    for extension in refused.into_iter().chain(testsuite) {
         let error =
             compile(&format!("require \"{extension}\";\nkeep;")).expect_err("extension refusée");
         assert_eq!(error.line, 1, "{extension}");

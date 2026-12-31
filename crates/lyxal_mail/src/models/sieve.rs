@@ -104,7 +104,7 @@ pub struct SieveScript {
 pub struct SieveScriptPutParams {
     /// Compte (absent : celui de la session).
     pub account: Option<String>,
-    /// Nom (1 à 128 caractères, sans caractère de contrôle, `vacation` réservé).
+    /// Nom (1 à 128 caractères, sans caractère de contrôle).
     pub name: String,
     /// Texte.
     pub content: String,
@@ -314,4 +314,123 @@ pub struct SieveRedirectPage {
     pub items: Vec<SieveRedirect>,
     /// Curseur de la page suivante.
     pub next: Option<MailRecordId>,
+}
+
+/// Paramètres de `fn::mail_jmap_sieve_list`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct JmapSieveListParams {
+    /// Compte (`mail_account:<clé>`).
+    pub account: Option<String>,
+    /// Clés des scripts (1 à 500) ; absent : tous.
+    pub scripts: Option<Vec<String>>,
+}
+
+/// Script d'un compte, sans son texte.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct JmapSieveRow {
+    /// Clé du script.
+    pub id: String,
+    /// Nom.
+    pub name: String,
+    /// Version du texte.
+    pub version: i64,
+    /// Script actif.
+    pub active: bool,
+    /// Taille du texte, en octets.
+    pub size: i64,
+}
+
+/// Résultat de `fn::mail_jmap_sieve_list`.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct JmapSieveRows {
+    /// Scripts.
+    pub scripts: Vec<JmapSieveRow>,
+    /// Clés demandées inconnues ou d'un autre compte.
+    pub missing: Vec<String>,
+    /// État JMAP.
+    pub state: i64,
+}
+
+/// Paramètres de `fn::mail_jmap_sieve_create`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct JmapSieveCreateParams {
+    /// Compte.
+    pub account: String,
+    /// État attendu (`ifInState`).
+    pub if_state: Option<i64>,
+    /// Nom ; absent : tiré au sort par la base.
+    pub name: Option<String>,
+    /// Texte.
+    pub content: String,
+    /// Résumé de la compilation.
+    pub summary: SieveSummary,
+}
+
+/// Paramètres de `fn::mail_jmap_sieve_update`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct JmapSieveUpdateParams {
+    /// Compte.
+    pub account: String,
+    /// État attendu.
+    pub if_state: Option<i64>,
+    /// Clé du script.
+    pub script: String,
+    /// Nouveau nom.
+    pub name: Option<String>,
+    /// Nouveau texte, avec `summary`.
+    pub content: Option<String>,
+    /// Résumé de la compilation du nouveau texte.
+    pub summary: Option<SieveSummary>,
+}
+
+/// Résultat de `fn::mail_jmap_sieve_create` et `_update`.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct JmapSieveWritten {
+    /// Clé du script.
+    pub script: String,
+    /// Nom rangé.
+    pub name: String,
+    /// Version du texte.
+    pub version: i64,
+    /// État avant l'écriture.
+    pub old_state: i64,
+    /// État après l'écriture.
+    pub new_state: i64,
+}
+
+/// Paramètres de `fn::mail_jmap_sieve_delete`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct JmapSieveDeleteParams {
+    /// Compte.
+    pub account: String,
+    /// État attendu.
+    pub if_state: Option<i64>,
+    /// Clé du script.
+    pub script: String,
+}
+
+/// Paramètres de `fn::mail_jmap_sieve_activate`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct JmapSieveActivateParams {
+    /// Compte.
+    pub account: String,
+    /// État attendu.
+    pub if_state: Option<i64>,
+    /// Arrêter d'abord le script actif.
+    pub deactivate: bool,
+    /// Clé du script à activer ; inconnue : ignorée.
+    pub script: Option<String>,
+}
+
+/// Résultat de `fn::mail_jmap_sieve_activate`.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct JmapSieveActivated {
+    /// Script qui vient d'être activé.
+    pub active: Option<String>,
+    /// Script qui vient d'être arrêté.
+    pub previous: Option<String>,
+    /// État avant l'écriture.
+    pub old_state: i64,
+    /// État après l'écriture.
+    pub new_state: i64,
 }

@@ -38,7 +38,7 @@ DEFINE FIELD OVERWRITE bcc[*].email ON TABLE mail_identity TYPE string ASSERT st
 DEFINE FIELD OVERWRITE text_signature ON TABLE mail_identity TYPE string DEFAULT "" ASSERT string::len($value) <= 65536 COMMENT "Signature en texte";
 DEFINE FIELD OVERWRITE html_signature ON TABLE mail_identity TYPE string DEFAULT "" ASSERT string::len($value) <= 65536 COMMENT "Signature en HTML, jamais interprétée par le serveur";
 DEFINE FIELD OVERWRITE automatic ON TABLE mail_identity TYPE bool DEFAULT false READONLY COMMENT "Tenue par la garde des adresses : la personne ne peut pas la retirer (mayDelete faux)";
-DEFINE FIELD OVERWRITE modseq ON TABLE mail_identity TYPE int ASSERT $value >= 1 COMMENT "Numéro du dernier changement (compteur identity de mail_submission_state)";
+DEFINE FIELD OVERWRITE modseq ON TABLE mail_identity TYPE int ASSERT $value >= 1 COMMENT "Numéro du dernier changement (compteur identity de mail_object_state)";
 DEFINE FIELD OVERWRITE create_modseq ON TABLE mail_identity TYPE int READONLY COMMENT "Numéro de la création";
 DEFINE FIELD OVERWRITE destroyed_at ON TABLE mail_identity TYPE option<datetime> COMMENT "Retrait : l'identité n'est plus lue ni utilisée, supprimée 30 jours après";
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_identity TYPE datetime DEFAULT time::now() READONLY COMMENT "Création";

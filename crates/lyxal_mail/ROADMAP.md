@@ -15,7 +15,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier (lecture, synchronisation, recherche, écriture et envoi faits, sous-lots 12a à 12f) | Réponse d'absence et Sieve, push, WebSocket, conformité | Stalwart `jmap` | lots 6, 8 |
+| 12 — JMAP courrier (lecture, synchronisation, recherche, écriture, envoi, réponse d'absence et filtres faits, sous-lots 12a à 12g) | Push, WebSocket, conformité | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
@@ -91,8 +91,9 @@ Restent, pour les lots suivants ou pour le CTO :
 * **`DELETESCRIPT` et `RENAMESCRIPT`** résolvent encore le nom par `fn::mail_sieve_script_get`,
   qui lit le texte (≤ 64 Kio) : lecture par nom sans le texte, comme `SETACTIVE`, si une mesure
   le justifie.
-* **Réponse d'absence « simple »** sans script (`VacationResponse` de JMAP) : lot 12 (Q8), sous
-  la forme d'un script `vacation` engendré par le serveur (nom réservé au lot 10).
+* **Absence réglée par un administrateur** (décision G-8 du sous-lot 12g) : la réponse d'absence
+  n'est lue et écrite que par la personne. Régler celle d'un collègue parti sans l'avoir fait est
+  un besoin à part : fonction de l'administration (lot 13), trace au journal et avis à la personne.
 * **Scripts imposés par l'organisation** (`include :global`, scripts d'administration) : lot 13
   (Q10). **Notifications** (`enotify`) : à revoir avec le webmail et `lyxal_notification` (Q6).
 * **`virustest`** : verdict « non analysé » (l'antivirus refuse un message infecté avant

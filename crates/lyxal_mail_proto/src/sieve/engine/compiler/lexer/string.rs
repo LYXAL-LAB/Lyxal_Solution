@@ -6,10 +6,14 @@
 // Modifié pour Lyxal OS (sous-lot 10a du programme courrier) : porté de Stalwart `sieve`
 // (`src/compiler/lexer/string.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
-// d'extensions et bornes du plan du lot 10.
+// d'extensions et bornes du plan du lot 10. Sous-lot 12g : `${…}` n'est remplacé que sous
+// `require "variables"` (RFC 5229 §3) ou `"encoded-character"` (RFC 5228 §2.4.2.4), sinon laissé.
 
 use crate::sieve::engine::{
-    compiler::{grammar::instruction::CompilerState, ErrorType, Number, Value, VariableType},
+    compiler::{
+        grammar::{instruction::CompilerState, Capability},
+        ErrorType, Number, Value, VariableType,
+    },
     MAX_MATCH_VARIABLES,
 };
 use std::fmt::Display;
@@ -29,6 +33,8 @@ impl CompilerState<'_> {
         bytes: &[u8],
         parse_decoded: bool,
     ) -> Result<Value, ErrorType> {
+        let variables = self.has_capability(&Capability::Variables);
+        let encoded = self.has_capability(&Capability::EncodedCharacter);
         let mut state = State::None;
         let mut items = Vec::with_capacity(3);
         let mut last_ch = 0;
@@ -80,7 +86,7 @@ impl CompilerState<'_> {
                         var_has_namespace = true;
                     }
                     b'0'..=b'9' => {}
-                    b'}' if pos > var_start_pos => {
+                    b'}' if variables && pos > var_start_pos => {
                         // Add any text before the variable
                         if !decode_buf.is_empty() {
                             self.add_value(
@@ -116,7 +122,7 @@ impl CompilerState<'_> {
                         state = State::None;
                     }
                     b':' => {
-                        if parse_decoded && !var_has_namespace {
+                        if encoded && parse_decoded && !var_has_namespace {
                             match bytes.get(var_start_pos..pos) {
                                 Some(enc) if enc.eq_ignore_ascii_case(b"hex") => {
                                     state = State::Encoded {

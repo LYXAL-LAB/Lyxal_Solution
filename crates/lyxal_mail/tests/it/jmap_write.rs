@@ -15,10 +15,12 @@ use serde_json::{json, Value};
 
 use crate::support::{bench, Bench, Person};
 
-const USING: [&str; 3] = [
+const USING: [&str; 5] = [
     "urn:ietf:params:jmap:core",
     "urn:ietf:params:jmap:mail",
     "urn:ietf:params:jmap:submission",
+    "urn:ietf:params:jmap:vacationresponse",
+    "urn:ietf:params:jmap:sieve",
 ];
 /// Budget du nœud des essais.
 const BUDGET: u64 = 256 << 20;
@@ -40,6 +42,11 @@ pub struct Jmap {
 
 impl Jmap {
     pub async fn open(bench: &Bench, person: &Person) -> Self {
+        Self::open_with(bench, person, true).await
+    }
+
+    /// `filters` : le nœud exécute les filtres.
+    pub async fn open_with(bench: &Bench, person: &Person, filters: bool) -> Self {
         let budget = MemoryBudget::new(BUDGET);
         let limits = CoreLimits::default();
         let mail = MailJmap::new(
@@ -50,6 +57,7 @@ impl Jmap {
                 search: None,
                 scanner: None,
                 hostname: "mail.example.test".into(),
+                filters,
             },
             budget.clone(),
             limits,
@@ -99,7 +107,7 @@ impl Jmap {
         responses.remove(0)[1].take()
     }
 
-    async fn upload(&self, media_type: &str, content: &'static [u8]) -> Result<Value, UploadError> {
+    pub async fn upload(&self, media_type: &str, content: &[u8]) -> Result<Value, UploadError> {
         self.upload_to(&self.account, media_type, content).await
     }
 
@@ -107,11 +115,11 @@ impl Jmap {
         &self,
         account: &str,
         media_type: &str,
-        content: &'static [u8],
+        content: &[u8],
     ) -> Result<Value, UploadError> {
         let chunks = content
             .chunks(1_000)
-            .map(|c| Ok::<_, String>(Bytes::from_static(c)));
+            .map(|c| Ok::<_, String>(Bytes::copy_from_slice(c)));
         let stored = self.mail.upload(
             self.user.clone(),
             account,
@@ -128,10 +136,35 @@ impl Jmap {
         self.call("Email/get", arguments).await["list"][0].take()
     }
 
-    async fn state(&self, kind: &str) -> Value {
+    pub async fn state(&self, kind: &str) -> Value {
         self.call(&format!("{kind}/get"), json!({ "ids": [] }))
             .await["state"]
             .take()
+    }
+
+    /// Objet session.
+    pub fn session(&self) -> Value {
+        serde_json::to_value(self.session.session()).unwrap()
+    }
+
+    /// Texte d'un `blobId` du compte, par la voie du téléchargement.
+    pub async fn text(&self, blob: &Value) -> Option<String> {
+        let meter = Meter::new(self.budget.reservation(MemoryClass::Read, 32 << 20));
+        let blob = blob.as_str().unwrap();
+        let download = self
+            .mail
+            .download(self.user.clone(), &self.account, blob, meter)
+            .await
+            .expect("téléchargement")?;
+        let chunks: Vec<_> = futures::TryStreamExt::try_collect(download.content)
+            .await
+            .expect("contenu");
+        let bytes: Vec<u8> = chunks
+            .iter()
+            .flat_map(|chunk: &Bytes| chunk.to_vec())
+            .collect();
+        assert_eq!(bytes.len() as u64, download.size);
+        Some(String::from_utf8(bytes).unwrap())
     }
 
     pub fn assert_no_memory(&self) {

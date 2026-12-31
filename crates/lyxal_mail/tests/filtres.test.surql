@@ -95,14 +95,14 @@
     };
 };
 
--- test: internes : nom (espaces de bord retirés, vacation réservé, longueur), erreur de paramètres, résumé, limites par défaut, place, clés, gardes sans objet
+-- test: internes : nom (espaces de bord retirés, caractères de contrôle et séparateurs refusés, longueur), erreur de paramètres, résumé, limites par défaut, place, clés, gardes sans objet
 {
     LET $jean = type::record(fn::essai_id("jean"));
     LET $limits = fn::mail_sieve_limits(auth_organization:alpha, $jean);
-    RETURN fn::mail_sieve_name_check("  Filtre ").value == "Filtre" AND !fn::mail_sieve_name_check("VACATION").valid
+    RETURN fn::mail_sieve_name_check("  Filtre ").value == "Filtre" AND fn::mail_sieve_name_check("vacation").valid AND !fn::mail_sieve_name_check("a\u{2028}b").valid AND !fn::mail_sieve_name_check("a\u{2029}b").valid AND !fn::mail_sieve_name_check("a\tb").valid
         AND !fn::mail_sieve_name_check("").valid AND !fn::mail_sieve_name_check(string::repeat("a", 129)).valid AND !fn::mail_sieve_name_check(12).valid
-        AND fn::mail_sieve_params_error({ by_field: { name: ["CORE_VALIDATION_FORBIDDEN"] } }, "fr").error.code == "MAIL_SIEVE_NAME_INVALID"
-        AND fn::mail_sieve_params_error({ by_field: { name: ["CORE_VALIDATION_FORBIDDEN"], content: ["CORE_VALIDATION_REQUIRED"] } }, 3).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_sieve_params_error({ by_field: { name: ["CORE_VALIDATION_FORMAT"] } }, "fr").error.code == "MAIL_SIEVE_NAME_INVALID"
+        AND fn::mail_sieve_params_error({ by_field: { name: ["CORE_VALIDATION_FORMAT"], content: ["CORE_VALIDATION_REQUIRED"] } }, 3).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_sieve_summary_check(fn::essai_resume(true, false)).valid
         AND !fn::mail_sieve_summary_check(object::extend(fn::essai_resume(false, false), { autre: true })).valid
         AND !fn::mail_sieve_summary_check({ requires: [] }).valid
@@ -147,11 +147,11 @@
         AND fn::mail_sieve_script_get({ script: "mail_sieve_script:absent" }).error.code == "MAIL_SIEVE_SCRIPT_NOT_FOUND";
 };
 
--- test: entrées refusées : nom réservé, vide, trop long (MAIL_SIEVE_NAME_INVALID) ; résumé absent ou faux, clé inconnue, texte qui n'est pas une chaîne, script et nom ensemble (MAIL_INVALID_PARAMETERS)
+-- test: entrées refusées : nom à caractère de contrôle ou séparateur, vide, trop long (MAIL_SIEVE_NAME_INVALID) ; résumé absent ou faux, clé inconnue, texte qui n'est pas une chaîne, script et nom ensemble (MAIL_INVALID_PARAMETERS)
 -- en tant que: jean
 {
     LET $base = { name: "Essai", content: "keep;", summary: fn::essai_resume(false, false) };
-    RETURN ["vacation", "Vacation", "", "   ", string::repeat("a", 129)].all(|$n| fn::mail_sieve_script_put(object::extend($base, { name: $n })).error.code == "MAIL_SIEVE_NAME_INVALID")
+    RETURN ["a\tb", "a\u{2028}b", "", "   ", string::repeat("a", 129)].all(|$n| fn::mail_sieve_script_put(object::extend($base, { name: $n })).error.code == "MAIL_SIEVE_NAME_INVALID")
         AND [{ summary: NONE }, { summary: { redirect: true } }, { autre: 1 }, { content: 3 }, { version: 0 }, { name: 3 }].all(|$e| fn::mail_sieve_script_put(object::extend($base, $e)).error.code == "MAIL_INVALID_PARAMETERS")
         AND fn::mail_sieve_script_get({ script: fn::essai_garde("principal"), name: "Principal" }).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_sieve_script_get({}).error.code == "MAIL_INVALID_PARAMETERS"
@@ -243,16 +243,16 @@ UPDATE type::record(fn::essai_garde("principal")) SET content = string::repeat("
 -- attendu-erreur: MAIL_WRITE_FORBIDDEN
 UPDATE type::record(fn::essai_garde("principal")) SET name = "Autre";
 
--- test: suppression (script inactif), renommage : nom pris sans la casse, nom réservé, texte et version inchangés
+-- test: suppression (script inactif), renommage : nom pris sans la casse (clé du script qui le porte), nom refusé, texte et version inchangés
 -- en tant que: jean
 {
     LET $deleted = fn::mail_sieve_script_delete({ script: fn::essai_garde("gros") });
     LET $taken = fn::mail_sieve_script_rename({ script: fn::essai_garde("tri"), name: "principal" });
-    LET $reserved = fn::mail_sieve_script_rename({ script: fn::essai_garde("tri"), name: "vacation" });
+    LET $reserved = fn::mail_sieve_script_rename({ script: fn::essai_garde("tri"), name: "a\u{2028}b" });
     LET $renamed = fn::mail_sieve_script_rename({ script: fn::essai_garde("tri"), name: "Redirection" });
     RETURN $deleted.data.script == type::record(fn::essai_garde("gros")) AND !record::exists(type::record(fn::essai_garde("gros")))
         AND fn::mail_sieve_script_delete({ script: fn::essai_garde("gros") }).error.code == "MAIL_SIEVE_SCRIPT_NOT_FOUND"
-        AND $taken.error.code == "MAIL_SIEVE_SCRIPT_EXISTS" AND $reserved.error.code == "MAIL_SIEVE_NAME_INVALID"
+        AND $taken.error.code == "MAIL_SIEVE_SCRIPT_EXISTS" AND $taken.error.details.script == <string> record::id(type::record(fn::essai_garde("principal"))) AND $reserved.error.code == "MAIL_SIEVE_NAME_INVALID"
         AND $renamed.data.name == "Redirection" AND fn::mail_sieve_script_get({ name: "redirection" }).data.{ version, size } == { version: 1, size: 28 };
 };
 

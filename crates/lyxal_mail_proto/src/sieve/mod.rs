@@ -24,6 +24,7 @@
 //! range sous leur empreinte calculée par `lyxal_crypto` (plan du lot 10, §3) : ce crate ne
 //! dépend d'aucune primitive cryptographique.
 
+pub mod absence;
 mod engine;
 #[cfg(all(test, feature = "sieve-testsuite"))]
 mod testsuite;

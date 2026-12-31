@@ -6,7 +6,9 @@
 // Modifié pour Lyxal OS (sous-lot 10a du programme courrier) : porté de Stalwart `sieve`
 // (`src/runtime/actions/action_vacation.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
-// d'extensions et bornes du plan du lot 10.
+// d'extensions et bornes du plan du lot 10. Sous-lot 12g : réponse d'en-têtes ASCII (sujet et nom
+// d'auteur encodés, RFC 2047), sans caractère de contrôle ni en-tête reçu mal formé ; corps encodé
+// en lignes courtes (RFC 2045) ; `References` dans l'ordre de la RFC 5322 §3.6.4.
 
 use super::super::tests::TestResult;
 use crate::sieve::engine::runtime::platform;
@@ -19,11 +21,19 @@ use crate::sieve::engine::{
     },
     Context, Envelope, Sieve,
 };
-use mail_builder::headers::date::Date;
+use mail_builder::{
+    headers::{address::Address, date::Date, text::Text, Header},
+    mime::MimePart,
+};
 use mail_parser::HeaderName;
 use std::borrow::Cow;
 
 pub(crate) const MAX_SUBJECT_LEN: usize = 256;
+/// Tailles au plus d'un identifiant et d'une valeur d'en-tête recopiés du message reçu.
+const MAX_MESSAGE_ID_LEN: usize = 512;
+const MAX_COPIED_FIELD_LEN: usize = 8 * 1024;
+/// Ligne d'un message au plus (RFC 5322 §2.1.1), sans sa fin.
+const MAX_LINE_LEN: usize = 998;
 
 const PERIOD_DAYS: u8 = 0;
 const PERIOD_SECONDS: u8 = 1;
@@ -204,12 +214,10 @@ impl<'x> Context<'x> {
                     }
                 }
                 HeaderName::MessageId => {
-                    message_id = header.value().as_text();
+                    message_id = header.value().as_text().filter(|id| is_message_id(id));
                 }
                 HeaderName::References => {
-                    if let Some(raw) = header.raw_value() {
-                        references = Some(raw);
-                    }
+                    references = header.raw_value().filter(|raw| is_plain_field(raw));
                 }
                 HeaderName::From | HeaderName::Sender
                     if header
@@ -217,9 +225,7 @@ impl<'x> Context<'x> {
                         .as_address()
                         .is_some_and(|address| address.contains(vacation_to.as_ref())) =>
                 {
-                    if let Some(raw) = header.raw_value() {
-                        vacation_to_full = Some(raw);
-                    }
+                    vacation_to_full = header.raw_value().filter(|raw| is_plain_field(raw));
                 }
                 _ => (),
             }
@@ -251,27 +257,27 @@ impl<'x> Context<'x> {
             + 160;
 
         let mut message = Vec::with_capacity(message_len);
-        write_header(&mut message, "From: ", vacation_from.as_ref());
+        write_from(&mut message, vacation_from.as_ref());
         if let Some(vacation_to_full) = vacation_to_full {
             message.extend_from_slice(b"To:");
             message.extend_from_slice(vacation_to_full);
         } else {
             write_header(&mut message, "To: ", vacation_to.as_ref());
         }
-        write_header(&mut message, "Subject: ", vacation_subject.as_ref());
+        message.extend_from_slice(b"Subject: ");
+        Text::new(one_line(&vacation_subject)).write_header(&mut message, "Subject: ".len());
         if let Some(message_id) = message_id {
-            message.extend_from_slice(b"In-Reply-To: <");
-            message.extend_from_slice(message_id.as_bytes());
-            message.extend_from_slice(b">\r\n");
-
-            message.extend_from_slice(b"References: <");
-            message.extend_from_slice(message_id.as_bytes());
+            write_header(&mut message, "In-Reply-To: ", &format!("<{message_id}>"));
+            message.extend_from_slice(b"References:");
             if let Some(references) = references {
-                message.extend_from_slice(b"> ");
                 message.extend_from_slice(references);
             } else {
-                message.extend_from_slice(b">\r\n");
+                message.extend_from_slice(b"\r\n");
             }
+            message.truncate(message.len() - 2);
+            message.extend_from_slice(b"\r\n <");
+            message.extend_from_slice(message_id.as_bytes());
+            message.extend_from_slice(b">\r\n");
         }
         message.extend_from_slice(b"Date: ");
         message.extend_from_slice(Date::new(self.current_time).to_rfc822().as_bytes());
@@ -282,10 +288,15 @@ impl<'x> Context<'x> {
         message.extend_from_slice(b"\r\n");
 
         write_header(&mut message, "Auto-Submitted: ", "auto-replied");
-        if !vacation.mime {
-            message.extend_from_slice(b"Content-type: text/plain; charset=utf-8\r\n\r\n");
+        if vacation.mime {
+            if !has_mime_version(&vacation_body) {
+                write_header(&mut message, "MIME-Version: ", "1.0");
+            }
+            message.extend_from_slice(vacation_body.as_bytes());
+        } else {
+            write_header(&mut message, "MIME-Version: ", "1.0");
+            MimePart::new("text/plain", vacation_body).write_part(&mut message);
         }
-        message.extend_from_slice(vacation_body.as_bytes());
 
         let recipient = self.intern_cow(vacation_to);
         self.last_message_id += 1;
@@ -316,8 +327,133 @@ impl<'x> Context<'x> {
     }
 }
 
+/// En-tête d'une valeur : aucun caractère de contrôle, donc aucune fin de ligne ajoutée.
 fn write_header(buf: &mut Vec<u8>, name: &str, value: &str) {
     buf.extend_from_slice(name.as_bytes());
-    buf.extend_from_slice(value.as_bytes());
+    buf.extend_from_slice(one_line(value).as_bytes());
     buf.extend_from_slice(b"\r\n");
+}
+
+/// `From` : tel quel en ASCII, sinon nom affiché encodé (RFC 2047) ; l'adresse n'est jamais
+/// changée.
+fn write_from(buf: &mut Vec<u8>, from: &str) {
+    let from = one_line(from);
+    match from.rsplit_once('<') {
+        Some((name, address)) if !name.is_ascii() => {
+            buf.extend_from_slice(b"From: ");
+            Address::new_address(
+                Some(name.trim().trim_matches('"').trim()),
+                address.trim_end().trim_end_matches('>'),
+            )
+            .write_header(buf, "From: ".len());
+        }
+        _ => write_header(buf, "From: ", &from),
+    }
+}
+
+/// Texte sur une ligne : tout caractère de contrôle devient une espace.
+fn one_line(text: &str) -> Cow<'_, str> {
+    if text.contains(char::is_control) {
+        text.replace(char::is_control, " ").into()
+    } else {
+        text.into()
+    }
+}
+
+/// Identifiant de message que l'on peut recopier (sans chevrons) : ASCII visible.
+fn is_message_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= MAX_MESSAGE_ID_LEN
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_graphic() && b != b'<' && b != b'>')
+}
+
+/// Valeur brute d'un en-tête reçu que l'on peut recopier : ASCII sans autre caractère de
+/// contrôle que la tabulation, lignes terminées par CRLF et repliées, taille bornée.
+fn is_plain_field(raw: &[u8]) -> bool {
+    let Some(value) = raw.strip_suffix(b"\r\n") else {
+        return false;
+    };
+    raw.len() <= MAX_COPIED_FIELD_LEN
+        && value
+            .split(|b| *b == b'\n')
+            .enumerate()
+            .all(|(rank, line)| {
+                line.len() <= MAX_LINE_LEN
+                    && (rank == 0 || matches!(line.first(), Some(b' ' | b'\t')))
+                    && line
+                        .strip_suffix(b"\r")
+                        .unwrap_or(line)
+                        .iter()
+                        .all(|b| matches!(b, b'\t' | b' '..=b'~'))
+            })
+        && value.iter().filter(|b| **b == b'\n').count()
+            == value.windows(2).filter(|pair| pair == b"\r\n").count()
+}
+
+/// Vrai si l'entité `:mime` porte déjà `MIME-Version`.
+fn has_mime_version(entity: &str) -> bool {
+    entity
+        .lines()
+        .take_while(|line| !line.is_empty())
+        .any(|line| {
+            line.get(..13)
+                .is_some_and(|name| name.eq_ignore_ascii_case("MIME-Version:"))
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_well_formed_received_fields_are_copied() {
+        assert!(is_plain_field(b" \"Marie\" <m@b.test>\r\n"));
+        assert!(is_plain_field(b" <a@b>\r\n <c@d>\r\n"));
+        for bad in [
+            &b" a@b.test\n"[..],
+            b" a@b.test\r\nBcc: x@y.test\r\n",
+            b" a\n b\r\n",
+            b" a\r b\r\n",
+            b" a\0b\r\n",
+            " José <a@b.test>\r\n".as_bytes(),
+            b"",
+        ] {
+            assert!(!is_plain_field(bad), "{bad:?}");
+        }
+        assert!(!is_plain_field(
+            format!(" {}\r\n", "a".repeat(999)).as_bytes()
+        ));
+        assert!(is_message_id("a.b@c") && !is_message_id("a b@c") && !is_message_id("a>\r\nX: y"));
+    }
+
+    #[test]
+    fn the_author_name_is_encoded_and_never_adds_a_header() {
+        let from = |value: &str| {
+            let mut buf = Vec::new();
+            write_from(&mut buf, value);
+            String::from_utf8_lossy(&buf).into_owned()
+        };
+        assert_eq!(from("jean@alpha.test"), "From: jean@alpha.test\r\n");
+        assert_eq!(
+            from("Jean <jean@alpha.test>\r\nBcc: x@y.test"),
+            "From: Jean <jean@alpha.test>  Bcc: x@y.test\r\n"
+        );
+        let encoded = from("\"José\" <jose@alpha.test>");
+        assert!(
+            encoded.is_ascii() && encoded.contains("<jose@alpha.test>\r\n"),
+            "{encoded}"
+        );
+    }
+
+    #[test]
+    fn a_declared_mime_version_is_kept_once() {
+        assert!(has_mime_version(
+            "Content-Type: a/b\r\nmime-version: 1.0\r\n\r\nx"
+        ));
+        assert!(!has_mime_version(
+            "Content-Type: a/b\r\n\r\nMIME-Version: 1.0"
+        ));
+    }
 }

@@ -148,7 +148,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_apply($previous: any, $next: any) 
     -- Envoi JMAP (sous-lot 12f) : la clôture le rend visible ; ce que get montre a changé
     LET $closed = $previous.state = "pending" AND $next.state = "queued";
     IF $next.email_id IS NOT NONE AND ($closed OR $canceled OR $next.prepared_at != $previous.prepared_at OR $next.destroyed_at != $previous.destroyed_at) {
-        LET $modseq = fn::mail_submission_state_next($next.account, "submission");
+        LET $modseq = fn::mail_object_state_next($next.account, "submission");
         UPDATE $next.id SET modseq = $modseq, create_modseq = create_modseq ?? $modseq RETURN NONE;
     };
     RETURN NONE;
@@ -216,7 +216,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_recipient_apply($previous: any, $next: 
     IF $previous IS NOT NONE AND $next IS NOT NONE AND $next.state != "canceled" AND $next.last_result != $previous.last_result {
         LET $sent = (SELECT account, modseq, destroyed_at FROM ONLY $row.submission);
         IF $sent.modseq IS NOT NONE AND $sent.destroyed_at IS NONE {
-            UPDATE $row.submission SET modseq = fn::mail_submission_state_next($sent.account, "submission") RETURN NONE;
+            UPDATE $row.submission SET modseq = fn::mail_object_state_next($sent.account, "submission") RETURN NONE;
         };
     };
     IF $was_open != $is_open {

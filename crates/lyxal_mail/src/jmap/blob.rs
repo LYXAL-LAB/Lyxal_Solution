@@ -60,6 +60,18 @@ impl MailJmap {
             return Ok(None);
         };
         let scope = self.scope(user, id, grant);
+        if let BlobSource::Sieve { script, version } = &blob.source {
+            let text = scope.sieve_text(script, *version, &mut meter).await?;
+            return Ok(text.map(|text| {
+                let size = text.len() as u64;
+                let chunk = std::future::ready(Ok(Bytes::from(text)));
+                let content = stream::once(chunk).boxed();
+                Download {
+                    size,
+                    content: hold(content, meter.into_reservation()),
+                }
+            }));
+        }
         let stored = scope.stored(std::iter::once(&blob)).await?;
         let Some(file) = stored.get(&blob.source) else {
             return Ok(None);
@@ -99,7 +111,8 @@ pub(super) struct Stored {
 }
 
 impl MailScope {
-    /// Contenus du compte désignés par `blobs`. Inconnu, échu ou d'un autre compte : absent.
+    /// Contenus du compte désignés par `blobs`. Inconnu, échu ou d'un autre compte : absent ; un
+    /// script aussi, qui ne se joint pas à un message.
     pub(super) async fn stored(
         &self,
         blobs: impl Iterator<Item = &BlobRef>,
@@ -109,6 +122,8 @@ impl MailScope {
             match &blob.source {
                 BlobSource::Email(id) => emails.insert(id.as_str().to_owned()),
                 BlobSource::Upload(id) => uploads.insert(id.as_str().to_owned()),
+                // Texte en base, pas un fichier : `MailScope::sieve_text`
+                BlobSource::Sieve { .. } => false,
             };
         }
         let mut stored = HashMap::with_capacity(emails.len() + uploads.len());
@@ -162,7 +177,8 @@ impl Stored {
         })
     }
 
-    fn size(&self) -> u64 {
+    /// Taille du contenant entier, en octets.
+    pub(super) fn size(&self) -> u64 {
         u64::try_from(self.file.size).unwrap_or_default()
     }
 }

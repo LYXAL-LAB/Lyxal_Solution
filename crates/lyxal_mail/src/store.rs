@@ -19,13 +19,16 @@ use crate::models::{
     CopyResult, Deleted, DeliveriesPurged, DeliveryBeginParams, DeliveryCommitParams,
     DeliveryCommitResult, DeliveryReservation, Domain, DomainCreateParams, DomainList,
     DomainListParams, DomainRefParams, DomainUpdateParams, ExpungeParams, ExpungeResult,
-    FlagsSetParams, FlagsSetResult, Mailbox, MailboxCreateParams, MailboxDeleteParams,
+    FlagsSetParams, FlagsSetResult, JmapSieveActivateParams, JmapSieveActivated,
+    JmapSieveCreateParams, JmapSieveDeleteParams, JmapSieveListParams, JmapSieveRows,
+    JmapSieveUpdateParams, JmapSieveWritten, Mailbox, MailboxCreateParams, MailboxDeleteParams,
     MailboxDeleted, MailboxListParams, MailboxRefParams, MailboxScope, MailboxScopeParams,
     MailboxUpdateParams, MaintenanceParams, Message, MessageChanges, MessageChangesParams,
     MessageCreateParams, MessageListParams, MessagePage, MessageRefParams, MessageSizePage,
     MessageSortPage, MessageThreadPage, MoveResult, NetworkBlock, Quota, RecipientResolveParams,
-    ResolvedRecipient, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,
-    ThreadGetParams, Threads, TombstonesPurged, TransferParams,
+    ResolvedRecipient, SettingsGetParams, SettingsSetParams, SettingsView, StateChange,
+    StoredSettings, ThreadGetParams, Threads, TombstonesPurged, TransferParams, VacationGetParams,
+    VacationPrepareParams, VacationPrepared, VacationRead, VacationSetParams,
 };
 use crate::models::{
     AccountResolution, AccountScope, AccountScopeParams, EmailGetParams, EmailQueryChanges,
@@ -285,6 +288,11 @@ impl MailStore {
     /// compte (remise).
     pub async fn sieve_prepare(&self, params: SievePrepareParams) -> Call<SievePrepared> {
         self.call_fn("mail_sieve_prepare", params).await
+    }
+
+    /// `fn::mail_vacation_prepare` : absence en cours d'un compte, avec ses adresses (remise).
+    pub async fn vacation_prepare(&self, params: VacationPrepareParams) -> Call<VacationPrepared> {
+        self.call_fn("mail_vacation_prepare", params).await
     }
 
     /// `fn::mail_sieve_seen_claim` : identifiant déjà vu d'un compte, ou réservé pour la remise
@@ -1009,6 +1017,44 @@ impl MailStore {
         params: JmapMailboxDestroyParams,
     ) -> Call<JmapMailboxDestroyed> {
         self.call_fn("mail_jmap_mailbox_destroy", params).await
+    }
+
+    /// `fn::mail_vacation_get` : réponse d'absence d'un compte.
+    pub async fn vacation_get(&self, params: VacationGetParams) -> Call<VacationRead> {
+        self.call_fn("mail_vacation_get", params).await
+    }
+
+    /// `fn::mail_vacation_set` : écrit la réponse d'absence entière d'un compte.
+    pub async fn vacation_set(&self, params: VacationSetParams) -> Call<StateChange> {
+        self.call_fn("mail_vacation_set", params).await
+    }
+
+    /// `fn::mail_jmap_sieve_list` : scripts d'un compte, sans leur texte.
+    pub async fn jmap_sieve_list(&self, params: JmapSieveListParams) -> Call<JmapSieveRows> {
+        self.call_fn("mail_jmap_sieve_list", params).await
+    }
+
+    /// `fn::mail_jmap_sieve_create` : crée un script inactif.
+    pub async fn jmap_sieve_create(&self, params: JmapSieveCreateParams) -> Call<JmapSieveWritten> {
+        self.call_fn("mail_jmap_sieve_create", params).await
+    }
+
+    /// `fn::mail_jmap_sieve_update` : change le nom ou le texte d'un script.
+    pub async fn jmap_sieve_update(&self, params: JmapSieveUpdateParams) -> Call<JmapSieveWritten> {
+        self.call_fn("mail_jmap_sieve_update", params).await
+    }
+
+    /// `fn::mail_jmap_sieve_delete` : supprime un script inactif.
+    pub async fn jmap_sieve_delete(&self, params: JmapSieveDeleteParams) -> Call<StateChange> {
+        self.call_fn("mail_jmap_sieve_delete", params).await
+    }
+
+    /// `fn::mail_jmap_sieve_activate` : arrête le script actif, puis en active un.
+    pub async fn jmap_sieve_activate(
+        &self,
+        params: JmapSieveActivateParams,
+    ) -> Call<JmapSieveActivated> {
+        self.call_fn("mail_jmap_sieve_activate", params).await
     }
 
     /// `fn::mail_identity_list` : identités d'envoi d'un compte.

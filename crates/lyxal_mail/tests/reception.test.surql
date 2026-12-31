@@ -95,7 +95,7 @@
 -- en tant que: worker
 {
     LET $jean = type::record(fn::essai_id("jean"));
-    LET $expected = { kind: "mailbox", address: "jean@alpha.test", domain: "alpha.test", tenant: auth_organization:alpha, max_message_bytes: 52428800, accounts: [{ account: $jean, quota_full: false, sieve: NONE }], forward_to: [], backscatter_protection: true };
+    LET $expected = { kind: "mailbox", address: "jean@alpha.test", domain: "alpha.test", tenant: auth_organization:alpha, max_message_bytes: 52428800, accounts: [{ account: $jean, quota_full: false, sieve: NONE, vacation: false }], forward_to: [], backscatter_protection: true };
     RETURN fn::mail_recipient_resolve({ address: "Jean@ALPHA.test" }).data == $expected
         AND fn::mail_recipient_resolve({ address: "jean+devis@alpha.test" }).data == $expected;
 };
@@ -103,7 +103,7 @@
 -- test: résolution : alias développé, comptes triés
 -- en tant que: worker
 RETURN fn::mail_recipient_resolve({ address: "equipe@alpha.test" }).data.{ address, accounts }
-    == { address: "equipe@alpha.test", accounts: array::sort::asc([type::record(fn::essai_id("jean")), type::record(fn::essai_id("marie"))]).map(|$a| { account: $a, quota_full: false, sieve: NONE }) };
+    == { address: "equipe@alpha.test", accounts: array::sort::asc([type::record(fn::essai_id("jean")), type::record(fn::essai_id("marie"))]).map(|$a| { account: $a, quota_full: false, sieve: NONE, vacation: false }) };
 
 -- test: aucun relais : domaine étranger, adresse littérale, route par pourcentage vers l'extérieur
 -- en tant que: worker
@@ -129,7 +129,7 @@ RETURN [{}, { address: string::concat(string::repeat("a", 250), "@alpha.test") }
 
 -- test: postmaster@domaine résolu vers ce compte, sous-adresse comprise ; les autres adresses restent inconnues
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "Postmaster@alpha.test" }).data.{ address, accounts } == { address: "postmaster@alpha.test", accounts: [{ account: type::record(fn::essai_id("marie")), quota_full: false, sieve: NONE }] }
+RETURN fn::mail_recipient_resolve({ address: "Postmaster@alpha.test" }).data.{ address, accounts } == { address: "postmaster@alpha.test", accounts: [{ account: type::record(fn::essai_id("marie")), quota_full: false, sieve: NONE, vacation: false }] }
     AND fn::mail_recipient_resolve({ address: "postmaster+abus@alpha.test" }).data.accounts.account == [type::record(fn::essai_id("marie"))]
     AND fn::mail_recipient_resolve({ address: "inconnu@alpha.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN"
     AND fn::mail_recipient_resolve({ address: "postmaster@beta.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN";
@@ -143,7 +143,7 @@ RETURN fn::mail_domain_update({ domain: fn::essai_id("domain"), catch_all: fn::e
 
 -- test: attrape-tout : une adresse inconnue du domaine arrive au compte désigné, sous l'adresse demandée ; postmaster garde son compte
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "Inconnu@alpha.test" }).data.{ address, accounts } == { address: "inconnu@alpha.test", accounts: [{ account: type::record(fn::essai_id("paul")), quota_full: false, sieve: NONE }] }
+RETURN fn::mail_recipient_resolve({ address: "Inconnu@alpha.test" }).data.{ address, accounts } == { address: "inconnu@alpha.test", accounts: [{ account: type::record(fn::essai_id("paul")), quota_full: false, sieve: NONE, vacation: false }] }
     AND fn::mail_recipient_resolve({ address: "postmaster@alpha.test" }).data.accounts.account == [type::record(fn::essai_id("marie"))]
     AND fn::mail_recipient_resolve({ address: "inconnu@beta.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN";
 
@@ -183,7 +183,7 @@ RETURN fn::mail_settings_set({ tenant: "auth_organization:alpha", postmaster: "j
 
 -- test: <postmaster> sans domaine résolu vers l'adresse du réglage
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "POSTMASTER" }).data.{ address, domain, accounts } == { address: "postmaster@alpha.test", domain: "alpha.test", accounts: [{ account: type::record(fn::essai_id("jean")), quota_full: false, sieve: NONE }] };
+RETURN fn::mail_recipient_resolve({ address: "POSTMASTER" }).data.{ address, domain, accounts } == { address: "postmaster@alpha.test", domain: "alpha.test", accounts: [{ account: type::record(fn::essai_id("jean")), quota_full: false, sieve: NONE, vacation: false }] };
 
 -- test: réglage effacé : <postmaster> sans domaine redevient inconnu
 {
@@ -200,7 +200,7 @@ RETURN fn::mail_recipient_resolve({ address: "POSTMASTER" }).data.{ address, dom
 
 -- test: quota plein signalé par compte (alias compris) ; taille de l'organisation ; compte désactivé
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "marie@alpha.test" }).data.accounts == [{ account: type::record(fn::essai_id("marie")), quota_full: true, sieve: NONE }]
+RETURN fn::mail_recipient_resolve({ address: "marie@alpha.test" }).data.accounts == [{ account: type::record(fn::essai_id("marie")), quota_full: true, sieve: NONE, vacation: false }]
     AND array::sort::asc(fn::mail_recipient_resolve({ address: "equipe@alpha.test" }).data.accounts.quota_full) == [false, true]
     AND fn::mail_recipient_resolve({ address: "autre@beta.test" }).data.max_message_bytes == 2048
     AND fn::mail_recipient_resolve({ address: "paul@alpha.test" }).error.{ code, details } == { code: "MAIL_RECIPIENT_DISABLED", details: {} }
@@ -221,7 +221,7 @@ RETURN fn::mail_domain_update({ domain: fn::essai_id("domain"), postmaster: fn::
 };
 
 -- test: comptes d'une adresse (interne) : état et quota par compte, comptes absents ignorés
-RETURN fn::mail_recipient_accounts([type::record(fn::essai_id("marie")), mail_account:absent], NONE) == [{ account: type::record(fn::essai_id("marie")), state: "active", quota_full: true, sieve: NONE }]
+RETURN fn::mail_recipient_accounts([type::record(fn::essai_id("marie")), mail_account:absent], NONE) == [{ account: type::record(fn::essai_id("marie")), state: "active", quota_full: true, sieve: NONE, vacation: false }]
     AND fn::mail_recipient_accounts([type::record(fn::essai_id("jean"))], 0)[0].quota_full == true;
 
 -- préparation: quota de marie retiré

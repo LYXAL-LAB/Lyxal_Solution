@@ -186,6 +186,8 @@ impl BounceProcessor {
                 accounts: vec![TargetAccount {
                     account: account.clone(),
                     sieve: target.sieve.clone(),
+                    // Jamais de réponse d'absence à une adresse de retour
+                    vacation: false,
                 }],
             }],
             ..message.clone()
