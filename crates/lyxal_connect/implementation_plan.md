@@ -6048,14 +6048,14 @@ retirée à la main, comme le ferait le générateur, sans reprendre les autres 
 Pour reprendre : les autres interrogations du catalogue ne disent que « modifié », ou un type
 rendu par le service ; relues, aucune n'est touchée.
 
-### 17.58. Lot P10 : Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et HubRise (fait) — décisions hors plan 4 à 9 à valider par le CTO
+### 17.58. Lot P10 : Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et HubRise (fait) — validé par le CTO le 2026-12-31 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P10 », « Décisions prises au lot P10 »),
 `CONNECTORS.md` (§5, §8.4, §13, §14) et `ROADMAP.md` (« Compléments du lot P10 »). Aucune table, aucun code d'erreur, aucune
 dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Aucun compte créé, aucune API appelée avec des identifiants.
 
-**Pour reprendre.** Fait : les cinq connecteurs, les deux ajouts de format, leurs essais et les documents. Reste : la validation des
-décisions 4 à 9 et les essais réels. La suite est le lot P11 (expédition et places de marché).
+**Pour reprendre.** Fait : les cinq connecteurs, les deux ajouts de format, leurs essais et les documents. Reste : les
+essais réels. La suite est le lot P11 (expédition et places de marché).
 
 Bilan : `lightspeed_retail` (196 opérations), `lightspeed_restaurant` (72), `thefork` (17), `innovorder` (120) et `hubrise` (62),
 soit 467, un cas enregistré par opération au moins. Catalogue : 187 connecteurs dont 8 d'essai, 28 551 opérations déclarées.
@@ -6071,7 +6071,7 @@ soit 467, un cas enregistré par opération au moins. Catalogue : 187 connecteur
    s'arrête en erreur (`CONNECT_RESPONSE_INVALID`).
 3. **Interrogation seule** pour les cinq services, aucun webhook.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, **validées par le CTO le 2026-12-31 (délégation)** :
 
 4. **Catégorie `point_of_sale`** ajoutée au catalogue, avec ses libellés français et anglais.
 5. **HubRise** : niveau établissement seulement. Une demande ne porte qu'une portée `location[…]` ; aucune n'est donc mise par
@@ -6098,7 +6098,7 @@ n'accepte qu'un UUID natif) ; `regex` la remplace dans `thefork` et `innovorder`
 **Signalé, rien d'écrit** :
 
 * **curseur du corps (`next`)** : aucune comparaison avec le curseur précédent n'existait pour ce champ ; l'arrêt en erreur n'est posé
-  que pour `next_header`. L'étendre à `next` toucherait les connecteurs livrés : à décider à part ;
+  que pour `next_header`. L'extension à `next` est validée (2026-12-31, délégation) et faite au début du lot P11 (§17.59) ;
 * **format** : webhook protégé par `Basic` (Lightspeed Restaurant, comme Hostaway).
 
 **Risques** : commande envoyée deux fois si une écriture d'issue inconnue est relancée à la main ; prix et cartes visibles aussitôt par
@@ -6120,7 +6120,7 @@ d'exemples : un type peut différer en réel.
 **Checklist.** Architecture : tout reste dans `lyxal_connect`, et l'envoi du formulaire dans `lyxal_outbound`. SurrealQL : fonctions
 pures à `COMMENT`, sous la liste blanche. Rust : constantes des paquets, deux contrôles, listes d'essais. Erreurs : codes existants,
 aucun message du fournisseur recopié. Événements : inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation
-CTO : points 1 à 3 obtenus, **4 à 9 à obtenir**.
+CTO : obtenue pour les points 1 à 9 (2026-12-31, délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 
