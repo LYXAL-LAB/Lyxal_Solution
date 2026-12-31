@@ -82,11 +82,11 @@
         IF !$closed.ok { THROW $closed.error.code; };
         RETURN <string> $begun.data.submission;
     };
-    -- Échéancier tenu : la seconde de chaque destinataire programmé y figure, et sa clé de lecture (due_second) est posée
+    -- Échéancier tenu : clé de lecture (due_second) de chaque destinataire programmé, aucune pour les autres
     DEFINE FUNCTION OVERWRITE fn::essai_echeancier() -> bool {
         LET $scheduled = (SELECT next_attempt_at, due_second FROM mail_queue_recipient WHERE state = "scheduled");
         LET $others = (SELECT VALUE due_second FROM mail_queue_recipient WHERE state != "scheduled");
-        RETURN $scheduled.all(|$r| record::exists(fn::mail_queue_due_key($r.next_attempt_at)) AND $r.due_second == time::unix($r.next_attempt_at))
+        RETURN $scheduled.all(|$r| $r.due_second == time::unix($r.next_attempt_at))
             AND $others.all(|$s| $s IS NONE);
     };
     DEFINE FUNCTION OVERWRITE fn::essai_evenements($kind: string) -> array {
@@ -228,7 +228,7 @@ RETURN fn::mail_submission_commit({ submission: fn::essai_id("depot"), object: "
             [1, "marie@alpha.test", "alpha.test", true, "scheduled", 0, auth_identity:jean, "submission"]
         ]
         AND $rows[0].id == fn::mail_queue_recipient_key($submission, 0)
-        AND fn::essai_echeancier() AND array::len(SELECT * FROM mail_queue_due) >= 1
+        AND fn::essai_echeancier()
         AND array::len(SELECT * FROM event_outbox WHERE string::starts_with(event_type, "mail.submission")) == 0;
 };
 
@@ -265,10 +265,14 @@ RETURN fn::mail_submission_get({ submission: fn::essai_id("depot") }).error.code
 -- en tant que: relais
 RETURN fn::mail_submission_get({ submission: fn::essai_id("depot") }).error.code == "MAIL_SUBMISSION_NOT_FOUND";
 
--- test: écritures directes du titulaire refusées par la garde : destinataire passé à delivered
+-- test: écritures directes du titulaire sur un destinataire filtrées par les permissions : ni remis, ni annulé seul
 -- en tant que: jean
+RETURN (UPDATE fn::mail_queue_recipient_key(type::record(fn::essai_id("depot")), 0) SET state = "delivered") == []
+    AND (UPDATE fn::mail_queue_recipient_key(type::record(fn::essai_id("depot")), 0) SET state = "canceled") == [];
+
+-- test: annulation d'un seul destinataire refusée même au compte de service : un envoi s'annule en entier
 -- attendu-erreur: MAIL_WRITE_FORBIDDEN
-UPDATE fn::mail_queue_recipient_key(type::record(fn::essai_id("depot")), 0) SET state = "delivered";
+UPDATE fn::mail_queue_recipient_key(type::record(fn::essai_id("depot")), 0) SET state = "canceled";
 
 -- test: création directe d'un destinataire par le titulaire filtrée par les permissions ; champs réservés non écrits
 -- en tant que: jean
@@ -291,13 +295,13 @@ UPDATE fn::mail_queue_recipient_key(type::record(fn::essai_id("depot")), 0) SET 
     };
 };
 
--- test: annulation par le titulaire : destinataires en attente annulés, envoi fini, aucun événement ; seconde annulation refusée
+-- test: annulation par le titulaire : tous les destinataires annulés, envoi fini ; seconde annulation sans effet
 -- en tant que: jean
 {
     LET $canceled = fn::mail_submission_cancel({ submission: fn::essai_id("depot") });
     LET $read = fn::mail_submission_get({ submission: fn::essai_id("depot") }).data;
-    RETURN $canceled.data == { canceled: 2 } AND $read.state == "done" AND $read.open_count == 0 AND $read.recipients.state == ["canceled", "canceled"]
-        AND fn::mail_submission_cancel({ submission: fn::essai_id("depot") }).error.code == "MAIL_SUBMISSION_STATE_INVALID";
+    RETURN $canceled.data.canceled == 2 AND $read.state == "done" AND $read.open_count == 0 AND $read.recipients.state == ["canceled", "canceled"]
+        AND fn::mail_submission_cancel({ submission: fn::essai_id("depot") }).data.canceled == 0;
 };
 
 -- test: annulation : échéancier vidé, aucun événement

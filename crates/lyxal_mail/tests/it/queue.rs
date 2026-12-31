@@ -109,6 +109,7 @@ fn begin(from: &str, recipients: Vec<SubmissionRecipient>, size: usize) -> Submi
         idempotency_key: None,
         require_tls: None,
         tls_required_no: None,
+        jmap: None,
     }
 }
 
@@ -174,6 +175,7 @@ async fn a_submission_is_queued_claimed_prepared_and_delivered() {
         .submission_commit(SubmissionCommitParams {
             submission: reserved.submission.to_sql(),
             object,
+            if_state: None,
         })
         .await
         .expect("mise en file");
@@ -303,6 +305,7 @@ async fn an_expired_lease_is_taken_over_and_the_stale_claim_is_refused() {
         .submission_commit(SubmissionCommitParams {
             submission: reserved.submission.to_sql(),
             object,
+            if_state: None,
         })
         .await
         .expect("mise en file");

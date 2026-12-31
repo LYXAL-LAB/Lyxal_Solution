@@ -76,8 +76,8 @@ THEN {
     fn::mail_counters_apply("mail_message", $before, $after);
 };
 
--- Envoi (lot 6) : gardes des envois et des destinataires en file ; compteurs d'envoi, échéancier
--- ordonné et destinataires ouverts de l'envoi tenus dans la même transaction
+-- Envoi (lot 6) : gardes des envois et des destinataires en file ; compteurs d'envoi
+-- et destinataires ouverts de l'envoi tenus dans la même transaction
 DEFINE EVENT OVERWRITE mail_submission_guard ON TABLE mail_submission
 WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
 THEN {

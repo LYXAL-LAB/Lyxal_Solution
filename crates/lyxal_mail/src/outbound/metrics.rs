@@ -16,7 +16,7 @@
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use crate::delivery::ForwardResult;
 use crate::models::AttemptStage;
@@ -61,7 +61,7 @@ impl ConnectionPolicy {
 }
 
 /// Étapes comptées, dans l'ordre des mesures.
-const STAGES: [AttemptStage; 9] = [
+const STAGES: [AttemptStage; 10] = [
     AttemptStage::Dns,
     AttemptStage::Connect,
     AttemptStage::Tls,
@@ -71,6 +71,7 @@ const STAGES: [AttemptStage; 9] = [
     AttemptStage::Data,
     AttemptStage::Local,
     AttemptStage::Content,
+    AttemptStage::Sender,
 ];
 
 /// Nom d'une étape.
@@ -85,6 +86,7 @@ pub fn stage_name(stage: AttemptStage) -> &'static str {
         AttemptStage::Data => "data",
         AttemptStage::Local => "local",
         AttemptStage::Content => "content",
+        AttemptStage::Sender => "sender",
         AttemptStage::Expired => "expired",
         AttemptStage::Canceled => "canceled",
         AttemptStage::Bounce => "bounce",
@@ -104,8 +106,8 @@ pub struct OutboundMetrics {
     delivered: AtomicU64,
     relayed: AtomicU64,
     delivered_local: AtomicU64,
-    retried: [AtomicU64; 9],
-    failed: [AtomicU64; 9],
+    retried: [AtomicU64; 10],
+    failed: [AtomicU64; 10],
     expired: AtomicU64,
     released: AtomicU64,
     connections_opened: AtomicU64,
@@ -134,6 +136,9 @@ pub struct OutboundMetrics {
     forwards_junk: AtomicU64,
     returns_received: AtomicU64,
     result_write_failures: AtomicU64,
+    results_waiting: Arc<AtomicU64>,
+    results_refused: AtomicU64,
+    results_aside: AtomicU64,
     sts_fetched: AtomicU64,
     sts_cache_hits: AtomicU64,
     sts_fetch_errors: AtomicU64,
@@ -156,6 +161,15 @@ pub struct OutboundMetrics {
 
 fn add(counter: &AtomicU64, value: u64) {
     counter.fetch_add(value, Ordering::Relaxed);
+}
+
+/// Lot de résultats en attente de la base (compté tant qu'il existe).
+pub(super) struct ResultWaiting(Arc<AtomicU64>);
+
+impl Drop for ResultWaiting {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::Relaxed);
+    }
 }
 
 impl OutboundMetrics {
@@ -402,9 +416,41 @@ impl OutboundMetrics {
         self.forwards_limited.load(Ordering::Relaxed)
     }
 
-    /// Résultat non écrit (base indisponible) : le bail expirera et le destinataire sera repris.
+    /// Écriture d'un résultat refusée ou sans réponse.
     pub fn result_write_failure(&self) {
         add(&self.result_write_failures, 1);
+    }
+
+    /// Lot de résultats gardé en mémoire, compté jusqu'à ce que la valeur rendue disparaisse.
+    pub(super) fn result_waiting(&self) -> ResultWaiting {
+        self.results_waiting.fetch_add(1, Ordering::Relaxed);
+        ResultWaiting(self.results_waiting.clone())
+    }
+
+    /// Lots de résultats gardés en mémoire, pas encore écrits (sonde).
+    pub fn waiting(&self) -> u64 {
+        self.results_waiting.load(Ordering::Relaxed)
+    }
+
+    /// Résultats écrits : destinataires perdus (réservation reprise) et expirés.
+    pub(super) fn recorded(&self, lost: usize, expired: usize) {
+        self.lost(lost);
+        add(&self.expired, u64::try_from(expired).unwrap_or(u64::MAX));
+    }
+
+    /// Résultat refusé par la base même sous sa forme réduite.
+    pub(super) fn result_refused(&self) {
+        add(&self.results_refused, 1);
+    }
+
+    pub(super) fn set_aside(&self, count: usize) {
+        let count = u64::try_from(count).unwrap_or(u64::MAX);
+        self.results_aside.store(count, Ordering::Relaxed);
+    }
+
+    /// Résultats refusés par la base, mis de côté et tenus par leur bail (sonde).
+    pub fn aside(&self) -> u64 {
+        self.results_aside.load(Ordering::Relaxed)
     }
 
     /// Envois non signés depuis le démarrage (sonde).
@@ -456,6 +502,9 @@ impl OutboundMetrics {
             ("forwards_junk", &self.forwards_junk),
             ("returns_received", &self.returns_received),
             ("result_write_failures", &self.result_write_failures),
+            ("results_waiting", &self.results_waiting),
+            ("results_refused", &self.results_refused),
+            ("results_aside", &self.results_aside),
             ("sts_policies_fetched", &self.sts_fetched),
             ("sts_policies_cached", &self.sts_cache_hits),
             ("sts_fetch_errors", &self.sts_fetch_errors),

@@ -63,6 +63,7 @@ impl Fixture {
             international,
             original_envelope_id: None,
             arrival_date: datetime!(2026-11-27 09:59:00 +01:00),
+            future_release_request: None,
             recipients: &self.recipients,
             ret,
             original: &self.original,
@@ -142,6 +143,27 @@ fn mox_ascii_dsn() {
     assert!(text.contains("In-Reply-To: <orig@remote.example>\r\n"));
     assert!(text.contains("Auto-Submitted: auto-replied\r\n"));
     assert!(text.contains("Subject: Avis de non-remise / Delivery Status Notification (Failure)"));
+}
+
+/// RFC 4865 §5.1.2 : le départ différé demandé est rappelé parmi les champs du message, avant
+/// ceux des destinataires.
+#[test]
+fn a_held_message_recalls_its_request() {
+    let fixture = Fixture {
+        from: mailbox("postmaster@mox.example"),
+        to: mailbox("mjl@remote.example"),
+        recipients: vec![failed("mjl@remote.example")],
+        original: Vec::new(),
+    };
+    let mut builder = fixture.builder(false, DsnRet::Headers);
+    builder.future_release_request = Some("for;3600");
+    let raw = builder.build().expect("avis");
+    assert_eq!(read(&raw).expect("relu").recipients, fixture.recipients);
+    let text = String::from_utf8(raw).expect("ASCII");
+    let request = text
+        .find("\r\nFuture-Release-Request: for;3600\r\n")
+        .expect("demande rappelée");
+    assert!(request < text.find("\r\nFinal-Recipient:").expect("destinataire"));
 }
 
 /// Mox `TestDSN`, message UTF-8 : variante internationale (RFC 6533), et forme ASCII seule
@@ -246,6 +268,7 @@ fn all_fields_and_actions() {
         international: false,
         original_envelope_id: Some("QQ314159+1"),
         arrival_date: datetime!(2026-11-27 09:00:00 UTC),
+        future_release_request: None,
         recipients: &recipients,
         ret: DsnRet::Headers,
         original: b"From: alice@lyxal.example\r\nSubject: hi\r\n\r\nBody\r\n",
@@ -319,6 +342,7 @@ fn remote_text_is_sanitized() {
         international: false,
         original_envelope_id: None,
         arrival_date: OffsetDateTime::UNIX_EPOCH,
+        future_release_request: None,
         recipients: &recipients,
         ret: DsnRet::Headers,
         original: b"",
@@ -648,6 +672,7 @@ proptest! {
             international,
             original_envelope_id: envid.as_deref(),
             arrival_date: datetime!(2026-11-27 10:00:00 UTC),
+            future_release_request: None,
             recipients: &recipients,
             ret: if full { DsnRet::Full } else { DsnRet::Headers },
             original: b"Subject: x\r\n\r\nbody\r\n",
@@ -692,6 +717,7 @@ fn quoted_local_part_and_envelope_id_spaces_read_back() {
             international: false,
             original_envelope_id: Some(envid),
             arrival_date: datetime!(2026-11-27 09:00:00 UTC),
+            future_release_request: None,
             recipients: &recipients,
             ret: DsnRet::Headers,
             original: b"From: alice@lyxal.example\r\nSubject: hi\r\n\r\nBody\r\n",

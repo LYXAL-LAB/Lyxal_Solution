@@ -32,6 +32,7 @@
 mod message;
 mod metrics;
 mod queue;
+mod submit;
 
 pub use metrics::SubmissionMetrics;
 
@@ -49,8 +50,10 @@ use crate::smtp::session::SmtpSession;
 use crate::smtp::{BlockList, SmtpConfig, SmtpConfigError, SmtpMetrics};
 use crate::store::MailStore;
 
-pub(crate) use message::{
-    normalize_address, prepare_message, sender_addresses, submission_received, SenderRefusal,
+pub(crate) use message::{normalize_address, submission_received, SenderRefusal};
+pub(crate) use submit::{
+    copy_bytes, dsn_request, outbound_recipient, recipient_address, Checked, MessageRefusal,
+    Outgoing,
 };
 
 /// Échecs de `AUTH` tolérés dans une session : au troisième, `421 4.7.0` et fermeture.

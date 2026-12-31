@@ -134,6 +134,8 @@ pub struct MailHost {
     pub imap: Option<ImapHandler>,
     /// POP3 du nœud (écoutes `pop3`), si une écoute `pop3` est déclarée.
     pub pop3: Option<Pop3Handler>,
+    /// Antivirus des messages déposés par JMAP, s'il est configuré.
+    pub scanner: Option<Arc<dyn lyxal_storage::ContentScanner>>,
     /// ManageSieve du nœud (écoutes `managesieve`), si une écoute `managesieve` est déclarée.
     pub managesieve: Option<ManageSieveHandler>,
     /// Liste de blocage du nœud, relue toutes les 30 s ; appliquée à l'acceptation de toutes
@@ -604,6 +606,7 @@ pub fn register_services(
         storage,
         imap,
         pop3,
+        scanner,
         managesieve,
         maintenance: MailMaintenance::new(system.clone(), MAIL_MAINTENANCE_BATCH)
             .with_file_keys(file_keys.clone()),

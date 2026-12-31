@@ -526,3 +526,11 @@ fn::mail_account_update({ account: fn::essai_id("marie"), state: "disabled" });
 RETURN fn::mail_delivery_begin({ account: fn::essai_id("marie"), size: 10, delivery_key: fn::essai_cle(801) }).error.code == "MAIL_ACCOUNT_DISABLED"
     AND fn::mail_delivery_commit({ account: fn::essai_id("marie"), items: [(SELECT VALUE item FROM ONLY passe:refus)] }).error.code == "MAIL_ACCOUNT_DISABLED"
     AND fn::mail_delivery_begin({ account: fn::essai_id("marie"), size: 400, delivery_key: fn::essai_cle(400) }).data.duplicate == true;
+
+-- test: compte désactivé : un avis du serveur (notice) est inscrit, lisible à la réactivation ; jamais dans un compte en suppression
+-- en tant que: worker
+{
+    LET $done = fn::mail_delivery_commit({ account: fn::essai_id("marie"), items: [(SELECT VALUE item FROM ONLY passe:refus)], notice: true });
+    RETURN $done.data.items[0].messages[0].uid >= 1 AND fn::mail_delivery_begin({ account: fn::essai_id("marie"), size: 10, delivery_key: fn::essai_cle(803), notice: true }).ok
+        AND fn::mail_delivery_begin({ account: fn::essai_id("paul"), size: 10, delivery_key: fn::essai_cle(802), notice: true }).error.code == "MAIL_ACCOUNT_DELETING";
+};

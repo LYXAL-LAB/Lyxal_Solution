@@ -35,9 +35,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_scope($params: object) {
     RETURN fn::result_ok({
         account: $id, tenant: $loaded.account.tenant,
         name: (SELECT VALUE primary_address.address FROM ONLY $id),
-        max_message_bytes: fn::mail_settings_effective({ tenant: $loaded.account.tenant }).max_message_bytes
+        max_message_bytes: fn::mail_settings_effective({ tenant: $loaded.account.tenant }).max_message_bytes,
+        may_send: fn::mail_can({ action: "send", tenant: $loaded.account.tenant })
     });
-} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant, name (adresse principale), max_message_bytes (réglage effectif) } pour la session JMAP ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
+} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant, name (adresse principale), max_message_bytes (réglage effectif), may_send (permission mail.send) } pour la session JMAP ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_jmap_states
@@ -54,8 +55,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_jmap_states($params: object) {
     LET $p = $report.value;
     LET $loaded = fn::mail_changes_account($p.account);
     IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, {}); };
-    RETURN fn::result_ok($loaded.account.states);
-} COMMENT "États JMAP courants d'un compte ({ account (absent : celui de la session) }) : { mailbox, email, thread, delivery } (numéros de modification, champ states du compte). Droit : titulaire du compte, compte de service";
+    RETURN fn::result_ok(object::extend($loaded.account.states, {
+        identity: fn::mail_jmap_type_state($loaded.account, "identity").state, submission: fn::mail_jmap_type_state($loaded.account, "submission").state
+    }));
+} COMMENT "États JMAP courants d'un compte ({ account (absent : celui de la session) }) : { mailbox, email, thread, delivery (champ states du compte), identity, submission (mail_submission_state) } (numéros de modification). Droit : titulaire du compte, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_jmap_mailboxes
@@ -220,14 +223,15 @@ DEFINE FUNCTION OVERWRITE fn::mail_changes_open($params: object, $type: string) 
     LET $p = $report.value;
     LET $loaded = fn::mail_changes_account($p.account);
     IF $loaded.code IS NOT NONE { RETURN { error: fn::error_result($loaded.code, $p.language, {}) }; };
-    LET $top = $loaded.account.states[$type];
+    LET $current = fn::mail_jmap_type_state($loaded.account, $type);
+    LET $top = $current.state;
     -- État que ce compte n'a jamais rendu : aucun calcul possible
     IF $p.since > $top { RETURN { error: fn::error_result("MAIL_CHANGES_UNAVAILABLE", $p.language, { reason: "unknown_state" }) }; };
     -- Effacements plus anciens purgés
-    LET $floor = $loaded.account.changes_floor;
+    LET $floor = $current.floor;
     IF $p.since < $floor AND $p.since < $top { RETURN { error: fn::error_result("MAIL_CHANGES_TOO_OLD", $p.language, { since: $p.since, floor: $floor }) }; };
     RETURN { account: $loaded.account.id, since: $p.since, base: $p.base ?? $p.since, limit: $p.limit, top: $top, bounds: [], language: $p.language };
-} COMMENT "Interne : paramètres d'un appel /changes ($params : { account, since, base, limit }) contrôlés par lyxal_core, droits du titulaire, état demandé comparé à l'état courant du type $type (mailbox, email, thread) et au plancher du compte : { account, since, base, limit, top (état courant), bounds: [], language }, ou { error } (réponse d'erreur complète)";
+} COMMENT "Interne : paramètres d'un appel /changes ($params : { account, since, base, limit }) contrôlés par lyxal_core, droits du titulaire, état demandé comparé à l'état courant du type $type (mailbox, email, thread, identity, submission) et à son plancher : { account, since, base, limit, top (état courant), bounds: [], language }, ou { error } (réponse d'erreur complète)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_changes_page($entries: array<object>, $opened: object) -> option<object> {
     -- Première coupure : le dernier numéro de chaque lecture arrêtée par sa limite est peut-être incomplet

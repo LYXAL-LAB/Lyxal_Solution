@@ -407,6 +407,17 @@ impl MailHealthCheck {
             }
             Err(error) => return Some(format!("clés DKIM illisibles : {error}")),
         }
+        if outbound.metrics.waiting() > 0 {
+            return Some(
+                "résultats d'envoi gardés en mémoire : la base ne les prend pas".to_string(),
+            );
+        }
+        if outbound.metrics.aside() > 0 {
+            return Some(
+                "résultats d'envoi refusés par la base et mis de côté : à corriger avant d'arrêter le nœud (code au journal)"
+                    .to_string(),
+            );
+        }
         if outbound.unreadable_recently() {
             return Some(
                 "contenu d'un envoi illisible dans l'heure (fichier altéré ou stockage indisponible)"

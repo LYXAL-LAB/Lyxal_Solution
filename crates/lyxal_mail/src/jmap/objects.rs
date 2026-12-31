@@ -42,6 +42,8 @@ pub(super) enum Synced {
     Mailbox,
     Thread,
     Email,
+    Identity,
+    Submission,
 }
 
 /// Compteur de la base, jamais négatif.
@@ -49,7 +51,7 @@ pub(super) fn count(value: i64) -> u64 {
     u64::try_from(value).unwrap_or_default()
 }
 
-/// Dossier tel que JMAP le montre.
+/// Dossier tel que JMAP le montre à son titulaire.
 pub(super) fn mailbox(row: JmapMailbox) -> Result<Mailbox, MethodError> {
     // Un dossier à rôle garde son nom, sa place et son existence
     let ordinary = row.role.is_none();
@@ -73,8 +75,7 @@ pub(super) fn mailbox(row: JmapMailbox) -> Result<Mailbox, MethodError> {
             may_create_child: true,
             may_rename: ordinary,
             may_delete: ordinary,
-            // Envoi : sous-lot 12f
-            may_submit: false,
+            may_submit: true,
         },
         is_subscribed: row.subscribed,
     })
@@ -107,7 +108,7 @@ impl MailScope {
     }
 
     /// Objets demandés parmi tous ceux du compte.
-    fn select<T: serde::Serialize>(
+    pub(super) fn select<T: serde::Serialize>(
         &self,
         ids: Option<Vec<Id>>,
         all: Vec<T>,
@@ -239,6 +240,14 @@ impl MailScope {
             ),
             Synced::Thread => (
                 store.thread_changes(params).await?,
+                UpdatedProperties::NotApplicable,
+            ),
+            Synced::Identity => (
+                store.identity_changes(params).await?,
+                UpdatedProperties::NotApplicable,
+            ),
+            Synced::Submission => (
+                store.jmap_submission_changes(params).await?,
                 UpdatedProperties::NotApplicable,
             ),
             Synced::Mailbox => {

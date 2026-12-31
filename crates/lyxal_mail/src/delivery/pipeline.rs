@@ -596,6 +596,8 @@ impl DeliveryPipeline {
                                 label: SpamLabel::Ham,
                                 source: DeliveryLearnSource::Reply,
                             }),
+                        // Sans réception d'origine : avis déposé par le serveur
+                        notice: message.origin.is_none(),
                     },
                 ))
             })

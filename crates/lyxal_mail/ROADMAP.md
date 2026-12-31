@@ -15,7 +15,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier (lecture, synchronisation, recherche et écriture faites, sous-lots 12a à 12e) | Dépôt, identités, push, WebSocket, Sieve | Stalwart `jmap` | lots 6, 8 |
+| 12 — JMAP courrier (lecture, synchronisation, recherche, écriture et envoi faits, sous-lots 12a à 12f) | Réponse d'absence et Sieve, push, WebSocket, conformité | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
@@ -257,9 +257,11 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   en 3.3.4 et 22 à 28 ms en 3.3.5, donc aucun gain à changer de version ; SurrealKV et mémoire,
   environ 3 ms. Avec 12 tables, RocksDB : environ 2 ms. Déplacer ou effacer un message n'en
   retire plus qu'une (trois auparavant), soit 20 à 35 ms par message sur RocksDB et 8 à 15 ms sur
-  SurrealKV (`README.md`). Suite possible : l'échéancier `mail_queue_due` n'a plus d'autre raison
-  d'être que l'ordre des envois, que l'index `mail_queue_recipient_due` donne aussi ; le supprimer
-  ôterait tout retrait de la file d'envoi.
+  SurrealKV (`README.md`). La file d'envoi, elle, ne retire plus de
+  fiche. Ranger 100 messages en JMAP coûte ce que coûte la base (mesure alternée) : à revoir avec un
+  moteur SurrealKV, ou en masquant les fiches avant de les retirer par la maintenance.
+* **Avis d'un envoi JMAP (sous-lot 12f).** L'avis de non-remise arrive dans la boîte de la personne,
+  mais `dsnBlobIds` reste vide : rien ne le relie à l'envoi. À décider au 12j selon les logiciels.
 * **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement
   par lot de 100 (13,4 à 17,1 ms par message) et environ un tiers à un effacement, `\Deleted` posé
   compris (10,3 à 13,8 ms) : fil et compteurs y sont tenus fiche par fiche. Même

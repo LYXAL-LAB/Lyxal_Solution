@@ -39,6 +39,7 @@ const JMAP: &str =
 const CORE: &str = "urn:ietf:params:jmap:core";
 const MAIL: &str = "urn:ietf:params:jmap:mail";
 const QUOTA: &str = "urn:ietf:params:jmap:quota";
+const SUBMISSION: &str = "urn:ietf:params:jmap:submission";
 
 /// Hôte démarré avec un support de fichiers, et jean, paul et claire (autre organisation).
 pub(crate) struct Host {
@@ -188,6 +189,28 @@ impl Host {
             headers: basic(JEAN_LOGIN, &self.passwords.jmap),
         }
     }
+
+    /// Logiciel de paul, qui a son propre compte.
+    pub(crate) async fn paul(&self) -> Client<'_> {
+        run(
+            &self.client,
+            "LET $paul = (SELECT VALUE identity FROM ONLY auth_credential_identifier WHERE value = 'paul@exemple.fr' LIMIT 1);
+             CREATE auth_session:paul CONTENT { identity: $paul, organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };",
+        )
+        .await;
+        let password = issue_password(
+            &self.client,
+            &self.config,
+            ("paul", "alpha"),
+            "Courrier",
+            &["mail.mailbox.access", "mail.send"],
+            &[AppProtocol::Jmap],
+        );
+        Client {
+            host: self,
+            headers: basic("paul@exemple.fr", &password.await),
+        }
+    }
 }
 
 pub(crate) struct Delivered {
@@ -238,7 +261,7 @@ impl Client<'_> {
 const JSON: &str = "Content-Type: application/json\r\n";
 
 fn request(calls: Value) -> String {
-    json!({ "using": [CORE, MAIL, QUOTA], "methodCalls": calls }).to_string()
+    json!({ "using": [CORE, MAIL, QUOTA, SUBMISSION], "methodCalls": calls }).to_string()
 }
 
 pub(crate) fn key(record: &str) -> String {
@@ -1171,13 +1194,18 @@ async fn a_refused_request_says_only_what_the_standard_asks() {
     // Méthodes des sous-lots suivants, et capacité non citée
     let account = key(&host.account);
     let own = json!({ "accountId": account });
-    for method in ["EmailSubmission/set", "Identity/get", "x"] {
+    for method in ["VacationResponse/get", "PushSubscription/get", "x"] {
         let reply = jean.call(method, own.clone()).await;
         assert_eq!(reply["type"], "unknownMethod", "{method}");
     }
-    let body = json!({ "using": [CORE], "methodCalls": [["Mailbox/get", own, "0"]] }).to_string();
+    let body = json!({ "using": [CORE], "methodCalls": [["Mailbox/get", own, "0"], ["Identity/get", own, "1"]] }).to_string();
     let reply = jean.send("POST", "/jmap/api", JSON, &body).await;
-    assert!(reply.body.contains("unknownMethod"), "{}", reply.body);
+    assert_eq!(
+        reply.body.matches("unknownMethod").count(),
+        2,
+        "{}",
+        reply.body
+    );
     eventually("mémoire rendue : requêtes refusées", || {
         host.memory() == 0
     })

@@ -6,7 +6,7 @@
 
 use lyxal_surreal::SurrealValue;
 
-use super::types::{MailDatetime, MailRecordId};
+use super::types::{MailDatetime, MailRecordId, MailValue};
 
 /// Paramètres de `fn::mail_sender_check`.
 #[derive(Debug, Clone, SurrealValue)]
@@ -155,6 +155,43 @@ pub struct SubmissionBeginParams {
     /// En-tête `TLS-Required: No` (RFC 8689 §3, décision W13) : dépôt authentifié seulement,
     /// jamais avec `require_tls`.
     pub tls_required_no: Option<bool>,
+    /// Dépôt JMAP (`EmailSubmission/set`), au nom de la personne seulement.
+    pub jmap: Option<JmapDeposit>,
+}
+
+/// Ce qu'un dépôt JMAP garde de sa demande.
+#[derive(Clone, SurrealValue)]
+pub struct JmapDeposit {
+    /// Message envoyé.
+    pub email_id: String,
+    /// Identité d'envoi (clé).
+    pub sender_identity: String,
+    /// Paramètres de l'adresse de retour, tels que demandés.
+    pub parameters: Option<MailValue>,
+    /// Départ différé.
+    pub hold: Option<SubmissionHold>,
+}
+
+impl std::fmt::Debug for JmapDeposit {
+    /// Sans les paramètres : l'un d'eux peut porter un texte du client (`ENVID`).
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("JmapDeposit")
+            .field("email_id", &self.email_id)
+            .field("sender_identity", &self.sender_identity)
+            .field("hold", &self.hold)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Départ différé (RFC 4865) : dans `seconds`, ou à `until`.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct SubmissionHold {
+    /// Demande telle qu'un avis la rend (`for;<secondes>` ou `until;<date>`).
+    pub request: String,
+    /// Durée, en secondes.
+    pub seconds: Option<i64>,
+    /// Date.
+    pub until: Option<MailDatetime>,
 }
 
 /// Résultat de `fn::mail_submission_begin` : où écrire le fichier du message.
@@ -186,6 +223,8 @@ pub struct SubmissionCommitParams {
     pub submission: String,
     /// Fichier écrit par `lyxal_storage` (`storage_object:<clé>`).
     pub object: String,
+    /// Dépôt JMAP : état (`EmailSubmission`) exigé du compte.
+    pub if_state: Option<i64>,
 }
 
 /// Résultat de `fn::mail_submission_commit`.
@@ -197,13 +236,28 @@ pub struct SubmissionQueued {
     pub recipients: i64,
     /// Mise en file.
     pub queued_at: MailDatetime,
+    /// Dépôt JMAP : état (`EmailSubmission`) d'avant.
+    pub old_state: Option<i64>,
+    /// Dépôt JMAP : état d'après.
+    pub new_state: Option<i64>,
 }
 
-/// Paramètres de `fn::mail_submission_abort`, `_get` et `_cancel`.
+/// Paramètres de `fn::mail_submission_abort` et `_get`.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct SubmissionRefParams {
     /// Envoi (`mail_submission:<clé>`).
     pub submission: String,
+}
+
+/// Paramètres de `fn::mail_submission_cancel`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct SubmissionCancelParams {
+    /// Envoi (`mail_submission:<clé>`).
+    pub submission: String,
+    /// Compte dont l'envoi doit être (`mail_account:<clé>`).
+    pub account: Option<String>,
+    /// État (`EmailSubmission`) exigé du compte.
+    pub if_state: Option<i64>,
 }
 
 /// Résultat de `fn::mail_submission_abort`.
@@ -216,8 +270,12 @@ pub struct SubmissionReleased {
 /// Résultat de `fn::mail_submission_cancel`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
 pub struct SubmissionCanceled {
-    /// Destinataires en attente annulés.
+    /// Destinataires annulés ; zéro si l'envoi l'était déjà.
     pub canceled: i64,
+    /// Dépôt JMAP : état (`EmailSubmission`) d'avant.
+    pub old_state: Option<i64>,
+    /// Dépôt JMAP : état d'après.
+    pub new_state: Option<i64>,
 }
 
 /// État d'un envoi.
@@ -276,6 +334,8 @@ pub enum AttemptStage {
     Local,
     /// Contenu illisible.
     Content,
+    /// Droit d'envoi perdu avant le départ.
+    Sender,
     /// Fin de vie de l'envoi.
     Expired,
     /// Annulation.
@@ -388,6 +448,8 @@ pub struct Submission {
     pub done_at: Option<MailDatetime>,
     /// Fin de vie en file.
     pub expires_at: MailDatetime,
+    /// Départ différé demandé (RFC 4865), rendu dans un avis.
+    pub hold: Option<String>,
     /// Destinataires, par rang.
     pub recipients: Vec<QueuedRecipient>,
 }

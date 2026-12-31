@@ -1212,9 +1212,9 @@ Hors du sous-lot : réponse d'absence (12g), temps réel (12h), différé aux po
 * **Différé** : 30 jours au plus (J12), par `HOLDFOR` ou `HOLDUNTIL`, un seul des deux. `sendAt` est la date demandée ; sans demande, c'est la date de création, même si un délai d'annulation s'applique (§7). Expiration et avis de retard se comptent depuis `sendAt`, et non depuis la mise en file. Un avis de non-remise porte `Arrival-Date` et `Future-Release-Request` (RFC 4865 §5.1.2).
 * **Quota du différé** (RFC 4865 §6) : 100 envois en attente par compte ; au-delà, `overQuota`.
 * **Délai d'annulation** : réglage d'organisation `send_undo_seconds`, 0 par défaut, 120 au plus, pour les envois JMAP seulement. Il retarde le premier essai.
-* **`undoStatus`** : `pending` tant que le worker n'a pas préparé l'envoi (`prepared_at` absent, aucun retour en arrière possible), puis `final` ; `canceled` si tout a été annulé.
-* **Annulation tout ou rien** : `fn::mail_submission_cancel` exige que tous les destinataires soient en attente et sans essai. Sinon rien n'est écrit : `MAIL_SUBMISSION_NOT_CANCELABLE`, `cannotUnsend`. Contre une réservation simultanée, la transaction tranche : une seule des deux passe.
-* **Au départ d'un différé**, `fn::mail_queue_prepare` contrôle de nouveau compte actif, organisation active et droit d'expéditeur. Droit perdu : échec définitif `5.7.1` pour tous, avec l'avis habituel à la personne. La signature DKIM est faite à ce moment, donc avec la clé du jour.
+* **`undoStatus` et annulation** : une seule condition, `fn::mail_submission_undo` — envoi en file et pas encore préparé (`prepared_at` absent). Elle vaut `pending` jusqu'à la préparation, qui précède toute connexion et ne revient jamais en arrière, puis `final` ; `canceled` si l'envoi a été annulé.
+* **Annulation tout ou rien** : tous les destinataires passent à `canceled`, même réservés par le worker ; il l'apprend à la préparation (`MAIL_SUBMISSION_STATE_INVALID`) et n'envoie rien. Sinon rien n'est écrit : `MAIL_SUBMISSION_NOT_CANCELABLE`, `cannotUnsend`. Annulation et préparation écrivent la même fiche d'envoi : une seule des deux passe.
+* **Au départ d'un différé**, `fn::mail_queue_prepare` contrôle de nouveau compte actif, organisation active, identité non détruite et droit d'expéditeur. Droit perdu, compte suspendu compris : échec définitif `5.7.1` pour tous, avec l'avis habituel à la personne. La signature DKIM est faite à ce moment, donc avec la clé du jour.
 
 ## F4. SurrealQL
 
@@ -1222,9 +1222,9 @@ Hors du sous-lot : réponse d'absence (12g), temps réel (12h), différé aux po
 
 | Table | Contenu |
 | :--- | :--- |
-| `35_mail_identity` (nouvelle) | `tenant`, `account` (cascade), `owner`, `key` (UUID v7, unique), `address` (fixe), `name`, `reply_to`, `bcc`, `text_signature`, `html_signature`, `automatic`, `modseq`, `create_modseq`, `destroyed_at` ; index `(account, modseq)`. Lue et écrite par la session système seule |
-| `38_mail_submission_state` (nouvelle) | une fiche par compte, clé = celle du compte : compteurs `identity` et `submission`, planchers des changements perdus |
-| `mail_submission` | en plus : `email_id`, `thread`, `sender_identity`, `send_at`, `hold` (demande d'origine, pour l'avis), `modseq`, `create_modseq`, `destroyed_at` ; tous absents hors JMAP. Index `(account, modseq)`, `(account, send_at)` |
+| `35_mail_identity` (nouvelle) | clé `i<UUID v7 en hexadécimal>` : c'est l'identifiant JMAP ; `tenant`, `account` (cascade), `owner`, `address` (fixe), `name`, `reply_to`, `bcc`, `text_signature`, `html_signature`, `automatic`, `modseq`, `create_modseq`, `destroyed_at` ; index `(account, modseq)`. Lue par le titulaire, écrite par la session système seule |
+| `38_mail_submission_state` (nouvelle) | une fiche par compte, clé = celle du compte : compteurs `identity` et `submission`, planchers des changements perdus ; `tenant` et `owner` recopiés du compte : le titulaire la lit |
+| `mail_submission` | en plus : `email_id`, `thread`, `sender_identity`, `send_at`, `hold` (demande d'origine, pour l'avis ; absente si la date est déjà passée), `parameters` (paramètres de `MAIL FROM`), `prepared_at`, `canceled_at`, `modseq`, `create_modseq`, `destroyed_at` ; tous absents hors JMAP. Index `(account, modseq)`, `(account, send_at)` |
 | `mail_settings` | en plus : `send_undo_seconds` |
 
 **Pourquoi un compteur à part.** L'issue de chaque destinataire change `deliveryStatus`. Avec le numéro du compte (`mail_account.modseq`), chaque résultat du worker entrerait en conflit avec les remises et les drapeaux de la boîte, et réveillerait les clients IMAP pour rien. Seuls les envois JMAP touchent ce compteur ; ceux des ports 587 et 465 ne paient rien.
@@ -1242,33 +1242,38 @@ Session système après `AccountGrant` pour toutes les nouvelles ; chacune filtr
 | `fn::mail_identity_list` (nouvelle) | `{ account, identities (500 au plus ; absent : toutes) }` → `{ identities, missing, state }` |
 | `fn::mail_identity_changes` (nouvelle) | `{ account, since, limit }` → `{ created, updated, destroyed, state, more }` |
 | `fn::mail_identity_create`, `_update`, `_delete` (nouvelles) | `{ account, if_state, … }` → `{ identity, old_state, new_state }` ; adresse contrôlée par `fn::mail_sender_allowed` |
-| `fn::mail_jmap_submission_list` (nouvelle) | `{ account, submissions (500 au plus ; absent : les plus récents) }` → `{ submissions: [{ …, recipients }], missing, state }` |
+| `fn::mail_jmap_submission_list` (nouvelle) | `{ account, submissions (500 au plus ; absent : toutes, jusqu'à limit) }` → `{ submissions: [{ …, undo, recipient_count }], missing, state }` ; sans destinataires, pour que la mémoire soit réservée avant de les lire |
+| `fn::mail_jmap_submission_recipients` (nouvelle) | `{ account, submissions }`, 5 000 destinataires au plus par appel → `{ submissions: [{ id, recipients }] }` |
 | `fn::mail_jmap_submission_changes` (nouvelle) | comme les identités |
-| `fn::mail_jmap_submission_query` (nouvelle) | `{ account, identities, emails, threads, undo, before, after, sort, ascending, offset, limit }` → `{ ids, total, state }` ; 10 000 envois parcourus au plus, au-delà `MAIL_SEARCH_LIMIT` |
+| `fn::mail_jmap_submission_query` (nouvelle) | `{ account }` → `{ submissions: [{ id, email_id, thread, sender_identity, send_at, undo }], state }` : critères et clés de tri ; filtre (`AND`, `OR`, `NOT`) et tri faits en Rust comme pour `Mailbox/query` ; 10 000 envois au plus, au-delà `MAIL_SEARCH_LIMIT` |
 | `fn::mail_jmap_submission_delete` (nouvelle) | `{ account, if_state, submission }` : l'historique disparaît, l'envoi continue (§7) |
-| `fn::mail_submission_begin` | accepte `jmap: { email_id, sender_identity, hold }`, pour l'origine `submission` ; vérifie que message et identité sont du compte de la session |
+| `fn::mail_submission_begin` | accepte `jmap: { email_id, sender_identity, parameters, hold: { request, seconds ou until } }`, pour l'origine `submission` ; vérifie que message et identité sont du compte de la session |
 | `fn::mail_submission_commit` | accepte `if_state` ; premier essai à `send_at`, ou après le délai d'annulation ; rend `old_state`, `new_state` |
-| `fn::mail_submission_cancel` | tout ou rien (rupture : rend `{ canceled }` ou une erreur, jamais une annulation partielle). Contrat public des modules : aucun autre module du dépôt ne l'appelle |
-| `fn::mail_queue_prepare`, `fn::mail_queue_fail_item`, `fn::mail_queue_purge` | droit recontrôlé au départ d'un différé ; retard compté depuis `send_at` ; envois JMAP marqués puis retirés |
+| `fn::mail_submission_cancel` | `{ submission, account, if_state }` → `{ canceled, old_state, new_state }`, tout ou rien (rupture : jamais une annulation partielle) ; déjà annulé : `canceled: 0`. Contrat public des modules : aucun autre module du dépôt ne l'appelle |
+| `fn::mail_queue_prepare`, `fn::mail_queue_fail_item`, `fn::mail_queue_purge` | droit recontrôlé au départ d'un différé (`stopped` : échec déjà écrit, avis dû) ; retard compté depuis `send_at` ; envois JMAP marqués puis retirés |
+| `fn::mail_delivery_begin`, `_commit` | `notice: true` (avis du serveur) : admis aussi dans un compte suspendu, sinon l'avis d'un différé refusé serait perdu |
+| `fn::mail_jmap_states`, `fn::mail_settings_set` | `identity` et `submission` ; `send_undo_seconds` |
+| `fn::mail_account_scope`, `fn::mail_submission_get` | `may_send` (permission `mail.send`, relue à chaque requête) ; `hold` (demande d'origine) |
 
-Internes : `fn::mail_submission_state_next($account, $kind)`, `fn::mail_identity_sync($account)` (garde des adresses), `fn::mail_submission_undo($row)`.
+Internes : `fn::mail_submission_state_key`, `_state_next`, `fn::mail_jmap_type_state`, `fn::mail_sending_changes`, `fn::mail_identity_sync($previous, $next)` (garde des adresses), `_write`, `_find`, `_view`, `_address_check`, `_fields`, `fn::mail_submission_undo($row)`, `fn::mail_submission_jmap`, `fn::mail_submission_departure($row)`, `fn::mail_jmap_submission_find`.
 
 **`lyxal_core`** : `fn::validation_fields_execute`, `_record`, `_email`, `_integer`, `_boolean`, `_enum`, `_max_length`, `_array_length`, `_array_unique`, `_datetime`, `_language_code`, `fn::sanitize_trim`, `fn::sanitize_lowercase`. Aucun manque connu. **Cryptographie** : aucun besoin.
 
-**Erreurs** (`error/envoi/`, `error/jmap/`) : `MAIL_IDENTITY_NOT_FOUND`, `MAIL_IDENTITY_LIMIT_REACHED`, `MAIL_SEND_AT_INVALID`, `MAIL_SEND_DELAYED_LIMIT_EXCEEDED`, `MAIL_SUBMISSION_NOT_CANCELABLE`. Réutilisées : `MAIL_SENDER_FORBIDDEN`, `MAIL_SEND_LIMIT_EXCEEDED`, `MAIL_SUBMISSION_TOO_MANY_RECIPIENTS`, `MAIL_MESSAGE_TOO_LARGE`, `MAIL_STATE_MISMATCH`, `MAIL_CHANGES_TOO_OLD`.
+**Erreurs** (`error/envoi/`, `error/jmap/`) : `MAIL_IDENTITY_NOT_FOUND`, `MAIL_IDENTITY_LIMIT_REACHED`, `MAIL_IDENTITY_PROTECTED` (identité automatique), `MAIL_SEND_AT_INVALID`, `MAIL_SEND_DELAYED_LIMIT_EXCEEDED`, `MAIL_SUBMISSION_NOT_CANCELABLE`. Réutilisées : `MAIL_SENDER_FORBIDDEN`, `MAIL_SEND_LIMIT_EXCEEDED`, `MAIL_SUBMISSION_TOO_MANY_RECIPIENTS`, `MAIL_MESSAGE_TOO_LARGE`, `MAIL_STATE_MISMATCH`, `MAIL_CHANGES_TOO_OLD`.
 
 ## F5. Rust
 
 | Module | Rôle |
 | :--- | :--- |
-| `lyxal_mail::submit` (nouveau) | tronc commun extrait de `smtp/session/submission.rs` : `Submitter::submit(message, demande, mémoire)` → `Queued` ou `SubmitRefusal`. Aucun code SMTP ni JMAP dedans |
-| `smtp::session::submission` | traduit `SubmitRefusal` en réponses SMTP : mêmes codes et mêmes textes qu'aujourd'hui |
+| `lyxal_mail::submission::submit` (nouveau) | tronc commun extrait de `smtp/session/submission.rs` : `Checked::read(message)` contrôle l'en-tête (ou `MessageRefusal`), `Checked::prepare(Outgoing)` rend la demande et la copie à mettre en file ; `MailIngest::enqueue` la dépose et dit, en cas d'échec, si elle a pu partir. Aucun code SMTP ni JMAP dedans |
+| `smtp::session::submission` | traduit `MessageRefusal` en réponses SMTP : mêmes codes et mêmes textes qu'aujourd'hui |
 | `lyxal_mail::jmap::identity` | `Identity/*` |
 | `lyxal_mail::jmap::submission` | `EmailSubmission/*`, enveloppe et paramètres, `deliveryStatus`, `Email/set` implicite par `jmap::email_set` |
 | `jmap::set`, `jmap::error` | traduction des codes nouveaux |
-| hôte | capacité et permission `mail.send` ; même antivirus, budget et mesures que les ports 587 et 465 |
+| `outbound` | écritures de la file rejouées sur conflit (F6), une à une par compte |
+| hôte | `MailParts` (antivirus et nom du serveur en plus) ; capacité et permission `mail.send` ; même antivirus, budget et mesures que les ports 587 et 465 |
 
-Paramètres et résultats : `IdentityListParams` / `IdentityRows`, `IdentityCreateParams`, `IdentityUpdateParams`, `IdentityDeleteParams` / `IdentityWritten`, `JmapSubmissionListParams` / `JmapSubmissionRows`, `JmapSubmissionQueryParams` / `JmapSubmissionIds`, `JmapSubmissionDeleteParams`, `JmapSubmission` (dans `SubmissionBeginParams`), changements dans `JmapChanges`.
+Paramètres et résultats : `IdentityListParams` / `IdentityRows`, `IdentityCreateParams`, `IdentityUpdateParams`, `IdentityDeleteParams` / `IdentityWritten`, `JmapSubmissionListParams` / `JmapSubmissions`, `JmapSubmissionKeys`, `JmapSubmissionDeleteParams`, `JmapDeposit` (dans `SubmissionBeginParams`), changements dans `JmapChanges`.
 
 `deliveryStatus` : en attente ou en cours → `queued` ; remis dans une boîte de l'installation → `yes` ; relayé → `unknown` ; refusé, expiré, rejeté après coup ou annulé → `no`. `smtpReply` vient du dernier résultat, sur une ligne, bornée à 1 000 octets ; sans essai, une réponse composée au format du §7.
 
@@ -1283,19 +1288,21 @@ Paramètres et résultats : `IdentityListParams` / `IdentityRows`, `IdentityCrea
 | Transaction d'une fonction et `THROW` | **utilisés** : annulation tout ou rien ; état comparé et mise en file ensemble |
 | Événements (`DEFINE EVENT`) | **utilisés** : identités automatiques tenues par la garde des adresses ; numéro de l'envoi avancé par l'événement des destinataires |
 | Index composé `(account, modseq)` | **utilisé** : changements, une seule borne suivie, ce qui suffit ici |
-| Index `(account, send_at)` | **utilisé** : égalité sur le compte, puis tri ; critères filtrés sur 14 jours d'envois au plus |
+| Index `(account, send_at)` | **utilisé** pour compter les différés en attente d'un compte (quota de 100) ; la requête, elle, lit tous les envois (14 jours, 10 000 au plus) et trie en Rust |
 | Champ `COMPUTED` | **non retenu** pour `undoStatus` : il dépend des destinataires, donc d'une autre table, relue à chaque accès à la fiche |
 | `REFERENCE ON DELETE CASCADE` | **utilisé** : `account` et `tenant` ; l'Email est gardé en texte, car l'envoi doit lui survivre |
 | Tables de relation | **non retenues** : envoi, message et identité sont liés un à un ; une arête de plus serait un `DELETE` de plus |
 | Séquences (`DEFINE SEQUENCE`) | **non retenues** : un numéro tiré par une transaction annulée ferait un trou, et une transaction lente publierait un numéro déjà dépassé ; un compteur par compte dans la transaction n'a pas ce défaut |
 | `CHANGEFEED` | **non retenu** : fiches entières, sans filtre par compte ni par droit, durée fixe |
 | `LIVE SELECT` | au 12h |
-| Objets imbriqués | **utilisés** : `reply_to`, `bcc` et `hold`, jamais cherchés |
-| Plein texte, `HNSW`, vues `AS SELECT`, index `COUNT`, `FLEXIBLE`, `DEFINE ACCESS` | sans objet |
+| Objets imbriqués, `FLEXIBLE` | **utilisés** : `reply_to`, `bcc`, et `parameters` (souple : la forme est celle du client), jamais cherchés |
+| Plein texte, `HNSW`, vues `AS SELECT`, index `COUNT`, `DEFINE ACCESS` | sans objet |
 
-À vérifier sur le binaire 3.3.4 avant le code : conflit entre annulation et réservation simultanées ; coût du numéro d'envoi quand 50 résultats d'un même compte arrivent ensemble.
+Vérifié sur le binaire 3.3.4 : annulation et préparation lancées ensemble 40 fois, une seule des deux passe à chaque fois, et `undoStatus` dit la même chose que l'issue. 100 résultats d'un même compte écrits en un lot (le cas du worker) : 0,7 s, aucun conflit ; écrits par 100 appels simultanés, presque tous entrent en conflit.
 
-## F7. Décisions prises
+**Résultats du worker.** Il écrit un résultat par message envoyé : plusieurs envois simultanés d'un compte avancent donc le même compteur. Un conflit perdait le résultat, et le message pouvait repartir après un arrêt du nœud. `outbound::WRITE_REPLAY` rejoue la transaction, annulée et sans effet, pendant une vingtaine de secondes ; `AccountTurns` fait passer une à une les écritures d'un même compte sur le nœud. Le rejeu reste utile entre nœuds et contre la personne qui écrit en même temps.
+
+## F7. Décisions à prendre
 
 | N° | Question | Recommandation |
 | :--- | :--- | :--- |
@@ -1314,3 +1321,183 @@ Paramètres et résultats : `IdentityListParams` / `IdentityRows`, `IdentityCrea
 * **SurrealQL** : `tests/jmap_envoi.test.surql`, `tests/identites.test.surql` — chaque fonction, bornes, refus ; compte d'autrui, autre organisation, administrateur ; alias donné puis retiré ; annulation avant, pendant et après une réservation ; différé dont le droit a été retiré.
 * **Rust** : dépôt SMTP inchangé (essais existants des ports 587 et 465 sans modification) ; modèle aléatoire étendu aux envois et identités ; `apps/lyxal-groupware/tests/it/jmap_submission.rs` en HTTPS réel : brouillon envoyé et rangé dans « Envoyés » par `onSuccessUpdateEmail`, `Bcc` absent du message remis, différé, annulation, coupure pendant la mise en file, réception par une seconde boîte.
 * **Mesures** : envoi d'un message de 10 Kio et de 25 Mio, annulation, `EmailSubmission/get` de 500 envois, 50 résultats simultanés pour un compte, sur RocksDB et SurrealKV.
+
+Résultats (`jmap_submission_measures`, 30 décembre 2026, serveur SurrealDB 3.3.4 sur la même machine, essais compilés sans optimisation, machine partagée ; médianes) :
+
+| Mesure | RocksDB | SurrealKV |
+| :--- | ---: | ---: |
+| Envoi d'un message de 10 Kio | 142 ms | 123 ms |
+| Envoi d'un message de 25 Mio | 6,1 s | 5,5 s |
+| Annulation | 34 ms | 28 ms |
+| 50 envois simultanés d'un compte, jusqu'au dernier résultat écrit | 4,8 s | 3,9 s |
+| — sans une écriture à la fois par compte | 13,0 à 15,6 s | 14,6 s |
+| — 50 envois d'un module, sans numéro d'état | 4,6 s | 3,7 s |
+| `EmailSubmission/get`, 500 envois | 277 ms | 296 ms |
+| `EmailSubmission/query`, 500 envois | 28 ms | 36 ms |
+
+## F9. Précisions du CTO à la validation
+
+1. `undoStatus: "pending"` et la réussite de l'annulation reposent sur la même fonction (F3).
+2. Au départ d'un différé : identité détruite, adresse retirée et compte suspendu sont refusés avec avis, sans attente sans fin.
+3. Coupure entre la mise en file et `onSuccessUpdateEmail` : l'envoi est lisible par `EmailSubmission/get`, il est unique, et le brouillon est intact.
+4. `Bcc` : absent du message remis, gardé dans la copie « Envoyés » de la personne.
+5. Permission `mail.send` retirée en cours de session : `forbiddenToSend`.
+6. Essais de veille IMAP : ordre et arrivée dans la suite, durées dans un banc à part.
+
+---
+
+# Sous-lot 12g — réponse d'absence et scripts Sieve par JMAP
+
+> **État : validé par le CTO le 2026-12-30 (délégation), G-1 à G-8 selon les recommandations du §G8.** Codé dans le lot suivant.
+
+## G1. Objet
+
+`VacationResponse/get` et `/set` (RFC 8621 §8) ; `SieveScript/get`, `/set`, `/query` et `/validate` (RFC 9661). Les deux RFC ne définissent ni `/changes` ni `/queryChanges` pour ces types : ces noms répondent `unknownMethod`.
+
+Une personne règle son absence sans toucher à ses filtres, et gère les mêmes scripts que ceux de ManageSieve.
+
+## G2. L'absence et les filtres de la personne
+
+L'absence a sa propre fiche (décision J11). **Aucune de ses écritures ne lit ni ne modifie `mail_sieve_script`**, et aucune écriture d'un script ne modifie l'absence. Activer l'une laisse l'autre comme elle est. L'absence n'apparaît donc pas dans `SieveScript` ; RFC 9661 §4 ne l'exige que si elle est rangée parmi les scripts.
+
+À la réception, pour un compte :
+
+1. le script actif de la personne s'exécute, comme aujourd'hui ;
+2. l'absence s'exécute ensuite, dans une exécution à part, si elle est active et si le message est gardé ;
+3. la réponse est mise en file, puis le message est inscrit.
+
+L'absence ne range, n'efface et ne redirige rien. Son échec (texte illisible, borne) est compté, et le message est remis normalement. Seule une base injoignable refuse la remise pour un temps, comme pour les filtres.
+
+**Quand l'absence se tait** :
+
+| Cas | Raison |
+| :--- | :--- |
+| Le script actif a déjà traité une réponse `vacation` pour ce message, envoyée ou non (déjà répondu à cette personne) | jamais deux réponses : le script de la personne, plus précis, l'emporte |
+| Le script refuse, écarte ou redirige sans garder de copie | RFC 8621 §8 : la réponse suit une remise dans la boîte |
+| Message rangé seulement dans « Junk » ou « Corbeille », jugé indésirable ou retenu en quarantaine | ne pas confirmer l'adresse à un expéditeur indésirable |
+| Règles déjà appliquées par le moteur du lot 10 : expéditeur vide ou automatique, liste, `Auto-Submitted`, adresse de la personne absente de `To` et `Cc`, boucle | RFC 3834 et 5230, une seule implantation |
+
+La période entre deux réponses à une même personne est de 7 jours (valeur de la RFC 5230), relevée au minimum de l'organisation (`sieve_vacation_min_seconds`). L'identifiant « déjà répondu » porte le numéro de l'absence, qui avance quand on la remet en service. Corriger une faute dans le texte ne renvoie donc pas de réponse à tout le monde ; partir une seconde fois, si.
+
+## G3. Texte envoyé
+
+Rust engendre à la remise un script d'une seule action (`vacation :days 7 :handle … :mime`), à partir de la fiche, et le compile avec le moteur du lot 10. Le texte de la personne y entre comme une chaîne échappée, jamais comme du code. Le script n'est rangé nulle part : la fiche est la seule source. Il est gardé compilé par nœud, par (compte, version).
+
+* `subject` nul : « Auto: » suivi du sujet reçu, comme aujourd'hui pour un script sans `:subject`.
+* `textBody` seul : réponse en texte. `htmlBody` seul : HTML et texte tiré du HTML. Les deux : `multipart/alternative`.
+* Aucun des deux : « Je suis absent pour le moment et répondrai à mon retour. / I am currently away and will reply when I return. »
+* Expéditeur : adresse principale du compte ; enveloppe vide ; pas de copie dans « Envoyés ».
+
+Le compilateur de l'absence a ses propres bornes, car celles des scripts limitent une chaîne à 4 096 octets.
+
+## G4. SurrealQL
+
+### Tables
+
+* **`mail_vacation`** (nouvelle), une fiche par compte, à la clé du compte : `account`, `tenant`, `owner`, `enabled`, `from_date`, `to_date`, `subject`, `text_body`, `html_body`, `episode` (numéro de l'absence), `version`, `updated_at`. Lue par le titulaire et le service de remise, **jamais par l'administrateur**. Écrite par le titulaire, compte actif. Effacée avec le compte. Une garde tient `episode` et `version`.
+* **`mail_submission_state`** devient **`mail_object_state`** : elle porte déjà les numéros des identités et des envois ; elle reçoit `vacation` et `sieve`. Renommage répercuté dans tout le module, aucun autre module ne la lit.
+* **`mail_sieve_script`** : un événement avance le numéro `sieve` quand un nom, un texte ou le script actif change, **quel que soit l'auteur** : une écriture par ManageSieve change donc l'état JMAP. Un script noté cassé par la remise ne le change pas.
+
+### Fonctions
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_vacation_get` (nouvelle) | `{ account }` → `{ vacation (valeurs par défaut sans fiche), state }` |
+| `fn::mail_vacation_set` (nouvelle) | `{ account, if_state, enabled, from_date, to_date, subject, text_body, html_body }` : fiche entière, une transaction → `{ old_state, new_state }` |
+| `fn::mail_vacation_prepare` (nouvelle) | `{ account, version }` → fiche à exécuter ; compte de service et session système |
+| `fn::mail_jmap_sieve_list` (nouvelle) | `{ account, scripts (absent : tous) }` → `{ scripts: [{ id, name, version, active, size }], missing, state }`, sans le texte |
+| `fn::mail_jmap_sieve_create`, `_update`, `_delete` (nouvelles) | `{ account, if_state, … }` → `{ script, version, old_state, new_state }` ; `_update` change le nom, le texte, ou les deux ensemble |
+| `fn::mail_jmap_sieve_activate` (nouvelle) | `{ account, if_state, deactivate, script }` → `{ active, previous, old_state, new_state }`, une transaction ; désactivation d'abord |
+| `fn::mail_recipient_resolve` | rend `vacation: { version }` à côté de `sieve`, si l'absence est active et si l'heure est dans ses dates |
+| `fn::mail_sieve_script_put`, `_rename` | l'erreur `MAIL_SIEVE_SCRIPT_EXISTS` rend l'identifiant du script existant, exigé par `existingId` |
+| `fn::mail_sieve_name_check` | refuse aussi U+2028 et U+2029 (RFC 9661 §2.1 et RFC 5804) ; n'interdit plus le nom `vacation` (G-5) |
+| `fn::mail_jmap_states` | `vacation` et `sieve` |
+
+Les fonctions `fn::mail_jmap_sieve_*` ouvrent l'écriture par `fn::mail_jmap_write_open`, puis appellent les fonctions de ManageSieve : mêmes limites, même garde, une seule implantation.
+
+Internes : `fn::mail_vacation_view`, `fn::mail_vacation_refusal` (garde).
+
+**`lyxal_core`** : `fn::validation_fields_execute`, `_record`, `_boolean`, `_integer`, `_datetime`, `_max_length`, `_regex`, `_array_length`, `_array_unique`, `_language_code`. Aucun manque connu. **Cryptographie** : aucun besoin.
+
+## G5. Rust
+
+* `lyxal_mail::jmap::vacation` et `lyxal_mail::jmap::sieve` : méthodes, sur les types déjà écrits au 12b.
+* `lyxal_mail::sieve::absence` : script engendré, cache, règle « l'absence se tait ».
+* `lyxal_mail::delivery::filters` : un compte est filtré s'il a un script **ou** une absence. La clé d'idempotence de la réponse a son propre nom, distinct du rang des actions du script.
+* `lyxal_mail_proto` : `blobId` d'un script, `S<version>_<script>`. La version en fait un contenu immuable : un ancien `blobId` répond comme un inconnu. Le texte se télécharge et se redonne à `/set` ou `/validate`.
+* Capacités `vacationresponse` et `sieve`, annoncées seulement si le nœud exécute les filtres (`[sieve] enabled`) : ne jamais accepter une absence que personne n'enverrait. La `sieveExtensions` annoncée est celle du compilateur du lot 10.
+
+`SieveScript/set` : chaque objet a sa transaction, `ifInState` contrôlé d'abord. Si **tous** ont réussi, l'activation suit ; le script arrêté et le script activé figurent dans la réponse (`isActive`). Un script reste actif quand son texte est remplacé. Compilation hors de la boucle asynchrone, comme dans ManageSieve ; le refus `invalidSieve` donne la ligne.
+
+## G6. Droits, bornes, erreurs
+
+**Droits** : ceux des scripts, `mail.mailbox.access` et titulaire du compte, par `AccountGrant`. Chaque lecture et chaque écriture compare le compte. Script d'autrui et script inconnu : même réponse, `blobId` compris. Aucun texte, sujet ni nom de script dans le journal, les mesures ou les événements.
+
+| Borne | Valeur |
+| :--- | :--- |
+| Sujet | 255 caractères, une ligne |
+| `textBody`, `htmlBody` | 32 Kio et 64 Kio ; au-delà, `tooLarge` |
+| Dates | début avant la fin |
+| Scripts | limites de l'organisation, inchangées |
+| Texte d'un script lu depuis un `blobId` | taille contrôlée avant la lecture, mémoire réservée sur `Meter` |
+| Exécution de l'absence | bornes de `[sieve]` ; mémoire de l'arène réservée une fois pour les deux exécutions |
+| Réponses envoyées | limites d'envoi du compte, comme les réponses d'un script |
+
+**Erreurs** : aucun code nouveau.
+
+| Code | Réponse JMAP |
+| :--- | :--- |
+| `MAIL_SIEVE_NAME_INVALID` | `invalidProperties` (`name`) |
+| `MAIL_SIEVE_SCRIPT_EXISTS` | `alreadyExists` et `existingId` |
+| `MAIL_SIEVE_SCRIPT_TOO_LARGE` | `tooLarge` |
+| `MAIL_SIEVE_SCRIPT_LIMIT`, `MAIL_SIEVE_SPACE_EXCEEDED` | `overQuota` |
+| `MAIL_SIEVE_SCRIPT_ACTIVE` | `sieveIsActive` |
+| `MAIL_SIEVE_SCRIPT_INVALID` (activation d'un script cassé) | `notUpdated`, `invalidSieve` : jamais ignoré en silence |
+| `MAIL_STATE_MISMATCH` | `stateMismatch` |
+| Création ou destruction de l'absence | `singleton` |
+
+Un `onSuccessActivateScript` inconnu est ignoré, comme l'exige la RFC ; la réponse ne montre alors aucun script activé.
+
+## G7. Possibilités SurrealDB évaluées
+
+À confirmer sur le binaire 3.3.4 pendant le sous-lot ; les écarts seront notés ici.
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Fiche à la clé du compte | **utilisée** : lue par clé à chaque résolution de destinataire, sans index |
+| Champs de l'absence dans `mail_account` | **non retenus** : chaque écriture avancerait la fiche lue par la requête `LIVE` d'IMAP, et l'administrateur lit cette fiche |
+| Événements (`DEFINE EVENT`) | **utilisés** : garde de l'absence, numéro d'état des scripts quel que soit l'auteur |
+| Transaction et `THROW` | **utilisés** : état comparé et écriture ensemble ; script arrêté et script activé ensemble |
+| Champ `COMPUTED` « absence en cours » | **non retenu** : il dépend de l'heure ; la condition est écrite une fois, dans la résolution |
+| Index sur les dates, tâche qui allume et éteint l'absence | **non retenus** : rien à parcourir, l'heure est comparée à la remise |
+| Permissions par champ | **non retenues** pour l'absence : toute la fiche a les mêmes lecteurs |
+| `REFERENCE ON DELETE CASCADE` | **utilisé** : `account`, `tenant` |
+| Tables de relation, séquences | **non retenues** : un seul objet par compte ; numéro tiré dans la transaction, comme au 12f |
+| `CHANGEFEED` | **non retenu** : aucun `/changes` pour ces types |
+| `LIVE SELECT` | au 12h, sur `mail_object_state` |
+| Plein texte, `HNSW`, vues, index `COUNT`, `DEFINE ACCESS`, `FLEXIBLE` | sans objet |
+
+## G8. Décisions à prendre
+
+| N° | Question | Recommandation |
+| :--- | :--- | :--- |
+| **G-1** | Le script de la personne répond aussi (`vacation`) | **une seule réponse, celle du script** ; l'absence répond aux messages dont le script ne s'occupe pas |
+| **G-2** | L'absence répond-elle à un message que le script n'a pas gardé, ou rangé seulement dans « Junk » ou « Corbeille » ? | **non** |
+| **G-3** | Nouvelle réponse à une même personne quand le texte change | **non** ; **oui** quand l'absence est remise en service |
+| **G-4** | Nœud sans filtres (`[sieve] enabled = false`) | **ne pas annoncer** les deux capacités |
+| **G-5** | Nom de script `vacation`, réservé au lot 10 pour ce lot | **le libérer** : l'absence n'est pas un script, le nom est courant et rien ne l'interdit dans RFC 5804 |
+| **G-6** | Texte par défaut | **français puis anglais**, une phrase chacun ; `lyxal_mail` ne dépend pas de `lyxal_i18n` |
+| **G-7** | `mail_submission_state` renommée `mail_object_state` | **oui** : une seule table de numéros |
+| **G-8** | Montrer l'absence à l'administrateur | **non** ; un administrateur qui doit la régler pour un absent est un besoin à part, à écrire dans `ROADMAP.md` |
+
+## G9. Essais et mesures
+
+* **SurrealQL** : chaque fonction ; isolement (autre compte, autre organisation, administrateur) ; écriture refusée par les permissions ; dates ; numéro d'état avancé par ManageSieve comme par JMAP.
+* **Absence et filtres** : un script actif reste actif et son texte est identique avant et après activation, modification et arrêt de l'absence ; l'inverse aussi. Essai aléatoire : suites d'écritures par JMAP et ManageSieve, un seul script actif au plus, absence jamais changée par un script.
+* **Réception** : une réponse par personne et par absence ; remise rejouée et remises simultanées sans double réponse ; script qui répond, refuse, écarte, redirige ; « Junk », quarantaine ; liste ; expéditeur vide ; script cassé, absence quand même envoyée ; texte hostile (guillemets, `.` seul sur une ligne, fausse fin de MIME, `\r\n` dans le sujet).
+* **RFC 9661** : exemples de la RFC rejoués ; activation et désactivation dans le même appel ; activation annulée quand un objet échoue ; `existingId` ; `blobId` périmé ou d'autrui.
+* **Serveur** : JMAP sur HTTPS, absence réglée puis réponse reçue par un faux MX.
+* **Mesures** : résolution d'un destinataire et remise, avec et sans absence (objectif : pas plus de 1 ms de plus sans absence, 20 ms avec réponse déjà faite).
+* **Fuzzing** : fiche d'absence quelconque → script toujours compilé, une seule action, réponse relue par le lecteur MIME.
+
+Taille : environ 2 000 lignes, essais compris.

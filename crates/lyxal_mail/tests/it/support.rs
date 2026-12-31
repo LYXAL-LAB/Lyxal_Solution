@@ -335,7 +335,8 @@ impl Bench {
             .id
             .to_sql();
         let user = self.client.clone();
-        user.authenticate(token(
+        user.authenticate(token_in(
+            &self.value::<String>("RETURN session::db()").await,
             &format!("auth_session:{name}"),
             &["mail.mailbox.access"],
         ))
@@ -376,13 +377,18 @@ impl Bench {
 
 /// Jeton HS256 de la méthode d'accès de test pour une session `lyxal_auth`.
 pub fn token(session: &str, permissions: &[&str]) -> String {
+    token_in(DB, session, permissions)
+}
+
+/// Même jeton, pour la base `database` (un serveur de mesures en crée une par banc).
+pub fn token_in(database: &str, session: &str, permissions: &[&str]) -> String {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .expect("horloge")
         .as_secs();
     let header = serde_json::json!({ "alg": "HS256", "typ": "JWT" });
     let payload = serde_json::json!({
-        "ns": NS, "db": DB, "ac": ACCESS,
+        "ns": NS, "db": database, "ac": ACCESS,
         "iat": now, "nbf": now, "exp": now + 900,
         "jti": format!("{session}-{now}"),
         "id": session, "pv": 1, "permissions": permissions,
