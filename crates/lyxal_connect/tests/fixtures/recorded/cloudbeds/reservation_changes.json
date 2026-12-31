@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "cursor": "2026-01-01 00:00:00"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1.3/getReservations",
+    "query": {
+      "sortByRecent": "true",
+      "pageSize": "100",
+      "pageNumber": "1",
+      "modifiedFrom": "2026-01-01 00:00:00"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "propertyID": "200934",
+          "reservationID": "3919229784633",
+          "dateCreated": "2026-01-01 09:00:00",
+          "dateModified": "2026-01-02 16:00:00",
+          "status": "confirmed",
+          "guestID": "41",
+          "guestName": "Camille Exemple",
+          "startDate": "2026-02-01",
+          "endDate": "2026-02-03",
+          "adults": "2",
+          "children": "0",
+          "balance": 120.5,
+          "sourceName": "Site web",
+          "sourceID": "s-1"
+        }
+      ],
+      "count": 1,
+      "total": 1
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "3919229784633|2026-01-02 16:00:00",
+        "type": "reservation.updated",
+        "data": {
+          "id": "3919229784633",
+          "property_id": "200934",
+          "guest_id": "41",
+          "status": "confirmed",
+          "start_date": "2026-02-01",
+          "end_date": "2026-02-03",
+          "source_id": "s-1",
+          "source_name": "Site web",
+          "created_at": "2026-01-01 09:00:00",
+          "updated_at": "2026-01-02 16:00:00"
+        }
+      }
+    ],
+    "cursor": "2026-01-02 16:00:00"
+  }
+}

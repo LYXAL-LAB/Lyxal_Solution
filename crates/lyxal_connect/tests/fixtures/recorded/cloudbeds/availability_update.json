@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": "1,2,3",
+    "availability": [
+      {
+        "roomTypeId": 12345,
+        "intervals": [
+          {
+            "startDate": "2030-01-01",
+            "endDate": "2030-01-07",
+            "amountAllottedForSale": 10
+          }
+        ]
+      }
+    ],
+    "test_request": false
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/availability/v1/amounts-for-sale",
+    "query": {},
+    "body_json": {
+      "availability": [
+        {
+          "roomTypeId": 12345,
+          "intervals": [
+            {
+              "startDate": "2030-01-01",
+              "endDate": "2030-01-07",
+              "amountAllottedForSale": 10
+            }
+          ]
+        }
+      ],
+      "testRequest": false
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1,2,3",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "jobReferenceId": 1234,
+      "success": true
+    }
+  },
+  "output": {
+    "jobReferenceId": 1234,
+    "success": true
+  }
+}

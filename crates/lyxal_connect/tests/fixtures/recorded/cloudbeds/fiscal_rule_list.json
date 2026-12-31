@@ -1,0 +1,141 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": 1,
+    "document_kind": "INVOICE"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/fiscal-document/v1/fiscal-documents/rules",
+    "query": {
+      "documentKind": "INVOICE"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "path": "name",
+        "label": "Legal Name",
+        "type": "text",
+        "category": "company",
+        "sectionKey": "customization.invoicing",
+        "required": false,
+        "requiredIf": {
+          "field": "taxId",
+          "pattern": "^[^123]"
+        },
+        "visibleIf": {
+          "field": "taxId",
+          "pattern": "^[^123]"
+        },
+        "primary": false,
+        "editable": false,
+        "validation": {
+          "pattern": "exemple",
+          "min": 1,
+          "max": 1,
+          "checksum": false,
+          "format": "exemple",
+          "message": "exemple",
+          "example": "exemple"
+        },
+        "data": {
+          "placeholder": "exemple",
+          "help": "exemple",
+          "alternatives": [
+            "exemple"
+          ],
+          "reuseNumberFromDocumentId": 1,
+          "reservedNumber": "exemple"
+        },
+        "options": [
+          {
+            "value": "exemple",
+            "label": "exemple"
+          }
+        ],
+        "item": {
+          "type": "object",
+          "fields": [
+            {
+              "path": "name",
+              "label": "Legal Name",
+              "type": "text",
+              "required": false
+            }
+          ]
+        },
+        "properties": {},
+        "default": "exemple",
+        "description": "exemple"
+      }
+    ]
+  },
+  "output": [
+    {
+      "path": "name",
+      "label": "Legal Name",
+      "type": "text",
+      "category": "company",
+      "sectionKey": "customization.invoicing",
+      "required": false,
+      "requiredIf": {
+        "field": "taxId",
+        "pattern": "^[^123]"
+      },
+      "visibleIf": {
+        "field": "taxId",
+        "pattern": "^[^123]"
+      },
+      "primary": false,
+      "editable": false,
+      "validation": {
+        "pattern": "exemple",
+        "min": 1,
+        "max": 1,
+        "checksum": false,
+        "format": "exemple",
+        "message": "exemple",
+        "example": "exemple"
+      },
+      "data": {
+        "placeholder": "exemple",
+        "help": "exemple",
+        "alternatives": [
+          "exemple"
+        ],
+        "reuseNumberFromDocumentId": 1,
+        "reservedNumber": "exemple"
+      },
+      "options": [
+        {
+          "value": "exemple",
+          "label": "exemple"
+        }
+      ],
+      "item": {
+        "type": "object",
+        "fields": [
+          {
+            "path": "name",
+            "label": "Legal Name",
+            "type": "text",
+            "required": false
+          }
+        ]
+      },
+      "properties": {},
+      "default": "exemple",
+      "description": "exemple"
+    }
+  ]
+}

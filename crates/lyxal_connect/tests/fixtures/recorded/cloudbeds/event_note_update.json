@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": "1,2,3",
+    "event_id": "exemple",
+    "note_id": "exemple",
+    "body_event_id": "12345",
+    "body_note_id": "456",
+    "text": "Guest requested late checkout - confirmed with management",
+    "archived": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/events/v2/events/exemple/notes/exemple",
+    "query": {},
+    "body_json": {
+      "eventId": "12345",
+      "noteId": "456",
+      "text": "Guest requested late checkout - confirmed with management",
+      "archived": true
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1,2,3",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "id": "144",
+        "eventId": "12345",
+        "text": "Guest requested late checkout for the wedding party",
+        "createdBy": "John Smith",
+        "createdAt": "2025-01-15T10:30:00Z",
+        "updatedAt": "2025-01-15T10:30:00Z",
+        "archived": false,
+        "archivedAt": "2025-01-20T14:45:00Z"
+      }
+    }
+  },
+  "output": {
+    "success": true,
+    "data": {
+      "id": "144",
+      "eventId": "12345",
+      "text": "Guest requested late checkout for the wedding party",
+      "createdBy": "John Smith",
+      "createdAt": "2025-01-15T10:30:00Z",
+      "updatedAt": "2025-01-15T10:30:00Z",
+      "archived": false,
+      "archivedAt": "2025-01-20T14:45:00Z"
+    }
+  }
+}

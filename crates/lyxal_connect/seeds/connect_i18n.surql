@@ -4796,3 +4796,185 @@ IF !record::exists(i18n_translation:["connect.workable.candidates_polled", "fr",
 IF !record::exists(i18n_translation:["connect.workable.candidates_polled", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.workable.candidates_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.workable.candidates_polled⟩, locale: i18n_locale:⟨en⟩, text: "Workable candidate created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Candidat Workable nouveau ou modifié"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+-- Lot P9 (hôtellerie et location saisonnière) : mews, cloudbeds, guesty, hostaway, beds24
+
+IF !record::exists(i18n_key:⟨connect.category.hospitality⟩) THEN (
+    CREATE i18n_key:⟨connect.category.hospitality⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.hospitality", full_key: "connect.category.hospitality", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.hospitality", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.hospitality", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.hospitality⟩, locale: i18n_locale:⟨fr⟩, text: "Hôtellerie et location saisonnière", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hôtellerie et location saisonnière"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.hospitality", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.hospitality", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.hospitality⟩, locale: i18n_locale:⟨en⟩, text: "Hospitality and vacation rentals", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hôtellerie et location saisonnière"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mews.name⟩) THEN (
+    CREATE i18n_key:⟨connect.mews.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "mews.name", full_key: "connect.mews.name", description: "Nom du connecteur mews", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mews.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mews.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mews.name⟩, locale: i18n_locale:⟨fr⟩, text: "Mews", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mews"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mews.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mews.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mews.name⟩, locale: i18n_locale:⟨en⟩, text: "Mews", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mews"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mews.description⟩) THEN (
+    CREATE i18n_key:⟨connect.mews.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "mews.description", full_key: "connect.mews.description", description: "Description du connecteur mews", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mews.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mews.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mews.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gestion hôtelière Mews : réservations, clients, sociétés, chambres, tarifs, disponibilités, produits, factures et paiements", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion hôtelière Mews : réservations, clients, sociétés, chambres, tarifs, disponibilités, produits, factures et paiements"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mews.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mews.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mews.description⟩, locale: i18n_locale:⟨en⟩, text: "Mews hotel management: reservations, customers, companies, rooms, rates, availability, products, bills and payments", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion hôtelière Mews : réservations, clients, sociétés, chambres, tarifs, disponibilités, produits, factures et paiements"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mews.reservations_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.mews.reservations_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "mews.reservations_polled", full_key: "connect.mews.reservations_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mews.reservations_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mews.reservations_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mews.reservations_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Réservation Mews nouvelle ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Mews nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mews.reservations_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mews.reservations_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mews.reservations_polled⟩, locale: i18n_locale:⟨en⟩, text: "Mews reservation created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Mews nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.cloudbeds.name⟩) THEN (
+    CREATE i18n_key:⟨connect.cloudbeds.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "cloudbeds.name", full_key: "connect.cloudbeds.name", description: "Nom du connecteur cloudbeds", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.cloudbeds.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.cloudbeds.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.cloudbeds.name⟩, locale: i18n_locale:⟨fr⟩, text: "Cloudbeds", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Cloudbeds"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.cloudbeds.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.cloudbeds.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.cloudbeds.name⟩, locale: i18n_locale:⟨en⟩, text: "Cloudbeds", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Cloudbeds"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.cloudbeds.description⟩) THEN (
+    CREATE i18n_key:⟨connect.cloudbeds.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "cloudbeds.description", full_key: "connect.cloudbeds.description", description: "Description du connecteur cloudbeds", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.cloudbeds.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.cloudbeds.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.cloudbeds.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gestion hôtelière Cloudbeds : réservations, clients, chambres, ménage, tarifs, groupes, paiements, comptabilité et factures", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion hôtelière Cloudbeds : réservations, clients, chambres, ménage, tarifs, groupes, paiements, comptabilité et factures"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.cloudbeds.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.cloudbeds.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.cloudbeds.description⟩, locale: i18n_locale:⟨en⟩, text: "Cloudbeds hotel management: reservations, guests, rooms, housekeeping, rates, groups, payments, accounting and invoices", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion hôtelière Cloudbeds : réservations, clients, chambres, ménage, tarifs, groupes, paiements, comptabilité et factures"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.cloudbeds.events⟩) THEN (
+    CREATE i18n_key:⟨connect.cloudbeds.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "cloudbeds.events", full_key: "connect.cloudbeds.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.cloudbeds.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.cloudbeds.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.cloudbeds.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Cloudbeds reçu", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Cloudbeds reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.cloudbeds.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.cloudbeds.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.cloudbeds.events⟩, locale: i18n_locale:⟨en⟩, text: "Cloudbeds event received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Cloudbeds reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.cloudbeds.reservations_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.cloudbeds.reservations_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "cloudbeds.reservations_polled", full_key: "connect.cloudbeds.reservations_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.cloudbeds.reservations_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.cloudbeds.reservations_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.cloudbeds.reservations_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Réservation Cloudbeds nouvelle ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Cloudbeds nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.cloudbeds.reservations_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.cloudbeds.reservations_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.cloudbeds.reservations_polled⟩, locale: i18n_locale:⟨en⟩, text: "Cloudbeds reservation created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Cloudbeds nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.guesty.name⟩) THEN (
+    CREATE i18n_key:⟨connect.guesty.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "guesty.name", full_key: "connect.guesty.name", description: "Nom du connecteur guesty", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.guesty.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.guesty.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.guesty.name⟩, locale: i18n_locale:⟨fr⟩, text: "Guesty", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Guesty"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.guesty.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.guesty.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.guesty.name⟩, locale: i18n_locale:⟨en⟩, text: "Guesty", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Guesty"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.guesty.description⟩) THEN (
+    CREATE i18n_key:⟨connect.guesty.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "guesty.description", full_key: "connect.guesty.description", description: "Description du connecteur guesty", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.guesty.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.guesty.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.guesty.description⟩, locale: i18n_locale:⟨fr⟩, text: "Location saisonnière Guesty : logements, réservations, voyageurs, calendrier, messages, tâches, propriétaires, paiements et comptabilité", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Location saisonnière Guesty : logements, réservations, voyageurs, calendrier, messages, tâches, propriétaires, paiements et comptabilité"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.guesty.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.guesty.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.guesty.description⟩, locale: i18n_locale:⟨en⟩, text: "Guesty short-term rentals: listings, reservations, guests, calendar, inbox, tasks, owners, payments and accounting", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Location saisonnière Guesty : logements, réservations, voyageurs, calendrier, messages, tâches, propriétaires, paiements et comptabilité"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.guesty.events⟩) THEN (
+    CREATE i18n_key:⟨connect.guesty.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "guesty.events", full_key: "connect.guesty.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.guesty.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.guesty.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.guesty.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Guesty reçu", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Guesty reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.guesty.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.guesty.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.guesty.events⟩, locale: i18n_locale:⟨en⟩, text: "Guesty event received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Guesty reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.guesty.reservations_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.guesty.reservations_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "guesty.reservations_polled", full_key: "connect.guesty.reservations_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.guesty.reservations_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.guesty.reservations_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.guesty.reservations_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Réservation Guesty nouvelle ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Guesty nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.guesty.reservations_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.guesty.reservations_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.guesty.reservations_polled⟩, locale: i18n_locale:⟨en⟩, text: "Guesty reservation created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Guesty nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.hostaway.name⟩) THEN (
+    CREATE i18n_key:⟨connect.hostaway.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "hostaway.name", full_key: "connect.hostaway.name", description: "Nom du connecteur hostaway", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hostaway.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hostaway.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.hostaway.name⟩, locale: i18n_locale:⟨fr⟩, text: "Hostaway", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hostaway"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hostaway.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hostaway.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hostaway.name⟩, locale: i18n_locale:⟨en⟩, text: "Hostaway", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Hostaway"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.hostaway.description⟩) THEN (
+    CREATE i18n_key:⟨connect.hostaway.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "hostaway.description", full_key: "connect.hostaway.description", description: "Description du connecteur hostaway", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hostaway.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hostaway.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.hostaway.description⟩, locale: i18n_locale:⟨fr⟩, text: "Location saisonnière Hostaway : logements, réservations, calendrier, messages, tâches, dépenses, propriétaires et rapports", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Location saisonnière Hostaway : logements, réservations, calendrier, messages, tâches, dépenses, propriétaires et rapports"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hostaway.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hostaway.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hostaway.description⟩, locale: i18n_locale:⟨en⟩, text: "Hostaway short-term rentals: listings, reservations, calendar, messages, tasks, expenses, owners and reports", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Location saisonnière Hostaway : logements, réservations, calendrier, messages, tâches, dépenses, propriétaires et rapports"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.hostaway.reservations_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.hostaway.reservations_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "hostaway.reservations_polled", full_key: "connect.hostaway.reservations_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hostaway.reservations_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hostaway.reservations_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.hostaway.reservations_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Réservation Hostaway nouvelle ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Hostaway nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hostaway.reservations_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hostaway.reservations_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hostaway.reservations_polled⟩, locale: i18n_locale:⟨en⟩, text: "Hostaway reservation created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Hostaway nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.beds24.name⟩) THEN (
+    CREATE i18n_key:⟨connect.beds24.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "beds24.name", full_key: "connect.beds24.name", description: "Nom du connecteur beds24", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.beds24.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.beds24.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.beds24.name⟩, locale: i18n_locale:⟨fr⟩, text: "Beds24", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Beds24"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.beds24.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.beds24.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.beds24.name⟩, locale: i18n_locale:⟨en⟩, text: "Beds24", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Beds24"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.beds24.description⟩) THEN (
+    CREATE i18n_key:⟨connect.beds24.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "beds24.description", full_key: "connect.beds24.description", description: "Description du connecteur beds24", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.beds24.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.beds24.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.beds24.description⟩, locale: i18n_locale:⟨fr⟩, text: "Location saisonnière et hôtels Beds24 : réservations, messages, factures, disponibilités, prix, logements et canaux de vente", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Location saisonnière et hôtels Beds24 : réservations, messages, factures, disponibilités, prix, logements et canaux de vente"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.beds24.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.beds24.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.beds24.description⟩, locale: i18n_locale:⟨en⟩, text: "Beds24 short-term rentals and hotels: bookings, messages, invoices, availability, prices, properties and sales channels", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Location saisonnière et hôtels Beds24 : réservations, messages, factures, disponibilités, prix, logements et canaux de vente"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.beds24.bookings_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.beds24.bookings_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "beds24.bookings_polled", full_key: "connect.beds24.bookings_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.beds24.bookings_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.beds24.bookings_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.beds24.bookings_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Réservation Beds24 nouvelle ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Beds24 nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.beds24.bookings_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.beds24.bookings_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.beds24.bookings_polled⟩, locale: i18n_locale:⟨en⟩, text: "Beds24 booking created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Beds24 nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;

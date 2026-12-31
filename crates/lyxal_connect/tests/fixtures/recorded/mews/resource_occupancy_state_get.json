@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "resource_category_ids": [
+      "773d5e42-de1e-43a0-9ce6-f940faf2303f"
+    ],
+    "resource_states": [
+      "Clean",
+      "Inspected"
+    ],
+    "occupancy_states": [
+      "Vacant",
+      "Reserved"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/resources/getOccupancyState",
+    "query": {},
+    "body_json": {
+      "ResourceCategoryIds": [
+        "773d5e42-de1e-43a0-9ce6-f940faf2303f"
+      ],
+      "ResourceStates": [
+        "Clean",
+        "Inspected"
+      ],
+      "OccupancyStates": [
+        "Vacant",
+        "Reserved"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ResourceCategoryOccupancyStates": [
+        {
+          "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+          "ResourceOccupancyStates": [
+            {
+              "ResourceId": "f3b3b3b3-3b3b-3b3b-3b3b-3b3b3b3b3b3b",
+              "ResourceState": "Inspected",
+              "OccupancyState": "Reserved"
+            },
+            {
+              "ResourceId": "c32386aa-1cd2-414a-a823-489325842fbe",
+              "ResourceState": "Inspected",
+              "OccupancyState": "Vacant"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "resource_category_occupancy_states": [
+      {
+        "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+        "ResourceOccupancyStates": [
+          {
+            "ResourceId": "f3b3b3b3-3b3b-3b3b-3b3b-3b3b3b3b3b3b",
+            "ResourceState": "Inspected",
+            "OccupancyState": "Reserved"
+          },
+          {
+            "ResourceId": "c32386aa-1cd2-414a-a823-489325842fbe",
+            "ResourceState": "Inspected",
+            "OccupancyState": "Vacant"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Cursor": "e7f26210-10e7-462e-9da8-ae8300be8ab7",
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "reservation_group_ids": [
+      "fe795f96-0b64-445b-89ed-c032563f2bac"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-04-27T11:48:57Z",
+      "EndUtc": "2023-04-27T11:48:57Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/reservationGroups/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Cursor": "e7f26210-10e7-462e-9da8-ae8300be8ab7",
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "ReservationGroupIds": [
+        "fe795f96-0b64-445b-89ed-c032563f2bac"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-04-27T11:48:57Z",
+        "EndUtc": "2023-04-27T11:48:57Z"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ReservationGroups": [
+        {
+          "Id": "769fc613-838f-41a7-ac2a-aff100c3189f",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Name": "Mr and Mrs smith wedding",
+          "ChannelManager": "2023-04-27T11:48:57Z",
+          "ChannelManagerGroupNumber": "152fg645-834f-63a7-he6a-vsy845c4753a"
+        }
+      ],
+      "Cursor": "723jd664-235f-36a4-tg6d-gfy850c645f"
+    }
+  },
+  "output": {
+    "ReservationGroups": [
+      {
+        "Id": "769fc613-838f-41a7-ac2a-aff100c3189f",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Name": "Mr and Mrs smith wedding",
+        "ChannelManager": "2023-04-27T11:48:57Z",
+        "ChannelManagerGroupNumber": "152fg645-834f-63a7-he6a-vsy845c4753a"
+      }
+    ],
+    "Cursor": "723jd664-235f-36a4-tg6d-gfy850c645f"
+  }
+}

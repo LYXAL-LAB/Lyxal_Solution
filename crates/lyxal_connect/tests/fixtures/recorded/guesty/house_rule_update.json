@@ -1,0 +1,74 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "unit_type_id": "5accf6954c5ed10025902aed",
+    "additional_rules": "No alcohol",
+    "children_rules": {
+      "suitableForChildren": true,
+      "suitableForInfants": true,
+      "reason": "Children rules reason"
+    },
+    "pets_allowed": {
+      "enabled": true,
+      "chargeType": "Credit"
+    },
+    "quiet_between": {
+      "enabled": true,
+      "hours": {
+        "start": "22:00",
+        "end": "08:00"
+      }
+    },
+    "smoking_allowed": {
+      "enabled": false
+    },
+    "suitable_for_events": {
+      "enabled": false
+    },
+    "minimum_age": 21
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/properties/house-rules/unit-type/5accf6954c5ed10025902aed",
+    "query": {},
+    "body_json": {
+      "additionalRules": "No alcohol",
+      "childrenRules": {
+        "suitableForChildren": true,
+        "suitableForInfants": true,
+        "reason": "Children rules reason"
+      },
+      "petsAllowed": {
+        "enabled": true,
+        "chargeType": "Credit"
+      },
+      "quietBetween": {
+        "enabled": true,
+        "hours": {
+          "start": "22:00",
+          "end": "08:00"
+        }
+      },
+      "smokingAllowed": {
+        "enabled": false
+      },
+      "suitableForEvents": {
+        "enabled": false
+      },
+      "minimumAge": 21
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

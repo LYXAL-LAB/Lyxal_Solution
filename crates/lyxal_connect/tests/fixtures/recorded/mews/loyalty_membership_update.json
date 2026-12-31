@@ -1,0 +1,142 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "chain_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "loyalty_membership_updates": [
+      {
+        "LoyaltyMembershipId": "905a4489-0960-4ac9-96ec-793f47365c92",
+        "LoyaltyProgramId": {
+          "Value": "f701dafb-5765-4cf4-b1dd-1f602a740ae5"
+        },
+        "State": {
+          "Value": "Canceled"
+        },
+        "IsPrimary": {
+          "Value": true
+        },
+        "MembershipNumber": {
+          "Value": "MBR-2025-AX49ZT73"
+        },
+        "Points": {
+          "Value": 42
+        },
+        "ExpirationDate": {
+          "Value": "2038-01-19T03:14:07Z"
+        },
+        "Url": {
+          "Value": "https://final-rewards.example.com/member/PRV-MBR-9842XKLT"
+        },
+        "LoyaltyTierId": {
+          "Value": "69eedfd2-6f25-42fc-b3c8-39df70f85e37"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/loyaltyMemberships/update",
+    "query": {},
+    "body_json": {
+      "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "LoyaltyMembershipUpdates": [
+        {
+          "LoyaltyMembershipId": "905a4489-0960-4ac9-96ec-793f47365c92",
+          "LoyaltyProgramId": {
+            "Value": "f701dafb-5765-4cf4-b1dd-1f602a740ae5"
+          },
+          "State": {
+            "Value": "Canceled"
+          },
+          "IsPrimary": {
+            "Value": true
+          },
+          "MembershipNumber": {
+            "Value": "MBR-2025-AX49ZT73"
+          },
+          "Points": {
+            "Value": 42
+          },
+          "ExpirationDate": {
+            "Value": "2038-01-19T03:14:07Z"
+          },
+          "Url": {
+            "Value": "https://final-rewards.example.com/member/PRV-MBR-9842XKLT"
+          },
+          "LoyaltyTierId": {
+            "Value": "69eedfd2-6f25-42fc-b3c8-39df70f85e37"
+          }
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "LoyaltyMemberships": [
+        {
+          "Id": "905a4489-0960-4ac9-96ec-793f47365c92",
+          "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+          "LoyaltyProgramId": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+          "State": "New",
+          "IsPrimary": true,
+          "ProviderMembershipId": "PRV-MBR-9842XKLT",
+          "Code": "MBR-2025-AX49ZT73",
+          "MembershipNumber": "MBR-2025-AX49ZT73",
+          "Points": 22,
+          "ExpirationDate": "2029-11-04T13:00:00Z",
+          "Url": "https://rewards.example.com/member/PRV-MBR-9842XKLT",
+          "LoyaltyTierId": "69eedfd2-6f25-42fc-b3c8-39df70f85e37",
+          "ActivityState": "Active",
+          "DeletedUtc": null,
+          "CreatorProfile": null,
+          "UpdaterProfile": null
+        }
+      ],
+      "Cursor": "905a4489-0960-4ac9-96ec-793f47365c92"
+    }
+  },
+  "output": {
+    "LoyaltyMemberships": [
+      {
+        "Id": "905a4489-0960-4ac9-96ec-793f47365c92",
+        "ChainId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "AccountId": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+        "LoyaltyProgramId": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+        "State": "New",
+        "IsPrimary": true,
+        "ProviderMembershipId": "PRV-MBR-9842XKLT",
+        "Code": "MBR-2025-AX49ZT73",
+        "MembershipNumber": "MBR-2025-AX49ZT73",
+        "Points": 22,
+        "ExpirationDate": "2029-11-04T13:00:00Z",
+        "Url": "https://rewards.example.com/member/PRV-MBR-9842XKLT",
+        "LoyaltyTierId": "69eedfd2-6f25-42fc-b3c8-39df70f85e37",
+        "ActivityState": "Active",
+        "DeletedUtc": null,
+        "CreatorProfile": null,
+        "UpdaterProfile": null
+      }
+    ],
+    "Cursor": "905a4489-0960-4ac9-96ec-793f47365c92"
+  }
+}

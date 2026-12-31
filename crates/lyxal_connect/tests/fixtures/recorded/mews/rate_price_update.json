@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "rate_id": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+    "price_updates": [
+      {
+        "FirstTimeUnitStartUtc": "2022-01-01T23:00:00.000Z",
+        "LastTimeUnitStartUtc": "2022-01-03T23:00:00.000Z",
+        "Value": 111
+      },
+      {
+        "CategoryId": "e3aa3117-dff0-46b7-b49a-2c0391e70ff9",
+        "FirstTimeUnitStartUtc": "2022-01-04T23:00:00.000Z",
+        "LastTimeUnitStartUtc": "2022-01-05T23:00:00.000Z",
+        "Value": 222
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/rates/updatePrice",
+    "query": {},
+    "body_json": {
+      "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+      "PriceUpdates": [
+        {
+          "FirstTimeUnitStartUtc": "2022-01-01T23:00:00.000Z",
+          "LastTimeUnitStartUtc": "2022-01-03T23:00:00.000Z",
+          "Value": 111
+        },
+        {
+          "CategoryId": "e3aa3117-dff0-46b7-b49a-2c0391e70ff9",
+          "FirstTimeUnitStartUtc": "2022-01-04T23:00:00.000Z",
+          "LastTimeUnitStartUtc": "2022-01-05T23:00:00.000Z",
+          "Value": 222
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

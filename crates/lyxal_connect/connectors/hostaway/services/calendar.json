@@ -1,0 +1,218 @@
+{
+  "operations": [
+    {
+      "id": "calendar_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les jours du calendrier d'un logement",
+        "en": "List the calendar days of a listing"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_resources": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "listings",
+          "input.listing_id",
+          "calendar"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "includeResources": "input.include_resources"
+        }
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "calendar",
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction",
+          "guestAuthHash",
+          "guestPortalUrl",
+          "rentalAgreementFileUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "calendar_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le calendrier d'un logement",
+        "en": "Update a listing calendar"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "is_available": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_processed": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "minimum_stay": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "maximum_stay": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "closed_on_arrival": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "closed_on_departure": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "desired_units_to_sell": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "listings",
+          "input.listing_id",
+          "calendar"
+        ],
+        "body": {
+          "json": {
+            "isAvailable": "input.is_available",
+            "isProcessed": "input.is_processed",
+            "price": "input.price",
+            "minimumStay": "input.minimum_stay",
+            "maximumStay": "input.maximum_stay",
+            "closedOnArrival": "input.closed_on_arrival",
+            "closedOnDeparture": "input.closed_on_departure",
+            "note": "input.note",
+            "desiredUnitsToSell": "input.desired_units_to_sell",
+            "startDate": "input.start_date",
+            "endDate": "input.end_date"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction",
+          "guestAuthHash",
+          "guestPortalUrl",
+          "rentalAgreementFileUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

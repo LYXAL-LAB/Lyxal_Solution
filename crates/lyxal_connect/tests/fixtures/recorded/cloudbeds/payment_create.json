@@ -1,0 +1,99 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": "1,2,3",
+    "capture_mode": "auto",
+    "total": {
+      "amount": "12439",
+      "currencyCode": "USD"
+    },
+    "redirect_url": "https://example.com/payment/callback",
+    "inventory_object": {
+      "type": "reservation",
+      "id": "12345"
+    },
+    "payment_method": {
+      "type": "sdk_token",
+      "paymentMethodId": "550e8400-e29b-41d4-a716-446655440000"
+    },
+    "description": "Deposit"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/payments/v1/payments",
+    "query": {},
+    "body_json": {
+      "captureMode": "auto",
+      "total": {
+        "amount": "12439",
+        "currencyCode": "USD"
+      },
+      "redirectUrl": "https://example.com/payment/callback",
+      "inventoryObject": {
+        "type": "reservation",
+        "id": "12345"
+      },
+      "paymentMethod": {
+        "type": "sdk_token",
+        "paymentMethodId": "550e8400-e29b-41d4-a716-446655440000"
+      },
+      "description": "Deposit"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1,2,3",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "paymentStatus": "successful",
+      "paymentId": "12345",
+      "paymentMethodDetails": {
+        "type": "card",
+        "card": {
+          "last4": "4242",
+          "brand": "visa",
+          "paymentMethodId": "10000000-0000-0000-0000-000000000070"
+        },
+        "custom": {
+          "code": "bank_transfer"
+        }
+      },
+      "nextAction": {
+        "type": "redirect",
+        "redirect": {
+          "redirectUrl": "https://payments.cloudbeds.com/3d_secure_2/authenticate"
+        }
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "paymentStatus": "successful",
+    "paymentId": "12345",
+    "paymentMethodDetails": {
+      "type": "card",
+      "card": {
+        "last4": "4242",
+        "brand": "visa",
+        "paymentMethodId": "10000000-0000-0000-0000-000000000070"
+      },
+      "custom": {
+        "code": "bank_transfer"
+      }
+    },
+    "nextAction": {
+      "type": "redirect",
+      "redirect": {
+        "redirectUrl": "https://payments.cloudbeds.com/3d_secure_2/authenticate"
+      }
+    },
+    "success": true
+  }
+}

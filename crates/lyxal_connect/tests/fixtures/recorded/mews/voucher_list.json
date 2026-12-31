@@ -1,0 +1,218 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "extent": {
+      "Vouchers": true,
+      "VoucherCodes": true,
+      "VoucherAssignments": true,
+      "Companies": false,
+      "Rates": false
+    },
+    "service_ids": [
+      "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+      "8c1bd738-a505-4b29-aa71-9ecc2982b843"
+    ],
+    "voucher_ids": [
+      "fe568bbd-1ecb-4bb2-bf77-96c3698de20d"
+    ],
+    "voucher_code_values": [
+      "TEST-VOUCHER-CODE"
+    ],
+    "activity_states": [
+      "Active"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-10-10T00:00:00Z",
+      "EndUtc": "2023-10-17T00:00:00Z"
+    },
+    "external_identifiers": [
+      "Voucher-001",
+      "Voucher-002"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/vouchers/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "Extent": {
+        "Vouchers": true,
+        "VoucherCodes": true,
+        "VoucherAssignments": true,
+        "Companies": false,
+        "Rates": false
+      },
+      "ServiceIds": [
+        "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "8c1bd738-a505-4b29-aa71-9ecc2982b843"
+      ],
+      "VoucherIds": [
+        "fe568bbd-1ecb-4bb2-bf77-96c3698de20d"
+      ],
+      "VoucherCodeValues": [
+        "TEST-VOUCHER-CODE"
+      ],
+      "ActivityStates": [
+        "Active"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-10-10T00:00:00Z",
+        "EndUtc": "2023-10-17T00:00:00Z"
+      },
+      "ExternalIdentifiers": [
+        "Voucher-001",
+        "Voucher-002"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Vouchers": [
+        {
+          "Id": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+          "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "Name": "Weekend Voucher",
+          "CreatedUtc": "2018-11-29T08:17:05Z",
+          "UpdatedUtc": "2020-10-30T13:38:49Z",
+          "Type": "Public",
+          "ActivityState": "Active",
+          "CompanyId": "c6f5c82d-621a-4c8a-903b-1b0a9a23b71f",
+          "TravelAgencyId": null,
+          "OccupiableIntervalStartUtc": null,
+          "OccupiableIntervalEndUtc": null,
+          "ExternalIdentifier": "VCHR-278",
+          "IsActive": true
+        }
+      ],
+      "VoucherCodes": [
+        {
+          "Id": "11111111-1111-1111-1111-111111111111",
+          "VoucherId": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+          "Value": "TEST-VOUCHER-CODE",
+          "ValidityStartUtc": null,
+          "ValidityEndUtc": null,
+          "CreatedUtc": "2020-10-30T13:37:16Z",
+          "UpdatedUtc": "2020-10-30T13:37:16Z",
+          "ActivityState": "Active",
+          "IsActive": true
+        },
+        {
+          "Id": "22222222-2222-2222-2222-222222222222",
+          "VoucherId": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+          "Value": "05400269B23A59C649E4",
+          "ValidityStartUtc": "2020-10-09T22:00:00Z",
+          "ValidityEndUtc": "2020-10-09T22:00:00Z",
+          "CreatedUtc": "2020-10-09T15:08:14Z",
+          "UpdatedUtc": "2020-10-09T15:08:14Z",
+          "ActivityState": "Active",
+          "IsActive": true
+        }
+      ],
+      "VoucherAssignments": [
+        {
+          "VoucherId": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+          "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda"
+        },
+        {
+          "VoucherId": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+          "RateId": "b7e6a1c2-4f3a-4e2b-9c1d-2a5e7b8c9d0f"
+        }
+      ],
+      "Rates": null,
+      "Companies": null,
+      "Cursor": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d"
+    }
+  },
+  "output": {
+    "Vouchers": [
+      {
+        "Id": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+        "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "Name": "Weekend Voucher",
+        "CreatedUtc": "2018-11-29T08:17:05Z",
+        "UpdatedUtc": "2020-10-30T13:38:49Z",
+        "Type": "Public",
+        "ActivityState": "Active",
+        "CompanyId": "c6f5c82d-621a-4c8a-903b-1b0a9a23b71f",
+        "TravelAgencyId": null,
+        "OccupiableIntervalStartUtc": null,
+        "OccupiableIntervalEndUtc": null,
+        "ExternalIdentifier": "VCHR-278",
+        "IsActive": true
+      }
+    ],
+    "VoucherCodes": [
+      {
+        "Id": "11111111-1111-1111-1111-111111111111",
+        "VoucherId": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+        "Value": "TEST-VOUCHER-CODE",
+        "ValidityStartUtc": null,
+        "ValidityEndUtc": null,
+        "CreatedUtc": "2020-10-30T13:37:16Z",
+        "UpdatedUtc": "2020-10-30T13:37:16Z",
+        "ActivityState": "Active",
+        "IsActive": true
+      },
+      {
+        "Id": "22222222-2222-2222-2222-222222222222",
+        "VoucherId": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+        "Value": "05400269B23A59C649E4",
+        "ValidityStartUtc": "2020-10-09T22:00:00Z",
+        "ValidityEndUtc": "2020-10-09T22:00:00Z",
+        "CreatedUtc": "2020-10-09T15:08:14Z",
+        "UpdatedUtc": "2020-10-09T15:08:14Z",
+        "ActivityState": "Active",
+        "IsActive": true
+      }
+    ],
+    "VoucherAssignments": [
+      {
+        "VoucherId": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+        "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda"
+      },
+      {
+        "VoucherId": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d",
+        "RateId": "b7e6a1c2-4f3a-4e2b-9c1d-2a5e7b8c9d0f"
+      }
+    ],
+    "Rates": null,
+    "Companies": null,
+    "Cursor": "fe568bbd-1ecb-4bb2-bf77-96c3698de20d"
+  }
+}

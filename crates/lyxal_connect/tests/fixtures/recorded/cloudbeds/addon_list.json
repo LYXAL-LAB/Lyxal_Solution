@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": "1,2,3",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/addons/v1/addons",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1,2,3"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "offset": 0,
+      "limit": 100,
+      "data": [
+        {
+          "id": "98765",
+          "name": "Breakfast",
+          "description": "A basic continental breakfast...",
+          "productId": "12345",
+          "price": {
+            "amount": "12439",
+            "currencyCode": "USD"
+          },
+          "availabilityWindow": "all",
+          "chargeType": "per_guest_per_night",
+          "chargeForChildren": true,
+          "isFixedPrice": false,
+          "intervals": [
+            {
+              "roomTypeId": "123456",
+              "startDate": "2026-12-01",
+              "endDate": "2027-03-31",
+              "minNights": 3,
+              "maxNights": 14,
+              "days": []
+            }
+          ]
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "addons": [
+      {
+        "id": "98765",
+        "name": "Breakfast",
+        "description": "A basic continental breakfast...",
+        "productId": "12345",
+        "price": {
+          "amount": "12439",
+          "currencyCode": "USD"
+        },
+        "availabilityWindow": "all",
+        "chargeType": "per_guest_per_night",
+        "chargeForChildren": true,
+        "isFixedPrice": false,
+        "intervals": [
+          {
+            "roomTypeId": "123456",
+            "startDate": "2026-12-01",
+            "endDate": "2027-03-31",
+            "minNights": 3,
+            "maxNights": 14,
+            "days": []
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

@@ -10,7 +10,7 @@
 {
     LET $pkg = fn::test_connector_moodle();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.destination = "user_chosen" AND $pkg.header.auth == [{ kind: "api_key_form", apply: "api_key_form", param: "wstoken" }]
+    RETURN $pkg.header.destination = "user_chosen" AND $pkg.header.auth == [{ kind: "body_key", apply: "body_key", parts: ["token"], body_key: { format: "form", fields: { wstoken: "token" } } }]
         AND array::len($pkg.operations) = 55
         AND array::all($pkg.operations, |$o| $o.input.fields.wstoken IS NONE AND $o.input.fields.password IS NONE)
         AND ($op("group_list")).output.redact == ["enrolmentkey"] AND ($op("quiz_list")).output.redact == ["password"];
@@ -76,4 +76,14 @@
         AND ($err(200, { errorcode: "invalidtoken" })).code = "CONNECT_REMOTE_AUTH_FAILED"
         AND ($err(429, {})).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(503, {})).code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($err(200, { errorcode: "accessexception", message: "personne@exemple.test" })).details == { status: 200, provider_code: "accessexception" };
+};
+
+-- test: submission_changes : une création dite une seule fois : jamais « créé » pour une fiche déjà vue puis modifiée, « créé » pour une création modifiée entre deux passes
+-- en tant que: runner
+{
+    LET $row = |$id: any, $made: any, $changed: any| { id: $id, userid: 7, status: "submitted", attemptnumber: 0, timecreated: $made, timemodified: $changed };
+    LET $read = fn::connect_op_moodle_v0_submission_changes_response({ response: { status: 200, headers: {}, body: { assignments: [{ assignmentid: 4, submissions: [$row(1, 1796115600, 1796119500), $row(2, 1796119260, 1796119500), $row(3, 1796119200, 1796119500), $row(4, 1796119320, 1796119320)] }] } }, input: { assignment_ids: [4], cursor: "1796119200" }, page: NONE, language: "fr" });
+    LET $types = object::from_entries(array::map($read.data.output.items, |$i| [string::split($i.key, "|")[0], array::last(string::split($i.type, "."))]));
+    -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
+    RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };

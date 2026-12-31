@@ -450,10 +450,11 @@ async fn an_aws_access_key_signs_each_request_with_sigv4() {
     assert!(me.query.contains(&("view".to_string(), "full".to_string())));
 }
 
-/// Clé en champ de formulaire (`api_key_form`, façon Moodle) : dans le corps seulement, absente
-/// de l'adresse, des erreurs et du journal ; une opération sans formulaire ne part pas.
+/// Champ secret du corps (`body_key`, façon Moodle) : dans le corps seulement, absent de
+/// l'adresse, des erreurs, du journal et d'une réponse qui le répète ; une opération sans
+/// formulaire ne part pas.
 #[tokio::test]
-async fn a_form_key_is_never_in_the_address_the_errors_nor_the_journal() {
+async fn a_body_key_is_never_in_the_address_the_errors_nor_the_journal() {
     const FORMS: &str = "/v1/forms";
     const KEY: &str = "cle & très/secrète";
     let world = world(&[TEST_AUTH]).await;
@@ -462,8 +463,8 @@ async fn a_form_key_is_never_in_the_address_the_errors_nor_the_journal() {
         .static_connection(
             &user,
             "test_auth",
-            "api_key_form",
-            StaticCredentials::ApiKey(secret(KEY)),
+            "body_key",
+            StaticCredentials::Composite(BTreeMap::from([("token".to_string(), secret(KEY))])),
             json!({}),
         )
         .await;
@@ -476,16 +477,17 @@ async fn a_form_key_is_never_in_the_address_the_errors_nor_the_journal() {
     };
     world
         .provider
-        .reply(FORMS, Reply::json(200, json!({ "id": "n1" })));
+        .reply(FORMS, Reply::json(200, json!({ "id": "n1", "echo": KEY })));
     let done = world
         .client
         .execute(&user, write())
         .await
         .expect("écriture");
     // Refus du service
-    world
-        .provider
-        .reply(FORMS, Reply::json(400, json!({ "error": "refus" })));
+    world.provider.reply(
+        FORMS,
+        Reply::json(400, json!({ "error": format!("refus de {KEY}") })),
+    );
     let refused = world
         .client
         .execute(&user, write())
@@ -538,4 +540,5 @@ async fn a_form_key_is_never_in_the_address_the_errors_nor_the_journal() {
             "clé rendue : {text}"
         );
     }
+    assert_eq!(done.output["note"]["echo"], "[REDACTED]");
 }

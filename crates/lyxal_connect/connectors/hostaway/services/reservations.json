@@ -1,0 +1,2860 @@
+{
+  "operations": [
+    {
+      "id": "coupon_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes de réduction",
+        "en": "List coupons"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "coupons"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "coupons"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "finance_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes de prix d'une réservation",
+        "en": "List the price lines of a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "financeField",
+          "input.reservation_id"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "finance_fields"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "finance_field_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une ligne de prix d'une réservation",
+        "en": "Update a price line of a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "finance_field_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "is_included_in_total_price": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          },
+          "is_overridden_by_user": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "financeField",
+          "input.reservation_id",
+          "input.finance_field_id"
+        ],
+        "body": {
+          "json": {
+            "value": "input.value",
+            "isIncludedInTotalPrice": "input.is_included_in_total_price",
+            "isOverriddenByUser": "input.is_overridden_by_user"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_price_calculate",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer le prix d'un séjour",
+        "en": "Calculate the price of a stay"
+      },
+      "input": {
+        "fields": {
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "starting_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "ending_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "number_of_guests": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "markup": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "reservation_coupon_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 2
+          },
+          "components": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "listingFeeSettingId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "alias": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "total": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "isIncludedInTotalPrice": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isOverriddenByUser": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isMandatory": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isDeleted": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "listings",
+          "input.listing_id",
+          "calendar",
+          "priceDetails"
+        ],
+        "body": {
+          "json": {
+            "startingDate": "input.starting_date",
+            "endingDate": "input.ending_date",
+            "numberOfGuests": "input.number_of_guests",
+            "markup": "input.markup",
+            "reservationCouponId": "input.reservation_coupon_id",
+            "version": "input.version",
+            "components": "input.components"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "payment_card_set_default",
+      "effect": "write",
+      "labels": {
+        "fr": "Choisir la carte par défaut d'une réservation",
+        "en": "Set the default payment card of a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "payment_card_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "paymentCards",
+          "input.reservation_id",
+          "defaultPaymentMethod",
+          "input.payment_card_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "ccCvc"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "payment_card_report_invalid",
+      "effect": "write",
+      "labels": {
+        "fr": "Signaler une carte refusée à Booking.com",
+        "en": "Report an invalid card to Booking.com"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "paymentCards",
+          "input.reservation_id",
+          "reportInvalidCard"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_coupon_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réductions des réservations",
+        "en": "List reservation coupons"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reservationCoupons"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "reservation_coupons"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_coupon_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer la réduction d'une réservation",
+        "en": "Create a reservation coupon"
+      },
+      "input": {
+        "fields": {
+          "coupon_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "listing_map_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "starting_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "ending_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reservationCoupons"
+        ],
+        "body": {
+          "json": {
+            "couponName": "input.coupon_name",
+            "listingMapId": "input.listing_map_id",
+            "startingDate": "input.starting_date",
+            "endingDate": "input.ending_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réservations",
+        "en": "List reservations"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "after_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "assignee_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "arrival_start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "arrival_end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "departure_start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "departure_end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "has_unread_conversation_messages": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_starred": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_pinned": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "customer_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_resources": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_cancellation_policy": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "latest_activity_start": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "latest_activity_end": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "reservation_agreement": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reservations"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "afterId": "input.after_id",
+          "sortOrder": "input.sort_order",
+          "channelId": "input.channel_id",
+          "listingId": "input.listing_id",
+          "assigneeUserId": "input.assignee_user_id",
+          "match": "input.match",
+          "arrivalStartDate": "input.arrival_start_date",
+          "arrivalEndDate": "input.arrival_end_date",
+          "departureStartDate": "input.departure_start_date",
+          "departureEndDate": "input.departure_end_date",
+          "dateType": "input.date_type",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "hasUnreadConversationMessages": "input.has_unread_conversation_messages",
+          "isStarred": "input.is_starred",
+          "isArchived": "input.is_archived",
+          "isPinned": "input.is_pinned",
+          "customerUserId": "input.customer_user_id",
+          "includeResources": "input.include_resources",
+          "includeCancellationPolicy": "input.include_cancellation_policy",
+          "latestActivityStart": "input.latest_activity_start",
+          "latestActivityEnd": "input.latest_activity_end",
+          "reservationAgreement": "input.reservation_agreement",
+          "guestEmail": "input.guest_email"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/result",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/result",
+        "key": "reservations",
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction",
+          "guestAuthHash",
+          "guestPortalUrl",
+          "rentalAgreementFileUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une réservation",
+        "en": "Create a reservation"
+      },
+      "input": {
+        "fields": {
+          "force_overbooking": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "provider": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "listing_map_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "is_manually_checked": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guest_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_zip_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_picture": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_recommendations": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guest_trips": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guest_work": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_guest_identity_verified": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_email": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_work_email": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_facebook": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_government_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_phone": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_reviews": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "number_of_guests": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "adults": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "children": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "infants": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "pets": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "arrival_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "departure_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "check_in_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "check_out_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "total_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "tax_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "channel_commission_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "cleaning_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "security_deposit_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "is_paid": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "host_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "door_code_vendor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "airbnb_expected_payout_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_base_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_cancellation_host_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_cancellation_payout": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_cleaning_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_host_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_security_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_occupancy_tax_amount_paid_to_host": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_total_paid_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_transient_occupancy_tax_paid_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_cancellation_policy": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "custom_field_values": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "customFieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "finance_field": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "listingFeeSettingId": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "alias": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "total": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isIncludedInTotalPrice": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isOverriddenByUser": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isQuantitySelectable": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isMandatory": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "isDeleted": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "is_initial": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "coupon_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reservations"
+        ],
+        "query": {
+          "forceOverbooking": "input.force_overbooking",
+          "provider": "input.provider"
+        },
+        "body": {
+          "json": {
+            "listingMapId": "input.listing_map_id",
+            "channelId": "input.channel_id",
+            "isManuallyChecked": "input.is_manually_checked",
+            "guestName": "input.guest_name",
+            "guestFirstName": "input.guest_first_name",
+            "guestLastName": "input.guest_last_name",
+            "guestZipCode": "input.guest_zip_code",
+            "guestAddress": "input.guest_address",
+            "guestCity": "input.guest_city",
+            "guestCountry": "input.guest_country",
+            "guestEmail": "input.guest_email",
+            "guestPicture": "input.guest_picture",
+            "guestRecommendations": "input.guest_recommendations",
+            "guestTrips": "input.guest_trips",
+            "guestWork": "input.guest_work",
+            "isGuestIdentityVerified": "input.is_guest_identity_verified",
+            "isGuestVerifiedByEmail": "input.is_guest_verified_by_email",
+            "isGuestVerifiedByWorkEmail": "input.is_guest_verified_by_work_email",
+            "isGuestVerifiedByFacebook": "input.is_guest_verified_by_facebook",
+            "isGuestVerifiedByGovernmentId": "input.is_guest_verified_by_government_id",
+            "isGuestVerifiedByPhone": "input.is_guest_verified_by_phone",
+            "isGuestVerifiedByReviews": "input.is_guest_verified_by_reviews",
+            "numberOfGuests": "input.number_of_guests",
+            "adults": "input.adults",
+            "children": "input.children",
+            "infants": "input.infants",
+            "pets": "input.pets",
+            "arrivalDate": "input.arrival_date",
+            "departureDate": "input.departure_date",
+            "checkInTime": "input.check_in_time",
+            "checkOutTime": "input.check_out_time",
+            "phone": "input.phone",
+            "totalPrice": "input.total_price",
+            "taxAmount": "input.tax_amount",
+            "channelCommissionAmount": "input.channel_commission_amount",
+            "cleaningFee": "input.cleaning_fee",
+            "securityDepositFee": "input.security_deposit_fee",
+            "isPaid": "input.is_paid",
+            "currency": "input.currency",
+            "hostNote": "input.host_note",
+            "guestNote": "input.guest_note",
+            "guestLocale": "input.guest_locale",
+            "doorCodeVendor": "input.door_code_vendor",
+            "comment": "input.comment",
+            "airbnbExpectedPayoutAmount": "input.airbnb_expected_payout_amount",
+            "airbnbListingBasePrice": "input.airbnb_listing_base_price",
+            "airbnbListingCancellationHostFee": "input.airbnb_listing_cancellation_host_fee",
+            "airbnbListingCancellationPayout": "input.airbnb_listing_cancellation_payout",
+            "airbnbListingCleaningFee": "input.airbnb_listing_cleaning_fee",
+            "airbnbListingHostFee": "input.airbnb_listing_host_fee",
+            "airbnbListingSecurityPrice": "input.airbnb_listing_security_price",
+            "airbnbOccupancyTaxAmountPaidToHost": "input.airbnb_occupancy_tax_amount_paid_to_host",
+            "airbnbTotalPaidAmount": "input.airbnb_total_paid_amount",
+            "airbnbTransientOccupancyTaxPaidAmount": "input.airbnb_transient_occupancy_tax_paid_amount",
+            "airbnbCancellationPolicy": "input.airbnb_cancellation_policy",
+            "customerUserId": "input.customer_user_id",
+            "customFieldValues": "input.custom_field_values",
+            "financeField": "input.finance_field",
+            "isInitial": "input.is_initial",
+            "couponName": "input.coupon_name"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction",
+          "guestAuthHash",
+          "guestPortalUrl",
+          "rentalAgreementFileUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "payment_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les moyens de paiement des réservations",
+        "en": "List the payment methods of reservations"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reservations",
+          "paymentMethods"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une réservation",
+        "en": "Get a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reservations",
+          "input.reservation_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction",
+          "guestAuthHash",
+          "guestPortalUrl",
+          "rentalAgreementFileUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une réservation",
+        "en": "Update a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force_overbooking": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_manually_checked": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guest_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_zip_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_picture": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "guest_recommendations": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guest_trips": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "guest_work": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_guest_identity_verified": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_email": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_work_email": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_facebook": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_government_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_phone": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_guest_verified_by_reviews": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "number_of_guests": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "adults": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "children": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "infants": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "pets": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "arrival_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "departure_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "check_in_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "check_out_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "total_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "tax_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "channel_commission_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "cleaning_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "security_deposit_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "is_paid": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "host_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "guest_locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "door_code_vendor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "airbnb_expected_payout_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_base_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_cancellation_host_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_cancellation_payout": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_cleaning_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_host_fee": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_listing_security_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_occupancy_tax_amount_paid_to_host": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_total_paid_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_transient_occupancy_tax_paid_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "airbnb_cancellation_policy": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "custom_field_values": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "customFieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "finance_field": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "listingFeeSettingId": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "alias": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "total": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isIncludedInTotalPrice": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isOverriddenByUser": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isQuantitySelectable": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "isMandatory": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "isDeleted": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "reservations",
+          "input.reservation_id"
+        ],
+        "query": {
+          "forceOverbooking": "input.force_overbooking"
+        },
+        "body": {
+          "json": {
+            "isManuallyChecked": "input.is_manually_checked",
+            "guestName": "input.guest_name",
+            "guestFirstName": "input.guest_first_name",
+            "guestLastName": "input.guest_last_name",
+            "guestZipCode": "input.guest_zip_code",
+            "guestAddress": "input.guest_address",
+            "guestCity": "input.guest_city",
+            "guestCountry": "input.guest_country",
+            "guestEmail": "input.guest_email",
+            "guestPicture": "input.guest_picture",
+            "guestRecommendations": "input.guest_recommendations",
+            "guestTrips": "input.guest_trips",
+            "guestWork": "input.guest_work",
+            "isGuestIdentityVerified": "input.is_guest_identity_verified",
+            "isGuestVerifiedByEmail": "input.is_guest_verified_by_email",
+            "isGuestVerifiedByWorkEmail": "input.is_guest_verified_by_work_email",
+            "isGuestVerifiedByFacebook": "input.is_guest_verified_by_facebook",
+            "isGuestVerifiedByGovernmentId": "input.is_guest_verified_by_government_id",
+            "isGuestVerifiedByPhone": "input.is_guest_verified_by_phone",
+            "isGuestVerifiedByReviews": "input.is_guest_verified_by_reviews",
+            "numberOfGuests": "input.number_of_guests",
+            "adults": "input.adults",
+            "children": "input.children",
+            "infants": "input.infants",
+            "pets": "input.pets",
+            "arrivalDate": "input.arrival_date",
+            "departureDate": "input.departure_date",
+            "checkInTime": "input.check_in_time",
+            "checkOutTime": "input.check_out_time",
+            "phone": "input.phone",
+            "totalPrice": "input.total_price",
+            "taxAmount": "input.tax_amount",
+            "channelCommissionAmount": "input.channel_commission_amount",
+            "cleaningFee": "input.cleaning_fee",
+            "securityDepositFee": "input.security_deposit_fee",
+            "isPaid": "input.is_paid",
+            "currency": "input.currency",
+            "hostNote": "input.host_note",
+            "guestNote": "input.guest_note",
+            "guestLocale": "input.guest_locale",
+            "doorCodeVendor": "input.door_code_vendor",
+            "comment": "input.comment",
+            "airbnbExpectedPayoutAmount": "input.airbnb_expected_payout_amount",
+            "airbnbListingBasePrice": "input.airbnb_listing_base_price",
+            "airbnbListingCancellationHostFee": "input.airbnb_listing_cancellation_host_fee",
+            "airbnbListingCancellationPayout": "input.airbnb_listing_cancellation_payout",
+            "airbnbListingCleaningFee": "input.airbnb_listing_cleaning_fee",
+            "airbnbListingHostFee": "input.airbnb_listing_host_fee",
+            "airbnbListingSecurityPrice": "input.airbnb_listing_security_price",
+            "airbnbOccupancyTaxAmountPaidToHost": "input.airbnb_occupancy_tax_amount_paid_to_host",
+            "airbnbTotalPaidAmount": "input.airbnb_total_paid_amount",
+            "airbnbTransientOccupancyTaxPaidAmount": "input.airbnb_transient_occupancy_tax_paid_amount",
+            "airbnbCancellationPolicy": "input.airbnb_cancellation_policy",
+            "customerUserId": "input.customer_user_id",
+            "customFieldValues": "input.custom_field_values",
+            "financeField": "input.finance_field"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction",
+          "guestAuthHash",
+          "guestPortalUrl",
+          "rentalAgreementFileUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une réservation",
+        "en": "Delete a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reservations",
+          "input.reservation_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modifications d'une réservation",
+        "en": "List the changes of a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reservations",
+          "input.reservation_id",
+          "logs"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/result",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/result",
+        "key": "logs"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "rental_agreement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contrat signé d'une réservation",
+        "en": "Get the rental agreement of a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reservations",
+          "input.reservation_id",
+          "rentalAgreement"
+        ]
+      },
+      "output": {
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction",
+          "guestAuthHash",
+          "guestPortalUrl",
+          "rentalAgreementFileUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une réservation",
+        "en": "Cancel a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cancelled_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "host",
+                    "guest"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "reservations",
+          "input.reservation_id",
+          "statuses",
+          "cancelled"
+        ],
+        "body": {
+          "json": {
+            "cancelledBy": "input.cancelled_by"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction",
+          "guestAuthHash",
+          "guestPortalUrl",
+          "rentalAgreementFileUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_cancel_invalid_card",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une réservation Booking.com pour carte refusée",
+        "en": "Cancel a Booking.com reservation for an invalid card"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reservations",
+          "input.reservation_id",
+          "statuses",
+          "cancelledDueToInvalidCreditCard"
+        ]
+      },
+      "output": {
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction",
+          "guestAuthHash",
+          "guestPortalUrl",
+          "rentalAgreementFileUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_no_show_report",
+      "effect": "write",
+      "labels": {
+        "fr": "Signaler l'absence d'un voyageur à Booking.com",
+        "en": "Report a no-show to Booking.com"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "waived_fees": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "reservations",
+          "input.reservation_id",
+          "statuses",
+          "noShow"
+        ],
+        "body": {
+          "json": {
+            "waivedFees": "input.waived_fees"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction",
+          "guestAuthHash",
+          "guestPortalUrl",
+          "rentalAgreementFileUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_changes",
+      "effect": "read",
+      "max_pages": 10,
+      "labels": {
+        "fr": "Lister les réservations modifiées depuis un repère",
+        "en": "List reservations updated since a marker"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                }
+              }
+            ]
+          },
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

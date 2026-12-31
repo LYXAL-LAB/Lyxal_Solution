@@ -1,0 +1,536 @@
+{
+  "operations": [
+    {
+      "id": "conversation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations",
+        "en": "List conversations"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_resources": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "reservationId": "input.reservation_id",
+          "includeResources": "input.include_resources"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/result",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/result",
+        "key": "conversations",
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "conversation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une conversation",
+        "en": "Get a conversation"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_resources": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "input.conversation_id"
+        ],
+        "query": {
+          "includeResources": "input.include_resources"
+        }
+      },
+      "output": {
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "conversation_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'une conversation",
+        "en": "List the messages of a conversation"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_scheduled_messages": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "input.conversation_id",
+          "messages"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "includeScheduledMessages": "input.include_scheduled_messages"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": "/result",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/result",
+        "key": "messages",
+        "redact": [
+          "/result/*/attachments/*/url"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "conversation_message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message à un voyageur",
+        "en": "Send a message to a guest"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "communication_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversations",
+          "input.conversation_id",
+          "messages"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "communicationType": "input.communication_type"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/result/attachments/*/url"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "conversation_message_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un message d'une conversation",
+        "en": "Get a conversation message"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "conversation_message_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "input.conversation_id",
+          "messages",
+          "input.conversation_message_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/result/attachments/*/url"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "message_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de message",
+        "en": "List message templates"
+      },
+      "input": {
+        "fields": {
+          "message_template_group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "listing_map_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "messageTemplates"
+        ],
+        "query": {
+          "messageTemplateGroupId": "input.message_template_group_id",
+          "channelId": "input.channel_id",
+          "listingMapId": "input.listing_map_id",
+          "reservationId": "input.reservation_id"
+        }
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "message_templates"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "message_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de message",
+        "en": "Get a message template"
+      },
+      "input": {
+        "fields": {
+          "message_template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "messageTemplates",
+          "input.message_template_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_conversation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations d'une réservation",
+        "en": "List the conversations of a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reservations",
+          "input.reservation_id",
+          "conversations"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "conversations",
+        "redact": [
+          "doorCode",
+          "doorCodeInstruction"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_message_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de message remplis pour une réservation",
+        "en": "List the message templates filled for a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reservations",
+          "input.reservation_id",
+          "messageTemplates"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "message_templates"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "reservation_message_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de message rempli pour une réservation",
+        "en": "Get a message template filled for a reservation"
+      },
+      "input": {
+        "fields": {
+          "reservation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "message_template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reservations",
+          "input.reservation_id",
+          "messageTemplates",
+          "input.message_template_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

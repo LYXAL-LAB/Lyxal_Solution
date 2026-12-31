@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "account_merge_parameters": [
+      {
+        "AccountType": "Company",
+        "SourceAccountIds": [
+          "b0c10ced-34eb-44b4-92e8-af5b008f3fb4",
+          "5176d000-bf17-40be-b140-9041d2b70eee"
+        ],
+        "TargetAccountId": "51262225-8130-4320-8210-af5b008f64e5"
+      },
+      {
+        "AccountType": "Customer",
+        "SourceAccountIds": [
+          "7799f19a-c9c9-42bf-968f-a759e3ea1ea6",
+          "bb926ffe-5310-48bc-8202-6165fa3bdcad"
+        ],
+        "TargetAccountId": "49b2abd4-df58-4f1d-bead-0fa6342f8a78"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/accounts/merge",
+    "query": {},
+    "body_json": {
+      "AccountMergeParameters": [
+        {
+          "AccountType": "Company",
+          "SourceAccountIds": [
+            "b0c10ced-34eb-44b4-92e8-af5b008f3fb4",
+            "5176d000-bf17-40be-b140-9041d2b70eee"
+          ],
+          "TargetAccountId": "51262225-8130-4320-8210-af5b008f64e5"
+        },
+        {
+          "AccountType": "Customer",
+          "SourceAccountIds": [
+            "7799f19a-c9c9-42bf-968f-a759e3ea1ea6",
+            "bb926ffe-5310-48bc-8202-6165fa3bdcad"
+          ],
+          "TargetAccountId": "49b2abd4-df58-4f1d-bead-0fa6342f8a78"
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

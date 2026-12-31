@@ -1,0 +1,119 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "period_mode": "month",
+    "year": 2025,
+    "month": 1,
+    "from_year": 2025,
+    "from_month": 1,
+    "to_year": 2025,
+    "to_month": 3,
+    "fiscal_year": 2025,
+    "from_fiscal_year": 2025,
+    "to_fiscal_year": 2026,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/owner-statement-api/owner-statements",
+    "query": {
+      "limit": "1",
+      "periodMode": "month",
+      "year": "2025",
+      "month": "1",
+      "fromYear": "2025",
+      "fromMonth": "1",
+      "toYear": "2025",
+      "toMonth": "3",
+      "fiscalYear": "2025",
+      "fromFiscalYear": "2025",
+      "toFiscalYear": "2026"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "65d76274721ff5dd3055632f",
+          "ownerName": "John Doe",
+          "ownerId": "5acb0b89a89953001f6c73db",
+          "listings": [
+            {
+              "id": "60b1a2c3d4e5f6789012345",
+              "name": "Seaside Villa 3BR"
+            }
+          ],
+          "businessModels": [
+            {
+              "id": "60b1a2c3d4e5f6789012345",
+              "name": "Seaside Villa 3BR"
+            }
+          ],
+          "periodStartDate": "2025-01-01T00:00:00.000Z",
+          "periodEndDate": "2025-01-31T00:00:00.000Z",
+          "minimumAccountBalance": 500,
+          "endingBalance": 5000,
+          "dueToOwner": 3000,
+          "currency": "USD",
+          "sharedVia": [
+            "EMAIL",
+            "OWNERS_PORTAL"
+          ],
+          "generatedAt": "2025-02-01T08:14:33.000Z",
+          "status": "APPROVED",
+          "statementType": "MONTHLY",
+          "pdfDownloadUrl": "https://signed.example/statement.pdf"
+        }
+      ],
+      "count": 25,
+      "limit": 25,
+      "skip": 0,
+      "total": 100
+    }
+  },
+  "output": {
+    "owner_statements": [
+      {
+        "id": "65d76274721ff5dd3055632f",
+        "ownerName": "John Doe",
+        "ownerId": "5acb0b89a89953001f6c73db",
+        "listings": [
+          {
+            "id": "60b1a2c3d4e5f6789012345",
+            "name": "Seaside Villa 3BR"
+          }
+        ],
+        "businessModels": [
+          {
+            "id": "60b1a2c3d4e5f6789012345",
+            "name": "Seaside Villa 3BR"
+          }
+        ],
+        "periodStartDate": "2025-01-01T00:00:00.000Z",
+        "periodEndDate": "2025-01-31T00:00:00.000Z",
+        "minimumAccountBalance": 500,
+        "endingBalance": 5000,
+        "dueToOwner": 3000,
+        "currency": "USD",
+        "sharedVia": [
+          "EMAIL",
+          "OWNERS_PORTAL"
+        ],
+        "generatedAt": "2025-02-01T08:14:33.000Z",
+        "status": "APPROVED",
+        "statementType": "MONTHLY"
+      }
+    ]
+  },
+  "next": {
+    "skip": 1
+  }
+}

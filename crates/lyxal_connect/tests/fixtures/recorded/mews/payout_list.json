@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "payout_date_utc": {
+      "StartUtc": "2023-08-01T00:00:00Z",
+      "EndUtc": "2023-08-31T00:00:00Z"
+    },
+    "states": [
+      "Paid"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/payouts/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "PayoutDateUtc": {
+        "StartUtc": "2023-08-01T00:00:00Z",
+        "EndUtc": "2023-08-31T00:00:00Z"
+      },
+      "States": [
+        "Paid"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Payouts": [
+        {
+          "Id": "a1b2c3d4-0000-4a00-8a00-000000000001",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "State": "Paid",
+          "Provider": "Stripe",
+          "PayoutDateUtc": "2023-08-15T00:00:00Z",
+          "Amount": {
+            "Currency": "EUR",
+            "Value": -1250.0
+          },
+          "BankDescriptor": "MEWS PAYOUT 12345"
+        }
+      ],
+      "Cursor": null
+    }
+  },
+  "output": {
+    "Payouts": [
+      {
+        "Id": "a1b2c3d4-0000-4a00-8a00-000000000001",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "State": "Paid",
+        "Provider": "Stripe",
+        "PayoutDateUtc": "2023-08-15T00:00:00Z",
+        "Amount": {
+          "Currency": "EUR",
+          "Value": -1250.0
+        },
+        "BankDescriptor": "MEWS PAYOUT 12345"
+      }
+    ],
+    "Cursor": null
+  }
+}

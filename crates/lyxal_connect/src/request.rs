@@ -15,6 +15,7 @@ use base64::engine::general_purpose::STANDARD_NO_PAD;
 use base64::Engine;
 use serde_json::Value;
 
+use crate::body_key::BodyKey;
 use crate::error::{ConnectError, ConnectResult, REQUEST_INVALID};
 use crate::schemes;
 
@@ -85,9 +86,9 @@ pub struct RequestRules<'a> {
     /// En-têtes où le moyen d'authentification met le secret (`api_key_header`,
     /// `composite_key`, `aws_sigv4`), refusés à la fonction de requête.
     pub secret_headers: &'a [&'a str],
-    /// Champ du formulaire où Rust pose la clé (`api_key_form`) : la requête authentifiée est un
-    /// formulaire et ne porte ce nom ni dans son adresse ni dans son corps.
-    pub form_key: Option<&'a str>,
+    /// Champs du corps où Rust pose les parties saisies (`body_key`) : la requête authentifiée a
+    /// un corps de la forme déclarée, et aucune ne porte ces noms dans son adresse ni son corps.
+    pub body_key: Option<&'a BodyKey>,
 }
 
 /// Description de requête contrôlée.
@@ -218,8 +219,8 @@ impl RequestDescription {
             named if named == rules.apply => true,
             _ => return Err(invalid("auth : default, none ou le moyen de la connexion")),
         };
-        if let Some(name) = rules.form_key {
-            Self::form_key(name, authenticated, url.as_deref(), &query, body.as_ref())?;
+        if let Some(key) = rules.body_key {
+            Self::body_key(key, authenticated, url.as_deref(), &query, body.as_ref())?;
         }
         Ok(Self {
             method: method.to_string(),
@@ -234,25 +235,33 @@ impl RequestDescription {
         })
     }
 
-    /// Requête d'un moyen `api_key_form` : formulaire, sans le nom réservé à la clé (membres à
-    /// crochets compris). Une requête sans authentification n'est tenue
-    /// qu'au nom réservé.
-    fn form_key(
-        name: &str,
+    /// Requête d'un moyen `body_key` : corps de la forme déclarée, sans les noms réservés aux
+    /// parties saisies (membres à crochets compris). Une requête sans authentification n'est tenue
+    /// qu'aux noms réservés.
+    fn body_key(
+        key: &BodyKey,
         authenticated: bool,
         url: Option<&str>,
         query: &[(String, String)],
         body: Option<&RequestBody>,
     ) -> ConnectResult<()> {
-        let taken = |field: &str| crate::form_key::reserved(field, name);
-        let (form, named) = match body {
-            Some(RequestBody::Form(fields)) => (true, fields.keys().any(|field| taken(field))),
+        let taken = |field: &str| key.reserves(field);
+        let members = |value: &Value| {
+            value
+                .as_object()
+                .map(|m| m.keys().any(|field| taken(field)))
+        };
+        // Corps de la forme attendue ; nom réservé porté par le corps
+        let (shaped, named) = match body {
+            Some(RequestBody::Form(fields)) => (!key.json, fields.keys().any(|field| taken(field))),
             Some(RequestBody::Encoded { encoder, value }) => (
-                encoder == "form_brackets",
-                value
-                    .as_object()
-                    .is_some_and(|members| members.keys().any(|field| taken(field))),
+                !key.json && encoder == "form_brackets",
+                members(value).unwrap_or(false),
             ),
+            Some(RequestBody::Json(value)) => {
+                let found = members(value);
+                (key.json && found.is_some(), found.unwrap_or(false))
+            }
             _ => (false, false),
         };
         let in_url = url
@@ -263,9 +272,9 @@ impl RequestDescription {
         if named || in_url || query.iter().any(|(field, _)| taken(field)) {
             return Err(invalid("champ réservé à la clé de la connexion"));
         }
-        if authenticated && !form {
+        if authenticated && !shaped {
             return Err(invalid(
-                "body : formulaire attendu par le moyen api_key_form",
+                "body : formulaire ou objet JSON attendu par le moyen body_key",
             ));
         }
         Ok(())
@@ -522,40 +531,78 @@ mod tests {
     const RULES: RequestRules<'static> = RequestRules {
         apply: "api_key_header",
         secret_headers: &["x-echo-key"],
-        form_key: None,
+        body_key: None,
     };
 
     #[test]
-    fn a_form_key_needs_a_form_and_reserves_its_name() {
-        let rules = RequestRules {
-            apply: "api_key_form",
-            secret_headers: &[],
-            form_key: Some("wstoken"),
+    fn body_keys_need_their_body_and_reserve_their_names() {
+        let key = |json: bool| BodyKey {
+            json,
+            fields: BTreeMap::from([("AccessToken".to_string(), "access_token".to_string())]),
         };
-        let parse = |value: Value| RequestDescription::parse(&value, &rules);
+        let (form, json) = (key(false), key(true));
+        let parse = |value: Value, key: &BodyKey| {
+            RequestDescription::parse(
+                &value,
+                &RequestRules {
+                    apply: "body_key",
+                    secret_headers: &[],
+                    body_key: Some(key),
+                },
+            )
+        };
         let post = |body: Value| json!({ "method": "POST", "path": ["x"], "auth": "default", "body": body });
-        for body in [
-            json!({ "form": {} }),
-            json!({ "form": { "cours": "1" } }),
-            json!({ "encoder": "form_brackets", "value": { "cours": [1] } }),
+        for (body, key) in [
+            (json!({ "form": {} }), &form),
+            (json!({ "form": { "cours": "1" } }), &form),
+            (
+                json!({ "encoder": "form_brackets", "value": { "cours": [1] } }),
+                &form,
+            ),
+            (json!({ "json": {} }), &json),
+            (json!({ "json": { "Page": { "AccessToken": 1 } } }), &json),
         ] {
-            assert!(parse(post(body)).is_ok());
+            assert!(parse(post(body), key).is_ok());
         }
-        assert!(parse(json!({ "method": "GET", "path": ["x"], "auth": "none" })).is_ok());
-        for refused in [
-            json!({ "method": "GET", "path": ["x"], "auth": "default" }),
-            json!({ "method": "POST", "path": ["x"], "auth": "api_key_form" }),
-            post(json!({ "json": { "cours": 1 } })),
-            post(json!({ "encoder": "multipart_form_data", "value": { "fields": {} } })),
-            post(json!({ "form": { "wstoken": "x" } })),
-            post(json!({ "encoder": "form_brackets", "value": { "wstoken": ["x"] } })),
-            json!({ "method": "POST", "path": ["x"], "auth": "default",
-                    "query": { "wstoken": "x" }, "body": { "form": {} } }),
-            json!({ "method": "POST", "url": "https://api.test/x?a=1&wst%6Fken=x",
-                    "auth": "default", "body": { "form": {} } }),
-            json!({ "method": "GET", "path": ["x"], "auth": "none", "query": { "wstoken": "x" } }),
+        assert!(parse(
+            json!({ "method": "GET", "path": ["x"], "auth": "none" }),
+            &json
+        )
+        .is_ok());
+        for (refused, key) in [
+            (
+                json!({ "method": "GET", "path": ["x"], "auth": "default" }),
+                &form,
+            ),
+            (
+                json!({ "method": "POST", "path": ["x"], "auth": "body_key" }),
+                &json,
+            ),
+            (post(json!({ "json": { "cours": 1 } })), &form),
+            (post(json!({ "form": { "cours": "1" } })), &json),
+            (post(json!({ "json": [1] })), &json),
+            (post(json!({ "json": { "AccessToken": "x" } })), &json),
+            (post(json!({ "form": { "AccessToken": "x" } })), &form),
+            (
+                post(json!({ "encoder": "form_brackets", "value": { "AccessToken": ["x"] } })),
+                &form,
+            ),
+            (
+                json!({ "method": "POST", "path": ["x"], "auth": "default",
+                        "query": { "AccessToken": "x" }, "body": { "json": {} } }),
+                &json,
+            ),
+            (
+                json!({ "method": "POST", "url": "https://api.test/x?a=1&Access%54oken=x",
+                        "auth": "default", "body": { "json": {} } }),
+                &json,
+            ),
+            (
+                json!({ "method": "GET", "path": ["x"], "auth": "none", "query": { "AccessToken": "x" } }),
+                &form,
+            ),
         ] {
-            assert!(parse(refused.clone()).is_err(), "{refused}");
+            assert!(parse(refused.clone(), key).is_err(), "{refused}");
         }
     }
 

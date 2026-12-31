@@ -1,0 +1,310 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "availability_blocks": [
+      {
+        "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+        "FirstTimeUnitStartUtc": "2020-11-05T00:00:00Z",
+        "LastTimeUnitStartUtc": "2020-11-06T00:00:00Z",
+        "ReleasedUtc": "2020-11-04T00:00:00Z",
+        "Name": "Mr. Smith's block",
+        "Budget": {
+          "Currency": "USD",
+          "Value": 48.0
+        },
+        "ExternalIdentifier": "Block-0001",
+        "State": "Confirmed",
+        "TemplateRateId": "33667cab-f17f-4089-ad07-c2cd50fa0df1"
+      },
+      {
+        "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+        "FirstTimeUnitStartUtc": "2021-11-05T00:00:00Z",
+        "LastTimeUnitStartUtc": "2021-11-06T00:00:00Z",
+        "Name": "Rolling release block",
+        "Budget": {
+          "Currency": "USD",
+          "Value": 48.0
+        },
+        "ExternalIdentifier": "Block-0002",
+        "State": "Confirmed",
+        "TemplateRateId": "33667cab-f17f-4089-ad07-c2cd50fa0df1"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/availabilityBlocks/add",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "AvailabilityBlocks": [
+        {
+          "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+          "FirstTimeUnitStartUtc": "2020-11-05T00:00:00Z",
+          "LastTimeUnitStartUtc": "2020-11-06T00:00:00Z",
+          "ReleasedUtc": "2020-11-04T00:00:00Z",
+          "Name": "Mr. Smith's block",
+          "Budget": {
+            "Currency": "USD",
+            "Value": 48.0
+          },
+          "ExternalIdentifier": "Block-0001",
+          "State": "Confirmed",
+          "TemplateRateId": "33667cab-f17f-4089-ad07-c2cd50fa0df1"
+        },
+        {
+          "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+          "FirstTimeUnitStartUtc": "2021-11-05T00:00:00Z",
+          "LastTimeUnitStartUtc": "2021-11-06T00:00:00Z",
+          "Name": "Rolling release block",
+          "Budget": {
+            "Currency": "USD",
+            "Value": 48.0
+          },
+          "ExternalIdentifier": "Block-0002",
+          "State": "Confirmed",
+          "TemplateRateId": "33667cab-f17f-4089-ad07-c2cd50fa0df1"
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "AvailabilityBlocks": [
+        {
+          "Id": "5ee074b1-6c86-48e8-915f-c7aa4702086f",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+          "VoucherId": null,
+          "BookerId": "ebd507c5-6bfd-4ca9-96aa-ffed6fa94f72",
+          "CompanyId": null,
+          "TravelAgencyId": null,
+          "Budget": {
+            "Currency": "USD",
+            "Value": 48.0,
+            "Net": null,
+            "Tax": null,
+            "TaxRate": null
+          },
+          "State": "Confirmed",
+          "ReservationPurpose": "Leisure",
+          "CreatedUtc": "2020-11-04T13:00:00Z",
+          "UpdatedUtc": "2020-11-04T13:00:00Z",
+          "FirstTimeUnitStartUtc": "2020-11-04T13:00:00Z",
+          "LastTimeUnitStartUtc": "2020-11-04T13:00:00Z",
+          "ReleasedUtc": "2020-11-04T13:00:00Z",
+          "RollingReleaseOffset": null,
+          "ExternalIdentifier": "Block-0001",
+          "Name": "Wedding group",
+          "Notes": "Have a nice stay",
+          "PickupDistribution": "AllInOneGroup",
+          "IsActive": false,
+          "QuoteId": null,
+          "AvailabilityBlockNumber": "478",
+          "ReleaseStrategy": "FixedRelease",
+          "PurchaseOrderNumber": "XX-123",
+          "BusinessSegmentId": "dc9188f6-fb61-412c-b3fd-af32dab082ed",
+          "CanceledUtc": null,
+          "CancellationReason": null,
+          "CancellationReasonDetail": null
+        },
+        {
+          "Id": "c32386aa-1cd2-414a-a823-489325842fbe",
+          "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+          "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+          "VoucherId": null,
+          "BookerId": "ebd507c5-6bfd-4ca9-96aa-ffed6fa94f72",
+          "CompanyId": null,
+          "TravelAgencyId": null,
+          "Budget": {
+            "Currency": "USD",
+            "Value": 48.0,
+            "Net": null,
+            "Tax": null,
+            "TaxRate": null
+          },
+          "State": "Confirmed",
+          "ReservationPurpose": "Leisure",
+          "CreatedUtc": "2022-10-11T13:32:32Z",
+          "UpdatedUtc": "2022-10-11T13:32:32Z",
+          "FirstTimeUnitStartUtc": "2022-10-14T00:00:00Z",
+          "LastTimeUnitStartUtc": "2022-11-17T00:00:00Z",
+          "ReleasedUtc": null,
+          "RollingReleaseOffset": "P3DT4H",
+          "ExternalIdentifier": "Block-0002",
+          "Name": "Rolling release",
+          "Notes": null,
+          "PickupDistribution": "AllInOneGroup",
+          "IsActive": false,
+          "QuoteId": "67eaf3c8-81e0-4ffb-b5f2-2b61803feb9c",
+          "AvailabilityBlockNumber": "479",
+          "ReleaseStrategy": "RollingRelease",
+          "PurchaseOrderNumber": null,
+          "BusinessSegmentId": "dc9188f6-fb61-412c-b3fd-af32dab082ed",
+          "CanceledUtc": null,
+          "CancellationReason": null,
+          "CancellationReasonDetail": null
+        }
+      ],
+      "ServiceOrders": null,
+      "Adjustments": [
+        {
+          "Id": "e19297af-373e-4701-b4ea-afae0129bded",
+          "AvailabilityBlockId": "5ee074b1-6c86-48e8-915f-c7aa4702086f",
+          "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+          "StartUtc": null,
+          "EndUtc": null,
+          "FirstTimeUnitStartUtc": "2021-10-14T00:00:00Z",
+          "LastTimeUnitStartUtc": "2021-10-17T00:00:00Z",
+          "UnitCount": 6,
+          "ActivityState": "Active",
+          "ReleaseOverrideUtc": "2021-10-13T00:00:00Z",
+          "UpdatedUtc": "2021-10-21T13:32:32Z",
+          "IsActive": false,
+          "PaxCounts": [
+            {
+              "PersonCount": 2,
+              "UnitCount": 6
+            }
+          ],
+          "FirstTimeUnitReleaseUtc": "2021-10-13T00:00:00Z"
+        }
+      ],
+      "Rates": null,
+      "Cursor": "c32386aa-1cd2-414a-a823-489325842fbe"
+    }
+  },
+  "output": {
+    "AvailabilityBlocks": [
+      {
+        "Id": "5ee074b1-6c86-48e8-915f-c7aa4702086f",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+        "VoucherId": null,
+        "BookerId": "ebd507c5-6bfd-4ca9-96aa-ffed6fa94f72",
+        "CompanyId": null,
+        "TravelAgencyId": null,
+        "Budget": {
+          "Currency": "USD",
+          "Value": 48.0,
+          "Net": null,
+          "Tax": null,
+          "TaxRate": null
+        },
+        "State": "Confirmed",
+        "ReservationPurpose": "Leisure",
+        "CreatedUtc": "2020-11-04T13:00:00Z",
+        "UpdatedUtc": "2020-11-04T13:00:00Z",
+        "FirstTimeUnitStartUtc": "2020-11-04T13:00:00Z",
+        "LastTimeUnitStartUtc": "2020-11-04T13:00:00Z",
+        "ReleasedUtc": "2020-11-04T13:00:00Z",
+        "RollingReleaseOffset": null,
+        "ExternalIdentifier": "Block-0001",
+        "Name": "Wedding group",
+        "Notes": "Have a nice stay",
+        "PickupDistribution": "AllInOneGroup",
+        "IsActive": false,
+        "QuoteId": null,
+        "AvailabilityBlockNumber": "478",
+        "ReleaseStrategy": "FixedRelease",
+        "PurchaseOrderNumber": "XX-123",
+        "BusinessSegmentId": "dc9188f6-fb61-412c-b3fd-af32dab082ed",
+        "CanceledUtc": null,
+        "CancellationReason": null,
+        "CancellationReasonDetail": null
+      },
+      {
+        "Id": "c32386aa-1cd2-414a-a823-489325842fbe",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+        "VoucherId": null,
+        "BookerId": "ebd507c5-6bfd-4ca9-96aa-ffed6fa94f72",
+        "CompanyId": null,
+        "TravelAgencyId": null,
+        "Budget": {
+          "Currency": "USD",
+          "Value": 48.0,
+          "Net": null,
+          "Tax": null,
+          "TaxRate": null
+        },
+        "State": "Confirmed",
+        "ReservationPurpose": "Leisure",
+        "CreatedUtc": "2022-10-11T13:32:32Z",
+        "UpdatedUtc": "2022-10-11T13:32:32Z",
+        "FirstTimeUnitStartUtc": "2022-10-14T00:00:00Z",
+        "LastTimeUnitStartUtc": "2022-11-17T00:00:00Z",
+        "ReleasedUtc": null,
+        "RollingReleaseOffset": "P3DT4H",
+        "ExternalIdentifier": "Block-0002",
+        "Name": "Rolling release",
+        "Notes": null,
+        "PickupDistribution": "AllInOneGroup",
+        "IsActive": false,
+        "QuoteId": "67eaf3c8-81e0-4ffb-b5f2-2b61803feb9c",
+        "AvailabilityBlockNumber": "479",
+        "ReleaseStrategy": "RollingRelease",
+        "PurchaseOrderNumber": null,
+        "BusinessSegmentId": "dc9188f6-fb61-412c-b3fd-af32dab082ed",
+        "CanceledUtc": null,
+        "CancellationReason": null,
+        "CancellationReasonDetail": null
+      }
+    ],
+    "ServiceOrders": null,
+    "Adjustments": [
+      {
+        "Id": "e19297af-373e-4701-b4ea-afae0129bded",
+        "AvailabilityBlockId": "5ee074b1-6c86-48e8-915f-c7aa4702086f",
+        "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+        "StartUtc": null,
+        "EndUtc": null,
+        "FirstTimeUnitStartUtc": "2021-10-14T00:00:00Z",
+        "LastTimeUnitStartUtc": "2021-10-17T00:00:00Z",
+        "UnitCount": 6,
+        "ActivityState": "Active",
+        "ReleaseOverrideUtc": "2021-10-13T00:00:00Z",
+        "UpdatedUtc": "2021-10-21T13:32:32Z",
+        "IsActive": false,
+        "PaxCounts": [
+          {
+            "PersonCount": 2,
+            "UnitCount": 6
+          }
+        ],
+        "FirstTimeUnitReleaseUtc": "2021-10-13T00:00:00Z"
+      }
+    ],
+    "Rates": null,
+    "Cursor": "c32386aa-1cd2-414a-a823-489325842fbe"
+  }
+}

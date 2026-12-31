@@ -1,0 +1,152 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "service_id": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+    "rate_ids": [
+      "ed4b660b-19d0-434b-9360-a4de2ea42eda"
+    ],
+    "resource_category_ids": [
+      "773d5e42-de1e-43a0-9ce6-f940faf2303f"
+    ],
+    "first_time_unit_start_utc": "2026-11-01T00:00:00Z",
+    "last_time_unit_start_utc": "2026-11-03T00:00:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/sellLimits/getState",
+    "query": {},
+    "body_json": {
+      "ServiceId": "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+      "RateIds": [
+        "ed4b660b-19d0-434b-9360-a4de2ea42eda"
+      ],
+      "ResourceCategoryIds": [
+        "773d5e42-de1e-43a0-9ce6-f940faf2303f"
+      ],
+      "FirstTimeUnitStartUtc": "2026-11-01T00:00:00Z",
+      "LastTimeUnitStartUtc": "2026-11-03T00:00:00Z",
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "TimeUnitStartsUtc": [
+        "2026-11-01T00:00:00Z",
+        "2026-11-02T00:00:00Z",
+        "2026-11-03T00:00:00Z"
+      ],
+      "RateSellLimits": [
+        {
+          "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+          "ResourceCategorySellLimits": [
+            {
+              "ResourceCategoryId": null,
+              "Limits": [
+                5,
+                5,
+                null
+              ],
+              "Sold": [
+                3,
+                5,
+                4
+              ],
+              "Available": [
+                2,
+                0,
+                null
+              ]
+            },
+            {
+              "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+              "Limits": [
+                0,
+                5,
+                null
+              ],
+              "Sold": [
+                0,
+                5,
+                1
+              ],
+              "Available": [
+                0,
+                0,
+                null
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "TimeUnitStartsUtc": [
+      "2026-11-01T00:00:00Z",
+      "2026-11-02T00:00:00Z",
+      "2026-11-03T00:00:00Z"
+    ],
+    "RateSellLimits": [
+      {
+        "RateId": "ed4b660b-19d0-434b-9360-a4de2ea42eda",
+        "ResourceCategorySellLimits": [
+          {
+            "ResourceCategoryId": null,
+            "Limits": [
+              5,
+              5,
+              null
+            ],
+            "Sold": [
+              3,
+              5,
+              4
+            ],
+            "Available": [
+              2,
+              0,
+              null
+            ]
+          },
+          {
+            "ResourceCategoryId": "773d5e42-de1e-43a0-9ce6-f940faf2303f",
+            "Limits": [
+              0,
+              5,
+              null
+            ],
+            "Sold": [
+              0,
+              5,
+              1
+            ],
+            "Available": [
+              0,
+              0,
+              null
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

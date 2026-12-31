@@ -1,0 +1,240 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "skip": 0,
+    "limit": 1,
+    "sort": "-checkIn",
+    "filter_reservation_id_in": "6213b03e7f0ba50032296f4a,6213b03e7f0ba50032296f4b",
+    "filter_reservation_id": "6213b03e7f0ba50032296f4a,6213b03e7f0ba50032296f4b",
+    "filter_source": "airbnb,booking.com",
+    "filter_confirmation_code": "ABC123",
+    "filter_listing_id": "6213b03e7f0ba50032296f4a",
+    "filter_status_ne": "canceled",
+    "filter_status": "confirmed,reserved",
+    "filter_last_updated_at_lt": "2026-02-01T00:00:00Z",
+    "filter_last_updated_at_gte": "2026-01-01T00:00:00Z",
+    "filter_created_at_lt": "2026-02-01T00:00:00Z",
+    "filter_created_at_gte": "2026-01-01T00:00:00Z",
+    "filter_check_out_lte": "2026-03-01",
+    "filter_check_out_gte": "2026-01-15",
+    "filter_check_in_lt": "2026-02-01",
+    "filter_check_in_gte": "2026-01-01"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/reservations-v3/search",
+    "query": {
+      "skip": "0",
+      "limit": "1",
+      "sort": "-checkIn",
+      "filter[reservationId][in]": "6213b03e7f0ba50032296f4a,6213b03e7f0ba50032296f4b",
+      "filter[reservationId]": "6213b03e7f0ba50032296f4a,6213b03e7f0ba50032296f4b",
+      "filter[source]": "airbnb,booking.com",
+      "filter[confirmationCode]": "ABC123",
+      "filter[listingId]": "6213b03e7f0ba50032296f4a",
+      "filter[status][ne]": "canceled",
+      "filter[status]": "confirmed,reserved",
+      "filter[lastUpdatedAt][lt]": "2026-02-01T00:00:00Z",
+      "filter[lastUpdatedAt][gte]": "2026-01-01T00:00:00Z",
+      "filter[createdAt][lt]": "2026-02-01T00:00:00Z",
+      "filter[createdAt][gte]": "2026-01-01T00:00:00Z",
+      "filter[checkOut][lte]": "2026-03-01",
+      "filter[checkOut][gte]": "2026-01-15",
+      "filter[checkIn][lt]": "2026-02-01",
+      "filter[checkIn][gte]": "2026-01-01"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "reservationId": "65aff36cbf774b59c718a0c7",
+          "confirmationCode": "ABC123",
+          "status": "confirmed",
+          "guestId": "65aff36cbf774b59c718a0c7",
+          "checkIn": "2026-01-15T14:00:00.000Z",
+          "checkOut": "2026-01-20T11:00:00.000Z",
+          "checkInDateLocalized": "2026-01-15",
+          "checkOutDateLocalized": "2026-01-20",
+          "source": "manual",
+          "channel": "manual",
+          "createdAt": "2026-01-01T00:00:00.000Z",
+          "bookingDate": "2026-01-01T00:00:00.000Z",
+          "lastUpdatedAt": "2026-01-01T00:00:00.000Z",
+          "reservedExpiresAt": "2026-01-02T00:00:00.000Z",
+          "creationInfo": {},
+          "notes": {
+            "other": "exemple",
+            "cleaning": "exemple",
+            "guest": "exemple",
+            "specialRequests": "exemple",
+            "keyCode": "exemple"
+          },
+          "customFields": [
+            {
+              "_id": "exemple",
+              "fieldId": "exemple",
+              "value": {}
+            }
+          ],
+          "groupId": "65aff36cbf774b59c718a0c7",
+          "sendQuoteId": "65aff36cbf774b59c718a0c7",
+          "pointOfSale": "Booking Engine",
+          "guestStay": {
+            "doneBy": {
+              "type": "exemple"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "status": "not_set"
+          },
+          "uploadedAt": "2026-01-01T00:00:00.000Z",
+          "unifiedId": "unified-id-example",
+          "channelMetadata": {
+            "merchantOfRecord": "CHANNEL",
+            "guestPreferences": {},
+            "guestContact": {
+              "state": "real",
+              "phoneNumbers": [],
+              "hasTemporaryPhoneNumbers": false,
+              "updatedAt": "2026-01-15T10:00:00Z"
+            },
+            "externalReservationId": "exemple",
+            "externalListingId": "exemple",
+            "hotelId": "exemple",
+            "stayId": "exemple",
+            "hostRole": "exemple",
+            "loyaltyProgram": "genius",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "confirmedAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "canceledAt": "2026-01-15T10:00:00Z",
+            "canceledBy": "exemple",
+            "ratePlan": {},
+            "cancellationTerms": {},
+            "cancellationPolicy": "exemple",
+            "isGroupReservation": false,
+            "isFullReservationData": false,
+            "cancellationFee": 2
+          },
+          "stay": [
+            {
+              "listingId": "65aff36cbf774b59c718a0c7",
+              "checkIn": "2026-01-15T14:00:00.000Z",
+              "checkOut": "2026-01-20T11:00:00.000Z",
+              "checkInDateLocalized": "2026-01-15",
+              "checkOutDateLocalized": "2026-01-20",
+              "guestsCount": 2
+            }
+          ],
+          "propertyLock": {
+            "locked": false
+          }
+        }
+      ],
+      "pagination": {
+        "skip": 0,
+        "limit": 25,
+        "hasMore": false
+      }
+    }
+  },
+  "output": {
+    "reservations": [
+      {
+        "reservationId": "65aff36cbf774b59c718a0c7",
+        "confirmationCode": "ABC123",
+        "status": "confirmed",
+        "guestId": "65aff36cbf774b59c718a0c7",
+        "checkIn": "2026-01-15T14:00:00.000Z",
+        "checkOut": "2026-01-20T11:00:00.000Z",
+        "checkInDateLocalized": "2026-01-15",
+        "checkOutDateLocalized": "2026-01-20",
+        "source": "manual",
+        "channel": "manual",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "bookingDate": "2026-01-01T00:00:00.000Z",
+        "lastUpdatedAt": "2026-01-01T00:00:00.000Z",
+        "reservedExpiresAt": "2026-01-02T00:00:00.000Z",
+        "creationInfo": {},
+        "notes": {
+          "other": "exemple",
+          "cleaning": "exemple",
+          "guest": "exemple",
+          "specialRequests": "exemple"
+        },
+        "customFields": [
+          {
+            "_id": "exemple",
+            "fieldId": "exemple",
+            "value": {}
+          }
+        ],
+        "groupId": "65aff36cbf774b59c718a0c7",
+        "sendQuoteId": "65aff36cbf774b59c718a0c7",
+        "pointOfSale": "Booking Engine",
+        "guestStay": {
+          "doneBy": {
+            "type": "exemple"
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "status": "not_set"
+        },
+        "uploadedAt": "2026-01-01T00:00:00.000Z",
+        "unifiedId": "unified-id-example",
+        "channelMetadata": {
+          "merchantOfRecord": "CHANNEL",
+          "guestPreferences": {},
+          "guestContact": {
+            "state": "real",
+            "phoneNumbers": [],
+            "hasTemporaryPhoneNumbers": false,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "externalReservationId": "exemple",
+          "externalListingId": "exemple",
+          "hotelId": "exemple",
+          "stayId": "exemple",
+          "hostRole": "exemple",
+          "loyaltyProgram": "genius",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "confirmedAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "canceledAt": "2026-01-15T10:00:00Z",
+          "canceledBy": "exemple",
+          "ratePlan": {},
+          "cancellationTerms": {},
+          "cancellationPolicy": "exemple",
+          "isGroupReservation": false,
+          "isFullReservationData": false,
+          "cancellationFee": 2
+        },
+        "stay": [
+          {
+            "listingId": "65aff36cbf774b59c718a0c7",
+            "checkIn": "2026-01-15T14:00:00.000Z",
+            "checkOut": "2026-01-20T11:00:00.000Z",
+            "checkInDateLocalized": "2026-01-15",
+            "checkOutDateLocalized": "2026-01-20",
+            "guestsCount": 2
+          }
+        ],
+        "propertyLock": {
+          "locked": false
+        }
+      }
+    ]
+  },
+  "next": {
+    "skip": 1
+  }
+}

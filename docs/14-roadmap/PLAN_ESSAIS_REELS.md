@@ -16,8 +16,8 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 169 services extérieurs (les « connecteurs »). Pour
-vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 24 n'en demandent pas.
+**Ce qu'il y a à faire.** Lyxal sait parler à 174 services extérieurs (les « connecteurs »). Pour
+vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 25 n'en demandent pas.
 
 **L'ordre.**
 
@@ -65,13 +65,13 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 
 | Vague | Pour qui | Connecteurs |
 | :--- | :--- | :-: |
-| A — rien à créer | Claude seul | 24 |
+| A — rien à créer | Claude seul | 25 |
 | B — compte gratuit, simple clé | apprenti | 36 |
 | C — compte gratuit, application à déclarer | apprenti | 25 |
 | D — bac à sable ou compte développeur | apprenti | 23 |
-| E — essai limité ⏳ | apprenti, sur ordre | 36 |
-| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 25 |
-| **Total** | | **169** |
+| E — essai limité ⏳ | apprenti, sur ordre | 38 |
+| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 27 |
+| **Total** | | **174** |
 
 En plus : **85 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
@@ -374,7 +374,7 @@ liste exacte au moment de l'essai.
 **Attention, deux comptes différents malgré un air de famille** : Freshdesk et Freshservice ;
 Twilio et SendGrid ; Mailgun et Mailjet.
 
-### 7.A Rien à créer — Claude les teste seul (24)
+### 7.A Rien à créer — Claude les teste seul (25)
 
 Services publics ouverts, sans inscription ni coût. L'apprenti n'a rien à faire. Descriptions relues
 dans le projet le 25/12/2026.
@@ -405,6 +405,7 @@ dans le projet le 25/12/2026.
 | A22 | **Réception générique d'alertes** `webhook` | une alerte envoyée par Claude au serveur d'essai, avec bonne puis mauvaise signature |
 | A23 | **Tout portail Opendatasoft** `opendatasoft` | l'adresse de deux portails publics (éducation, énergie) : liste, recherche, page suivante |
 | A24 | **Toute instance Data Fair** `data_fair` | l'adresse d'un portail public : jeux de données, lignes, page suivante |
+| A25 | **Mews (gestion d'hôtel)** `mews` | l'[environnement de démonstration public](https://docs.mews.com/connector-api/guidelines/environments) (✔ 30/12/2026), avec les jetons que Mews y publie : l'hôtel, les chambres, les réservations modifiées, puis une réservation créée et annulée. **Tout le monde voit ces données** : prénoms et noms inventés (§3.5) seulement |
 
 ### 7.B Compte gratuit et simple clé (36)
 
@@ -726,7 +727,7 @@ Xero est un logiciel de comptabilité néo-zélandais, en anglais. Tout se fait 
    enregistrer, copier « Webhooks key ». Xero contrôle l'adresse : l'état doit devenir « OK ».
 8. À l'écran d'accord, choisir **Demo Company** seulement.
 
-### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (36)
+### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (38)
 
 **Ne rien ouvrir maintenant.** Au signal du CTO, ouvrir les comptes **par petits groupes** (3 à 5 à la
 fois), le jour même où Claude est prêt. Noter dans le suivi la date de fin. **Ne pas donner de carte
@@ -770,6 +771,8 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 | E34 | **Personio** `personio` | Un [essai de 14 jours](https://www.personio.com/free-trial/) sans carte. Pas à pas ci-dessous | `Client ID` et `Client secret` ; plus tard le secret du webhook | tous les droits de lecture et d'écriture proposés | 3 salariés, 2 absences, 1 projet | oui : adresse à coller chez le service | ⏳ 14 jours, puis payant 💶 | ◐ 30/12/2026 : la page refuse notre outil ; à vérifier : durée, API ouverte pendant l'essai |
 | E35 | **Recruitee** `recruitee` | Un essai gratuit sans carte : bouton « Start free trial » sur la [page des prix](https://recruitee.com/pricing). Pas à pas ci-dessous | jeton personnel (`Personal API token`) et `Company ID` ; plus tard le secret du webhook | aucun choix : le jeton a les droits de la personne | 2 offres **non publiées**, 3 candidats | oui : adresse à coller chez le service | ⏳ durée à vérifier, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : durée de l'essai |
 | E36 | **Workable** `workable` | Un [essai de 15 jours](https://www.workable.com/free-trial), avec l'adresse professionnelle. Pas à pas ci-dessous | jeton d'accès et sous-domaine | tous les droits proposés | 1 offre **non publiée**, 3 candidats | non : Lyxal relit la liste | ⏳ 15 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : API ouverte pendant l'essai |
+| E37 | **Beds24 (locations et petits hôtels)** `beds24` | Un [essai de 14 jours](https://beds24.com/join.html) sans carte. Pas à pas ci-dessous | jeton de renouvellement (`refresh token`) | tous les droits de lecture et d'écriture proposés | 1 logement, 2 réservations | non : Lyxal relit la liste | ⏳ 14 jours, puis payant 💶 ; le compte et ses données sont effacés sans paiement | ✔ 30/12/2026 |
+| E38 | **Guesty (locations saisonnières)** `guesty` | Un [essai de 14 jours de Guesty Lite](https://www.guesty.com/packages/guesty-lite/) sans carte. Pas à pas ci-dessous | `Client ID`, `Client Secret` ; plus tard le secret du webhook | aucun choix : la clé ouvre l'API entière | 1 logement **non publié**, 2 réservations | oui : réglé avec Claude | ⏳ 14 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : API ouverte pendant l'essai |
 
 #### Sage Accounting, pas à pas (E25)
 
@@ -912,13 +915,41 @@ s'arrêter et le noter. **Aucune vraie personne** : salariés et candidats inven
 5. Si ce menu manque, l'API est réservée aux offres payantes : le noter et s'arrêter.
 6. Vérifier : le jeton et le sous-domaine dans le coffre.
 
-### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (25)
+#### Beds24 et Guesty, pas à pas (E37 et E38)
+
+Attendre le signal du CTO, noter la date de fin de l'essai. **Ne relier aucun vrai site de réservation** (Airbnb, Booking.com…) :
+prix et disponibilités y partiraient. Voyageurs inventés (§3.5), avec l'adresse de la boîte 0.2. **Aucune carte bancaire**, même
+fausse.
+
+**Beds24 (E37)** — la gestion de locations et de petits hôtels.
+
+1. S'inscrire par le lien de la ligne : remplir « Create your account », puis « Join now ». Le mot de passe arrive par courriel.
+2. Créer 1 logement « Gîte Exemple » avec 1 chambre et 2 réservations dans le mois.
+3. Ouvrir **Marketplace** → **API** → « Generate invite code » ([aide, en anglais](https://wiki.beds24.com/index.php/Category:API_V2)). Cocher tous
+   les droits. Le code vaut **24 heures** : faire l'étape 4 le jour même.
+4. Ouvrir la [page d'essai de l'API](https://api.beds24.com/v2/), partie « Authentication », ligne `/authentication/setup` → « Try it
+   out ». Coller le code dans la case `code`, puis « Execute ».
+5. La réponse contient `refreshToken`. Copier **cette** valeur dans le coffre, pas celle nommée `token`, qui ne dure qu'un jour.
+6. Vérifier : le jeton de renouvellement dans le coffre, 2 réservations visibles.
+
+**Guesty (E38)** — la gestion de locations saisonnières.
+
+1. S'inscrire par le lien de la ligne. **Prendre l'offre Lite**, seule à avoir un essai.
+2. Créer 1 logement « Gîte Exemple » sans le publier, et 2 réservations.
+3. Ouvrir **Integrations** → **Developer tools** → **OAuth applications** et créer une application, nom `lyxal-essais`
+   ([aide, en anglais](https://open-api-docs.guesty.com/docs/quick-start-guide)).
+4. Copier `Client ID` et `Client Secret` dans le coffre tout de suite : le secret ne s'affiche **qu'une fois**.
+5. Si ce menu manque, l'offre n'ouvre pas l'API : le noter et s'arrêter.
+6. **Ne pas tester la clé soi-même** : Guesty n'accepte que cinq connexions par jour.
+7. Vérifier : deux valeurs dans le coffre.
+
+### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (27)
 
 **Le premier jour**, depuis l'adresse de l'entreprise (accord du CTO du 25 décembre 2026) :
 
 * **s'inscrire seul** : F2 Qonto, F7 HelloAsso, F8 QuickBooks, F9 Procore, F11 Fintecture, F12 Alma ;
 * **envoyer un message** ✉️ : F10 Inqom, F13 Ankorstore, F14 Weezevent, F15 Taleez, F16 iAdvize, F17 Chift,
-  F18 MyUnisoft, F19 Sage Active, F20 Dashdoc, F21 Samsara, F22 Wedof, F23 Welcome to the Jungle, F24 Teamtailor, F25 Hibob, et E1 Pennylane ;
+  F18 MyUnisoft, F19 Sage Active, F20 Dashdoc, F21 Samsara, F22 Wedof, F23 Welcome to the Jungle, F24 Teamtailor, F25 Hibob, F26 Cloudbeds, F27 Hostaway, et E1 Pennylane ;
 * **ne rien envoyer** : F1 PayFit (fermé), F3 Urssaf (dossier avec le CTO), F4 Lucca, F5 Factorial et
   F6 Spendesk (décision du CTO).
 
@@ -995,10 +1026,12 @@ La ligne 🛑 toucherait de vraies personnes : on ne branche rien sans l'accord 
 | F23 | **Welcome to the Jungle (recrutement)** `welcome_to_the_jungle` | Le [centre d'aide](https://help.welcometothejungle.com/kb-tickets/new), « Envoyer une demande ». Objet : « Éditeur de logiciel : jeton d'API Welcome Kit et espace d'essai ». Pas à pas ci-dessous | le jeton d'API envoyé par l'éditeur | droits `me_r`, `jobs_rw`, `candidates_rw` et les autres droits sans `su_` ni `cms_` | 1 offre **non publiée**, 3 candidats | non : Lyxal relit la liste | ✉️ 💶 prix à demander | ✔ 30/12/2026 |
 | F24 | **Teamtailor (recrutement)** `teamtailor` | Le [formulaire de démonstration](https://www.teamtailor.com/fr/demo/). Objet : « Éditeur de logiciel : compte d'essai pour l'API ». Pas à pas ci-dessous | clé d'API ; « Région : `eu` » | tous les droits de lecture et d'écriture | 1 offre **non publiée**, 3 candidats | non : Lyxal relit la liste | ✉️ 💶 prix non affiché | ✔ 30/12/2026 |
 | F25 | **Hibob (dossiers du personnel)** `hibob` | La [page des partenaires](https://www.hibob.com/partner/), choix « Tech Partner ». Pas à pas ci-dessous | identifiant et jeton de l'utilisateur de service (`ID`, `Token`) | un groupe de droits avec toutes les données de lecture et d'écriture | 3 salariés, 2 congés | non : Lyxal relit la liste | ✉️ compte d'essai promis aux partenaires | ✔ 30/12/2026 |
+| F26 | **Cloudbeds (gestion d'hôtel)** `cloudbeds` | 🧪 Écrire à **integrations@cloudbeds.com** ([aide, en anglais](https://developers.cloudbeds.com/docs/request-your-sandbox)). Objet : « Sandbox request for a software integration ». Pas à pas ci-dessous | la clé d'API (`API Key`) | tous les droits de lecture et d'écriture | 2 réservations | oui : réglé avec Claude | ✉️ prix et délai non affichés | ✔ 30/12/2026 |
+| F27 | **Hostaway (locations saisonnières)** `hostaway` | La [page des prix](https://www.hostaway.com/pricing/), qui mène à une demande de démonstration. Objet : « Software company: test account for the public API ». Pas à pas ci-dessous | `Account ID`, `API key` | aucun choix : la clé ouvre tout le compte | 1 logement **non publié**, 2 réservations | non : Lyxal relit la liste | ✉️ 💶 prix non affiché | ✔ 30/12/2026 ; à vérifier : champs du formulaire |
 
-#### Chift, MyUnisoft, Sage Active, Dashdoc, Samsara, Wedof et les trois logiciels de RH, pas à pas (F17 à F25)
+#### Chift, MyUnisoft, Sage Active, Dashdoc, Samsara, Wedof, les trois logiciels de RH, Cloudbeds et Hostaway, pas à pas (F17 à F27)
 
-**Dans les neuf cas** : utiliser l'adresse de l'entreprise et le modèle de demande plus bas ; noter la date dans le suivi ;
+**Dans les onze cas** : utiliser l'adresse de l'entreprise et le modèle de demande plus bas ; noter la date dans le suivi ;
 relancer une seule fois après 7 jours ; ne signer aucun contrat et n'accepter aucun prix : tout va au CTO.
 
 **Chift (F17)** — un service qui relie un logiciel à beaucoup de logiciels de comptabilité et de caisse.
@@ -1099,6 +1132,30 @@ publiée**.
    droits. **Sans cette étape, les réponses sont vides, sans message d'erreur.**
 4. Créer 3 salariés fictifs et 2 demandes de congé.
 5. Vérifier : deux valeurs dans le coffre et le groupe de droits créé.
+
+**Pour les deux suivants** : ne relier aucun vrai site de réservation, et aucune carte bancaire, même fausse.
+
+**Cloudbeds (F26)** — la gestion d'un hôtel.
+
+1. Écrire à l'adresse de la ligne avec le modèle. Ajouter : le nom de l'entreprise, son site, et « Integration category: accounting and CRM ».
+2. À l'ouverture du compte, se connecter sur <https://signin.cloudbeds.com/>.
+3. Ouvrir **Account** → **Apps & Marketplace** → **API Credentials** → « + New Credentials ». Nom `lyxal-essais` ; dans
+   « Redirect URI », écrire `https://localhost`.
+4. Une fenêtre montre un `Client ID` et un `Shared Secret` : la fermer, Lyxal ne s'en sert pas.
+5. Sur la même ligne, colonne « API Key », cliquer **Create** et cocher tous les droits. Se reconnecter si l'écran le demande,
+   puis approuver.
+6. Copier la clé dans le coffre tout de suite : elle ne s'affiche **qu'une fois**. Sans usage pendant 30 jours, elle s'éteint.
+7. Le webhook se règle plus tard, **avec Claude**.
+8. Vérifier : la clé dans le coffre, 2 réservations visibles.
+
+**Hostaway (F27)** — la gestion de locations saisonnières.
+
+1. Ouvrir la page de la ligne, choisir le plus petit nombre de logements et suivre les écrans. Un appel est proposé : le transmettre au CTO.
+2. À l'ouverture du compte, créer 1 logement « Gîte Exemple » et 2 réservations. Sans logement, l'API peut refuser de répondre.
+3. Ouvrir **Settings** → **Hostaway API** → « Create ». Dans la liste des partenaires, choisir « Hostaway Public API ».
+4. Copier `Account ID` et `API key` dans le coffre tout de suite : la clé ne s'affiche **qu'une fois**
+   ([aide, en anglais](https://support.hostaway.com/hc/en-us/articles/360002576293), ◐ à ouvrir au navigateur).
+5. Vérifier : deux valeurs dans le coffre.
 
 **Modèle de demande ✉️** — à copier ; ce qui est entre crochets se remplace. Sans document joint ; une
 seule relance après 7 jours sans réponse.
@@ -1461,6 +1518,11 @@ s'ajoutent au parcours commun)
 | Welcome to the Jungle | débit ; candidats modifiés le jour même |
 | Teamtailor | page suivante ; droits de la clé |
 | Hibob | heure des congés ; champs absents faute de droit |
+| Mews | page suivante ; réservations modifiées jusqu'à la fin du jour |
+| Cloudbeds | heure et ordre des modifications ; réservations manquées par la relecture ; alerte reçue et son secret ; débit |
+| Guesty | API ouverte pendant l'essai ; liste des logements ; cinq connexions par jour ; signature des alertes |
+| Hostaway | **toute la description** ; heure des modifications ; première requête juste après la connexion |
+| Beds24 | crédits par lecture ; jeton renouvelé ; écriture d'une réservation |
 
 ---
 
@@ -1526,6 +1588,7 @@ remarque si besoin.
 | A22 Réception générique d'alertes `webhook` | ☐ | | |
 | A23 Tout portail Opendatasoft `opendatasoft` | ☐ | | |
 | A24 Toute instance Data Fair `data_fair` | ☐ | | |
+| A25 Mews (démonstration publique) `mews` | ☐ | | |
 
 ### Vague B — compte gratuit et clé
 
@@ -1665,6 +1728,8 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | E34 Personio `personio` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
 | E35 Recruitee `recruitee` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; Company ID noté : ☐ |
 | E36 Workable `workable` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ ; sous-domaine noté : ☐ |
+| E37 Beds24 `beds24` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; code échangé le jour même : ☐ |
+| E38 Guesty `guesty` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
 
 ### Vague F — 💶 ✉️ demandes à envoyer
 
@@ -1695,6 +1760,8 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | F23 Welcome to the Jungle `welcome_to_the_jungle` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; référence de l'offre : … |
 | F24 Teamtailor `teamtailor` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; région notée : ☐ |
 | F25 Hibob `hibob` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; groupe de droits créé : ☐ |
+| F26 Cloudbeds `cloudbeds` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; clé utilisée depuis moins de 30 jours : ☐ |
+| F27 Hostaway `hostaway` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; logement créé : ☐ |
 
 ### Vague H — accès pour les prochains connecteurs
 

@@ -51,9 +51,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_workable_v0_candidate_changes_response(
     LET $known = $p.page.top ?? $p.input.cursor ?? time::format(time::now() - 1d, "%Y-%m-%dT%H:%M:%SZ");
     LET $top = array::max(array::concat([<datetime> $known], array::map($rows, |$r| <datetime> $r.updated_at)));
     LET $mark = <string> $top;
+    LET $from = <datetime> ($p.input.cursor ?? $known);
     LET $items = IF $first { [] } ELSE { array::map($rows, |$r| {
         key: $r.id + "|" + $r.updated_at,
-        type: IF $r.created_at = $r.updated_at { "candidate.created" } ELSE { "candidate.updated" },
+        type: IF $r.created_at = $r.updated_at OR (fn::validation_iso8601($r.created_at, true).valid AND <datetime> $r.created_at > $from) { "candidate.created" } ELSE { "candidate.updated" },
         data: { id: $r.id, job: $r.job.shortcode, stage: $r.stage, disqualified: $r.disqualified, sourced: $r.sourced, created_at: $r.created_at, updated_at: $r.updated_at }
     }) };
     IF $since IS NOT NONE { RETURN fn::result_ok({ output: { items: $items }, next: { since_id: $since, top: $mark } }); };

@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/bookings/invoices",
+    "query": {},
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "invoice",
+      "count": 1,
+      "pages": {
+        "nextPageExists": true,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "invoiceId": 1,
+          "invoiceDate": "2026-01-15",
+          "invoiceItems": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "invoices": [
+      {
+        "invoiceId": 1,
+        "invoiceDate": "2026-01-15",
+        "invoiceItems": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

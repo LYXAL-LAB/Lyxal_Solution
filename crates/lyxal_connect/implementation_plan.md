@@ -5808,7 +5808,7 @@ moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, 
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
 **Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la décision sur HMAC-SHA512 et les
-essais réels. La suite est le lot P9 (hôtellerie et location saisonnière).
+essais réels. La suite est le lot P9 (§17.56).
 
 Bilan : `welcome_to_the_jungle` (33 opérations), `teamtailor` (197), `personio` (69), `hibob` (202), `recruitee` (227) et
 `workable` (101), soit 829, un cas enregistré par opération au moins. Catalogue : 177 connecteurs dont 8 d'essai, 27 133
@@ -5920,10 +5920,133 @@ des objets, et les trois opérations dont l'exemple est un texte (plans, `json-p
 | Relations | Non retenues : aucun parcours, une clé n'est lue que par son abonnement |
 | Durée de vie automatique d'une ligne | N'existe pas : purge par `connect.purge` |
 | Plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Sans objet |
-| Moyen `api_key_form`, écritures sensibles, générateur | Aucune donnée ni fonction SurrealQL nouvelle |
+| Moyen à champ secret, écritures sensibles, générateur | Aucune donnée ni fonction SurrealQL nouvelle |
 
 **Core réutilisé** : contrôles existants de `fn::connect_poll_commit` ; aucun besoin nouveau.
 
+### 17.55. Champs secrets du corps et connexion en `GET` (fait) — validé par le CTO le 2026-12-30 (délégation)
+
+Deux ajouts de moyens demandés par le lot P9. Forme et règles : `CONNECTORS.md`, §8.1 et §8.5.
+
+**1. `body_key` remplace `api_key_form`** (§17.54, point 2) : un seul mécanisme pour 1 à 4 valeurs posées au premier niveau du
+corps, en formulaire ou en objet JSON. `moodle` y passe ; `api_key_form` n'existe plus. Mews lit ses deux jetons dans le corps
+JSON de chacune de ses requêtes.
+
+| Garantie demandée | Où |
+| :--- | :--- |
+| Noms réservés refusés au contrôle du paquet | `src/body_key.rs` |
+| Noms réservés refusés à l'exécution, fonctions propres comprises | `src/request.rs` (`RequestRules::body_key`) |
+| Valeur jamais dans l'adresse ni vue d'une fonction | `lyxal_outbound` (`Auth::BodyFields`), ajoutée au dernier moment |
+| Corps jamais journalisé ni rendu dans une erreur | aucune erreur ne porte le corps ; `Debug` masqué |
+| Valeur retirée d'une réponse qui la répète | `src/redact.rs` (`hide`) |
+
+**2. Connexion d'un moyen `session` en `GET`** (Beds24) : `login.method` écrit en toutes lettres. Sans corps, au moins un
+en-tête, et une adresse sans paramètre ni partie saisie : le paquet est refusé sinon.
+
+**Générateur** : cas des deux formes ; champs secrets retirés des entrées ; `[inputs.fixed."*"]` pour une propriété fixée dans
+toutes les opérations qui la décrivent.
+
+**Core réutilisé** : contrôles de `fn::connect_definition_check` et des connexions ; aucun besoin nouveau. **Cryptographie** :
+aucune primitive ; valeurs en `SecretString`. **Contrat** : `Auth::ApiKeyForm` et `form_key` supprimés, tous les appelants mis à
+jour.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Tables, champs, index | Inchangés : parties rangées dans `lyxal_secrets`, déclaration dans l'objet du moyen |
+| Objets imbriqués | Utilisés : `body_key` et `login.method` dans la déclaration existante |
+| Permissions, transactions, événements | Inchangés : mêmes fonctions de création et de préparation |
+| Relations, plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Sans objet : aucune donnée nouvelle |
+
+**Essais.** `test_auth` (formulaire : valeur absente de l'adresse, des erreurs, du journal et de la réponse ; déclarations
+refusées) ; contrôle du paquet ; `lyxal_outbound` (JSON, formulaire, `GET`) ; cas rejoués de `mews` (JSON) et `beds24` (`GET`).
+
+### 17.56. Lot P9 : Mews, Cloudbeds, Guesty, Hostaway et Beds24 (fait) — validé par le CTO le 2026-12-31 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P9 », « Décisions prises au lot P9 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P9 »). Aucune table, aucun code d'erreur, aucune dépendance
+nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Les deux ajouts de moyens sont au §17.55. Aucun compte créé, aucune
+API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste : les essais
+réels. La suite est le lot P10 (caisse et restauration).
+
+Bilan : `mews` (204 opérations), `cloudbeds` (277), `guesty` (335), `hostaway` (108) et `beds24` (26), soit 950, un cas
+enregistré par opération au moins. Catalogue : 182 connecteurs dont 8 d'essai, 28 084 opérations déclarées.
+
+**Validé par le CTO le 2026-12-30 (délégation)** : 1. Mews par `body_key` ; 2. Beds24 en écriture, connexion en `GET` ; 3. Smoobu
+non réalisé, sa signature de requête restant une décision cryptographique du CTO.
+
+**Validé par le CTO le 2026-12-31 (délégation)** :
+
+4. **Catégorie `hospitality`** ajoutée au catalogue, avec ses libellés français et anglais.
+5. **Cloudbeds** : clé d'API seule. Laissées de côté : API des agences en ligne, de la place de marché, des moyens de
+   paiement, et neuf opérations de serrures. L'abonnement aux alertes se crée hors du connecteur, car il porte le secret.
+6. **Guesty** : webhooks, codes de serrure, liens d'agenda ouverts et exports par courriel exclus ; versions dépréciées aussi.
+7. **Hostaway** : description écrite depuis la page publique, sans ajout ; elle n'est pas recopiée dans le dépôt.
+8. **Beds24** : suppression de réservations par lot, paiement par carte et réglages des canaux exclus.
+9. **Données personnelles** : un événement d'interrogation ne porte ni nom, ni prix, ni note, ni code de porte.
+
+**Générateur** : réglage `single_root` (Beds24) : un corps qui est une liste d'objets devient un seul objet, envoyé dans une liste
+d'un élément. Une écriture par appel : son issue se lit sans ambiguïté.
+Un membre fixe du corps (« Client » de Mews) peut être retiré d'un élément où il est répété ; une liste d'objets sans champ, donnée
+en textes par son exemple, est lue comme une liste de textes (Guesty). Les entrées des 950 cas sont acceptées par leur schéma.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
+`fn::validation_regex` dans les fonctions propres. Aucune manquante nouvelle.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_mews_v0_enterprise_whoami_*`, `_cloudbeds_v0_account_whoami_*`, `_guesty_v0_account_whoami_*`, `_hostaway_v0_account_whoami_*`, `_beds24_v0_account_whoami_*` | essai et « qui suis-je » |
+| `fn::connect_op_<id>_v0_reservation_changes_*` (`_beds24_v0_booking_changes_*`) | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_<id>_v0_error` (les cinq) | erreur du service en code `CONNECT_*`, sans son texte |
+
+**Signalé, rien d'écrit** :
+
+* **`lyxal_crypto` ou `lyxal_outbound`** : signature HMAC propre de chaque requête (Smoobu ; ajout A8) ;
+* **format** : curseur imbriqué dans un objet du corps (Mews ; aussi Hibob, §17.53) : la page suivante est demandée par
+  l'appelant ; webhook protégé par `Basic` (Hostaway) ;
+* **jeton entre deux redémarrages** : un jeton d'application n'est gardé qu'en mémoire ; Guesty n'en donne que cinq par jour.
+
+**Risques** : double débit si une écriture d'issue inconnue est relancée à la main ; prix et disponibilités envoyés aussitôt aux
+sites de réservation ; connexion Guesty bloquée jusqu'à 24 heures après cinq redémarrages ; heure des modifications de Cloudbeds et de
+Hostaway sans fuseau : le curseur est la valeur rendue par le service, jamais comparée à l'heure de Lyxal.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p9`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la liste blanche.
+Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du fournisseur recopié. Événements :
+inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation CTO : points 1 à 3 obtenus le 2026-12-30,
+4 à 9 le 2026-12-31 (délégation).
+
+### 17.57. Corrections après la relecture des lots P7 et P8 (fait) — validé par le CTO le 2026-12-31 (délégation)
+
+| Défaut | Constat | Correction |
+| :--- | :--- | :--- |
+| Étiquette envoyée telle quelle | 360Learning `group_catalog_id_list` et `group_library_id_list` : `{contentType}-ids` pris pour un texte | Segment composé `join` ; générateur : paramètre au milieu d'un segment lu, plusieurs dans un segment refusés ; `ConnectorPackage` refuse toute accolade dans un texte de chemin (décision de contrôle, essai) |
+| Entrée obligatoire jamais employée | 25 entrées de cinq connecteurs, aucune autre dans le catalogue, facultatives comprises | Wedof (3), Workable (17, sous-domaine déjà dans l'adresse de la connexion `https://{subdomain}.workable.com`) et Abby (1, `frequencyId` que l'API dit ignorer) : entrée retirée. Yuman (2) : la même donnée demandée deux fois, `workorder_id` liée au chemin et `path_workorder_id` retirée. Générateur : paramètre absent du chemin retiré et noté, entrée non employée refusée ; `ConnectorPackage` refuse de même, donc la CI |
+| « Créé » dit deux fois | Dendreo : comparaison au début de la lecture, deux heures avant le curseur. Comparaison `>=` au curseur, une répétition possible pour la fiche qui l'a donné : GitLab, Jira, Miro, Moodle, Smartsheet, Synchroteam, Yuman | Date de création strictement postérieure au curseur, à sa précision, ou fiche jamais modifiée |
+| « Créé » jamais dit | Fiche créée puis modifiée entre deux passes : Teamtailor, Welcome to the Jungle, Workable, Kizeo Forms, Confluence (version 1 seulement) | Même règle |
+
+Heure répétée d'octobre (Dendreo, dates en heure de Paris sans décalage) : curseur à 02:50 (heure
+d'été), fiche créée à 02:10 (heure d'hiver) : lue grâce à la marge et dite « créée » si elle n'a pas
+été modifiée depuis ; déjà modifiée, elle est dite « modifiée ». Rien n'est perdu ni dit deux fois.
+
+Abby : la description téléchargée le 2026-12-22 n'est plus servie à l'identique ; l'entrée a été
+retirée à la main, comme le ferait le générateur, sans reprendre les autres changements du service.
+
+Pour reprendre : les autres interrogations du catalogue ne disent que « modifié », ou un type
+rendu par le service ; relues, aucune n'est touchée.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

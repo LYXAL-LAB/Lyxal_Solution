@@ -266,8 +266,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                         -- Posé aussi sur les demandes de jeton et de révocation (moyen oauth2_code)
                         token_request: { pipeline: [{ rule: "boolean" }] }
                     }, unknown_keys: "reject" } } }] } }] },
+                    -- Champs du corps où Rust pose les parties saisies (moyen body_key) : noms et
+                    -- usage des parties contrôlés par ConnectorPackage
+                    body_key: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
+                        format: { pipeline: [{ rule: "enum", options: { allowed: ["form", "json"], case_sensitive: true } }], required: true },
+                        fields: { pipeline: [{ rule: "is_object" }], required: true }
+                    }, unknown_keys: "reject" } } }] },
                     login: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
                         url: object::extend($https, { required: true }),
+                        method: { pipeline: [{ rule: "enum", options: { allowed: ["POST", "GET"], case_sensitive: true } }] },
                         token: { pipeline: [{ rule: "required_string", options: { min_length: 2, max_length: 256 } }], required: true },
                         ttl_seconds: { pipeline: [{ rule: "integer", options: { min_value: 60, max_value: 86400 } }], required: true }
                     }, unknown_keys: "keep" } } }] },
@@ -385,19 +392,19 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             IF $a.kind = "github_app_installation" AND $data.destination = "declared" AND $a.token_url IS NONE { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
             IF $a.kind = "github_app_installation" AND array::any([$a.authorize_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             IF $a.kind = "github_app_installation" AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
-            -- Clé composée et signature AWS : aucun point OAuth
-            IF $a.kind IN ["composite_key", "aws_sigv4"] AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
+            -- Clé composée, champs du corps et signature AWS : aucun point OAuth
+            IF $a.kind IN ["composite_key", "body_key", "aws_sigv4"] AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             -- Jeton de session (décision L48) : appel de connexion déclaré, à hôtes déclarés
             -- seulement, sans point OAuth ni portée ; login et logout réservés à ce moyen
             IF $a.kind = "session" AND $a.login IS NONE { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
             IF $a.kind = "session" AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0], $a.offered_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             IF ($a.kind = "session" AND $data.destination != "declared") OR ($a.kind != "session" AND ($a.login IS NOT NONE OR $a.logout IS NOT NONE)) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             -- En-têtes secrets joints à un jeton (décision L49) : parts et headers réservés à la
-            -- clé composée, au jeton de session et aux jetons OAuth 2.0 (code, client_credentials,
+            -- clé composée (parts : aussi aux champs du corps), au jeton de session et aux jetons OAuth 2.0 (code, client_credentials,
             -- compte de service : lot F6) ; joints à un jeton OAuth, à hôtes déclarés seulement
             -- (jamais le connecteur à adresse choisie), chaque hôte réservé étant déclaré
-            IF $a.kind NOT IN ["composite_key", "session", "oauth2_client_credentials", "oauth2_code", "oauth2_jwt_bearer"] AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
-            IF $a.kind != "composite_key" AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            IF ($a.kind NOT IN ["composite_key", "body_key", "session", "oauth2_client_credentials", "oauth2_code", "oauth2_jwt_bearer"] AND $a.parts IS NOT NONE) OR ($a.kind NOT IN ["composite_key", "session", "oauth2_client_credentials", "oauth2_code", "oauth2_jwt_bearer"] AND $a.headers IS NOT NONE) OR ($a.kind = "body_key") != ($a.body_key IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            IF $a.kind NOT IN ["composite_key", "body_key"] AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             IF !array::all(array::flatten(array::map($a.headers ?? [], |$h| $h.hosts ?? [])), |$h| fn::connect_host_declared("https://" + $h, $data.hosts)) { [["auth[" + <string> $i + "].headers", "CONNECT_HOST_NOT_DECLARED"]] } ELSE { [] },
             -- En-tête posé aussi sur les demandes de jeton et de révocation : parcours OAuth seulement
             IF $a.kind != "oauth2_code" AND array::any($a.headers ?? [], |$h| $h.token_request IS NOT NONE) { [["auth[" + <string> $i + "].headers", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },

@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "resource_feature_ids": [
+      "3d5201ad-4a7b-4cbe-9c22-03dd79c28443"
+    ],
+    "service_ids": [
+      "24e2ead5-65a8-4ed9-8286-abdb00f08a1f"
+    ],
+    "updated_utc": {
+      "StartUtc": "2023-11-01T00:00:00Z",
+      "EndUtc": "2023-11-30T00:00:00Z"
+    },
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/resourceFeatures/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "ResourceFeatureIds": [
+        "3d5201ad-4a7b-4cbe-9c22-03dd79c28443"
+      ],
+      "ServiceIds": [
+        "24e2ead5-65a8-4ed9-8286-abdb00f08a1f"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2023-11-01T00:00:00Z",
+        "EndUtc": "2023-11-30T00:00:00Z"
+      },
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ResourceFeatures": [
+        {
+          "Id": "3d5201ad-4a7b-4cbe-9c22-03dd79c28443",
+          "ServiceId": "24e2ead5-65a8-4ed9-8286-abdb00f08a1f",
+          "IsActive": true,
+          "Classification": "AccessibleBathroom",
+          "Names": {
+            "en-US": "Accessible Bathroom"
+          },
+          "ShortNames": {
+            "en-US": "AccessBath"
+          },
+          "Descriptions": {}
+        }
+      ],
+      "Cursor": "3d5201ad-4a7b-4cbe-9c22-03dd79c28443"
+    }
+  },
+  "output": {
+    "ResourceFeatures": [
+      {
+        "Id": "3d5201ad-4a7b-4cbe-9c22-03dd79c28443",
+        "ServiceId": "24e2ead5-65a8-4ed9-8286-abdb00f08a1f",
+        "IsActive": true,
+        "Classification": "AccessibleBathroom",
+        "Names": {
+          "en-US": "Accessible Bathroom"
+        },
+        "ShortNames": {
+          "en-US": "AccessBath"
+        },
+        "Descriptions": {}
+      }
+    ],
+    "Cursor": "3d5201ad-4a7b-4cbe-9c22-03dd79c28443"
+  }
+}

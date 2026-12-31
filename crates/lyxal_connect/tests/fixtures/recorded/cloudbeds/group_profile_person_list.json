@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "profile_id": 1,
+    "x_organization_id": 1,
+    "sort": "role:asc",
+    "page_token": "suite-exemple",
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/group-profile/v1/profiles/1/persons",
+    "query": {
+      "sort": "role:asc",
+      "pageToken": "suite-exemple",
+      "limit": "100"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-organization-id": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "profileId": "exemple",
+          "personId": "exemple",
+          "personType": "CONTACT",
+          "relationshipType": "PRIMARY",
+          "isMainContact": false,
+          "startDate": "2026-01-15",
+          "endDate": "2026-01-15",
+          "role": "BOOKING_COORDINATOR",
+          "metadata": {}
+        }
+      ],
+      "nextPageToken": "exemple",
+      "success": true
+    }
+  },
+  "output": {
+    "persons": [
+      {
+        "profileId": "exemple",
+        "personId": "exemple",
+        "personType": "CONTACT",
+        "relationshipType": "PRIMARY",
+        "isMainContact": false,
+        "startDate": "2026-01-15",
+        "endDate": "2026-01-15",
+        "role": "BOOKING_COORDINATOR",
+        "metadata": {}
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "exemple"
+  }
+}

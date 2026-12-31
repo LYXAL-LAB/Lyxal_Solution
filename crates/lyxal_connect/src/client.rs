@@ -70,6 +70,7 @@ use surrealdb::Surreal;
 use tokio::sync::OnceCell;
 
 use crate::address;
+use crate::body_key::BodyKey;
 use crate::catalog::{Catalog, Profile, RateLevel};
 use crate::composite;
 use crate::credentials::{
@@ -826,10 +827,11 @@ impl ConnectClient {
         let signer = self.signer(&auth, Some(app)).await?;
         let secret_headers = signing::headers(&auth);
         let secret_headers: Vec<&str> = secret_headers.iter().map(String::as_str).collect();
+        let body_key = BodyKey::of(&apply, &auth);
         let rules = RequestRules {
             apply: &apply,
             secret_headers: &secret_headers,
-            form_key: crate::form_key::param(&apply, &auth),
+            body_key: body_key.as_ref(),
         };
         let mut declaration = whoami.declaration.into_json_value();
         address::own_base(Some(&mut declaration), address, &hosts, &mut call_hosts)?;
@@ -1029,10 +1031,11 @@ impl ConnectClient {
         let mut secret_headers = composite::secret_headers(&prepared.apply, &auth);
         secret_headers.extend(signing::headers(&auth));
         let secret_headers: Vec<&str> = secret_headers.iter().map(String::as_str).collect();
+        let body_key = BodyKey::of(&prepared.apply, &auth);
         let rules = RequestRules {
             apply: &prepared.apply,
             secret_headers: &secret_headers,
-            form_key: crate::form_key::param(&prepared.apply, &auth),
+            body_key: body_key.as_ref(),
         };
         let effect = self
             .effect(&prepared)
@@ -1168,14 +1171,22 @@ impl ConnectClient {
                 })?;
                 attempts += response.attempts;
                 let mut params = Map::new();
-                let value = response_value(&response, &functions.redaction, functions.format)
+                let mut value = response_value(&response, &functions.redaction, functions.format)
                     .map_err(|error| {
-                        let mut failure = remote(error, &definition);
-                        failure.details = json!({ "status": response.status });
-                        // Écriture reçue en 2xx mais réponse illisible : elle a pu être faite
-                        failure.outcome_unknown = matches!(effect, Effect::Write);
-                        failure
-                    })?;
+                    let mut failure = remote(error, &definition);
+                    failure.details = json!({ "status": response.status });
+                    // Écriture reçue en 2xx mais réponse illisible : elle a pu être faite
+                    failure.outcome_unknown = matches!(effect, Effect::Write);
+                    failure
+                })?;
+                // Champ secret du corps que le service répéterait : jamais rendu
+                if let (Some(_), CallCredentials::Static(StaticCredentials::Composite(parts))) =
+                    (&body_key, &credentials)
+                {
+                    let secrets: Vec<&str> =
+                        parts.values().map(SecretString::expose_secret).collect();
+                    crate::redact::hide(&mut value, &secrets);
+                }
                 params.insert("response".into(), value);
                 params.insert("input".into(), input.clone());
                 if let Some(page) = &page_param {
@@ -1817,6 +1828,7 @@ impl ConnectClient {
             body: match &composed.body {
                 LoginBody::Json(bytes) => SessionBody::Json(bytes),
                 LoginBody::Form(fields) => SessionBody::Form(fields),
+                LoginBody::Get => SessionBody::Get,
             },
             headers: &headers,
             token: declared.token,
@@ -2561,13 +2573,12 @@ fn apply<'a>(
                 .ok_or_else(|| OutboundError::invalid("paramètre de la clé non déclaré"))?,
             key: secret.ok_or_else(missing)?,
         },
-        // Champ du formulaire, ajouté par lyxal_outbound à l'envoi : jamais dans l'adresse
-        "api_key_form" => Auth::ApiKeyForm {
-            name: auth
-                .get("param")
-                .and_then(Value::as_str)
-                .ok_or_else(|| OutboundError::invalid("champ de la clé non déclaré"))?,
-            key: secret.ok_or_else(missing)?,
+        // Champs du corps, ajoutés par lyxal_outbound à l'envoi : jamais dans l'adresse
+        "body_key" => match credentials {
+            CallCredentials::Static(StaticCredentials::Composite(parts)) => {
+                Auth::BodyFields(crate::body_key::values(auth, parts).ok_or_else(missing)?)
+            }
+            _ => return Err(missing()),
         },
         _ => return Err(OutboundError::invalid("moyen d'authentification inconnu")),
     }))

@@ -1,0 +1,145 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Standard PMC split 2026",
+    "description": "Default net rent and commission structure",
+    "category": "short-term-rental",
+    "version": 1,
+    "status": "active",
+    "scope_mode": "CHECK_IN",
+    "nri_calculation_basis": "NET",
+    "include_gst_and_vat_for_af": false,
+    "minimum_pmc_commission": "100.0000",
+    "activation_date": "2026-04-28T12:00:00.000Z",
+    "pillars": [
+      {
+        "pillarType": "nri",
+        "defaultRule": {
+          "clientUid": "nri-default-af",
+          "ruleType": "accommodation_fare_split",
+          "normalType": "AF",
+          "splits": [],
+          "vatOcConfigs": []
+        },
+        "rules": []
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/business-models-api/v2/business-models",
+    "query": {},
+    "body_json": {
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "Standard PMC split 2026",
+      "description": "Default net rent and commission structure",
+      "category": "short-term-rental",
+      "version": 1,
+      "status": "active",
+      "scopeMode": "CHECK_IN",
+      "nriCalculationBasis": "NET",
+      "includeGstAndVatForAf": false,
+      "minimumPmcCommission": "100.0000",
+      "activationDate": "2026-04-28T12:00:00.000Z",
+      "pillars": [
+        {
+          "pillarType": "nri",
+          "defaultRule": {
+            "clientUid": "nri-default-af",
+            "ruleType": "accommodation_fare_split",
+            "normalType": "AF",
+            "splits": [],
+            "vatOcConfigs": []
+          },
+          "rules": []
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "businessModel": {
+        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "customerAccountId": "5f1a2b3c4d5e6f7a8b9c0d1e",
+        "name": "Standard PMC split 2026",
+        "description": "exemple",
+        "category": "short-term-rental",
+        "version": 1,
+        "status": "active",
+        "scopeMode": "CHECK_IN",
+        "nriCalculationBasis": "NET",
+        "includeGstAndVatForAf": false,
+        "minimumPmcCommission": "100.0000",
+        "activationDate": "2026-04-28T12:00:00.000Z",
+        "createdAt": "2026-04-28T12:00:00.000Z",
+        "updatedAt": "2026-04-28T14:30:00.000Z",
+        "createdByUserId": "5f1a2b3c4d5e6f7a8b9c0d2f",
+        "createdByUser": "Jane Doe",
+        "pillars": [
+          {
+            "id": "b1111111-1111-4111-8111-111111111111",
+            "businessModelId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "pillarType": "nri",
+            "customerAccountId": "5f1a2b3c4d5e6f7a8b9c0d1e",
+            "createdAt": "2026-04-28T12:00:00.000Z",
+            "nriCompositions": [],
+            "defaultRule": {
+              "clientUid": "nri-default-af",
+              "ruleType": "accommodation_fare_split",
+              "splits": [],
+              "vatOcConfigs": []
+            },
+            "rules": []
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "businessModel": {
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "customerAccountId": "5f1a2b3c4d5e6f7a8b9c0d1e",
+      "name": "Standard PMC split 2026",
+      "description": "exemple",
+      "category": "short-term-rental",
+      "version": 1,
+      "status": "active",
+      "scopeMode": "CHECK_IN",
+      "nriCalculationBasis": "NET",
+      "includeGstAndVatForAf": false,
+      "minimumPmcCommission": "100.0000",
+      "activationDate": "2026-04-28T12:00:00.000Z",
+      "createdAt": "2026-04-28T12:00:00.000Z",
+      "updatedAt": "2026-04-28T14:30:00.000Z",
+      "createdByUserId": "5f1a2b3c4d5e6f7a8b9c0d2f",
+      "createdByUser": "Jane Doe",
+      "pillars": [
+        {
+          "id": "b1111111-1111-4111-8111-111111111111",
+          "businessModelId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "pillarType": "nri",
+          "customerAccountId": "5f1a2b3c4d5e6f7a8b9c0d1e",
+          "createdAt": "2026-04-28T12:00:00.000Z",
+          "nriCompositions": [],
+          "defaultRule": {
+            "clientUid": "nri-default-af",
+            "ruleType": "accommodation_fare_split",
+            "splits": [],
+            "vatOcConfigs": []
+          },
+          "rules": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "chain_id": "1df21f06-0cfc-4960-9c58-a3bf1261663e",
+    "account_notes": [
+      {
+        "AccountId": "8ddea57b-6a5c-4eec-8c4c-24467dce118e",
+        "Content": "Brother of the CEO",
+        "Classifications": [
+          "FamilyRelations"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/accountNotes/add",
+    "query": {},
+    "body_json": {
+      "ChainId": "1df21f06-0cfc-4960-9c58-a3bf1261663e",
+      "AccountNotes": [
+        {
+          "AccountId": "8ddea57b-6a5c-4eec-8c4c-24467dce118e",
+          "Content": "Brother of the CEO",
+          "Classifications": [
+            "FamilyRelations"
+          ]
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "AccountNotes": [
+        {
+          "Id": "a58ff7cb-77e3-495a-bd61-aecf00a3f19d",
+          "AccountId": "1df21f06-0cfc-4960-9c58-a3bf1261663e",
+          "Content": "Brother of the CEO",
+          "AccountType": "Customer",
+          "Classifications": [
+            "FamilyRelations"
+          ],
+          "IsActive": true,
+          "CreatorProfile": {
+            "Discriminator": "Enterprise",
+            "EnterpriseProfile": {
+              "ProfileId": "52d19c34-b0aa-4635-905d-1326fa8b8e13"
+            }
+          },
+          "UpdaterProfile": {
+            "Discriminator": "Integration",
+            "EnterpriseProfile": null
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "AccountNotes": [
+      {
+        "Id": "a58ff7cb-77e3-495a-bd61-aecf00a3f19d",
+        "AccountId": "1df21f06-0cfc-4960-9c58-a3bf1261663e",
+        "Content": "Brother of the CEO",
+        "AccountType": "Customer",
+        "Classifications": [
+          "FamilyRelations"
+        ],
+        "IsActive": true,
+        "CreatorProfile": {
+          "Discriminator": "Enterprise",
+          "EnterpriseProfile": {
+            "ProfileId": "52d19c34-b0aa-4635-905d-1326fa8b8e13"
+          }
+        },
+        "UpdaterProfile": {
+          "Discriminator": "Integration",
+          "EnterpriseProfile": null
+        }
+      }
+    ]
+  }
+}

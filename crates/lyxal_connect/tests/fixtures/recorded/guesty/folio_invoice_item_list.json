@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "reservation_ids": "exemplexxxxxxxxxxxxxxxxx",
+    "fields": "normalType"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/guest-folio/invoice-items",
+    "query": {
+      "reservationIds": "exemplexxxxxxxxxxxxxxxxx",
+      "fields": "normalType"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "reservationId": "64a1f2c3e4b0a1b2c3d4e5f6",
+          "currency": "USD",
+          "invoiceItems": [
+            {
+              "id": "64b2g3d4f5c1b2a3e4d5f6a7",
+              "normalType": "AF",
+              "totalPrice": 600
+            }
+          ]
+        },
+        {
+          "reservationId": "64a1f2c3e4b0a1b2c3d4e5f7",
+          "currency": "EUR",
+          "invoiceItems": []
+        }
+      ],
+      "notFound": [
+        "64a1f2c3e4b0a1b2c3d4e5f9"
+      ]
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "reservationId": "64a1f2c3e4b0a1b2c3d4e5f6",
+        "currency": "USD",
+        "invoiceItems": [
+          {
+            "id": "64b2g3d4f5c1b2a3e4d5f6a7",
+            "normalType": "AF",
+            "totalPrice": 600
+          }
+        ]
+      },
+      {
+        "reservationId": "64a1f2c3e4b0a1b2c3d4e5f7",
+        "currency": "EUR",
+        "invoiceItems": []
+      }
+    ],
+    "notFound": [
+      "64a1f2c3e4b0a1b2c3d4e5f9"
+    ]
+  }
+}

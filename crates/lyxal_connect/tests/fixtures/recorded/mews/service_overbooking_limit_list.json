@@ -1,0 +1,116 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100,
+      "Cursor": "e7f26210-10e7-462e-9da8-ae8300be8ab7"
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "service_ids": [
+      "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+      "8c1bd738-a505-4b29-aa71-9ecc2982b843"
+    ],
+    "service_overbooking_limit_ids": [
+      "e654f217-d1b5-46be-a820-e93ba568dfac"
+    ],
+    "colliding_utc": {
+      "StartUtc": "2024-11-01T00:00:00Z",
+      "EndUtc": "2024-11-30T00:00:00Z"
+    },
+    "updated_utc": {
+      "StartUtc": "2024-11-01T00:00:00Z",
+      "EndUtc": "2024-11-30T00:00:00Z"
+    },
+    "activity_states": [
+      "Active"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/serviceOverbookingLimits/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100,
+        "Cursor": "e7f26210-10e7-462e-9da8-ae8300be8ab7"
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "ServiceIds": [
+        "bd26d8db-86da-4f96-9efc-e5a4654a4a94",
+        "8c1bd738-a505-4b29-aa71-9ecc2982b843"
+      ],
+      "ServiceOverbookingLimitIds": [
+        "e654f217-d1b5-46be-a820-e93ba568dfac"
+      ],
+      "CollidingUtc": {
+        "StartUtc": "2024-11-01T00:00:00Z",
+        "EndUtc": "2024-11-30T00:00:00Z"
+      },
+      "UpdatedUtc": {
+        "StartUtc": "2024-11-01T00:00:00Z",
+        "EndUtc": "2024-11-30T00:00:00Z"
+      },
+      "ActivityStates": [
+        "Active"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ServiceOverbookingLimits": [
+        {
+          "Id": "e654f217-d1b5-46be-a820-e93ba568dfac",
+          "ServiceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "FirstTimeUnitStartUtc": "2024-11-01T00:00:00Z",
+          "LastTimeUnitStartUtc": "2024-11-30T00:00:00Z",
+          "Limit": 10,
+          "CreatedUtc": "2024-01-31T10:48:06Z",
+          "UpdatedUtc": "2024-01-31T10:58:06Z",
+          "IsActive": true
+        }
+      ],
+      "Cursor": "e654f217-d1b5-46be-a820-e93ba568dfac"
+    }
+  },
+  "output": {
+    "ServiceOverbookingLimits": [
+      {
+        "Id": "e654f217-d1b5-46be-a820-e93ba568dfac",
+        "ServiceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "FirstTimeUnitStartUtc": "2024-11-01T00:00:00Z",
+        "LastTimeUnitStartUtc": "2024-11-30T00:00:00Z",
+        "Limit": 10,
+        "CreatedUtc": "2024-01-31T10:48:06Z",
+        "UpdatedUtc": "2024-01-31T10:58:06Z",
+        "IsActive": true
+      }
+    ],
+    "Cursor": "e654f217-d1b5-46be-a820-e93ba568dfac"
+  }
+}

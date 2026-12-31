@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "service_order_ids": [
+      "1dc0c6bf-2ce6-4a9f-af97-af5c01676720"
+    ],
+    "service_order_note_ids": [
+      "a06a225b-00f7-48c8-a463-af5c016768e9"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/serviceOrderNotes/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "ServiceOrderIds": [
+        "1dc0c6bf-2ce6-4a9f-af97-af5c01676720"
+      ],
+      "ServiceOrderNoteIds": [
+        "a06a225b-00f7-48c8-a463-af5c016768e9"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ServiceOrderNotes": [
+        {
+          "Id": "a06a225b-00f7-48c8-a463-af5c016768e9",
+          "OrderId": "1dc0c6bf-2ce6-4a9f-af97-af5c01676720",
+          "Text": "Shaken, not stirred.",
+          "Type": "General",
+          "CreatedUtc": "2022-11-29T21:48:32Z",
+          "UpdatedUtc": "2022-11-30T12:36:37Z"
+        }
+      ],
+      "Cursor": "a06a225b-00f7-48c8-a463-af5c016768e9"
+    }
+  },
+  "output": {
+    "ServiceOrderNotes": [
+      {
+        "Id": "a06a225b-00f7-48c8-a463-af5c016768e9",
+        "OrderId": "1dc0c6bf-2ce6-4a9f-af97-af5c01676720",
+        "Text": "Shaken, not stirred.",
+        "Type": "General",
+        "CreatedUtc": "2022-11-29T21:48:32Z",
+        "UpdatedUtc": "2022-11-30T12:36:37Z"
+      }
+    ],
+    "Cursor": "a06a225b-00f7-48c8-a463-af5c016768e9"
+  }
+}

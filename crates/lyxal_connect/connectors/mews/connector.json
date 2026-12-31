@@ -1,0 +1,195 @@
+{
+  "id": "mews",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.mews.name",
+    "description": "connect.mews.description"
+  },
+  "categories": [
+    "hospitality"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.mews.com/connector-api",
+  "hosts": {
+    "exact": [
+      "api.mews-demo.com",
+      "api.mews.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.mews.com"
+        },
+        "demo": {
+          "api": "api.mews-demo.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "body_key",
+      "apply": "body_key",
+      "parts": [
+        "client_token",
+        "access_token"
+      ],
+      "body_key": {
+        "format": "json",
+        "fields": {
+          "ClientToken": "client_token",
+          "AccessToken": "access_token"
+        }
+      }
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "enterprise_whoami"
+  },
+  "whoami": {
+    "operation": "enterprise_whoami"
+  },
+  "services": [
+    {
+      "id": "reservations",
+      "labels": {
+        "fr": "Réservations, groupes et accompagnants",
+        "en": "Reservations, groups and companions"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes et articles facturés",
+        "en": "Orders and order items"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients, sociétés et adresses",
+        "en": "Customers, companies and addresses"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages aux clients",
+        "en": "Guest messages"
+      }
+    },
+    {
+      "id": "loyalty",
+      "labels": {
+        "fr": "Fidélité",
+        "en": "Loyalty"
+      }
+    },
+    {
+      "id": "billing",
+      "labels": {
+        "fr": "Factures et automatisation de la facturation",
+        "en": "Bills and billing automation"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements, cartes et versements",
+        "en": "Payments, cards and payouts"
+      }
+    },
+    {
+      "id": "accounting",
+      "labels": {
+        "fr": "Comptabilité, caisses et taxes",
+        "en": "Accounting, cashiers and taxes"
+      }
+    },
+    {
+      "id": "rates",
+      "labels": {
+        "fr": "Tarifs, restrictions et bons",
+        "en": "Rates, restrictions and vouchers"
+      }
+    },
+    {
+      "id": "services",
+      "labels": {
+        "fr": "Services et produits",
+        "en": "Services and products"
+      }
+    },
+    {
+      "id": "resources",
+      "labels": {
+        "fr": "Espaces et blocages",
+        "en": "Resources and blocks"
+      }
+    },
+    {
+      "id": "enterprise",
+      "labels": {
+        "fr": "Établissement et référentiels",
+        "en": "Property and reference data"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "reservations_polled",
+      "kind": "polling",
+      "operation": "reservation_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "service_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.mews.reservations_polled"
+      }
+    }
+  ]
+}

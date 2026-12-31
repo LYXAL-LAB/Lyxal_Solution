@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "account_id": "35d4b117-4e60-44a3-9580-c582117eff98",
+    "amount": {
+      "Currency": "GBP",
+      "GrossValue": 100
+    },
+    "type": "Cash",
+    "external_identifier": "b06de5e4-7137-47ec-8a49-3303131b02c0"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/payments/addExternal",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "AccountId": "35d4b117-4e60-44a3-9580-c582117eff98",
+      "Amount": {
+        "Currency": "GBP",
+        "GrossValue": 100
+      },
+      "Type": "Cash",
+      "ExternalIdentifier": "b06de5e4-7137-47ec-8a49-3303131b02c0",
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ExternalPaymentId": "4ee05b77-ae21-46e8-8418-ac1c009dfb2b"
+    }
+  },
+  "output": {
+    "ExternalPaymentId": "4ee05b77-ae21-46e8-8418-ac1c009dfb2b"
+  }
+}

@@ -48,7 +48,7 @@
     RETURN ($read({}, NONE, [$row("8", "2026-12-01T11:00:00.000+01:00")], {})).data.output.items == []
         AND $head.data.output.cursor IS NONE AND $head.data.next == { param: "number", value: "2", top: "2026-12-01T12:00:00Z" }
         AND $follow.data.next.param = "after" AND $follow.data.next.value = "Ng=="
-        AND $head.data.output.items[0].type = "job_application.updated" AND $tail.data.output.items[0].type = "job_application.created"
+        AND $head.data.output.items[0].type = "job_application.created" AND $tail.data.output.items[0].type = "job_application.created"
         AND $tail.data.output.cursor = "2026-12-01T12:00:00Z" AND !string::contains(<string> $head.data.output.items[0].data, "Motif")
         AND ($read($given, NONE, [], {})).data.output.cursor = "2026-12-01T09:00:00Z"
         AND ($read($given, NONE, [{ id: "9" }], {})).error.code = "CONNECT_RESPONSE_INVALID";
@@ -71,4 +71,14 @@
         AND ($read(200, { data: { id: "e1", attributes: { name: "Entreprise Exemple", website: "x" } } })).data.output == { account_id: "e1", account_label: "Entreprise Exemple" }
         AND ($read(200, { data: { attributes: { name: "x" } } })).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($read(401, {})).error.code = "CONNECT_REMOTE_AUTH_FAILED";
+};
+
+-- test: job_application_changes : une création dite une seule fois : jamais « créé » pour une fiche déjà vue puis modifiée, « créé » pour une création modifiée entre deux passes
+-- en tant que: runner
+{
+    LET $row = |$id: any, $made: any, $changed: any| { id: $id, attributes: { "created-at": $made, "updated-at": $changed } };
+    LET $read = fn::connect_op_teamtailor_v0_job_application_changes_response({ response: { status: 200, headers: {}, body: { data: [$row("1", "2026-12-01T09:00:00Z", "2026-12-01T10:05:00Z"), $row("2", "2026-12-01T10:01:00Z", "2026-12-01T10:05:00Z"), $row("3", "2026-12-01T10:00:00Z", "2026-12-01T10:05:00Z"), $row("4", "2026-12-01T10:02:00Z", "2026-12-01T10:02:00Z")], links: {} } }, input: { cursor: "2026-12-01T10:00:00Z" }, page: NONE, language: "fr" });
+    LET $types = object::from_entries(array::map($read.data.output.items, |$i| [string::split($i.key, "|")[0], array::last(string::split($i.type, "."))]));
+    -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
+    RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };

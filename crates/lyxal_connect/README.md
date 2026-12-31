@@ -59,8 +59,9 @@ saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPre
 Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures), le **lot P5** (connecteurs
 Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet), le **lot P6** (connecteurs Kizeo Forms,
 Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara), le **lot P7** (connecteurs 360Learning, Edusign,
-Wedof, Dendreo et Moodle) et le **lot P8** (connecteurs Welcome to the Jungle, Teamtailor, Personio,
-Hibob, Recruitee et Workable) ; la suite est dans
+Wedof, Dendreo et Moodle), le **lot P8** (connecteurs Welcome to the Jungle, Teamtailor, Personio,
+Hibob, Recruitee et Workable) et le **lot P9** (connecteurs Mews, Cloudbeds, Guesty, Hostaway et
+Beds24) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -299,8 +300,8 @@ transaction, lire » (décision L27) :
    des données : noms exacts, suffixes « le nom et ses sous-noms ») ou **choisie** (connecteur
    HTTP générique : seul hôte de `config.base_url`, contrôle SSRF complet de `lyxal_outbound`) ;
    secret appliqué au dernier moment (`bearer`, `basic`, `api_key_header` avec l'en-tête déclaré
-   `header`, `api_key_query` avec le paramètre déclaré `param`, `api_key_form` avec le champ de
-   formulaire déclaré `param`) ; corps JSON (le type de contenu
+   `header`, `api_key_query` avec le paramètre déclaré `param`, `body_key` avec les
+   champs déclarés du corps) ; corps JSON (le type de contenu
    posé par la fonction est gardé), formulaire, texte, octets, ou encodeur nommé ;
 5. **Transport** (`lyxal_outbound`) : débit (seau par connexion, application ou connecteur, débit
    déclaré divisé par le nombre de nœuds vivants qui hébergent `lyxal_connect`, relu chaque
@@ -2625,6 +2626,94 @@ connecteur ; alertes de GitLab, signée et à jeton (`tests/it/webhook_forms.rs`
 | Secrets en entrée | Retirés ou opération exclue, sur tous les paquets ; choix exigé par le générateur et par la CI (« Secrets en entrée ») |
 | Smartsheet, Miro, Confluence | Interrogation à la place d'alertes impossibles à recevoir |
 
+## Connecteurs du lot P9 : hôtellerie et location saisonnière
+
+Cinq connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie nouvelle `hospitality`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `mews` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | deux jetons posés par Rust dans le corps JSON (`body_key`) ; environnement `production` ou `demo` | 204, dont 96 lectures ; 2 écrites à la main ; 23 exclues |
+| `cloudbeds` | OpenAPI des pages de l'éditeur réunies, non recopiées (adresse et empreinte) | clé d'API en `x-api-key` | 277, dont 136 lectures ; 2 écrites à la main ; 38 exclues |
+| `guesty` | OpenAPI des pages de l'éditeur réunies, non recopiées (adresse et empreinte) | `oauth2_client_credentials` | 335, dont 155 lectures ; 2 écrites à la main ; 52 exclues |
+| `hostaway` | Page de référence de l'éditeur convertie en OpenAPI, non recopiée (adresse et empreinte) | numéro de compte et clé (`oauth2_client_credentials`) | 108, dont 67 lectures ; 2 écrites à la main ; 27 exclues |
+| `beds24` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton de renouvellement (`session`), ou jeton de lecture de longue durée | 26, dont 18 lectures ; 2 écrites à la main ; 14 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `mews` : Mews donne le jeton de l'application après avoir vérifié l'intégration ; l'hôtel crée ensuite le sien. Un
+  environnement de démonstration public existe : aucune donnée réelle ne doit y être écrite.
+* `cloudbeds` : le client crée la clé lui-même et choisit ses droits. Une clé ouvre un établissement, ou tout un groupe. Elle
+  expire après 30 jours sans usage.
+* `guesty` : cinq demandes de jeton par 24 heures, pas une de plus. Un jeton dure 24 heures et reste en mémoire du serveur : **plus de
+  quatre redémarrages dans la journée peuvent bloquer la connexion jusqu'au lendemain**. Même risque avec cinq serveurs.
+* `hostaway` : le client crée la clé dans les réglages de son compte. Elle ouvre tout le compte.
+* `beds24` : le client crée un code d'invitation, qui fixe les droits et vaut 24 heures ; on l'échange contre le jeton de
+  renouvellement sur la page d'essai de Beds24. Cet échange n'est pas une opération du connecteur, car il rend un secret.
+  Le jeton de longue durée ne fait que lire et dure 90 jours.
+
+**Données de voyageurs.** Les événements des interrogations ne portent que des identifiants, des états et des dates : ni nom, ni
+prix, ni note, ni code de porte. Le détail se lit ensuite par une opération, avec le droit qu'il faut.
+
+**Secrets.** Un numéro ou un jeton de carte bancaire n'est jamais demandé ni rendu. Sont exclus : création et lecture des
+webhooks (elles portent leur secret), codes et appareils des serrures, adresses de téléchargement signées, liens d'agenda qui
+s'ouvrent sans mot de passe, demandes et échanges de jetons.
+
+**Écritures sensibles.** Paiements, remboursements et factures ; annulations ; prix et disponibilités, qui partent aussitôt
+sur les sites de réservation ; messages aux voyageurs ; suppressions. La liste est dans le `coverage.md` de chaque connecteur.
+
+**Clé d'idempotence.** Cinq écritures de `cloudbeds` en portent une (notes, pourboires et disponibilités) ; les autres services n'en
+documentent pas. Une écriture d'issue inconnue n'est jamais rejouée : relire avant de recommencer, sinon un voyageur peut être
+débité deux fois.
+
+**Compte de la connexion.** L'établissement (`mews`, `cloudbeds`, ou l'organisation quand la clé en ouvre plusieurs), ou le
+compte (`guesty`, `hostaway`, `beds24`).
+
+**Déclencheurs.** Les interrogations passent toutes les 5 minutes, repartent du curseur et ne signalent rien au premier
+passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `mews` | `reservations_polled` | réservations nouvelles ou modifiées, relues depuis dix minutes avant le curseur, par fenêtres de 85 jours |
+| `cloudbeds` | `events` | alerte vérifiée par un secret partagé dans l'en-tête `x-webhook-secret`, tiré par Lyxal et réglé à l'abonnement |
+| `cloudbeds` | `reservations_polled` | réservations nouvelles ou modifiées, d'établissements choisis ou de tous |
+| `guesty` | `events` | alerte signée par Svix (secret `whsec_…` donné par Guesty) |
+| `guesty` | `reservations_polled` | réservations nouvelles ou modifiées, d'un logement ou de tous |
+| `hostaway` | `reservations_polled` | réservations nouvelles ou modifiées, d'un logement ou de tous |
+| `beds24` | `bookings_polled` | réservations nouvelles ou modifiées, relues depuis dix minutes avant le curseur |
+
+Les webhooks de Mews et de Beds24 n'ont pas de signature publiée ; ceux de Hostaway portent un identifiant et un mot de passe
+en `Basic`, que Lyxal ne vérifie pas. Ils ne sont pas offerts.
+
+**Projets ouverts.** Le dossier de référence ne contenait plus les projets d'automatisation au moment de ce lot : aucune
+comparaison n'a été faite. Tout vient de la documentation des éditeurs.
+
+**Non confirmé sans compte réel** :
+
+* Mews : forme du curseur des pages ; date de fin dans le futur acceptée par le filtre de modification ;
+* Cloudbeds : fuseau et ordre exact des dates de modification, borne de début incluse ; certaines modifications n'y
+  apparaissent pas toujours, dit l'éditeur ; taille de page la plus grande de cinq listes ; forme des listes dans les formulaires ;
+* Guesty : enveloppe de la liste des logements ; identifiant du compte ; champs bancaires selon le pays ;
+* Hostaway : fuseau des dates ; attente d'une seconde après l'émission d'un jeton ; adresses de deux opérations prises dans les
+  exemples ; champs absents d'une modification gardés ou effacés ;
+* Beds24 : coût en crédits de chaque lecture (100 crédits par 5 minutes).
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p9`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P9 (validées par le CTO les 2026-12-30 et 2026-12-31, délégation)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Mews | Jetons posés dans le corps par Rust (`body_key`, plan §17.55) — validé le 2026-12-30 (délégation) |
+| 2 | Beds24 | Lecture et écriture ; connexion en `GET`, secret en en-tête seulement — validé le 2026-12-30 (délégation) |
+| 3 | Smoobu | Non réalisé : signature propre de chaque requête — validé le 2026-12-30 (délégation) |
+| 4 | Catégorie | `hospitality` ajoutée au catalogue |
+| 5 | Cloudbeds | Clé d'API seule ; OAuth 2.0, réservé aux partenaires, n'est pas repris. API des agences en ligne, de la place de marché et des moyens de paiement laissées de côté |
+| 6 | Guesty | Suppression groupée, exports par courriel, codes de serrure et liens d'agenda exclus |
+| 7 | Hostaway | Rien au-delà de la page publique |
+| 8 | Beds24 | Suppression de réservations par lot et paiement par carte exclus |
+| 9 | Événements | Ni nom, ni prix, ni note, ni code de porte |
+
 ## Connecteurs du lot P8 : RH et recrutement
 
 Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie `hr`. Aucun compte créé,
@@ -2727,7 +2816,7 @@ schéma ne se lit qu'avec un compte (`CONNECTEURS_A_VENIR.md`).
 | `edusign` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | clé d'API en `Bearer` | 240, dont 83 lectures ; 1 écrite à la main ; 13 exclues |
 | `wedof` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | clé d'API dans `x-api-key` | 228, dont 96 lectures ; 5 écrites à la main ; 20 exclues |
 | `dendreo` | OpenAPI de l'éditeur (API V2), non recopiée (adresse et empreinte) | clé d'API et identifiant du compte (`composite_key`, en-têtes `authorization` et `of`) | 85, dont 39 lectures ; 2 écrites à la main ; aucune exclue |
-| `moodle` | Écrit à la main d'après les fonctions que Moodle 4.5 déclare | jeton de service web (`api_key_form`) ; adresse du site saisie | 55, dont 27 lectures |
+| `moodle` | Écrit à la main d'après les fonctions que Moodle 4.5 déclare | jeton de service web (`body_key`) ; adresse du site saisie | 55, dont 27 lectures |
 
 **À savoir avant de proposer un connecteur à un client.**
 
@@ -2742,7 +2831,7 @@ schéma ne se lit qu'avec un compte (`CONNECTEURS_A_VENIR.md`).
   appeler. Une fonction non choisie est refusée. Le site doit être joignable en HTTPS et son hôte permis par l'installation.
 
 **Jeton de Moodle.** Moodle le lit dans l'adresse ou dans le corps, jamais dans un en-tête. Rust le prend dans le
-coffre-fort et le pose dans le corps du formulaire (moyen `api_key_form`) : il n'est ni dans l'adresse, ni dans le journal
+coffre-fort et le pose dans le corps du formulaire (moyen `body_key`) : il n'est ni dans l'adresse, ni dans le journal
 d'accès du serveur du client, ni dans les erreurs et le journal de Lyxal. Aucune opération ne le demande ni ne le voit.
 
 **Aucun de ces services n'offre de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant
@@ -2798,7 +2887,7 @@ documentation de l'éditeur fait foi.
 
 | Sujet | Décision |
 | :--- | :--- |
-| Moodle, jeton | Moyen `api_key_form` : posé par Rust dans le corps du formulaire, jamais dans l'adresse |
+| Moodle, jeton | Moyen `body_key` : posé par Rust dans le corps du formulaire, jamais dans l'adresse |
 | Moodle, paquet | Écrit à la main : une seule adresse pour toutes les fonctions, ce que le générateur ne sait pas distinguer |
 | Moodle, périmètre | 55 fonctions courantes ; un objet par appel, pour qu'un refus ne porte que sur lui |
 | Moodle, création d'une personne | Mot de passe créé et envoyé par Moodle, jamais saisi |

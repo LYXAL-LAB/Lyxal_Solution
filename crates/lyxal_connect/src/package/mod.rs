@@ -346,7 +346,17 @@ impl ConnectorPackage {
             .map(|(name, _)| name);
         // Textes d'hôte pris par l'adresse propre d'une opération
         let mut own_texts = BTreeSet::new();
-        for (path, _, operation) in &parsed {
+        for ((path, _, operation), value) in parsed.iter().zip(&operations) {
+            for name in unused_inputs(operation, value) {
+                violations.push(rule(
+                    "declaration",
+                    path,
+                    format!(
+                        "{} : entrée {name} jamais employée par la requête",
+                        operation.id
+                    ),
+                ));
+            }
             operation_check(
                 operation,
                 path,
@@ -357,7 +367,7 @@ impl ConnectorPackage {
                 &mut used,
                 &mut violations,
             );
-            for detail in crate::form_key::operation_problems(operation, &header.auth) {
+            for detail in crate::body_key::operation_problems(operation, &header.auth) {
                 violations.push(rule(
                     "declaration",
                     path,
@@ -465,7 +475,7 @@ impl ConnectorPackage {
             for detail in crate::composite::auth_problems(index, auth, &header.address_labels)
                 .into_iter()
                 .chain(crate::session::auth_problems(index, auth))
-                .chain(crate::form_key::auth_problems(index, auth))
+                .chain(crate::body_key::auth_problems(index, auth))
                 .chain(crate::signing::auth_problems(
                     index,
                     auth,
@@ -1469,6 +1479,57 @@ fn output_extras_check(output: &format::Output, refuse: &mut impl FnMut(String))
     }
 }
 
+/// Entrées déclarées que ni la requête ni la pagination n'emploient : l'appelant les donnerait
+/// pour rien (paramètre oublié dans le chemin, ou à retirer). Une opération à fonction propre lit
+/// ses entrées elle-même : non contrôlée.
+fn unused_inputs(op: &Operation, declared: &Value) -> Vec<String> {
+    fn bound<'a>(value: &'a Value, names: &mut BTreeSet<&'a str>) {
+        match value {
+            Value::String(text) => {
+                if let Some(path) = text.strip_prefix("input.") {
+                    names.insert(path.split('.').next().unwrap_or(path));
+                }
+            }
+            Value::Array(items) => items.iter().for_each(|item| bound(item, names)),
+            // Un littéral échappé n'est jamais une liaison
+            Value::Object(_) if literal(value).is_some() => {}
+            Value::Object(object) => object.values().for_each(|item| bound(item, names)),
+            _ => {}
+        }
+    }
+    if op.functions.request || op.functions.response {
+        return Vec::new();
+    }
+    let mut names = BTreeSet::new();
+    for part in ["http", "pagination"] {
+        if let Some(value) = declared.get(part) {
+            bound(value, &mut names);
+        }
+    }
+    op.input
+        .as_ref()
+        .and_then(|input| input.get("fields")?.as_object())
+        .into_iter()
+        .flat_map(|fields| fields.keys())
+        .filter(|name| !names.contains(name.as_str()))
+        .cloned()
+        .collect()
+}
+
+/// Accolade dans un texte du chemin : étiquette de la description prise pour un texte
+/// (`{contentType}-ids`), qui serait envoyée telle quelle au service.
+fn braced(segment: &Value) -> bool {
+    match segment {
+        Value::String(text) => text.contains(['{', '}']),
+        Value::Object(object) => match object.get("join").or_else(|| object.get("$value")) {
+            Some(Value::Array(parts)) => parts.iter().any(braced),
+            Some(text) => braced(text),
+            None => false,
+        },
+        _ => false,
+    }
+}
+
 /// Contrôle de la forme HTTP déclarée.
 fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut impl FnMut(String)) {
     if !METHODS.contains(&http.method.as_str()) {
@@ -1486,6 +1547,9 @@ fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut imp
         refuse("http.path : trop de segments".into());
     }
     for segment in &http.path {
+        if braced(segment) {
+            refuse("http.path : accolade dans un texte (liaison input.<champ> ou segment { \"join\": [parties] } attendu)".into());
+        }
         let ok = match segment {
             Value::String(text) => !text.is_empty() && text != "." && text != "..",
             Value::Object(object) => match object.get("join") {

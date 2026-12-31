@@ -53,3 +53,13 @@
         AND ($code(401, {})).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($code(503, {})).code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($code(400, {})).code = "CONNECT_REMOTE_REJECTED";
 };
+
+-- test: job_changes : une création dite une seule fois : jamais « créé » pour une fiche déjà vue puis modifiée, « créé » pour une création modifiée entre deux passes
+-- en tant que: runner
+{
+    LET $row = |$id: any, $made: any, $changed: any| { id: $id, dateCreated: $made, dateModified: $changed };
+    LET $read = fn::connect_op_synchroteam_v0_job_changes_response({ response: { status: 200, headers: {}, body: { data: [$row("1", "2026-12-01 09:00:00", "2026-12-01 10:05:00"), $row("2", "2026-12-01 10:01:00", "2026-12-01 10:05:00"), $row("3", "2026-12-01 10:00:00", "2026-12-01 10:05:00"), $row("4", "2026-12-01 10:02:00", "2026-12-01 10:02:00")] } }, input: { cursor: "2026-12-01 10:00:00" }, page: NONE, language: "fr" });
+    LET $types = object::from_entries(array::map($read.data.output.items, |$i| [string::split($i.key, "|")[0], array::last(string::split($i.type, "."))]));
+    -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
+    RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
+};

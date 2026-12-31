@@ -1,0 +1,316 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "bill_id": "ea087d64-3901-4eee-b0b7-9fce4c58a005",
+    "reason": "Guest disputed the minibar charge"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/bills/reissue",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "BillId": "ea087d64-3901-4eee-b0b7-9fce4c58a005",
+      "Reason": "Guest disputed the minibar charge",
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CreditNote": {
+        "Id": "6b3d5a2f-1c48-4f0e-9a7d-b1e2c3d4f5a6",
+        "Name": "Accommodation Charges",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "AccountId": "c6f5c82d-621a-4c8a-903b-1b0a9a23b71f",
+        "AccountType": "Company",
+        "CustomerId": null,
+        "CompanyId": null,
+        "AssociatedAccountIds": [
+          "fadd5bb6-b428-45d5-94f8-fd0d89fece6d"
+        ],
+        "CounterId": null,
+        "State": "Closed",
+        "Type": "Invoice",
+        "Number": "CN-4",
+        "VariableSymbol": null,
+        "CreatedUtc": "2017-02-03T09:12:44Z",
+        "IssuedUtc": "2017-02-03T09:12:44Z",
+        "TaxedUtc": null,
+        "PaidUtc": null,
+        "DueUtc": null,
+        "LastReminderDateUtc": null,
+        "UpdatedUtc": "2017-02-03T09:12:44Z",
+        "PurchaseOrderNumber": null,
+        "Notes": null,
+        "FiscalInformation": null,
+        "Options": null,
+        "Revenue": [],
+        "Payments": [],
+        "OrderItems": [],
+        "PaymentItems": [],
+        "AssigneeData": null,
+        "OwnerData": {
+          "Discriminator": "BillCompanyData",
+          "Value": {
+            "Id": "26afba60-06c3-455b-92db-0e3983be0b1d",
+            "Address": {
+              "Line1": "I.P. Pavlova 5",
+              "Line2": null,
+              "City": "Prague",
+              "PostalCode": "12000",
+              "SubdivisionCode": "CZ-PR",
+              "CountryCode": "CZ"
+            },
+            "LegalIdentifiers": {
+              "TaxIdentifier": "CZ24227781",
+              "CityOfRegistration": "Prague"
+            },
+            "BillingCode": "Billing code value",
+            "Name": "Acme, Inc.",
+            "FiscalIdentifier": "Fiscal identifier",
+            "AdditionalTaxIdentifier": "Additional tax identifier",
+            "DUNS": "150483782",
+            "Telephone": "+420123456789",
+            "TaxIdentifier": "CZ24227781",
+            "InvoicingEmail": "billing@acme.example",
+            "Department": "Billing"
+          }
+        },
+        "CompanyDetails": null,
+        "AssociatedAccountData": [
+          {
+            "Discriminator": "BillCustomerData",
+            "BillCustomerData": {
+              "Id": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+              "Address": {
+                "Line1": "I.P. Pavlova 5",
+                "Line2": null,
+                "City": "Prague",
+                "PostalCode": "12000",
+                "SubdivisionCode": "CZ-PR",
+                "CountryCode": "CZ"
+              },
+              "LegalIdentifiers": null,
+              "BillingCode": null,
+              "LastName": "Doe",
+              "FirstName": "John",
+              "SecondLastName": null,
+              "TitlePrefix": null,
+              "TaxIdentifier": "CZ7801011234"
+            },
+            "BillCompanyData": null
+          }
+        ],
+        "EnterpriseData": {
+          "AdditionalTaxIdentifier": "XY00112233445",
+          "CompanyName": "The Sample Hotel Group AS",
+          "BankAccount": "CZ3808000000000012345678",
+          "BankName": "CESKA SPORITELNA A.S.",
+          "Iban": "CZ6508000000192000145399",
+          "Bic": "GIBACZPX"
+        },
+        "CorrectionState": "Bill",
+        "CorrectionType": "CreditNote",
+        "CorrectedBillId": "ea087d64-3901-4eee-b0b7-9fce4c58a005"
+      },
+      "Bill": {
+        "Id": "1f2e3d4c-5b6a-4798-8c9d-0e1f2a3b4c5d",
+        "Name": "Accommodation Charges",
+        "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "AccountId": "c6f5c82d-621a-4c8a-903b-1b0a9a23b71f",
+        "AccountType": "Company",
+        "CustomerId": null,
+        "CompanyId": null,
+        "AssociatedAccountIds": [
+          "fadd5bb6-b428-45d5-94f8-fd0d89fece6d"
+        ],
+        "CounterId": null,
+        "State": "Open",
+        "Type": "Receipt",
+        "Number": null,
+        "VariableSymbol": null,
+        "CreatedUtc": "2017-02-03T09:12:44Z",
+        "IssuedUtc": null,
+        "TaxedUtc": null,
+        "PaidUtc": null,
+        "DueUtc": null,
+        "LastReminderDateUtc": null,
+        "UpdatedUtc": "2017-02-03T09:12:44Z",
+        "PurchaseOrderNumber": null,
+        "Notes": null,
+        "FiscalInformation": null,
+        "Options": null,
+        "Revenue": [],
+        "Payments": [],
+        "OrderItems": [],
+        "PaymentItems": [],
+        "AssigneeData": null,
+        "OwnerData": null,
+        "CompanyDetails": null,
+        "AssociatedAccountData": null,
+        "EnterpriseData": null,
+        "CorrectionState": "Bill",
+        "CorrectionType": "Reinstatement",
+        "CorrectedBillId": "6b3d5a2f-1c48-4f0e-9a7d-b1e2c3d4f5a6"
+      }
+    }
+  },
+  "output": {
+    "CreditNote": {
+      "Id": "6b3d5a2f-1c48-4f0e-9a7d-b1e2c3d4f5a6",
+      "Name": "Accommodation Charges",
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "AccountId": "c6f5c82d-621a-4c8a-903b-1b0a9a23b71f",
+      "AccountType": "Company",
+      "CustomerId": null,
+      "CompanyId": null,
+      "AssociatedAccountIds": [
+        "fadd5bb6-b428-45d5-94f8-fd0d89fece6d"
+      ],
+      "CounterId": null,
+      "State": "Closed",
+      "Type": "Invoice",
+      "Number": "CN-4",
+      "VariableSymbol": null,
+      "CreatedUtc": "2017-02-03T09:12:44Z",
+      "IssuedUtc": "2017-02-03T09:12:44Z",
+      "TaxedUtc": null,
+      "PaidUtc": null,
+      "DueUtc": null,
+      "LastReminderDateUtc": null,
+      "UpdatedUtc": "2017-02-03T09:12:44Z",
+      "PurchaseOrderNumber": null,
+      "Notes": null,
+      "FiscalInformation": null,
+      "Options": null,
+      "Revenue": [],
+      "Payments": [],
+      "OrderItems": [],
+      "PaymentItems": [],
+      "AssigneeData": null,
+      "OwnerData": {
+        "Discriminator": "BillCompanyData",
+        "Value": {
+          "Id": "26afba60-06c3-455b-92db-0e3983be0b1d",
+          "Address": {
+            "Line1": "I.P. Pavlova 5",
+            "Line2": null,
+            "City": "Prague",
+            "PostalCode": "12000",
+            "SubdivisionCode": "CZ-PR",
+            "CountryCode": "CZ"
+          },
+          "LegalIdentifiers": {
+            "TaxIdentifier": "CZ24227781",
+            "CityOfRegistration": "Prague"
+          },
+          "BillingCode": "Billing code value",
+          "Name": "Acme, Inc.",
+          "FiscalIdentifier": "Fiscal identifier",
+          "AdditionalTaxIdentifier": "Additional tax identifier",
+          "DUNS": "150483782",
+          "Telephone": "+420123456789",
+          "TaxIdentifier": "CZ24227781",
+          "InvoicingEmail": "billing@acme.example",
+          "Department": "Billing"
+        }
+      },
+      "CompanyDetails": null,
+      "AssociatedAccountData": [
+        {
+          "Discriminator": "BillCustomerData",
+          "BillCustomerData": {
+            "Id": "fadd5bb6-b428-45d5-94f8-fd0d89fece6d",
+            "Address": {
+              "Line1": "I.P. Pavlova 5",
+              "Line2": null,
+              "City": "Prague",
+              "PostalCode": "12000",
+              "SubdivisionCode": "CZ-PR",
+              "CountryCode": "CZ"
+            },
+            "LegalIdentifiers": null,
+            "BillingCode": null,
+            "LastName": "Doe",
+            "FirstName": "John",
+            "SecondLastName": null,
+            "TitlePrefix": null,
+            "TaxIdentifier": "CZ7801011234"
+          },
+          "BillCompanyData": null
+        }
+      ],
+      "EnterpriseData": {
+        "AdditionalTaxIdentifier": "XY00112233445",
+        "CompanyName": "The Sample Hotel Group AS",
+        "BankAccount": "CZ3808000000000012345678",
+        "BankName": "CESKA SPORITELNA A.S.",
+        "Iban": "CZ6508000000192000145399",
+        "Bic": "GIBACZPX"
+      },
+      "CorrectionState": "Bill",
+      "CorrectionType": "CreditNote",
+      "CorrectedBillId": "ea087d64-3901-4eee-b0b7-9fce4c58a005"
+    },
+    "Bill": {
+      "Id": "1f2e3d4c-5b6a-4798-8c9d-0e1f2a3b4c5d",
+      "Name": "Accommodation Charges",
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "AccountId": "c6f5c82d-621a-4c8a-903b-1b0a9a23b71f",
+      "AccountType": "Company",
+      "CustomerId": null,
+      "CompanyId": null,
+      "AssociatedAccountIds": [
+        "fadd5bb6-b428-45d5-94f8-fd0d89fece6d"
+      ],
+      "CounterId": null,
+      "State": "Open",
+      "Type": "Receipt",
+      "Number": null,
+      "VariableSymbol": null,
+      "CreatedUtc": "2017-02-03T09:12:44Z",
+      "IssuedUtc": null,
+      "TaxedUtc": null,
+      "PaidUtc": null,
+      "DueUtc": null,
+      "LastReminderDateUtc": null,
+      "UpdatedUtc": "2017-02-03T09:12:44Z",
+      "PurchaseOrderNumber": null,
+      "Notes": null,
+      "FiscalInformation": null,
+      "Options": null,
+      "Revenue": [],
+      "Payments": [],
+      "OrderItems": [],
+      "PaymentItems": [],
+      "AssigneeData": null,
+      "OwnerData": null,
+      "CompanyDetails": null,
+      "AssociatedAccountData": null,
+      "EnterpriseData": null,
+      "CorrectionState": "Bill",
+      "CorrectionType": "Reinstatement",
+      "CorrectedBillId": "6b3d5a2f-1c48-4f0e-9a7d-b1e2c3d4f5a6"
+    }
+  }
+}

@@ -182,7 +182,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 ## Écarts depuis la génération précédente
 
 Version `0.1.1` (spécification `1.0.0`) : ajouts ou modifications compatibles.
-* Modifiées : `course_custom_field_value_update`, `custom_field_authorized_value_update`, `path_session_custom_field_value_update`, `user_create`, `user_custom_field_value_update`, `user_update`
+* Modifiées : `group_catalog_id_list`, `group_library_id_list`
 
 ## Points à relire
 

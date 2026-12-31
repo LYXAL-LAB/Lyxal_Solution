@@ -23,25 +23,26 @@ use lyxal_connect::{
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ACTIVECAMPAIGN, ACUITY,
     AGORAPULSE, AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO,
-    API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BITBUCKET, BITLY, BOAMP, BODACC, BOX,
-    BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP, CLOSE,
-    CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DENDREO,
-    DISCORD, DOLIBARR, DROPBOX, DROPCONTACT, EDUSIGN, EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE,
-    FOLK, FRESHDESK, FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB, GOCARDLESS, GOOGLE, GRIST,
-    HELLOASSO, HIBOB, HTTP, HUBSPOT, HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM,
-    INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JIRA, JOTFORM,
-    JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KIZEO_FORMS, KLAVIYO, LA_BONNE_ALTERNANCE,
-    LEARNING360, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE,
-    MAILGUN, MAILJET, MAPOTEMPO, MICROSOFT, MIRO, MOLLIE, MONDAY, MON_ENTREPRISE, MOODLE,
-    MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL,
-    PAYPLUG, PENNYLANE, PERSONIO, PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE, QONTO, QUICKBOOKS,
-    RECHERCHE_ENTREPRISES, RECRUITEE, RINGOVER, RNB, SAGE_ACCOUNTING, SAGE_ACTIVE, SALESFORCE,
-    SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SMARTSHEET, SPENDESK, SQUARE,
-    STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN, SYNCHROTEAM, TALEEZ, TALLY, TEAMTAILOR, TEST_AUTH,
-    TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE,
-    TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, VOSFACTURES, WEBFLOW, WEBSTAT,
-    WEDOF, WEEZEVENT, WELCOME_TO_THE_JUNGLE, WHATSAPP, WOOCOMMERCE, WORDPRESS, WORKABLE, XERO,
-    YOUSIGN, YUMAN, ZENDESK, ZOHO_CRM, ZOOM,
+    API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BEDS24, BITBUCKET, BITLY, BOAMP,
+    BODACC, BOX, BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP,
+    CLOSE, CLOUDBEDS, CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR,
+    DATA_LAPOSTE, DENDREO, DISCORD, DOLIBARR, DROPBOX, DROPCONTACT, EDUSIGN, EVOLIZ, FACTORIAL,
+    FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK, FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB,
+    GOCARDLESS, GOOGLE, GRIST, GUESTY, HELLOASSO, HIBOB, HOSTAWAY, HTTP, HUBSPOT, HUNTER, IADVIZE,
+    INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES,
+    INSEE_SIRENE, INTERCOM, JIRA, JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KIZEO_FORMS,
+    KLAVIYO, LA_BONNE_ALTERNANCE, LEARNING360, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA,
+    MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MAPOTEMPO, MEWS, MICROSOFT, MIRO, MOLLIE,
+    MONDAY, MON_ENTREPRISE, MOODLE, MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF,
+    OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PERSONIO, PIPEDRIVE, POSTHOG,
+    PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RECRUITEE, RINGOVER, RNB,
+    SAGE_ACCOUNTING, SAGE_ACTIVE, SALESFORCE, SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID,
+    SHOPIFY, SLACK, SMARTSHEET, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN,
+    SYNCHROTEAM, TALEEZ, TALLY, TEAMTAILOR, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
+    TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM,
+    URSSAF_TIERS_PRESTATION, VOSFACTURES, WEBFLOW, WEBSTAT, WEDOF, WEEZEVENT,
+    WELCOME_TO_THE_JUNGLE, WHATSAPP, WOOCOMMERCE, WORDPRESS, WORKABLE, XERO, YOUSIGN, YUMAN,
+    ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -304,6 +305,12 @@ const HOSTS: &[&str] = &[
     "app.mapotempo.com",
     "api.eu.samsara.com",
     "moodle.example",
+    "api.beds24.com",
+    "api.hostaway.com",
+    "open-api.guesty.com",
+    "api.cloudbeds.com",
+    "api.mews-demo.com",
+    "api.mews.com",
     "exemple.workable.com",
     "api.recruitee.com",
     "api.hibob.com",
@@ -1938,6 +1945,8 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "recruitee",
         "workable",
     ],
+    // Lot P9 : hôtellerie et location saisonnière
+    &["mews", "cloudbeds", "guesty", "hostaway", "beds24"],
     &[
         "http",
         "test_shop",
@@ -2106,6 +2115,11 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "hibob" => HIBOB,
         "recruitee" => RECRUITEE,
         "workable" => WORKABLE,
+        "mews" => MEWS,
+        "cloudbeds" => CLOUDBEDS,
+        "guesty" => GUESTY,
+        "hostaway" => HOSTAWAY,
+        "beds24" => BEDS24,
         "smartsheet" => SMARTSHEET,
         "payplug" => PAYPLUG,
         "paypal" => PAYPAL,
@@ -2374,8 +2388,13 @@ async fn recorded_cases_lot_p8() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_p9() {
     replay_group(45).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(46).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -2590,7 +2609,7 @@ async fn replay_group(index: usize) {
                     }
                     _ => {
                         let credentials = match case["auth_mode"].as_str() {
-                            Some("api_key_header" | "api_key_query" | "api_key_form") => {
+                            Some("api_key_header" | "api_key_query") => {
                                 StaticCredentials::ApiKey(secret("cle-essai"))
                             }
                             // Identifiant et mot de passe des cas d'un moyen `basic` (generate.py)
@@ -2599,7 +2618,7 @@ async fn replay_group(index: usize) {
                                 password: secret("mot-de-passe-essai"),
                             },
                             // Parties saisies du cas (`credentials.parts`)
-                            Some("session" | "composite_key") => case_parts(&case),
+                            Some("session" | "composite_key" | "body_key") => case_parts(&case),
                             _ => StaticCredentials::Bearer(secret("jeton-essai")),
                         };
                         world

@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "enterprise_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "product_id": "6b97a38b-0043-41e0-afbd-3f083bdbc0d2",
+    "price_updates": [
+      {
+        "Value": 100.0,
+        "FirstTimeUnitStartUtc": "2024-03-01T23:00:00.000Z",
+        "LastTimeUnitStartUtc": "2024-03-03T23:00:00.000Z"
+      },
+      {
+        "Value": 200.0,
+        "FirstTimeUnitStartUtc": "2024-03-06T23:00:00.000Z",
+        "LastTimeUnitStartUtc": "2024-03-08T23:00:00.000Z"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/products/updatePrice",
+    "query": {},
+    "body_json": {
+      "EnterpriseId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "ProductId": "6b97a38b-0043-41e0-afbd-3f083bdbc0d2",
+      "PriceUpdates": [
+        {
+          "Value": 100.0,
+          "FirstTimeUnitStartUtc": "2024-03-01T23:00:00.000Z",
+          "LastTimeUnitStartUtc": "2024-03-03T23:00:00.000Z"
+        },
+        {
+          "Value": 200.0,
+          "FirstTimeUnitStartUtc": "2024-03-06T23:00:00.000Z",
+          "LastTimeUnitStartUtc": "2024-03-08T23:00:00.000Z"
+        }
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

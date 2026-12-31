@@ -1,0 +1,299 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "GET",
+      "path": "/v2/authentication/token",
+      "headers": {
+        "refreshtoken": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai",
+        "expiresIn": 82800
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/inventory/fixedPrices",
+    "query": {},
+    "headers": {
+      "token": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "type": "fixedPrice",
+      "count": 1,
+      "pages": {
+        "nextPageExists": true,
+        "nextPageLink": "example.com/api/example?page=2"
+      },
+      "data": [
+        {
+          "id": 1,
+          "roomId": 1,
+          "propertyId": 1,
+          "offerId": 1,
+          "firstNight": "2026-01-15",
+          "lastNight": "2026-01-15",
+          "name": "exemple",
+          "minNights": 1,
+          "maxNights": 1,
+          "minAdvance": 1,
+          "maxAdvance": 1,
+          "strategy": "default",
+          "restrictionStrategy": "stayThrough",
+          "bookingType": "default",
+          "allowEnquiry": false,
+          "allowMultiplier": false,
+          "pricesPerNights": 1,
+          "color": "exemple",
+          "roomPrice": 2,
+          "roomPriceEnable": false,
+          "roomPriceGuests": 1,
+          "1PersonPrice": 2,
+          "1PersonPriceEnable": false,
+          "2PersonPrice": 2,
+          "2PersonPriceEnable": false,
+          "extraPersonPrice": 2,
+          "extraPersonPriceEnable": false,
+          "extraChildPrice": 2,
+          "allowAloneChildren": false,
+          "extraChildPriceEnable": false,
+          "channelManagement": "notUsed",
+          "exportPrice": 2,
+          "agentCodes": [
+            "exemple"
+          ],
+          "allowedDays": {
+            "mon": false,
+            "tue": false,
+            "wed": false,
+            "thu": false,
+            "fri": false,
+            "sat": false,
+            "sun": false
+          },
+          "checkInDays": {
+            "mon": false,
+            "tue": false,
+            "wed": false,
+            "thu": false,
+            "fri": false,
+            "sat": false,
+            "sun": false
+          },
+          "checkOutDays": {
+            "mon": false,
+            "tue": false,
+            "wed": false,
+            "thu": false,
+            "fri": false,
+            "sat": false,
+            "sun": false
+          },
+          "discounts": [
+            {}
+          ],
+          "refererDiscounts": [
+            {}
+          ],
+          "upsellItems": [
+            {}
+          ],
+          "voucherCodes": [
+            {}
+          ],
+          "bookingPage": {
+            "direct": false,
+            "agent": false
+          },
+          "channels": {
+            "agoda": {},
+            "airbnb": {},
+            "atraveode": {},
+            "bedandbreakfasteu": {},
+            "bedandbreakfastnl": {},
+            "bookeasycomau": {},
+            "booking": {},
+            "bookitconz": {},
+            "despegar": {},
+            "edreamsodigeo": {},
+            "expedia": {},
+            "feratel": {},
+            "flipkey": {},
+            "goibibo": {},
+            "guestlinkcouk": {},
+            "hometogo": {},
+            "hostelinternational": {},
+            "hostelsclub": {},
+            "hostelworld": {},
+            "hotelbeds": {},
+            "hrs": {},
+            "jomres": {},
+            "lastminute": {},
+            "marriott": {},
+            "ostrovokru": {},
+            "ota": {},
+            "reserva": {},
+            "tablethotels": {},
+            "tiket": {},
+            "tomastravel": {},
+            "traumferienwohnungen": {},
+            "traveloka": {},
+            "travia": {},
+            "tripadvisorrentals": {},
+            "vacationstay": {},
+            "vrbo": {},
+            "webroomsconz": {}
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "fixed_prices": [
+      {
+        "id": 1,
+        "roomId": 1,
+        "propertyId": 1,
+        "offerId": 1,
+        "firstNight": "2026-01-15",
+        "lastNight": "2026-01-15",
+        "name": "exemple",
+        "minNights": 1,
+        "maxNights": 1,
+        "minAdvance": 1,
+        "maxAdvance": 1,
+        "strategy": "default",
+        "restrictionStrategy": "stayThrough",
+        "bookingType": "default",
+        "allowEnquiry": false,
+        "allowMultiplier": false,
+        "pricesPerNights": 1,
+        "color": "exemple",
+        "roomPrice": 2,
+        "roomPriceEnable": false,
+        "roomPriceGuests": 1,
+        "1PersonPrice": 2,
+        "1PersonPriceEnable": false,
+        "2PersonPrice": 2,
+        "2PersonPriceEnable": false,
+        "extraPersonPrice": 2,
+        "extraPersonPriceEnable": false,
+        "extraChildPrice": 2,
+        "allowAloneChildren": false,
+        "extraChildPriceEnable": false,
+        "channelManagement": "notUsed",
+        "exportPrice": 2,
+        "agentCodes": [
+          "exemple"
+        ],
+        "allowedDays": {
+          "mon": false,
+          "tue": false,
+          "wed": false,
+          "thu": false,
+          "fri": false,
+          "sat": false,
+          "sun": false
+        },
+        "checkInDays": {
+          "mon": false,
+          "tue": false,
+          "wed": false,
+          "thu": false,
+          "fri": false,
+          "sat": false,
+          "sun": false
+        },
+        "checkOutDays": {
+          "mon": false,
+          "tue": false,
+          "wed": false,
+          "thu": false,
+          "fri": false,
+          "sat": false,
+          "sun": false
+        },
+        "discounts": [
+          {}
+        ],
+        "refererDiscounts": [
+          {}
+        ],
+        "upsellItems": [
+          {}
+        ],
+        "voucherCodes": [
+          {}
+        ],
+        "bookingPage": {
+          "direct": false,
+          "agent": false
+        },
+        "channels": {
+          "agoda": {},
+          "airbnb": {},
+          "atraveode": {},
+          "bedandbreakfasteu": {},
+          "bedandbreakfastnl": {},
+          "bookeasycomau": {},
+          "booking": {},
+          "bookitconz": {},
+          "despegar": {},
+          "edreamsodigeo": {},
+          "expedia": {},
+          "feratel": {},
+          "flipkey": {},
+          "goibibo": {},
+          "guestlinkcouk": {},
+          "hometogo": {},
+          "hostelinternational": {},
+          "hostelsclub": {},
+          "hostelworld": {},
+          "hotelbeds": {},
+          "hrs": {},
+          "jomres": {},
+          "lastminute": {},
+          "marriott": {},
+          "ostrovokru": {},
+          "ota": {},
+          "reserva": {},
+          "tablethotels": {},
+          "tiket": {},
+          "tomastravel": {},
+          "traumferienwohnungen": {},
+          "traveloka": {},
+          "travia": {},
+          "tripadvisorrentals": {},
+          "vacationstay": {},
+          "vrbo": {},
+          "webroomsconz": {}
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

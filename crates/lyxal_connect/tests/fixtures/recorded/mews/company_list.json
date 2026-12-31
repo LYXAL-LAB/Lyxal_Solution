@@ -1,0 +1,240 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 10
+    },
+    "chain_ids": [
+      "1df21f06-0cfc-4960-9c58-a3bf1261663e",
+      "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+    ],
+    "created_utc": {
+      "StartUtc": "2019-12-05T00:00:00Z",
+      "EndUtc": "2019-12-10T00:00:00Z"
+    },
+    "updated_utc": {
+      "StartUtc": "2019-12-10T00:00:00Z",
+      "EndUtc": "2019-12-17T00:00:00Z"
+    },
+    "ids": [
+      "3ed9e2f3-4bba-4df6-8d41-ab1b009b6425",
+      "8a98965a-7c03-48a1-a28c-ab1b009b53c8"
+    ],
+    "external_identifiers": [
+      "12345",
+      "4312343"
+    ],
+    "names": [
+      "AC Company"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/companies/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 10
+      },
+      "ChainIds": [
+        "1df21f06-0cfc-4960-9c58-a3bf1261663e",
+        "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+      ],
+      "CreatedUtc": {
+        "StartUtc": "2019-12-05T00:00:00Z",
+        "EndUtc": "2019-12-10T00:00:00Z"
+      },
+      "UpdatedUtc": {
+        "StartUtc": "2019-12-10T00:00:00Z",
+        "EndUtc": "2019-12-17T00:00:00Z"
+      },
+      "Ids": [
+        "3ed9e2f3-4bba-4df6-8d41-ab1b009b6425",
+        "8a98965a-7c03-48a1-a28c-ab1b009b53c8"
+      ],
+      "ExternalIdentifiers": [
+        "12345",
+        "4312343"
+      ],
+      "Names": [
+        "AC Company"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Companies": [
+        {
+          "Id": "a58ff7cb-77e3-495a-bd61-aecf00a3f19d",
+          "ChainId": "1df21f06-0cfc-4960-9c58-a3bf1261663e",
+          "Name": "Sample Company 1",
+          "IsActive": true,
+          "Number": 11,
+          "Identifier": null,
+          "TaxIdentifier": null,
+          "AdditionalTaxIdentifier": null,
+          "ElectronicInvoiceIdentifier": null,
+          "InvoiceDueInterval": "P2DT23H",
+          "AccountingCode": null,
+          "MotherCompanyId": null,
+          "CreatedUtc": "2022-07-11T09:56:54Z",
+          "UpdatedUtc": "2022-07-11T09:56:54Z",
+          "AddressId": "bab7441c-4b82-43bc-8001-ab0400a346ec",
+          "BillingCode": null,
+          "Iata": "PAO",
+          "Telephone": "111-222-333",
+          "InvoicingEmail": "sample1@mews.com",
+          "ContacPerson": "Sample Person 1",
+          "Contact": "Contact Info 1",
+          "Notes": "Note 1",
+          "Options": {
+            "Invoiceable": true,
+            "AddFeesToInvoices": true
+          },
+          "Department": "Sales",
+          "DunsNumber": "123456789",
+          "CreditRating": {
+            "Basic": "PaymentRequiredUpfront"
+          },
+          "ReferenceIdentifier": "da34b396-77e3-495a-bd61-aecf00a3f19d",
+          "WebsiteUrl": "https://www.mewssystems.com",
+          "ExternalIdentifier": "company0001"
+        },
+        {
+          "Id": "da34b396-41f7-47f6-8847-aecf00a3f19e",
+          "ChainId": "5fcd1933-22f2-40b9-84da-7db04cbecec2",
+          "Name": "Sample Company 2",
+          "IsActive": true,
+          "Number": 12,
+          "Identifier": null,
+          "TaxIdentifier": null,
+          "AdditionalTaxIdentifier": null,
+          "ElectronicInvoiceIdentifier": null,
+          "InvoiceDueInterval": "P2DT23H",
+          "AccountingCode": null,
+          "MotherCompanyId": null,
+          "CreatedUtc": "2022-07-11T09:56:54Z",
+          "UpdatedUtc": "2022-07-11T09:56:54Z",
+          "AddressId": null,
+          "BillingCode": null,
+          "Iata": "PAO",
+          "Telephone": "111-222-333",
+          "InvoicingEmail": "sample2@mews.com",
+          "ContacPerson": "Sample Person 2",
+          "Contact": "Contact Info 2",
+          "Notes": "Note 2",
+          "Options": {
+            "Invoiceable": true,
+            "AddFeesToInvoices": false
+          },
+          "Department": "Accounting",
+          "DunsNumber": "987654321",
+          "CreditRating": {
+            "Basic": "CreditOk"
+          },
+          "ReferenceIdentifier": "a58ff7cb-77e3-495a-bd61-aecf00a3f19d",
+          "WebsiteUrl": "https://www.mews.com",
+          "ExternalIdentifier": "company0002"
+        }
+      ],
+      "Cursor": "da34b396-41f7-47f6-8847-aecf00a3f19e"
+    }
+  },
+  "output": {
+    "Companies": [
+      {
+        "Id": "a58ff7cb-77e3-495a-bd61-aecf00a3f19d",
+        "ChainId": "1df21f06-0cfc-4960-9c58-a3bf1261663e",
+        "Name": "Sample Company 1",
+        "IsActive": true,
+        "Number": 11,
+        "Identifier": null,
+        "TaxIdentifier": null,
+        "AdditionalTaxIdentifier": null,
+        "ElectronicInvoiceIdentifier": null,
+        "InvoiceDueInterval": "P2DT23H",
+        "AccountingCode": null,
+        "MotherCompanyId": null,
+        "CreatedUtc": "2022-07-11T09:56:54Z",
+        "UpdatedUtc": "2022-07-11T09:56:54Z",
+        "AddressId": "bab7441c-4b82-43bc-8001-ab0400a346ec",
+        "BillingCode": null,
+        "Iata": "PAO",
+        "Telephone": "111-222-333",
+        "InvoicingEmail": "sample1@mews.com",
+        "ContacPerson": "Sample Person 1",
+        "Contact": "Contact Info 1",
+        "Notes": "Note 1",
+        "Options": {
+          "Invoiceable": true,
+          "AddFeesToInvoices": true
+        },
+        "Department": "Sales",
+        "DunsNumber": "123456789",
+        "CreditRating": {
+          "Basic": "PaymentRequiredUpfront"
+        },
+        "ReferenceIdentifier": "da34b396-77e3-495a-bd61-aecf00a3f19d",
+        "WebsiteUrl": "https://www.mewssystems.com",
+        "ExternalIdentifier": "company0001"
+      },
+      {
+        "Id": "da34b396-41f7-47f6-8847-aecf00a3f19e",
+        "ChainId": "5fcd1933-22f2-40b9-84da-7db04cbecec2",
+        "Name": "Sample Company 2",
+        "IsActive": true,
+        "Number": 12,
+        "Identifier": null,
+        "TaxIdentifier": null,
+        "AdditionalTaxIdentifier": null,
+        "ElectronicInvoiceIdentifier": null,
+        "InvoiceDueInterval": "P2DT23H",
+        "AccountingCode": null,
+        "MotherCompanyId": null,
+        "CreatedUtc": "2022-07-11T09:56:54Z",
+        "UpdatedUtc": "2022-07-11T09:56:54Z",
+        "AddressId": null,
+        "BillingCode": null,
+        "Iata": "PAO",
+        "Telephone": "111-222-333",
+        "InvoicingEmail": "sample2@mews.com",
+        "ContacPerson": "Sample Person 2",
+        "Contact": "Contact Info 2",
+        "Notes": "Note 2",
+        "Options": {
+          "Invoiceable": true,
+          "AddFeesToInvoices": false
+        },
+        "Department": "Accounting",
+        "DunsNumber": "987654321",
+        "CreditRating": {
+          "Basic": "CreditOk"
+        },
+        "ReferenceIdentifier": "a58ff7cb-77e3-495a-bd61-aecf00a3f19d",
+        "WebsiteUrl": "https://www.mews.com",
+        "ExternalIdentifier": "company0002"
+      }
+    ],
+    "Cursor": "da34b396-41f7-47f6-8847-aecf00a3f19e"
+  }
+}

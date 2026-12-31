@@ -1,0 +1,92 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "listing_id": "62d7d58327dba40034e9670e",
+    "skip": 1,
+    "limit": 10,
+    "sort": "name",
+    "channel_id": "bookingCom"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/rm-rate-plans-ext/rate-plans/listing/62d7d58327dba40034e9670e",
+    "query": {
+      "skip": "1",
+      "limit": "10",
+      "sort": "name",
+      "channelId": "bookingCom"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "listingId": "exemple",
+      "ratePlans": [
+        {
+          "_id": "5fae51c4fdff570029b147e8",
+          "accountId": "5213a2d206112710005d96ff",
+          "type": "independent",
+          "name": "My rate plan",
+          "description": "My rate plan description",
+          "cancellationPolicy": "firm",
+          "cancellationFee": 50,
+          "mealPlans": [
+            "all_inclusive"
+          ],
+          "availabilityRules": {
+            "advanceNotice": 10,
+            "bookingWindow": 20
+          },
+          "pricingModel": "nightly_rate",
+          "channelSync": [
+            "bookingCom"
+          ],
+          "active": true,
+          "createdAt": "2023-12-01T04:09:27.335Z",
+          "updatedAt": "2023-12-01T04:09:27.335Z"
+        }
+      ],
+      "requestId": "exemple",
+      "count": 2,
+      "limit": 2,
+      "skip": 2
+    }
+  },
+  "output": {
+    "rate_plans": [
+      {
+        "_id": "5fae51c4fdff570029b147e8",
+        "accountId": "5213a2d206112710005d96ff",
+        "type": "independent",
+        "name": "My rate plan",
+        "description": "My rate plan description",
+        "cancellationPolicy": "firm",
+        "cancellationFee": 50,
+        "mealPlans": [
+          "all_inclusive"
+        ],
+        "availabilityRules": {
+          "advanceNotice": 10,
+          "bookingWindow": 20
+        },
+        "pricingModel": "nightly_rate",
+        "channelSync": [
+          "bookingCom"
+        ],
+        "active": true,
+        "createdAt": "2023-12-01T04:09:27.335Z",
+        "updatedAt": "2023-12-01T04:09:27.335Z"
+      }
+    ]
+  },
+  "next": {
+    "skip": 2
+  }
+}

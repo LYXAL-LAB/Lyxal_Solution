@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "customer_id": "35d4b117-4e60-44a3-9580-c582117eff98",
+    "amount": {
+      "Currency": "GBP",
+      "GrossValue": 100,
+      "TaxCodes": [
+        "UK-S"
+      ]
+    },
+    "method": "Ideal",
+    "redirect_url": "https://mews.com",
+    "data": {
+      "Discriminator": "Ideal"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/payments/addAlternative",
+    "query": {},
+    "body_json": {
+      "CustomerId": "35d4b117-4e60-44a3-9580-c582117eff98",
+      "Amount": {
+        "Currency": "GBP",
+        "GrossValue": 100,
+        "TaxCodes": [
+          "UK-S"
+        ]
+      },
+      "Method": "Ideal",
+      "RedirectUrl": "https://mews.com",
+      "Data": {
+        "Discriminator": "Ideal"
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "PaymentId": "3ae3976f-8f22-4936-a4e8-abf800bd7278",
+      "NextAction": {
+        "Discriminator": "RedirectToUrl",
+        "Value": "https://sample-payment-gateway.com/redirect/authenticate/unFR1tjshd9OGDaSSyCeVEbO"
+      }
+    }
+  },
+  "output": {
+    "PaymentId": "3ae3976f-8f22-4936-a4e8-abf800bd7278",
+    "NextAction": {
+      "Discriminator": "RedirectToUrl",
+      "Value": "https://sample-payment-gateway.com/redirect/authenticate/unFR1tjshd9OGDaSSyCeVEbO"
+    }
+  }
+}

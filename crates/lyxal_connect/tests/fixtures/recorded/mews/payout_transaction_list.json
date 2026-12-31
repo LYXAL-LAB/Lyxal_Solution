@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "limitation": {
+      "Count": 100
+    },
+    "enterprise_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+    ],
+    "payout_ids": [
+      "a1b2c3d4-0000-4a00-8a00-000000000001"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/payoutTransactions/getAll",
+    "query": {},
+    "body_json": {
+      "Limitation": {
+        "Count": 100
+      },
+      "EnterpriseIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "4d0201db-36f5-428b-8d11-4f0a65e960cc"
+      ],
+      "PayoutIds": [
+        "a1b2c3d4-0000-4a00-8a00-000000000001"
+      ],
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "PayoutTransactions": [
+        {
+          "Id": "a1b2c3d4-0000-4a00-8a00-000000000002",
+          "PayoutId": "a1b2c3d4-0000-4a00-8a00-000000000001",
+          "Type": "Charge",
+          "Amount": {
+            "Currency": "EUR",
+            "Value": 1312.5
+          },
+          "PaymentId": "f6313945-94c1-4e27-b402-031c2a8c989f",
+          "InvoiceReferences": [
+            "INV-2023-0042"
+          ],
+          "CreatedUtc": "2023-08-14T10:15:00Z"
+        }
+      ],
+      "Cursor": null
+    }
+  },
+  "output": {
+    "PayoutTransactions": [
+      {
+        "Id": "a1b2c3d4-0000-4a00-8a00-000000000002",
+        "PayoutId": "a1b2c3d4-0000-4a00-8a00-000000000001",
+        "Type": "Charge",
+        "Amount": {
+          "Currency": "EUR",
+          "Value": 1312.5
+        },
+        "PaymentId": "f6313945-94c1-4e27-b402-031c2a8c989f",
+        "InvoiceReferences": [
+          "INV-2023-0042"
+        ],
+        "CreatedUtc": "2023-08-14T10:15:00Z"
+      }
+    ],
+    "Cursor": null
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "connection": "static",
+  "auth_mode": "body_key",
+  "config": {
+    "environment": "demo"
+  },
+  "credentials": {
+    "parts": {
+      "client_token": "client-token-essai",
+      "access_token": "access-token-essai"
+    }
+  },
+  "input": {
+    "chain_ids": [
+      "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+    ],
+    "loyalty_program_ids": [
+      "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+      "da34b396-41f7-47f6-8847-aecf00a3f19e"
+    ],
+    "loyalty_tier_ids": [
+      "69eedfd2-6f25-42fc-b3c8-39df70f85e37",
+      "3cad97ef-5257-4ced-8599-8e6bbd33331f"
+    ],
+    "activity_states": [
+      "Active"
+    ],
+    "updated_utc": {
+      "StartUtc": "2022-10-10T00:00:00Z",
+      "EndUtc": "2022-10-17T00:00:00Z"
+    },
+    "limitation": {
+      "Count": 100
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/connector/v1/loyaltyTiers/getAll",
+    "query": {},
+    "body_json": {
+      "ChainIds": [
+        "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "5fcd1933-22f2-40b9-84da-7db04cbecec2"
+      ],
+      "LoyaltyProgramIds": [
+        "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+        "da34b396-41f7-47f6-8847-aecf00a3f19e"
+      ],
+      "LoyaltyTierIds": [
+        "69eedfd2-6f25-42fc-b3c8-39df70f85e37",
+        "3cad97ef-5257-4ced-8599-8e6bbd33331f"
+      ],
+      "ActivityStates": [
+        "Active"
+      ],
+      "UpdatedUtc": {
+        "StartUtc": "2022-10-10T00:00:00Z",
+        "EndUtc": "2022-10-17T00:00:00Z"
+      },
+      "Limitation": {
+        "Count": 100
+      },
+      "Client": "Lyxal OS 1.0",
+      "ClientToken": "client-token-essai",
+      "AccessToken": "access-token-essai"
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "LoyaltyTiers": [
+        {
+          "Id": "69eedfd2-6f25-42fc-b3c8-39df70f85e37",
+          "LoyaltyProgramId": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+          "Name": "Platinum",
+          "Code": "P1",
+          "Ordering": 1
+        },
+        {
+          "Id": "3cad97ef-5257-4ced-8599-8e6bbd33331f",
+          "LoyaltyProgramId": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+          "Name": "Silver",
+          "Code": "S1",
+          "Ordering": 2
+        }
+      ],
+      "Cursor": "3cad97ef-5257-4ced-8599-8e6bbd33331f"
+    }
+  },
+  "output": {
+    "LoyaltyTiers": [
+      {
+        "Id": "69eedfd2-6f25-42fc-b3c8-39df70f85e37",
+        "LoyaltyProgramId": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+        "Name": "Platinum",
+        "Code": "P1",
+        "Ordering": 1
+      },
+      {
+        "Id": "3cad97ef-5257-4ced-8599-8e6bbd33331f",
+        "LoyaltyProgramId": "f701dafb-5765-4cf4-b1dd-1f602a740ae5",
+        "Name": "Silver",
+        "Code": "S1",
+        "Ordering": 2
+      }
+    ],
+    "Cursor": "3cad97ef-5257-4ced-8599-8e6bbd33331f"
+  }
+}

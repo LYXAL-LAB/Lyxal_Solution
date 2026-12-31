@@ -1,0 +1,105 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "listing_id": "5f8d0d55b54764421b7156c9",
+    "should_update_sub_units": false,
+    "channel_configurations": [
+      {
+        "channel": "airbnb2"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/basic-fees/listings/5f8d0d55b54764421b7156c9",
+    "query": {
+      "shouldUpdateSubUnits": "false"
+    },
+    "body_json": {
+      "channelConfigurations": [
+        {
+          "channel": "airbnb2"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "listingId": "5f8d0d55b54764421b7156c9",
+      "accountId": "5f8d0d55b54764421b7156c8",
+      "cleaningFee": {
+        "value": {
+          "_id": "5f8d0d55b54764421b7156c9",
+          "multiplier": "PER_STAY",
+          "formula": 100,
+          "valueType": "FIXED"
+        },
+        "occupantTypes": [
+          "guest",
+          "owner"
+        ],
+        "lastUpdated": "2026-01-15T10:00:00Z"
+      },
+      "channelConfigurations": [
+        {
+          "cleaningFee": {
+            "value": {
+              "multiplier": "PER_STAY",
+              "formula": 100,
+              "valueType": "FIXED"
+            },
+            "occupantTypes": [
+              "guest",
+              "owner"
+            ],
+            "lastUpdated": "2026-01-15T10:00:00Z"
+          },
+          "channel": "airbnb2"
+        }
+      ]
+    }
+  },
+  "output": {
+    "listingId": "5f8d0d55b54764421b7156c9",
+    "accountId": "5f8d0d55b54764421b7156c8",
+    "cleaningFee": {
+      "value": {
+        "_id": "5f8d0d55b54764421b7156c9",
+        "multiplier": "PER_STAY",
+        "formula": 100,
+        "valueType": "FIXED"
+      },
+      "occupantTypes": [
+        "guest",
+        "owner"
+      ],
+      "lastUpdated": "2026-01-15T10:00:00Z"
+    },
+    "channelConfigurations": [
+      {
+        "cleaningFee": {
+          "value": {
+            "multiplier": "PER_STAY",
+            "formula": 100,
+            "valueType": "FIXED"
+          },
+          "occupantTypes": [
+            "guest",
+            "owner"
+          ],
+          "lastUpdated": "2026-01-15T10:00:00Z"
+        },
+        "channel": "airbnb2"
+      }
+    ]
+  }
+}

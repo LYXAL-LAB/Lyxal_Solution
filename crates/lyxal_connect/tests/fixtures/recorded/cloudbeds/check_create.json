@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "x_property_id": "1,2,3",
+    "body": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/folio/v1/checks",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "x-api-key": "cle-essai",
+      "x-property-id": "1,2,3",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "checkNumber": "2047",
+        "checkId": "CHK-9911283",
+        "items": [
+          {
+            "externalLineId": "ABC8903421"
+          }
+        ],
+        "notice": "Duplicate Idempotency-Key — returning original posting."
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "data": {
+      "checkNumber": "2047",
+      "checkId": "CHK-9911283",
+      "items": [
+        {
+          "externalLineId": "ABC8903421"
+        }
+      ],
+      "notice": "Duplicate Idempotency-Key — returning original posting."
+    },
+    "success": true
+  }
+}

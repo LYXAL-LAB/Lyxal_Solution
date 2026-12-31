@@ -480,7 +480,7 @@ async fn oauth_callback(
 }
 
 /// Identifiants saisis : `{ api_key }`, `{ username, password }`, `{ token }`, `{ parts }`
-/// (clé composée, jeton de session ou parties jointes au jeton d'une connexion d'application :
+/// (clé composée, champs secrets du corps, jeton de session ou parties jointes au jeton d'une connexion d'application :
 /// une valeur par partie déclarée) ou `{ access_key_id, secret_access_key,
 /// session_token }` (clé d'accès AWS) selon le moyen `auth_mode`.
 fn credentials(
@@ -492,7 +492,7 @@ fn credentials(
     };
     if matches!(
         auth_mode,
-        "composite_key" | "session" | "oauth2_client_credentials"
+        "composite_key" | "body_key" | "session" | "oauth2_client_credentials"
     ) {
         return Ok(StaticCredentials::Composite(credential_parts(fields)?));
     }

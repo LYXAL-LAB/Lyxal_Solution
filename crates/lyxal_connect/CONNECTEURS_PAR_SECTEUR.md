@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P9 à P24 ; P1 à P8 sont livrés, Digiforma excepté) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P10 à P24 ; P1 à P9 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -418,8 +418,8 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 **Métiers** : hôtels, campings, locations, offices de tourisme, agences de voyages, activités.
 
-- **Planifiés** : Mews, Cloudbeds, Guesty, Smoobu, Beds24, Hostaway (P9).
-- **Livrés utiles** : le socle seulement. **C'est le secteur le moins servi aujourd'hui avec la restauration.**
+- **Livrés utiles** : `mews`, `cloudbeds`, `guesty`, `hostaway`, `beds24` et le socle.
+- **Planifié** : Smoobu (signature propre de chaque requête, à décider par le CTO).
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -434,7 +434,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 | Accès à demander | Métier, usage | Constat |
 |---|---|---|
-| **Booking.com** (connectivité), **Airbnb**, **Expedia** | Première source de réservations [S] | [V] documentations publiques, mais usage réservé aux partenaires agréés. À passer par Apaleo, Mews ou Smoobu en attendant |
+| **Booking.com** (connectivité), **Airbnb**, **Expedia** | Première source de réservations [S] | [V] documentations publiques, mais usage réservé aux partenaires agréés. À passer par Mews, Cloudbeds, Guesty, Hostaway ou Beds24 en attendant |
 | **D-Edge, Amenitiz, Medialog, Thaïs PMS, Septeo Hospitality** | Logiciels d'hôtel français ; aucun chiffre trouvé | [V] sites ouverts, pas de documentation publique |
 | **eSeason, Inaxel, Secureholiday (Ctoutvert)** | **Campings** ; aucun chiffre trouvé | [V] sites ouverts, pas de documentation ; aucun service de camping n'a pu être vérifié |
 | Oracle OPERA Cloud | Hôtels de chaîne | [V] fichiers de description publics sur le dépôt d'Oracle ; environnement chez le client |
@@ -442,7 +442,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 - **Données publiques** : classement des hébergements d'Atout France ([V] site ouvert, connexion demandée), OpenAgenda (§25).
 - **Logiciels libres** : QloApps (hôtel, bâti sur PrestaShop).
-- **Ordre** : P9 → Apaleo → DATAtourisme → demandes camping.
+- **Ordre** : Apaleo → DATAtourisme → demandes camping.
 
 ## 13. I — Restauration
 
@@ -911,7 +911,7 @@ L'ordre est un **jugement** fondé sur trois critères : ce qui est faisable **s
 | 7 | **Déchets et eau** (§7) | Usage obligatoire [S], API d'État documentée | Trackdéchets |
 | 8 | **Collectivités et associations** (§21, §27) | API d'État ouvertes ; Aides-territoires sert les deux | Démarche Numérique, Aides-territoires, Paheko |
 | 9 | **Agriculture** (§3) | Cinq services lisibles sans accord ; Isagri, le plus important, demande un partenariat | Weenat, Sencrop, Baqio, Agence Bio, Hub'Eau ; demande Isagri |
-| 10 | **Hôtellerie et tourisme** (§12) | P9 d'abord ; les hôtels français restent fermés | P9, Apaleo, DATAtourisme |
+| 10 | **Hôtellerie et tourisme** (§12) | P9 livré ; les hôtels français restent fermés | Apaleo, DATAtourisme |
 | 11 | **Transport** (§11) | P6 (livré) et P11 couvrent l'essentiel | Demande Mobilic, Stuart |
 | 12 | **Automobile** (§10) | Location et données publiques faisables ; garages et cote fermés | Fleetee, transport.data.gouv.fr ; demandes Leboncoin Auto, DARVA, logiciels de garage |
 | 13 | **BTP** (§8) | Procore et données publiques livrés ; le reste dépend d'accords | Accès éditeurs |
