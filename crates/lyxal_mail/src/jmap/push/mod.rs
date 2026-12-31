@@ -18,7 +18,6 @@ use std::sync::{Arc, PoisonError, Weak};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use futures::future::BoxFuture;
 use lyxal_mail_proto::jmap::core::error::MethodError;
 pub use lyxal_mail_proto::jmap::core::push::{
     ping_event, state_event, EventSourceParameters, PushTypes, StateChange,
@@ -26,6 +25,7 @@ pub use lyxal_mail_proto::jmap::core::push::{
 use lyxal_mail_proto::jmap::core::types::Id;
 use lyxal_surreal::{SurrealPool, ToSql};
 use tokio::sync::{Mutex, Semaphore};
+use tokio::task::{JoinError, JoinSet};
 use tokio::time::Instant;
 
 use super::error::method_error;
@@ -153,7 +153,10 @@ pub struct Follower {
     person: Arc<dyn Person>,
     /// Contrôle partagé avec les autres connexions de la même session.
     shared: Arc<SharedCheck>,
-    checking: Option<BoxFuture<'static, Check>>,
+    /// Contrôle en cours, un au plus. Il avance seul : gardé par une connexion que son client ne lit
+    /// plus, il retiendrait ceux de la même session et sa place parmi [`CHECKS_AT_ONCE`]. Abandonné
+    /// avec la connexion.
+    checking: JoinSet<Check>,
     next_check: Instant,
     /// Une confirmation partagée d'avant cet instant ne suffit pas.
     since: Instant,
@@ -203,7 +206,7 @@ impl MailJmap {
             last_sent: None,
             shared: self.0.checks.of(person.session(), name),
             person,
-            checking: None,
+            checking: JoinSet::new(),
             next_check: now + interval.mul_f64(fastrand::f64()),
             since: now,
             confirmed: now,
@@ -301,21 +304,20 @@ impl Follower {
                 }
             }
             tokio::select! {
-                check = finished(&mut self.checking) => {
-                    self.checking = None;
-                    if let Some(event) = self.checked(check) {
+                Some(check) = self.checking.join_next() => {
+                    if let Some(event) = self.checked(ended(check)) {
                         return event;
                     }
                 }
-                () = tokio::time::sleep_until(self.next_check), if self.checking.is_none() => {
+                () = tokio::time::sleep_until(self.next_check), if self.checking.is_empty() => {
                     self.next_check = Instant::now() + self.interval();
-                    self.checking = Some(Box::pin(check(
+                    self.checking.spawn(check(
                         self.mail.clone(),
                         self.person(),
                         self.record.clone(),
                         self.shared.clone(),
                         self.since,
-                    )));
+                    ));
                 }
                 () = until(self.due.map(|(_, at)| at)) => {}
                 () = self.subscription.changed() => {}
@@ -396,12 +398,12 @@ async fn check(
     check.unwrap_or(Check::Unavailable)
 }
 
-/// Fin du contrôle en cours ; jamais sans contrôle.
-async fn finished<T>(checking: &mut Option<BoxFuture<'static, T>>) -> T {
-    match checking {
-        Some(checking) => checking.await,
-        None => std::future::pending().await,
-    }
+/// Issue d'un contrôle fini. Interrompu, il n'a rien confirmé.
+fn ended(check: Result<Check, JoinError>) -> Check {
+    check.unwrap_or_else(|error| {
+        tracing::error!(%error, "JMAP : contrôle des droits interrompu");
+        Check::Unavailable
+    })
 }
 
 /// Attend `at` ; toujours sans instant.

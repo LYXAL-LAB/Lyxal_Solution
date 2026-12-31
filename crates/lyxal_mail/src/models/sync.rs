@@ -146,7 +146,7 @@ pub struct ChangeStates {
 
 impl ChangeStates {
     /// Numéros de chaque compte trouvé, par `mail_account:<clé>`.
-    pub fn by_account(self) -> HashMap<String, (AccountChange, Option<ObjectChange>)> {
+    pub(crate) fn by_account(self) -> HashMap<String, (AccountChange, Option<ObjectChange>)> {
         let mut found: HashMap<_, _> = self
             .accounts
             .into_iter()

@@ -2302,6 +2302,12 @@ message. Types : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `Ema
   manque une, et une fois après sa réouverture, le worker relit les seuls comptes suivis, par lots de
   500, toutes les 30 s. Sonde « dégradé » après une minute ; connexions fermées après 5 minutes sans
   requête ni relecture. La veille d'IMAP garde son propre repli.
+* **Écriture déjà en cours à l'ouverture** : validée après la première relecture, elle échapperait à la
+  requête comme à la relecture. Une seconde relecture suit donc chaque ouverture, 30 s plus tard, et
+  réveille aussi les sessions IMAP.
+
+**Identifiant de requête du WebSocket** : 256 octets au plus. Il revient dans chaque réponse ; plus long, la
+requête est refusée (`notRequest`) sans le répéter.
 
 **Pas de navigateur.** Un en-tête `Origin` est refusé sur le WebSocket (décision J3) : un navigateur
 l'envoie toujours, et enverrait le mot de passe gardé pour ce nom depuis la page de n'importe quel site.
