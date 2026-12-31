@@ -1,0 +1,29 @@
+{
+  "operations": [
+    {
+      "id": "agent_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les agents",
+        "en": "Retrieve the agents list"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "public",
+          "agents",
+          "list"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

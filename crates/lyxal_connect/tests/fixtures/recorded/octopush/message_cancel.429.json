@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "channel": "sms",
+    "ticket_number": "exemple"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/v1/public/multi-channel/cancel",
+    "query": {},
+    "body_json": {
+      "channel": "sms",
+      "ticket_number": "exemple"
+    },
+    "headers": {
+      "api-login": "login-essai",
+      "api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}
