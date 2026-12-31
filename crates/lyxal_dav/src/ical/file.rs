@@ -101,7 +101,7 @@ impl CalendarFile {
                         inside = true;
                     } else if !inside {
                         return Err(DavFormatError::NotCalendar);
-                    } else if let Some(open) = open.as_mut().filter(|_| !starts_an_object(&kind)) {
+                    } else if let Some(open) = open.as_mut().filter(|_| !kind.starts_an_object()) {
                         open.depth += 1;
                     } else {
                         // L'élément précédent n'a pas de fin : il sera refusé, pas celui-ci
@@ -121,7 +121,9 @@ impl CalendarFile {
                         inside = false;
                     } else if let Some(one) = &mut open {
                         one.depth -= 1;
-                        if one.depth == 0 || one.kind == kind {
+                        // Un élément ne contient pas son semblable : ce qu'il contient n'a pas de fin
+                        let ended = one.kind == kind && kind.starts_an_object();
+                        if one.depth == 0 || ended {
                             scan.close(open.take(), range.end)?;
                         }
                     }
@@ -267,18 +269,6 @@ impl Scan {
             _ => root.header.push(range),
         }
     }
-}
-
-/// Ces composants ne sont jamais dans un autre.
-fn starts_an_object(kind: &ComponentKind) -> bool {
-    matches!(
-        kind,
-        ComponentKind::VEvent
-            | ComponentKind::VTodo
-            | ComponentKind::VJournal
-            | ComponentKind::VFreeBusy
-            | ComponentKind::VTimeZone
-    )
 }
 
 /// Valeur de la ligne si c'est la propriété `name`.
