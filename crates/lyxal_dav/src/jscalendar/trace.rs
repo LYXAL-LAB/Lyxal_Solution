@@ -3,6 +3,7 @@
 //! D'où vient, dans le texte, ce que dit un objet : c'est là que l'écriture le change.
 
 use crate::{ical::ComponentId, text::LineId};
+use jiff::civil::DateTime;
 use std::collections::HashMap;
 
 /// Lignes d'un composant.
@@ -34,6 +35,8 @@ pub(super) struct SeriesTrace {
     /// Dates de `EXDATE` et de `RDATE` : clé, ligne et rang dans la ligne.
     pub excluded: Vec<(String, LineId, usize)>,
     pub added: Vec<(String, LineId, usize)>,
+    /// Date d'origine, à l'heure écrite, d'une exception reçue sans sa série.
+    pub origin: Option<DateTime>,
     /// Tous les composants de la série.
     pub all: Vec<ComponentId>,
 }

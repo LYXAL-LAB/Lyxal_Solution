@@ -33,7 +33,7 @@ use crate::{
     Budget, Parsed,
 };
 use kept::ICALENDAR;
-pub use occurrence::{EventOccurrence, EventOccurrences, RecurrenceKey};
+pub use occurrence::{restrict, EventOccurrence, EventOccurrences, RecurrenceKey};
 
 /// Événements d'un texte, vus en JSCalendar.
 #[derive(Clone)]
@@ -164,6 +164,11 @@ impl EventObject {
         let has = |name| self.object.contains_key(name);
         let repeats = has("recurrenceRule") || has("recurrenceOverrides") || self.fixed.is_some();
         repeats && !has("recurrenceId")
+    }
+
+    /// Date d'origine d'une exception reçue sans sa série, telle que l'écrit le texte.
+    pub fn instance(&self) -> Option<RecurrenceKey> {
+        self.trace.origin.map(RecurrenceKey::from)
     }
 
     /// Dates que l'objet ne montre pas toutes ; `None` si elles y sont.

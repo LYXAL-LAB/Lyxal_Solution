@@ -5,20 +5,21 @@
 
 use super::{
     dates::{self, UTC},
-    overrides::{patch, SERIES_ONLY},
+    overrides::{patch, size_of, SERIES_ONLY},
     write::wanted::{occurrence, restore_occurrence, Wanted, OVERRIDES},
     EventObject, EventView,
 };
 use crate::{
     civil,
-    json::{check_received, widened, ConvertError, JsonLimit, Object},
+    json::{check_received, widened, ConvertError, JsonLimit, JsonLimits, Object},
     recur::{at_origins, expand_dated, moment::Moment, Window, ZonedMoment},
     tz::{Zone, ZoneResolver},
     Budget,
 };
 use jiff::civil::DateTime;
-use serde_json::json;
+use serde_json::{json, Value};
 use std::{
+    borrow::Cow,
     collections::{HashMap, HashSet},
     fmt,
     str::FromStr,
@@ -235,7 +236,7 @@ impl EventView<'_> {
             };
             let mut one = event.object.clone();
             let limits = widened(self.options.limits, &event.object);
-            let said = said.map(std::borrow::Cow::Borrowed);
+            let said = said.map(Cow::Borrowed);
             occurrence(&mut one, &key, said, &limits)?;
             let start = &found.occurrence.start;
             if !one.contains_key("timeZone") && start.zone != Zone::Floating && own.is_none() {
@@ -262,6 +263,50 @@ impl EventView<'_> {
         }
         Ok(all)
     }
+}
+
+/// Ce qu'une personne voit d'un événement : `filter` réduit l'objet, puis chaque exception une fois
+/// entière, et les patchs disent ce qui reste. `filter` ne touche ni `start` ni ce qu'une exception
+/// ne peut pas changer.
+pub fn restrict(
+    object: &Object,
+    filter: impl Fn(&mut Object),
+    limits: &JsonLimits,
+    budget: &mut Budget,
+) -> Result<Object, ConvertError> {
+    let limits = &widened(limits, object);
+    let mut whole = object.clone();
+    let overrides = whole.remove(OVERRIDES);
+    let mut seen = whole.clone();
+    filter(&mut seen);
+    let Some(Value::Object(overrides)) = overrides else {
+        return Ok(seen);
+    };
+    // Une exception relit tout l'objet
+    let weight = u64::try_from(size_of(&whole) / 64).unwrap_or(u64::MAX);
+    let mut left = Object::new();
+    for (key, said) in overrides {
+        if !budget.spend(weight.saturating_add(1)) {
+            break;
+        }
+        let Some(said) = said
+            .as_object()
+            .filter(|said| !said.contains_key("excluded"))
+        else {
+            left.insert(key, said);
+            continue;
+        };
+        let mut one = whole.clone();
+        occurrence(&mut one, &key, Some(Cow::Borrowed(said)), limits)?;
+        filter(&mut one);
+        let mut base = seen.clone();
+        occurrence(&mut base, &key, None, limits)?;
+        let said = patch(&base, &one, limits.max_path_bytes, budget);
+        left.insert(key, said.into());
+    }
+    exhausted(budget)?;
+    seen.insert(OVERRIDES.into(), left.into());
+    Ok(seen)
 }
 
 impl EventObject {

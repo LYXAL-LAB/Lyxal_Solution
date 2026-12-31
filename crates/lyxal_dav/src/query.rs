@@ -1,11 +1,59 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Mots cherchés (RFC 9610 §3.3.1) : tous exigés, `"…"` ou `'…'` cherchés tels quels.
+//! Recherche dans des fiches dont le texte est chiffré : mots cherchés, et conditions que ce qui est
+//! en clair ne tranche pas toujours. Commun aux agendas et aux contacts.
 
 use std::fmt;
 use unicode_normalization::{char::is_combining_mark, UnicodeNormalization};
 
-/// Mots et expressions d'une recherche, sans casse ni accents. Un mot se trouve au milieu d'un autre.
+/// Conditions liées entre elles (RFC 8620 §5.5).
+#[derive(Debug, Clone)]
+pub enum Filter<C> {
+    /// Toutes ; vraie si elle est vide.
+    All(Vec<Filter<C>>),
+    /// Au moins une.
+    Any(Vec<Filter<C>>),
+    /// Aucune.
+    None(Vec<Filter<C>>),
+    /// Une condition.
+    Is(C),
+}
+
+impl<C> Filter<C> {
+    /// Réponse, d'après celle que `judge` donne à chaque condition : `None` s'il ne sait pas, et
+    /// que les autres ne suffisent pas.
+    pub fn judge(&self, judge: &mut impl FnMut(&C) -> Option<bool>) -> Option<bool> {
+        let mut any = |all: &[Self], wanted: bool| {
+            let mut unsure = false;
+            for one in all {
+                match one.judge(judge) {
+                    Some(answer) if answer == wanted => return Some(true),
+                    Some(_) => {}
+                    None => unsure = true,
+                }
+            }
+            (!unsure).then_some(false)
+        };
+        match self {
+            Self::All(all) => any(all, false).map(|refused| !refused),
+            Self::Any(all) => any(all, true),
+            Self::None(all) => any(all, true).map(|found| !found),
+            Self::Is(condition) => judge(condition),
+        }
+    }
+
+    /// Première condition que tout résultat remplit, parmi celles que `pick` reconnaît.
+    pub fn required<'f, T>(&'f self, pick: &impl Fn(&'f C) -> Option<T>) -> Option<T> {
+        match self {
+            Self::All(all) => all.iter().find_map(|one| one.required(pick)),
+            Self::Is(condition) => pick(condition),
+            Self::Any(_) | Self::None(_) => None,
+        }
+    }
+}
+
+/// Mots et expressions d'une recherche, sans casse ni accents : tous exigés, `"…"` ou `'…'`
+/// cherchés tels quels (RFC 9610 §3.3.1). Un mot se trouve au milieu d'un autre.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Words(Vec<String>);
 
@@ -36,14 +84,14 @@ impl Words {
     }
 
     /// Chacun est-il dans l'un de ces textes, déjà pliés ?
-    pub(super) fn are_in(&self, texts: &[String]) -> bool {
+    pub fn are_in(&self, texts: &[String]) -> bool {
         self.0
             .iter()
             .all(|word| texts.iter().any(|text| text.contains(word)))
     }
 
     /// De même, pour les seuls mots qui ont un `@`.
-    pub(super) fn addresses_are_in(&self, texts: &[String]) -> bool {
+    pub fn addresses_are_in(&self, texts: &[String]) -> bool {
         let mut addresses = self.0.iter().filter(|word| word.contains('@'));
         addresses.all(|word| texts.iter().any(|text| text.contains(word)))
     }
@@ -64,7 +112,7 @@ fn phrase(text: &str, quote: char) -> Option<(String, &str)> {
 }
 
 /// Texte sans casse ni accents, chaque suite d'espaces réduite à une.
-pub(super) fn fold(text: &str) -> String {
+pub fn fold(text: &str) -> String {
     let mut folded = String::with_capacity(text.len());
     let plain = text.nfkd().filter(|c| !is_combining_mark(*c));
     for c in plain.flat_map(char::to_lowercase) {

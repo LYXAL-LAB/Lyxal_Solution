@@ -13,6 +13,7 @@ use super::{
     EventObject, FixedDates,
 };
 use crate::{
+    civil,
     ical::{
         Calendar, Classification, Component, ComponentId, ComponentKind, Entry, Period, Property,
         ResourceKind, Value,
@@ -266,6 +267,7 @@ fn read_alone<'c>(
         fixed: exception.following.then_some(FixedDates::ThisAndFuture),
         trace: SeriesTrace {
             main,
+            origin: Some(civil::date_time(exception.origin.local)),
             ..SeriesTrace::default()
         },
     })
