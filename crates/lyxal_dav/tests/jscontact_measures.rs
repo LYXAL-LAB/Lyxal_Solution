@@ -7,7 +7,8 @@
 //! ```
 
 use lyxal_dav::{
-    jscontact::{write_card, CardView, ReadOptions, WriteOptions},
+    jscontact::{write_card, CardView},
+    json::{ReadOptions, WriteOptions},
     vcard::{parse_vcards, Vcard},
     Limits,
 };

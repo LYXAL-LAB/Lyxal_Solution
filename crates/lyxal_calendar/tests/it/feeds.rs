@@ -9,6 +9,7 @@ use lyxal_calendar::{
 };
 use lyxal_dav::webdav::DavMemory;
 use lyxal_surreal::ToSql;
+use tokio::task::JoinSet;
 
 /// Mémoire demandée, et ce que le nœud peut en donner.
 struct Memory {
@@ -142,4 +143,29 @@ async fn an_address_cut_during_a_read_gives_nothing_more() {
     };
     let refused = feeds.create(past).await.err().unwrap();
     assert_eq!(refused.refusal(), Some("CALENDAR_INVALID_PARAMETERS"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn simultaneous_creations_stop_at_ten() {
+    let bench = bench().await;
+    let jean = bench.colleague("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    let feeds = feeds(&bench);
+    for round in 0..20 {
+        bench.run("DELETE calendar_feed;").await;
+        for _ in 0..9 {
+            feeds.create(request("busy")).await.unwrap();
+        }
+        let mut racing = JoinSet::new();
+        for _ in 0..8 {
+            let feeds = feeds.clone();
+            racing.spawn(async move { feeds.create(request("busy")).await.map(|_| ()) });
+        }
+        let ended = racing.join_all().await;
+        let made = ended.iter().filter(|one| one.is_ok()).count();
+        assert_eq!(made, 1, "tour {round}");
+        for refused in ended.iter().filter_map(|one| one.as_ref().err()) {
+            assert_eq!(refused.refusal(), Some("CALENDAR_FEED_LIMIT"));
+        }
+    }
 }

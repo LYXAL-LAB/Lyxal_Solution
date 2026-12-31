@@ -88,6 +88,8 @@ pub(crate) struct FoundObject {
 pub(crate) struct FoundObjects {
     pub(crate) epoch: String,
     pub(crate) level: AccessLevel,
+    /// Adresses du propriétaire, avec les textes que lit quelqu'un qui n'écrit pas.
+    pub(crate) addresses: Vec<String>,
     pub(crate) items: Vec<FoundObject>,
 }
 

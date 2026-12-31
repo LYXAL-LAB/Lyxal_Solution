@@ -95,6 +95,8 @@ const PARAMS: &[&str] = &[
     ";ALTID=1;PHONETIC=script;SCRIPT=Latn;LANGUAGE=fr",
     ";PROP-ID=a",
     ";PROP-ID=a b",
+    ";PROP-ID=vCardName",
+    ";PROP-ID=uid",
     ";VALUE=text",
     ";VALUE=uri",
     ";VALUE=x-y",
@@ -179,6 +181,8 @@ const VALUES: &[&str] = &[
     "Europe/Paris",
     "fr",
     "a,b",
+    "@type,vCardProps",
+    "vCardParams",
     "a\\,b\\;c\\nd",
     "true",
     "{\"a\":[1\\,2]}",
@@ -254,7 +258,19 @@ fn some_uri() -> BoxedStrategy<Value> {
 }
 
 fn some_id() -> impl Strategy<Value = String> {
-    prop::sample::select(vec!["a", "b", "A-1", "x_y"]).prop_map(str::to_string)
+    prop::sample::select(vec![
+        "a",
+        "b",
+        "A-1",
+        "x_y",
+        "vCardProps",
+        "vCardParams",
+        "vCardName",
+        "uid",
+        "version",
+        "kind",
+    ])
+    .prop_map(str::to_string)
 }
 
 fn elements(element: BoxedStrategy<Value>) -> BoxedStrategy<Value> {
@@ -293,6 +309,10 @@ fn common() -> Vec<(&'static str, BoxedStrategy<Value>)> {
         ("pref", pref()),
         ("label", some_text()),
         ("example.com:x", listed(some_text())),
+        (
+            "example.com:o",
+            maybe(vec![("@type", some_text())], vec![("uid", some_text())]),
+        ),
     ]
 }
 
@@ -365,8 +385,23 @@ fn any_object() -> impl Strategy<Value = Object> {
             ("prodId", some_text()),
             ("created", one_of(&["2020-01-02T03:04:05Z"])),
             ("updated", one_of(&["2020-01-02T03:04:05Z"])),
-            ("keywords", set(&["a", "b,c", "d;e"])),
-            ("members", set(&["urn:uuid:1", "mailto:a@b.fr"])),
+            (
+                "keywords",
+                set(&[
+                    "a",
+                    "b,c",
+                    "d;e",
+                    "@type",
+                    "vCardProps",
+                    "vCardParams",
+                    "uid",
+                    "localizations",
+                ]),
+            ),
+            (
+                "members",
+                set(&["urn:uuid:1", "mailto:a@b.fr", "@type", "uid"]),
+            ),
             (
                 "name",
                 maybe(
@@ -595,16 +630,22 @@ proptest! {
             let Some(name) = names.get(index % names.len().max(1)) else { continue };
             let mut wanted = view.object().clone();
             wanted.remove(name.as_str());
-            // Une traduction de ce qui n'est plus là serait un objet invalide.
-            for patch in wanted.get_mut("localizations").and_then(Value::as_object_mut).into_iter().flatten() {
-                let patch = patch.1.as_object_mut().unwrap();
-                patch.retain(|path, _| path.split('/').next() != Some(name.as_str()));
-            }
             let edits = view.edits(&wanted).unwrap_or_else(|error| {
                 panic!("{name} : {error:?} {}\n{text}", property(&error))
             });
             let again = view.card().apply(edits, &Limits::default()).unwrap().value;
             let again = self::view(&again);
+            let languages = again.object().get("localizations").and_then(Value::as_object);
+            for patch in languages.into_iter().flat_map(Object::values) {
+                let of_name = |path: &String| path.split_once('/').is_some_and(|(top, _)| top == name.as_str());
+                prop_assert!(!patch.as_object().unwrap().keys().any(of_name), "{name}\n{text}");
+            }
+            // La même traduction écrite par le client est refusée.
+            if again.object().get(name.as_str()).is_none() {
+                let mut wanted = again.object().clone();
+                wanted.insert("localizations".into(), json!({ "zz": { format!("{name}/a/b"): "x" } }));
+                prop_assert!(again.edits(&wanted).is_err(), "{name}\n{text}");
+            }
             // Un nom affiché redevient celui que la vCard exige.
             prop_assert!(*name == "name" || !again.object().contains_key(*name), "{name}\n{text}");
         }

@@ -52,6 +52,11 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) 
     RETURN NONE;
 } COMMENT "Interne : suites d'une écriture d'objet ($previous, $next) : numéro et compteurs de l'agenda, pierre tombale posée où il n'est plus et retirée où il arrive ; rappels à examiner. Sans effet dans un agenda en cours de suppression";
 
+DEFINE FUNCTION OVERWRITE fn::calendar_turn_take($tenant: record<auth_organization>, $place: record) -> none {
+    UPSERT type::record("calendar_turn", [$tenant, $place]) SET tenant = $tenant, place = $place, taken = (taken ?? 0) + 1 RETURN NONE;
+    RETURN NONE;
+} COMMENT "Interne : prend le tour de créer sous un plafond ($place : personne ou agenda), avant de compter ; deux créations simultanées se heurtent ici et l'une est rejouée";
+
 DEFINE FUNCTION OVERWRITE fn::calendar_collection_refusal($previous: any, $next: any) -> option<string> {
     IF $previous == NONE {
         IF $next.state != "active" OR $next.seq != 0 OR $next.floor != 0 OR $next.object_count != 0 OR $next.total_size != 0 OR $next.departed_at IS NOT NONE { RETURN "CALENDAR_WRITE_FORBIDDEN"; };

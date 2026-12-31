@@ -7,16 +7,24 @@ mod base64;
 mod blob;
 mod error;
 mod limits;
+mod normal;
+mod options;
+mod params;
 mod patch;
+mod shape;
 
 pub use blob::{Blob, Blobs, NoBlobs};
 pub use error::{ConvertError, Rejected};
 pub use limits::{JsonLimit, JsonLimits};
+pub use options::{ReadOptions, WriteOptions};
 pub use patch::apply_patch;
 
 pub(crate) use blob::{read_content, write_content};
-pub(crate) use limits::{check_received, check_rendered};
+pub(crate) use limits::{check_received, check_rendered, widened};
+pub(crate) use normal::{clean, is_empty, is_unknown};
+pub(crate) use params::jcal_params;
 pub(crate) use patch::{escape_token, find, parse_pointer, set};
+pub(crate) use shape::{types, Kind, Shape, Type};
 
 use lyxal_crypto::blake3_hex;
 use serde_json::{Map, Value};

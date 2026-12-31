@@ -6,7 +6,8 @@
 
 use libfuzzer_sys::fuzz_target;
 use lyxal_dav::{
-    jscontact::{write_card, CardView, ReadOptions, WriteOptions},
+    jscontact::{write_card, CardView},
+    json::{ReadOptions, WriteOptions},
     vcard::parse_vcards,
     DiagnosticKind, Limits,
 };

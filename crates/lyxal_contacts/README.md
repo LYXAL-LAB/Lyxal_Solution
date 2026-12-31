@@ -22,6 +22,7 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
 | `contacts_tombstone` | fiches supprimées, pour la synchronisation |
 | `contacts_access` | partages : relation personne, rôle ou organisation → carnet, avec un niveau |
 | `contacts_import` | suivi d'un fichier importé : état, comptes, rang et code des 100 premiers éléments signalés ; ni fichier, ni nom ; 30 jours |
+| `contacts_turn` | tour de création par personne (carnets) ou par carnet (partages) : des créations simultanées s'y heurtent, donc un plafond compté n'est jamais dépassé |
 | `contacts_settings` | limites ; ouverture de l'annuaire par une organisation |
 
 * **En clair** : nom, organisation et adresses électroniques, pour la complétion. Téléphone, adresse
