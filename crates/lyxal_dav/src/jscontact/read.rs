@@ -8,7 +8,7 @@ use super::{
     element::{self, Built},
     jcard,
     spec::{path_of, Form, Spec, GENDERS, KINDS},
-    validate::validate,
+    validate::{element_shape, validate},
 };
 use crate::{
     json::{
@@ -432,7 +432,8 @@ impl Reader<'_> {
         if built.object.remove("vCardParams") != main.remove("vCardParams") {
             return None;
         }
-        let patches = element::differences(&main, &built.object);
+        let patches =
+            element::differences(element_shape(draft.spec.collection), &main, &built.object);
         // Une traduction qui ne change rien ne se dirait pas.
         if patches.is_empty() {
             return None;
@@ -574,7 +575,7 @@ impl Reader<'_> {
                 if taken {
                     return None;
                 }
-                let found = element::differences(&built.object, &other.object);
+                let found = element::differences(element_shape(NAME), &built.object, &other.object);
                 if found.is_empty() {
                     return None;
                 }

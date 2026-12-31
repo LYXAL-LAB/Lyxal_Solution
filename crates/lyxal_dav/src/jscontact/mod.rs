@@ -18,7 +18,9 @@ mod validate;
 mod write;
 
 use crate::{
-    json::{self, check_received, ConvertError, JsonLimits, Object, ReadOptions, WriteOptions},
+    json::{
+        self, check_received, ConvertError, JsonLimits, Object, ReadOptions, Shape, WriteOptions,
+    },
     text::Edit,
     vcard::{parse_vcards, Vcard, ANNIVERSARY_LABEL},
     Limits, Parsed,
@@ -98,7 +100,10 @@ impl<'a> CardView<'a> {
         let object = self.object().iter();
         let object = object.filter(|(name, _)| !VCARD_PROPERTIES.contains(&name.as_str()));
         object
-            .map(|(name, value)| (name.clone(), public(value)))
+            .map(|(name, value)| {
+                let shape = Shape::Object(&validate::CARD).child(name, value);
+                (name.clone(), shape.without(value, &VCARD_PROPERTIES))
+            })
             .collect()
     }
 
@@ -375,20 +380,6 @@ fn settle(wanted: &Object, reading: &Reading) -> (Object, Object) {
         }
     }
     (wanted, read)
-}
-
-/// Retire à tous les niveaux ce qui ne décrit que le texte vCard.
-fn public(value: &Value) -> Value {
-    match value {
-        Value::Object(fields) => fields
-            .iter()
-            .filter(|(name, _)| !VCARD_PROPERTIES.contains(&name.as_str()))
-            .map(|(name, value)| (name.clone(), public(value)))
-            .collect::<Object>()
-            .into(),
-        Value::Array(items) => items.iter().map(public).collect(),
-        other => other.clone(),
-    }
 }
 
 /// Texte d'une carte 4.0 neuve qui dit cet objet `Card`. Même durée que [`CardView::edits`] : hors de

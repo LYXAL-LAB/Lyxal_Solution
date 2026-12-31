@@ -25,8 +25,10 @@ pub(crate) enum Kind {
     /// Clés libres.
     Named(&'static Type),
     List(&'static Type),
-    /// Plusieurs types possibles.
-    Custom(fn(&Value) -> bool),
+    /// Un type parmi plusieurs ; une valeur d'un autre type est permise.
+    OneOf(fn(&Value) -> Option<&'static Type>),
+    /// Patchs nommés d'un objet de ce type, d'une forme donnée.
+    Patches(&'static Type, fn(&Value) -> bool),
     Object,
     Array,
 }
@@ -96,9 +98,94 @@ impl Kind {
             Self::List(kind) => value
                 .as_array()
                 .is_some_and(|items| items.iter().all(|item| kind.is(item))),
-            Self::Custom(valid) => valid(value),
+            Self::OneOf(choose) => match choose(value) {
+                Some(kind) => kind.is(value),
+                None => value.get("@type").is_some_and(Value::is_string),
+            },
+            Self::Patches(_, valid) => valid(value),
             Self::Object => value.is_object(),
             Self::Array => value.is_array(),
+        }
+    }
+}
+
+/// Ce que sont les clés d'une valeur : seules celles d'un objet typé nomment ses propriétés. Les
+/// autres viennent des données : un mot-clé peut s'appeler `@type`.
+#[derive(Clone, Copy)]
+pub(crate) enum Shape {
+    Object(&'static Type),
+    /// Clés libres, ou rangs, d'objets de ce type.
+    Many(&'static Type),
+    /// Patchs nommés d'un objet de ce type.
+    Patches(&'static Type),
+    /// Chemins dans un objet de ce type.
+    Patch(&'static Type),
+    /// Valeur d'une propriété connue ; ses clés, s'il y en a, sont des données.
+    Known,
+    /// Valeur dont on ne sait rien.
+    Unknown,
+}
+
+impl Shape {
+    /// Forme de la valeur `value` rangée sous cette clé.
+    pub fn child(self, key: &str, value: &Value) -> Self {
+        match self {
+            Self::Object(_) if key == "@type" => Self::Known,
+            Self::Object(kind) => match kind.field(key) {
+                None => Self::Unknown,
+                Some(Kind::Is(kind)) => Self::Object(kind),
+                Some(Kind::Map(kind) | Kind::Named(kind) | Kind::List(kind)) => Self::Many(kind),
+                Some(Kind::OneOf(choose)) => choose(value).map_or(Self::Unknown, Self::Object),
+                Some(Kind::Patches(kind, _)) => Self::Patches(kind),
+                Some(_) => Self::Known,
+            },
+            Self::Many(kind) => Self::Object(kind),
+            Self::Patches(kind) => Self::Patch(kind),
+            Self::Patch(kind) => {
+                let (parents, last) = key.rsplit_once('/').unwrap_or(("", key));
+                let parents = parents.split('/').filter(|token| !token.is_empty());
+                let parent = parents.fold(Self::Object(kind), |shape, token| {
+                    shape.child(token, &Value::Null)
+                });
+                parent.child(last, value)
+            }
+            Self::Known | Self::Unknown => self,
+        }
+    }
+
+    /// Cette clé désigne-t-elle l'une de ces propriétés, ou une valeur rangée dedans ?
+    fn is_in(self, key: &str, names: &[&str]) -> bool {
+        match self {
+            Self::Object(_) => names.contains(&key),
+            Self::Patch(kind) => {
+                let mut shape = Self::Object(kind);
+                key.split('/').any(|token| {
+                    let found = shape.is_in(token, names);
+                    shape = shape.child(token, &Value::Null);
+                    found
+                })
+            }
+            _ => false,
+        }
+    }
+
+    /// Cette valeur sans les propriétés de ces noms, à aucun niveau.
+    pub fn without(self, value: &Value, names: &[&str]) -> Value {
+        match value {
+            Value::Object(fields) => {
+                let kept = fields.iter().filter(|(key, _)| !self.is_in(key, names));
+                let kept = kept.map(|(key, value)| {
+                    (key.clone(), self.child(key, value).without(value, names))
+                });
+                kept.collect::<Object>().into()
+            }
+            Value::Array(items) => {
+                let items = items.iter();
+                items
+                    .map(|item| self.child("", item).without(item, names))
+                    .collect()
+            }
+            other => other.clone(),
         }
     }
 }

@@ -95,6 +95,8 @@ const PARAMS: &[&str] = &[
     ";ALTID=1;PHONETIC=script;SCRIPT=Latn;LANGUAGE=fr",
     ";PROP-ID=a",
     ";PROP-ID=a b",
+    ";PROP-ID=vCardName",
+    ";PROP-ID=uid",
     ";VALUE=text",
     ";VALUE=uri",
     ";VALUE=x-y",
@@ -179,6 +181,8 @@ const VALUES: &[&str] = &[
     "Europe/Paris",
     "fr",
     "a,b",
+    "@type,vCardProps",
+    "vCardParams",
     "a\\,b\\;c\\nd",
     "true",
     "{\"a\":[1\\,2]}",
@@ -254,7 +258,19 @@ fn some_uri() -> BoxedStrategy<Value> {
 }
 
 fn some_id() -> impl Strategy<Value = String> {
-    prop::sample::select(vec!["a", "b", "A-1", "x_y"]).prop_map(str::to_string)
+    prop::sample::select(vec![
+        "a",
+        "b",
+        "A-1",
+        "x_y",
+        "vCardProps",
+        "vCardParams",
+        "vCardName",
+        "uid",
+        "version",
+        "kind",
+    ])
+    .prop_map(str::to_string)
 }
 
 fn elements(element: BoxedStrategy<Value>) -> BoxedStrategy<Value> {
@@ -293,6 +309,10 @@ fn common() -> Vec<(&'static str, BoxedStrategy<Value>)> {
         ("pref", pref()),
         ("label", some_text()),
         ("example.com:x", listed(some_text())),
+        (
+            "example.com:o",
+            maybe(vec![("@type", some_text())], vec![("uid", some_text())]),
+        ),
     ]
 }
 
@@ -365,8 +385,23 @@ fn any_object() -> impl Strategy<Value = Object> {
             ("prodId", some_text()),
             ("created", one_of(&["2020-01-02T03:04:05Z"])),
             ("updated", one_of(&["2020-01-02T03:04:05Z"])),
-            ("keywords", set(&["a", "b,c", "d;e"])),
-            ("members", set(&["urn:uuid:1", "mailto:a@b.fr"])),
+            (
+                "keywords",
+                set(&[
+                    "a",
+                    "b,c",
+                    "d;e",
+                    "@type",
+                    "vCardProps",
+                    "vCardParams",
+                    "uid",
+                    "localizations",
+                ]),
+            ),
+            (
+                "members",
+                set(&["urn:uuid:1", "mailto:a@b.fr", "@type", "uid"]),
+            ),
             (
                 "name",
                 maybe(

@@ -2,7 +2,7 @@
 
 //! Types des objets JSCalendar 2.0. Une propriété inconnue est permise.
 
-use crate::json::{types, Kind, Object};
+use crate::json::{types, Kind, Object, Type};
 use serde_json::Value;
 
 types! {
@@ -17,7 +17,7 @@ types! {
         "links": Kind::Map(&LINK), "locale": Kind::Text, "keywords": Kind::Set,
         "categories": Kind::Set, "color": Kind::Text, "recurrenceId": Kind::Matches(is_local),
         "recurrenceIdTimeZone": Kind::Text, "recurrenceRule": Kind::Is(&RULE),
-        "recurrenceOverrides": Kind::Custom(is_overrides), "priority": Kind::Between(i64::MIN, i64::MAX),
+        "recurrenceOverrides": Kind::Patches(&EVENT, is_overrides), "priority": Kind::Between(i64::MIN, i64::MAX),
         "freeBusyStatus": Kind::Text, "privacy": Kind::Text,
         "organizerCalendarAddress": Kind::Text, "sentBy": Kind::Text,
         "participants": Kind::Map(&PARTICIPANT), "alerts": Kind::Map(&ALERT),
@@ -50,7 +50,7 @@ types! {
     }
     /// Alarme.
     ALERT = "Alert" ["trigger"] {
-        "trigger": Kind::Custom(is_trigger), "acknowledged": Kind::Matches(is_utc),
+        "trigger": Kind::OneOf(trigger_type), "acknowledged": Kind::Matches(is_utc),
         "relatedTo": Kind::Named(&RELATION), "action": Kind::Text, "iCalendar": Kind::Is(&COMPONENT),
     }
     OFFSET = "OffsetTrigger" ["offset"] {
@@ -147,12 +147,12 @@ fn units(text: &str) -> Option<String> {
 }
 
 /// Un déclencheur sans type est un décalage ; d'un autre type, il est permis et ne sonne pas.
-fn is_trigger(value: &Value) -> bool {
+fn trigger_type(value: &Value) -> Option<&'static Type> {
     match value.get("@type") {
-        None => OFFSET.is(value),
-        Some(kind) if kind == OFFSET.name => OFFSET.is(value),
-        Some(kind) if kind == ABSOLUTE.name => ABSOLUTE.is(value),
-        Some(kind) => kind.is_string(),
+        None => Some(&OFFSET),
+        Some(kind) if kind == OFFSET.name => Some(&OFFSET),
+        Some(kind) if kind == ABSOLUTE.name => Some(&ABSOLUTE),
+        Some(_) => None,
     }
 }
 

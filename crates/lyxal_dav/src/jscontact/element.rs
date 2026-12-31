@@ -14,7 +14,7 @@ use super::{
     },
 };
 use crate::{
-    json::{self, Blobs, ConvertError, Object, Rejected},
+    json::{self, Blobs, ConvertError, Object, Rejected, Shape},
     text::Param,
     vcard::{is_uri, Binary, Entry, PartialDate, Property, Value, ValueType},
 };
@@ -428,9 +428,13 @@ pub(super) fn read_phonetic(
 }
 
 /// Propriétés d'une traduction qui diffèrent de l'élément principal.
-pub(super) fn differences(main: &Object, other: &Object) -> Vec<(String, Json)> {
+pub(super) fn differences(shape: Shape, main: &Object, other: &Object) -> Vec<(String, Json)> {
     let differs = |(name, value): &(&String, &Json)| {
-        *name != "@type" && main.get(*name).is_none_or(|own| !normal::same(own, value))
+        let shape = shape.child(name, value);
+        *name != "@type"
+            && main
+                .get(*name)
+                .is_none_or(|own| !normal::same(shape, own, value))
     };
     let found = other.iter().filter(differs);
     found

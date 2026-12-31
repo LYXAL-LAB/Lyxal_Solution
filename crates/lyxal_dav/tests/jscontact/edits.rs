@@ -764,3 +764,127 @@ fn an_empty_name_has_no_translation() {
     assert_eq!(object["vCardProps"][0][0], "n");
     check(&card);
 }
+
+/// Une clé tirée des données peut porter le nom d'une propriété.
+const TECHNICAL: [&str; 6] = [
+    "@type",
+    "vCardProps",
+    "vCardParams",
+    "vCardName",
+    "uid",
+    "version",
+];
+
+#[test]
+fn a_keyword_named_like_a_property_is_a_keyword() {
+    let card = v4("CATEGORIES:@type,vCardProps,vCardParams,vCardName,uid,version,a");
+    let view = view(&card);
+    assert_eq!(view.public_object()["keywords"], view.object()["keywords"]);
+    for name in TECHNICAL {
+        let mut wanted = view.object().clone();
+        wanted["keywords"]
+            .as_object_mut()
+            .unwrap()
+            .remove(name)
+            .unwrap();
+        let text = edited(&view, &wanted)
+            .unwrap()
+            .source()
+            .as_str()
+            .to_string();
+        let mut lines = text.lines();
+        let line = lines.find(|line| line.starts_with("CATEGORIES")).unwrap();
+        assert!(!line.contains(name) && line.ends_with(",a"), "{line}");
+        // L'ajout, dans une carte sans mot-clé.
+        let empty = v4("FN:x");
+        let mut wanted = self::view(&empty).object().clone();
+        wanted.insert("keywords".into(), json!({ name: true }));
+        let text = edited(&self::view(&empty), &wanted)
+            .unwrap()
+            .source()
+            .as_str()
+            .to_string();
+        assert!(
+            text.contains(&format!("CATEGORIES:{name}")),
+            "{name} : {text}"
+        );
+    }
+}
+
+#[test]
+fn an_element_named_like_a_property_is_an_element() {
+    for name in ["vCardProps", "vCardParams", "vCardName", "uid", "version"] {
+        let card = v4(&format!("EMAIL;PROP-ID={name};X-A=1:a@b.fr"));
+        let view = view(&card);
+        assert_eq!(
+            view.public_object()["emails"],
+            json!({ name: { "@type": "EmailAddress", "address": "a@b.fr" } })
+        );
+        let mut wanted = view.object().clone();
+        wanted["emails"][name]["address"] = json!("c@d.fr");
+        let text = edited(&view, &wanted)
+            .unwrap()
+            .source()
+            .as_str()
+            .to_string();
+        assert!(text.contains("X-A=1") && text.contains(":c@d.fr"), "{text}");
+        // Une propriété que seul `JSPROP` sait dire se range sous cet élément.
+        let mut wanted = view.object().clone();
+        wanted["emails"][name]["example.com:x"] = json!({ "@type": "T", "vCardParams": {} });
+        let text = edited(&view, &wanted)
+            .unwrap()
+            .source()
+            .as_str()
+            .to_string();
+        assert!(
+            text.contains(&format!("JSPTR=\"emails/{name}/example.com:x\"")),
+            "{text}"
+        );
+        let mut wanted = view.object().clone();
+        wanted.remove("emails");
+        let text = edited(&view, &wanted)
+            .unwrap()
+            .source()
+            .as_str()
+            .to_string();
+        assert!(!text.contains("EMAIL"), "{text}");
+    }
+}
+
+/// Dans une propriété inconnue, `@type` est une donnée : la changer change la carte.
+#[test]
+fn an_unknown_value_is_compared_whole() {
+    let card = v4("JSPROP;JSPTR=\"example.com:x\":{\"@type\":\"A\"\\,\"vCardParams\":{}}");
+    let view = view(&card);
+    assert_eq!(
+        view.public_object()["example.com:x"],
+        view.object()["example.com:x"]
+    );
+    let mut wanted = view.object().clone();
+    wanted["example.com:x"]["@type"] = json!("B");
+    let text = edited(&view, &wanted)
+        .unwrap()
+        .source()
+        .as_str()
+        .to_string();
+    assert!(text.contains("\"B\""), "{text}");
+}
+
+/// Un chemin de traduction traverse la clé d'un élément.
+#[test]
+fn a_translation_of_an_element_named_like_a_property_stays() {
+    let card = v4("TITLE;ALTID=1;PROP-ID=vCardProps:a\nTITLE;ALTID=1;LANGUAGE=fr:b");
+    let view = view(&card);
+    assert_eq!(
+        view.public_object()["localizations"],
+        json!({ "fr": { "titles/vCardProps/name": "b" } })
+    );
+    let mut wanted = view.object().clone();
+    wanted["localizations"]["fr"]["titles/vCardProps/name"] = json!("c");
+    let text = edited(&view, &wanted)
+        .unwrap()
+        .source()
+        .as_str()
+        .to_string();
+    assert!(text.contains(";LANGUAGE=fr;ALTID=1:c"), "{text}");
+}

@@ -4,10 +4,13 @@
 //! propriété inconnue est permise.
 
 use super::element::is_utc;
-use crate::json::{apply_patch, types, ConvertError, JsonLimit, JsonLimits, Kind, Object};
+use crate::json::{
+    apply_patch, types, ConvertError, JsonLimit, JsonLimits, Kind, Object, Shape, Type,
+};
 use serde_json::Value;
 
 types! {
+    /// Carte.
     CARD = "Card" ["uid"] {
         "version": Kind::Text, "created": Kind::Matches(is_utc), "kind": Kind::Text, "language": Kind::Text,
         "members": Kind::Set, "prodId": Kind::Text, "relatedTo": Kind::Named(&RELATION),
@@ -19,7 +22,7 @@ types! {
         "calendars": Kind::Map(&CALENDAR), "schedulingAddresses": Kind::Map(&SCHEDULING),
         "addresses": Kind::Map(&ADDRESS), "cryptoKeys": Kind::Map(&KEY),
         "directories": Kind::Map(&DIRECTORY), "links": Kind::Map(&LINK), "media": Kind::Map(&MEDIA),
-        "localizations": Kind::Object, "anniversaries": Kind::Map(&ANNIVERSARY),
+        "localizations": Kind::Patches(&CARD, Value::is_object), "anniversaries": Kind::Map(&ANNIVERSARY),
         "keywords": Kind::Set, "notes": Kind::Map(&NOTE), "personalInfo": Kind::Map(&PERSONAL),
         "vCardProps": Kind::Array,
     }
@@ -109,7 +112,7 @@ types! {
         "vCardParams": Kind::Object,
     }
     ANNIVERSARY = "Anniversary" ["kind", "date"] {
-        "kind": Kind::Text, "date": Kind::Custom(is_date), "place": Kind::Is(&ADDRESS),
+        "kind": Kind::Text, "date": Kind::OneOf(date_type), "place": Kind::Is(&ADDRESS),
         "vCardParams": Kind::Object,
     }
     PARTIAL_DATE = "PartialDate" [] {
@@ -240,14 +243,26 @@ fn is_map(name: &str) -> bool {
 }
 
 /// `PartialDate` ou `Timestamp`.
-fn is_date(value: &Value) -> bool {
+fn date_type(value: &Value) -> Option<&'static Type> {
     let named = value.get("@type").and_then(Value::as_str);
     let is_instant =
         named == Some(TIMESTAMP.name) || (named.is_none() && value.get("utc").is_some());
-    let kind = if is_instant {
+    Some(if is_instant {
         &TIMESTAMP
     } else {
         &PARTIAL_DATE
-    };
-    kind.is(value)
+    })
+}
+
+/// Forme d'un élément d'une collection (`speakToAs/pronouns`), ou d'un objet seul (`name`).
+pub(super) fn element_shape(collection: &str) -> Shape {
+    let shape = collection
+        .split('/')
+        .fold(Shape::Object(&CARD), |shape, name| {
+            shape.child(name, &Value::Null)
+        });
+    match shape {
+        Shape::Many(kind) => Shape::Object(kind),
+        shape => shape,
+    }
 }

@@ -23,12 +23,11 @@ mod validate;
 
 use crate::{
     ical::Calendar,
-    json::{check_rendered, ConvertError, JsonLimit, Object, ReadOptions},
+    json::{check_rendered, ConvertError, JsonLimit, Object, ReadOptions, Shape},
     tz::ZoneResolver,
     Budget, Parsed,
 };
 use kept::ICALENDAR;
-use serde_json::Value;
 
 /// Événements d'un texte, vus en JSCalendar.
 #[derive(Debug, Clone)]
@@ -106,9 +105,6 @@ impl EventView {
     }
 }
 
-/// Propriétés dont chaque élément peut porter `iCalendar`.
-const COMPONENTS: [&str; 3] = ["alerts", "locations", "participants"];
-
 impl EventObject {
     /// Objet `Event` complet.
     pub fn object(&self) -> &Object {
@@ -122,44 +118,16 @@ impl EventObject {
 
     /// Objet sans `iCalendar`, à aucun niveau : cette propriété ne décrit que le texte.
     pub fn public_object(&self) -> Object {
-        let mut object = self.object.clone();
-        object.remove(ICALENDAR);
-        for (name, value) in &mut object {
-            clean(name, value);
-        }
-        let overrides = object.get_mut("recurrenceOverrides");
-        let patches = overrides.and_then(Value::as_object_mut);
-        for patch in patches.into_iter().flat_map(Object::values_mut) {
-            if let Some(patch) = patch.as_object_mut() {
-                patch.retain(|path, _| {
-                    let path: Vec<&str> = path.split('/').collect();
-                    !matches!(path.as_slice(), [ICALENDAR, ..])
-                        && !matches!(path.as_slice(), [first, _, ICALENDAR, ..]
-                            if COMPONENTS.contains(first))
-                });
-                for (path, value) in patch {
-                    clean(path, value);
-                }
-            }
-        }
-        object
+        public(&self.object)
     }
 }
 
-/// Retire `iCalendar` des éléments que nomme un chemin : `alerts`, ou `alerts/<clé>`.
-fn clean(path: &str, value: &mut Value) {
-    let (first, rest) = path.split_once('/').unwrap_or((path, ""));
-    let Some(fields) = value
-        .as_object_mut()
-        .filter(|_| COMPONENTS.contains(&first))
-    else {
-        return;
-    };
-    if rest.is_empty() {
-        for element in fields.values_mut().filter_map(Value::as_object_mut) {
-            element.remove(ICALENDAR);
-        }
-    } else if !rest.contains('/') {
-        fields.remove(ICALENDAR);
-    }
+fn public(object: &Object) -> Object {
+    let fields = object.iter().filter(|(name, _)| *name != ICALENDAR);
+    let shape = Shape::Object(&validate::EVENT);
+    let fields = fields.map(|(name, value)| {
+        let value = shape.child(name, value).without(value, &[ICALENDAR]);
+        (name.clone(), value)
+    });
+    fields.collect()
 }

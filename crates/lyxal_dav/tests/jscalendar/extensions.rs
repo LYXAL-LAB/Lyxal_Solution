@@ -94,3 +94,41 @@ fn broken_lines_are_ignored() {
     let (one, broken) = extended("JSPROP;JSPTR=title:\"y\"");
     assert!(one["title"] == "x" && !broken);
 }
+
+/// Un mot-clé ou un élément peut porter le nom d'une propriété technique.
+#[test]
+fn data_named_like_a_property_stays_public() {
+    let object = single(&event(
+        "CATEGORIES:@type,iCalendar,uid\nCONCEPT:iCalendar\nATTACH;JSID=iCalendar:https://a/\n\
+         ATTENDEE;JSID=iCalendar;X-A=1:mailto:a@example.org\nLOCATION;JSID=iCalendar:x\n\
+         JSPROP;JSPTR=\"example.org:x\":{\"iCalendar\":1}\n\
+         BEGIN:VALARM\nTRIGGER:-PT5M\nJSID:iCalendar\nX-A:1\nEND:VALARM",
+    ));
+    let public = object.public_object();
+    for name in [
+        "keywords",
+        "categories",
+        "links",
+        "participants",
+        "locations",
+        "example.org:x",
+    ] {
+        assert_eq!(public[name], object.object()[name], "{name}");
+    }
+    assert!(object.object()["alerts"]["iCalendar"]["iCalendar"].is_object());
+    assert_eq!(public["alerts"]["iCalendar"].get("iCalendar"), None);
+    assert!(public["alerts"]["iCalendar"].is_object());
+    // Même règle dans le patch d'une occurrence.
+    let object = single(&calendar(
+        "BEGIN:VEVENT\nUID:1\nDTSTART:20260105T100000Z\nRRULE:FREQ=DAILY\nEND:VEVENT\n\
+         BEGIN:VEVENT\nUID:1\nRECURRENCE-ID:20260106T100000Z\nDTSTART:20260106T100000Z\n\
+         CATEGORIES:iCalendar\nLOCATION;JSID=iCalendar:x\nX-A:1\nEND:VEVENT",
+    ));
+    let day = "2026-01-06T10:00:00";
+    let full = &object.object()["recurrenceOverrides"][day];
+    let public = &object.public_object()["recurrenceOverrides"][day];
+    assert!(full.get("iCalendar").is_some() && public.get("iCalendar").is_none());
+    assert_eq!(public["keywords"], json!({"iCalendar": true}));
+    assert_eq!(public["locations"], full["locations"]);
+    assert!(public["locations"]["iCalendar"].is_object());
+}
