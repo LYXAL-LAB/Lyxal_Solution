@@ -39,7 +39,7 @@ export SEEDS LOGS SECONDS_PER_TARGET
 campaign() {
     local target="$1" dictionary=()
     case "$target" in
-        ical_* | recur_* | tz_*) [ -f fuzz/ical.dict ] && dictionary=(-dict=fuzz/ical.dict) ;;
+        ical_* | recur_* | tz_* | js*) [ -f fuzz/ical.dict ] && dictionary=(-dict=fuzz/ical.dict) ;;
         jmap_*) dictionary=(-dict=fuzz/jmap.dict) ;;
     esac
     mkdir -p "fuzz/corpus/$target" "fuzz/artifacts/$target"

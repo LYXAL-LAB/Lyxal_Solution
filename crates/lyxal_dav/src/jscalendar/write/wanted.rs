@@ -8,7 +8,7 @@ use super::{
 };
 use crate::{
     jscalendar::{kept::ICALENDAR, overrides::SERIES_ONLY, validate::EVENT},
-    json::{apply_patch, ConvertError, JsonLimits, Object, Shape},
+    json::{apply_patch, first_token, ConvertError, JsonLimits, Object, Shape},
 };
 use serde_json::Value as Json;
 use std::{borrow::Cow, collections::BTreeSet};
@@ -125,10 +125,12 @@ impl<'w> Wanted<'w> {
         }
         let paths = old.keys().chain(new.keys());
         let paths = paths.filter(|path| old.get(*path) != new.get(*path));
-        let mut found: BTreeSet<String> = paths.map(|path| top(path)).collect();
+        let mut found: BTreeSet<String> = paths.map(|path| first_token(path)).collect();
         if found.remove(ICALENDAR) {
             let hints = [old, new].map(|patch| {
-                let hints = patch.iter().filter(|(path, _)| top(path) == ICALENDAR);
+                let hints = patch
+                    .iter()
+                    .filter(|(path, _)| first_token(path) == ICALENDAR);
                 hints.flat_map(|(path, value)| patched_hints(path, value))
             });
             found.extend(hints.into_iter().flatten());
@@ -167,7 +169,7 @@ impl<'w> Wanted<'w> {
             if Self::patch(self.old, key) == Some(patch) || patch.contains_key("excluded") {
                 continue;
             }
-            let names: BTreeSet<String> = patch.keys().map(|path| top(path)).collect();
+            let names: BTreeSet<String> = patch.keys().map(|path| first_token(path)).collect();
             if SERIES_ONLY.iter().any(|name| names.contains(*name)) {
                 return Err(ConvertError::invalid(OVERRIDES));
             }
@@ -212,7 +214,7 @@ pub(super) fn restricted(object: &Object, names: &BTreeSet<String>) -> Object {
 /// Ce que dit un patch de ces propriétés.
 fn part<'p>(patch: &'p Object, names: &BTreeSet<String>) -> Cow<'p, Object> {
     let is_part = |path: &String| {
-        let name = top(path);
+        let name = first_token(path);
         name == ICALENDAR || names.contains(&name)
     };
     if patch.keys().all(is_part) {
@@ -224,12 +226,6 @@ fn part<'p>(patch: &'p Object, names: &BTreeSet<String>) -> Cow<'p, Object> {
             .map(|(path, value)| (path.clone(), value.clone()))
             .collect(),
     )
-}
-
-/// Propriété d'un chemin.
-pub(super) fn top(path: &str) -> String {
-    let name = path.split('/').next().unwrap_or_default();
-    name.replace("~1", "/").replace("~0", "~")
 }
 
 /// Ajoute les propriétés qui s'écrivent avec celles-ci.
@@ -255,7 +251,7 @@ fn changed_hints(old: Option<&Json>, new: Option<&Json>) -> Vec<String> {
     let get = |hints: Option<&Object>, path: &str| hints.and_then(|all| all.get(path).cloned());
     let paths = old.into_iter().chain(new).flat_map(Object::keys);
     let paths = paths.filter(|path| get(old, path) != get(new, path));
-    paths.map(|path| top(path)).collect()
+    paths.map(|path| first_token(path)).collect()
 }
 
 /// Propriétés dont parle un chemin de patch sous `iCalendar`.
@@ -263,12 +259,12 @@ fn patched_hints(path: &str, value: &Json) -> Vec<String> {
     let tokens: Vec<&str> = path.split('/').collect();
     let named = |hints: &Json| -> Vec<String> {
         let hints = hints.as_object().into_iter().flat_map(Object::keys);
-        hints.map(|path| top(path)).collect()
+        hints.map(|path| first_token(path)).collect()
     };
     match tokens.as_slice() {
         [_, "convertedProperties", hint, ..] => {
-            // Un chemin dans un chemin : `~1` y vaut `/`.
-            vec![top(&hint.replace("~1", "/").replace("~0", "~"))]
+            // Un chemin dans un chemin : décodé deux fois.
+            vec![first_token(&first_token(hint))]
         }
         [_, "convertedProperties"] => named(value),
         [_] => value

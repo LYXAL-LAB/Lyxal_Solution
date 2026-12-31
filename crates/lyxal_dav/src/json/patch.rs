@@ -21,10 +21,8 @@ pub fn apply_patch(
     }
     let mut paths = Vec::with_capacity(patch.len());
     for (pointer, value) in patch {
-        let path = parse_pointer(pointer, limits).ok_or_else(|| {
-            let property = pointer.split('/').next().unwrap_or_default();
-            ConvertError::invalid(property)
-        })?;
+        let path = parse_pointer(pointer, limits)
+            .ok_or_else(|| ConvertError::invalid(&first_token(pointer)))?;
         paths.push((path, value));
     }
     let rejected = |path: &[String]| {
@@ -61,6 +59,12 @@ pub(crate) fn parse_pointer(pointer: &str, limits: &JsonLimits) -> Option<Vec<St
     }
     let path: Option<Vec<String>> = pointer.split('/').map(unescape_token).collect();
     path.filter(|path| path.len() <= limits.max_depth)
+}
+
+/// Premier nom d'un chemin, décodé. Un nom mal écrit est rendu tel quel.
+pub(crate) fn first_token(pointer: &str) -> String {
+    let token = pointer.split('/').next().unwrap_or_default();
+    unescape_token(token).unwrap_or_else(|| token.to_string())
 }
 
 fn unescape_token(token: &str) -> Option<String> {

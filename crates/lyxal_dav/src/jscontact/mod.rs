@@ -234,14 +234,15 @@ impl<'a> CardView<'a> {
         let (edits, read) = self.reread(&plan, wanted)?;
         match self::missing(wanted, &read)?.first() {
             None => Ok(edits),
-            Some((path, _)) => Err(ConvertError::unwritable(top(path))),
+            Some((path, _)) => Err(ConvertError::unwritable(&json::first_token(path))),
         }
     }
 
     /// Fixe la clé des éléments dont parlent des `JSPROP`.
     fn identify(&self, plan: &mut Plan, additions: &[(String, Value)]) {
         for (path, _) in additions {
-            let tokens: Vec<&str> = path.split('/').collect();
+            let path = json::parse_pointer(path, self.options.limits).unwrap_or_default();
+            let tokens: Vec<&str> = path.iter().map(String::as_str).collect();
             let element = match tokens.as_slice() {
                 ["speakToAs", "pronouns", key, ..] => (spec::PRONOUNS, *key),
                 [collection, key, ..] => match spec::Spec::of_collection(collection).next() {
@@ -277,10 +278,6 @@ impl<'a> CardView<'a> {
         };
         Ok((edits, read::read(&card, &options, &mut Vec::new())?))
     }
-}
-
-fn top(path: &str) -> &str {
-    path.split('/').next().unwrap_or_default()
 }
 
 fn single(text: &str) -> Result<Vcard, ConvertError> {

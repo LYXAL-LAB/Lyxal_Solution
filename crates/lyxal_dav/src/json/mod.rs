@@ -23,7 +23,7 @@ pub(crate) use blob::{read_content, write_content};
 pub(crate) use limits::{check_received, check_rendered, widened};
 pub(crate) use normal::{clean, is_empty, is_unknown};
 pub(crate) use params::jcal_params;
-pub(crate) use patch::{escape_token, find, parse_pointer, set};
+pub(crate) use patch::{escape_token, find, first_token, parse_pointer, set};
 pub(crate) use shape::{types, Kind, Shape, Type};
 
 use lyxal_crypto::blake3_hex;

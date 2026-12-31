@@ -207,3 +207,36 @@ fn the_public_object_has_no_ical_property_and_keeps_that_word() {
         )
     );
 }
+
+/// Durées dont la somme des parties dépasse 32 bits : lues, relues et écrites sans rien perdre.
+#[test]
+fn durations_of_huge_parts_are_whole() {
+    let most = u32::MAX;
+    for (text, json) in [
+        (format!("P1DT{most}H1M"), format!("P1DT{most}H1M")),
+        (
+            format!("P{most}DT{most}H{most}M{most}S"),
+            format!("P{most}DT{most}H{most}M{most}S"),
+        ),
+        (format!("P{most}DT1H"), format!("P{most}DT1H")),
+        (format!("P1DT0H{most}M1S"), format!("P1DT{most}M1S")),
+    ] {
+        let alarm = |text: &str| {
+            format!("BEGIN:VALARM\nUID:a\nACTION:DISPLAY\nTRIGGER:{text}\nEND:VALARM\n")
+        };
+        let calendar = event(&alarm(&text));
+        let one = single(&calendar);
+        let mut wanted = one.object().clone();
+        assert_eq!(wanted["alerts"]["a"]["trigger"]["offset"], *json, "{text}");
+
+        let calendar = event(&alarm("-PT5M"));
+        wanted["alerts"]["a"]["trigger"]["offset"] = json.as_str().into();
+        let edits = view(&calendar).edits(0, &wanted, &mut Budget::default());
+        let edited = calendar
+            .apply(edits.unwrap(), &lyxal_dav::Limits::default())
+            .unwrap();
+        let read = single(&edited.value);
+        let offset = &read.object()["alerts"]["a"]["trigger"]["offset"];
+        assert_eq!(offset, &json, "{text}");
+    }
+}
