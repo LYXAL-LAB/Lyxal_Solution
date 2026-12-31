@@ -67,7 +67,8 @@ pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
             Some(uri) => Some(address(Property::Attendee, uri).ok_or_else(refused)?),
             None => None,
         };
-        let identity = found.as_ref().map(|(_, identity)| identity.as_str());
+        let identity = found.as_ref().map(|(_, identity)| identity.clone());
+        let identity = identity.as_deref();
         let organizes = organizer.as_ref().map(|(_, one)| one.as_str());
         let is_owner = identity.is_some() && identity == organizes;
         let known = out.trace.children.get(&place);
@@ -88,13 +89,22 @@ pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
             return Err(refused());
         }
         let own_name = known.is_some_and(|known| known.has("name"));
-        if let Some((entry, identity)) = found.filter(|_| has_line) {
-            let entry = attendee(entry, person, is_owner, own_name)?;
-            let entry = identified(entry, key, &derived_id("ATTENDEE", &identity));
+        // À la lecture, `EMAIL` identifie un participant avant son adresse.
+        let email = text(person, "email").filter(|_| has_line || is_owner);
+        let email = email.and_then(Address::new);
+        let email = email.map(|email| email.as_str().to_string());
+        let read_as = email.as_deref().or(identity);
+        let derived = match read_as {
+            Some(identity) => derived_id("ATTENDEE", identity),
+            None => derived_id("PARTICIPANT", text(person, "name").unwrap_or_default()),
+        };
+        if let Some((entry, _)) = found.as_ref().filter(|_| has_line) {
+            let entry = attendee(entry.clone(), person, is_owner, own_name)?;
+            let entry = identified(entry, key, &derived);
             out.line(&source, &source, entry);
         }
         if is_owner && owner.is_none() {
-            owner = Some((key, person, has_line));
+            owner = Some((key, person, has_line, derived.clone()));
         }
         if has_child {
             let mut details = person.clone();
@@ -104,10 +114,11 @@ pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
                 "name" => !named,
                 name => !LINE.contains(&name),
             });
-            let derived = match uri.and_then(|uri| address(Property::Attendee, uri)) {
-                Some((_, identity)) => derived_id("ATTENDEE", &identity),
-                None => derived_id("PARTICIPANT", text(person, "name").unwrap_or_default()),
-            };
+            if read_as != identity {
+                if let Some(uri) = email.as_deref().and_then(mailto) {
+                    details.insert("calendarAddress".into(), uri.into());
+                }
+            }
             let child = Child {
                 kind: Kind::Person,
                 object: details,
@@ -120,11 +131,11 @@ pub(super) fn render(out: &mut Renderer<'_>, object: &Object) -> Result<()> {
             out.unsaid(&[PARTICIPANTS, key], person, &LINE)?;
         }
     }
-    if let Some((mut entry, identity)) = organizer {
-        if let Some((key, person, has_line)) = owner {
+    if let Some((mut entry, _)) = organizer {
+        if let Some((key, person, has_line, derived)) = owner {
             entry = common(entry, person)?;
             if !has_line {
-                entry = identified(entry, key, &derived_id("ATTENDEE", &identity));
+                entry = identified(entry, key, &derived);
             }
         }
         if let Some(sender) = sender {
@@ -152,9 +163,12 @@ fn common(mut entry: Entry, person: &Object) -> Result<Entry> {
 
 fn sent_by(entry: Entry, sender: &str) -> Option<Entry> {
     Address::new(sender)?;
-    let (local, domain) = sender.rsplit_once('@')?;
-    let uri = format!("mailto:{}@{}", Encoded(local), Encoded(domain));
-    Some(entry.with_param(Param::new("SENT-BY", uri)))
+    Some(entry.with_param(Param::new("SENT-BY", mailto(sender)?)))
+}
+
+fn mailto(address: &str) -> Option<String> {
+    let (local, domain) = address.rsplit_once('@')?;
+    Some(format!("mailto:{}@{}", Encoded(local), Encoded(domain)))
 }
 
 fn attendee(entry: Entry, person: &Object, is_owner: bool, own_name: bool) -> Result<Entry> {

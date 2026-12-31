@@ -88,7 +88,12 @@ impl Form {
 
 /// Fuseau de ce nom ; `kept` : `TZID` qui le dit déjà.
 pub(super) fn zone(name: &str, kept: Option<&str>, property: &str) -> Result<Form> {
-    let zone = Zone::iana(name).ok_or_else(|| ConvertError::unwritable(property))?;
+    // `Etc/UTC` s'écrit en `Z`.
+    let zone = match name.trim().eq_ignore_ascii_case("Etc/UTC") {
+        true => Some(Zone::Utc),
+        false => Zone::iana(name),
+    };
+    let zone = zone.ok_or_else(|| ConvertError::unwritable(property))?;
     let tzid = match (&zone, kept) {
         (_, Some(kept)) => Some(kept.to_string()),
         (Zone::Iana(zone), None) => zone.iana_name().map(str::to_string),
@@ -113,7 +118,7 @@ pub(super) fn form(object: &Object, kept: Option<&str>, may_be_date: bool) -> Re
     };
     let days = text(object, "duration").is_none_or(|text| {
         let length = length(text);
-        length.is_some_and(|(days, seconds)| days > 0 && seconds == 0)
+        length.is_some_and(|(_, seconds)| seconds == 0)
     });
     let start = text(object, "start").and_then(local);
     form.date = may_be_date
@@ -147,27 +152,29 @@ fn end(object: &Object, zone: &Zone) -> Option<i64> {
 /// `DTEND` ou `DURATION`.
 pub(super) fn end_line(object: &Object, form: &Form, old: &End<'_>) -> Result<Option<Entry>> {
     let end_zone = text(object, "endTimeZone");
-    let Some(written) = text(object, "duration") else {
-        return match end_zone {
-            Some(_) => Err(ConvertError::unwritable("endTimeZone")),
-            None => Ok(None),
-        };
-    };
     let refused = || ConvertError::unwritable("duration");
+    let written = text(object, "duration").unwrap_or("P0D");
     let (days, seconds) = length(written).ok_or_else(refused)?;
+    if (days, seconds) == (0, 0) {
+        if end_zone.is_some() {
+            return Err(ConvertError::unwritable("endTimeZone"));
+        }
+        // Sans fin écrite, un jour entier dure un jour.
+        let value = duration("P0D").filter(|_| form.date || object.contains_key("duration"));
+        return Ok(value.map(|value| Entry::new(Property::Duration, value)));
+    }
     let last = end(object, &form.zone).ok_or_else(refused)?;
     if let Some(name) = end_zone {
         let other = zone(name, old.tzid, "endTimeZone")?;
         let local = other.zone.local(last);
-        let exact = seconds > 0 || days > 0;
-        return if exact && other.zone.instant(local) == last {
+        return if other.zone.instant(local) == last {
             Ok(Some(other.entry(Property::Dtend, local)))
         } else {
             Err(ConvertError::unwritable("endTimeZone"))
         };
     }
     let local = form.zone.local(last);
-    let exact = form.date || (days == 0 && seconds > 0);
+    let exact = form.date || days == 0;
     // Une heure qui a lieu deux fois ne désigne que la première.
     let dated =
         old.property != Some(Property::Duration) && exact && form.zone.instant(local) == last;
@@ -188,8 +195,17 @@ pub(super) fn has_whole_days(rule: &Object) -> bool {
 
 pub(super) const RULE: &str = "recurrenceRule";
 
-/// `RRULE` d'une règle.
-pub(super) fn rule(rule: &Object, form: &Form) -> Result<Entry> {
+/// `RRULE` d'une règle qui commence à cette heure locale.
+pub(super) fn rule(rule: &Object, start: i64, form: &Form) -> Result<Entry> {
+    // Une heure de fin sautée au printemps est aussi l'instant d'une heure plus tardive, qui
+    // n'est plus de la série.
+    if let Some(last) = text(rule, "until").and_then(local) {
+        let is_skipped = form.zone.local(form.zone.instant(last)) != last;
+        let is_before = has_whole_days(rule) && start.rem_euclid(DAY) <= last.rem_euclid(DAY);
+        if is_skipped && !is_before {
+            return Err(ConvertError::unwritable(RULE));
+        }
+    }
     let text = rule_text(rule, form).ok_or_else(|| ConvertError::unwritable(RULE))?;
     Ok(Entry::new(Property::Rrule, Value::Recur(text)))
 }

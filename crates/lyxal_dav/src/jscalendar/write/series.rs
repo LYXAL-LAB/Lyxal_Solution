@@ -224,7 +224,11 @@ impl<'w> Writer<'w, '_> {
         form: &Form,
     ) -> Result<()> {
         let entry = match new.get(RULE).and_then(Json::as_object) {
-            Some(rule) => Some(with_hint(new, RULE, dates::rule(rule, form)?)),
+            Some(rule) => {
+                let start = text(new, "start").and_then(local);
+                let start = start.ok_or_else(|| ConvertError::unwritable("start"))?;
+                Some(with_hint(new, RULE, dates::rule(rule, start, form)?))
+            }
             None => None,
         };
         let mut lines = Plan::named(component, &Property::Rrule);
@@ -553,7 +557,7 @@ impl<'w> Writer<'w, '_> {
             return Ok(found);
         };
         let form = &series.form;
-        let entry = dates::rule(rule, form)?;
+        let entry = dates::rule(rule, start, form)?;
         let rule = match entry.values().first() {
             Some(Value::Recur(text)) => Rule::parse(text).ok(),
             _ => None,
@@ -578,8 +582,8 @@ impl<'w> Writer<'w, '_> {
         for id in unused {
             self.plan.remove_component(id);
         }
-        let roots = self.plan.calendar.top_level().next();
-        let Some((_, first)) = roots.filter(|_| !added.is_empty()) else {
+        let main = self.plan.get(self.trace.main.id);
+        let Some(main) = main.filter(|_| !added.is_empty()) else {
             return Ok(());
         };
         let start = text(&self.wanted.new, "start").and_then(local);
@@ -591,7 +595,7 @@ impl<'w> Writer<'w, '_> {
             let mut lines = Vec::new();
             let zone = time_zone_component(&name, &zone, start, None);
             draft_lines(&zone, &mut lines).ok_or_else(|| ConvertError::unwritable("timeZone"))?;
-            self.plan.insert_lines(first.begin(), true, lines);
+            self.plan.insert_lines(main.begin(), true, lines);
         }
         Ok(())
     }

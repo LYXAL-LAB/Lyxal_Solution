@@ -191,6 +191,7 @@ fn normal(event: &Object) -> Object {
         let is_default = match name.as_str() {
             "showWithoutTime" => value == false,
             "priority" | "sequence" => value == 0,
+            "duration" => word.and_then(length) == Some((0, 0)),
             _ => DEFAULTS.contains(&(name.as_str(), word.unwrap_or_default())),
         };
         if is_default || (is_empty(&value) && !is_unknown(shape)) {
@@ -283,13 +284,6 @@ fn canonical_alarm(alert: &mut Object) {
 
 /// Ce que la lecture ajoute d'elle-même n'est pas une différence.
 fn complete(wanted: &mut Object, read: &mut Object) {
-    // Une journée sans fin écrite dure un jour.
-    if read.get("showWithoutTime") == Some(&Json::Bool(true))
-        && !wanted.contains_key("duration")
-        && read.get("duration").is_some_and(|text| text == "1 0")
-    {
-        read.remove("duration");
-    }
     let count = |object: &Object| {
         let all = object.get("locations").and_then(Json::as_object);
         all.map_or(0, Object::len)
