@@ -14,6 +14,7 @@
 
 mod dav;
 mod error;
+pub mod event;
 mod feed;
 mod import;
 mod maintenance;

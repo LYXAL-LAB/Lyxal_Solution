@@ -397,14 +397,15 @@ fn dates_without_their_series_come_and_go() {
     });
     let first = first.as_object().unwrap().clone();
     let text = write_event(&first, &WriteOptions::default(), &mut Budget::default()).unwrap();
-    let calendar = calendar(&text);
+    let calendar = ical::parse_calendar(text.as_bytes(), &Limits::default());
+    let calendar = calendar.unwrap().value;
     let mut second = first.clone();
     second.insert("recurrenceId".into(), "2027-01-18T09:00:00".into());
     second.insert("start".into(), "2027-01-19T14:00:00".into());
     second.insert("timeZone".into(), "Asia/Tokyo".into());
 
     let both = view(&calendar).add_instance(&second, &mut Budget::default());
-    let both = both.map_err(|error| match error { ConvertError::Invalid(one) => one.property().to_string(), other => other.to_string() }).unwrap();
+    let both = both.unwrap();
     let seen = view(&both);
     let keys: Vec<_> = seen.objects().iter().map(EventObject::instance).collect();
     let expected = ["20270111T090000", "20270118T090000"].map(|text| Some(key(text)));

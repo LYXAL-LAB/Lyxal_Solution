@@ -4,7 +4,8 @@
 //! `Debug`.
 
 use super::{
-    CalendarBytes, CalendarDatetime, CalendarPlace, CalendarRecordId, ObjectFacts, PersonRef,
+    AccessLevel, CalendarBytes, CalendarDatetime, CalendarPlace, CalendarRecordId, ObjectFacts,
+    PersonRef,
 };
 use lyxal_surreal::SurrealValue;
 
@@ -20,6 +21,8 @@ pub(crate) struct ScheduleContextParams {
 pub(crate) struct ScheduleContext {
     pub(crate) addresses: Vec<String>,
     pub(crate) timezone: Option<String>,
+    /// Niveau de la personne dans cet agenda.
+    pub(crate) level: Option<AccessLevel>,
 }
 
 /// Paramètres de `fn::calendar_schedule_people`.

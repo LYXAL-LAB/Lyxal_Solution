@@ -23,7 +23,7 @@ pub use account::{
     CalendarMark, CalendarReached, EventPage, EventRef, EventRow, ObjectScanParams, ScanMark,
 };
 pub(crate) use account::{
-    EventFindParams, FoundCalendar, FoundEvents, FoundPersonal, PersonalSetParams, PersonalWritten,
+    EventFindParams, FoundCalendar, FoundEvents, PersonalSetParams, PersonalWritten,
 };
 pub use collection::{
     Availability, Calendar, CalendarCreateParams, CalendarDeleteParams, CalendarDeleted,

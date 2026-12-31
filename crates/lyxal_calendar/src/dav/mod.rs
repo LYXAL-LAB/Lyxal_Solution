@@ -494,8 +494,9 @@ impl CalendarDav {
             Some(mut one) if one.object.is_some() => {
                 let announced = one.announced.take();
                 let (object, text) = self.open(one, found.level, &found.addresses).await?;
-                let there = self.writer().there(object, text, announced.as_ref());
-                Some(there.await.map_err(failure)?)
+                let writer = self.writer();
+                let there = writer.there(object, text, announced.as_ref()).await;
+                Some(there.map_err(failure)?)
             }
             _ => None,
         }))
@@ -557,9 +558,8 @@ impl CalendarDav {
                 ..PutOptions::default()
             };
             let there = there.flatten();
-            let written = self
-                .writer()
-                .put((&place, name), &text, there.as_ref(), options);
+            let writer = self.writer();
+            let written = writer.put((&place, name), &text, there.as_ref(), options);
             let error = match written.await {
                 Ok(put) => {
                     let unchanged = text.unchanged && put.edited.is_none();
@@ -1290,7 +1290,7 @@ impl DavStore for CalendarDav {
         };
         // Les propriétés inconnues sont remplacées ensemble : la liste lue ici doit encore valoir
         expected.push(ExpectedEntry {
-            calendar: calendar.calendar.clone(),
+            calendar: calendar.calendar.as_str().into(),
             modified_at: Some(calendar.modified_at),
             ..ExpectedEntry::default()
         });

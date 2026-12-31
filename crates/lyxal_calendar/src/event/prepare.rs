@@ -6,7 +6,7 @@
 //! séparé : le reste, avec les valeurs du propriétaire, retourne dans le texte.
 
 use super::{
-    personal::{is_personal, taken, Personal, OVERRIDES},
+    personal::{is_personal, Personal, OVERRIDES},
     Change, EventError,
 };
 use crate::view::Reader;
@@ -48,6 +48,7 @@ const NEVER_BY_DATE: [&str; 11] = [
 ];
 /// Invitations que les invités lancent : non offertes.
 const OPEN_INVITATIONS: [&str; 3] = ["hideAttendees", "mayInviteOthers", "mayInviteSelf"];
+const DRAFT: &str = "isDraft";
 const ALERTS: &str = "alerts";
 const ACKNOWLEDGED: &str = "acknowledged";
 const ORGANIZER: &str = "organizerCalendarAddress";
@@ -62,6 +63,8 @@ pub(super) struct Setting {
     pub(super) owner: Vec<Address>,
     /// Fuseau de l'agenda.
     pub(super) zone: Zone,
+    /// L'événement est un brouillon.
+    pub(super) draft: bool,
     pub(super) now: Timestamp,
 }
 
@@ -73,8 +76,10 @@ pub(super) struct Kept {
 }
 
 /// Événement neuf.
+#[derive(Clone)]
 pub(super) struct Made {
     pub(super) event: Object,
+    pub(super) draft: bool,
     pub(super) personal: Personal,
 }
 
@@ -85,6 +90,8 @@ pub(super) struct Applied {
     pub(super) text: bool,
     /// Les valeurs de la personne changent.
     pub(super) personal: bool,
+    /// Ce n'est plus un brouillon.
+    pub(super) published: bool,
     /// Plus rien ne reste.
     pub(super) empty: bool,
 }
@@ -131,7 +138,9 @@ impl<'a> Opened<'a> {
                 Ok(object.map(|one| one.public_object()))
             }
             Target::Date(rank, key) => {
-                let found = self.view.occurrences_at(rank, &[key], &self.zones, budget)?;
+                let found = self
+                    .view
+                    .occurrences_at(rank, &[key], &self.zones, budget)?;
                 Ok(found.into_iter().next().flatten())
             }
         }
@@ -227,6 +236,11 @@ pub(super) fn make(mut event: Object, setting: &Setting, budget: &mut Budget) ->
     if event.get("@type").is_some_and(|kind| kind != "Event") {
         return Err(EventError::invalid("@type"));
     }
+    let draft = match event.remove(DRAFT) {
+        None => false,
+        Some(Value::Bool(draft)) => draft,
+        Some(_) => return Err(EventError::invalid(DRAFT)),
+    };
     let given: Vec<String> = event.keys().cloned().collect();
     check_given(given.iter().map(String::as_str), &event)?;
     set_instants(&mut event, &setting.zone)?;
@@ -257,7 +271,11 @@ pub(super) fn make(mut event: Object, setting: &Setting, budget: &mut Budget) ->
         },
     };
     personal.check(budget)?;
-    Ok(Made { event, personal })
+    Ok(Made {
+        event,
+        draft,
+        personal,
+    })
 }
 
 impl Made {
@@ -299,6 +317,7 @@ pub(super) fn apply(
         kept,
         text: false,
         personal: false,
+        published: false,
         empty: false,
     };
     let mut dates = Vec::new();
@@ -319,7 +338,11 @@ pub(super) fn apply(
     }
     if state.text {
         let opened = Opened::new(&state.kept.calendar, setting, budget)?;
-        let mut objects = opened.view.objects().iter().map(|one| privacy(one.object()));
+        let mut objects = opened
+            .view
+            .objects()
+            .iter()
+            .map(|one| privacy(one.object()));
         let first = objects.next();
         // Un même `uid` n'a qu'une confidentialité (§1.4.1)
         if objects.any(|one| Some(one) != first) {
@@ -372,6 +395,20 @@ impl Applied {
         let full = opened.full(target, budget)?.ok_or(EventError::NotFound)?;
         let seen = opened.seen(target, &full, &self.kept.personal, setting, budget)?;
         let seen = seen.ok_or(EventError::NotFound)?;
+        let mut patch = patch.clone();
+        match patch.remove(DRAFT) {
+            Some(Value::Bool(false) | Value::Null) if setting.draft => {
+                if !setting.reader.level.writes() {
+                    return Err(EventError::Forbidden);
+                }
+                self.published = true;
+            }
+            Some(Value::Bool(true)) if setting.draft => {}
+            None | Some(Value::Bool(false) | Value::Null) => {}
+            // Un événement ne redevient pas brouillon (§5.1)
+            Some(_) => return Err(EventError::invalid(DRAFT)),
+        }
+        let patch = &patch;
         let wanted = patched(&seen, patch, setting)?;
         let mut split = split(&seen, wanted, setting);
         if !setting.reader.is_owner() {
@@ -511,9 +548,14 @@ impl Applied {
         if wanted.is_empty() && own.is_empty() {
             return Ok(());
         }
-        let changes: Vec<_> = wanted.iter().map(|(key, one)| (*key, one.as_ref())).collect();
+        let changes: Vec<_> = wanted
+            .iter()
+            .map(|(key, one)| (*key, one.as_ref()))
+            .collect();
         let zones = &opened.zones;
-        let mut series = opened.view.with_occurrences(rank, &changes, zones, budget)?;
+        let mut series = opened
+            .view
+            .with_occurrences(rank, &changes, zones, budget)?;
         merge_alerts(&mut series, &own);
         let old = object.clone();
         let mut common = (old.clone(), series.clone());
@@ -542,6 +584,9 @@ fn patched(seen: &Object, patch: &Object, setting: &Setting) -> Result<Object> {
     let mut wanted = seen.clone();
     apply_patch(&mut wanted, patch, &JsonLimits::default())?;
     let paths = patch.keys().map(|path| first(path));
+    if paths.clone().any(|name| name == DRAFT) {
+        return Err(EventError::invalid(DRAFT));
+    }
     check_given(paths, &wanted)?;
     set_instants(&mut wanted, &setting.zone)?;
     for name in ["@type", "uid", "recurrenceId", "recurrenceIdTimeZone"] {
@@ -629,7 +674,8 @@ fn split(seen: &Object, mut wanted: Object, setting: &Setting) -> Split {
 /// Mêmes événements, à la date de modification près : elle ne change pas seule.
 fn same(one: &Object, other: &Object) -> bool {
     let fields = |object: &Object| object.iter().filter(|(name, _)| *name != "updated").count();
-    let is_in = |(name, value): (&String, &Value)| name == "updated" || other.get(name) == Some(value);
+    let is_in =
+        |(name, value): (&String, &Value)| name == "updated" || other.get(name) == Some(value);
     fields(one) == fields(other) && one.iter().all(is_in)
 }
 
@@ -683,12 +729,18 @@ fn organize(event: &mut Object, setting: &Setting) -> Result<()> {
     }
     let address = setting.owner.first();
     let address = address.ok_or_else(|| EventError::invalid("participants"))?;
-    event.insert(ORGANIZER.into(), format!("mailto:{}", address.as_str()).into());
+    event.insert(
+        ORGANIZER.into(),
+        format!("mailto:{}", address.as_str()).into(),
+    );
     Ok(())
 }
 
 fn privacy(event: &Object) -> &str {
-    event.get("privacy").and_then(Value::as_str).unwrap_or("public")
+    event
+        .get("privacy")
+        .and_then(Value::as_str)
+        .unwrap_or("public")
 }
 
 /// Exception que dit une série à cette date.

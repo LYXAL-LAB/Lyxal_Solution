@@ -97,7 +97,6 @@ impl WriteError {
 
 /// Objet écrit.
 pub(crate) struct Put {
-    pub(crate) object: CalendarRecordId,
     pub(crate) written: ObjectWritten,
     /// Texte rangé à la place de celui de l'appelant.
     pub(crate) edited: Option<CalendarText>,
@@ -236,11 +235,7 @@ impl ObjectWriter {
         if sends {
             self.signal.ring();
         }
-        Ok(Put {
-            object,
-            written,
-            edited,
-        })
+        Ok(Put { written, edited })
     }
 
     /// Une tentative. `reply` : prévenir l'organisateur que son invité n'a plus la réunion ;

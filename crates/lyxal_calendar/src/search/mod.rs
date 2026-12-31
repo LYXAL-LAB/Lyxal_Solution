@@ -461,9 +461,10 @@ impl CalendarSearch {
                     continue;
                 };
                 let text = self.bodies.open(&search.tenant, &row.id, &content, &key);
+                let text = text.await.map_err(CalendarError::from)?;
                 opened.push(Opened {
                     row,
-                    text: text.await.map_err(CalendarError::from)?,
+                    text,
                     reader: reader.clone(),
                 });
             }

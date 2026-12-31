@@ -26,15 +26,16 @@ DEFINE FUNCTION OVERWRITE fn::calendar_schedule_context($params: object) {
     LET $p = $report.value;
     LET $person = fn::calendar_person({ person: $p.person });
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
-    IF $p.calendar IS NONE { RETURN fn::result_ok({ addresses: fn::calendar_addresses($person), timezone: NONE }); };
+    IF $p.calendar IS NONE { RETURN fn::result_ok({ addresses: fn::calendar_addresses($person), timezone: NONE, level: NONE }); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
     LET $owner = $found.collection.owner;
     RETURN fn::result_ok({
         addresses: IF $owner IS NONE { [] } ELSE { fn::calendar_addresses({ identity: $owner, tenant: $found.collection.tenant }) },
-        timezone: $found.collection.timezone
+        timezone: $found.collection.timezone,
+        level: $found.level
     });
-} COMMENT "Au nom de qui un agenda invite ({ person, calendar }) : { addresses (celles de son propriétaire), timezone } ; sans calendar : adresses de la personne elle-même. Session système";
+} COMMENT "Au nom de qui un agenda invite ({ person, calendar }) : { addresses (celles de son propriétaire), timezone, level (celui de la personne) } ; sans calendar : adresses de la personne elle-même. Session système";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_schedule_people($params: object) {
     LET $report = fn::validation_fields_execute($params, {

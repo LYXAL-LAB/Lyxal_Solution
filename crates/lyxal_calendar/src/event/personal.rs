@@ -18,7 +18,7 @@ const MAX_KEYWORDS: usize = 64;
 const MAX_ALERTS: usize = 32;
 const MAX_DATES: usize = 128;
 /// Texte rangé au plus, comme dans la base.
-pub(super) const MAX_BYTES: usize = 64 * 1024;
+const MAX_BYTES: usize = 64 * 1024;
 
 /// Ces propriétés d'un événement, et ce que des dates en disent autrement.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -180,7 +180,7 @@ impl Personal {
 }
 
 /// Retire d'un objet, ou d'un patch, ce qui est à la personne.
-pub(super) fn taken(object: &mut Object) -> Object {
+fn taken(object: &mut Object) -> Object {
     let names: Vec<_> = object
         .keys()
         .filter(|path| is_personal(path))
