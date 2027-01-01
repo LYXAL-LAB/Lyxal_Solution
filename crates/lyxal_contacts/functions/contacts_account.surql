@@ -202,12 +202,21 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_scan($params: object) {
         LET $left = $acc.left - $one.most;
         RETURN IF $acc.open AND $left >= 0 { { left: $left, count: $acc.count + 1, open: true } } ELSE { object::extend($acc, { open: false }) };
     });
-    LET $whole = array::flatten(array::slice($order, 0, $fit.count).filter(|$one| $one.most > 0).map(|$one| (SELECT * FROM contacts_card WHERE book = $one.id AND seq > $one.since)));
+    LET $fitting = array::slice($order, 0, $fit.count).filter(|$one| $one.most > 0);
+    -- Une ligne lue dans une fermeture coûte trois fois plus : le plus gros de ces carnets est lu dehors. Les deux lectures hors
+    -- fermeture prennent tout de suite les champs de fn::contacts_cards_light : un second passage coûterait 45 ms pour 5 000
+    LET $main = $fitting.find(|$one| $one.most = math::max($fitting.most)) ?? { id: NONE, since: 0 };
+    LET $heavy = $main.id;
+    LET $past = $main.since;
+    LET $whole = array::concat(
+        IF $heavy = NONE { [] } ELSE { (SELECT id, book, uid, kind, display_name, given, surname, organization, emails, members, card_created AS created, card_updated AS updated, size, seq FROM contacts_card WITH INDEX contacts_card_seq WHERE book = $heavy AND seq > $past) },
+        fn::contacts_cards_light(array::flatten($fitting.filter(|$one| $one.id != $heavy).map(|$one| (SELECT * FROM contacts_card WHERE book = $one.id AND seq > $one.since))))
+    );
     LET $large = $order[$fit.count];
-    IF $large == NONE { RETURN fn::result_ok({ items: fn::contacts_cards_light($whole), next: NONE }); };
+    IF $large == NONE { RETURN fn::result_ok({ items: $whole, next: NONE }); };
     LET $place = $large.id;
     LET $start = $large.since;
     LET $left = $fit.left;
-    LET $rows = (SELECT * FROM contacts_card WITH INDEX contacts_card_seq WHERE book = $place AND seq > $start LIMIT $left);
-    RETURN fn::result_ok({ items: fn::contacts_cards_light(array::concat($whole, $rows)), next: { book: $place, seq: array::last($rows).seq ?? $start } });
+    LET $rows = (SELECT id, book, uid, kind, display_name, given, surname, organization, emails, members, card_created AS created, card_updated AS updated, size, seq FROM contacts_card WITH INDEX contacts_card_seq WHERE book = $place AND seq > $start LIMIT $left);
+    RETURN fn::result_ok({ items: array::concat($whole, $rows), next: { book: $place, seq: array::last($rows).seq ?? $start } });
 } COMMENT "Fiches légères de carnets, pour filtrer et trier sans ouvrir de texte ({ books (1 à 1 000), uid (seulement celles qui le portent), after (le next de la page d'avant, mêmes books), limit (5 000 au plus), person }) : { items : [{ id, book, uid, kind, display_name, given, surname, organization, emails, members, created et updated (dates dites par la fiche), size, seq }], next (absent : fini) }. Une fiche modifiée entre deux pages peut revenir, avec un seq plus grand ; aucune n'est oubliée tant qu'elle reste dans son carnet. CONTACTS_NOT_FOUND : un carnet n'est pas lisible. Droit : lire chaque carnet, ou session système au nom de person ({ identity, tenant })";

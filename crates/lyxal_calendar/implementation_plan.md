@@ -1280,7 +1280,7 @@ Aucun code d'erreur, événement, fonction `lyxal_core` ni primitive de `lyxal_c
 la validation de forme du JSON est celle d'un protocole, comme celle du XML de WebDAV ; les modules traduisent
 `ConvertError` en leurs codes au 20g et au 20i.
 
-## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation) ; 20g-1 fait et validé, 20g-2a fait**
+## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation) ; 20g-1 fait et validé, 20g-2a et 20g-2 faits**
 
 Contacts : RFC 9610, relue pour ce plan. Agendas : ce sous-lot prépare leur synchronisation en base ; leurs méthodes
 restent au 20h et au 20i (§17). Partage (`shareWith`, RFC 9670) et push : 20j.
@@ -1298,7 +1298,7 @@ CardDAV : mêmes numéros, mêmes quotas, mêmes droits.
 | **20g-2** | contacts en lecture : `AddressBook/get`, `/changes`, `ContactCard/get`, `/changes`, `/query`, `/queryChanges`, photos à télécharger | 20g-1, 20d | M |
 | **20g-3** | contacts en écriture : `AddressBook/set`, `ContactCard/set`, `/copy`, photos téléversées | 20g-2 | M |
 
-**20g-1, 20g-2a et 20d sont faits.** Une étiquette et un rapport par étape.
+**20g-1, 20g-2a, 20d et 20g-2 sont faits** (20g-2 : réalisation et mesures au §16.11). Une étiquette et un rapport par étape.
 
 ### 16.2 Le défaut à corriger d'abord : suppressions perdues
 
@@ -1558,6 +1558,35 @@ passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 Points incertains : aucun logiciel tiers de contacts JMAP n'est encore choisi
 pour les essais réels ; un UID écrit au même instant dans deux carnets du compte peut passer deux fois, cas déjà toléré
 depuis CardDAV (D12).
+
+### 16.11 Réalisation du 20g-2 (lecture)
+
+`lyxal_contacts::jmap`, inscrit par l'hôte derrière `[jmap] contacts`, éteint par défaut. Choix faits en l'écrivant :
+
+* condition de filtre inconnue : `invalidArguments`, comme le courrier ; `unsupportedFilter` reste pour les bornes ;
+* compte en lecture seule jusqu'au 20g-3 (`isReadOnly`), alors que `myRights.mayWrite` dit déjà le droit sur le carnet ;
+* `shareWith` n'est jamais rendue, faute de RFC 9670 (§5.4) ;
+* une personne qui n'a jamais ouvert ses contacts a un compte vide : lire par JMAP ne crée pas de carnet ;
+* push : `EventSource` et WebSocket ne suivent que le courrier, sans lui ils répondent `404`. Suivre les contacts demande une
+  source à part, pas une extension de celle du 12h : au 20j, avec `LIVE SELECT`.
+
+Mesures en version optimisée, `surreal` 3.3.4 sur RocksDB, 10 000 fiches, 50 carnets, machine partagée peu chargée :
+
+| Mesure | Médiane | p95 | Objectif |
+| :--- | :--- | :--- | :--- |
+| `ContactCard/get`, 500 fiches | 185 ms | 198 ms | ≤ 700 ms, tenu |
+| `ContactCard/changes`, rien de neuf | 32 ms | 40 ms | ≤ 25 ms, **non tenu** |
+| `ContactCard/changes`, page neuve de 500 | 68 ms | 73 ms | — |
+| `AddressBook/get`, 50 carnets | 34 ms | 39 ms | — |
+| `ContactCard/query`, toutes, triées | 397 ms | 431 ms | ≤ 400 ms, **non tenu de peu** |
+| `ContactCard/query`, par nom | 371 ms | 394 ms | ≤ 400 ms, tenu de peu |
+| `ContactCard/query`, 1 030 textes ouverts | 1,0 s | 1,0 s | — |
+
+* Quand d'autres programmes occupent les quatre cœurs, ces temps doublent environ (recherche : 0,8 s au p95).
+* L'objectif de 25 ms venait de la seule fonction des changements. Par JMAP s'y ajoute l'ouverture des comptes, 33 ms en médiane à
+  elle seule, refaite à chaque requête pour relire les droits.
+* Recherche : deux pages de 5 000 fiches, environ 165 ms chacune. `fn::contacts_card_scan` lit désormais hors d'une fermeture le plus
+  gros carnet qui tient dans la page, et projette en lisant : 15 à 35 % de moins par page, mesuré sur la même base.
 
 ## 17. Sous-lot 20h : agendas en JMAP — **plan validé par le CTO le 2026-12-31 (délégation)**, décisions au §17.10
 
