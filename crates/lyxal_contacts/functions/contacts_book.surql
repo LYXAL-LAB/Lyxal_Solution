@@ -84,12 +84,12 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_create($params: object) {
     LET $p = $report.value;
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
-    LET $before = fn::contacts_account_state($person, $p.account);
-    IF !fn::contacts_books_hold($before, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
+    LET $held = fn::contacts_account_state($person, $p.account);
+    IF !fn::contacts_books_hold($held, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $created = fn::contacts_book_insert($person, $p.book, $p.name ?? $p.book, $p);
     IF $created.code IS NOT NONE { RETURN fn::error_result($created.code, $p.language, {}); };
-    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $before, $created.book));
+    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $held, $created.book));
 } COMMENT "Crée un carnet ({ book (segment d'adresse, choisi par le logiciel), name (absent : l'adresse), description, sort_order, properties ({ name, value }, 64 et 16 Kio au plus), expected (états lus, fn::contacts_expected_holds), account (fn::contacts_account_check) }) : CONTACTS_KEY_EXISTS, CONTACTS_BOOK_LIMIT. Droit : contacts.access";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_get($params: object) {
@@ -125,8 +125,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_update($params: object) {
     LET $p = $report.value;
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
-    LET $before = fn::contacts_account_state($person, $p.account);
-    IF !fn::contacts_books_hold($before, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
+    LET $held = fn::contacts_account_state($person, $p.account);
+    IF !fn::contacts_books_hold($held, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
@@ -136,7 +136,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_update($params: object) {
     -- Nom retiré : l'adresse en tient lieu
     LET $view = (UPDATE ONLY $found.view.id MERGE IF "name" IN $p.clear { object::extend($changes, { name: $found.view.key }) } ELSE { $changes });
     IF $view == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_view" }); };
-    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $before, fn::contacts_project($view, $found.book, $found.level)));
+    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $held, fn::contacts_project($view, $found.book, $found.level)));
 } COMMENT "Modifie un carnet ({ book (adresse, ou identifiant : partage ôté de chez soi ou jamais ouvert compris, il reçoit alors sa vue), name, description, sort_order, subscribed (carnet partagé : faux l'ôte de chez soi), properties (remplace la liste entière), clear : champs effacés, expected, account }), en entier ou pas du tout ; un champ absent est gardé. Tout est propre à la personne. Droit : lire le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_delete($params: object) {
@@ -151,8 +151,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_delete($params: object) {
     LET $p = $report.value;
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
-    LET $before = fn::contacts_account_state($person, $p.account);
-    IF !fn::contacts_books_hold($before, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
+    LET $held = fn::contacts_account_state($person, $p.account);
+    IF !fn::contacts_books_hold($held, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
@@ -166,7 +166,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_delete($params: object) {
     LET $closed = (UPDATE ONLY $found.book.id SET state = "deleting");
     IF $closed == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_book" }); };
     DELETE contacts_view WHERE book = $closed.id;
-    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $before, { book: $closed.id }));
+    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $held, { book: $closed.id }));
 } COMMENT "Supprime un carnet ({ book (adresse ou identifiant), if_empty (refuser s'il a des contacts), expected, account }) : invisible tout de suite, adresse libérée ; ses contacts sont effacés ensuite par étapes (fn::contacts_purge). Partagé : masqué chez la personne seulement, ou refusé avec account. CONTACTS_BOOK_NOT_EMPTY avec if_empty si le sien a encore des contacts. Droit : lire le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_default_set($params: object) {
@@ -179,13 +179,13 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_default_set($params: object) {
     LET $p = $report.value;
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
-    LET $before = fn::contacts_account_state($person, $p.account);
-    IF !fn::contacts_books_hold($before, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
+    LET $held = fn::contacts_account_state($person, $p.account);
+    IF !fn::contacts_books_hold($held, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
     IF $found.level != "owner" { RETURN fn::error_result("CONTACTS_ACCESS_DENIED", $p.language, {}); };
     IF (UPDATE ONLY $found.view.id SET default_at = time::now()) == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_view" }); };
-    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $before, { book: $found.book.id }));
+    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $held, { book: $found.book.id }));
 } COMMENT "Choisit le carnet par défaut de la personne, un des siens ({ book (adresse ou identifiant), account }) : { book }. S'il est supprimé, le choix précédent revaut, sinon le plus ancien carnet. Droit : posséder le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_list($params: object) {

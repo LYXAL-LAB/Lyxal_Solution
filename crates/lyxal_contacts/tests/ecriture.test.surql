@@ -65,12 +65,31 @@
 -- test: fiche déplacée : les deux carnets touchés, chacun avancé d'un numéro ; supprimée : le sien
 -- en tant que: jean
 {
-    LET $before = [passe:x.a.seq, passe:x.b.seq];
+    LET $held = [passe:x.a.seq, passe:x.b.seq];
     LET $moved = fn::essai_put(passe:x.a, "f1", { to_book: passe:x.b, account: { owner: "auth_identity:jean" } }).data.books;
     LET $left = (SELECT id, seq FROM $moved ORDER BY seq);
     LET $gone = fn::contacts_card_delete({ book: passe:x.b, name: "f1.vcf" }).data;
-    RETURN $left == [{ id: passe:x.a, seq: $before[0] + 1 }, { id: passe:x.b, seq: $before[1] + 1 }] AND $gone == { card: contacts_card:f1, books: [{ id: passe:x.b, epoch: passe:x.b.epoch, seq: $before[1] + 2 }] };
+    RETURN $left == [{ id: passe:x.a, seq: $held[0] + 1 }, { id: passe:x.b, seq: $held[1] + 1 }] AND $gone == { card: contacts_card:f1, books: [{ id: passe:x.b, epoch: passe:x.b.epoch, seq: $held[1] + 2 }] };
 };
+
+-- test: fonctions internes : carnets du compte, état exigé, numéros atteints, résultat avec les carnets d'avant et d'après
+-- en tant que: jean
+{
+    LET $jean = { identity: auth_identity:jean, tenant: auth_organization:alpha };
+    LET $mine = { owner: auth_identity:jean };
+    LET $now = fn::contacts_account_state($jean, $mine);
+    LET $cards = (SELECT id, epoch, seq FROM $now);
+    LET $with = fn::contacts_with_state($jean, $mine, [], { ok: 1 });
+    RETURN fn::contacts_account_books($jean).book == $now AND $now.book == ["a", "b", "c"] AND fn::contacts_account_state($jean, NONE) IS NONE
+        AND fn::contacts_cards_hold($jean, { owner: auth_identity:jean, cards: $cards }) AND !fn::contacts_cards_hold($jean, { owner: auth_identity:jean, cards: [$cards[0]] }) AND fn::contacts_cards_hold($jean, $mine)
+        AND fn::contacts_books_hold($now, { books: array::reverse($now) }) AND !fn::contacts_books_hold($now, { books: [] }) AND fn::contacts_books_hold($now, NONE)
+        AND fn::contacts_reached([$cards[0].id, $cards[0].id]) == [$cards[0]]
+        AND $with == { ok: 1, account: { before: [], after: $now } } AND fn::contacts_with_state($jean, NONE, NONE, { ok: 1 }) == { ok: 1 };
+};
+
+-- test: fonctions internes : contrôle du compte et du carnet nommés par un client
+RETURN fn::contacts_account_check({ owner: "auth_identity:jean", cards: [] }).valid AND !fn::contacts_account_check({ cards: [3] }).valid AND !fn::contacts_account_check({ owner: "contacts_book:a" }).valid
+    AND fn::contacts_place_check("a").valid AND fn::contacts_place_check(contacts_book:a).valid AND !fn::contacts_place_check("a/b").valid AND !fn::contacts_place_check(auth_identity:jean).valid;
 
 -- test: le carnet n'est pas dans le compte nommé, ou ce n'est pas un carnet
 -- en tant que: jean

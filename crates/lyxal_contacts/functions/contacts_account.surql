@@ -60,9 +60,9 @@ DEFINE FUNCTION OVERWRITE fn::contacts_books_hold($now: option<array>, $account:
         OR (SELECT id, name, description, sort_order, subscribed, default, level FROM $now ORDER BY id) == (SELECT id, name, description, sort_order, subscribed, default, level FROM $account.books ORDER BY id);
 } COMMENT "Interne : vrai si les carnets ($now : fn::contacts_account_state) sont encore dans l'état exigé par $account ; sans état exigé, toujours";
 
-DEFINE FUNCTION OVERWRITE fn::contacts_with_state($person: object, $account: any, $before: option<array>, $result: object) -> object {
-    RETURN IF $account IS NONE { $result } ELSE { object::extend($result, { account: { before: $before, after: fn::contacts_account_state($person, $account) } }) };
-} COMMENT "Interne : résultat d'une écriture de carnet, avec les carnets du compte avant ($before) et après elle quand un compte est nommé";
+DEFINE FUNCTION OVERWRITE fn::contacts_with_state($person: object, $account: any, $held: option<array>, $result: object) -> object {
+    RETURN IF $account IS NONE { $result } ELSE { object::extend($result, { account: { before: $held, after: fn::contacts_account_state($person, $account) } }) };
+} COMMENT "Interne : résultat d'une écriture de carnet, avec les carnets du compte avant ($held) et après elle quand un compte est nommé";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_account_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {
