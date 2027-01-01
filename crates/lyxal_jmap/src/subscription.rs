@@ -207,7 +207,7 @@ async fn update(
         Ok(expires) => expires,
         Err(refused) => return Ok(Err(refused)),
     };
-    let wanted = asked.expires.map_or(current.expires, |asked| asked);
+    let wanted = asked.expires.unwrap_or(current.expires);
     if let Some(code) = asked.verification_code {
         current.verification_code = Some(code);
     }

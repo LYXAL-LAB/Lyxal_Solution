@@ -283,11 +283,19 @@ pub(crate) async fn subscribe(client: &Client<'_>, push: &PushHost, path: &str) 
     id
 }
 
-/// Le délai entre deux envois est passé, et les réservations sont finies.
+/// Les envois en cours sont notés, et le délai avant les suivants est passé.
 async fn later(host: &Host) {
+    let sending =
+        "RETURN count(SELECT id FROM mail_push_subscription WHERE claimed_until > time::now())";
+    for _ in 0..400 {
+        if value::<usize>(&host.client, sending).await == 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
     run(
         &host.client,
-        "UPDATE mail_push_subscription SET due_at = NONE, claimed_until = NONE;",
+        "UPDATE mail_push_subscription SET due_at = NONE;",
     )
     .await;
 }
@@ -462,8 +470,8 @@ async fn a_device_proves_its_address_then_hears_changes() {
     let set = json!({ "destroy": [id] });
     let destroyed = jean.call("PushSubscription/set", set).await;
     assert_eq!(destroyed["destroyed"], json!([id]));
-    receive_mail(&host, 4).await;
     later(&host).await;
+    receive_mail(&host, 4).await;
     tokio::time::sleep(Duration::from_millis(500)).await;
     assert_eq!((push.count(), kept(&host).await), (3, 0));
 
@@ -515,8 +523,8 @@ async fn a_revoked_password_ends_its_subscriptions() {
     run(&host.client, off).await;
     run(&host.client, &revoke("Tablette")).await;
     push.taken();
-    receive_mail(&host, 1).await;
     later(&host).await;
+    receive_mail(&host, 1).await;
     for _ in 0..100 {
         if kept(&host).await == 0 {
             break;
@@ -538,15 +546,15 @@ async fn an_answer_decides_what_becomes_of_a_subscription() {
         subscribe(&jean, &push, path).await;
     }
     // Un envoi accepté prouve que le service prend la clé
-    receive_mail(&host, 1).await;
     later(&host).await;
+    receive_mail(&host, 1).await;
     eventually("premiers envois", || push.count() == 10).await;
     eventually("premiers envois notés", || metric(&host, "accepted") == 5).await;
     push.taken();
     push.answer("/lent", 429, Some("retry-after: 7200"));
     push.answer("/clos", 410, None);
-    receive_mail(&host, 2).await;
     later(&host).await;
+    receive_mail(&host, 2).await;
     eventually("seconds envois", || push.count() == 5).await;
     // Le seul qui attend aussi longtemps que demandé
     let waits =
@@ -570,8 +578,8 @@ async fn an_answer_decides_what_becomes_of_a_subscription() {
         302,
         Some("location: https://fcm.googleapis.com/vole"),
     );
-    receive_mail(&host, 3).await;
     later(&host).await;
+    receive_mail(&host, 3).await;
     eventually("troisièmes envois", || push.count() == 4).await;
     let counted = "RETURN <string> (SELECT VALUE [attempts, refusals] FROM mail_push_subscription WHERE attempts > 0).sort()";
     let mut found = String::new();
@@ -590,8 +598,8 @@ async fn an_answer_decides_what_becomes_of_a_subscription() {
     push.taken();
     let inside = "10.0.0.1:443".parse().unwrap();
     let outside = push.fake().names.insert("push.example.test".into(), inside);
-    receive_mail(&host, 4).await;
     later(&host).await;
+    receive_mail(&host, 4).await;
     eventually("service suspendu", || {
         metric(&host, "services_suspended") == 1
     })
@@ -685,8 +693,8 @@ async fn a_silent_service_and_a_replaced_key() {
     assert_ne!(after["capabilities"][VAPID], before["capabilities"][VAPID]);
     assert_ne!(after["state"], before["state"]);
     push.taken();
-    receive_mail(&host, 2).await;
     later(&host).await;
+    receive_mail(&host, 2).await;
     for _ in 0..100 {
         if kept(&host).await == 0 {
             break;
@@ -722,11 +730,15 @@ async fn two_nodes_send_each_change_once() {
 
     // Réservé par un nœud qui n'a rien envoyé
     push.taken();
-    let claim = "UPDATE mail_push_subscription SET due_at = NONE, claimed_until = time::now() + 2s, generation += 1;";
+    later(&host).await;
+    let claim =
+        "UPDATE mail_push_subscription SET claimed_until = time::now() + 2m, generation += 1;";
     run(&host.client, claim).await;
     receive_mail(&host, 9).await;
     tokio::time::sleep(Duration::from_millis(1_000)).await;
     assert_eq!(push.count(), 0);
+    let expired = "UPDATE mail_push_subscription SET claimed_until = time::now() - 1s;";
+    run(&host.client, expired).await;
     eventually("bail expiré repris", || push.count() == 2).await;
     other.runtime.stop_all().await.expect("arrêt");
     other.mail.close();

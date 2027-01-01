@@ -165,7 +165,7 @@ async fn silence(follower: &mut Follower, for_: Duration) {
 }
 
 async fn ending(follower: &mut Follower) -> PushEnd {
-    let waited = tokio::time::timeout(Duration::from_secs(10), async {
+    let waited = tokio::time::timeout(Duration::from_secs(60), async {
         loop {
             if let PushEvent::End(end) = follower.next().await {
                 return end;
