@@ -33,7 +33,7 @@ use crate::imip::dns;
 use crate::imip_received::post;
 use crate::jmap::{key, short, Client, Host};
 use crate::mail_service::{lenient_spam, mail_health};
-use crate::submission::{issue_password, run, value, JEAN_LOGIN};
+use crate::submission::{issue_password, run, value, values, JEAN_LOGIN};
 use crate::support::{capture_logs_at, database, eventually, smtp_listener};
 
 const VAPID: &str = "urn:ietf:params:jmap:webpush-vapid";
@@ -322,6 +322,49 @@ async fn degraded(host: &Host) -> bool {
 async fn receive_mail(host: &Host, number: usize) {
     let (store, inbox) = (&host.started.services.system, host.mailbox("inbox").await);
     host.deliver(store, &inbox, short(number, 0)).await;
+}
+
+/// Un balayage plus long que le délai de la base va jusqu'au bout, chaque page ayant le sien. Une
+/// page en échec est relue seule, et les comptes des précédentes restent suivis.
+#[tokio::test]
+async fn a_long_sweep_reaches_its_last_page() {
+    let push = PushHost::start().await;
+    let host = hosted("jmap_sub_pages", "", &push, NEVER).await;
+    // Cinq pages de 400 ms, un compte chacune ; la troisième échoue une fois
+    run(
+        &host.client,
+        "DEFINE TABLE essai_page SCHEMALESS;
+        DEFINE FUNCTION OVERWRITE fn::mail_push_sweep($params: object) {
+            LET $page = <int> ($params.after ?? '0');
+            LET $failed = $page = 2 AND (SELECT VALUE page FROM essai_page WHERE page = 2) = [];
+            CREATE essai_page CONTENT { page: $page, at: time::now() };
+            sleep(400ms);
+            IF $failed { RETURN fn::error_result('MAIL_WRITE_FORBIDDEN', 'fr', {}); };
+            RETURN fn::result_ok({ accounts: [type::record('mail_account', string::concat('page', <string> $page))], ready: [],
+                next: IF $page < 4 { <string> ($page + 1) } ELSE { NONE } });
+        };",
+    )
+    .await;
+    let mut transport = push.transport(NEVER);
+    transport.settings.page_timeout = Duration::from_millis(1_500);
+    let node = second_with(&host, transport).await;
+    let read = "RETURN (SELECT page, at FROM essai_page ORDER BY at).page";
+    let mut pages: Vec<i64> = Vec::new();
+    for _ in 0..200 {
+        pages = values(&host.client, read).await;
+        if pages.contains(&4) {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert_eq!(pages, [0, 1, 2, 2, 3, 4]);
+    eventually("comptes des cinq pages suivis", || {
+        node.mail.snapshot().jmap_push.expect("mesures")["accounts"] == 5
+    })
+    .await;
+    node.runtime.stop_all().await.expect("arrêt");
+    node.mail.close();
+    host.stop().await;
 }
 
 /// Un autre logiciel de jean.
@@ -747,6 +790,10 @@ async fn two_nodes_send_each_change_once() {
 
 /// Second nœud du même hôte sur la même base.
 async fn second(host: &Host, push: &PushHost) -> Started {
+    second_with(host, push.transport(OFTEN)).await
+}
+
+async fn second_with(host: &Host, transport: PushTransport) -> Started {
     let database: Database = host.client.clone().into();
     let mut config = host.config.clone();
     config.jmap.bind = vec!["127.0.0.1:0".parse().unwrap()];
@@ -757,7 +804,7 @@ async fn second(host: &Host, push: &PushHost) -> Started {
         bind_listeners(&config).expect("écoutes"),
         sockets,
         lyxal_groupware::net::certificates::Certificates::load(&config.tls).expect("certificats"),
-        push.transport(OFTEN),
+        transport,
     )
     .await
     .expect("second nœud")

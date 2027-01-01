@@ -116,6 +116,8 @@ struct Pending {
     sending: HashMap<String, (usize, bool)>,
     /// Codes en cours d'envoi.
     codes: JoinSet<()>,
+    /// Dernier abonnement lu par le balayage en cours ; `None` : balayage à commencer.
+    sweep_after: Option<String>,
 }
 
 impl Pending {
@@ -162,7 +164,14 @@ impl Pending {
 
 /// Appel à la base, borné.
 async fn bounded<T>(call: impl std::future::Future<Output = MailResult<T>>) -> MailResult<T> {
-    match timeout(DATABASE_TIMEOUT, call).await {
+    bounded_by(DATABASE_TIMEOUT, call).await
+}
+
+async fn bounded_by<T>(
+    limit: Duration,
+    call: impl std::future::Future<Output = MailResult<T>>,
+) -> MailResult<T> {
+    match timeout(limit, call).await {
         Ok(done) => done,
         Err(_) => Err(MailError::Unavailable("base trop lente".into())),
     }
@@ -190,42 +199,40 @@ impl PushWorker {
         })
     }
 
-    /// Relit la clé VAPID si elle a changé, puis balaie les abonnements. Rend l'attente jusqu'au
-    /// balayage suivant.
+    /// Lit une page du balayage ; avant la première, relit la clé VAPID si elle a changé. Rend
+    /// l'attente jusqu'au passage suivant : aucune tant qu'il reste des pages. Une page en échec est
+    /// relue plus tard, sans reprendre les précédentes.
     async fn sweep(&self, pending: &mut Pending) -> Duration {
         let push = &self.push.0;
-        if let Err(error) = bounded(push.vapid.refresh()).await {
-            tracing::warn!(code = %error.code(), "clé VAPID des notifications JMAP illisible");
-            if push.vapid.held().is_none() {
-                return RETRY;
+        if pending.sweep_after.is_none() {
+            if let Err(error) = bounded(push.vapid.refresh()).await {
+                tracing::warn!(code = %error.code(), "clé VAPID des notifications JMAP illisible");
+                if push.vapid.held().is_none() {
+                    return RETRY;
+                }
             }
+            push.hub.push_sweep_begin();
         }
-        match bounded(self.sweep_once(pending)).await {
-            Ok(()) => push.settings.sweep_interval,
+        let page = push.store.push_sweep(PushSweepParams {
+            after: pending.sweep_after.clone(),
+            served: served(push.filters),
+            limit: PAGE,
+        });
+        let page = async { Ok(page.await?) };
+        match bounded_by(push.settings.page_timeout, page).await {
+            Ok(page) => {
+                push.hub.push_seen(&page.accounts);
+                pending.queue(page.ready);
+                pending.sweep_after = page.next;
+                if pending.sweep_after.is_some() {
+                    return Duration::ZERO;
+                }
+                push.hub.push_sweep_end();
+                push.settings.sweep_interval
+            }
             Err(error) => {
                 tracing::warn!(code = %error.code(), "balayage des abonnements aux notifications en échec");
                 RETRY
-            }
-        }
-    }
-
-    async fn sweep_once(&self, pending: &mut Pending) -> MailResult<()> {
-        let push = &self.push.0;
-        push.hub.push_sweep_begin();
-        let mut after = None;
-        loop {
-            let page = push.store.push_sweep(PushSweepParams {
-                after,
-                served: served(push.filters),
-                limit: PAGE,
-            });
-            let page = page.await?;
-            push.hub.push_seen(&page.accounts);
-            pending.queue(page.ready);
-            after = page.next;
-            if after.is_none() {
-                push.hub.push_sweep_end();
-                return Ok(());
             }
         }
     }

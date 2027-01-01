@@ -66,6 +66,8 @@ const CODE_BYTES: usize = 32;
 pub struct PushSettings {
     /// Balayage des abonnements et contrôle de la clé VAPID (1 min).
     pub sweep_interval: Duration,
+    /// Lecture d'une page du balayage ; au-delà, la base est injoignable (30 s).
+    pub page_timeout: Duration,
     /// Attente qui réunit les changements d'un même moment (100 ms).
     pub grouping: Duration,
     /// Attente entre deux essais d'un service push suspendu (1 min).
@@ -76,6 +78,7 @@ impl Default for PushSettings {
     fn default() -> Self {
         Self {
             sweep_interval: Duration::from_secs(60),
+            page_timeout: Duration::from_secs(30),
             grouping: Duration::from_millis(100),
             service_retry: Duration::from_secs(60),
         }

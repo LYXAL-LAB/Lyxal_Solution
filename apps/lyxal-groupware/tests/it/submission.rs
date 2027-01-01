@@ -218,6 +218,14 @@ pub(crate) async fn value<T: lyxal_surreal::SurrealValue>(client: &Surreal<Any>,
     value.expect("valeur")
 }
 
+pub(crate) async fn values<T: lyxal_surreal::SurrealValue>(
+    client: &Surreal<Any>,
+    query: &str,
+) -> Vec<T> {
+    let mut response = client.query(query).await.expect("requête");
+    response.take(0).expect("résultat")
+}
+
 /// Mots de passe d'application de jean, chacun limité aux protocoles d'un logiciel.
 pub(crate) struct Passwords {
     /// « Thunderbird » : `mail.send` et `mail.mailbox.access`, protocoles `smtp` et `imap`.
