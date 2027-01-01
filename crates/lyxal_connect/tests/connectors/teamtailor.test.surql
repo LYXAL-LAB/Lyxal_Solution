@@ -82,3 +82,16 @@
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };
+
+-- test: job_application_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_teamtailor_v0_job_application_changes_response({
+        response: { status: 200, headers: {}, body: { data: [{ id: "1", type: "job-applications", links: { self: "https://api.teamtailor.com/v1/job-applications/1" }, attributes: { "cover-letter": NULL, "created-at": "2026-11-26T09:00:00.000+01:00", "referring-site": NULL, "referring-url": NULL, "rejected-at": NULL, sourced: false, "updated-at": $date, "row-order": 0, "changed-stage-at": "2026-12-01T11:00:00.500+01:00" }, relationships: { candidate: { links: { self: "https://api.teamtailor.com/v1/job-applications/1/relationships/candidate", related: "https://api.teamtailor.com/v1/job-applications/1/candidate" } }, job: { links: { self: "https://api.teamtailor.com/v1/job-applications/1/relationships/job", related: "https://api.teamtailor.com/v1/job-applications/1/job" } }, stage: { links: { self: "https://api.teamtailor.com/v1/job-applications/1/relationships/stage", related: "https://api.teamtailor.com/v1/job-applications/1/stage" } }, "reject-reason": { links: { self: "https://api.teamtailor.com/v1/job-applications/1/relationships/reject-reason", related: "https://api.teamtailor.com/v1/job-applications/1/reject-reason" } } } }], meta: { "record-count": 1, "page-count": 1 }, links: { first: "https://api.teamtailor.com/v1/job-applications?page%5Bnumber%5D=1&page%5Bsize%5D=30" } } },
+        input: { cursor: "2026-12-01T09:30:00Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T11:00:00.500+01:00")).ok
+        AND ($read("2026-13-01T11:00:00.500+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T11:00:00.500+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T11:00:00.500+01:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

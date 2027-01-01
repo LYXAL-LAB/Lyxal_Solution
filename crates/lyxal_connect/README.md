@@ -2879,6 +2879,8 @@ qui offrent une entrée de page sans suite déclarée (plan §17.60).
 * **`gitlab` et `sage_accounting`.** Un ticket ou un document modifié pendant la lecture n'en fait plus sauter un autre : la page
   suivante repart de la dernière date rendue. Reste une limite : plus de 100 éléments de la même date, à la milliseconde pour GitLab
   et à la seconde pour Sage, sont lus par numéro de page.
+* **Dates reçues.** Une date impossible (mois 13) ou entourée d'espaces fait refuser la page en `CONNECT_RESPONSE_INVALID`, au lieu
+  d'arrêter l'interrogation sans code : 31 connecteurs repris.
 * **`innovorder`.** Trois services de plus : réservations d'un restaurant, messages et notes des convives, rapports comptables
   (e-reporting d'une journée, clôtures de caisse et leurs commandes). Confirmer ou annuler une réservation, supprimer un créneau et publier
   un message sont des écritures sensibles : le convive les voit. Les notes des plats portent le nom du convive.

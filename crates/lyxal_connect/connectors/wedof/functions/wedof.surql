@@ -46,7 +46,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_wedof_v0_changes_query($p: object, $by:
 DEFINE FUNCTION OVERWRITE fn::connect_op_wedof_v0_changes_read($p: object, $by: string, $kind: string) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_wedof_v0_error($p); };
     LET $folders = $p.response.body;
-    IF !type::is_array($folders) OR !array::all($folders, |$f| fn::validation_required_string($f.externalId, 1, 128).valid AND fn::validation_iso8601($f[$by], true).valid) {
+    IF !type::is_array($folders) OR !array::all($folders, |$f| fn::validation_required_string($f.externalId, 1, 128).valid AND fn::validation_iso8601($f[$by], true).valid AND string::trim($f[$by]) = $f[$by]) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $first = $p.input.cursor IS NONE;

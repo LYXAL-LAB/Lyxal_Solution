@@ -77,3 +77,16 @@
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };
+
+-- test: workorder_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_yuman_v0_workorder_changes_response({
+        response: { status: 200, headers: {}, body: { page: 1, total_pages: 2, total_entries: 2, items: [{ id: 501, number: "INT-501", title: "Révision de la chaudière", status: "Scheduled", workorder_type: "Preventive", client_id: 12, site_id: 34, technician_id: 7, date_planned: "2026-12-10T08:00:00.000+01:00", created_at: "2026-11-02T08:00:00.000Z", updated_at: $date, signature_url: "https://images.exemple.test/signature.png" }] } },
+        input: {}, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-02T09:30:00.000Z")).ok
+        AND ($read("2026-13-02T09:30:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-02T09:30:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-02T09:30:00.000Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

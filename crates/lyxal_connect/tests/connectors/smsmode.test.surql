@@ -54,3 +54,15 @@
         AND ($code(401, {})).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($code(503, {})).code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($code(400, {})).code = "CONNECT_REMOTE_REJECTED";
 };
+
+-- test: reply_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_smsmode_v0_reply_changes_response({
+        response: { status: 200, headers: {}, body: { page: 1, pageSize: 100, count: 1, totalCount: 1, items: [{ messageId: "67c15045-1067-4588-ba3c-737cc5051468", sentDate: $date, type: "SMS", direction: "MO", from: "33600000003" }] } },
+        input: { cursor: "2026-12-30T09:00:00" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-30T10:00:00")).ok
+        AND ($read("2026-13-30T10:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-30T10:00:00")).error.code = "CONNECT_RESPONSE_INVALID";
+};

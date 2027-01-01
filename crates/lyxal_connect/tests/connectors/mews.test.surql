@@ -76,3 +76,16 @@
         AND !string::contains(<string> $refused(404), "phrase")
         AND fn::connect_op_mews_v0_reservation_changes_window({ input: {}, page: { start: "2026-01-01T00:00:00Z", end: "2026-01-02T00:00:00Z" } }) = { StartUtc: "2026-01-01T00:00:00Z", EndUtc: "2026-01-02T00:00:00Z" };
 };
+
+-- test: reservation_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_mews_v0_reservation_changes_response({
+        response: { status: 200, headers: {}, body: { Reservations: [{ Id: "0f515589-99b4-423d-b83a-b237009f0509", ServiceId: "bd26d8db-86da-4f96-9efc-e5a4654a4a94", AccountId: "fadd5bb6-b428-45d5-94f8-fd0d89fece6d", Number: "52", State: "Confirmed", CreatedUtc: "2026-01-02T16:00:00Z", UpdatedUtc: $date, CancelledUtc: NULL, GroupId: "94843f6f-3be3-481b-a1c7-06458774c3df", AssignedResourceId: "20e00c32-d561-4008-8609-82d8aa525714", ScheduledStartUtc: "2026-02-23T14:00:00Z", ScheduledEndUtc: "2026-02-25T12:00:00Z" }], Cursor: NULL } },
+        input: { cursor: "2026-01-01T00:10:00Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-03T17:00:00Z")).ok
+        AND ($read("2026-13-03T17:00:00Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-03T17:00:00Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-03T17:00:00Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

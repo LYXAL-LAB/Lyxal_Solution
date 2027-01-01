@@ -78,3 +78,16 @@
         AND ($of(503, {}, NONE)).error.code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($of(403, {}, [])).error == ($of(403, {}, {})).error AND ($of(403, {}, [])).error.code = "CONNECT_REMOTE_REJECTED";
 };
+
+-- test: document_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_sage_accounting_v0_document_changes_response({
+        response: { status: 200, headers: {}, body: { "$total": 1, "$page": 1, "$next": NULL, "$back": NULL, "$itemsPerPage": 100, "$items": [{ id: "44a60404cfec4b189f1052be8141d2c8", displayed_as: "SI-1", "$path": "/sales_invoices/44a60404cfec4b189f1052be8141d2c8", updated_at: $date, date: "2026-12-01" }] } },
+        input: { resource: "sales_invoices", cursor: "2026-12-01T08:00:00Z", x_business: "f99d7e3bdd4ae1b27610e262261e1a53" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T10:15:30Z")).ok
+        AND ($read("2026-13-01T10:15:30Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T10:15:30Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T10:15:30Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

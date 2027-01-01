@@ -69,10 +69,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_smartsheet_v0_sheet_row_changes_respons
     LET $rows = $sheet.rows ?? [];
     LET $invalid = fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     IF $p.input.cursor IS NONE {
-        IF !fn::validation_iso8601($sheet.modifiedAt, true).valid { RETURN $invalid; };
+        IF !fn::validation_iso8601($sheet.modifiedAt, true).valid OR string::trim($sheet.modifiedAt) != $sheet.modifiedAt { RETURN $invalid; };
         RETURN fn::result_ok({ output: { items: [], cursor: time::format(<datetime> $sheet.modifiedAt, "%Y-%m-%dT%H:%M:%SZ") } });
     };
-    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_integer($r.id).valid AND fn::validation_iso8601($r.modifiedAt, true).valid) { RETURN $invalid; };
+    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_integer($r.id).valid AND fn::validation_iso8601($r.modifiedAt, true).valid AND string::trim($r.modifiedAt) = $r.modifiedAt) { RETURN $invalid; };
     LET $since = <datetime> $p.input.cursor;
     LET $sheet_id = $p.input.sheet_id;
     LET $repeated = !array::is_empty($rows) AND $p.page.first IS NOT NONE AND $rows[0].id = $p.page.first;
@@ -80,7 +80,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_smartsheet_v0_sheet_row_changes_respons
     LET $items = array::map($fresh, |$r| {
         key: <string> $r.id + "|" + $r.modifiedAt,
         at: $r.modifiedAt,
-        type: IF fn::validation_iso8601($r.createdAt, true).valid AND (time::floor(<datetime> $r.createdAt, 1s) > $since OR $r.createdAt = $r.modifiedAt) { "row.created" } ELSE { "row.updated" },
+        type: IF fn::validation_iso8601($r.createdAt, true).valid AND string::trim($r.createdAt) = $r.createdAt AND (time::floor(<datetime> $r.createdAt, 1s) > $since OR $r.createdAt = $r.modifiedAt) { "row.created" } ELSE { "row.updated" },
         data: { id: $r.id, sheet_id: $sheet_id, row_number: $r.rowNumber, created_at: $r.createdAt, modified_at: $r.modifiedAt }
     });
     LET $top = time::format(array::max(array::concat([<datetime> ($p.page.top ?? $p.input.cursor)], array::map($fresh, |$r| <datetime> $r.modifiedAt))), "%Y-%m-%dT%H:%M:%SZ");

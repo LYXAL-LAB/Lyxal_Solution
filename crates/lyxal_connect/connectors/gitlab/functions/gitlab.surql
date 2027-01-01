@@ -29,7 +29,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_error($p: object) -> object {
 } COMMENT "GitLab : erreur d'une réponse hors 200 (débit en 429, jeton refusé, indisponibilité, autre refus ; le texte de GitLab n'est jamais recopié)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_date($text: any) -> option<string> {
-    RETURN IF fn::validation_iso8601($text, true).valid { time::format(<datetime> $text, "%Y-%m-%dT%H:%M:%S%.3fZ") } ELSE { NONE };
+    RETURN IF fn::validation_iso8601($text, true).valid AND string::trim($text) = $text { time::format(<datetime> $text, "%Y-%m-%dT%H:%M:%S%.3fZ") } ELSE { NONE };
 } COMMENT "GitLab : date de réponse en ISO 8601 UTC à la milliseconde ; NONE si elle n'est pas lisible" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------

@@ -66,7 +66,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_miro_v0_board_changes_request($p: objec
 DEFINE FUNCTION OVERWRITE fn::connect_op_miro_v0_board_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_miro_v0_error($p); };
     LET $boards = $p.response.body.data;
-    IF !type::is_array($boards) OR !array::all($boards, |$b| fn::validation_required_string($b.id, 1, 128).valid AND fn::validation_iso8601($b.modifiedAt, true).valid) {
+    IF !type::is_array($boards) OR !array::all($boards, |$b| fn::validation_required_string($b.id, 1, 128).valid AND fn::validation_iso8601($b.modifiedAt, true).valid AND string::trim($b.modifiedAt) = $b.modifiedAt) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $first = $p.input.cursor IS NONE;
@@ -75,7 +75,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_miro_v0_board_changes_response($p: obje
     LET $items = array::map($fresh, |$b| {
         key: $b.id + "|" + $b.modifiedAt,
         at: $b.modifiedAt,
-        type: IF fn::validation_iso8601($b.createdAt, true).valid AND (time::floor(<datetime> $b.createdAt, 1s) > $since OR $b.createdAt = $b.modifiedAt) { "board.created" } ELSE { "board.updated" },
+        type: IF fn::validation_iso8601($b.createdAt, true).valid AND string::trim($b.createdAt) = $b.createdAt AND (time::floor(<datetime> $b.createdAt, 1s) > $since OR $b.createdAt = $b.modifiedAt) { "board.created" } ELSE { "board.updated" },
         data: { id: $b.id, name: $b.name, created_at: $b.createdAt, modified_at: $b.modifiedAt }
     });
     LET $top = time::format(array::max(array::concat([<datetime> ($p.page.top ?? $since)], array::map($boards, |$b| <datetime> $b.modifiedAt))), "%Y-%m-%dT%H:%M:%SZ");

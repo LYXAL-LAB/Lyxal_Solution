@@ -100,3 +100,16 @@
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };
+
+-- test: sheet_row_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_smartsheet_v0_sheet_row_changes_response({
+        response: { status: 200, headers: {}, body: { id: 4583173393803140, name: "Chantier", totalRowCount: 2, modifiedAt: $date, columns: [], rows: [{ id: 2331373580117892, rowNumber: 1, createdAt: "2026-11-30T08:00:00Z", modifiedAt: $date, cells: [] }] } },
+        input: { sheet_id: 4583173393803140 }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T10:15:30Z")).ok
+        AND ($read("2026-13-01T10:15:30Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T10:15:30Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T10:15:30Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

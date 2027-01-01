@@ -75,7 +75,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_sage_accounting_v0_document_changes_res
     IF $p.response.status != 200 { RETURN fn::connect_op_sage_accounting_v0_error($p); };
     LET $rows = $p.response.body["$items"];
     LET $total = $p.response.body["$total"];
-    IF !type::is_array($rows) OR !type::is_int($total) OR !array::all($rows, |$d| fn::validation_required_string($d.id, 1, 128).valid AND fn::validation_iso8601($d.updated_at, true).valid) {
+    IF !type::is_array($rows) OR !type::is_int($total) OR !array::all($rows, |$d| fn::validation_required_string($d.id, 1, 128).valid AND fn::validation_iso8601($d.updated_at, true).valid AND string::trim($d.updated_at) = $d.updated_at) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $resource = $p.input.resource;

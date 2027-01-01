@@ -101,7 +101,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_qonto_v0_transaction_changes_request($p
 DEFINE FUNCTION OVERWRITE fn::connect_op_qonto_v0_transaction_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_qonto_v0_error($p); };
     LET $rows = $p.response.body.transactions;
-    IF !type::is_array($rows) OR !array::all($rows, |$t| type::is_string($t.id) AND string::len($t.id) <= 64 AND type::is_string($t.updated_at) AND fn::validation_iso8601($t.updated_at, true).valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$t| type::is_string($t.id) AND string::len($t.id) <= 64 AND type::is_string($t.updated_at) AND fn::validation_iso8601($t.updated_at, true).valid AND string::trim($t.updated_at) = $t.updated_at) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $items = array::map($rows, |$t| {

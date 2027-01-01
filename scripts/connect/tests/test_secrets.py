@@ -53,6 +53,17 @@ class PagedLists(unittest.TestCase):
         paged["http"]["query"].pop("before")
         self.assertEqual(self.failures({**paged, "max_pages": 50}), ([], []))
 
+    def test_a_received_date_is_checked_beyond_its_shape(self):
+        """Défaut de treize connecteurs (lot F7) : « 2026-13-01 » a la bonne forme et n'est pas une date."""
+        shape = 'fn::validation_regex($r.at, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$").valid'
+        for body, found in ((shape, 1), (shape + " AND fn::validation_iso8601($r.at, true).valid", 0),
+                            ('fn::validation_regex($id, "^[0-9]{4}$").valid', 0)):
+            with self.subTest(body=body), tempfile.TemporaryDirectory() as place:
+                (Path(place) / "functions").mkdir()
+                (Path(place) / "functions" / "a.surql").write_text(
+                    f"DEFINE FUNCTION OVERWRITE fn::connect_op_a_v0_b_response($p: object) {{ RETURN {body}; }};", encoding="utf-8")
+                self.assertEqual(len(check.unchecked_dates(Path(place))), found)
+
     def test_a_declared_list_is_a_list_in_the_recorded_answer(self):
         """Défaut de Lightspeed Retail et d'Edusign (lot P12) : pointeur d'une autre forme, passe finie sans erreur."""
         def failures(pagination: dict, body, settings: str = "", output: dict | None = None) -> int:

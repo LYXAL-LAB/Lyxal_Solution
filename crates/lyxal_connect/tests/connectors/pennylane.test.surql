@@ -96,3 +96,16 @@
         AND ($e(400, {}, { message: "x", code: "NotEnumInclude" })).details == { status: 400, provider_code: "NotEnumInclude" }
         AND ($e(400, {}, { code: string::repeat("x", 65) })).details == { status: 400 };
 };
+
+-- test: changelog_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_pennylane_v0_changelog_changes_response({
+        response: { status: 200, headers: {}, body: { items: [{ id: 4321, operation: "insert", processed_at: $date, updated_at: "2026-12-01T10:15:29.000000Z", created_at: "2026-12-01T10:15:29.000000Z" }, { id: 4321, operation: "update", processed_at: $date, updated_at: "2026-12-01T11:01:59.000000Z", created_at: "2026-12-01T10:15:29.000000Z" }], has_more: false, next_cursor: NULL } },
+        input: { resource: "customer_invoices", company_id: "12345", cursor: "2026-12-01T10:15:30Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T10:15:30.589480Z")).ok
+        AND ($read("2026-13-01T10:15:30.589480Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T10:15:30.589480Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T10:15:30.589480Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

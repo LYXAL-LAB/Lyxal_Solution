@@ -6366,6 +6366,15 @@ Préparation de la description (dossier hors du dépôt) : celle du §17.60, pui
 `/v1/ereporting/`, `/reports/treasury` et `/customers/transactions` ; les paramètres et réponses donnés en prose (listes des
 réservations, des messages et des notes, valeurs admises, longueurs, langues) y sont recopiés sans rien ajouter.
 
+**4. Dates reçues** (relecture de la PR 395, validé par délégation). Treize connecteurs contrôlaient la date d'un élément par sa
+seule forme : `beds24`, `cloudbeds`, `dendreo`, `guesty`, `hibob`, `hostaway`, `innovorder`, `kizeo_forms`, `lightspeed_restaurant`, `mews`,
+`teamtailor`, `welcome_to_the_jungle`, `workable`. Un mois 13 arrêtait la passe sans `CONNECT_RESPONSE_INVALID`, ou restait dans le
+curseur. Ils appellent maintenant `fn::validation_iso8601` ; `notion`, qui ne contrôlait que la longueur, aussi. Dix-sept connecteurs qui
+l'appelaient déjà acceptaient une date entourée d'espaces, que `<datetime>` refuse : `brevo`, `confluence`, `gitlab`, `hubrise`, `hubspot`,
+`jira`, `miro`, `paypal`, `pennylane`, `qonto`, `sage_accounting`, `sage_active`, `samsara`, `smartsheet`, `vosfactures`, `wedof`, `yuman`.
+Un essai par interrogation : date juste lue, mois 13 et espaces refusés (aussi pour `smsmode` et `synchroteam`, déjà justes).
+Contrôle nouveau de `check_connectors.py` : `unchecked_dates`. `back_market`, `ebay`, `lengow` et `shippo` sont corrigés par la PR 395.
+
 **Fonctions du Core réutilisées** : celles des connecteurs repris (`fn::validation_iso8601`, `fn::validation_required_string`).
 Aucune fonction nouvelle, aucune manquante.
 

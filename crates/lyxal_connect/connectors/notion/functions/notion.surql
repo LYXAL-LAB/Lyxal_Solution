@@ -41,7 +41,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_notion_v0_minute() -> string {
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_notion_v0_items($p: object) -> any {
     LET $results = $p.response.body.results;
-    IF !type::is_array($results) OR !array::all($results, |$r| type::is_string($r.id) AND string::len($r.id) <= 64 AND type::is_string($r.last_edited_time) AND string::len($r.last_edited_time) <= 40) {
+    IF !type::is_array($results) OR !array::all($results, |$r| type::is_string($r.id) AND string::len($r.id) <= 64 AND fn::validation_iso8601($r.last_edited_time, true).valid AND string::trim($r.last_edited_time) = $r.last_edited_time) {
         RETURN NONE;
     };
     RETURN $results;

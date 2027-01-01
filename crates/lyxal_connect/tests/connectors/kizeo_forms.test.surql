@@ -68,3 +68,16 @@
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };
+
+-- test: form_data_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_kizeo_forms_v0_form_data_changes_response({
+        response: { status: 200, headers: {}, body: { status: "ok", data: [{ _id: "9001", _record_number: "12", _form_id: "100", _user_id: "7", _recipient_id: NULL, _direction: "save", _create_time: "2026-12-01 08:00:00", _update_time: $date, _answer_time: "2026-12-01 08:00:00", client: "Atelier Exemple" }] } },
+        input: { form_id: 100, cursor: "2026-11-30 10:00:00" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01 09:00:00")).ok
+        AND ($read("2026-13-01 09:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01 09:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01 09:00:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

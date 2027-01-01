@@ -130,3 +130,29 @@
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };
+
+-- test: issue_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_gitlab_v0_issue_changes_response({
+        response: { status: 200, headers: {}, body: [{ id: 76, iid: 3, project_id: 4, title: "Fuite sous la verrière", state: "opened", author: { id: 12, username: "camille.exemple" }, web_url: "https://gitlab.example/atelier/site/-/issues/3", created_at: "2026-01-10T09:00:00.000Z", updated_at: $date }] },
+        input: { project_id: "atelier/site", cursor: "2026-01-15T10:00:00.000Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-15T10:00:00.250Z")).ok
+        AND ($read("2026-13-15T10:00:00.250Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-15T10:00:00.250Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-15T10:00:00.250Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: merge_request_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_gitlab_v0_merge_request_changes_response({
+        response: { status: 200, headers: {}, body: [{ id: 76, iid: 3, project_id: 4, title: "Ajoute le devis en ligne", state: "opened", author: { id: 12, username: "camille.exemple" }, web_url: "https://gitlab.example/atelier/site/-/merge_requests/3", created_at: "2026-01-10T09:00:00.000Z", updated_at: $date }] },
+        input: { project_id: "atelier/site", cursor: "2026-01-15T10:00:00.000Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-15T10:00:00.250Z")).ok
+        AND ($read("2026-13-15T10:00:00.250Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-15T10:00:00.250Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-15T10:00:00.250Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};
