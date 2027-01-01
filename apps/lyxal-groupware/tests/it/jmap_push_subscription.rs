@@ -204,13 +204,16 @@ impl PushHost {
         std::mem::take(&mut self.fake().received)
     }
 
+    fn paths(&self) -> Vec<String> {
+        let fake = self.fake();
+        fake.received.iter().map(|one| one.path.clone()).collect()
+    }
+
     /// Chacun de ces chemins a reçu une requête.
     async fn reached(&self, paths: &[&str]) {
         let deadline = Instant::now() + Duration::from_secs(60);
         while !paths.iter().all(|path| !self.at(path).is_empty()) {
-            let fake = self.fake();
-            let seen: Vec<_> = fake.received.iter().map(|one| one.path.clone()).collect();
-            drop(fake);
+            let seen = self.paths();
             assert!(
                 Instant::now() < deadline,
                 "{paths:?} attendus, reçus : {seen:?}"
