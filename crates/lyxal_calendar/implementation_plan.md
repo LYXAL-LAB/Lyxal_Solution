@@ -580,7 +580,7 @@ Référence du dépôt : enregistrer 68 ms, lire 19 ms, mois de 280 objets 0,27 
 | `ContactCard/get` de 500 fiches | ≤ 700 ms p95 |
 | `CalendarEvent/query` et `get` d'un mois (280 objets) | ≤ 400 ms p95 |
 | `changes` sans changement, 50 carnets ou agendas, RocksDB | ≤ 25 ms p95 (objectif révisé, §16.8) |
-| `CalendarEvent/set` d'un titre | ≤ 100 ms p95 |
+| `CalendarEvent/set` d'un titre | ≤ 1,5 fois l'écriture CalDAV mesurée au même moment (objectif révisé, §17.9) |
 
 Ces objectifs sont des cibles proposées, non des mesures.
 
@@ -1889,9 +1889,9 @@ L'index des fins sert le cas courant ; un mois ancien reste sous 60 ms, loin des
 | :--- | :--- |
 | `query` développé et `get` d'un mois (280 objets, 14 séries) | ≤ 400 ms p95 (§9.3) |
 | `query` d'une année développée, 3 400 objets | ≤ 800 ms p95 |
-| recherche d'un mot sur 5 000 événements | ≤ 3 s p95 |
+| recherche d'un mot sur 5 000 événements | ≤ 3 s p95 — non tenu, limite connue acceptée, à reprendre au lot 21 |
 | `changes` sans changement, 50 agendas | ≤ 25 ms p95 sur RocksDB (objectif révisé, §16.8) |
-| `set` d'un titre, d'une occurrence | ≤ 100 ms p95 |
+| `set` d'un titre, d'une occurrence | ≤ 1,5 fois l'écriture CalDAV mesurée au même moment (objectif révisé, ci-dessous) |
 | Enregistrement CalDAV | + 4 ms au plus |
 
 **Enregistrement, objectif révisé par le CTO le 2026-12-31 (délégation).** L'objectif était + 2 ms. Mesuré en base en mémoire, temps
@@ -1909,12 +1909,15 @@ base : ce que rend l'écriture vient du texte rangé, deux appels de moins (envi
 | événement neuf | 81 / 97 ms | base : agenda et adresses 26, ranger 47 ; clé 7 |
 | CalDAV seul, au même moment | 85 / 102 ms | base : ranger 54 ; clé 6 ; le reste est celui du moteur de WebDAV |
 
-L'objectif de 100 ms p95 d'un `set` n'est **pas tenu** ; un objectif d'une fois et demie l'écriture CalDAV relevée au même moment le serait.
+L'objectif de 100 ms p95 d'un `set` n'était pas tenu. **Décidé le 2027-01-01 (délégation)** : l'objectif d'une écriture est une fois et
+demie l'écriture CalDAV mesurée au même moment ; il est tenu (1,25 fois, médiane et p95).
 L'ancien relevé d'une date (112 / 208 ms) était faux : l'essai lui donnait le titre de la série, rien n'était écrit.
 
 Recherche dans 3 400 événements, sur une machine chargée : mois développé 209 / 219 ms et année développée 480 / 504 ms, tenus ; un mot
 1 829 / 2 280 ms, soit 3,4 s p95 pour 5 000, **non tenu**. La base prend 95 % de ce mot : 1 466 ms pour rendre les textes par sept pages de
 500, 278 ms pour le parcours en clair ; déchiffrer prend 19 ms, lire et comparer 53 ms.
+**Décidé le 2027-01-01 (délégation)** : limite connue, acceptée ; à reprendre au lot 21, où le temps à gagner est dans la remise des
+textes par la base.
 
 ### 17.10 Décisions — validées par le CTO le 2026-12-31 (délégation), les dix selon la recommandation
 

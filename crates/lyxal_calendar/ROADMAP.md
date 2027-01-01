@@ -17,6 +17,9 @@ dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de 
 **Objectif non prouvé** : 1 000 rappels à la même minute publiés en 5 s (p95). Mesuré : 24 s en version d'essai ; la
 mesure en version optimisée est reportée au lot 20j.
 
+**Limite connue, à reprendre au lot 21** : chercher un mot dans 5 000 événements prend 3,4 s (p95) par JMAP, pour 3 s
+visées. Le temps est dans la remise des textes par la base, pas dans leur déchiffrement ni leur lecture.
+
 ## Chiffrement (décision C7)
 
 Agendas : **niveau A seulement** (chiffrement au repos avec les clés de la plateforme par
