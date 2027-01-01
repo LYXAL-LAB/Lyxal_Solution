@@ -86,7 +86,8 @@ pub(super) struct DraftPart {
 
 /// Contenu d'une partie.
 pub(super) enum DraftContent {
-    /// Texte donné dans `bodyValues`, fins de ligne en LF.
+    /// Texte donné dans `bodyValues`, fins de ligne en LF ; d'un type autre que `text/*`, ses
+    /// octets en UTF-8.
     Text(String),
     /// Octets d'un blob.
     Blob(Id),
@@ -365,10 +366,12 @@ impl PartReader {
         let mut content_type = ContentType::new(media_type.clone());
         let content = match (part_id, blob_id, children) {
             (Some(id), None, None) if charset.is_none() && !has_size => {
-                if !media_type.starts_with("text/") {
-                    return Err("partId requires a text type.");
+                if media_type.starts_with("multipart/") || media_type.starts_with("message/") {
+                    return Err("partId cannot give a multipart nor a message.");
                 }
-                content_type = content_type.attribute("charset", "utf-8");
+                if media_type.starts_with("text/") {
+                    content_type = content_type.attribute("charset", "utf-8");
+                }
                 let text = self.values.remove(&id);
                 DraftContent::Text(text.ok_or("partId is not in bodyValues, or is used twice.")?)
             }
@@ -615,7 +618,11 @@ mod tests {
                 "bodyStructure",
             ),
             (
-                json!({"bodyStructure": {"partId": "1", "type": "image/png"}}),
+                json!({"bodyStructure": {"partId": "1", "type": "multipart/mixed"}}),
+                "bodyStructure",
+            ),
+            (
+                json!({"bodyStructure": {"partId": "1", "type": "message/rfc822"}}),
                 "bodyStructure",
             ),
             (

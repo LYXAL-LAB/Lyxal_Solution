@@ -21,9 +21,7 @@ use lyxal_jmap::method::{
 use lyxal_jmap::types::Id;
 use lyxal_mail_proto::imap::Flag;
 use lyxal_mail_proto::jmap::mail::mailbox::{Mailbox, MailboxCondition, MailboxSort, MailboxTree};
-use lyxal_mail_proto::jmap::mail::search::{
-    collapse_threads, EmailSort, SearchProgram, SearchStep,
-};
+use lyxal_mail_proto::jmap::mail::search::{collapse_threads, EmailSort, SearchProgram};
 use lyxal_surreal::{RecordId, ToSql};
 use serde_json::Value;
 
@@ -31,8 +29,8 @@ use super::filter::{translate, Selection, Translated};
 use super::objects::{count, ids, mailbox};
 use super::{id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{
-    EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, FoundEmail, MailDatetime,
-    SearchNode, SyncPoint,
+    EmailGetParams, EmailQueryChanges, EmailQueryChangesParams, EmailQueryPage, EmailQueryParams,
+    FoundEmail, MailDatetime, RankedEmail, SearchNode, SyncPoint,
 };
 use lyxal_jmap::service::Meter;
 
@@ -52,6 +50,10 @@ const MAILBOXES_BYTES: u64 = 10_000 * 1_024;
 /// Place des changements d'une liste : 10 000 messages partis et 1 000 apparus au plus (contrat de
 /// `fn::mail_email_query_changes`), reçus de la base puis en JSON.
 const CHANGES_BYTES: u64 = 11_000 * 512;
+/// Messages touchés au plus entre deux états d'une liste filtrée.
+const MAX_TOUCHED: i64 = 1_000;
+/// Messages lus à la fois (contrat de `fn::mail_email_get`).
+const MAX_EMAILS: usize = 500;
 
 /// Clé de tri d'un message.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -560,39 +562,46 @@ impl MailScope {
         mut fields: Fields,
         meter: &mut Meter,
     ) -> Result<Value, MethodError> {
-        let query = QueryChangesArguments::read(&mut fields)?;
+        let mut query = QueryChangesArguments::read(&mut fields)?;
         let collapse = collapse_threads(&mut fields);
-        let query = fields.arguments(Some(query))?;
-        let program = SearchProgram::parse(query.filter)?;
-        let sort = email_sort(query.sort)?;
-        if !program.can_calculate_changes(&sort, collapse) {
-            return Err(MethodErrorKind::CannotCalculateChanges.into());
+        fields.arguments(Some(()))?;
+        let (filter, sort) = (query.filter.take(), std::mem::take(&mut query.sort));
+        let list = self.read_email_query(filter, sort, collapse, QueryArguments::default())?;
+        if !list.can_calculate_changes {
+            return Err(cannot_calculate());
         }
         let since = state::read(&query.since_query_state)
             .filter(|point| point.state == point.base)
-            .ok_or(MethodErrorKind::CannotCalculateChanges)?;
-        let mailbox = program.steps().iter().find_map(|step| match step {
-            SearchStep::InMailbox(id) => Some(mailbox_record(id.as_str())),
-            _ => None,
-        });
+            .ok_or_else(cannot_calculate)?
+            .state;
+        let max = query
+            .max_changes
+            .map(|max| i64::try_from(max).unwrap_or(i64::MAX));
         // `run` rend cette place à la fin de l'appel
         meter.take(CHANGES_BYTES)?;
-        let read = self
-            .mail
-            .store
-            .email_query_changes(EmailQueryChangesParams {
-                account: self.grant.scope().account,
-                since: since.state,
-                mailbox,
-                max_changes: query
-                    .max_changes
-                    .map(|max| i64::try_from(max).unwrap_or(i64::MAX)),
-            })
-            .await
-            .map_err(method_error)?;
-        let total = count(read.total);
-        let is_ascending = sort.first().is_some_and(|sort| sort.is_ascending);
-        let mut added = read
+        let changes = match &list.translated.selection {
+            Some(selection) if selection.nodes.is_empty() => {
+                self.plain_changes(selection, since, max).await?
+            }
+            _ => {
+                let total = query.calculate_total;
+                // Une écriture pendant la lecture fausse les rangs : une seule reprise
+                match self.filtered_changes(&list, since, total, meter).await? {
+                    Some(changes) => changes,
+                    None => self
+                        .filtered_changes(&list, since, total, meter)
+                        .await?
+                        .ok_or_else(cannot_calculate)?,
+                }
+            }
+        };
+        if max.is_some_and(|max| count(max) < (changes.removed.len() + changes.added.len()) as u64)
+        {
+            return Err(MethodErrorKind::TooManyChanges.into());
+        }
+        let total = count(changes.total);
+        let is_ascending = !list.is_latest_first();
+        let mut added = changes
             .added
             .into_iter()
             .map(|added| {
@@ -613,11 +622,94 @@ impl MailScope {
         json_of(&QueryChangesResponse {
             account_id: self.id.clone(),
             old_query_state: query.since_query_state,
-            new_query_state: state::write(SyncPoint::at(read.state)),
+            new_query_state: state::write(SyncPoint::at(changes.state)),
             total: query.calculate_total.then_some(total),
-            removed: ids(read.removed)?,
+            removed: ids(changes.removed)?,
             added,
         })
+    }
+
+    /// Changements d'un dossier entier, ou du compte : la base les compte sans lire la liste.
+    async fn plain_changes(
+        &self,
+        selection: &Selection,
+        since: i64,
+        max_changes: Option<i64>,
+    ) -> Result<EmailQueryChanges, MethodError> {
+        let params = EmailQueryChangesParams {
+            account: self.grant.scope().account,
+            since,
+            mailbox: selection.mailbox.as_deref().map(mailbox_record),
+            max_changes,
+        };
+        let read = self.mail.store.email_query_changes(params).await;
+        read.map_err(method_error)
+    }
+
+    /// Changements d'une liste filtrée : tout message touché depuis `since` en est retiré, puis
+    /// remis à son rang s'il y est encore. `None` : le compte a changé pendant la lecture.
+    async fn filtered_changes(
+        &self,
+        list: &EmailQuery,
+        since: i64,
+        counts: bool,
+        meter: &mut Meter,
+    ) -> Result<Option<EmailQueryChanges>, MethodError> {
+        let store = &self.mail.store;
+        let params = self.grant.changes(SyncPoint::at(since), Some(MAX_TOUCHED));
+        let touched = store.email_changes(params).await.map_err(method_error)?;
+        if touched.more {
+            return Err(cannot_calculate());
+        }
+        let mut changes = EmailQueryChanges {
+            added: Vec::new(),
+            total: 0,
+            state: touched.state,
+            removed: touched.destroyed,
+        };
+        let present = [touched.created, touched.updated].concat();
+        // Le plus ancien message touché arrête la lecture ; compter la veut entière
+        let mut oldest = None;
+        for ids in present.chunks(MAX_EMAILS) {
+            let params = EmailGetParams {
+                account: self.grant.scope().account,
+                ids: Some(ids.to_vec()),
+                parts: Vec::new(),
+            };
+            let read = store.email_get(params).await.map_err(method_error)?;
+            let first = read.emails.iter().map(|row| micros(&row.received_at)).min();
+            oldest = oldest.into_iter().chain(first).min();
+        }
+        let whole = counts || !list.is_latest_first() && oldest.is_some();
+        if let Some(selection) = &list.translated.selection {
+            if whole || oldest.is_some() {
+                let wanted = (!whole).then_some(MIN_WINDOW);
+                let touched: HashSet<&str> = present.iter().map(String::as_str).collect();
+                let scanned = self.scan(selection, list, wanted, meter, |rows, _| {
+                    let passed = rows.last().is_some_and(|row| {
+                        oldest.is_some_and(|oldest| micros(&row.received_at) < oldest)
+                    });
+                    for row in rows {
+                        if touched.contains(row.id.as_str()) {
+                            changes.added.push(RankedEmail {
+                                id: row.id,
+                                rank: changes.total,
+                            });
+                        }
+                        changes.total += 1;
+                    }
+                    Ok(whole || !passed)
+                });
+                scanned.await.map_err(|error| match error.kind {
+                    MethodErrorKind::UnsupportedFilter | MethodErrorKind::UnsupportedSort => {
+                        cannot_calculate()
+                    }
+                    _ => error,
+                })?;
+            }
+        }
+        changes.removed.extend(present);
+        Ok((self.email_state().await? == changes.state).then_some(changes))
     }
 
     pub(super) async fn mailbox_query(
@@ -661,6 +753,10 @@ impl MailScope {
         read_sort(query.sort, MailboxSort::read)?;
         Err(MethodErrorKind::CannotCalculateChanges.into())
     }
+}
+
+fn cannot_calculate() -> MethodError {
+    MethodErrorKind::CannotCalculateChanges.into()
 }
 
 /// Référence d'un dossier désigné par le client.

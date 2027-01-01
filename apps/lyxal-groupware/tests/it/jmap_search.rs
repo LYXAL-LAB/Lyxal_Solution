@@ -300,7 +300,7 @@ async fn a_mailbox_is_searched_as_the_standard_says() {
         ),
         (
             "Email/queryChanges",
-            json!({ "sinceQueryState": "1", "filter": { "hasKeyword": "$seen" } }),
+            json!({ "sinceQueryState": "1", "filter": { "someInThreadHaveKeyword": "$seen" } }),
             "cannotCalculateChanges",
         ),
         ("Email/queryChanges", json!({}), "invalidArguments"),

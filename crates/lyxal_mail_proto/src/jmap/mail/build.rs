@@ -196,7 +196,11 @@ impl<'a, F: Fn(&Id) -> Option<&'a [u8]>> PartWriter<'a, F> {
         let contents = match part.content {
             DraftContent::Text(text) => {
                 self.left = self.left.checked_sub(text.len())?;
-                BodyPart::Text(text.into())
+                if content_type.is_text() {
+                    BodyPart::Text(text.into())
+                } else {
+                    BodyPart::Binary(text.into_bytes().into())
+                }
             }
             DraftContent::Blob(id) => {
                 let bytes = (self.blob)(&id).unwrap_or_default();
@@ -450,6 +454,23 @@ mod tests {
         assert_eq!(parts.len(), 2);
         let body = RawPart::of(raw.as_bytes(), &parts[0]).body.unwrap();
         assert_eq!(body_value(&parts[0], body, None).value, html);
+    }
+
+    #[test]
+    fn ecrit_un_fichier_donne_en_texte() {
+        let raw = build(json!({
+            "textBody": [{"partId": "1"}],
+            "attachments": [{"partId": "2", "type": "application/json", "name": "a.json"}],
+            "bodyValues": {"1": {"value": "a"}, "2": {"value": "{\"é\":1}\n"}}
+        }));
+        assert!(!raw.contains("application/json; charset"), "{raw}");
+        let message = parse(&raw);
+        let mime::PartBody::Multipart(parts) = &message.structure.body else {
+            unreachable!();
+        };
+        assert_eq!(parts[1].decoded_size, "{\"é\":1}\n".len() as u64);
+        assert_eq!(parts[1].file_name.as_deref(), Some("a.json"));
+        assert!(raw.contains("eyLDqSI6MX0K"), "{raw}");
     }
 
     /// Sortes des parties, un niveau par parenthèse.

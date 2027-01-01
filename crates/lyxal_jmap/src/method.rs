@@ -581,6 +581,7 @@ pub fn read_sort<K>(
 }
 
 /// Arguments de `/query` (§5.5).
+#[derive(Default)]
 pub struct QueryArguments {
     /// Filtre, à lire par [`super::filter::Filter::parse`].
     pub filter: Option<Value>,

@@ -29,6 +29,7 @@ mod jmap_search;
 mod jmap_sieve;
 mod jmap_submission;
 mod jmap_write;
+mod jmaptest;
 mod limits;
 mod listeners;
 mod mail_service;

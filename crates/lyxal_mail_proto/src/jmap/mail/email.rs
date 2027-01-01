@@ -215,6 +215,9 @@ impl EmailProperty {
 pub struct BodyArguments {
     /// Propriétés de chaque partie.
     pub properties: Vec<BodyProperty>,
+    /// `subParts` est rendu aux `multipart` de `bodyStructure` : demandé, ou `bodyProperties`
+    /// absent. La liste par défaut de la norme ne le nomme pas, mais l'arbre n'aurait que sa racine.
+    pub with_sub_parts: bool,
     /// Texte des parties de `textBody`.
     pub fetch_text: bool,
     /// Texte des parties de `htmlBody`.
@@ -232,7 +235,9 @@ impl BodyArguments {
     ///
     /// `invalidArguments` pour une propriété inconnue ou une forme interdite.
     pub fn read(fields: &mut Fields) -> Result<Self, MethodError> {
-        let properties = match fields.nullable::<Vec<String>>("bodyProperties") {
+        let asked = fields.nullable::<Vec<String>>("bodyProperties");
+        let by_default = asked.is_none();
+        let properties = match asked {
             Some(names) => BodyProperty::parse_all(&names, "bodyProperties")?,
             None => vec![
                 BodyProperty::PartId,
@@ -249,6 +254,7 @@ impl BodyArguments {
         };
         let mut flag = |name| fields.value(name).unwrap_or(false);
         Ok(Self {
+            with_sub_parts: by_default || properties.contains(&BodyProperty::SubParts),
             properties,
             fetch_text: flag("fetchTextBodyValues"),
             fetch_html: flag("fetchHTMLBodyValues"),
@@ -712,15 +718,19 @@ mod tests {
         }));
         let body = BodyArguments::read(&mut asked).unwrap();
         asked.arguments(Some(())).unwrap();
-        assert_eq!(body.properties.len(), 4);
+        assert_eq!((body.properties.len(), body.with_sub_parts), (4, false));
         assert!(body.fetch_html && !body.fetch_text && !body.fetch_all);
         assert_eq!(body.max_value_bytes, Some(256));
         let mut asked = fields(json!({"blobIds": ["Ma", "Ma"], "maxBodyValueBytes": 0}));
         let parse = ParseArguments::read(&mut asked, &CoreLimits::default()).unwrap();
         assert_eq!(parse.blob_ids, [id("Ma")]);
         assert_eq!(
-            (parse.properties.len(), parse.body.properties.len()),
-            (17, 10)
+            (
+                parse.properties.len(),
+                parse.body.properties.len(),
+                parse.body.with_sub_parts
+            ),
+            (17, 10, true)
         );
         assert_eq!(parse.body.max_value_bytes, None);
     }

@@ -176,16 +176,21 @@ impl SearchProgram {
         &self.steps
     }
 
-    /// Vrai si `Email/queryChanges` sait répondre (plan du lot 12, §4.5) : résultats triés par
-    /// date de réception, dont ni l'ordre ni l'appartenance ne dépendent d'autre chose que de la
-    /// remise, du déplacement et de l'effacement.
+    /// Vrai si `Email/queryChanges` sait répondre : résultats triés par date de réception, dont
+    /// l'appartenance ne dépend que de champs du message. Un texte dépend de l'index, refait sans
+    /// toucher au message ; un mot-clé de fil, des autres messages du fil.
     pub fn can_calculate_changes(&self, sort: &[Sort<EmailSort>], collapse_threads: bool) -> bool {
         let by_date = matches!(sort, [sort] if sort.key == EmailSort::ReceivedAt);
-        let simple = matches!(
-            self.steps.as_slice(),
-            [SearchStep::All | SearchStep::InMailbox(_)]
-        );
-        by_date && simple && !collapse_threads
+        let own = !self.steps.iter().any(|step| {
+            matches!(
+                step,
+                SearchStep::AllInThread(_)
+                    | SearchStep::SomeInThread(_)
+                    | SearchStep::Text { .. }
+                    | SearchStep::Header { .. }
+            )
+        });
+        by_date && own && !collapse_threads
     }
 }
 
@@ -668,6 +673,19 @@ mod tests {
         assert!(program(Some(json!({"inMailbox": "a"}))).can_calculate_changes(&date, false));
         assert!(!program(None).can_calculate_changes(&date, true));
         assert!(!program(None).can_calculate_changes(&by(EmailSort::Size), false));
-        assert!(!program(Some(json!({"hasKeyword": "a"}))).can_calculate_changes(&date, false));
+        let message = json!({"operator": "NOT", "conditions": [
+            {"inMailboxOtherThan": ["a"], "hasKeyword": "a", "hasAttachment": true},
+            {"minSize": 1, "maxSize": 9, "after": "2027-01-01T00:00:00Z"},
+        ]});
+        assert!(program(Some(message)).can_calculate_changes(&date, false));
+        for other in [
+            json!({"text": "a"}),
+            json!({"header": ["X-A"]}),
+            json!({"someInThreadHaveKeyword": "a"}),
+            json!({"allInThreadHaveKeyword": "a"}),
+        ] {
+            let filter = json!({"operator": "OR", "conditions": [{"inMailbox": "a"}, other]});
+            assert!(!program(Some(filter)).can_calculate_changes(&date, false));
+        }
     }
 }

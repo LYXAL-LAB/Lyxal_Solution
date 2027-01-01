@@ -52,7 +52,7 @@ pub(crate) struct Host {
     pub(crate) config: lyxal_groupware::config::GroupwareConfig,
     pub(crate) https: SocketAddr,
     root: tempfile::TempDir,
-    _certificates: TestCertificates,
+    pub(crate) certificates: TestCertificates,
     /// Compte de jean : `mail_account:<clé>`.
     pub(crate) account: String,
 }
@@ -73,6 +73,17 @@ impl Host {
         extra: &str,
         push: Option<lyxal_mail::PushTransport>,
     ) -> Self {
+        Self::start_named(database, name, extra, push, (HOST, "127.0.0.1:0")).await
+    }
+
+    /// Comme [`Self::start_sending`], servi à `bind` sous le nom `host`.
+    pub(crate) async fn start_named(
+        database: Database,
+        name: &str,
+        extra: &str,
+        push: Option<lyxal_mail::PushTransport>,
+        (host, bind): (&str, &str),
+    ) -> Self {
         let client = database.fixed().clone();
         let root = tempfile::tempdir().expect("support");
         let certificates = TestCertificates::new();
@@ -80,8 +91,9 @@ impl Host {
         let config = configured(
             name,
             &format!(
-                "[storage.disk]\nroot = \"{storage}\"\n{}{JMAP}{extra}",
-                certificates.tls_section()
+                "[storage.disk]\nroot = \"{storage}\"\n{}{}{extra}",
+                certificates.tls_section(),
+                JMAP.replace(HOST, host).replace("127.0.0.1:0", bind)
             ),
         );
         let sockets = HttpsSockets::bind(&config).expect("liaison");
@@ -110,7 +122,7 @@ impl Host {
             config,
             https,
             root,
-            _certificates: certificates,
+            certificates,
             account,
         }
     }

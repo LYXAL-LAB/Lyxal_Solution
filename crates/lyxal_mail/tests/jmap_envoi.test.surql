@@ -149,7 +149,7 @@
 
 -- test: dépôt au nom de la personne : Email et identité du compte ; invisible avant la clôture
 -- en tant que: jean
-RETURN fn::essai_depot("un", { parameters: { RET: "HDRS", ENVID: "abc", SMTPUTF8: null } }) != NONE AND fn::mail_jmap_submission_list({}).data == { submissions: [], missing: [], state: 0 };
+RETURN fn::essai_depot("un", { parameters: { RET: "HDRS", ENVID: "abc", SMTPUTF8: null } }) != NONE AND fn::mail_jmap_submission_list({}).data == { submissions: [], state: 0 };
 
 -- test: clôture : ifInState comparé, envoi visible, en attente, deux états rendus
 {
@@ -245,7 +245,7 @@ UPDATE type::record(fn::essai_id("trois")) SET canceled_at = time::now();
 {
     LET $marie = fn::essai_id("marie");
     LET $id = fn::essai_id("trois");
-    RETURN fn::mail_jmap_submission_list({ account: $marie, submissions: [$id] }).data.missing == [type::record($id)] AND fn::mail_jmap_submission_list({ account: $marie }).data.submissions == []
+    RETURN fn::mail_jmap_submission_list({ account: $marie, submissions: [$id] }).data.submissions == [] AND fn::mail_jmap_submission_list({ account: $marie }).data.submissions == []
         AND fn::mail_jmap_submission_recipients({ account: $marie, submissions: [$id] }).data.submissions == [] AND fn::mail_jmap_submission_query({ account: $marie }).data.submissions == []
         AND fn::mail_submission_cancel({ submission: $id, account: $marie }).error.code == "MAIL_SUBMISSION_NOT_FOUND"
         AND fn::mail_jmap_submission_delete({ submission: $id, account: $marie }).error.code == "MAIL_SUBMISSION_NOT_FOUND"
@@ -272,7 +272,7 @@ RETURN fn::mail_jmap_submission_list({ account: fn::essai_id("jean") }).ok == fa
     LET $row = (SELECT modseq, send_at, email_id FROM ONLY type::record($module));
     LET $canceled = fn::mail_submission_cancel({ submission: $module }).data;
     RETURN $row.modseq IS NONE AND $row.send_at IS NONE AND $canceled.canceled == 1 AND $canceled.new_state IS NONE AND fn::essai_etat() == $since
-        AND fn::mail_jmap_submission_list({ account: fn::essai_id("jean"), submissions: [$module] }).data.missing == [type::record($module)];
+        AND fn::mail_jmap_submission_list({ account: fn::essai_id("jean"), submissions: [$module] }).data.submissions == [];
 };
 
 -- test: dépôt « differe » au nom de jean

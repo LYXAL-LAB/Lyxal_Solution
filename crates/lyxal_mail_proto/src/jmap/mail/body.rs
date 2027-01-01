@@ -223,7 +223,7 @@ impl<'a> BodyStructure<'a> {
                 .filter_map(|index| self.nodes.get(*index))
                 .map(|node| {
                     let raw = read(node.part);
-                    part_json(node, &arguments.properties, container, raw, None)
+                    part_json(node, &arguments.properties, container, raw)
                 })
                 .collect::<Result<Value, _>>()
         };
@@ -309,14 +309,14 @@ impl<'a> BodyStructure<'a> {
     ) -> Result<Value, ContentNeeded> {
         let mut built = vec![Value::Null; self.nodes.len()];
         for (index, node) in self.nodes.iter().enumerate().rev() {
-            let children = (node.part.media_type == "multipart").then(|| {
-                node.children
-                    .iter()
-                    .filter_map(|child| built.get_mut(*child).map(Value::take))
-                    .collect()
-            });
             let raw = read(node.part);
-            let value = part_json(node, &arguments.properties, container, raw, children)?;
+            let mut value = part_json(node, &arguments.properties, container, raw)?;
+            if arguments.with_sub_parts && node.part.media_type == "multipart" {
+                let children = node.children.iter();
+                value["subParts"] = children
+                    .filter_map(|child| built.get_mut(*child).map(Value::take))
+                    .collect();
+            }
             if let Some(slot) = built.get_mut(index) {
                 *slot = value;
             }
@@ -407,7 +407,6 @@ fn part_json(
     properties: &[BodyProperty],
     container: &BlobRef,
     raw: RawPart<'_>,
-    children: Option<Vec<Value>>,
 ) -> Result<Value, ContentNeeded> {
     let part = node.part;
     let is_multipart = part.media_type == "multipart";
@@ -431,7 +430,8 @@ fn part_json(
                 .then(|| part.languages.clone())
                 .into(),
             BodyProperty::Location => part.location.clone().into(),
-            BodyProperty::SubParts => children.clone().into(),
+            // Posé par `tree_json` sur un `multipart`
+            BodyProperty::SubParts => Value::Null,
             BodyProperty::Headers | BodyProperty::Header(_) => {
                 let fields = match &mut parsed {
                     Some(fields) => fields,
@@ -986,6 +986,15 @@ mod tests {
             })
         );
         assert_eq!(property("bodyStructure", asked, false), Err(ContentNeeded));
+        // L'arbre est rendu si rien n'est demandé, jamais hors de ce qui est demandé
+        let tree = property("bodyStructure", json!({}), false).unwrap();
+        assert_eq!(tree["subParts"][1]["partId"], "2");
+        assert!(tree["subParts"][1].get("subParts").is_none());
+        let asked = json!({"bodyProperties": ["type"]});
+        assert_eq!(
+            property("bodyStructure", asked, false).unwrap(),
+            json!({"type": "multipart/mixed"})
+        );
         // Sans champ d'en-tête, la structure rangée suffit, taille décodée comprise
         let light = json!({"bodyProperties": ["partId", "name", "cid", "language", "size"]});
         assert_eq!(
