@@ -1,30 +1,40 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Worker supervisé qui tient les deux requêtes `LIVE` du nœud et relit les comptes suivis quand
-//! une a manqué. Les requêtes sont des chaînes constantes, sans paramètre venu d'un client.
+//! Worker supervisé qui tient les deux requêtes `LIVE` du nœud, relit les comptes suivis et
+//! contrôle les droits des connexions JMAP, par lots. Les requêtes sont des chaînes constantes, sans paramètre venu d'un client.
 
 use async_trait::async_trait;
 use futures::StreamExt;
+use lyxal_auth::models::AppPasswordPermittedParams;
+use lyxal_auth::{AppProtocol, AuthStore};
 use lyxal_runtime::worker::{
     CancellationToken, LyxalWorker, RestartPolicy, WorkerContext, WorkerCriticality,
     WorkerDescriptor, WorkerId, WorkerRestartBackoff,
 };
 use lyxal_runtime::{ModuleId, RuntimeError};
 use lyxal_surreal::{SurrealValue, ToSql};
+use std::collections::HashSet;
 use std::time::{Duration, Instant};
 use surrealdb::engine::any::Any;
 use surrealdb::types::Action;
 use surrealdb::Surreal;
 use tokio::time::MissedTickBehavior;
 
-use super::hub::{ChangeHub, Feed};
+use super::hub::{ChangeHub, Feed, Rights};
 use crate::error::MailResult;
-use crate::models::{AccountChangeRow, ChangeStatesParams, ObjectChangeRow};
+use crate::login::MAILBOX_PERMISSION;
+use crate::models::{AccountChangeRow, ChangeStatesParams, MailRecordId, ObjectChangeRow};
 use crate::store::MailStore;
 use crate::MODULE_ID;
 
 /// Comptes d'une relecture au plus, borne de `fn::mail_change_states`.
 const REREAD_BATCH: usize = 500;
+/// Sessions d'un contrôle au plus, borne de `fn::auth_app_password_permitted`.
+const RIGHTS_BATCH: usize = 500;
+/// Réponse de la base à un contrôle ; au-delà, elle est injoignable.
+const RIGHTS_TIMEOUT: Duration = Duration::from_secs(10);
+/// Attente qui réunit les doutes de plusieurs connexions en un seul contrôle.
+const RIGHTS_GROUPING: Duration = Duration::from_millis(20);
 
 impl Feed {
     /// Requête tenue : l'identifiant, des numéros et des compteurs seulement.
@@ -62,6 +72,7 @@ pub struct ChangesWorker {
     hub: ChangeHub,
     client: Surreal<Any>,
     store: MailStore,
+    auth: AuthStore,
 }
 
 impl ChangesWorker {
@@ -83,6 +94,7 @@ impl ChangesWorker {
             descriptor,
             hub,
             store: MailStore::new(client.clone()),
+            auth: AuthStore::new(client.clone()),
             client,
         })
     }
@@ -176,7 +188,8 @@ impl ChangesWorker {
     }
 
     /// Relit les comptes suivis après chaque ouverture d'une requête, une seconde fois quand les
-    /// écritures alors en cours sont finies, et à intervalle régulier tant qu'il en manque une.
+    /// écritures alors en cours sont finies, et à intervalle régulier : une limite d'organisation
+    /// changée n'est annoncée par aucune requête.
     /// `woken` : ouvertures de la requête des comptes avant celles de ce worker.
     async fn reread(&self, mut woken: u64) {
         let settings = self.hub.settings();
@@ -197,11 +210,7 @@ impl ChangesWorker {
                         self.hub.wake_all();
                     }
                 }
-                () = tokio::time::sleep(settings.fallback_interval) => {
-                    if self.hub.all_live() {
-                        continue;
-                    }
-                }
+                () = tokio::time::sleep(settings.fallback_interval) => {}
             }
             let (started, live) = (Instant::now(), self.hub.all_live());
             while let Err(error) = self.reread_once().await {
@@ -220,12 +229,67 @@ impl ChangesWorker {
             };
             let read = self.store.change_states(params).await?.by_account();
             for account in accounts.iter().map(ToSql::to_sql) {
-                let found = read.get(&account);
-                let found = found.map(|(change, objects)| (change, objects.as_ref()));
-                self.hub.observe(&account, found, mark);
+                self.hub.observe(&account, read.get(&account), mark);
             }
         }
         Ok(())
+    }
+
+    /// Contrôle les droits de toutes les sessions suivies à intervalle régulier, et ceux d'une
+    /// session dès qu'une de ses connexions en doute. Par lots, sous la session système : ni jeton
+    /// ni session de base au nom de chaque personne.
+    async fn rights(&self) {
+        let interval = self.hub.settings().fallback_interval;
+        let mut next = tokio::time::Instant::now() + interval;
+        loop {
+            let sessions = tokio::select! {
+                () = self.hub.doubted() => {
+                    tokio::time::sleep(RIGHTS_GROUPING).await;
+                    self.hub.take_doubted()
+                }
+                () = tokio::time::sleep_until(next) => {
+                    next = tokio::time::Instant::now() + interval;
+                    self.hub.watched()
+                }
+            };
+            for sessions in sessions.chunks(RIGHTS_BATCH) {
+                self.judge(sessions).await;
+            }
+        }
+    }
+
+    async fn judge(&self, sessions: &[MailRecordId]) {
+        // Instant d'avant la lecture : jamais plus récent que ce qu'elle a vu
+        let at = tokio::time::Instant::now();
+        let asked = self
+            .auth
+            .app_password_permitted(AppPasswordPermittedParams {
+                app_passwords: Vec::new(),
+                sessions: sessions.to_vec(),
+                permission: MAILBOX_PERMISSION.to_owned(),
+                protocol: AppProtocol::Jmap.as_str().to_owned(),
+            });
+        let permitted = match tokio::time::timeout(RIGHTS_TIMEOUT, asked).await {
+            Ok(Ok(permitted)) => Some(permitted.sessions),
+            Ok(Err(error)) => {
+                tracing::warn!(%error, "droits des connexions JMAP invérifiables");
+                None
+            }
+            Err(_) => {
+                tracing::warn!("droits des connexions JMAP invérifiables : base trop lente");
+                None
+            }
+        };
+        let permitted: Option<HashSet<String>> =
+            permitted.map(|sessions| sessions.iter().map(ToSql::to_sql).collect());
+        for session in sessions.iter().map(ToSql::to_sql) {
+            let rights = match &permitted {
+                None => Rights::Unknown,
+                Some(permitted) if permitted.contains(&session) => Rights::Allowed,
+                Some(_) => Rights::Denied,
+            };
+            self.hub.judged(&session, at, rights);
+        }
     }
 }
 
@@ -277,7 +341,12 @@ impl LyxalWorker for ChangesWorker {
                     .objects_notified(&row.account().to_sql(), &row.change);
             }
         });
-        tokio::join!(accounts, objects, race(cancelled, self.reread(opened)));
+        tokio::join!(
+            accounts,
+            objects,
+            race(cancelled, self.reread(opened)),
+            race(cancelled, self.rights()),
+        );
         Ok(())
     }
 }

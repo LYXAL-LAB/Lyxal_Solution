@@ -12,10 +12,11 @@ use lyxal_contacts::{
 use lyxal_jmap::{
     memory::{MemoryBudget, MemoryClass},
     request::CoreLimits,
-    service::{JmapServer, JmapSession, JmapUrls, Meter},
+    service::{JmapServer, JmapSession, JmapUrls, Login, Meter},
 };
 use serde_json::{json, Value};
 use std::sync::Arc;
+use surrealdb::types::RecordId;
 
 const MIB: u64 = 1 << 20;
 
@@ -54,7 +55,11 @@ impl Jmap {
     }
 
     pub async fn open(&self, person: &Person) -> JmapSession {
-        self.server.open(person.pool.clone()).await.unwrap()
+        let login = Login {
+            client: person.pool.clone(),
+            credential: RecordId::new("auth_app_password", "essai"),
+        };
+        self.server.open(login).await.unwrap()
     }
 
     /// Réponses `[méthode, contenu]` d'une requête.

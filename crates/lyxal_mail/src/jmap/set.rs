@@ -267,6 +267,10 @@ pub(super) fn refusal(error: MailError) -> Failure {
         "MAIL_SIEVE_SCRIPT_INVALID" => {
             SetError::new(INVALID_SIEVE).describe("The script no longer compiles.")
         }
+        "MAIL_PUSH_NOT_FOUND" => SetError::new(SetError::NOT_FOUND),
+        "MAIL_PUSH_VERIFICATION_INVALID" => named("verificationCode"),
+        "MAIL_PUSH_LIMIT_REACHED" => SetError::new(SetError::OVER_QUOTA),
+        "MAIL_PUSH_RATE_LIMITED" => try_later(),
         "MAIL_SUBMISSION_NOT_CANCELABLE" => SetError::new(CANNOT_UNSEND),
         "MAIL_INVALID_PARAMETERS" => {
             let fields = error.invalid_fields();
@@ -311,6 +315,10 @@ fn property(field: &str) -> Option<&'static str> {
         "text_body" => "textBody",
         "html_body" => "htmlBody",
         "content" => "blobId",
+        "device_client_id" => "deviceClientId",
+        "expires" => "expires",
+        "types" => "types",
+        "code" => "verificationCode",
         "add" | "remove" | "replace" | "keywords" => "keywords",
         _ => return None,
     })

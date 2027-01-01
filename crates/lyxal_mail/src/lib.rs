@@ -66,6 +66,7 @@ pub mod module;
 pub mod net;
 pub mod outbound;
 pub mod pop3;
+pub mod push;
 pub mod report;
 pub mod search;
 pub mod sieve;
@@ -87,6 +88,10 @@ pub use jmap::MailJmap;
 pub use maintenance::{MailMaintenance, MaintenanceReport};
 pub use mime::DeliveryFlags;
 pub use module::{MailHealthCheck, MailModule, RequiredHost, REQUIRED_HOST_ABSENCE_LIMIT};
+pub use push::{
+    AppPasswordRevokedConsumer, PushParts, PushService, PushSettings, PushTransport, PushWorker,
+    APP_PASSWORD_REVOKED_HANDLER, APP_PASSWORD_REVOKED_SUBSCRIPTION,
+};
 pub use report::{
     OutboundReportPoster, ReportIdentity, ReportIngest, ReportLedger, ReportLedgerWorker,
     ReportOutcome, ReportPoster, ReportSendReport, ReportSender, ReportTarget,

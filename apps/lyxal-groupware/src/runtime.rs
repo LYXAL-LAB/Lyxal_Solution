@@ -21,6 +21,7 @@ use lyxal_host::database::Database;
 use lyxal_host::persons::PersonSessionsWorker;
 use lyxal_mail::jmap::MailParts;
 use lyxal_mail::net::{MailProtocol, MemoryBudget, SessionHandler};
+use lyxal_mail::PushTransport;
 use lyxal_runtime::lock::SurrealInstallationLeaseManager;
 use lyxal_runtime::{
     EventEngineConfig, LyxalRuntime, ModuleId, RuntimeConfig, SurrealRuntimeStore,
@@ -80,7 +81,7 @@ pub async fn start(
         config,
         database,
         listeners,
-        (https, None),
+        (https, None, None),
         certificates,
         None,
     )
@@ -96,7 +97,20 @@ pub async fn start_with_dav(
     certificates: Option<Arc<Certificates>>,
     dav: Vec<DavService>,
 ) -> Result<Started, GroupwareError> {
-    let https = (https, Some(dav));
+    let https = (https, Some(dav), None);
+    start_inner(config, database, listeners, https, certificates, None).await
+}
+
+/// `start`, avec les notifications JMAP envoyées par `push` (essais).
+pub async fn start_with_push(
+    config: &GroupwareConfig,
+    database: &Database,
+    listeners: Vec<BoundListener>,
+    https: HttpsSockets,
+    certificates: Option<Arc<Certificates>>,
+    push: PushTransport,
+) -> Result<Started, GroupwareError> {
+    let https = (https, None, Some(push));
     start_inner(config, database, listeners, https, certificates, None).await
 }
 
@@ -124,7 +138,7 @@ async fn start_inner(
     config: &GroupwareConfig,
     database: &Database,
     listeners: Vec<BoundListener>,
-    (https, dav): (HttpsSockets, Option<Vec<DavService>>),
+    (https, dav, push): (HttpsSockets, Option<Vec<DavService>>, Option<PushTransport>),
     certificates: Option<Arc<Certificates>>,
     handler_for: Option<&dyn Fn(MailProtocol) -> Option<Arc<dyn SessionHandler>>>,
 ) -> Result<Started, GroupwareError> {
@@ -158,7 +172,7 @@ async fn start_inner(
     // Services des modules hébergés : coffre-fort, stockage, planificateur, courrier
     // Budget mémoire des connexions, partagé par l'acceptation et la réception SMTP
     let budget = MemoryBudget::new(config.limits.memory_budget_bytes);
-    let mut services = services::register_services(&runtime, database, config, &budget, dav)?;
+    let mut services = services::register_services(&runtime, database, config, &budget, dav, push)?;
 
     // Écoutes : un worker par écoute, la relecture des certificats et la sonde de `lyxal_mail`
     // (service du courrier, puis écoutes)
@@ -187,7 +201,8 @@ async fn start_inner(
     .with_managesieve_metrics(services.mail.managesieve.clone())
     .with_outbound_metrics(services.mail.outbound.clone())
     .with_report_metrics(services.mail.report_sender.clone())
-    .with_spam_metrics(services.mail.spam.clone());
+    .with_spam_metrics(services.mail.spam.clone())
+    .with_push_metrics(services.mail.push.clone());
     // Écoute HTTPS (politiques MTA-STS, DAV, JMAP), sous les limites des écoutes de courrier
     if !https.is_empty() {
         let (worker, imports) = https_worker(
@@ -313,6 +328,7 @@ fn https_worker(
                     .clone()
                     .unwrap_or_else(|| name.to_owned()),
                 filters: config.sieve.enabled,
+                push: host.push.clone(),
             },
             config.jmap.contacts.then(|| host.contacts.clone()),
             host.changes.clone(),

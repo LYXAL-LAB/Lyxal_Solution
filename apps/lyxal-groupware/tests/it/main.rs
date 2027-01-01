@@ -24,6 +24,7 @@ mod jmap;
 mod jmap_contacts;
 mod jmap_push;
 mod jmap_push_load;
+mod jmap_push_subscription;
 mod jmap_search;
 mod jmap_sieve;
 mod jmap_submission;

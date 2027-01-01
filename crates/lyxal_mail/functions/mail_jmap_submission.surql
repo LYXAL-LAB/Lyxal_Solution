@@ -37,9 +37,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_jmap_submission_list($params: object) {
             id: $r.id, email_id: $r.email_id, thread: $r.thread, sender_identity: $r.sender_identity, sender: $r.sender ?? "", parameters: $r.parameters,
             send_at: $r.send_at, undo: fn::mail_submission_undo($r), recipient_count: $r.recipient_count
         }),
-        missing: array::complement($wanted, $rows.id), state: $state
+        state: $state
     });
-} COMMENT "EmailSubmission/get (RFC 8621 §7.1) : envois JMAP d'un compte ({ account (absent : celui de la session), submissions (1 à 500 ; absent : tous, jusqu'à limit), limit (500 ; 501 au plus) }) : { submissions : [{ id, email_id, thread, sender_identity, sender (\"\" : expéditeur vide), parameters, send_at, undo (pending, final, canceled : fn::mail_submission_undo), recipient_count }], missing, state } ; destinataires par fn::mail_jmap_submission_recipients. Droit : titulaire du compte, compte de service";
+} COMMENT "EmailSubmission/get (RFC 8621 §7.1) : envois JMAP d'un compte ({ account (absent : celui de la session), submissions (1 à 500 ; absent : tous, jusqu'à limit), limit (500 ; 501 au plus) }) : { submissions : [{ id, email_id, thread, sender_identity, sender (\"\" : expéditeur vide), parameters, send_at, undo (pending, final, canceled : fn::mail_submission_undo), recipient_count }], state }, sans les envois inconnus ; destinataires par fn::mail_jmap_submission_recipients. Droit : titulaire du compte, compte de service";
 
 DEFINE FUNCTION OVERWRITE fn::mail_jmap_submission_recipients($params: object) {
     LET $report = fn::validation_fields_execute($params, {

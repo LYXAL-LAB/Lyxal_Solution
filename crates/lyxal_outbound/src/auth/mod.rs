@@ -5,7 +5,8 @@
 //! ([`jws_compact`]), OAuth 2.0 ([`oauth2`] : `client_credentials`, assertion JWT RS256 d'un
 //! compte de service, code d'autorisation avec PKCE S256, renouvellement, révocation, jetons
 //! gardés en mémoire), jeton d'installation d'une application GitHub ([`github_app`] : JWT RS256
-//! de l'application échangé contre un jeton d'une heure).
+//! de l'application échangé contre un jeton d'une heure), identification VAPID auprès d'un service
+//! Web Push ([`vapid`]).
 //!
 //! Les secrets restent en [`SecretString`] jusqu'au dernier moment ; chaque en-tête qui en porte
 //! un est marqué sensible (jamais affiché par `reqwest` ni par `Debug`) ; rien n'est journalisé.
@@ -18,6 +19,7 @@ pub mod http_signature;
 pub mod oauth2;
 pub mod session;
 pub mod sigv4;
+pub mod vapid;
 
 pub use http_signature::HttpSignature;
 pub use sigv4::SigV4Credentials;

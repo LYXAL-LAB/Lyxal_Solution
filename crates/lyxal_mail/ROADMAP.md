@@ -15,7 +15,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier (lecture, synchronisation, recherche, écriture, envoi, réponse d'absence, filtres et temps réel faits, sous-lots 12a à 12h) | Notifications application fermée (12i), conformité | Stalwart `jmap` | lots 6, 8 |
+| 12 — JMAP courrier (lecture, synchronisation, recherche, écriture, envoi, réponse d'absence, filtres, temps réel et notifications application fermée faits, sous-lots 12a à 12i) | Conformité (12j) | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
@@ -28,9 +28,6 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
   le webmail : son propre serveur ouvre la connexion et la relaie à la page ; un ticket court, obtenu
   par la session interactive et lié à une origine déclarée, ouvre le WebSocket ; la page interroge à
   intervalle régulier.
-* **Coût des contrôles de droits** (12i) : environ 15 ms de processeur de la base par contrôle, donc
-  50 % d'un cœur pour 1 000 mots de passe toutes les 30 s. Proposé avec `fn::auth_app_password_permitted` :
-  un contrôle par lots, en session système.
 
 ## Lot 7 (réalisé) : points ouverts
 

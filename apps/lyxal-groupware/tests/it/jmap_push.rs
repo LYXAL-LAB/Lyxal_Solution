@@ -160,6 +160,11 @@ async fn a_received_message_is_told_on_both_protocols() {
         session["capabilities"][WEB_SOCKET],
         json!({ "url": format!("wss://{HOST}/jmap/ws/"), "supportsPush": true })
     );
+    // Application fermée : rien sans `push = true`
+    let vapid = &session["capabilities"]["urn:ietf:params:jmap:webpush-vapid"];
+    assert!(vapid.is_null());
+    let unknown = jean.call("PushSubscription/get", json!({})).await;
+    assert_eq!(unknown["type"], "unknownMethod");
     assert!(session["eventSourceUrl"]
         .as_str()
         .unwrap()

@@ -189,6 +189,8 @@ pub struct MailNet {
     reports_sent: Option<lyxal_mail::report::ReportSender>,
     /// Anti-spam de la remise du nœud, pour ses mesures.
     spam: Option<lyxal_mail::SpamEngine>,
+    /// Notifications JMAP application fermée, pour leurs mesures.
+    push: Option<lyxal_mail::PushService>,
     /// Écoute HTTPS du nœud (politiques MTA-STS, DAV), pour ses mesures.
     https: Option<HttpsMetrics>,
 }
@@ -295,6 +297,7 @@ impl MailNet {
             outbound: None,
             reports_sent: None,
             spam: None,
+            push: None,
             https: None,
         })
     }
@@ -350,6 +353,13 @@ impl MailNet {
     /// `[spam] enabled` et que le nœud a le DNS.
     pub fn with_spam_metrics(mut self, spam: Option<lyxal_mail::SpamEngine>) -> Self {
         self.spam = spam;
+        self
+    }
+
+    /// Mesures des notifications JMAP application fermée ajoutées à celles des écoutes
+    /// (`/metrics`), si `[jmap] push`.
+    pub fn with_push_metrics(mut self, push: Option<lyxal_mail::PushService>) -> Self {
+        self.push = push;
         self
     }
 
@@ -439,6 +449,7 @@ impl MailNet {
             outbound: self.outbound.as_ref().map(|metrics| metrics.snapshot()),
             reports_sent: self.reports_sent.as_ref().map(|sender| sender.snapshot()),
             spam: self.spam.as_ref().map(lyxal_mail::SpamEngine::snapshot),
+            jmap_push: self.push.as_ref().map(lyxal_mail::PushService::snapshot),
             https: self.https.as_ref().map(HttpsMetrics::snapshot),
         }
     }
@@ -490,6 +501,10 @@ pub struct MailSnapshot {
     /// règle, refus, transferts sautés), sans adresse, domaine, adresse IP ni sujet ; absent si
     /// l'anti-spam n'est pas actif sur ce nœud.
     pub spam: Option<BTreeMap<String, u64>>,
+    /// Notifications JMAP application fermée : codes, envois acceptés, repris, refusés, retenus,
+    /// abonnements détruits, services suspendus ; sans adresse, hôte ni compte. Absent sans
+    /// `[jmap] push`.
+    pub jmap_push: Option<BTreeMap<String, u64>>,
     /// Écoute HTTPS et requêtes DAV ; absent sans `[mta_sts]` ni `[dav]`.
     pub https: Option<HttpsSnapshot>,
 }
