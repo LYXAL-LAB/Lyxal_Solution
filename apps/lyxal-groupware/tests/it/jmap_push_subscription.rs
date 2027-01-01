@@ -24,7 +24,8 @@ use lyxal_host::database::Database;
 use lyxal_mail::{PushService, PushSettings, PushTransport};
 use lyxal_outbound::{HostResolver, OutboundClient};
 use lyxal_runtime::health::HealthStatus;
-use lyxal_secrets::{ClientWrite, SecretsClient, SecretsStore, Stage};
+use lyxal_secrets::models::Stage;
+use lyxal_secrets::{ClientWrite, SecretsClient, SecretsStore};
 use serde_json::{json, Value};
 
 use crate::dav::basic;
