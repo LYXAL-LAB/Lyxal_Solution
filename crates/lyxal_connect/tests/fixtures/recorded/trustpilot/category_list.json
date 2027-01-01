@@ -1,0 +1,68 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "country": "DK",
+    "locale": "da-DK",
+    "parent_id": "animals_pets"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/categories",
+    "query": {
+      "country": "DK",
+      "locale": "da-DK",
+      "parentId": "animals_pets"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "categories": [
+        {
+          "categoryId": "pet_store",
+          "displayName": "Pet Store",
+          "name": "pet_store"
+        }
+      ]
+    }
+  },
+  "output": {
+    "categories": [
+      {
+        "categoryId": "pet_store",
+        "displayName": "Pet Store",
+        "name": "pet_store"
+      }
+    ]
+  }
+}

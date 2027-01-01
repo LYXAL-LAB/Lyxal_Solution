@@ -23,28 +23,28 @@ use lyxal_connect::{
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ACTIVECAMPAIGN, ACUITY,
     AGORAPULSE, AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO,
-    API_GEO, ASANA, ATTIO, AXONAUT, BACK_MARKET, BAMBOOHR, BASEROW, BATCH, BDNB, BEDS24, BITBUCKET,
-    BITLY, BOAMP, BODACC, BOX, BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT,
-    CHORUS_PRO, CLICKUP, CLOSE, CLOUDBEDS, COLISSIMO, CONFLUENCE, CRISP, CUSTOMER_IO, DASHDOC,
-    DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DENDREO, DISCORD, DOLIBARR, DROPBOX,
-    DROPCONTACT, EBAY, EDUSIGN, EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK,
-    FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB, GOCARDLESS, GOOGLE, GRIST, GUESTY,
-    HELLOASSO, HIBOB, HOSTAWAY, HTTP, HUBRISE, HUBSPOT, HUNTER, IADVIZE, INFOMANIAK,
+    API_GEO, ASANA, ATTIO, AVIS_VERIFIES, AXONAUT, BACK_MARKET, BAMBOOHR, BASEROW, BATCH, BDNB,
+    BEDS24, BITBUCKET, BITLY, BOAMP, BODACC, BOX, BOXTAL, BREVO, BRIDGE, BUFFER, CALENDLY, CAL_COM,
+    CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP, CLOSE, CLOUDBEDS, COLISSIMO, CONFLUENCE, CRISP,
+    CUSTOMER_IO, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DENDREO, DISCORD,
+    DOLIBARR, DROPBOX, DROPCONTACT, EBAY, EDUSIGN, EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE,
+    FOLK, FRESHDESK, FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB, GOCARDLESS, GOOGLE, GRIST,
+    GUESTY, HELLOASSO, HIBOB, HOSTAWAY, HTTP, HUBRISE, HUBSPOT, HUNTER, IADVIZE, INFOMANIAK,
     INFO_FINANCIERE, INNOVORDER, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES,
     INSEE_SIRENE, INTERCOM, JIRA, JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KIZEO_FORMS,
     KLAVIYO, LA_BONNE_ALTERNANCE, LA_GROWTH_MACHINE, LEARNING360, LEGIFRANCE, LEMLIST, LENGOW,
     LIGHTSPEED_RESTAURANT, LIGHTSPEED_RETAIL, LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP,
-    MAILERLITE, MAILGUN, MAILJET, MAPOTEMPO, MEWS, MICROSOFT, MIRO, MOLLIE, MONDAY, MON_ENTREPRISE,
-    MOODLE, MYUNISOFT, NOCRM, NOTION, OCTOPUSH, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD,
-    PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PERSONIO, PIPEDRIVE, POSTHOG, PRESTASHOP,
-    PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RECRUITEE, RINGOVER, RNB, SAGE_ACCOUNTING,
-    SAGE_ACTIVE, SALESFORCE, SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHIPPO, SHOPIFY,
-    SLACK, SMARTSHEET, SMSMODE, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN,
-    SYNCHROTEAM, SYSTEME_IO, TALEEZ, TALLY, TEAMTAILOR, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO,
-    TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, THEFORK, TODOIST, TRELLO,
-    TWILIO, TYPEFORM, UPS, URSSAF_TIERS_PRESTATION, VOSFACTURES, WEBFLOW, WEBSTAT, WEDOF,
-    WEEZEVENT, WELCOME_TO_THE_JUNGLE, WHATSAPP, WOOCOMMERCE, WORDPRESS, WORKABLE, XERO, YOUSIGN,
-    YUMAN, ZENDESK, ZOHO_CRM, ZOOM,
+    MAILERLITE, MAILGUN, MAILJET, MAPOTEMPO, MENTION, MEWS, MICROSOFT, MIRO, MOLLIE, MONDAY,
+    MON_ENTREPRISE, MOODLE, MYUNISOFT, NOCRM, NOTION, OCTOPUSH, ODOO, OPENDATASOFT, OPEN_URSSAF,
+    OVHCLOUD, PANDADOC, PARTOO, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PERSONIO, PINTEREST, PIPEDRIVE,
+    POSTHOG, PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RECRUITEE, RINGOVER,
+    RNB, SAGE_ACCOUNTING, SAGE_ACTIVE, SALESFORCE, SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID,
+    SHIPPO, SHOPIFY, SLACK, SMARTSHEET, SMSMODE, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP,
+    SURVEYMONKEY, SWAN, SYNCHROTEAM, SYSTEME_IO, TALEEZ, TALLY, TEAMTAILOR, TEST_AUTH,
+    TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE,
+    THEFORK, TODOIST, TRELLO, TRUSTPILOT, TWILIO, TYPEFORM, UPS, URSSAF_TIERS_PRESTATION,
+    VOSFACTURES, WEBFLOW, WEBSTAT, WEDOF, WEEZEVENT, WELCOME_TO_THE_JUNGLE, WHATSAPP, WOOCOMMERCE,
+    WORDPRESS, WORKABLE, XERO, YOUSIGN, YUMAN, ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -320,6 +320,8 @@ const HOSTS: &[&str] = &[
     "api.batch.com",
     "api.systeme.io",
     "api-eu.customer.io",
+    "exact",
+    "suffixes",
     "track-eu.customer.io",
     "manager.hubrise.com",
     "api.hubrise.com",
@@ -812,6 +814,132 @@ async fn pages_follow_next_up_to_the_ceiling() {
         .expect("page suivante");
     assert_eq!(last.output, json!({ "items": [4] }));
     assert_eq!(last.next, Some(json!({ "cursor": "c4" })));
+}
+
+/// Page suivante posée dans le corps JSON (numéro, rang rendu par le service) et curseur à deux
+/// paramètres (lot F8) : suite jusqu'à la fin ou au plafond, et erreur quand elle n'avance pas.
+#[tokio::test]
+async fn pages_placed_in_the_body_or_tied_advance_or_fail() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = marie(&world).await;
+    let id = world
+        .static_connection(
+            &user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({}),
+        )
+        .await;
+    let call = |operation: &str, input: Value| {
+        let mut call = request(&id, &format!("test_echo@0/{operation}"), input);
+        call.max_pages = Some(5);
+        call
+    };
+
+    // Numéro de page dans le corps, jusqu'au total
+    for notes in [json!([1, 2]), json!([3, 4]), json!([5])] {
+        world.provider.reply(
+            "/v1/notes/search",
+            Reply::json(200, json!({ "notes": notes, "total": 5 })),
+        );
+    }
+    let listed = world
+        .client
+        .execute(&user, call("notes_search", json!({ "text": "a" })))
+        .await
+        .expect("notes");
+    assert_eq!(
+        listed.output,
+        json!([{ "notes": [1, 2] }, { "notes": [3, 4] }, { "notes": [5] }])
+    );
+    assert_eq!(listed.next, None);
+    let seen = world.provider.received("/v1/notes/search");
+    assert_eq!(seen[0].json(), json!({ "text": "a", "pageSize": 2 }));
+    assert_eq!(
+        seen[2].json(),
+        json!({ "text": "a", "pageSize": 2, "pageNumber": 3 })
+    );
+
+    // Service qui ignore le numéro demandé : arrêt à la deuxième page, pas au plafond
+    for _ in 0..5 {
+        world.provider.reply(
+            "/v1/notes/search",
+            Reply::json(200, json!({ "notes": [1, 2], "total": 500 })),
+        );
+    }
+    let stuck = world
+        .client
+        .execute(&user, call("notes_search", json!({})))
+        .await
+        .expect_err("la page n'avance pas");
+    assert_eq!(stuck.code(), "CONNECT_RESPONSE_INVALID");
+    assert!(!stuck.outcome_unknown);
+    assert_eq!(world.provider.received("/v1/notes/search").len(), 5);
+
+    // Rang rendu par le service, écrit en nombre ; puis un rang qui n'avance pas
+    for (traces, next) in [(json!(["a"]), 1), (json!(["b"]), 2), (json!(["c"]), 2)] {
+        world.provider.reply(
+            "/v1/traces/search",
+            Reply::json(
+                200,
+                json!({ "traces": traces, "hasMore": true, "nextOffset": next }),
+            ),
+        );
+    }
+    let stuck = world
+        .client
+        .execute(&user, call("traces_search", json!({})))
+        .await
+        .expect_err("le rang n'avance pas");
+    assert_eq!(stuck.code(), "CONNECT_RESPONSE_INVALID");
+    let seen = world.provider.received("/v1/traces/search");
+    assert_eq!(seen.len(), 3);
+    assert_eq!(seen[0].json(), json!({}));
+    assert_eq!(seen[2].json(), json!({ "offset": 2 }));
+
+    // Curseur et départage : même date, autre identifiant ; page vide : fin
+    let comment = |id: &str| json!({ "id": id, "date": "1700000000000" });
+    for comments in [
+        json!([comment("c1"), comment("c2")]),
+        json!([comment("c3")]),
+        json!([]),
+    ] {
+        world.provider.reply(
+            "/v1/comments",
+            Reply::json(200, json!({ "comments": comments })),
+        );
+    }
+    let listed = world
+        .client
+        .execute(&user, call("comments_list", json!({})))
+        .await
+        .expect("commentaires");
+    assert_eq!(listed.pages.len(), 3);
+    assert_eq!(listed.next, None);
+    let mut query = world.provider.received("/v1/comments")[2].query.clone();
+    query.sort();
+    assert_eq!(
+        query,
+        vec![
+            ("start".to_string(), "1700000000000".to_string()),
+            ("start_id".to_string(), "c3".to_string())
+        ]
+    );
+    // Même page rendue deux fois
+    for _ in 0..3 {
+        world.provider.reply(
+            "/v1/comments",
+            Reply::json(200, json!({ "comments": [comment("c1")] })),
+        );
+    }
+    let stuck = world
+        .client
+        .execute(&user, call("comments_list", json!({})))
+        .await
+        .expect_err("la page n'avance pas");
+    assert_eq!(stuck.code(), "CONNECT_RESPONSE_INVALID");
+    assert_eq!(world.provider.received("/v1/comments").len(), 5);
 }
 
 #[tokio::test]
@@ -2068,6 +2196,10 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["smsmode", "la_growth_machine", "octopush", "batch"],
     &["systeme_io"],
     &["customer_io"],
+    // Lot P13 : avis et réseaux sociaux (groupes : durée des essais)
+    &["avis_verifies", "partoo"],
+    &["trustpilot", "mention"],
+    &["buffer", "pinterest"],
     &[
         "http",
         "test_shop",
@@ -2247,6 +2379,12 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "innovorder" => INNOVORDER,
         "hubrise" => HUBRISE,
         "customer_io" => CUSTOMER_IO,
+        "avis_verifies" => AVIS_VERIFIES,
+        "partoo" => PARTOO,
+        "trustpilot" => TRUSTPILOT,
+        "mention" => MENTION,
+        "buffer" => BUFFER,
+        "pinterest" => PINTEREST,
         "systeme_io" => SYSTEME_IO,
         "batch" => BATCH,
         "octopush" => OCTOPUSH,
@@ -2571,8 +2709,23 @@ async fn recorded_cases_lot_p12_customer_io() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_p13_reviews() {
     replay_group(54).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_lot_p13_trustpilot_mention() {
+    replay_group(55).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_lot_p13_social() {
+    replay_group(56).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(57).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -2881,6 +3034,8 @@ async fn replay_group(index: usize) {
                 case["input"].clone(),
             );
             call.max_pages = Some(1);
+            // Page suivante demandée (`page` : `next` du cas précédent)
+            call.page = case.get("page").cloned();
             let outcome = world.client.execute(&user, call).await;
             let seen = world.provider.received(&path);
             assert_eq!(

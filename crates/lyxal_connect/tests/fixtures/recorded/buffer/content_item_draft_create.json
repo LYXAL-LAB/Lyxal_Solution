@@ -1,0 +1,104 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "draft": {
+        "text": "exemple"
+      },
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation CreateContentItemDraft($input: CreateContentItemDraftInput!) {\n  createContentItemDraft(input: $input) {\n    __typename\n    ... on CreateContentItemDraftSuccess { contentItem { id accountId allowedActions author { id avatar email isDeleted name urn } organizationId tags { id color colorName isLocked name } targetDate title createdAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "draft": {
+            "text": "exemple"
+          },
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "CreateContentItemDraft"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "createContentItemDraft": {
+          "__typename": "CreateContentItemDraftSuccess",
+          "contentItem": {
+            "id": "exemple",
+            "accountId": "exemple",
+            "allowedActions": [
+              "deleteContentItem"
+            ],
+            "author": {
+              "id": "exemple",
+              "avatar": "exemple",
+              "email": "exemple",
+              "isDeleted": false,
+              "name": "exemple",
+              "urn": "exemple"
+            },
+            "organizationId": "exemple",
+            "tags": [
+              {
+                "id": "exemple",
+                "color": "exemple",
+                "colorName": "blue",
+                "isLocked": false,
+                "name": "exemple"
+              }
+            ],
+            "targetDate": "2026-01-15T10:00:00Z",
+            "title": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "content_item": {
+      "id": "exemple",
+      "accountId": "exemple",
+      "allowedActions": [
+        "deleteContentItem"
+      ],
+      "author": {
+        "id": "exemple",
+        "avatar": "exemple",
+        "email": "exemple",
+        "isDeleted": false,
+        "name": "exemple",
+        "urn": "exemple"
+      },
+      "organizationId": "exemple",
+      "tags": [
+        {
+          "id": "exemple",
+          "color": "exemple",
+          "colorName": "blue",
+          "isLocked": false,
+          "name": "exemple"
+        }
+      ],
+      "targetDate": "2026-01-15T10:00:00Z",
+      "title": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

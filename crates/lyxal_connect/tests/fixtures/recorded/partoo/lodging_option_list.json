@@ -1,0 +1,144 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/lodging/list",
+    "query": {},
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "available_exceptions": [
+        {
+          "id": "LODGING_EXCEPTION_UNSPECIFIED"
+        },
+        {
+          "id": "LODGING_UNDER_CONSTRUCTION"
+        },
+        {
+          "id": "LODGING_DEPENDENT_ON_DAY_OF_WEEK"
+        },
+        {
+          "id": "LODGING_DEPENDENT_ON_SEASON"
+        }
+      ],
+      "groups": [
+        {
+          "section_id": "lodging.property",
+          "order": 100,
+          "attributes": [
+            {
+              "gmb_id": "lodging.property.checkinTime",
+              "type": "TIME",
+              "order": 10,
+              "options": null,
+              "allowed_exception": true,
+              "read_only": false
+            },
+            {
+              "gmb_id": "lodging.property.roomCount",
+              "type": "INTEGER",
+              "order": 20,
+              "options": null,
+              "allowed_exception": false,
+              "read_only": true
+            }
+          ]
+        },
+        {
+          "section_id": "lodging.services",
+          "order": 200,
+          "attributes": [
+            {
+              "gmb_id": "lodging.services.languagesSpoken",
+              "type": "REPEATABLE_ENUM",
+              "order": 20,
+              "options": [
+                {
+                  "id": "ENGLISH"
+                },
+                {
+                  "id": "FRENCH"
+                }
+              ],
+              "allowed_exception": true,
+              "read_only": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "available_exceptions": [
+      {
+        "id": "LODGING_EXCEPTION_UNSPECIFIED"
+      },
+      {
+        "id": "LODGING_UNDER_CONSTRUCTION"
+      },
+      {
+        "id": "LODGING_DEPENDENT_ON_DAY_OF_WEEK"
+      },
+      {
+        "id": "LODGING_DEPENDENT_ON_SEASON"
+      }
+    ],
+    "groups": [
+      {
+        "section_id": "lodging.property",
+        "order": 100,
+        "attributes": [
+          {
+            "gmb_id": "lodging.property.checkinTime",
+            "type": "TIME",
+            "order": 10,
+            "options": null,
+            "allowed_exception": true,
+            "read_only": false
+          },
+          {
+            "gmb_id": "lodging.property.roomCount",
+            "type": "INTEGER",
+            "order": 20,
+            "options": null,
+            "allowed_exception": false,
+            "read_only": true
+          }
+        ]
+      },
+      {
+        "section_id": "lodging.services",
+        "order": 200,
+        "attributes": [
+          {
+            "gmb_id": "lodging.services.languagesSpoken",
+            "type": "REPEATABLE_ENUM",
+            "order": 20,
+            "options": [
+              {
+                "id": "ENGLISH"
+              },
+              {
+                "id": "FRENCH"
+              }
+            ],
+            "allowed_exception": true,
+            "read_only": false
+          }
+        ]
+      }
+    ]
+  }
+}

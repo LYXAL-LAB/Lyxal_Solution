@@ -6038,7 +6038,7 @@ class Generator:
                 pointer_set(body, pagination["has_more"], True)
             style = pagination["style"]
             if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor") and "next" in pagination and pointer_get(body, pagination["next"]) in (None, ""):
-                pointer_set(body, pagination["next"], "c2")
+                pointer_set(body, pagination["next"], 20 if pagination.get("increasing") else "c2")
             if style == "next_url":
                 # Adresse de la page suivante : ajoutée quand elle manque, et à la place du mot
                 # d'une réponse synthétisée (un mot nu n'annonce aucune suite) ; le texte d'un
@@ -6174,7 +6174,7 @@ class Generator:
             result = {**(result if isinstance(result, dict) else {}), **kept}
         # Valeurs par défaut des entrées : liées comme des valeurs données (taille d'une page)
         defaults = {name: field["default"] for name, field in model["fields"].items() if "default" in field}
-        return result, expected_next(model["pagination"], body, headers, data, {**defaults, **values}, model["query"]), data
+        return result, expected_next(model["pagination"], body, headers, data, {**defaults, **values}, model["body"] if (model["pagination"] or {}).get("field") else model["query"]), data
 
     def fictional(self, value):
         """Valeur d'exemple dont les textes de `[cases.replace]` sont remplacés (les plus longs
@@ -6879,12 +6879,14 @@ def bracket_pairs(value, prefix: str = "") -> dict[str, str]:
 def expected_next(pagination: dict | None, body, headers: dict, data, values: dict, query: dict | None = None):
     """Page suivante attendue (contrat de la pagination déclarée, CONNECTORS.md §5).
 
-    `query` : paramètres de requête liés à une entrée ({ paramètre : entrée }) ; un décalage ou un
-    numéro de page donné en entrée sert de départ à la première page.
+    `query` : paramètres de requête, ou champs du corps (`field`), liés à une entrée ({ paramètre :
+    entrée }) ; un décalage ou un numéro de page donné en entrée sert de départ à la première page.
     """
     if not pagination or pagination.get("style") == "none":
         return None
     style = pagination["style"]
+    # Paramètre de requête, champ du corps JSON ou variable GraphQL de la page suivante
+    slot = pagination.get("param") or pagination.get("field")
     if pagination.get("has_more") and pointer_get(body, pagination["has_more"]) is not True:
         return None
     if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor"):
@@ -6901,12 +6903,17 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
                 return None
         if pagination.get("increasing"):
             # Borne entière qui dépasse celle de la page lue, ou l'entrée de l'appelant sur la première
-            reached = values.get((query or {}).get(pagination["param"]))
+            reached = values.get((query or {}).get(slot))
             floor = reached if isinstance(reached, int) and not isinstance(reached, bool) else 0
             if not cursor.isdigit() or int(cursor) <= floor:
                 return None
-        key = pagination.get("field") if style in ("body_cursor", "graphql_cursor") else "cursor" if style == "continue_operation" else pagination["param"]
-        return {key: cursor}
+        if pagination.get("tie"):
+            # Curseur et départage, toujours ensemble
+            second = as_text(pointer_get(body, pagination["tie"]["next"]))
+            return {slot: cursor, pagination["tie"]["param"]: second}
+        if style == "body_cursor" and pagination.get("increasing"):
+            return {slot: int(cursor)}
+        return {"cursor" if style == "continue_operation" else slot: cursor}
     if style == "next_url":
         # Adresse complète ou chemin absolu ; un mot nu (« null » d'un exemple) n'annonce aucune suite
         url = pointer_get(body, pagination["next"])
@@ -6923,11 +6930,11 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
         size, total = pagination.get("size"), pointer_get(body, pagination["total"])
         if isinstance(size, str) and size.startswith("input."):
             size = values.get(size[len("input."):])
-        first = values.get((query or {}).get(pagination["param"]))
+        first = values.get((query or {}).get(slot))
         if not isinstance(size, int) or size <= 0 or not isinstance(total, (int, float)) or isinstance(total, bool):
             return None
         rank = (first if isinstance(first, int) and not isinstance(first, bool) else pagination.get("start", 0)) + size
-        return {pagination["param"]: rank} if rank < total else None
+        return {slot: rank} if rank < total else None
     if style in ("offset_limit", "page_number"):
         items = pointer_get(body, pagination["items"]) if pagination.get("items") else data
         if not isinstance(items, list) or not items:
@@ -6936,7 +6943,7 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
         if isinstance(size, str) and size.startswith("input."):
             size = values.get(size[len("input."):])
         sized = isinstance(size, (int, float)) and not isinstance(size, bool)
-        first = values.get((query or {}).get(pagination["param"]))
+        first = values.get((query or {}).get(slot))
         given = isinstance(first, int) and not isinstance(first, bool)
         if pagination.get("total"):
             # Total déclaré : suite tant que les éléments lus restent sous le total
@@ -6945,17 +6952,17 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
                 return None
             if style == "offset_limit":
                 seen = (first if given else pagination.get("start", 0)) + len(items)
-                return {pagination["param"]: seen} if seen < total else None
+                return {slot: seen} if seen < total else None
             if not sized or size <= 0:
                 return None
             start = pagination.get("start", 1)
             number = first if given else start
-            return {pagination["param"]: number + 1} if (number - start + 1) * size < total else None
+            return {slot: number + 1} if (number - start + 1) * size < total else None
         if sized and len(items) < size:
             return None
         if style == "offset_limit":
-            return {pagination["param"]: (first if given else pagination.get("start", 0)) + len(items)}
-        return {pagination["param"]: (first if given else pagination.get("start", 1)) + 1}
+            return {slot: (first if given else pagination.get("start", 0)) + len(items)}
+        return {slot: (first if given else pagination.get("start", 1)) + 1}
     return None
 
 

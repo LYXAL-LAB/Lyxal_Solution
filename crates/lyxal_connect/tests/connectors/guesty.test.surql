@@ -68,6 +68,19 @@
         AND ($read({}, NONE, [{ reservationId: "a" }], false)).error.code = "CONNECT_RESPONSE_INVALID";
 };
 
+-- test: reservation_changes : ordre ignoré une fois, lecture par rang jusqu'à la fin, même si une page suivante est rangée
+-- en tant que: runner
+{
+    LET $row = |$id: string, $on: string| { reservationId: $id, lastUpdatedAt: $on, status: "confirmed" };
+    LET $read = |$page: any, $rows: any, $more: bool| (fn::connect_op_guesty_v0_reservation_changes_response({ response: { status: 200, headers: {}, body: { results: $rows, pagination: { hasMore: $more } } }, input: { cursor: "2026-01-02T00:00:00.000Z" }, page: $page, language: "fr" })).data;
+    LET $mixed = $read(NONE, [$row("a", "2026-01-06T00:00:00.000Z"), $row("b", "2026-01-03T00:00:00.000Z")], true);
+    LET $tidy = $read($mixed.next, [$row("c", "2026-01-04T00:00:00.000Z"), $row("d", "2026-01-05T00:00:00.000Z")], true);
+    LET $end = $read($tidy.next, [$row("e", "2026-01-03T00:00:00.000Z")], false);
+    RETURN $mixed.next == { since: "2026-01-02T00:00:00.000Z", skip: 2, top: "2026-01-06T00:00:00.000Z", unordered: true }
+        AND $tidy.next == { since: "2026-01-02T00:00:00.000Z", skip: 4, top: "2026-01-06T00:00:00.000Z", unordered: true }
+        AND $end.next IS NONE AND $end.output.cursor = "2026-01-06T00:00:00.000Z";
+};
+
 -- test: fonctions communes : requête du « qui suis-je » sans entrée ; erreur par statut, sans la phrase du service
 -- en tant que: runner
 {

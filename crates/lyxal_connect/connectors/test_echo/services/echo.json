@@ -721,6 +721,203 @@
         "style": "json_pointer",
         "code": "/infos/messages/0/id"
       }
+    },
+    {
+      "id": "notes_search",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Chercher des notes d'essai, page par page dans le corps",
+        "en": "Search test notes, page number in the body"
+      },
+      "input": {
+        "fields": {
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 2
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "notes",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "text": "input.text",
+            "pageNumber": "input.page",
+            "pageSize": "input.page_size"
+          }
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "field": "pageNumber",
+        "size": "input.page_size",
+        "total": "/total"
+      },
+      "output": {
+        "pointer": "/notes",
+        "key": "notes"
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "max_pages": 5
+    },
+    {
+      "id": "traces_search",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Chercher des traces d'essai, rang rendu par le service",
+        "en": "Search test traces, offset given by the service"
+      },
+      "input": {
+        "fields": {
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "traces",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "offset": "input.offset"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "offset",
+        "next": "/nextOffset",
+        "has_more": "/hasMore",
+        "increasing": true
+      },
+      "output": {
+        "pointer": "/traces",
+        "key": "traces"
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "max_pages": 5
+    },
+    {
+      "id": "comments_list",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Lister des commentaires d'essai, curseur et départage",
+        "en": "List test comments, cursor and tie-breaker"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "start_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "comments"
+        ],
+        "query": {
+          "start": "input.start",
+          "start_id": "input.start_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/comments/-1/date",
+        "tie": {
+          "param": "start_id",
+          "next": "/comments/-1/id"
+        }
+      },
+      "output": {
+        "pointer": "/comments",
+        "key": "comments"
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "max_pages": 5
     }
   ]
 }

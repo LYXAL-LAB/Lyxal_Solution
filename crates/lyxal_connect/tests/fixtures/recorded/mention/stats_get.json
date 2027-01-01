@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "12345_exemple",
+    "alerts": [
+      "112233"
+    ],
+    "from": "2026-01-14T00:00:00.0",
+    "to": "2026-01-20T23:59:59.0",
+    "timezone": "Europe/Paris",
+    "country_stats": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/accounts/12345_exemple/stats",
+    "query": {
+      "alerts[]": [
+        "112233"
+      ],
+      "from": "2026-01-14T00:00:00.0",
+      "to": "2026-01-20T23:59:59.0",
+      "timezone": "Europe/Paris",
+      "country_stats": "10"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-version": "1.21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "mentions_per_interval": {
+        "total": 1534
+      }
+    }
+  },
+  "output": {
+    "mentions_per_interval": {
+      "total": 1534
+    }
+  }
+}

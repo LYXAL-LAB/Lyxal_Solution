@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "org_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/org/1/plans",
+    "query": {},
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "plans": [
+        {
+          "name": "presence_management",
+          "subscription_date": "2025-01-01",
+          "expiration_date": "2026-01-01"
+        },
+        {
+          "name": "review_management",
+          "subscription_date": "2025-01-01",
+          "expiration_date": null
+        }
+      ]
+    }
+  },
+  "output": {
+    "plans": [
+      {
+        "name": "presence_management",
+        "subscription_date": "2025-01-01",
+        "expiration_date": "2026-01-01"
+      },
+      {
+        "name": "review_management",
+        "subscription_date": "2025-01-01",
+        "expiration_date": null
+      }
+    ]
+  }
+}

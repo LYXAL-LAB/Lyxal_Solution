@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P13 à P24 ; P1 à P12 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P14 à P24 ; P1 à P13 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -265,7 +265,8 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 
 - **Livrés** : woocommerce, prestashop, magento, shopify, ankorstore, stripe, sumup, square, mollie, paypal, payplug, stancer, alma, sendcloud, boxtal, klaviyo, brevo, algolia.
 - **Livrés aux lots P10 et P11** : `lightspeed_retail` (caisse de magasin), `lengow`, `ebay`, `back_market`.
-- **Planifiés** : avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
+- **Livrés au lot P13** (avis clients) : `avis_verifies`, `trustpilot`, `partoo`.
+- **Planifiés** : Akeneo, Amazon, Etsy, Wix (P23).
 - **Déjà dans les accès à demander** : Hiboutik, Cashpad, Mirakl, Cdiscount, leboncoin, ManoMano.
 
 **Caisse, stock, fidélité**
@@ -331,7 +332,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 | Signature du bon de commande ou du contrat de location | `yousign` | Universign, Docusign, Goodflag |
 | Prix des carburants, rappels de produits, centres de contrôle technique et leurs prix | `data_economie` (jeux lus par leur identifiant) | — |
 | Consommation et CO₂ des véhicules neufs (jeu `ademe-car-labelling`, confirmé [V]) | `data_ademe` (jeu lu par son identifiant) | — |
-| Avis clients, suivi de flotte, terrain | `samsara`, `kizeo_forms`, `mapotempo` | Partoo, Avis Vérifiés, Trustpilot |
+| Avis clients, suivi de flotte, terrain | `samsara`, `kizeo_forms`, `mapotempo`, `partoo`, `avis_verifies`, `trustpilot` | — |
 
 **Rien à coder pour les données de l'État déjà couvertes** : il suffit de fournir les identifiants des jeux dans les modèles d'automatisation.
 
@@ -479,7 +480,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 **Métiers** : presse, radio, podcast, vidéo, musique, édition de livres, photographes.
 
 - **Livrés** : google (YouTube et ses statistiques compris), mailchimp, brevo, webflow, figma, posthog, bitly.
-- **Livré** : `wordpress`. **Planifiés** : Mention, Buffer, Pinterest (P13), Canva (P20).
+- **Livrés** : `wordpress`, `mention`, `buffer`, `pinterest`. **Planifié** : Canva (P20).
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -499,7 +500,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 | Dilicom, Electre | Commandes de livres entre libraires et éditeurs | Dilicom injoignable d'ici ; Electre non regardé |
 
 - **Données publiques** : Gallica et catalogue de la BnF ([V] `api.bnf.fr`), TMDB (cinéma, 152 op. [V]), MusicBrainz [V].
-- **Ordre** : P13 → Dailymotion → Ausha → Criteo. Meta et TikTok restent liés à l'ajout A5.
+- **Ordre** : Dailymotion → Ausha → Criteo. Meta et TikTok restent liés à l'ajout A5.
 
 ## 15. K — Télécommunications, informatique, conseil
 
@@ -652,7 +653,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 
 - **Commissaires de justice** : aucun logiciel avec source publique trouvé. Réponse : socle, signature, legifrance.
 - **Architectes** : voir §8 (Autodesk, BIMData).
-- **Agences de publicité** : voir §14 et les lots P13, P20.
+- **Agences de publicité** : voir §14 et le lot P20.
 - **Données publiques** : annuaire des avocats [V, fichier data.gouv.fr].
 - **Ordre** : lot P14 → demandes Septeo (avocats **et** notaires, un seul interlocuteur) et Wolters Kluwer → vétérinaires.
 

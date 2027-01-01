@@ -1,0 +1,260 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "review_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/private/reviews/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "active",
+      "reportData": {
+        "source": "Trustpilot",
+        "publicComment": "This review contains sensitive information.",
+        "createdAt": "2013-09-07T13:37:00.000Z",
+        "reasons": [
+          "sensitiveInformation",
+          "consumerIsCompetitor"
+        ],
+        "reason": "consumer_is_competitor",
+        "reviewVisibility": "hidden"
+      },
+      "findReviewer": {
+        "isEligible": true,
+        "requests": [
+          {
+            "id": "8e3a531e-f8e8-4d63-8d4c-187dc1408ed9",
+            "created": "2013-09-07T13:37:00.000Z",
+            "status": "Pending",
+            "businessUserMessage": "Hi! We're having trouble finding you in our records, can you provide us with a reference number? Thanks!",
+            "consumerResponse": {
+              "submittedAt": "2013-09-07T13:37:00.000Z",
+              "name": "John Doe",
+              "email": "john.doe@gmail.com",
+              "address": "123 Fake St.",
+              "phoneNumber": "555-1234",
+              "referenceId": "GZ12345",
+              "message": "Hi, I've provided my reference number."
+            }
+          }
+        ]
+      },
+      "referenceId": "12345",
+      "referralEmail": "my@email.com",
+      "language": "da",
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ],
+      "title": "My review",
+      "businessUnit": {
+        "identifyingName": "trustpilot.com",
+        "displayName": "Trustpilot",
+        "id": "507f191e810c19729de860ea",
+        "links": [
+          {
+            "href": "https://exemple.test/ressource",
+            "method": "GET",
+            "rel": "self"
+          }
+        ]
+      },
+      "location": {
+        "id": "43f51215-a1fc-4c60-b6dd-e4afb6d7b831",
+        "name": "Pilestraede 58",
+        "urlFormattedName": "Pilestraede58",
+        "externalId": "Location#123"
+      },
+      "text": "This shop is great.",
+      "companyReply": {
+        "text": "This is our reply.",
+        "createdAt": "2013-09-07T13:37:00.000Z",
+        "updatedAt": "2013-09-07T13:37:00.000Z"
+      },
+      "source": "Organic",
+      "tags": [
+        {
+          "group": "Generic",
+          "value": "Tag value"
+        }
+      ],
+      "isVerified": true,
+      "stars": 5,
+      "updatedAt": "2013-09-07T13:37:00.000Z",
+      "experiencedAt": "2013-09-07T13:37:00.000Z",
+      "numberOfLikes": 10,
+      "consumer": {
+        "displayLocation": "Frederiksberg, DK",
+        "numberOfReviews": 1,
+        "displayName": "John Doe",
+        "id": "507f191e810c19729de860ea",
+        "links": [
+          {
+            "href": "https://exemple.test/ressource",
+            "method": "GET",
+            "rel": "self"
+          }
+        ]
+      },
+      "id": "507f191e810c19729de860ea",
+      "createdAt": "2013-09-07T13:37:00.000Z",
+      "complianceLabels": [
+        null
+      ],
+      "countsTowardsTrustScore": false,
+      "countsTowardsLocationTrustScore": false,
+      "invitation": {
+        "businessUnitId": "507f191e810c19729de860ea"
+      },
+      "businessUnitHistory": [
+        null
+      ],
+      "reviewVerificationLevel": "invited"
+    }
+  },
+  "output": {
+    "status": "active",
+    "reportData": {
+      "source": "Trustpilot",
+      "publicComment": "This review contains sensitive information.",
+      "createdAt": "2013-09-07T13:37:00.000Z",
+      "reasons": [
+        "sensitiveInformation",
+        "consumerIsCompetitor"
+      ],
+      "reason": "consumer_is_competitor",
+      "reviewVisibility": "hidden"
+    },
+    "findReviewer": {
+      "isEligible": true,
+      "requests": [
+        {
+          "id": "8e3a531e-f8e8-4d63-8d4c-187dc1408ed9",
+          "created": "2013-09-07T13:37:00.000Z",
+          "status": "Pending",
+          "businessUserMessage": "Hi! We're having trouble finding you in our records, can you provide us with a reference number? Thanks!",
+          "consumerResponse": {
+            "submittedAt": "2013-09-07T13:37:00.000Z",
+            "name": "John Doe",
+            "email": "john.doe@gmail.com",
+            "address": "123 Fake St.",
+            "phoneNumber": "555-1234",
+            "referenceId": "GZ12345",
+            "message": "Hi, I've provided my reference number."
+          }
+        }
+      ]
+    },
+    "referenceId": "12345",
+    "referralEmail": "my@email.com",
+    "language": "da",
+    "links": [
+      {
+        "href": "https://exemple.test/ressource",
+        "method": "GET",
+        "rel": "self"
+      }
+    ],
+    "title": "My review",
+    "businessUnit": {
+      "identifyingName": "trustpilot.com",
+      "displayName": "Trustpilot",
+      "id": "507f191e810c19729de860ea",
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ]
+    },
+    "location": {
+      "id": "43f51215-a1fc-4c60-b6dd-e4afb6d7b831",
+      "name": "Pilestraede 58",
+      "urlFormattedName": "Pilestraede58",
+      "externalId": "Location#123"
+    },
+    "text": "This shop is great.",
+    "companyReply": {
+      "text": "This is our reply.",
+      "createdAt": "2013-09-07T13:37:00.000Z",
+      "updatedAt": "2013-09-07T13:37:00.000Z"
+    },
+    "source": "Organic",
+    "tags": [
+      {
+        "group": "Generic",
+        "value": "Tag value"
+      }
+    ],
+    "isVerified": true,
+    "stars": 5,
+    "updatedAt": "2013-09-07T13:37:00.000Z",
+    "experiencedAt": "2013-09-07T13:37:00.000Z",
+    "numberOfLikes": 10,
+    "consumer": {
+      "displayLocation": "Frederiksberg, DK",
+      "numberOfReviews": 1,
+      "displayName": "John Doe",
+      "id": "507f191e810c19729de860ea",
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ]
+    },
+    "id": "507f191e810c19729de860ea",
+    "createdAt": "2013-09-07T13:37:00.000Z",
+    "complianceLabels": [
+      null
+    ],
+    "countsTowardsTrustScore": false,
+    "countsTowardsLocationTrustScore": false,
+    "invitation": {
+      "businessUnitId": "507f191e810c19729de860ea"
+    },
+    "businessUnitHistory": [
+      null
+    ],
+    "reviewVerificationLevel": "invited"
+  }
+}

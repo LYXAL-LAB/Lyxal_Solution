@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "user_accounts:read"
+  ],
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "username": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v5/users/exemple/interests/follow",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bookmark": "exemple",
+      "items": [
+        {
+          "canonical_url": "exemple",
+          "id": "903972677830",
+          "key": "man cave",
+          "name": "Man cave"
+        }
+      ]
+    }
+  },
+  "output": {
+    "follow": [
+      {
+        "canonical_url": "exemple",
+        "id": "903972677830",
+        "key": "man cave",
+        "name": "Man cave"
+      }
+    ]
+  },
+  "next": {
+    "bookmark": "exemple"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query TagsV2($after: String, $first: Int, $input: TagsInput!) {\n  tagsV2(after: $after, first: $first, input: $input) {\n    edges { cursor node { id color colorName isLocked name } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+      "variables": {
+        "first": 50,
+        "input": {
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "TagsV2"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "tagsV2": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "exemple",
+                "color": "exemple",
+                "colorName": "blue",
+                "isLocked": false,
+                "name": "exemple"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          },
+          "totalCount": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "tags_v2": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "exemple",
+          "color": "exemple",
+          "colorName": "blue",
+          "isLocked": false,
+          "name": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "avis_verifies",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.avis_verifies.name",
+    "description": "connect.avis_verifies.description"
+  },
+  "categories": [
+    "marketing",
+    "ecommerce"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.skeepers.io/verified-reviews",
+  "hosts": {
+    "exact": [
+      "auth.skeepers.io",
+      "verified-reviews.api.skeepers.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://verified-reviews.api.skeepers.io",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://auth.skeepers.io/realms/skeepers/protocol/openid-connect/token",
+      "client_auth": "client_secret_basic",
+      "default_scopes": [],
+      "offered_scopes": [
+        "verified-reviews.published.admin",
+        "verified-reviews.published.read",
+        "verified-reviews.published.write",
+        "verified-reviews.purchase-events.admin",
+        "verified-reviews.purchase-events.write"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "brand_rating_list"
+  },
+  "services": [
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Avis et notes des produits",
+        "en": "Product reviews and ratings"
+      }
+    },
+    {
+      "id": "brand",
+      "labels": {
+        "fr": "Avis et notes de la marque",
+        "en": "Brand reviews and ratings"
+      }
+    },
+    {
+      "id": "purchases",
+      "labels": {
+        "fr": "Achats et demandes d'avis",
+        "en": "Purchases and review requests"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "product_reviews_polled",
+      "kind": "polling",
+      "operation": "product_review_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.avis_verifies.product_reviews_polled"
+      }
+    },
+    {
+      "id": "brand_reviews_polled",
+      "kind": "polling",
+      "operation": "brand_review_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.avis_verifies.brand_reviews_polled"
+      }
+    }
+  ]
+}

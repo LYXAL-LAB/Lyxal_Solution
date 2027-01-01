@@ -53,7 +53,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_user_whoami_response($p: obje
 -- suivante reprend au dernier vu ; la clé (numéro et date) écarte ce qui a déjà été vu. Un élément
 -- modifié pendant la lecture passe en fin de liste et décale les numéros de page : la page suivante
 -- est donc relue depuis la dernière date rendue (updated_after, borne comprise), et le numéro de page
--- n'avance que si la page entière porte cette même date. Premier passage : l'élément modifié en dernier seulement, rien signalé (l'an 2000 pour un projet vide).
+-- n'avance que si la page entière porte cette même date. Dès qu'une page n'est pas dans l'ordre demandé,
+-- la passe finit par numéro de page, sans limite de pages : s'arrêter avant la fin sauterait des éléments. Premier passage : l'élément modifié en dernier seulement, rien signalé (l'an 2000 pour un projet vide).
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_changes_request($p: object, $list: string) -> object {
     LET $first = $p.input.cursor IS NONE;
@@ -64,7 +65,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_changes_request($p: object, $
         query: IF $first { $query } ELSE { object::extend($query, { updated_after: $p.page.since ?? $p.input.cursor, page: <string> ($p.page.page ?? 1) }) },
         auth: "default"
     };
-} COMMENT "GitLab GET /api/v4/projects/{id}/issues ou /merge_requests : construit la requête ({ input : project_id (numéro ou chemin complet), cursor (date de modification la plus récente vue ; absent : premier passage) ; page : { top, count, since, page } })" PERMISSIONS FULL;
+} COMMENT "GitLab GET /api/v4/projects/{id}/issues ou /merge_requests : construit la requête ({ input : project_id (numéro ou chemin complet), cursor (date de modification la plus récente vue ; absent : premier passage) ; page : { top, count, since, page, unordered (ordre demandé ignoré par le service) } })" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_changes_response($p: object, $kind: string) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_gitlab_v0_error($p); };
@@ -93,14 +94,18 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_changes_response($p: object, 
     LET $more = IF type::is_string($headers.link) { string::contains($headers.link, "rel=\"next\"") }
         ELSE IF type::is_string($headers["x-next-page"]) { $headers["x-next-page"] != "" }
         ELSE { array::len($list) >= 100 };
+    LET $from = $p.page.since ?? $since;
+    -- Ordre ignoré une fois : par numéro de page jusqu'à la fin de la passe, même si une page suivante est rangée
+    IF $more AND ($p.page.unordered = true OR $rows.updated != array::sort($rows.updated)) {
+        RETURN fn::result_ok({ output: { items: $items }, next: { top: $top, count: $count, since: $from, page: ($p.page.page ?? 1) + 1, unordered: true } });
+    };
     IF $more AND $count < 10 {
-        LET $from = $p.page.since ?? $since;
         LET $last = array::max(array::concat([$from], $rows.updated));
         LET $page_number = IF $last > $from { 1 } ELSE { ($p.page.page ?? 1) + 1 };
         RETURN fn::result_ok({ output: { items: $items }, next: { top: $top, count: $count, since: $last, page: $page_number } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
-} COMMENT "GitLab GET /api/v4/projects/{id}/issues ou /merge_requests : lit la réponse (éléments modifiés depuis le curseur : clé = numéro et date de modification, type created ou updated ; curseur = date la plus récente, sur la dernière page ; page suivante quand les en-têtes en annoncent une, relue depuis la dernière date rendue, 10 pages au plus ; premier passage : curseur seul)" PERMISSIONS FULL;
+} COMMENT "GitLab GET /api/v4/projects/{id}/issues ou /merge_requests : lit la réponse (éléments modifiés depuis le curseur : clé = numéro et date de modification, type created ou updated ; curseur = date la plus récente, sur la dernière page ; page suivante quand les en-têtes en annoncent une, relue depuis la dernière date rendue, 10 pages au plus, ou par numéro de page jusqu'au bout si l'ordre est ignoré ; premier passage : curseur seul)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_issue_changes_request($p: object) -> object {
     RETURN fn::connect_op_gitlab_v0_changes_request($p, "issues");

@@ -1,0 +1,69 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "conversation_id": "exemple",
+    "content": "Thank you for you kind words, we really appreciate it.",
+    "integration_id": "IB2478HFAJKN38"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/private/conversations/exemple/comments",
+    "query": {},
+    "body_json": {
+      "content": "Thank you for you kind words, we really appreciate it.",
+      "integrationId": "IB2478HFAJKN38"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "commentId": "507f191e810c19729de860ea",
+      "createdAt": "2013-09-07T13:37:00",
+      "author": {
+        "id": "507f191e810c19729de860ea",
+        "type": "businessUser"
+      },
+      "content": "Thank you for you kind words, we really appreciate it."
+    }
+  },
+  "output": {
+    "commentId": "507f191e810c19729de860ea",
+    "createdAt": "2013-09-07T13:37:00",
+    "author": {
+      "id": "507f191e810c19729de860ea",
+      "type": "businessUser"
+    },
+    "content": "Thank you for you kind words, we really appreciate it."
+  }
+}

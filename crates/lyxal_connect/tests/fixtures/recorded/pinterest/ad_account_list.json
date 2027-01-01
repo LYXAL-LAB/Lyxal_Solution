@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ads:read"
+  ],
+  "config": {
+    "environment": "production"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v5/ad_accounts",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bookmark": "exemple",
+      "items": [
+        {
+          "country": "AD",
+          "created_time": 1,
+          "currency": "UNK",
+          "id": "1",
+          "name": "exemple",
+          "owner": {
+            "id": "exemple",
+            "username": "exemple"
+          },
+          "permissions": [
+            "OWNER"
+          ],
+          "targeting_rmn_business_id": "1",
+          "time_zone": "America/Los_Angeles",
+          "updated_time": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "ad_accounts": [
+      {
+        "country": "AD",
+        "created_time": 1,
+        "currency": "UNK",
+        "id": "1",
+        "name": "exemple",
+        "owner": {
+          "id": "exemple",
+          "username": "exemple"
+        },
+        "permissions": [
+          "OWNER"
+        ],
+        "targeting_rmn_business_id": "1",
+        "time_zone": "America/Los_Angeles",
+        "updated_time": 1
+      }
+    ]
+  },
+  "next": {
+    "bookmark": "exemple"
+  }
+}

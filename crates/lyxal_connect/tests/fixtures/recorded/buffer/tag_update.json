@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple",
+      "tag": {
+        "color": "exemple",
+        "name": "exemple"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateTag($input: UpdateTagInput!) {\n  updateTag(input: $input) {\n    __typename\n    ... on TagActionSuccess { tag { id color colorName isLocked name } }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple",
+          "tag": {
+            "color": "exemple",
+            "name": "exemple"
+          }
+        }
+      },
+      "operationName": "UpdateTag"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateTag": {
+          "__typename": "TagActionSuccess",
+          "tag": {
+            "id": "exemple",
+            "color": "exemple",
+            "colorName": "blue",
+            "isLocked": false,
+            "name": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "tag": {
+      "id": "exemple",
+      "color": "exemple",
+      "colorName": "blue",
+      "isLocked": false,
+      "name": "exemple"
+    }
+  }
+}

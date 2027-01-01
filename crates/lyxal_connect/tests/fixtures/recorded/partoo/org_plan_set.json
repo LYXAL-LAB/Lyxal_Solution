@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "org_id": 1,
+    "plans": [
+      {
+        "name": "presence_management",
+        "expiration_date": "2026-01-01"
+      },
+      {
+        "name": "review_management"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/org/1/plans",
+    "query": {},
+    "body_json": {
+      "plans": [
+        {
+          "name": "presence_management",
+          "expiration_date": "2026-01-01"
+        },
+        {
+          "name": "review_management"
+        }
+      ]
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "org_id": 42,
+      "status": "success"
+    }
+  },
+  "output": {
+    "org_id": 42,
+    "status": "success"
+  }
+}

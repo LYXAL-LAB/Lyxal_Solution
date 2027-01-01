@@ -222,6 +222,72 @@
           ]
         }
       }
+    },
+    {
+      "id": "shelves_list",
+      "effect": "read",
+      "scopes": [
+        "read_products"
+      ],
+      "labels": {
+        "fr": "Lister les rayons, page par page",
+        "en": "List shelves, page by page"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Shelves($limit: Int, $page: Int) {\n  shelves(limit: $limit, page: $page) { id title }\n}",
+            "variables": {
+              "limit": "input.limit",
+              "page": "input.page"
+            },
+            "operation_name": "Shelves"
+          }
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "field": "page"
+      },
+      "output": {
+        "pointer": "/data/shelves",
+        "key": "shelves"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "max_pages": 5
     }
   ]
 }

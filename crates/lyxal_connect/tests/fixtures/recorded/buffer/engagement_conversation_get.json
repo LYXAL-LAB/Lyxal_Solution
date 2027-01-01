@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "engagementId": "exemple",
+      "engagementType": "comment"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query EngagementConversationById($input: EngagementConversationByIdInput!) {\n  engagementConversationById(input: $input) {\n    engagement { id assets { id } channelId contentType dismissedAt isOwnEngagement organizationId parentId publicUrl publishedAt repliedAt responseTimeDiffInSeconds serviceType status text createdAt updatedAt }\n  }\n}",
+      "variables": {
+        "input": {
+          "engagementId": "exemple",
+          "engagementType": "comment"
+        }
+      },
+      "operationName": "EngagementConversationById"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "engagementConversationById": {
+          "engagement": {
+            "id": "exemple",
+            "assets": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "channelId": "exemple",
+            "contentType": "audio",
+            "dismissedAt": "2026-01-15T10:00:00Z",
+            "isOwnEngagement": false,
+            "organizationId": "exemple",
+            "parentId": "exemple",
+            "publicUrl": "exemple",
+            "publishedAt": "2026-01-15T10:00:00Z",
+            "repliedAt": "2026-01-15T10:00:00Z",
+            "responseTimeDiffInSeconds": 1,
+            "serviceType": "bluesky",
+            "status": "dismissed",
+            "text": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "engagement_conversation_by_id": {
+      "engagement": {
+        "id": "exemple",
+        "assets": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "channelId": "exemple",
+        "contentType": "audio",
+        "dismissedAt": "2026-01-15T10:00:00Z",
+        "isOwnEngagement": false,
+        "organizationId": "exemple",
+        "parentId": "exemple",
+        "publicUrl": "exemple",
+        "publishedAt": "2026-01-15T10:00:00Z",
+        "repliedAt": "2026-01-15T10:00:00Z",
+        "responseTimeDiffInSeconds": 1,
+        "serviceType": "bluesky",
+        "status": "dismissed",
+        "text": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    }
+  }
+}

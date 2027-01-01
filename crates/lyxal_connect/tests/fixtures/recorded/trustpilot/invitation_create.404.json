@@ -1,0 +1,130 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple",
+    "reply_to": "john.doe@trustpilot.com",
+    "locale": "en-US",
+    "sender_name": "John Doe",
+    "sender_email": "john.doe@trustpilot.com",
+    "location_id": "ABC123",
+    "reference_number": "inv00001",
+    "consumer_name": "John Doe",
+    "consumer_email": "john.doe@trustpilot.com",
+    "type": "email",
+    "service_review_invitation": {
+      "templateId": "507f191e810c19729de860ea",
+      "preferredSendTime": "2013-09-23T13:37:00.000Z",
+      "redirectUri": "http://trustpilot.com",
+      "tags": [
+        "tag1",
+        "tag2"
+      ]
+    },
+    "product_review_invitation": {
+      "templateId": "507f191e810c19729de860ea",
+      "preferredSendTime": "2013-09-23T13:37:00.000Z",
+      "redirectUri": "http://trustpilot.com",
+      "products": [
+        {
+          "sku": "ABC-1234",
+          "name": "Metal Toy Car",
+          "mpn": "7TX1641",
+          "brand": "ACME",
+          "imageUrl": "http://www.mycompanystore.com/products/images/12345.jpg",
+          "productUrl": "http://www.mycompanystore.com/products/12345.htm",
+          "gtin": "01234567890",
+          "productCategoryGoogleId": "1267"
+        }
+      ],
+      "productSkus": [
+        "sku1",
+        "sku2"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/private/business-units/exemple/email-invitations",
+    "query": {},
+    "host": "invitations-api.trustpilot.com",
+    "body_json": {
+      "replyTo": "john.doe@trustpilot.com",
+      "locale": "en-US",
+      "senderName": "John Doe",
+      "senderEmail": "john.doe@trustpilot.com",
+      "locationId": "ABC123",
+      "referenceNumber": "inv00001",
+      "consumerName": "John Doe",
+      "consumerEmail": "john.doe@trustpilot.com",
+      "type": "email",
+      "serviceReviewInvitation": {
+        "templateId": "507f191e810c19729de860ea",
+        "preferredSendTime": "2013-09-23T13:37:00.000Z",
+        "redirectUri": "http://trustpilot.com",
+        "tags": [
+          "tag1",
+          "tag2"
+        ]
+      },
+      "productReviewInvitation": {
+        "templateId": "507f191e810c19729de860ea",
+        "preferredSendTime": "2013-09-23T13:37:00.000Z",
+        "redirectUri": "http://trustpilot.com",
+        "products": [
+          {
+            "sku": "ABC-1234",
+            "name": "Metal Toy Car",
+            "mpn": "7TX1641",
+            "brand": "ACME",
+            "imageUrl": "http://www.mycompanystore.com/products/images/12345.jpg",
+            "productUrl": "http://www.mycompanystore.com/products/12345.htm",
+            "gtin": "01234567890",
+            "productCategoryGoogleId": "1267"
+          }
+        ],
+        "productSkus": [
+          "sku1",
+          "sku2"
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "country": "FR",
+    "lang": "fr",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/categories",
+    "query": {
+      "country": "FR",
+      "lang": "fr",
+      "per_page": "1"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "max_page": 10,
+      "count": 1000,
+      "categories": [
+        {
+          "id": 4018,
+          "gmb_id": "gcid:wood_industry",
+          "name": "Industrie du bois",
+          "state": "OK",
+          "block_push_long_description_on_gmb": false,
+          "live_id": null
+        }
+      ]
+    }
+  },
+  "output": {
+    "categories": [
+      {
+        "id": 4018,
+        "gmb_id": "gcid:wood_industry",
+        "name": "Industrie du bois",
+        "state": "OK",
+        "block_push_long_description_on_gmb": false,
+        "live_id": null
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

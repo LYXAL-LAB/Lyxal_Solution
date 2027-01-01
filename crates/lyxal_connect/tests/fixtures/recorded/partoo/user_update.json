@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "user_id": "exemple",
+    "email": "camille@exemple.test",
+    "first_name": "Camille",
+    "last_name": "Exemple",
+    "org_id": 42,
+    "accesses": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "role": "BUSINESS_MANAGER",
+    "custom_role": "my_custom_role",
+    "status": "active",
+    "lang": "fr"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/user/exemple",
+    "query": {},
+    "body_json": {
+      "email": "camille@exemple.test",
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "org_id": 42,
+      "accesses": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "role": "BUSINESS_MANAGER",
+      "custom_role": "my_custom_role",
+      "status": "active",
+      "lang": "fr"
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "5309c3a237bbc544d8e26737",
+      "status": "success"
+    }
+  },
+  "output": {
+    "id": "5309c3a237bbc544d8e26737",
+    "status": "success"
+  }
+}

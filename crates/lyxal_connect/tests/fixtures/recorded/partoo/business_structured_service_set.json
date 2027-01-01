@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "business_id": "exemple",
+    "service_id": 1,
+    "price": 12.5
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/business/exemple/structured_services",
+    "query": {},
+    "body_json": {
+      "service_id": 1,
+      "price": 12.5
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "services": [
+        {
+          "service_id": 1,
+          "type": "STRUCTURED_SERVICE_ITEM",
+          "name": "Climbing Gym",
+          "price": 50,
+          "description": "Our climbing gym available for all",
+          "category_gmb_name": "gcid:climbing_gym"
+        },
+        {
+          "service_id": 2,
+          "type": "FREE_FORM_SERVICE_ITEM",
+          "name": "Random Name",
+          "price": 25.35,
+          "description": "This is our custom service",
+          "category_gmb_name": "gcid:climbing_gym"
+        }
+      ]
+    }
+  },
+  "output": {
+    "services": [
+      {
+        "service_id": 1,
+        "type": "STRUCTURED_SERVICE_ITEM",
+        "name": "Climbing Gym",
+        "price": 50,
+        "description": "Our climbing gym available for all",
+        "category_gmb_name": "gcid:climbing_gym"
+      },
+      {
+        "service_id": 2,
+        "type": "FREE_FORM_SERVICE_ITEM",
+        "name": "Random Name",
+        "price": 25.35,
+        "description": "This is our custom service",
+        "category_gmb_name": "gcid:climbing_gym"
+      }
+    ]
+  }
+}

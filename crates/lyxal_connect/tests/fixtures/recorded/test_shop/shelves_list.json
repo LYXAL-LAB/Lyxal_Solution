@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique"
+  },
+  "input": {
+    "limit": 2
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "headers": {
+      "x-shop-access-token": "cle-essai"
+    },
+    "body_json": {
+      "query": "query Shelves($limit: Int, $page: Int) {\n  shelves(limit: $limit, page: $page) { id title }\n}",
+      "variables": {
+        "limit": 2
+      },
+      "operationName": "Shelves"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shelves": [
+          {
+            "id": "1",
+            "title": "Carrelage"
+          },
+          {
+            "id": "2",
+            "title": "Peinture"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "shelves": [
+      {
+        "id": "1",
+        "title": "Carrelage"
+      },
+      {
+        "id": "2",
+        "title": "Peinture"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

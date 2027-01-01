@@ -1,0 +1,149 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query Channel($input: ChannelInput!) {\n  channel(input: $input) {\n    id\n    allowedActions\n    avatar\n    descriptor\n    displayName\n    externalLink\n    hasActiveMemberDevice\n    isDisconnected\n    isLocked\n    isNew\n    isQueuePaused\n    linkShortening { isEnabled }\n    name\n    organizationId\n    postingGoal { goal periodEnd periodStart scheduledCount sentCount status }\n    postingSchedule { day paused times }\n    products\n    scopes\n    service\n    serviceId\n    showTrendingTopicSuggestions\n    timezone\n    type\n    weeklyPostingLimit { limit scheduled sent }\n    createdAt\n    updatedAt\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "Channel"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "channel": {
+          "id": "exemple",
+          "allowedActions": [
+            "approvePosts"
+          ],
+          "avatar": "exemple",
+          "descriptor": "exemple",
+          "displayName": "exemple",
+          "externalLink": "exemple",
+          "hasActiveMemberDevice": false,
+          "isDisconnected": false,
+          "isLocked": false,
+          "isNew": false,
+          "isQueuePaused": false,
+          "linkShortening": {
+            "isEnabled": false
+          },
+          "name": "exemple",
+          "organizationId": "exemple",
+          "postingGoal": {
+            "goal": 1,
+            "periodEnd": "2026-01-15T10:00:00Z",
+            "periodStart": "2026-01-15T10:00:00Z",
+            "scheduledCount": 1,
+            "sentCount": 1,
+            "status": "AtRisk"
+          },
+          "postingSchedule": [
+            {
+              "day": "fri",
+              "paused": false,
+              "times": [
+                "exemple"
+              ]
+            }
+          ],
+          "products": [
+            "analyze"
+          ],
+          "scopes": [
+            "exemple"
+          ],
+          "service": "bluesky",
+          "serviceId": "exemple",
+          "showTrendingTopicSuggestions": false,
+          "timezone": "exemple",
+          "type": "account",
+          "weeklyPostingLimit": {
+            "limit": 1,
+            "scheduled": 1,
+            "sent": 1
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "channel": {
+      "id": "exemple",
+      "allowedActions": [
+        "approvePosts"
+      ],
+      "avatar": "exemple",
+      "descriptor": "exemple",
+      "displayName": "exemple",
+      "externalLink": "exemple",
+      "hasActiveMemberDevice": false,
+      "isDisconnected": false,
+      "isLocked": false,
+      "isNew": false,
+      "isQueuePaused": false,
+      "linkShortening": {
+        "isEnabled": false
+      },
+      "name": "exemple",
+      "organizationId": "exemple",
+      "postingGoal": {
+        "goal": 1,
+        "periodEnd": "2026-01-15T10:00:00Z",
+        "periodStart": "2026-01-15T10:00:00Z",
+        "scheduledCount": 1,
+        "sentCount": 1,
+        "status": "AtRisk"
+      },
+      "postingSchedule": [
+        {
+          "day": "fri",
+          "paused": false,
+          "times": [
+            "exemple"
+          ]
+        }
+      ],
+      "products": [
+        "analyze"
+      ],
+      "scopes": [
+        "exemple"
+      ],
+      "service": "bluesky",
+      "serviceId": "exemple",
+      "showTrendingTopicSuggestions": false,
+      "timezone": "exemple",
+      "type": "account",
+      "weeklyPostingLimit": {
+        "limit": 1,
+        "scheduled": 1,
+        "sent": 1
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

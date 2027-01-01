@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ads:read"
+  ],
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "start_date": "2026-01-15",
+    "end_date": "2026-01-15",
+    "columns": "SPEND_IN_MICRO_DOLLAR",
+    "granularity": "TOTAL",
+    "reporting_timezone": "PINTEREST_TIME_ZONE",
+    "ad_account_id": "1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v5/ad_accounts/1/ads/analytics",
+    "query": {
+      "start_date": "2026-01-15",
+      "end_date": "2026-01-15",
+      "columns": "SPEND_IN_MICRO_DOLLAR",
+      "granularity": "TOTAL",
+      "reporting_timezone": "PINTEREST_TIME_ZONE"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "AD_ID": "1",
+        "DATE": "2026-01-15"
+      }
+    ]
+  },
+  "output": [
+    {
+      "AD_ID": "1",
+      "DATE": "2026-01-15"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "operations": [
+    {
+      "id": "image_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les liens des images de Trustpilot",
+        "en": "Get navigational links to all available image resources."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "resources",
+          "images"
+        ]
+      },
+      "output": {
+        "pointer": "/links",
+        "key": "images"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "icon_image_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les images de l'icône Trustpilot",
+        "en": "Return the available logo sizes, including URLs for images. Use this resource to get the Trustpilot checkbox icon."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "resources",
+          "images",
+          "icons"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "logo_image_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les images du logo Trustpilot",
+        "en": "Return the available logo sizes, including URLs for images. Use this resource to get the Trustpilot logo."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "resources",
+          "images",
+          "logos"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "star_image_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les images des étoiles",
+        "en": "Return the available images sizes, including URLs for images. Use this resource to get the Trustpilot stars."
+      },
+      "input": {
+        "fields": {
+          "stars": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "resources",
+          "images",
+          "stars",
+          "input.stars"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "country_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pays de Trustpilot",
+        "en": "Get a list of all countries known to Trustpilot, including the name of the country (in English)."
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "resources",
+          "metadata",
+          "countries"
+        ],
+        "query": {
+          "locale": "input.locale"
+        }
+      },
+      "output": {
+        "pointer": "/countries",
+        "key": "countries"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "locale_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les langues de Trustpilot",
+        "en": "Get a list of all supported Trustpilot locales, including URLs to each localized Trustpilot site."
+      },
+      "input": {
+        "fields": {
+          "translation_locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "resources",
+          "metadata",
+          "locales"
+        ],
+        "query": {
+          "translationLocale": "input.translation_locale"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "star_label_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le texte d'une note en étoiles",
+        "en": "Get the Trustscore as text. For example: Excellent."
+      },
+      "input": {
+        "fields": {
+          "stars": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "resources",
+          "strings",
+          "stars",
+          "input.stars"
+        ],
+        "query": {
+          "locale": "input.locale"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

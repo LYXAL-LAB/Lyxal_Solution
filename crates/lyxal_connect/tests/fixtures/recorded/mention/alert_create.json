@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "12345_exemple",
+    "group_id": "1001",
+    "name": "Marque exemple",
+    "query": {
+      "type": "basic",
+      "query_string": "(space AND innovation)"
+    },
+    "languages": [
+      "fr"
+    ],
+    "color": "#008bd0"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/accounts/12345_exemple/alerts",
+    "query": {
+      "group_id": "1001"
+    },
+    "body_json": {
+      "name": "Marque exemple",
+      "query": {
+        "type": "basic",
+        "query_string": "(space AND innovation)"
+      },
+      "languages": [
+        "fr"
+      ],
+      "color": "#008bd0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-version": "1.21",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "alert": {
+        "id": "112233",
+        "name": "Marque exemple",
+        "query": {
+          "type": "basic",
+          "included_keywords": [
+            "NASA"
+          ]
+        },
+        "languages": [
+          "fr"
+        ],
+        "countries": [
+          "FR"
+        ],
+        "sources": [
+          "web"
+        ],
+        "role": "admin"
+      }
+    }
+  },
+  "output": {
+    "alert": {
+      "id": "112233",
+      "name": "Marque exemple",
+      "query": {
+        "type": "basic",
+        "included_keywords": [
+          "NASA"
+        ]
+      },
+      "languages": [
+        "fr"
+      ],
+      "countries": [
+        "FR"
+      ],
+      "sources": [
+        "web"
+      ],
+      "role": "admin"
+    }
+  }
+}

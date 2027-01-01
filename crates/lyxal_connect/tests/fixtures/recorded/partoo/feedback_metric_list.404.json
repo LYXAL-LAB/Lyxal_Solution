@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "metrics": "result.csat.score,result.csat.avg_score",
+    "order_by": "-result.csat.score",
+    "business_in": "59b2645db12ff60643ef832c,60b2645fb12ff60643ef8344",
+    "business_notin": "59b2645db12ff60643ef832c",
+    "user_in": "6797bc826dfe97f2f60c427c,614d9d1978a067d412028333,672b8d1126ef12c5a00bfbb3",
+    "groups": "1244,1245",
+    "group_section_id": 42,
+    "city": "Paris",
+    "filter_date_gte": "2024-01-01T00:00:00",
+    "filter_date_lte": "2024-03-31T23:59:59",
+    "survey_in": "674d791c13c9d976e20001b1,674d791c13c9d976e20001b2",
+    "survey_field_type_in": "CSAT,NPS",
+    "result_nps_score_in": "9,10",
+    "table_name": "Q1-2024-CSAT",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/feedback/analytics/metrics",
+    "query": {
+      "metrics": "result.csat.score,result.csat.avg_score",
+      "order_by": "-result.csat.score",
+      "business__in": "59b2645db12ff60643ef832c,60b2645fb12ff60643ef8344",
+      "business__notin": "59b2645db12ff60643ef832c",
+      "user__in": "6797bc826dfe97f2f60c427c,614d9d1978a067d412028333,672b8d1126ef12c5a00bfbb3",
+      "groups": "1244,1245",
+      "group_section_id": "42",
+      "city": "Paris",
+      "filter_date__gte": "2024-01-01T00:00:00",
+      "filter_date__lte": "2024-03-31T23:59:59",
+      "survey__in": "674d791c13c9d976e20001b1,674d791c13c9d976e20001b2",
+      "survey_field_type__in": "CSAT,NPS",
+      "result_nps_score__in": "9,10",
+      "table_name": "Q1-2024-CSAT",
+      "per_page": "1"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,252 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "exemple",
+    "stars": "5",
+    "language": "en",
+    "internal_location_id": "f994ac75-2f51-456a-9be9-ec30eadae778",
+    "business_unit_id": "507f191e810c19729de860ea",
+    "page": 1,
+    "per_page": 3,
+    "order_by": "createdat.asc",
+    "include_reported_reviews": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/consumers/exemple/reviews",
+    "query": {
+      "stars": "5",
+      "language": "en",
+      "internalLocationId": "f994ac75-2f51-456a-9be9-ec30eadae778",
+      "businessUnitId": "507f191e810c19729de860ea",
+      "page": "1",
+      "perPage": "3",
+      "orderBy": "createdat.asc",
+      "includeReportedReviews": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reviews": [
+        {
+          "status": "active",
+          "reportData": {
+            "source": "Trustpilot",
+            "publicComment": "This review contains sensitive information.",
+            "createdAt": "2013-09-07T13:37:00.000Z",
+            "reasons": [
+              "sensitiveInformation",
+              "consumerIsCompetitor"
+            ],
+            "reason": "consumer_is_competitor",
+            "reviewVisibility": "hidden"
+          },
+          "language": "da",
+          "links": [
+            {
+              "href": "https://exemple.test/ressource",
+              "method": "GET",
+              "rel": "self"
+            }
+          ],
+          "title": "My review",
+          "businessUnit": {
+            "identifyingName": "trustpilot.com",
+            "displayName": "Trustpilot",
+            "id": "507f191e810c19729de860ea",
+            "links": [
+              {
+                "href": "https://exemple.test/ressource",
+                "method": "GET",
+                "rel": "self"
+              }
+            ]
+          },
+          "location": {
+            "id": "43f51215-a1fc-4c60-b6dd-e4afb6d7b831",
+            "name": "Pilestraede 58",
+            "urlFormattedName": "Pilestraede58"
+          },
+          "text": "This shop is great.",
+          "companyReply": {
+            "text": "This is our reply.",
+            "createdAt": "2013-09-07T13:37:00.000Z",
+            "updatedAt": "2013-09-07T13:37:00.000Z"
+          },
+          "isVerified": true,
+          "stars": 5,
+          "experiencedAt": "2013-09-07T13:37:00.000Z",
+          "updatedAt": "2013-09-07T13:37:00.000Z",
+          "numberOfLikes": 10,
+          "consumer": {
+            "displayLocation": "Frederiksberg, DK",
+            "numberOfReviews": 1,
+            "displayName": "John Doe",
+            "id": "507f191e810c19729de860ea",
+            "links": [
+              {
+                "href": "https://exemple.test/ressource",
+                "method": "GET",
+                "rel": "self"
+              }
+            ]
+          },
+          "id": "507f191e810c19729de860ea",
+          "createdAt": "2013-09-07T13:37:00.000Z",
+          "countsTowardsTrustScore": false,
+          "countsTowardsLocationTrustScore": false,
+          "invitation": {
+            "businessUnitId": "507f191e810c19729de860ea"
+          },
+          "businessUnitHistory": [
+            {
+              "businessUnitId": "507f191e810c19729de860ea",
+              "identifyingName": "example.com",
+              "displayName": "Example Inc.",
+              "changeDate": "2013-09-07T13:37:00.000Z"
+            }
+          ],
+          "reviewVerificationLevel": "invited",
+          "complianceLabels": [
+            null
+          ]
+        }
+      ],
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ]
+    }
+  },
+  "output": {
+    "reviews": [
+      {
+        "status": "active",
+        "reportData": {
+          "source": "Trustpilot",
+          "publicComment": "This review contains sensitive information.",
+          "createdAt": "2013-09-07T13:37:00.000Z",
+          "reasons": [
+            "sensitiveInformation",
+            "consumerIsCompetitor"
+          ],
+          "reason": "consumer_is_competitor",
+          "reviewVisibility": "hidden"
+        },
+        "language": "da",
+        "links": [
+          {
+            "href": "https://exemple.test/ressource",
+            "method": "GET",
+            "rel": "self"
+          }
+        ],
+        "title": "My review",
+        "businessUnit": {
+          "identifyingName": "trustpilot.com",
+          "displayName": "Trustpilot",
+          "id": "507f191e810c19729de860ea",
+          "links": [
+            {
+              "href": "https://exemple.test/ressource",
+              "method": "GET",
+              "rel": "self"
+            }
+          ]
+        },
+        "location": {
+          "id": "43f51215-a1fc-4c60-b6dd-e4afb6d7b831",
+          "name": "Pilestraede 58",
+          "urlFormattedName": "Pilestraede58"
+        },
+        "text": "This shop is great.",
+        "companyReply": {
+          "text": "This is our reply.",
+          "createdAt": "2013-09-07T13:37:00.000Z",
+          "updatedAt": "2013-09-07T13:37:00.000Z"
+        },
+        "isVerified": true,
+        "stars": 5,
+        "experiencedAt": "2013-09-07T13:37:00.000Z",
+        "updatedAt": "2013-09-07T13:37:00.000Z",
+        "numberOfLikes": 10,
+        "consumer": {
+          "displayLocation": "Frederiksberg, DK",
+          "numberOfReviews": 1,
+          "displayName": "John Doe",
+          "id": "507f191e810c19729de860ea",
+          "links": [
+            {
+              "href": "https://exemple.test/ressource",
+              "method": "GET",
+              "rel": "self"
+            }
+          ]
+        },
+        "id": "507f191e810c19729de860ea",
+        "createdAt": "2013-09-07T13:37:00.000Z",
+        "countsTowardsTrustScore": false,
+        "countsTowardsLocationTrustScore": false,
+        "invitation": {
+          "businessUnitId": "507f191e810c19729de860ea"
+        },
+        "businessUnitHistory": [
+          {
+            "businessUnitId": "507f191e810c19729de860ea",
+            "identifyingName": "example.com",
+            "displayName": "Example Inc.",
+            "changeDate": "2013-09-07T13:37:00.000Z"
+          }
+        ],
+        "reviewVerificationLevel": "invited",
+        "complianceLabels": [
+          null
+        ]
+      }
+    ],
+    "links": [
+      {
+        "href": "https://exemple.test/ressource",
+        "method": "GET",
+        "rel": "self"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

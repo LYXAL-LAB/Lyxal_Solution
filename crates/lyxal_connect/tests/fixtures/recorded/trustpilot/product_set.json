@@ -1,0 +1,295 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple",
+    "allow_variant_transfers": true,
+    "is_dry_run": true,
+    "products": [
+      {
+        "productId": "507f1f77bcf86cd799439011",
+        "brand": "Adidas",
+        "customerProductId": "ABC-123",
+        "categoryId": "5d5e8e605bb3de000172a1b3",
+        "content": {
+          "default": {
+            "title": "Adidas Classic T-Shirt",
+            "description": "A comfortable cotton t-shirt available in multiple colours."
+          }
+        },
+        "variants": [
+          {
+            "variantId": "5d5e8e605bb3de000172a1b2",
+            "sku": "ADI-TEE-BLU-L",
+            "imageLink": "https://example.com/images/adi-tee-blu-l.jpg",
+            "link": "https://example.com/products/adi-tee-blu-l",
+            "gtin": "3200000003774",
+            "mpn": "HSC0424PP",
+            "additionalImageLinks": [
+              "https://example.com/images/adi-tee-blu-l-back.jpg"
+            ],
+            "videoLink": "https://example.com/videos/adi-tee-blu-l.mp4",
+            "content": {
+              "default": {
+                "attributes": {
+                  "color": "Blue",
+                  "size": "L"
+                }
+              }
+            },
+            "markets": {
+              "default": {
+                "price": 19.99,
+                "currency": "GBP"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/private/business-units/exemple/catalog/products",
+    "query": {},
+    "body_json": {
+      "allowVariantTransfers": true,
+      "isDryRun": true,
+      "products": [
+        {
+          "productId": "507f1f77bcf86cd799439011",
+          "brand": "Adidas",
+          "customerProductId": "ABC-123",
+          "categoryId": "5d5e8e605bb3de000172a1b3",
+          "content": {
+            "default": {
+              "title": "Adidas Classic T-Shirt",
+              "description": "A comfortable cotton t-shirt available in multiple colours."
+            }
+          },
+          "variants": [
+            {
+              "variantId": "5d5e8e605bb3de000172a1b2",
+              "sku": "ADI-TEE-BLU-L",
+              "imageLink": "https://example.com/images/adi-tee-blu-l.jpg",
+              "link": "https://example.com/products/adi-tee-blu-l",
+              "gtin": "3200000003774",
+              "mpn": "HSC0424PP",
+              "additionalImageLinks": [
+                "https://example.com/images/adi-tee-blu-l-back.jpg"
+              ],
+              "videoLink": "https://example.com/videos/adi-tee-blu-l.mp4",
+              "content": {
+                "default": {
+                  "attributes": {
+                    "color": "Blue",
+                    "size": "L"
+                  }
+                }
+              },
+              "markets": {
+                "default": {
+                  "price": 19.99,
+                  "currency": "GBP"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "products": [
+        {
+          "productId": "507f1f77bcf86cd799439011",
+          "brand": "Adidas",
+          "customerProductId": "ABC-123",
+          "categoryId": "5d5e8e605bb3de000172a1b3",
+          "content": {
+            "default": {
+              "title": "Adidas Classic T-Shirt",
+              "description": "A comfortable t-shirt"
+            }
+          },
+          "variants": [
+            {
+              "variantId": "5d5e8e605bb3de000172a1b2",
+              "sku": "ADI-TEE-BLU-L",
+              "imageLink": "https://example.com/images/adi-tee-blu-l.jpg",
+              "link": "https://example.com/products/adi-tee-blu-l",
+              "gtin": "3200000003774",
+              "mpn": "HSC0424PP",
+              "additionalImageLinks": [
+                "https://example.com/images/adi-tee-blu-l-back.jpg"
+              ],
+              "videoLink": "https://example.com/videos/adi-tee-blu-l.mp4",
+              "content": {
+                "default": {
+                  "attributes": {
+                    "color": "Blue",
+                    "size": "L"
+                  }
+                }
+              },
+              "markets": {
+                "default": {
+                  "price": 19.99,
+                  "currency": "GBP"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "productsCreated": 1,
+        "productsUpdated": 0,
+        "productsDeleted": 1,
+        "variantsCreated": 2,
+        "variantsUpdated": 0,
+        "details": {
+          "variantTransfers": [
+            {
+              "variantId": "5d5e8e605bb3de000172a1b2",
+              "fromProductId": "5d5e8e605bb3de000172a1b3",
+              "toProductId": "5d5e8e605bb3de000172a1b4",
+              "isProductNew": false
+            }
+          ],
+          "deletedProducts": [
+            "5d5e8e605bb3de000172a1b3"
+          ],
+          "changes": {
+            "products": [
+              {
+                "productId": "5d5e8e605bb3de000172a1b3",
+                "change": "updated"
+              }
+            ],
+            "variants": [
+              {
+                "variantId": "5d5e8e605bb3de000172a1b2",
+                "productId": "5d5e8e605bb3de000172a1b3",
+                "sku": "RS-42",
+                "change": "updated"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "products": [
+      {
+        "productId": "507f1f77bcf86cd799439011",
+        "brand": "Adidas",
+        "customerProductId": "ABC-123",
+        "categoryId": "5d5e8e605bb3de000172a1b3",
+        "content": {
+          "default": {
+            "title": "Adidas Classic T-Shirt",
+            "description": "A comfortable t-shirt"
+          }
+        },
+        "variants": [
+          {
+            "variantId": "5d5e8e605bb3de000172a1b2",
+            "sku": "ADI-TEE-BLU-L",
+            "imageLink": "https://example.com/images/adi-tee-blu-l.jpg",
+            "link": "https://example.com/products/adi-tee-blu-l",
+            "gtin": "3200000003774",
+            "mpn": "HSC0424PP",
+            "additionalImageLinks": [
+              "https://example.com/images/adi-tee-blu-l-back.jpg"
+            ],
+            "videoLink": "https://example.com/videos/adi-tee-blu-l.mp4",
+            "content": {
+              "default": {
+                "attributes": {
+                  "color": "Blue",
+                  "size": "L"
+                }
+              }
+            },
+            "markets": {
+              "default": {
+                "price": 19.99,
+                "currency": "GBP"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "productsCreated": 1,
+      "productsUpdated": 0,
+      "productsDeleted": 1,
+      "variantsCreated": 2,
+      "variantsUpdated": 0,
+      "details": {
+        "variantTransfers": [
+          {
+            "variantId": "5d5e8e605bb3de000172a1b2",
+            "fromProductId": "5d5e8e605bb3de000172a1b3",
+            "toProductId": "5d5e8e605bb3de000172a1b4",
+            "isProductNew": false
+          }
+        ],
+        "deletedProducts": [
+          "5d5e8e605bb3de000172a1b3"
+        ],
+        "changes": {
+          "products": [
+            {
+              "productId": "5d5e8e605bb3de000172a1b3",
+              "change": "updated"
+            }
+          ],
+          "variants": [
+            {
+              "variantId": "5d5e8e605bb3de000172a1b2",
+              "productId": "5d5e8e605bb3de000172a1b3",
+              "sku": "RS-42",
+              "change": "updated"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

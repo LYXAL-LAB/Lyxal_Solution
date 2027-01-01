@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "orders": [
+      {
+        "id": 42,
+        "order": 30,
+        "section_id": 6
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/custom_fields/order",
+    "query": {},
+    "body_json": {
+      "orders": [
+        {
+          "id": 42,
+          "order": 30,
+          "section_id": 6
+        }
+      ]
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success"
+    }
+  },
+  "output": {
+    "status": "success"
+  }
+}

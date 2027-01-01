@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "scope": {}
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query SelectableTeamMembers($after: String, $first: Int, $input: SelectableTeamMembersInput!) {\n  selectableTeamMembers(after: $after, first: $first, input: $input) {\n    edges { cursor node { id avatar email isLocked name urn } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50,
+        "input": {
+          "scope": {}
+        }
+      },
+      "operationName": "SelectableTeamMembers"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "selectableTeamMembers": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "exemple",
+                "avatar": "exemple",
+                "email": "exemple",
+                "isLocked": false,
+                "name": "exemple",
+                "urn": "exemple"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "selectable_team_members": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "exemple",
+          "avatar": "exemple",
+          "email": "exemple",
+          "isLocked": false,
+          "name": "exemple",
+          "urn": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

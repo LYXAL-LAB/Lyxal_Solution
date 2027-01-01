@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "12345_exemple",
+    "alert_id": "112233"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/accounts/12345_exemple/alerts/112233/mentions",
+    "query": {
+      "limit": "1000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-version": "1.21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "mentions": [
+        {
+          "id": "500",
+          "title": "Un titre",
+          "created_at": "2026-12-30T10:00:00.0+00:00",
+          "published_at": "2026-12-30T08:00:00.5+00:00",
+          "source_type": "news"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [],
+    "cursor": "500"
+  }
+}

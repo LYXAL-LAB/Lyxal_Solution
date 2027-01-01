@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation DeleteContentItem($input: DeleteContentItemInput!) {\n  deleteContentItem(input: $input) {\n    __typename\n    ... on EmptySuccess { _empty }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "DeleteContentItem"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "deleteContentItem": {
+          "__typename": "EmptySuccess",
+          "_empty": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "empty": "exemple"
+  }
+}

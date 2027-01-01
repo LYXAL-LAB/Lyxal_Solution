@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "audioType": "music",
+      "channelId": "exemple",
+      "query": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query SearchInstagramAudio($input: SearchInstagramAudioInput!) {\n  searchInstagramAudio(input: $input) {\n    __typename\n    ... on SearchInstagramAudioSuccess { audio { id coverArtworkUrl creatorUsername displayArtist duration previewUrl title type } }\n    ... on ChannelRefreshRequired { channelIds message }\n  }\n}",
+      "variables": {
+        "input": {
+          "audioType": "music",
+          "channelId": "exemple",
+          "query": "exemple"
+        }
+      },
+      "operationName": "SearchInstagramAudio"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "searchInstagramAudio": {
+          "__typename": "SearchInstagramAudioSuccess",
+          "audio": [
+            {
+              "id": "exemple",
+              "coverArtworkUrl": "https://exemple.test/a",
+              "creatorUsername": "exemple",
+              "displayArtist": "exemple",
+              "duration": 1,
+              "previewUrl": "https://exemple.test/a",
+              "title": "exemple",
+              "type": "music"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "search_instagram_audio": {
+      "__typename": "SearchInstagramAudioSuccess",
+      "audio": [
+        {
+          "id": "exemple",
+          "creatorUsername": "exemple",
+          "displayArtist": "exemple",
+          "duration": 1,
+          "title": "exemple",
+          "type": "music"
+        }
+      ]
+    }
+  }
+}

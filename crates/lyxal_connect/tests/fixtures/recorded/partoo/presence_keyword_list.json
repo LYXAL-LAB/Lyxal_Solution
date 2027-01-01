@@ -1,0 +1,130 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "metrics": "count",
+    "order_by": "-count",
+    "branded": true,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/presence_analytics/keywords",
+    "query": {
+      "metrics": "count",
+      "order_by": "-count",
+      "branded": "true",
+      "per_page": "1"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "count": 1000,
+      "max_page": 1,
+      "keywords": [
+        {
+          "branded": "discovery",
+          "bucket": "month",
+          "date": "2022-03-01",
+          "keyword": "bar",
+          "threshold": 42
+        },
+        {
+          "branded": "branded",
+          "bucket": "month",
+          "count": 9001,
+          "date": "2022-03-01",
+          "keyword": "foo"
+        },
+        {
+          "branded": "discovery",
+          "bucket": "month",
+          "date": "2022-02-01",
+          "keyword": "bar",
+          "threshold": 42
+        },
+        {
+          "branded": "branded",
+          "bucket": "month",
+          "count": 9001,
+          "date": "2022-02-01",
+          "keyword": "foo"
+        },
+        {
+          "branded": "discovery",
+          "bucket": "month",
+          "date": "2022-01-01",
+          "keyword": "bar",
+          "threshold": 42
+        },
+        {
+          "branded": "branded",
+          "bucket": "month",
+          "count": 9001,
+          "date": "2022-01-01",
+          "keyword": "foo"
+        }
+      ]
+    }
+  },
+  "output": {
+    "keywords": [
+      {
+        "branded": "discovery",
+        "bucket": "month",
+        "date": "2022-03-01",
+        "keyword": "bar",
+        "threshold": 42
+      },
+      {
+        "branded": "branded",
+        "bucket": "month",
+        "count": 9001,
+        "date": "2022-03-01",
+        "keyword": "foo"
+      },
+      {
+        "branded": "discovery",
+        "bucket": "month",
+        "date": "2022-02-01",
+        "keyword": "bar",
+        "threshold": 42
+      },
+      {
+        "branded": "branded",
+        "bucket": "month",
+        "count": 9001,
+        "date": "2022-02-01",
+        "keyword": "foo"
+      },
+      {
+        "branded": "discovery",
+        "bucket": "month",
+        "date": "2022-01-01",
+        "keyword": "bar",
+        "threshold": 42
+      },
+      {
+        "branded": "branded",
+        "bucket": "month",
+        "count": 9001,
+        "date": "2022-01-01",
+        "keyword": "foo"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

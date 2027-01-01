@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "page": 3
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/publisher_states",
+    "query": {
+      "page": "3"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "businesses": {
+        "56465qz56d4q65zd4": {
+          "business_formatted_address": "1 Rue du Général de Gaulle, 52330 Colombey-les-Deux-Églises",
+          "business_id": "56465qz56d4q65zd4",
+          "business_name": "La Boisserie",
+          "publishers": {
+            "apple_direct": {
+              "error_type": null,
+              "state": "success",
+              "url_on_publisher": null
+            },
+            "facebook": {
+              "error_type": "PUBLISHER_CONNEXION",
+              "state": "to_configure",
+              "url_on_publisher": "http://facebook/boisserie"
+            }
+          }
+        }
+      },
+      "count": 1
+    }
+  },
+  "output": {
+    "businesses": {
+      "56465qz56d4q65zd4": {
+        "business_formatted_address": "1 Rue du Général de Gaulle, 52330 Colombey-les-Deux-Églises",
+        "business_id": "56465qz56d4q65zd4",
+        "business_name": "La Boisserie",
+        "publishers": {
+          "apple_direct": {
+            "error_type": null,
+            "state": "success",
+            "url_on_publisher": null
+          },
+          "facebook": {
+            "error_type": "PUBLISHER_CONNEXION",
+            "state": "to_configure",
+            "url_on_publisher": "http://facebook/boisserie"
+          }
+        }
+      }
+    },
+    "count": 1
+  }
+}

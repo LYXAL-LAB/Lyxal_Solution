@@ -1,0 +1,138 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "feedback_form_id": "5a3f8c2e1b4d7f9a0c6e2b18",
+    "feedback_email_template_id": 42,
+    "sender_email": "noreply@example.com",
+    "sender_name": "Acme Corp",
+    "recipients": [
+      {
+        "email_address": "john.doe@example.com",
+        "unsubscribe_url": "https://example.com/unsubscribe?token=abc123",
+        "variables": {
+          "first_name": "John",
+          "store_name": "Paris Store"
+        }
+      }
+    ],
+    "is_dry_run": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/feedback/campaign/send",
+    "query": {},
+    "body_json": {
+      "feedback_form_id": "5a3f8c2e1b4d7f9a0c6e2b18",
+      "feedback_email_template_id": 42,
+      "sender_email": "noreply@example.com",
+      "sender_name": "Acme Corp",
+      "recipients": [
+        {
+          "email_address": "john.doe@example.com",
+          "unsubscribe_url": "https://example.com/unsubscribe?token=abc123",
+          "variables": {
+            "first_name": "John",
+            "store_name": "Paris Store"
+          }
+        }
+      ],
+      "is_dry_run": false
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "accepted",
+      "feedback_email_campaign_id": 101,
+      "feedback_form_id": "5a3f8c2e1b4d7f9a0c6e2b18",
+      "feedback_email_template_id": 42,
+      "recipient_count": 150,
+      "recipient_count_exceeded": false,
+      "duplicate_emails": [
+        "duplicate@example.com"
+      ],
+      "invalid_emails": [
+        "not-an-email",
+        "missing@"
+      ],
+      "missing_variables": [
+        [
+          "john@example.com",
+          [
+            "first_name",
+            "store_name"
+          ]
+        ]
+      ],
+      "empty_variables": [
+        [
+          "jane@example.com",
+          [
+            "store_name"
+          ]
+        ]
+      ],
+      "invalid_store_codes": [
+        "UNKNOWN-001",
+        "STORE-999"
+      ],
+      "sender_validation": {
+        "sender_email": "noreply@example.com",
+        "domain": "example.com",
+        "status": "not_validated"
+      }
+    }
+  },
+  "output": {
+    "status": "accepted",
+    "feedback_email_campaign_id": 101,
+    "feedback_form_id": "5a3f8c2e1b4d7f9a0c6e2b18",
+    "feedback_email_template_id": 42,
+    "recipient_count": 150,
+    "recipient_count_exceeded": false,
+    "duplicate_emails": [
+      "duplicate@example.com"
+    ],
+    "invalid_emails": [
+      "not-an-email",
+      "missing@"
+    ],
+    "missing_variables": [
+      [
+        "john@example.com",
+        [
+          "first_name",
+          "store_name"
+        ]
+      ]
+    ],
+    "empty_variables": [
+      [
+        "jane@example.com",
+        [
+          "store_name"
+        ]
+      ]
+    ],
+    "invalid_store_codes": [
+      "UNKNOWN-001",
+      "STORE-999"
+    ],
+    "sender_validation": {
+      "sender_email": "noreply@example.com",
+      "domain": "example.com",
+      "status": "not_validated"
+    }
+  }
+}

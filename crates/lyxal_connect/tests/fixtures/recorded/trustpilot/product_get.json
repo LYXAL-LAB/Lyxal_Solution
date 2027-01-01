@@ -1,0 +1,166 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "locale": "en",
+    "market": "GB",
+    "return_all_locales": true,
+    "return_all_markets": true,
+    "sort_variants_by": "reviewCount",
+    "sort_variants_order": "desc",
+    "variant_ids": "5d5e8e605bb3de000172a1b2,5d5e8e605bb3de000172a1b3",
+    "business_unit_id": "exemple",
+    "product_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/private/business-units/exemple/catalog/products/exemple",
+    "query": {
+      "locale": "en",
+      "market": "GB",
+      "returnAllLocales": "true",
+      "returnAllMarkets": "true",
+      "sortVariantsBy": "reviewCount",
+      "sortVariantsOrder": "desc",
+      "variantIds": "5d5e8e605bb3de000172a1b2,5d5e8e605bb3de000172a1b3"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "productId": "507f1f77bcf86cd799439011",
+      "businessUnitId": "5408d4b9065464000578ca81",
+      "brand": "Adidas",
+      "categoryId": "000000000000000000000212",
+      "customerProductId": "ABC-123",
+      "content": {
+        "default": {
+          "title": "Adidas Classic T-Shirt",
+          "description": "A comfortable cotton t-shirt."
+        }
+      },
+      "metadata": {
+        "createdAt": "2026-01-15T09:30:00.000Z"
+      },
+      "variants": [
+        {
+          "variantId": "5d5e8e605bb3de000172a1b2",
+          "sku": "ADI-TEE-BLU-L",
+          "imageLink": "https://example.com/images/blue-l.jpg",
+          "link": "https://example.com/products/blue-l",
+          "gtin": "3200000003774",
+          "mpn": "HSC0424PP",
+          "additionalImageLinks": [
+            "https://example.com/images/blue-l-back.jpg"
+          ],
+          "videoLink": "https://example.com/videos/blue-l.mp4",
+          "content": {
+            "default": {
+              "attributes": {
+                "color": "Blue",
+                "size": "L"
+              }
+            }
+          },
+          "market": {
+            "default": {
+              "price": 19.99,
+              "currency": "GBP"
+            }
+          },
+          "metadata": {
+            "createdAt": "2026-01-15T09:30:00.000Z",
+            "processedImages": [
+              {
+                "type": "100pxWide",
+                "url": "https://product-reviews-images.trustpilot.com/5837640412df3f0aabf9989a_100pxWide.png"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "productId": "507f1f77bcf86cd799439011",
+    "businessUnitId": "5408d4b9065464000578ca81",
+    "brand": "Adidas",
+    "categoryId": "000000000000000000000212",
+    "customerProductId": "ABC-123",
+    "content": {
+      "default": {
+        "title": "Adidas Classic T-Shirt",
+        "description": "A comfortable cotton t-shirt."
+      }
+    },
+    "metadata": {
+      "createdAt": "2026-01-15T09:30:00.000Z"
+    },
+    "variants": [
+      {
+        "variantId": "5d5e8e605bb3de000172a1b2",
+        "sku": "ADI-TEE-BLU-L",
+        "imageLink": "https://example.com/images/blue-l.jpg",
+        "link": "https://example.com/products/blue-l",
+        "gtin": "3200000003774",
+        "mpn": "HSC0424PP",
+        "additionalImageLinks": [
+          "https://example.com/images/blue-l-back.jpg"
+        ],
+        "videoLink": "https://example.com/videos/blue-l.mp4",
+        "content": {
+          "default": {
+            "attributes": {
+              "color": "Blue",
+              "size": "L"
+            }
+          }
+        },
+        "market": {
+          "default": {
+            "price": 19.99,
+            "currency": "GBP"
+          }
+        },
+        "metadata": {
+          "createdAt": "2026-01-15T09:30:00.000Z",
+          "processedImages": [
+            {
+              "type": "100pxWide",
+              "url": "https://product-reviews-images.trustpilot.com/5837640412df3f0aabf9989a_100pxWide.png"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

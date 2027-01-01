@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "12345_exemple",
+    "alert_id": "112233",
+    "mention_id": "112233",
+    "assigned_to_account_id": "12345_exemple",
+    "type": "read",
+    "comment": "À lire"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/accounts/12345_exemple/alerts/112233/mentions/112233/tasks",
+    "query": {},
+    "body_json": {
+      "assigned_to_account_id": "12345_exemple",
+      "type": "read",
+      "comment": "À lire"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-version": "1.21",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "task": {
+        "id": "140676",
+        "assigned_to_account": {
+          "id": "12345_exemple",
+          "name": "Équipe exemple",
+          "email": "personne@exemple.test",
+          "language_code": "fr",
+          "created_at": "2026-01-14T17:16:27+00:00",
+          "updated_at": "2026-01-14T17:16:27+00:00"
+        },
+        "type": "read",
+        "done": false,
+        "created_at": "2026-01-14T17:16:27+00:00",
+        "updated_at": "2026-01-14T17:16:27+00:00"
+      }
+    }
+  },
+  "output": {
+    "task": {
+      "id": "140676",
+      "assigned_to_account": {
+        "id": "12345_exemple",
+        "name": "Équipe exemple",
+        "email": "personne@exemple.test",
+        "language_code": "fr",
+        "created_at": "2026-01-14T17:16:27+00:00",
+        "updated_at": "2026-01-14T17:16:27+00:00"
+      },
+      "type": "read",
+      "done": false,
+      "created_at": "2026-01-14T17:16:27+00:00",
+      "updated_at": "2026-01-14T17:16:27+00:00"
+    }
+  }
+}

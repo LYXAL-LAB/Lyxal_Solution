@@ -93,7 +93,7 @@ async fn the_release_registers_without_installing_and_activation_installs() {
         )
         .await,
     );
-    assert_eq!((packages, definitions, operations), (1, 0, 13));
+    assert_eq!((packages, definitions, operations), (1, 0, 16));
     assert!(own_functions(&bench.client).await.is_empty());
 
     // Activation : installation du paquet enregistré, une fois
@@ -120,7 +120,7 @@ async fn the_release_registers_without_installing_and_activation_installs() {
         "RETURN count(SELECT id FROM connect_operation WHERE installed_at IS NOT NONE AND declaration IS NOT NONE);",
     )
     .await;
-    assert_eq!(declared, 13);
+    assert_eq!(declared, 16);
 
     // Nouvelle release (empreinte changée) : réinstallation par connect.catalog_install
     let registry = installer.registry();

@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation DeleteTag($input: DeleteTagInput!) {\n  deleteTag(input: $input) {\n    __typename\n    ... on DeleteTagActionSuccess { id }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "DeleteTag"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "deleteTag": {
+          "__typename": "DeleteTagActionSuccess",
+          "id": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "exemple"
+  }
+}

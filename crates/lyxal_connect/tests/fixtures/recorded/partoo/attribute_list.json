@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "category_name": "gcid:restaurant",
+    "country": "FR"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/attributes/list",
+    "query": {
+      "category_name": "gcid:restaurant",
+      "country": "FR"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "groups": [
+        {
+          "attributes": [
+            {}
+          ],
+          "name": "Services disponibles",
+          "order": 5
+        }
+      ]
+    }
+  },
+  "output": {
+    "list": [
+      {
+        "attributes": [
+          {}
+        ],
+        "name": "Services disponibles",
+        "order": 5
+      }
+    ]
+  }
+}

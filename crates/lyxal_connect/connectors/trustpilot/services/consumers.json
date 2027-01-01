@@ -1,0 +1,523 @@
+{
+  "operations": [
+    {
+      "id": "consumer_deletion_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les auteurs effacés",
+        "en": "Returns a list of consumer IDs that were deleted within the specified date range. You must delete returned consumer data from your system"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "next_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "consumers",
+          "deletions"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "nextToken": "input.next_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextToken",
+        "next": "/nextToken",
+        "items": "/consumers"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/consumers",
+        "key": "deletions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "consumer_profile_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les profils de plusieurs auteurs",
+        "en": "Gets a list of consumer profiles"
+      },
+      "input": {
+        "fields": {
+          "consumer_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "consumers",
+          "profile",
+          "bulk"
+        ],
+        "body": {
+          "json": {
+            "consumerIds": "input.consumer_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "consumer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un auteur et son nombre d'avis",
+        "en": "Gets the profile information of the consumer along with the number of reviews"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "consumers",
+          "input.consumer_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "consumer_profile_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le profil d'un auteur",
+        "en": "Gets the profile information of the consumer. NOTE: birthYear and createdAt result values are obsolete."
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "consumers",
+          "input.consumer_id",
+          "profile"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "consumer_review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis d'un auteur",
+        "en": "This method gets the reviews written by the individual consumer."
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stars": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "internal_location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_reported_reviews": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "consumers",
+          "input.consumer_id",
+          "reviews"
+        ],
+        "query": {
+          "stars": "input.stars",
+          "language": "input.language",
+          "internalLocationId": "input.internal_location_id",
+          "businessUnitId": "input.business_unit_id",
+          "page": "input.page",
+          "perPage": "input.per_page",
+          "orderBy": "input.order_by",
+          "includeReportedReviews": "input.include_reported_reviews"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/reviews"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "consumer_link_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les liens du profil d'un auteur",
+        "en": "Gets the profile information of the consumer. NOTE: birthYear and createdAt result values are obsolete."
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "consumers",
+          "input.consumer_id",
+          "web-links"
+        ],
+        "query": {
+          "locale": "input.locale"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_review_deletion_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis de produits effacés",
+        "en": "Returns a list of product review IDs that were deleted within the specified date range. You must delete returned product review data from your system"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "next_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "product-reviews",
+          "deletions"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "nextToken": "input.next_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextToken",
+        "next": "/nextToken",
+        "items": "/product-reviews"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/product-reviews",
+        "key": "deletions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_deletion_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis de service effacés",
+        "en": "Returns a list of review IDs that were deleted within the specified date range. You must delete returned review data from your system"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "next_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "reviews",
+          "deletions"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "nextToken": "input.next_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextToken",
+        "next": "/nextToken",
+        "items": "/reviews"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/reviews",
+        "key": "deletions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}
