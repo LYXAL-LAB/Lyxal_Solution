@@ -255,3 +255,35 @@ impl AppPasswordSessionIssued {
         )
     }
 }
+
+/// Paramètres de `fn::auth_app_password_permitted` (session système) : 500 mots de passe et 500
+/// sessions au plus.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct AppPasswordPermittedParams {
+    /// Mots de passe à contrôler.
+    pub app_passwords: Vec<AuthRecordId>,
+    /// Sessions `app_password` à contrôler, avec leur mot de passe.
+    pub sessions: Vec<AuthRecordId>,
+    /// Permission exigée.
+    pub permission: String,
+    /// Protocole exigé (nom de `AppProtocol::as_str`).
+    pub protocol: String,
+}
+
+/// Ce qui donne encore la permission ; le reste est refusé, sans dire pourquoi.
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct AppPasswordPermitted {
+    /// Mots de passe permis.
+    pub app_passwords: Vec<PermittedAppPassword>,
+    /// Sessions permises.
+    pub sessions: Vec<AuthRecordId>,
+}
+
+/// Mot de passe d'application permis.
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct PermittedAppPassword {
+    /// Mot de passe.
+    pub app_password: AuthRecordId,
+    /// Expiration (`None` : aucune).
+    pub expires_at: Option<AuthDatetime>,
+}

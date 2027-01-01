@@ -533,3 +533,46 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_session_renew($params: object) {
     IF $issued.code IS NOT NONE { RETURN fn::error_result($issued.code, $p.language, {}); };
     RETURN fn::result_ok(object::remove($issued, "code"));
 } COMMENT "Réémet ce que porte le jeton d'accès d'une session app_password ({ session, access_slot }) sans redemander le mot de passe : session et mot de passe valides, droits recalculés ; session expirée → AUTH_SESSION_EXPIRED (le logiciel se reconnecte). Session système";
+
+-- ----------------------------------------------------------------------------
+-- fn::auth_app_password_permitted : contrôle par lots, sans jeton ni session de la personne
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::auth_app_password_permitted($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        app_passwords: { checks: [|$v: any| fn::validation_array_length($v, 0, 500), |$v: any| fn::validation_array_of_records($v, "auth_app_password", false)], default: [] },
+        sessions: { checks: [|$v: any| fn::validation_array_length($v, 0, 500), |$v: any| fn::validation_array_of_records($v, "auth_session", false)], default: [] },
+        permission: { checks: [|$v: any| fn::validation_required_string($v, 1, 128)], required: true },
+        protocol: { checks: [|$v: any| fn::validation_enum($v, fn::auth_app_password_protocols({}), true)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    IF !fn::auth_session_valid({}).system { RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, {}); };
+    LET $now = time::now();
+    LET $permission = type::record("auth_permission", $p.permission);
+    IF !((SELECT VALUE app_password FROM ONLY $permission) ?? false) { RETURN fn::result_ok({ app_passwords: [], sessions: [] }); };
+    LET $open = (SELECT id, app_password FROM $p.sessions WHERE kind = "app_password" AND state = "active" AND expires_at > $now
+        AND idle_expires_at > $now AND (identity.not_before IS NONE OR created_at >= identity.not_before));
+    LET $asked = array::distinct(array::concat($p.app_passwords, $open.app_password));
+    LET $live = (SELECT id, identity, organization, expires_at FROM $asked WHERE revoked_at IS NONE AND (expires_at IS NONE OR expires_at > $now)
+        AND $p.protocol IN protocols AND $p.permission IN permissions AND identity.state = "active");
+    -- Une fois par organisation, et une fois pour tous les rôles : le coût suit les mots de passe
+    LET $organizations = array::distinct($live.organization).filter(|$one| (SELECT VALUE state FROM ONLY $one) = "active"
+        AND fn::auth_policy_value({ theme: "app_password", key: "enabled", default: true, organization: $one }));
+    -- Rôles qui donnent la permission, eux-mêmes ou par un rôle inclus : d'organisation, comme elle
+    LET $granting = array::distinct(array::flatten((SELECT VALUE in FROM auth_role_grants WHERE out = $permission).map(|$role| array::flatten([$role, $role.{..8+collect}(<-auth_role_includes<-auth_role)]))));
+    LET $permitted = $live.filter(|$one| {
+        LET $identity = $one.identity;
+        LET $organization = $one.organization;
+        LET $member = IF $organization IN $organizations { (SELECT VALUE id FROM ONLY auth_member_of WHERE in = $identity AND out = $organization AND state = "active" LIMIT 1) };
+        RETURN $member IS NOT NONE AND (SELECT VALUE out FROM auth_has_role WHERE in = $member) CONTAINSANY $granting;
+    });
+    LET $ids = $permitted.id;
+    RETURN fn::result_ok({
+        app_passwords: (SELECT id AS app_password, expires_at FROM $permitted WHERE id IN $p.app_passwords),
+        sessions: (SELECT VALUE id FROM $open WHERE app_password IN $ids)
+    });
+} COMMENT "Parmi des mots de passe d'application et des sessions app_password, ceux qui donnent encore une permission par un protocole ({ app_passwords, sessions (500 au plus chacun), permission, protocol }) : { app_passwords : [{ app_password, expires_at }], sessions : [session] }. Mêmes règles que l'ouverture d'une session : mot de passe ni révoqué ni expiré, identité, adhésion et organisation actives, politique, permission choisie, déclarée utilisable et encore détenue ; pour une session, encore active et postérieure à not_before de l'identité. Ce qui n'est pas rendu est refusé, sans dire pourquoi (absent, révoqué et expiré se confondent) ; aucune donnée de la personne, aucune écriture. Session système";
