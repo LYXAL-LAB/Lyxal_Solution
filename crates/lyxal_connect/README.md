@@ -3059,7 +3059,7 @@ déclencheurs d'interrogation ne rendent que l'identifiant, l'état, les dates e
 | `goodflag` | `events` | webhook saisi, secret partagé dans `x-webhook-secret` |
 | `universign` | `transactions_closed` | transactions terminées, relues depuis une heure avant le curseur |
 | `docuseal` | `submitters_completed` | documents signés par une personne |
-| `pdfmonkey` | `documents_generated` | documents créés |
+| `pdfmonkey` | `documents_generated` | documents créés, ou en échec |
 
 **Régler le webhook de Docusign** : format JSON (SIM), HMAC activé, **aucune donnée en plus** (ni destinataires ni documents). Sinon le
 contenu des contrats entrerait dans la boîte d'arrivée.
