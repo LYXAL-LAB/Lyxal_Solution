@@ -89,9 +89,9 @@
     LET $expired = $try({ expires_at: time::now() - 1s });
     LET $idle = $try({ idle_expires_at: time::now() - 1s });
     UPDATE auth_identity:p1 SET not_before = time::now() + 1m;
-    LET $before = fn::test_p1();
+    LET $early = fn::test_p1();
     UPDATE auth_identity:p1 SET not_before = NONE;
-    RETURN [$revoked, $expired, $idle, $before, fn::test_p1()] == [[1, 0], [1, 0], [1, 0], [1, 0], [1, 1]];
+    RETURN [$revoked, $expired, $idle, $early, fn::test_p1()] == [[1, 0], [1, 0], [1, 0], [1, 0], [1, 1]];
 };
 
 -- test: une session interactive de la même personne n'est jamais rendue

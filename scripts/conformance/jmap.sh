@@ -7,6 +7,9 @@
 # travail, jamais liés à notre code ni distribués avec lui. Hors CI (réseau).
 #
 # Usage : scripts/conformance/jmap.sh [fastmail|jmapio]      les deux sans argument
+#         scripts/conformance/jmap.sh run <commande…>        un logiciel JMAP, face au même serveur
+#                                     (JMAP_URL, JMAP_CA, JMAP_ACCOUNTS : port local qui rend un
+#                                     compte neuf par connexion, en une ligne JSON)
 #
 # Le serveur est l'essai `jmaptest_server` de `apps/lyxal-groupware/tests/it/jmaptest.rs` : hôte
 # complet sur une base neuve en mémoire, comptes et mots de passe d'essai qui disparaissent avec
@@ -64,7 +67,9 @@ prepare_jmapio() {
 # Hors de l'espace de noms : sources, modules et exécutable d'essai
 if [ "${1:-}" != "--inside" ]; then
     [ $# -gt 0 ] || set -- fastmail jmapio
-    for suite in "$@"; do "prepare_${suite}"; done
+    if [ "$1" != run ]; then
+        for suite in "$@"; do "prepare_${suite}"; done
+    fi
     cargo test -p lyxal-groupware --test it --no-run 2>&1 | tee "${WORK}/build.log"
     binary="$(sed -n 's/.*Executable.*(\(.*\))$/\1/p' "${WORK}/build.log")"
     exec unshare --user --map-root-user --mount --net "$0" --inside "$(realpath "${binary}")" "$@"
@@ -137,6 +142,11 @@ JSON
         ${JMAPTEST_FILTER:+--filter "${JMAPTEST_FILTER}"}) 2>&1 | tee "${WORK}/jmapio.log"
 }
 
+if [ "$1" = run ]; then
+    shift
+    alone JMAP_URL="${URL}" JMAP_CA="${CA}" JMAP_ACCOUNTS="$(field accounts)" "$@"
+    exit
+fi
 status=0
 for suite in "$@"; do "run_${suite}" || status=1; done
 exit "${status}"
