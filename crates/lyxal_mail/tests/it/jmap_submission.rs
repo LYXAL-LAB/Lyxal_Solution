@@ -282,9 +282,9 @@ async fn a_delayed_message_is_canceled() {
     assert_eq!(gone["destroyed"], json!([id]));
     assert_eq!(gone["notDestroyed"]["inconnu"]["type"], "notFound");
     let missing = jmap
-        .call("EmailSubmission/get", json!({ "ids": [id] }))
+        .call("EmailSubmission/get", json!({ "ids": [id, "jamais-vu"] }))
         .await;
-    assert_eq!(missing["notFound"], json!([id]));
+    assert_eq!(missing["notFound"], json!([id, "jamais-vu"]));
     tokio::time::sleep(Duration::from_millis(300)).await;
     running.stop().await;
     assert_eq!(mx.messages().len(), 1, "envoi annulé parti");

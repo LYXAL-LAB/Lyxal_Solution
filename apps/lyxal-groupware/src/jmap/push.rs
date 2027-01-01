@@ -19,11 +19,12 @@ use axum::http::HeaderMap;
 use lyxal_mail::changes::ChangeHub;
 use lyxal_mail::jmap::push::{Follower, Person, PushEnd};
 use lyxal_mail::login::LoginRefusal;
+use lyxal_mail::models::MailRecordId;
 use lyxal_mail::net::{
     AccountGuard, AccountLimits, ConnectionLimiter, InFlight, MemoryBudget, MemoryClass,
     MemoryReservation, MEMORY_GRANULE,
 };
-use lyxal_surreal::{SurrealPool, ToSql};
+use lyxal_surreal::SurrealPool;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{Mutex, Semaphore};
@@ -136,7 +137,8 @@ pub(super) struct Opened {
 /// Session d'un mot de passe d'application, contrôlée et renouvelée pendant la connexion. Sa
 /// session de base n'est pas gardée entre deux usages.
 struct Connected {
-    name: String,
+    id: MailRecordId,
+    app_password: MailRecordId,
     session: Mutex<UserSession>,
 }
 
@@ -153,8 +155,12 @@ impl Person for Connected {
         client
     }
 
-    fn session(&self) -> String {
-        self.name.clone()
+    fn session(&self) -> MailRecordId {
+        self.id.clone()
+    }
+
+    fn credential(&self) -> MailRecordId {
+        self.app_password.clone()
     }
 }
 
@@ -260,7 +266,8 @@ impl JmapSite {
             .map_err(|refusal| self.door.refused(refusal, link))?;
         session.release();
         let person = Arc::new(Connected {
-            name: session.session().session.to_sql(),
+            id: session.session().session.clone(),
+            app_password: session.app_password().clone(),
             session: Mutex::new(session),
         });
         let follower = self

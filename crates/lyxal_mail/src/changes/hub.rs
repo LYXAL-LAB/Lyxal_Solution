@@ -3,19 +3,19 @@
 //! Répartition en mémoire des changements des comptes. Voir [`super`].
 
 use lyxal_surreal::ToSql;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 use tokio::sync::{watch, Notify};
 
-use crate::models::{AccountChange, MailRecordId, ObjectChange};
+use crate::models::{AccountChange, AccountRead, MailRecordId, ObjectChange};
 
 /// Réglages du hub et de son worker (constantes des plans, réglables pour les essais).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChangeHubSettings {
-    /// Relecture quand une requête `LIVE` est inactive, et contrôle des droits d'une connexion
-    /// qui attend (30 s).
+    /// Relecture des comptes suivis et contrôle des droits des connexions JMAP ; relecture d'une
+    /// session IMAP quand la requête `LIVE` est inactive (30 s).
     pub fallback_interval: Duration,
     /// Contrôle des requêtes `LIVE` par `INFO FOR TABLE` (1 min).
     pub probe_interval: Duration,
@@ -115,6 +115,8 @@ pub struct AccountState {
     pub used_bytes: i64,
     /// Limite propre au compte.
     pub quota_bytes: Option<i64>,
+    /// Limite de son organisation, relue à intervalle régulier : rien ne l'annonce.
+    pub default_quota_bytes: Option<i64>,
     /// Compte supprimé.
     pub gone: bool,
 }
@@ -130,10 +132,45 @@ struct Followed {
     received: u64,
 }
 
+/// Issue d'un contrôle des droits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Rights {
+    Allowed,
+    Denied,
+    /// La base n'a pas répondu.
+    Unknown,
+}
+
+/// Dernier contrôle d'une session, et quand sa lecture a commencé.
+type Verdict = (tokio::time::Instant, Rights);
+
+/// Session dont les droits sont contrôlés, commune à ses connexions.
+struct Watched {
+    id: MailRecordId,
+    connections: usize,
+    verdict: watch::Sender<Option<Verdict>>,
+}
+
+/// Comptes qui ont un abonnement aux notifications, application fermée.
+#[derive(Default)]
+struct Pushes {
+    /// Compte, et le balayage qui l'a vu en dernier.
+    followed: HashMap<String, (MailRecordId, u64)>,
+    sweep: u64,
+    /// Parmi eux, ceux qui ont changé depuis la dernière prise.
+    changed: HashSet<String>,
+}
+
 struct HubInner {
     settings: ChangeHubSettings,
     sessions: Mutex<HashMap<String, Subscribers>>,
     followed: Mutex<HashMap<String, Followed>>,
+    watched: Mutex<HashMap<String, Watched>>,
+    /// Sessions à contrôler sans attendre l'intervalle.
+    doubted: Mutex<HashSet<String>>,
+    doubt: Notify,
+    pushes: Mutex<Pushes>,
+    push: Notify,
     next_id: AtomicU64,
     live: Mutex<Live>,
     probe: [Notify; 2],
@@ -186,6 +223,11 @@ impl ChangeHub {
                 settings,
                 sessions: Mutex::new(HashMap::new()),
                 followed: Mutex::new(HashMap::new()),
+                watched: Mutex::default(),
+                doubted: Mutex::default(),
+                doubt: Notify::new(),
+                pushes: Mutex::default(),
+                push: Notify::new(),
                 next_id: AtomicU64::new(1),
                 live: Mutex::new(Live {
                     accounts: closed(),
@@ -271,6 +313,112 @@ impl ChangeHub {
         followed.values().map(|entry| entry.id.clone()).collect()
     }
 
+    /// Suit les droits d'une session (`auth_session:<clé>`), contrôlés par le worker.
+    pub(crate) fn watch(&self, session: &MailRecordId) -> RightsSubscription {
+        let name = session.to_sql();
+        let mut watched = lock(&self.inner.watched);
+        let entry = watched.entry(name.clone()).or_insert_with(|| Watched {
+            id: session.clone(),
+            connections: 0,
+            verdict: watch::Sender::new(None),
+        });
+        entry.connections += 1;
+        RightsSubscription {
+            hub: self.clone(),
+            session: name,
+            verdict: entry.verdict.subscribe(),
+        }
+    }
+
+    fn unwatch(&self, session: &str) {
+        let mut watched = lock(&self.inner.watched);
+        if let Some(entry) = watched.get_mut(session) {
+            entry.connections -= 1;
+            if entry.connections == 0 {
+                watched.remove(session);
+                lock(&self.inner.doubted).remove(session);
+            }
+        }
+    }
+
+    /// Sessions suivies.
+    pub(super) fn watched(&self) -> Vec<MailRecordId> {
+        let watched = lock(&self.inner.watched);
+        watched.values().map(|entry| entry.id.clone()).collect()
+    }
+
+    /// Attend qu'une connexion doute de ses droits.
+    pub(super) async fn doubted(&self) {
+        self.inner.doubt.notified().await;
+    }
+
+    /// Sessions dont une connexion doute, prises.
+    pub(super) fn take_doubted(&self) -> Vec<MailRecordId> {
+        let watched = lock(&self.inner.watched);
+        let doubted = std::mem::take(&mut *lock(&self.inner.doubted));
+        let known = doubted.iter().filter_map(|name| watched.get(name));
+        known.map(|entry| entry.id.clone()).collect()
+    }
+
+    /// Droits d'une session, lus par un contrôle commencé à `at`.
+    pub(super) fn judged(&self, session: &str, at: tokio::time::Instant, rights: Rights) {
+        if let Some(entry) = lock(&self.inner.watched).get(session) {
+            entry.verdict.send_replace(Some((at, rights)));
+        }
+    }
+
+    fn push_changed(&self, account: &str) {
+        let mut pushes = lock(&self.inner.pushes);
+        if pushes.followed.contains_key(account) {
+            pushes.changed.insert(account.to_owned());
+            self.inner.push.notify_one();
+        }
+    }
+
+    /// Un abonnement du compte vient d'être prouvé : ses changements comptent, celui-ci compris.
+    pub(crate) fn push_follow(&self, account: &MailRecordId) {
+        self.push_seen(std::slice::from_ref(account));
+        self.push_changed(&account.to_sql());
+    }
+
+    /// Commence un balayage des comptes à abonnement.
+    pub(crate) fn push_sweep_begin(&self) {
+        lock(&self.inner.pushes).sweep += 1;
+    }
+
+    /// Comptes à abonnement vus par le balayage en cours.
+    pub(crate) fn push_seen(&self, accounts: &[MailRecordId]) {
+        let mut pushes = lock(&self.inner.pushes);
+        let sweep = pushes.sweep;
+        let seen = accounts.iter().map(|id| (id.to_sql(), (id.clone(), sweep)));
+        pushes.followed.extend(seen);
+    }
+
+    /// Fin du balayage : les comptes ni vus ni ajoutés depuis son début n'ont plus d'abonnement.
+    pub(crate) fn push_sweep_end(&self) {
+        let mut pushes = lock(&self.inner.pushes);
+        let sweep = pushes.sweep;
+        pushes.followed.retain(|_, (_, seen)| *seen == sweep);
+    }
+
+    /// Attend qu'un compte à abonnement change.
+    pub(crate) async fn push_due(&self) {
+        self.inner.push.notified().await;
+    }
+
+    /// Comptes à abonnement qui ont changé, pris.
+    pub(crate) fn take_pushes(&self) -> Vec<MailRecordId> {
+        let mut pushes = lock(&self.inner.pushes);
+        let changed = std::mem::take(&mut pushes.changed);
+        let known = changed.iter().filter_map(|name| pushes.followed.get(name));
+        known.map(|(id, _)| id.clone()).collect()
+    }
+
+    /// Nombre de comptes à abonnement connus du nœud.
+    pub(crate) fn push_followed(&self) -> usize {
+        lock(&self.inner.pushes).followed.len()
+    }
+
     /// Connexions abonnées sur ce nœud : sessions IMAP et connexions JMAP.
     pub fn subscriptions(&self) -> usize {
         let sessions: usize = lock(&self.inner.sessions).values().map(Vec::len).sum();
@@ -285,6 +433,7 @@ impl ChangeHub {
             self.wake(account, modseq);
         }
         self.merge(account, change, received);
+        self.push_changed(account);
     }
 
     /// Réveille les sessions IMAP du compte dont le numéro connu est plus petit que `modseq`.
@@ -309,6 +458,7 @@ impl ChangeHub {
     pub(super) fn objects_notified(&self, account: &str, change: &ObjectChange) {
         self.count_notification();
         self.merge_objects(account, change);
+        self.push_changed(account);
     }
 
     /// Compte supprimé : ses connexions JMAP se ferment.
@@ -328,18 +478,16 @@ impl ChangeHub {
     }
 
     /// États d'un compte lus en base par une lecture commencée à `mark` ; `None` : compte absent.
-    pub(crate) fn observe(
-        &self,
-        account: &str,
-        read: Option<(&AccountChange, Option<&ObjectChange>)>,
-        mark: u64,
-    ) {
+    pub(crate) fn observe(&self, account: &str, read: Option<&AccountRead>, mark: u64) {
         match read {
-            Some((change, objects)) => {
-                self.merge(account, change, mark);
-                if let Some(objects) = objects {
+            Some(read) => {
+                self.merge(account, &read.change, mark);
+                if let Some(objects) = &read.objects {
                     self.merge_objects(account, objects);
                 }
+                self.update(account, |_, state| {
+                    state.default_quota_bytes = read.default_quota;
+                });
             }
             None => self.update(account, |_, state| state.gone = true),
         }
@@ -622,6 +770,40 @@ impl Drop for StateSubscription {
     }
 }
 
+/// Suivi des droits d'une session ; retiré du hub à la libération.
+pub(crate) struct RightsSubscription {
+    hub: ChangeHub,
+    session: String,
+    verdict: watch::Receiver<Option<Verdict>>,
+}
+
+impl RightsSubscription {
+    /// Prochain contrôle. Sans perte si l'attente est abandonnée.
+    pub(crate) async fn next(&mut self) -> Verdict {
+        loop {
+            if self.verdict.changed().await.is_err() {
+                // Canal fermé : impossible tant que l'abonnement vit (le hub garde l'émetteur)
+                std::future::pending::<()>().await;
+            }
+            if let Some(verdict) = *self.verdict.borrow_and_update() {
+                return verdict;
+            }
+        }
+    }
+
+    /// Demande un contrôle sans attendre l'intervalle.
+    pub(crate) fn doubt(&self) {
+        lock(&self.hub.inner.doubted).insert(self.session.clone());
+        self.hub.inner.doubt.notify_one();
+    }
+}
+
+impl Drop for RightsSubscription {
+    fn drop(&mut self) {
+        self.hub.unwatch(&self.session);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -674,6 +856,39 @@ mod tests {
         assert_eq!(hub.snapshot()["changes.notifications"], 6);
     }
 
+    #[tokio::test]
+    async fn only_accounts_with_a_subscription_wake_the_sender() {
+        let hub = ChangeHub::default();
+        let id = |key: &str| MailRecordId::new("mail_account", key);
+        let taken = || {
+            let mut taken: Vec<String> = hub.take_pushes().iter().map(ToSql::to_sql).collect();
+            taken.sort();
+            taken
+        };
+        hub.notified("mail_account:a", &change(1));
+        assert!(taken().is_empty());
+        hub.push_sweep_begin();
+        hub.push_seen(&[id("a"), id("b")]);
+        hub.push_sweep_end();
+        hub.notified("mail_account:a", &change(2));
+        hub.notified("mail_account:a", &change(3));
+        hub.notified("mail_account:c", &change(3));
+        hub.push_due().await;
+        assert_eq!(taken(), ["mail_account:a"]);
+        assert!(taken().is_empty());
+        // `c` est prouvé pendant un balayage qui ne le voit pas ; `b` n'a plus d'abonnement
+        hub.push_sweep_begin();
+        hub.push_follow(&id("c"));
+        hub.push_seen(&[id("a")]);
+        hub.push_sweep_end();
+        assert_eq!(
+            (hub.push_followed(), taken()),
+            (2, vec!["mail_account:c".to_owned()])
+        );
+        hub.notified("mail_account:b", &change(9));
+        assert!(taken().is_empty());
+    }
+
     #[test]
     fn a_late_reading_never_takes_a_state_back() {
         let hub = ChangeHub::default();
@@ -691,7 +906,11 @@ mod tests {
         hub.notified("mail_account:jean", &full(5, 5, 50));
         // Lecture commencée avant la notification, finie après elle
         for late in [full(4, 4, 40), full(5, 5, 10)] {
-            hub.observe("mail_account:jean", Some((&late, None)), before);
+            let late = AccountRead {
+                change: late,
+                ..AccountRead::default()
+            };
+            hub.observe("mail_account:jean", Some(&late), before);
         }
         let state = jean.state();
         assert_eq!((state.email, state.used_bytes), (5, 50));
@@ -715,6 +934,34 @@ mod tests {
         assert_eq!(hub.followed().len(), 1);
         drop(other);
         assert!(hub.followed().is_empty() && hub.subscriptions() == 0);
+    }
+
+    #[tokio::test]
+    async fn a_verdict_reaches_every_connection_of_its_session_only() {
+        let hub = ChangeHub::default();
+        let id = |key| MailRecordId::new("auth_session", key);
+        let (mut one, mut two) = (hub.watch(&id("a")), hub.watch(&id("a")));
+        let mut other = hub.watch(&id("b"));
+        assert_eq!(hub.watched().len(), 2);
+        one.doubt();
+        two.doubt();
+        hub.doubted().await;
+        assert_eq!(hub.take_doubted(), [id("a")]);
+        assert!(hub.take_doubted().is_empty());
+        let at = tokio::time::Instant::now();
+        hub.judged("auth_session:a", at, Rights::Denied);
+        for connection in [&mut one, &mut two] {
+            assert_eq!(connection.next().await, (at, Rights::Denied));
+        }
+        assert!(!other.verdict.has_changed().unwrap_or(true));
+        // Une connexion neuve n'hérite d'aucun contrôle passé
+        assert!(!hub.watch(&id("a")).verdict.has_changed().unwrap_or(true));
+        hub.judged("auth_session:b", at, Rights::Allowed);
+        assert_eq!(other.next().await, (at, Rights::Allowed));
+        // Doute d'une connexion partie : rien à contrôler
+        two.doubt();
+        drop((one, two, other));
+        assert!(hub.watched().is_empty() && hub.take_doubted().is_empty());
     }
 
     #[test]

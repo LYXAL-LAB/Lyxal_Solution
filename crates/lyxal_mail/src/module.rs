@@ -159,6 +159,7 @@ pub struct MailHealthCheck {
     sts_coverage: Option<StsCoverage>,
     dnssec: Option<Arc<dyn MailResolver>>,
     spam: Option<crate::spam::SpamEngine>,
+    push: Option<crate::push::PushService>,
 }
 
 /// Retard de la plus ancienne échéance de la file d'envoi au-delà duquel la sonde passe à
@@ -276,6 +277,7 @@ impl MailHealthCheck {
             sts_coverage: None,
             dnssec: None,
             spam: None,
+            push: None,
         }
     }
 
@@ -340,6 +342,14 @@ impl MailHealthCheck {
     /// inactive depuis plus d'une minute (relectures toutes les 30 s).
     pub fn with_changes(mut self, hub: ChangeHub) -> Self {
         self.changes = Some(hub);
+        self
+    }
+
+    /// Notifications JMAP application fermée : « dégradé » sans clé VAPID lisible, ou quand un
+    /// service push refuse ou ne répond plus à personne (envois suspendus, aucun abonnement
+    /// effacé).
+    pub fn with_push(mut self, push: crate::push::PushService) -> Self {
+        self.push = Some(push);
         self
     }
 
@@ -529,6 +539,13 @@ impl ModuleHealthCheck for MailHealthCheck {
                     )),
                 ));
             }
+        }
+        if let Some(problem) = self.push.as_ref().and_then(|push| push.problem()) {
+            return Ok(HealthCheckResult::degraded(
+                self.module_id.clone(),
+                elapsed(),
+                Some(problem),
+            ));
         }
         if self.forwards.limited_recently() {
             return Ok(HealthCheckResult::degraded(

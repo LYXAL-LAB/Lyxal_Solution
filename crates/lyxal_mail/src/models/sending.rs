@@ -211,8 +211,6 @@ impl std::fmt::Debug for JmapSubmission {
 pub struct JmapSubmissions {
     /// Envois.
     pub submissions: Vec<JmapSubmission>,
-    /// Inconnus dans ce compte.
-    pub missing: Vec<MailRecordId>,
     /// État (`EmailSubmission`), lu avec eux.
     pub state: i64,
 }

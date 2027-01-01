@@ -15,7 +15,8 @@ use crate::models::{
     AddressChangeConfirmParams, AddressChangeRequestParams, AddressChangeRequested, AddressChanged,
     AddressVerifyParams, ApiKeyCreateParams, ApiKeyCreated, ApiKeySessionParams,
     AppPasswordCreateParams, AppPasswordCreated, AppPasswordEligible, AppPasswordEligibleParams,
-    AppPasswordFailureParams, AppPasswordListParams, AppPasswordRevokeParams, AppPasswordRevoked,
+    AppPasswordFailureParams, AppPasswordListParams, AppPasswordPermitted,
+    AppPasswordPermittedParams, AppPasswordRevokeParams, AppPasswordRevoked,
     AppPasswordSessionIssued, AppPasswordSessionRenewParams, AppPasswordSummary, AppPasswordUse,
     AppPasswordUsesParams, AppPasswordVerifyParams, ApplicationSecretAddParams,
     ApplicationSecretAdded, AssuranceCheckParams, AssuranceState, AuthContext, AuthPurgeParams,
@@ -774,5 +775,14 @@ impl AuthStore {
         params: AppPasswordSessionRenewParams,
     ) -> Result<AppPasswordSessionIssued, LyxalSurrealError> {
         self.call("auth_app_password_session_renew", params).await
+    }
+
+    /// `fn::auth_app_password_permitted` : contrôle par lots, sans jeton ni écriture (session
+    /// système).
+    pub async fn app_password_permitted(
+        &self,
+        params: AppPasswordPermittedParams,
+    ) -> Result<AppPasswordPermitted, LyxalSurrealError> {
+        self.call("auth_app_password_permitted", params).await
     }
 }

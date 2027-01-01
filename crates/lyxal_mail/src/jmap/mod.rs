@@ -22,6 +22,7 @@ mod mailbox_set;
 mod metrics;
 mod objects;
 pub mod push;
+mod push_subscription;
 mod query;
 mod read;
 mod set;
@@ -40,8 +41,9 @@ use lyxal_jmap::error::{MethodError, MethodErrorKind};
 use lyxal_jmap::fields::Fields;
 use lyxal_jmap::method::CoreMethod;
 use lyxal_jmap::request::CoreLimits;
-use lyxal_jmap::service::{Call, Download, JmapScope, JmapService, Meter};
-use lyxal_jmap::session::{Account, CORE};
+use lyxal_jmap::service::{Call, Download, JmapScope, JmapService, Login, Meter};
+use lyxal_jmap::session::{Account, VapidCapability, CORE, WEBPUSH_VAPID};
+use lyxal_jmap::subscription::PushSubscriptions;
 use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::method::{
     MailCapability, MailMethod, SieveCapability, SieveServerCapability, SubmissionCapability, MAIL,
@@ -62,6 +64,7 @@ use crate::ingest::MailIngest;
 use crate::login::MAILBOX_PERMISSION;
 use crate::models::MailRecordId;
 use crate::net::MemoryBudget;
+use crate::push::PushService;
 use crate::search::SearchIndex;
 use crate::store::MailStore;
 
@@ -97,6 +100,8 @@ pub struct MailParts {
     pub hostname: String,
     /// Les filtres sont exécutés à la réception : absence et scripts servis.
     pub filters: bool,
+    /// Notifications application fermée ; sans elles, ni capacité ni abonnement.
+    pub push: Option<PushService>,
 }
 
 struct Inner {
@@ -113,8 +118,7 @@ struct Inner {
     antivirus: AntivirusStage,
     hostname: String,
     filters: bool,
-    /// Contrôles des droits des connexions de notification.
-    checks: push::Checks,
+    push: Option<PushService>,
     sending: SendingMetrics,
 }
 
@@ -132,7 +136,7 @@ impl MailJmap {
             antivirus: AntivirusStage::new(parts.scanner),
             hostname: parts.hostname,
             filters: parts.filters,
-            checks: push::Checks::default(),
+            push: parts.push,
             sending: SendingMetrics::default(),
         }))
     }
@@ -161,10 +165,10 @@ impl MailJmap {
         }
     }
 
-    fn scope(&self, user: SurrealPool, id: Id, grant: AccountGrant) -> MailScope {
+    fn scope(&self, login: Login, id: Id, grant: AccountGrant) -> MailScope {
         MailScope {
             mail: Arc::clone(&self.0),
-            user,
+            login,
             grant,
             id,
         }
@@ -172,7 +176,7 @@ impl MailJmap {
 }
 
 /// Identifiant JMAP d'une fiche : sa clé.
-fn key(record: &MailRecordId) -> Option<Id> {
+pub(crate) fn key(record: &MailRecordId) -> Option<Id> {
     match &record.key {
         RecordIdKey::String(key) => Id::new(key.as_str()),
         _ => None,
@@ -187,8 +191,8 @@ fn id(text: String) -> Result<Id, MethodError> {
 /// Compte du titulaire pour la durée d'une requête.
 struct MailScope {
     mail: Arc<Inner>,
-    /// Session de la personne : contrôle d'un second compte (`/copy`).
-    user: SurrealPool,
+    /// La personne : contrôle d'un second compte (`/copy`), et ses abonnements.
+    login: Login,
     grant: AccountGrant,
     id: Id,
 }
@@ -198,11 +202,11 @@ impl MailScope {
     /// `fromAccountNotFound`.
     async fn other_account(&self, account: &Id) -> Result<Self, MethodError> {
         let record = MailRecordId::new("mail_account", account.as_str()).to_sql();
-        let user = MailStore::new(self.user.clone());
+        let user = MailStore::new(self.login.client.clone());
         match AccountGrant::check(&user, Some(&record)).await {
             Ok(grant) => Ok(Self {
                 mail: Arc::clone(&self.mail),
-                user: self.user.clone(),
+                login: self.login.clone(),
                 grant,
                 id: account.clone(),
             }),
@@ -244,6 +248,14 @@ impl JmapService for MailJmap {
             let sieve = serde_json::to_value(sieve).unwrap_or_default();
             capabilities.extend([(VACATION_RESPONSE, json!({})), (SIEVE, sieve)]);
         }
+        if let Some(application_server_key) = self.0.push.as_ref().and_then(PushService::public_key)
+        {
+            let vapid = VapidCapability {
+                application_server_key,
+            };
+            let vapid = serde_json::to_value(vapid).unwrap_or_default();
+            capabilities.insert(WEBPUSH_VAPID, vapid);
+        }
         capabilities
     }
 
@@ -255,12 +267,12 @@ impl JmapService for MailJmap {
         served(method, self.0.filters).map(MailMethod::capability)
     }
 
-    async fn open(&self, user: SurrealPool) -> Result<Vec<Box<dyn JmapScope>>, MethodError> {
-        let opened = self.grant(user.clone()).await?;
+    async fn open(&self, login: Login) -> Result<Vec<Box<dyn JmapScope>>, MethodError> {
+        let opened = self.grant(login.client.clone()).await?;
         Ok(opened
             .into_iter()
             .map(|(id, grant)| -> Box<dyn JmapScope> {
-                Box::new(self.scope(user.clone(), id, grant))
+                Box::new(self.scope(login.clone(), id, grant))
             })
             .collect())
     }
@@ -383,6 +395,10 @@ impl JmapScope for MailScope {
         meter: &mut Meter,
     ) -> Result<Option<Download>, MethodError> {
         self.open_download(blob, meter).await
+    }
+
+    fn subscriptions(&self) -> Option<&dyn PushSubscriptions> {
+        self.mail.push.is_some().then_some(self)
     }
 }
 
