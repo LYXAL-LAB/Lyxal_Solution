@@ -126,19 +126,22 @@ fn is_address(path: &str) -> bool {
     )
 }
 
+/// Taille d'un objet écrit, à peu près.
+pub(super) fn size_of(object: &Object) -> usize {
+    let fields = object.iter();
+    fields
+        .map(|(name, value)| name.len() + 4 + size(value))
+        .sum::<usize>()
+        + 3
+}
+
 /// Taille d'une valeur écrite, à peu près.
 fn size(value: &Json) -> usize {
     match value {
         Json::Null | Json::Bool(_) | Json::Number(_) => 5,
         Json::String(text) => text.len() + 3,
         Json::Array(items) => items.iter().map(size).sum::<usize>() + 3,
-        Json::Object(fields) => {
-            fields
-                .iter()
-                .map(|(name, value)| name.len() + 4 + size(value))
-                .sum::<usize>()
-                + 3
-        }
+        Json::Object(fields) => size_of(fields),
     }
 }
 

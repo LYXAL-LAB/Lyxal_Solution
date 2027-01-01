@@ -75,7 +75,7 @@ pub fn titles(calendar: &Calendar, view: &EventView<'_>) {
 }
 
 /// Caractère de contrôle, année ou durée hors de toute raison : ce qui peut ne pas s'écrire.
-fn is_extreme(calendar: &Calendar) -> bool {
+pub fn is_extreme(calendar: &Calendar) -> bool {
     let text = unfolded(calendar.source().as_str()).join("\n");
     let is_control = |one: char| one.is_control() && !['\n', '\t'].contains(&one);
     let mut numbers = text.split(|one: char| !one.is_ascii_digit());

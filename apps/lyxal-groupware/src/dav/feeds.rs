@@ -19,7 +19,7 @@ use axum::extract::Request;
 use axum::http::{header, HeaderMap, HeaderName, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use lyxal_calendar::models::{CalendarDatetime, CalendarGetParams, PersonRef};
-use lyxal_calendar::{CalendarError, CalendarFeeds, CalendarStore, FeedRequest};
+use lyxal_calendar::{CalendarError, CalendarFeeds, CalendarStore, FeedRequest, NewFeed};
 use lyxal_crypto::SecretString;
 use lyxal_dav::webdav::{DavMethod, ResourcePath};
 use lyxal_mail::login::LoginRefusal;
@@ -242,7 +242,7 @@ impl DavSite {
             expires_at,
             person,
         };
-        let (feed, token) = feeds.create(request).await.map_err(failed)?;
+        let NewFeed { feed, token } = feeds.create(request).await.map_err(failed)?;
         let url = format!("https://{authority}{PUBLIC}{}.ics", token.expose_secret());
         let data = json!({
             "feed": feed.feed.to_sql(),

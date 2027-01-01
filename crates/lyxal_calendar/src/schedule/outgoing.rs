@@ -7,7 +7,7 @@ use super::{
     mail::{heading, Kind},
     parsed,
 };
-use crate::{models::*, object::datetime, CalendarError, CalendarStore};
+use crate::{models::*, object::datetime, writer::Told, CalendarError, CalendarStore};
 use jiff::Timestamp;
 use lyxal_dav::{
     ical::{Calendar, Property},
@@ -47,6 +47,21 @@ pub(super) enum Recipient<'a> {
     Guest(&'a Address),
 }
 
+/// Écriture à annoncer.
+pub(crate) struct Given {
+    /// Texte rangé.
+    pub(crate) stored: Option<Vec<u8>>,
+    /// Version que les invités ont.
+    pub(crate) told: Told,
+    /// Texte à ranger ; absent : suppression.
+    pub(crate) new: Option<Calendar>,
+    /// Les réponses d'invités rangées passent dans `new`, dont l'auteur ne les a peut-être pas
+    /// lues (RFC 6638 §3.2.10.1).
+    pub(crate) keep: bool,
+    /// Faux : aucun message, la version que les invités ont reste gardée.
+    pub(crate) notify: bool,
+}
+
 /// Suites d'une écriture.
 #[derive(Default)]
 pub(crate) struct Planned {
@@ -59,6 +74,10 @@ pub(crate) struct Planned {
     pub(crate) messages: Vec<OutgoingMessage>,
     /// Contre-propositions sur des dates qui ont changé : elles n'ont plus lieu d'être.
     pub(crate) settles: Vec<SettledProposals>,
+    /// `held` : les invités n'ont pas cette version ; `sent` : ils l'auront ; absent : rien à dire.
+    pub(crate) invitations: Option<&'static str>,
+    /// Un participant à prévenir n'a pas d'adresse électronique.
+    pub(crate) unreachable: bool,
 }
 
 /// Ce que donne la comparaison de deux versions.
@@ -73,31 +92,42 @@ struct Compared {
 }
 
 impl Invitations {
-    /// Compare `old` à `new` pour le propriétaire de `calendar` ; `object` : celui des deux.
-    /// `keep` : les réponses d'invités rangées passent dans `new`, dont l'auteur ne les a
-    /// peut-être pas lues (RFC 6638 §3.2.10.1).
-    /// Refus : l'objet ne peut pas être écrit ainsi.
+    /// Compare ce que les invités ont à ce qui sera rangé, pour le propriétaire de `calendar` ;
+    /// `object` : celui des deux. Refus : l'objet ne peut pas être écrit ainsi.
     pub(crate) async fn plan(
         &self,
-        calendar: &str,
+        calendar: &CalendarPlace,
         object: &CalendarRecordId,
-        old: Option<Vec<u8>>,
-        new: Option<Calendar>,
-        keep: bool,
+        given: Given,
     ) -> Result<Result<Planned, DavCondition>, CalendarError> {
-        let old = old.as_deref().and_then(parsed);
-        if ![&old, &new].into_iter().flatten().any(organized) {
-            return Ok(Ok(Planned::default()));
+        let (new, notify) = (given.new, given.notify);
+        let stored = given.stored.as_deref().and_then(parsed);
+        let told = match &given.told {
+            Told::Same => None,
+            Told::Nothing => Some(None),
+            Told::Version(text) => Some(parsed(text)),
+        };
+        let late = told.is_some() && notify;
+        let invitations = late.then_some("sent");
+        let old = told.iter().flatten();
+        if !old.chain(&stored).chain(&new).any(organized) {
+            return Ok(Ok(Planned {
+                invitations,
+                ..Planned::default()
+            }));
         }
         let params = ScheduleContextParams {
             person: self.person.clone(),
-            calendar: Some(calendar.to_string()),
+            calendar: Some(calendar.clone()),
         };
         let context = self.host.schedule_context(params).await?;
         let zone = context.timezone.as_deref().and_then(Zone::iana);
         let owner = addresses(&context.addresses);
         // Une longue série se compare en quelques millisecondes
-        let work = move || compare(&owner, &zone.unwrap_or(Zone::Utc), old, new, keep);
+        let work = move || {
+            let zone = zone.unwrap_or(Zone::Utc);
+            compare(&owner, &zone, (stored, told), new, given.keep)
+        };
         let Ok(compared) = tokio::task::spawn_blocking(work).await else {
             return Err(CalendarError::Interrupted);
         };
@@ -110,6 +140,16 @@ impl Invitations {
             Ok(done) => done,
             Err(error) => return Ok(Err(refusal(error))),
         };
+        if !notify {
+            let text = new.filter(|_| merged);
+            return Ok(Ok(Planned {
+                judged: true,
+                scheduling: meeting,
+                text: text.map(|text| text.source().as_str().to_string()),
+                invitations: (!changes.messages.is_empty()).then_some("held"),
+                ..Planned::default()
+            }));
+        }
         let recipients = changes.messages.iter().flat_map(|one| &one.recipients);
         let colleagues = self.colleagues(recipients.collect()).await?;
         let mut messages = Vec::new();
@@ -143,6 +183,8 @@ impl Invitations {
             text,
             messages,
             settles: settled(&changes),
+            invitations,
+            unreachable: changes.unreachable > 0,
         }))
     }
 
@@ -226,21 +268,22 @@ fn organized(calendar: &Calendar) -> bool {
 fn compare(
     owner: &[Address],
     zone: &Zone,
-    old: Option<Calendar>,
+    (stored, told): (Option<Calendar>, Option<Option<Calendar>>),
     mut new: Option<Calendar>,
     keep: bool,
 ) -> Result<Compared, ItipError> {
+    // Les messages partent de ce que les invités ont, pas de ce qui est rangé
+    let old = told.as_ref().unwrap_or(&stored).as_ref();
     let scheduling = Scheduling {
         owner,
         zone,
         now: Timestamp::now(),
         limits: &Limits::default(),
     };
-    let concerns =
-        |one: &Option<Calendar>| one.as_ref().is_some_and(|one| scheduling.concerns(one));
-    let meeting = concerns(&new);
+    let concerns = |one: Option<&Calendar>| one.is_some_and(|one| scheduling.concerns(one));
+    let meeting = concerns(new.as_ref());
     // La réunion d'un autre, gardée telle quelle : rien à en dire
-    if !meeting && !concerns(&old) {
+    if !meeting && !concerns(old) {
         return Ok(Compared {
             new,
             merged: false,
@@ -248,18 +291,20 @@ fn compare(
             changes: Changes::default(),
         });
     }
-    let kept = match (&old, &new) {
-        (Some(old), Some(new)) if keep && meeting => match scheduling.keep_answers(old, new) {
-            Err(ItipError::UidMismatch) => None,
-            other => other?,
-        },
+    let kept = match (&stored, &new) {
+        (Some(stored), Some(new)) if keep && meeting => {
+            match scheduling.keep_answers(stored, new) {
+                Err(ItipError::UidMismatch) => None,
+                other => other?,
+            }
+        }
         _ => None,
     };
     let merged = kept.is_some();
     if let Some(text) = kept {
         new = Some(parsed(text.as_bytes()).ok_or(ItipError::Unsupported)?);
     }
-    let changes = scheduling.changes(old.as_ref(), new.as_ref());
+    let changes = scheduling.changes(old, new.as_ref());
     let changes = match changes {
         // La base refuse de changer l'`UID` d'un objet, et sait dire pourquoi
         Err(ItipError::UidMismatch) if old.is_some() && new.is_some() => Ok(Changes::default()),

@@ -89,6 +89,46 @@ DEFINE FIELD OVERWRITE alarm ON TABLE calendar_object
     DEFAULT false
     COMMENT "Porte une alarme (VALARM) : ses rappels sont suivis par calendar_alarm";
 
+DEFINE FIELD OVERWRITE privacy ON TABLE calendar_object
+    TYPE string
+    ASSERT $value IN ["public", "private", "secret"]
+    COMMENT "Classe la plus restrictive de ses dates, lue dans le texte par l'hôte ; jamais de valeur par défaut. secret : en JMAP, n'existe que pour le propriétaire";
+
+DEFINE FIELD OVERWRITE instances ON TABLE calendar_object
+    TYPE option<array<object>>
+    ASSERT $value IS NONE OR (array::len($value) >= 1 AND array::len($value) <= 1000)
+    COMMENT "Dates reçues sans leur série, un événement chacune en JMAP ; absent : une série ou un événement simple";
+
+DEFINE FIELD OVERWRITE instances[*].key ON TABLE calendar_object
+    TYPE string
+    COMMENT "Date d'origine, à l'heure de la série (20250305T090000)";
+
+DEFINE FIELD OVERWRITE instances[*].create_seq ON TABLE calendar_object
+    TYPE int
+    COMMENT "Numéro de son arrivée, comme create_seq";
+
+DEFINE FIELD OVERWRITE exact ON TABLE calendar_object
+    TYPE option<array<datetime>>
+    ASSERT $value IS NONE OR (array::len($value) = 2 AND $value[0] <= $value[1])
+    COMMENT "Début et fin d'un événement à une seule occurrence, avec un fuseau : jugé et trié sans ouvrir son texte. starts_at et ends_at, eux, sont plus larges ; absent : ouvrir le texte";
+
+DEFINE FIELD OVERWRITE event_created ON TABLE calendar_object
+    TYPE option<datetime>
+    COMMENT "Création dite par le texte (CREATED)";
+
+DEFINE FIELD OVERWRITE event_updated ON TABLE calendar_object
+    TYPE option<datetime>
+    COMMENT "Modification dite par le texte (DTSTAMP, sinon LAST-MODIFIED)";
+
+DEFINE FIELD OVERWRITE announced ON TABLE calendar_object
+    TYPE option<int>
+    ASSERT $value IS NONE OR $value >= 0
+    COMMENT "Écrit sans prévenir les invités : taille de la version qu'ils ont (calendar_announced), 0 s'ils n'en ont aucune ; absent : tout est annoncé";
+
+DEFINE FIELD OVERWRITE draft ON TABLE calendar_object
+    TYPE option<bool>
+    COMMENT "Brouillon demandé par son auteur (isDraft)";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE calendar_object
     TYPE datetime
     DEFAULT time::now()

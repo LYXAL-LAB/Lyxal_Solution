@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 use tokio::time::sleep;
+use tracing_subscriber::fmt::format;
 
 use crate::dav::{Connection, Reply, EVENT, HOST};
 use crate::imip::{meeting, Person, Site, CLIENT, JEAN};
@@ -46,8 +47,23 @@ async fn status(person: &Person, import: &str) -> Value {
     answer(&seen)["data"].clone()
 }
 
+/// Écrit dans la sortie de l'essai le message et le code des avertissements des imports, rien de
+/// plus : un import interrompu ne dit pas pourquoi à la personne.
+fn say_why() {
+    let fields = format::debug_fn(|writer, field, value| match field.name() {
+        "message" | "code" => write!(writer, "{field}={value:?} "),
+        _ => Ok(()),
+    });
+    let _ = tracing_subscriber::fmt()
+        .with_env_filter("off,lyxal_calendar::import=warn,lyxal_contacts::import=warn")
+        .fmt_fields(fields)
+        .with_test_writer()
+        .try_init();
+}
+
 /// Remet un fichier et rend son suivi une fois fini.
 async fn import(person: &Person, path: &str, kind: &str, file: &str) -> Value {
+    say_why();
     let import = accepted(&person.ask("POST", path, kind, file).await);
     for _ in 0..300 {
         let seen = status(person, &import).await;
@@ -66,14 +82,17 @@ pub(crate) fn metric(site: &Site, name: &str) -> u64 {
 
 /// Un agenda de `count` événements et d'une réunion avec un collègue et un client.
 fn file(count: usize) -> String {
+    of((0..count).map(|number| EVENT.replace("UID:rdv", &format!("UID:n{number}"))))
+}
+
+/// Les événements `events`, puis la réunion et un élément sans fin.
+fn of(events: impl Iterator<Item = String>) -> String {
     let inside = |text: &str| {
         let from = text.find("BEGIN:VEVENT").unwrap();
         text[from..text.find("END:VCALENDAR").unwrap()].to_string()
     };
     let guests = [("NEEDS-ACTION", PAUL), ("NEEDS-ACTION", CLIENT)];
-    let mut items: String = (0..count)
-        .map(|number| inside(&EVENT.replace("UID:rdv", &format!("UID:n{number}"))))
-        .collect();
+    let mut items: String = events.map(|event| inside(&event)).collect();
     items += &*inside(&meeting("reunion", JEAN, &guests));
     // Un élément sans fin est refusé seul
     items += "BEGIN:VEVENT\r\nUID:casse\r\n";
@@ -308,7 +327,10 @@ async fn the_node_bounds_its_imports_and_stops_them() {
     );
 
     // Un import par personne ; le nœud arrêté rend compte de ce qui est fait
-    let long = file(2_000);
+    // Sans `UID`, chaque texte deux fois de suite : un lot s'arrête au texte qu'il a déjà lu, donc à
+    // deux événements. L'arrêt du nœud attend la fin d'un lot, court ici même sur une machine chargée
+    let twice = |number: usize| EVENT.replace("UID:rdv", &format!("X-NUMBER:{}", number / 2));
+    let long = of((0..4_000).map(twice));
     let running = accepted(&jean.ask("POST", path, ICS, &long).await);
     let busy = jean.ask("POST", path, ICS, &file(1)).await;
     assert_eq!(refusal(&busy), (409, "CALENDAR_IMPORT_BUSY".to_string()));
@@ -324,11 +346,15 @@ async fn the_node_bounds_its_imports_and_stops_them() {
         (429, "GROUPWARE_DAV_RATE_LIMITED".to_string())
     );
     assert_eq!(metric(&site, "limited.imports"), 1);
-    for _ in 0..300 {
-        if status(&jean, &running).await["counts"]["created"] != 0 {
-            break;
-        }
-        sleep(Duration::from_millis(100)).await;
+    // Arrêt pendant les écritures des deux, jamais pendant la lecture d'un fichier
+    for (person, import) in [(&jean, &running), (&paul, &others)] {
+        let begun = async {
+            while status(person, import).await["counts"]["created"] == 0 {
+                sleep(Duration::from_millis(100)).await;
+            }
+        };
+        let begun = tokio::time::timeout(Duration::from_secs(120), begun).await;
+        begun.expect("import sans écriture");
     }
     site.started.runtime.stop_all().await.unwrap();
     let mut created = 0;
@@ -336,11 +362,12 @@ async fn the_node_bounds_its_imports_and_stops_them() {
         let query = |field: &str| format!("SELECT VALUE {field} FROM ONLY {import}");
         let state: String = value(&site.client, &query("state")).await;
         assert_eq!(state, "interrupted");
-        created += value::<i64>(&site.client, &query("counts.created")).await;
+        let written: i64 = value(&site.client, &query("counts.created")).await;
+        assert!((1..2_001).contains(&written), "{written}");
+        created += written;
     }
     let kept = "RETURN array::len(SELECT * FROM calendar_object)";
     assert_eq!(value::<i64>(&site.client, kept).await, created);
-    assert!((1..4_002).contains(&created), "{created}");
     assert_eq!(site.started.mail.snapshot().memory.used_bytes, 0);
     site.started.mail.close();
 }

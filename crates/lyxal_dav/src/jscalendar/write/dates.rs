@@ -27,7 +27,7 @@ pub(super) const DATES: [&str; 5] = [
 ];
 
 /// Heure locale, en secondes.
-pub(super) fn local(text: &str) -> Option<i64> {
+pub(in crate::jscalendar) fn local(text: &str) -> Option<i64> {
     let local: jiff::civil::DateTime = text.parse().ok()?;
     Some(civil::seconds(local))
 }

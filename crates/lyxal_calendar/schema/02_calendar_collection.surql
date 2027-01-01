@@ -79,7 +79,7 @@ DEFINE FIELD OVERWRITE total_size ON TABLE calendar_collection
     DEFAULT 0
     ASSERT $value >= 0
     PERMISSIONS FOR update WHERE fn::calendar_can({ action: "worker" })
-    COMMENT "Volume des textes, en octets, avant chiffrement";
+    COMMENT "Volume des textes, versions envoyées gardées comprises (calendar_announced), en octets, avant chiffrement";
 
 DEFINE FIELD OVERWRITE state ON TABLE calendar_collection
     TYPE string

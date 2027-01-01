@@ -104,6 +104,43 @@ fn a_broken_element_is_refused_alone() {
     assert!(file.object(4, &Limits::default()).is_err());
 }
 
+/// RFC 5545 §3.4 et §3.6 : ni un `VCALENDAR`, ni un événement, ni un fuseau n'est dans un autre
+/// composant ; les deux lectures le refusent.
+#[test]
+fn a_component_in_the_wrong_place_has_no_other_meaning() {
+    let event = "BEGIN:VEVENT\r\nUID:a\r\nEND:VEVENT\r\n";
+    let zone = "BEGIN:VTIMEZONE\r\nTZID:Z\r\nEND:VTIMEZONE\r\n";
+    let inside = |name: &str, inner: &str| format!("BEGIN:{name}\r\n{inner}END:{name}\r\n");
+    let empty = inside("VCALENDAR", "");
+    for (body, read) in [
+        (empty.clone(), vec![]),
+        (inside("VCALENDAR", event), vec![true]),
+        (inside("VEVENT", &empty), vec![false]),
+        (inside("VEVENT", event), vec![false, true]),
+        (inside("VTIMEZONE", zone), vec![]),
+    ] {
+        let file = inside("VCALENDAR", &body);
+        let objects = objects(file.as_bytes());
+        let objects: Vec<_> = objects.iter().map(Option::is_some).collect();
+        assert_eq!(objects, read, "{file}");
+        let whole = parse_calendar_import(file.as_bytes(), &Limits::import());
+        assert!(
+            matches!(whole, Err(DavFormatError::Malformed { .. })),
+            "{whole:?}"
+        );
+    }
+}
+
+/// Un composant inconnu peut contenir son semblable.
+#[test]
+fn an_unknown_component_ends_with_its_own_end() {
+    let inner = "BEGIN:X-A\r\nEND:X-A\r\n";
+    let file = format!("BEGIN:VCALENDAR\r\nBEGIN:X-A\r\n{inner}END:X-A\r\nEND:VCALENDAR\r\n");
+    let objects = objects(file.as_bytes());
+    assert_eq!(objects, whole(file.as_bytes()));
+    assert!(objects[0].as_deref().unwrap().contains(inner));
+}
+
 /// RFC 6868 : un nom de fuseau s'écrit autrement dans un paramètre et dans un texte.
 #[test]
 fn a_zone_is_found_however_its_name_is_written() {

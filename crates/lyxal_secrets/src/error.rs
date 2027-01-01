@@ -94,6 +94,14 @@ impl SecretsError {
         matches!(self, Self::Surreal(error) if matches!(error.as_ref(), LyxalSurrealError::Call(LyxalCallError::Business(_))))
     }
 
+    /// Erreur rendue par la base, s'il y en a une.
+    pub(crate) fn database(&self) -> Option<&LyxalSurrealError> {
+        match self {
+            Self::Surreal(error) => Some(error.as_ref()),
+            _ => None,
+        }
+    }
+
     /// Vrai si l'erreur métier porte ce code.
     pub fn is_code(&self, code: &str) -> bool {
         matches!(self, Self::Surreal(error) if matches!(error.as_ref(), LyxalSurrealError::Call(call) if call.is_business_code(code)))

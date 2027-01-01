@@ -35,6 +35,19 @@ async fn texts_survive_a_rotation_and_free_the_old_key() {
         jean.put(&format!("agenda/{name}.ics"), &event(name, name))
             .await;
     }
+    // Version que les invités ont, et valeurs personnelles : deux autres textes, sous la clé du premier
+    bench
+        .run(
+            "LET $b = (SELECT * FROM ONLY calendar_body LIMIT 1);
+             LET $o = type::record('calendar_object', record::id($b.id));
+             LET $c = $o.collection;
+             CREATE type::record('calendar_announced', record::id($b.id)) CONTENT { tenant: $c.tenant, object: $o, collection: $c, content: $b.content, sealed_key: $b.sealed_key };
+             CREATE auth_identity:lise CONTENT { schema: auth_identity_schema:default_v1, traits: { email: 'lise@lyxal.test' } };
+             RELATE auth_identity:lise->auth_member_of->auth_organization:alpha;
+             RELATE auth_identity:lise->calendar_access->$c CONTENT { tenant: $c.tenant, level: 'read', name: 'x' };
+             CREATE type::record('calendar_personal', record::id($b.id)) CONTENT { tenant: $c.tenant, identity: auth_identity:lise, object: $o, collection: $c, seq: 1, size: 10, content: $b.content, sealed_key: $b.sealed_key };",
+        )
+        .await;
     let before = jean.send("GET", "agenda/a.ics", &[], "").await;
     // Clé vieillie au-delà de sa période
     bench
@@ -52,7 +65,7 @@ async fn texts_survive_a_rotation_and_free_the_old_key() {
 
     let report = bench.maintenance.run(&stop).await.unwrap();
     let resealed = MaintenanceReport {
-        keys_resealed: 3,
+        keys_resealed: 5,
         ..MaintenanceReport::default()
     };
     assert_eq!(report, resealed);

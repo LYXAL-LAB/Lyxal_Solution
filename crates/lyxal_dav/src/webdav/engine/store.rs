@@ -609,6 +609,8 @@ pub struct BusyCalendar {
     pub key: String,
     /// Fuseau des heures flottantes.
     pub zone: Option<Zone>,
+    /// N'y comptent que les réunions auxquelles la personne participe, sûrement ou peut-être.
+    pub attending: bool,
 }
 
 /// Suite d'une contre-proposition, ou de son refus.

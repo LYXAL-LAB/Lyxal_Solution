@@ -6,7 +6,7 @@
 //! si son rendu diffère. Le texte produit est relu : il dit l'objet voulu, ou rien n'est écrit.
 
 mod compare;
-mod dates;
+pub(super) mod dates;
 mod elements;
 mod jcal;
 mod people;
@@ -14,13 +14,13 @@ mod places;
 mod plan;
 mod render;
 mod series;
-mod wanted;
+pub(super) mod wanted;
 
 use super::{read, EventView};
 use crate::{
-    ical::{parse_calendar, Entry, Property, Value, PRODID},
+    ical::{parse_calendar, Calendar, Entry, Property, Value, PRODID},
     json::{check_received, widened, ConvertError, JsonLimit, Object, ReadOptions, WriteOptions},
-    text::{Edit, Newline},
+    text::{ContentLine, Edit, Newline},
     tz::{Zone, ZoneResolver},
     Budget, Limits,
 };
@@ -93,27 +93,39 @@ pub(super) fn edits(
     Ok(edits)
 }
 
+fn word(name: Property, text: &str, said: &str) -> Result<ContentLine> {
+    line(Entry::new(name, Value::Text(text.into())), said)
+}
+
+fn line(entry: Entry, said: &str) -> Result<ContentLine> {
+    let line = entry.to_line();
+    line.map_err(|_| ConvertError::unwritable(said))
+}
+
 /// `VCALENDAR` d'un seul événement, sans ses propriétés.
 fn skeleton(wanted: &Object) -> Result<String> {
-    let write = |out: &mut String, entry: Entry, name: &str| -> Result<()> {
-        let line = entry.to_line();
-        let line = line.map_err(|_| ConvertError::unwritable(name))?;
-        line.fold_into(out, Newline::CrLf);
-        out.push_str(Newline::CrLf.as_str());
-        Ok(())
-    };
-    let word = |name, text: &str| Entry::new(name, Value::Text(text.into()));
     let mut out = String::from("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n");
     let product = text(wanted, "prodId").unwrap_or(PRODID);
-    write(&mut out, word(Property::Prodid, product), "prodId")?;
+    let mut lines = vec![word(Property::Prodid, product, "prodId")?];
     if let Some(method) = text(wanted, "method") {
         let method = method.to_ascii_uppercase();
-        write(&mut out, word(Property::Method, &method), "method")?;
+        lines.push(word(Property::Method, &method, "method")?);
     }
-    out.push_str("BEGIN:VEVENT\r\n");
+    lines.extend(bare_event(wanted)?);
+    for line in lines {
+        line.fold_into(&mut out, Newline::CrLf);
+        out.push_str(Newline::CrLf.as_str());
+    }
+    out.push_str("END:VCALENDAR\r\n");
+    Ok(out)
+}
+
+/// `VEVENT` qui n'a que son `UID` et sa date d'origine.
+fn bare_event(wanted: &Object) -> Result<Vec<ContentLine>> {
+    let edge = |name| jcal::boundary(name, "VEVENT").ok_or_else(|| ConvertError::unwritable("uid"));
     let uid = text(wanted, "uid").filter(|uid| !uid.trim().is_empty());
     let uid = uid.ok_or_else(|| ConvertError::invalid("uid"))?;
-    write(&mut out, word(Property::Uid, uid), "uid")?;
+    let mut lines = vec![edge("BEGIN")?, word(Property::Uid, uid, "uid")?];
     if let Some(origin) = text(wanted, "recurrenceId") {
         const ZONE: &str = "recurrenceIdTimeZone";
         let origin = dates::local(origin).ok_or_else(|| ConvertError::invalid("recurrenceId"))?;
@@ -122,10 +134,57 @@ fn skeleton(wanted: &Object) -> Result<String> {
             None => dates::floating(),
         };
         let entry = form.entry(Property::RecurrenceId, origin);
-        write(&mut out, entry, "recurrenceId")?;
+        lines.push(line(entry, "recurrenceId")?);
     }
-    out.push_str("END:VEVENT\r\nEND:VCALENDAR\r\n");
-    Ok(out)
+    lines.push(edge("END")?);
+    Ok(lines)
+}
+
+/// Ajoute à l'agenda une date sans sa série, à côté de celles qu'il a.
+pub(super) fn add_instance(
+    view: &EventView<'_>,
+    wanted: &Object,
+    budget: &mut Budget,
+) -> Result<Calendar> {
+    if !wanted.contains_key("start") {
+        return Err(ConvertError::invalid("start"));
+    }
+    let same = |name: &'static str| {
+        move |one: &super::EventObject| one.object.get(name) == wanted.get(name)
+    };
+    if !view.objects.iter().all(same("uid")) {
+        return Err(ConvertError::invalid("uid"));
+    }
+    if view.objects.iter().any(same("recurrenceId")) {
+        return Err(ConvertError::invalid("recurrenceId"));
+    }
+    let last = view.objects.iter().filter_map(|one| one.trace.main.id);
+    let last = last
+        .filter_map(|id| view.calendar.component(id))
+        .next_back();
+    let last = last.ok_or_else(|| ConvertError::invalid(""))?.end();
+    let lines = bare_event(wanted)?.into_iter();
+    let lines = lines.map(|line| Edit::insert_after(last, line)).collect();
+    let limits = Limits::default();
+    let calendar = view.calendar.apply(lines, &limits)?.value;
+    let zones = ZoneResolver::for_calendar(&calendar, &view.default_zone);
+    let bare = EventView::read(&calendar, &zones, budget, &view.options)?.value;
+    if bare.objects.len() != view.objects.len() + 1 {
+        return Err(ConvertError::invalid("recurrenceId"));
+    }
+    let edits = edits(&bare, view.objects.len(), wanted, budget, true)?;
+    Ok(calendar.apply(edits, &limits)?.value)
+}
+
+/// Retire de l'agenda une date sans sa série, et les fuseaux qu'elle seule nommait.
+pub(super) fn remove_instance(view: &EventView<'_>, index: usize) -> Result<Vec<Edit>> {
+    let component = view.objects.get(index).and_then(|one| one.trace.main.id);
+    let component = component.ok_or_else(|| ConvertError::invalid(""))?;
+    let mut plan = Plan::new(view.calendar, &view.options, "");
+    plan.remove_component(component);
+    let (_, unused) = plan.zones();
+    unused.into_iter().for_each(|id| plan.remove_component(id));
+    plan.finish()
 }
 
 pub(super) fn write_event(

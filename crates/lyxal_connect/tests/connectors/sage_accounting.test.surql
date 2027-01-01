@@ -63,7 +63,9 @@
         AND ($ask($input_next, { top: "2026-12-01T10:00:00Z", since: "2026-12-01T10:00:00Z", page: 1 })).query.updated_or_created_since = "2026-12-01T10:00:00Z"
         AND ($call($input_next, NONE, 101, [$row])).data.output.cursor IS NONE
         -- Ordre demandé non suivi : numéro de page, jamais un saut à la plus grande date
-        AND ($call($input_next, NONE, 101, [$row, object::extend($row, { id: "f2", updated_at: "2026-12-01T09:00:00Z" })])).data.next == { top: "2026-12-01T10:00:00Z", since: "2026-12-01T08:00:00Z", page: 2 }
+        AND ($call($input_next, NONE, 101, [$row, object::extend($row, { id: "f2", updated_at: "2026-12-01T09:00:00Z" })])).data.next == { top: "2026-12-01T10:00:00Z", since: "2026-12-01T08:00:00Z", page: 2, unordered: true }
+        -- Ordre demandé une fois ignoré : une page rangée par hasard ne fait pas repartir la lecture d'une date plus récente
+        AND ($call($input_next, { top: "2026-12-01T12:00:00Z", since: "2026-12-01T08:00:00Z", page: 2, unordered: true }, 400, [$row])).data.next == { top: "2026-12-01T12:00:00Z", since: "2026-12-01T08:00:00Z", page: 3, unordered: true }
         AND ($call($input_next, { page: 2, top: "2026-12-01T11:00:00Z" }, 101, [$row])).data.output.cursor = "2026-12-01T11:00:00Z"
         AND ($call($input_next, { page: 2 }, 101, [$row])).data.next IS NONE
         AND ($call($input_next, NONE, 0, [])).data == { output: { items: [], cursor: "2026-12-01T08:00:00Z" } }

@@ -19,22 +19,23 @@ DEFINE FUNCTION OVERWRITE fn::calendar_addresses($person: object) -> array {
 DEFINE FUNCTION OVERWRITE fn::calendar_schedule_context($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         person: { checks: [|$v: any| fn::calendar_person_check($v)], required: true },
-        calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)] },
+        calendar: { checks: [|$v: any| fn::calendar_place_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
     LET $person = fn::calendar_person({ person: $p.person });
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
-    IF $p.calendar IS NONE { RETURN fn::result_ok({ addresses: fn::calendar_addresses($person), timezone: NONE }); };
+    IF $p.calendar IS NONE { RETURN fn::result_ok({ addresses: fn::calendar_addresses($person), timezone: NONE, level: NONE }); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
     LET $owner = $found.collection.owner;
     RETURN fn::result_ok({
         addresses: IF $owner IS NONE { [] } ELSE { fn::calendar_addresses({ identity: $owner, tenant: $found.collection.tenant }) },
-        timezone: $found.collection.timezone
+        timezone: $found.collection.timezone,
+        level: $found.level
     });
-} COMMENT "Au nom de qui un agenda invite ({ person, calendar }) : { addresses (celles de son propriétaire), timezone } ; sans calendar : adresses de la personne elle-même. Session système";
+} COMMENT "Au nom de qui un agenda invite ({ person, calendar }) : { addresses (celles de son propriétaire), timezone, level (celui de la personne) } ; sans calendar : adresses de la personne elle-même. Session système";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_schedule_people($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -170,10 +171,11 @@ DEFINE FUNCTION OVERWRITE fn::calendar_write_check($v: any) -> object {
         ends_at: { checks: [|$x: any| fn::validation_datetime($x, NONE, NONE)], required: true },
         recurring: { checks: [|$x: any| fn::validation_boolean($x)], required: true },
         alarm: { checks: [|$x: any| fn::validation_boolean($x)], default: false },
+        facts: { checks: [|$x: any| fn::calendar_facts_check($x)], required: true },
         content: { checks: [|$x: any| fn::validation_bytes($x, 1, 1114112)], required: true },
         sealed_key: { checks: [|$x: any| fn::validation_required_string($x, 8, 1024), |$x: any| fn::validation_starts_with($x, ["enc:v2:"], true, false)], required: true }
     }, "reject");
-} COMMENT "Interne : contrôle d'un objet écrit par le worker ({ collection, seq (numéro lu ; absent : objet nouveau), answers, object, uid, component, size, starts_at, ends_at, recurring, alarm, content, sealed_key })";
+} COMMENT "Interne : contrôle d'un objet écrit par le worker ({ collection, seq (numéro lu ; absent : objet nouveau), answers, object, uid, component, size, starts_at, ends_at, recurring, alarm, facts, content, sealed_key })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_proposal_check($v: any) -> object {
     RETURN fn::validation_fields_execute($v, {

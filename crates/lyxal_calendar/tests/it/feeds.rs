@@ -5,7 +5,7 @@
 use crate::support::{bench, event, Bench};
 use lyxal_calendar::{
     models::{CalendarDatetime, FeedAuditParams, FeedListParams, FeedRevokeParams, PersonRef},
-    CalendarError, CalendarFeeds, CalendarStore, FeedRequest,
+    CalendarError, CalendarFeeds, CalendarStore, FeedRequest, NewFeed,
 };
 use lyxal_dav::webdav::DavMemory;
 use lyxal_surreal::ToSql;
@@ -74,7 +74,7 @@ async fn a_calendar_is_read_at_the_level_of_each_address() {
     let feeds = feeds(&bench);
     let mut texts = Vec::new();
     for level in ["busy", "details"] {
-        let (made, token) = feeds.create(request(level)).await.unwrap();
+        let NewFeed { feed: made, token } = feeds.create(request(level)).await.unwrap();
         assert_eq!((&*made.label, made.expires_at), ("Famille", None));
         let digest = CalendarFeeds::digest(token.expose_secret()).unwrap();
         let open = feeds.open(&digest).await.unwrap();
@@ -118,7 +118,7 @@ async fn an_address_cut_during_a_read_gives_nothing_more() {
     // Le premier parcours crée l'agenda principal
     jean.send("PROPFIND", "", &[("depth", "1")], "").await;
     let feeds = feeds(&bench);
-    let (made, token) = feeds.create(request("busy")).await.unwrap();
+    let NewFeed { feed: made, token } = feeds.create(request("busy")).await.unwrap();
     let digest = CalendarFeeds::digest(token.expose_secret()).unwrap();
     let before = feeds.open(&digest).await.unwrap();
     let text = event("a", "Dalle").replace("20270110", &tomorrow(&bench).await);
