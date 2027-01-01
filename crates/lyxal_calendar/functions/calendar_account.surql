@@ -215,25 +215,33 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_find($params: object) {
     LET $rows = (SELECT object AS id, IF name != NONE { object.collection } AS collection, IF name != NONE { $this } AS object
         FROM fn::calendar_objects_project($asked));
     IF !$p.content { RETURN fn::result_ok({ calendars: $collections, items: $rows }); };
-    -- Tailles relues avec les textes : au-delà de max_bytes, l'objet suivant est rendu sans le sien et clôt la réponse
-    LET $kept = IF $p.max_bytes != NONE {
-        array::fold($rows, { count: 0, bytes: 0 }, |$acc, $one| {
-            LET $bytes = $acc.bytes + ($one.object.size ?? 0) + ($one.object.announced ?? 0);
-            RETURN IF $bytes > $p.max_bytes { { count: $acc.count, bytes: $bytes } } ELSE { { count: $acc.count + 1, bytes: $bytes } };
-        }).count
-    } ELSE { array::len($rows) };
     LET $identity = $person.identity;
+    -- Ce que pèse chaque objet avec ses textes : au-delà de max_bytes, l'objet suivant est rendu sans le sien et clôt la réponse.
+    -- Un SELECT dans une fermeture lit toute la fiche : les valeurs de la personne ne sont lues que jusque-là, une à une, chacune
+    -- demandée par son propre paramètre ($parent dans un WHERE n'emploie aucun index). Leurs textes, pour les seuls objets gardés
+    LET $most = $p.max_bytes;
+    LET $sizes = (SELECT id, (object.size ?? 0) + (object.announced ?? 0) AS size, object != NONE AND collection NOT IN $own AS shared FROM $rows);
+    LET $fit = array::fold($sizes, { count: 0, bytes: 0, open: true, mine: [] }, |$acc, $one| {
+        IF !$acc.open { RETURN $acc; };
+        LET $id = $one.id;
+        LET $personal = IF $one.shared { (SELECT id, size FROM ONLY calendar_personal WITH INDEX calendar_personal_object WHERE object = $id AND identity = $identity LIMIT 1) } ELSE { NONE };
+        LET $bytes = $acc.bytes + $one.size + ($personal.size ?? 0);
+        IF $most != NONE AND $bytes > $most { RETURN object::extend($acc, { open: false }); };
+        RETURN { count: $acc.count + 1, bytes: $bytes, open: true, mine: IF $personal = NONE { $acc.mine } ELSE { array::append($acc.mine, [<string> $id, $personal.id]) } };
+    });
+    LET $kept = $fit.count;
+    LET $mine = object::from_entries($fit.mine);
     LET $read = (SELECT id, collection, object,
             IF object != NONE { type::record("calendar_body", record::id(id)).{ content, sealed_key } } AS body,
             IF object.announced > 0 AND collection IN $writable { type::record("calendar_announced", record::id(id)).{ content, sealed_key } } AS announced,
-            IF object != NONE AND collection NOT IN $own { (SELECT id, seq, content, sealed_key FROM ONLY calendar_personal WHERE object = $parent.id AND identity = $identity LIMIT 1) } AS personal
+            $mine[<string> id].{ id, seq, content, sealed_key } AS personal
         FROM array::slice($rows, 0, $kept));
     LET $items = array::concat(
         (SELECT id, collection, object, body.content AS content, body.sealed_key AS sealed_key, announced, personal FROM $read),
         (SELECT id, collection, object, true AS too_long FROM array::slice($rows, $kept, $kept + 1))
     );
     RETURN fn::result_ok({ calendars: $collections, items: $items });
-} COMMENT "Lit des objets par leur identifiant ({ objects (1 à 500), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { calendars : [{ id, level, epoch, addresses (avec les textes : celles du propriétaire de l'agenda d'un autre) }] (agendas lus), items : [{ id, collection, object, content, sealed_key, announced (version que les invités ont, si elle diffère et si la personne écrit dans l'agenda : { content, sealed_key }), personal (ses valeurs sur l'événement d'un autre : { id, seq, content, sealed_key }), too_long }] }, dans l'ordre demandé ; inconnu, interdit ou secret d'un autre : id seul ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Droit : écrire dans l'agenda de chacun, ou session système au nom de person ({ identity, tenant })";
+} COMMENT "Lit des objets par leur identifiant ({ objects (1 à 500), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout, valeurs de la personne comprises) }) : { calendars : [{ id, level, epoch, addresses (avec les textes : celles du propriétaire de l'agenda d'un autre) }] (agendas lus), items : [{ id, collection, object, content, sealed_key, announced (version que les invités ont, si elle diffère et si la personne écrit dans l'agenda : { content, sealed_key }), personal (ses valeurs sur l'événement d'un autre : { id, seq, content, sealed_key }), too_long }] }, dans l'ordre demandé ; inconnu, interdit ou secret d'un autre : id seul ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Droit : écrire dans l'agenda de chacun, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_objects_light($rows: array) -> array {
     -- Un seul SELECT pour la page : une fonction ou une fermeture par ligne coûte cinq fois plus

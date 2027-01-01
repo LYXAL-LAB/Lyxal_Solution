@@ -9,8 +9,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
+use lyxal_jmap::push::PushTypes;
 use lyxal_mail::changes::{ChangeHub, ChangeHubSettings, Feed};
-use lyxal_mail::jmap::push::{Follower, Person as Connected, PushEnd, PushEvent, PushTypes};
+use lyxal_mail::jmap::push::{Follower, Person as Connected, PushEnd, PushEvent};
 use lyxal_mail::login::LoginRefusal;
 use lyxal_surreal::SurrealPool;
 use serde_json::{json, Value};

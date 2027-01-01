@@ -99,11 +99,20 @@ pub(crate) struct CardFindParams {
 }
 
 /// Résultat de `fn::contacts_card_find` : autant de places que de fiches demandées, jusqu'à la
-/// première trop longue, dans l'ordre demandé. Ni `books`, ni l'`id` et le `book` de chaque place :
-/// la recherche les tient déjà de ses fiches légères.
+/// première trop longue, dans l'ordre demandé.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct CardTexts {
-    pub(crate) items: Vec<FoundCard>,
+    pub(crate) items: Vec<PlacedCard>,
+}
+
+/// Contact demandé par son identifiant ; sans `book`, inconnu ou interdit.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct PlacedCard {
+    pub(crate) book: Option<ContactsRecordId>,
+    pub(crate) content: Option<ContactsBytes>,
+    pub(crate) sealed_key: Option<String>,
+    /// Vrai si le texte aurait dépassé `max_bytes` ; dernier de la réponse.
+    pub(crate) too_long: Option<bool>,
 }
 
 /// Paramètres de `fn::contacts_card_scan`.
@@ -114,6 +123,8 @@ pub(crate) struct CardScanParams {
     pub(crate) uid: Option<String>,
     pub(crate) after: Option<ScanPlace>,
     pub(crate) limit: Option<i64>,
+    /// Octets en clair d'une page ; 2 Mio par défaut et au plus.
+    pub(crate) max_bytes: Option<i64>,
     pub(crate) person: Option<PersonRef>,
 }
 

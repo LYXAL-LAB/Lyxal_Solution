@@ -121,7 +121,7 @@ impl PatchObject {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::FromJson;
+    use crate::fields::FromJson;
     use serde_json::json;
 
     fn object(value: Value) -> Map<String, Value> {

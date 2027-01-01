@@ -427,7 +427,8 @@ impl CalendarSearch {
             false => u32::MAX,
         };
         let mut budget = Budget::new(self.limits.work, occurrences);
-        let mut own = None;
+        let (mut own, mut bytes) = (None, 0_usize);
+        let most = usize::try_from(self.limits.bytes).unwrap_or(usize::MAX);
         while !rest.is_empty() {
             let asked = rest.iter().take(TEXTS).map(|row| row.id.clone());
             let params = EventFindParams {
@@ -462,9 +463,22 @@ impl CalendarSearch {
                 };
                 let text = self.bodies.open(&search.tenant, &row.id, &content, &key);
                 let text = text.await.map_err(CalendarError::from)?;
+                let personal = match one.personal {
+                    Some(own) => {
+                        let (content, key) = (&own.content, &own.sealed_key);
+                        let opened = self.bodies.open(&search.tenant, &own.id, content, key);
+                        Some(opened.await.map_err(CalendarError::from)?)
+                    }
+                    None => None,
+                };
+                bytes += text.len() + personal.as_ref().map_or(0, Vec::len);
+                if bytes > most {
+                    return Err(SearchLimit::Bytes.into());
+                }
                 opened.push(Opened {
                     row,
                     text,
+                    personal,
                     reader: reader.clone(),
                 });
             }

@@ -3,8 +3,8 @@
 //! Serveur JMAP du courrier (RFC 8620, 8621, 9425 et 9661), sans HTTP : l'hôte remet le corps d'une
 //! requête et la session de base de la personne, et reçoit le corps de la réponse.
 //!
-//! * [`service`] : registre et exécution, neutres ;
-//! * [`MailJmap`] : méthodes du courrier, contenus à télécharger et fichiers téléversés.
+//! Registre et exécution : [`lyxal_jmap::service`]. Ici, [`MailJmap`] : méthodes du courrier,
+//! contenus à télécharger et fichiers téléversés.
 //!
 //! Écrit pour Lyxal depuis les RFC. Un seul contrôle du titulaire par requête
 //! ([`AccountGrant::check`], au nom de la personne) ; toutes les opérations suivantes passent par la
@@ -24,7 +24,6 @@ mod objects;
 pub mod push;
 mod query;
 mod read;
-pub mod service;
 mod set;
 mod sieve;
 mod state;
@@ -37,12 +36,13 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::CoreMethod;
-use lyxal_mail_proto::jmap::core::request::CoreLimits;
-use lyxal_mail_proto::jmap::core::session::Account;
-use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::method::CoreMethod;
+use lyxal_jmap::request::CoreLimits;
+use lyxal_jmap::service::{Call, Download, JmapScope, JmapService, Meter};
+use lyxal_jmap::session::{Account, CORE};
+use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::method::{
     MailCapability, MailMethod, SieveCapability, SieveServerCapability, SubmissionCapability, MAIL,
     QUOTA, SIEVE, SUBMISSION, VACATION_RESPONSE,
@@ -59,16 +59,15 @@ use crate::content::MailContent;
 use crate::delivery::AntivirusStage;
 use crate::grant::AccountGrant;
 use crate::ingest::MailIngest;
+use crate::login::MAILBOX_PERMISSION;
 use crate::models::MailRecordId;
 use crate::net::MemoryBudget;
 use crate::search::SearchIndex;
 use crate::store::MailStore;
 
-pub use blob::Download;
 use error::{method_error, unreadable};
 use metrics::SendingMetrics;
 use read::PreviewCache;
-use service::{Call, JmapScope, JmapService};
 pub use upload::UploadError;
 
 /// Cache d'aperçus d'un nœud, en octets (plan du lot 12, C4).
@@ -227,6 +226,10 @@ fn served(method: &str, filters: bool) -> Option<MailMethod> {
 
 #[async_trait]
 impl JmapService for MailJmap {
+    fn permission(&self) -> &'static str {
+        MAILBOX_PERMISSION
+    }
+
     fn capabilities(&self) -> BTreeMap<&'static str, Value> {
         let mut capabilities = BTreeMap::from([
             (MAIL, json!({})),
@@ -245,13 +248,21 @@ impl JmapService for MailJmap {
     }
 
     fn method_capability(&self, method: &str) -> Option<&'static str> {
+        // Les fichiers téléversés sont au courrier
+        if CoreMethod::parse(method) == Some(CoreMethod::BlobCopy) {
+            return Some(CORE);
+        }
         served(method, self.0.filters).map(MailMethod::capability)
     }
 
-    async fn open(&self, user: SurrealPool) -> Result<Option<Box<dyn JmapScope>>, MethodError> {
+    async fn open(&self, user: SurrealPool) -> Result<Vec<Box<dyn JmapScope>>, MethodError> {
         let opened = self.grant(user.clone()).await?;
         Ok(opened
-            .map(|(id, grant)| -> Box<dyn JmapScope> { Box::new(self.scope(user, id, grant)) }))
+            .into_iter()
+            .map(|(id, grant)| -> Box<dyn JmapScope> {
+                Box::new(self.scope(user.clone(), id, grant))
+            })
+            .collect())
     }
 }
 
@@ -364,6 +375,14 @@ impl JmapScope for MailScope {
             Some(MailMethod::SieveScriptValidate) => self.sieve_validate(arguments, call).await,
             None => Err(MethodErrorKind::UnknownMethod.into()),
         }
+    }
+
+    async fn download(
+        &self,
+        blob: &Id,
+        meter: &mut Meter,
+    ) -> Result<Option<Download>, MethodError> {
+        self.open_download(blob, meter).await
     }
 }
 

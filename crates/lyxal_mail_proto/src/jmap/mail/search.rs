@@ -13,11 +13,11 @@ use serde_json::{Map, Value};
 
 use super::email::flag_of;
 use crate::imap::Flag;
-use crate::jmap::core::error::{MethodError, MethodErrorKind};
-use crate::jmap::core::fields::Fields;
-use crate::jmap::core::filter::{Filter, FilterOperator, FilterStep};
-use crate::jmap::core::method::Sort;
-use crate::jmap::core::types::{Id, UtcDate};
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::filter::{Filter, FilterOperator, FilterStep};
+use lyxal_jmap::method::Sort;
+use lyxal_jmap::types::{Id, UtcDate};
 
 /// Nœuds d'un programme au plus.
 pub const MAX_STEPS: usize = 1_000;
@@ -420,7 +420,7 @@ impl EmailSort {
         "hasKeyword",
     ];
 
-    /// Lit une clé, pour [`crate::jmap::core::method::read_sort`].
+    /// Lit une clé, pour [`lyxal_jmap::method::read_sort`].
     pub fn read(property: &str, fields: &mut Fields) -> Option<Self> {
         Some(match property {
             "receivedAt" => Self::ReceivedAt,
@@ -453,8 +453,8 @@ pub fn collapse_threads(fields: &mut Fields) -> bool {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::FromJson;
-    use crate::jmap::core::method::{read_sort, Comparator};
+    use lyxal_jmap::fields::FromJson;
+    use lyxal_jmap::method::{read_sort, Comparator};
     use serde_json::json;
     use SearchStep::{All, And, Keyword, Not, Or};
 

@@ -3,13 +3,11 @@
 //! `VacationResponse/get` et `/set` (RFC 8621 §8) : la réponse d'absence du compte, un seul objet.
 //! Aucun script n'est lu ni écrit ici.
 
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, SetError};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::{
-    select_properties, GetArguments, SetArguments, SetResponse,
-};
-use lyxal_mail_proto::jmap::core::patch::PatchObject;
-use lyxal_mail_proto::jmap::core::types::{Id, IdRef, UtcDate};
+use lyxal_jmap::error::{MethodError, MethodErrorKind, SetError};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::method::{select_properties, GetArguments, SetArguments, SetResponse};
+use lyxal_jmap::patch::PatchObject;
+use lyxal_jmap::types::{Id, IdRef, UtcDate};
 use lyxal_mail_proto::jmap::mail::vacation::{VacationResponse, SINGLETON_ID};
 use lyxal_surreal::ToSql;
 use serde::Serialize;
@@ -17,10 +15,10 @@ use serde_json::Value;
 use time::OffsetDateTime;
 
 use super::filter::date;
-use super::service::Call;
 use super::set::{self, try_later, Failure, Writer, Written};
 use super::{id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{MailDatetime, SyncPoint, VacationGetParams, VacationSetParams};
+use lyxal_jmap::service::Call;
 
 /// Écritures étrangères passées entre la lecture et l'écriture, au plus.
 const MAX_ATTEMPTS: usize = 4;

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Campagne de fuzzing d'un crate de formats du courrier et des agendas : toutes ses cibles, quatre à
 # la fois. Outillage épinglé, installé s'il manque. Graines : fichiers d'essai du crate, en lecture.
-# Usage : scripts/ci/groupware_fuzz.sh <lyxal_dav|lyxal_mail_proto> [secondes par cible, défaut 30]
+# Usage : scripts/ci/groupware_fuzz.sh <lyxal_dav|lyxal_jmap|lyxal_mail_proto> [secondes par cible, défaut 30]
 set -euo pipefail
 
 # Outillage épinglé (mêmes versions que scripts/ci/crypto_fuzz.sh).
@@ -9,9 +9,9 @@ NIGHTLY="nightly-2026-10-20"
 CARGO_FUZZ_VERSION="0.13.2"
 
 case "${1:-}" in
-    lyxal_dav | lyxal_mail_proto) ;;
+    lyxal_dav | lyxal_jmap | lyxal_mail_proto) ;;
     *)
-        echo "Usage : $0 <lyxal_dav|lyxal_mail_proto> [secondes par cible]" >&2
+        echo "Usage : $0 <lyxal_dav|lyxal_jmap|lyxal_mail_proto> [secondes par cible]" >&2
         exit 2
         ;;
 esac

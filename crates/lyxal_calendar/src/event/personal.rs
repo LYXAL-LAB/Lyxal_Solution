@@ -22,11 +22,11 @@ const MAX_BYTES: usize = 64 * 1024;
 
 /// Ces propriétés d'un événement, et ce que des dates en disent autrement.
 #[derive(Debug, Clone, Default, PartialEq)]
-pub(super) struct Personal {
+pub(crate) struct Personal {
     /// Sur l'événement ou sur la série.
     pub(super) base: Object,
-    /// Patchs, par date d'origine.
-    pub(super) dates: Object,
+    /// Patchs, par date d'origine ; valeurs entières d'une date reçue sans sa série.
+    pub(crate) dates: Object,
     /// Dernier changement.
     pub(super) updated: Option<String>,
 }
@@ -38,7 +38,7 @@ pub(super) fn is_personal(path: &str) -> bool {
 
 impl Personal {
     /// Texte rangé. Illisible : `None`.
-    pub(super) fn parse(text: &[u8]) -> Option<Self> {
+    pub(crate) fn parse(text: &[u8]) -> Option<Self> {
         let Ok(Value::Object(mut base)) = serde_json::from_slice(text) else {
             return None;
         };
@@ -113,7 +113,7 @@ impl Personal {
         }
     }
 
-    /// Valeurs d'une occurrence, entières.
+    /// Valeurs d'une occurrence, ou d'une date reçue sans sa série, entières.
     pub(super) fn at(&self, key: RecurrenceKey) -> Object {
         let mut own = self.base.clone();
         if let Some(patch) = self.dates.get(&key.local()).and_then(Value::as_object) {

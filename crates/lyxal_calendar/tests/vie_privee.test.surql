@@ -229,10 +229,13 @@ fn::calendar_object_scan({ calendars: [passe:x.a] }).error.code == "CALENDAR_NOT
     LET $twin = fn::essai_note("ouvert", "marie2", $marie);
     LET $read = fn::calendar_object_find({ objects: [calendar_object:ouvert], content: true, person: $marie.person }).data.items[0];
     LET $owner = fn::calendar_object_find({ objects: [calendar_object:ouvert], content: true, person: fn::essai_qui("jean", "alpha") }).data.items[0];
+    -- Ses 70 octets comptent avec ceux du texte
+    LET $bounded = |$who: object, $bytes: int| fn::calendar_object_find({ objects: [calendar_object:ouvert], content: true, max_bytes: calendar_object:ouvert.size + $bytes, person: $who }).data.items[0].too_long;
+    LET $cut = [$bounded($marie.person, 69), $bounded($marie.person, 70), $bounded(fn::essai_qui("jean", "alpha"), 0)];
     RETURN $first.data == { personal: calendar_personal:marie1, seq: 1 } AND $same.data.seq == 2 AND $late.error.code == "CALENDAR_CHANGED" AND $twin.error.code == "CALENDAR_CHANGED"
         AND fn::essai_volume("marie") == { personal_seq: 2, personal_size: 70 } AND $read.personal == { id: calendar_personal:marie1, seq: 2, content: <bytes> "couleur", sealed_key: "enc:v2:cle-a:QUJD" } AND $owner.personal IS NONE
         -- L'événement n'a pas bougé, ni le volume de son propriétaire
-        AND passe:x.a.seq == $start AND fn::calendar_volume(auth_organization:alpha, auth_identity:marie) == 70;
+        AND passe:x.a.seq == $start AND fn::calendar_volume(auth_organization:alpha, auth_identity:marie) == 70 AND $cut == [true, NONE, NONE];
 };
 
 -- test: refusées : au propriétaire, sur un événement privé ou secret, dans une autre organisation, à un étranger
@@ -538,4 +541,22 @@ UPDATE calendar_access SET level = "write" WHERE in = auth_identity:paul;
     LET $one = [record::exists(calendar_personal:lise1), fn::essai_volume("lise").personal_size];
     UPDATE passe:x.c SET state = "deleting";
     RETURN $put == [true, true] AND $one == [false, 50] AND !record::exists(calendar_personal:lise2) AND fn::essai_volume("lise").personal_size == 0;
+};
+
+-- test: page coupée : les valeurs des objets qu'elle ne rend pas ne sont pas lues
+{
+    CREATE auth_identity:nina CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "nina@lyxal.test", name: { first: "Nina", last: "Martin" } } };
+    RELATE auth_identity:nina->auth_member_of->auth_organization:alpha;
+    RELATE auth_identity:nina->calendar_access->(passe:x.b) CONTENT { tenant: auth_organization:alpha, level: "read", name: "B de Jean" };
+    LET $nina = { person: fn::essai_qui("nina", "alpha") };
+    LET $jean = { person: fn::essai_qui("jean", "alpha") };
+    LET $put = [fn::essai_put("b", "lu", {}, $jean).ok, fn::essai_put("b", "coupe", {}, $jean).ok, fn::essai_put("b", "loin", {}, $jean).ok,
+        fn::essai_note("lu", "lu", $nina).ok, fn::essai_note("coupe", "coupe", $nina).ok, fn::essai_note("loin", "loin", $nina).ok];
+    LET $read = |$bytes: int| fn::calendar_object_find({ objects: [calendar_object:lu, calendar_object:coupe, calendar_object:loin], content: true, max_bytes: $bytes, person: $nina.person }).data.items;
+    LET $whole = $read(450);
+    -- Lire la dernière valeur est désormais une panne
+    DEFINE FIELD OVERWRITE content ON TABLE calendar_personal TYPE any COMPUTED { IF object = calendar_object:loin { THROW "valeur lue" }; RETURN <bytes> "couleur"; };
+    LET $cut = $read(299);
+    RETURN $put.all(|$one| $one) AND array::len($whole) == 3 AND $whole.all(|$one| $one.personal.content == <bytes> "couleur")
+        AND array::len($cut) == 2 AND $cut[0].personal.id == calendar_personal:lu AND $cut[1].too_long;
 };

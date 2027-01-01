@@ -1992,8 +1992,9 @@ Recherche et écriture : sections suivantes. Une autre méthode répond `unknown
 | `fn::mail_email_get` | `{ account, ids? (500 au plus), parts? (envelope, structure, content) }` → `{ emails, missing, more, state }` |
 | `fn::mail_thread_get` | `{ account, threads? (500 au plus), max_emails? }` → `{ threads: [{ id, emails }], missing, more, total, state }` ; les messages sont comptés dans `mail_thread` avant d'être lus, pour réserver leur mémoire |
 
-**Rust.** `MailJmap` (méthodes du courrier, `download`) s'inscrit dans `jmap::service::JmapServer`, qui
-exécute une requête sans rien savoir du courrier et servira aussi aux agendas et aux contacts (lot 20).
+**Rust.** `MailJmap` (méthodes et contenus du courrier) s'inscrit dans
+[`lyxal_jmap::service::JmapServer`](../lyxal_jmap/README.md), qui exécute une requête sans rien savoir du
+courrier.
 
 **Mesures** (`jmap_measures` de l'hôte, 30 décembre 2026 : client en HTTPS sur une connexion gardée,
 hôte non optimisé, serveur SurrealDB 3.3.4 en mémoire, machine de 4 cœurs partagée avec d'autres
@@ -3937,7 +3938,7 @@ retiré de la copie transférée).
 | `ConnectionLimiter`, `InFlight` | Plafond de connexions simultanées d'une écoute ; place rendue à la libération (porté de Stalwart) |
 | `IpRateLimiter`, `WindowLimit` | Limites par réseau à fenêtres fixes, trois niveaux (IPv4 `/32`, `/26`, `/21` ; IPv6 `/64`, `/48`, `/32`) ; fenêtre sans fin pour les connexions ouvertes ; nombre de réseaux suivis borné (transposé de Mox) |
 | `AccountLimits`, `AccountGuard` | Limites par compte et par nœud, communes à IMAP, POP3, ManageSieve et DAV : opérations simultanées et rythme par minute. Le compte reste suivi une fenêtre après sa dernière connexion, puis est purgé ; 100 000 comptes au plus |
-| `MemoryBudget`, `MemoryReservation`, `MemoryClass` | Budget mémoire du processus en deux classes (messages reçus : réception SMTP, dépôt, `APPEND` ; lecture), plancher d'un quart par classe, réservations par pas de 64 Kio rendues à la libération, portée annulable ; la somme réservée ne dépasse jamais le budget (porté de Stalwart) |
+| `MemoryBudget`, `MemoryReservation`, `MemoryClass` | Réexportés de `lyxal_jmap::memory` : budget mémoire du processus en deux classes (messages reçus : réception SMTP, dépôt, `APPEND` ; lecture), plancher d'un quart par classe, réservations par pas de 64 Kio rendues à la libération, portée annulable ; la somme réservée ne dépasse jamais le budget (porté de Stalwart) |
 | `refusal_line`, `RefusalReason` | Ligne de refus poli par protocole (`421` SMTP, `* BYE` IMAP, `-ERR` POP3, `BYE` ManageSieve), sans donnée du client |
 
 Dépendances du module `net` : `tokio`, `tokio-util`, `async-trait`, `thiserror` ; aucun crate

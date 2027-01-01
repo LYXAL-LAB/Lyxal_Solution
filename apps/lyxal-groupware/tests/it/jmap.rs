@@ -234,7 +234,7 @@ pub(crate) struct Delivered {
 
 /// Logiciel d'une personne ; une connexion par requête.
 pub(crate) struct Client<'a> {
-    host: &'a Host,
+    pub(crate) host: &'a Host,
     pub(crate) headers: String,
 }
 
@@ -322,6 +322,7 @@ fn the_jmap_section_is_validated_and_published() {
     );
     let published = on.dns_publish(&[]).expect("publication").jmap;
     assert_eq!(published.expect("découverte").host, HOST);
+    assert!(!on.jmap.contacts);
     let off = try_config(&toml("jmap_off", "")).expect("valide");
     assert!(!off.jmap.enabled);
     assert!(off.dns_publish(&[]).expect("publication").jmap.is_none());

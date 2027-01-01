@@ -6,8 +6,9 @@
 use std::sync::Arc;
 
 use bytes::Bytes;
+use lyxal_jmap::request::CoreLimits;
+use lyxal_jmap::service::{JmapServer, JmapSession, JmapUrls, Meter};
 use lyxal_mail::content::MailContent;
-use lyxal_mail::jmap::service::{CoreLimits, JmapServer, JmapSession, JmapUrls, Meter};
 use lyxal_mail::jmap::{MailJmap, MailParts, UploadError};
 use lyxal_mail::net::{MemoryBudget, MemoryClass};
 use lyxal_surreal::SurrealPool;
@@ -157,9 +158,14 @@ impl Jmap {
     pub async fn text(&self, blob: &Value) -> Option<String> {
         let meter = Meter::new(self.budget.reservation(MemoryClass::Read, 32 << 20));
         let blob = blob.as_str().unwrap();
+        let session = self
+            .server
+            .open(self.user.clone())
+            .await
+            .expect("ouverture");
         let download = self
-            .mail
-            .download(self.user.clone(), &self.account, blob, meter)
+            .server
+            .download(&session, &self.account, blob, meter)
             .await
             .expect("téléchargement")?;
         let chunks: Vec<_> = futures::TryStreamExt::try_collect(download.content)

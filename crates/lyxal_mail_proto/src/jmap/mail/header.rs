@@ -11,9 +11,9 @@ use time::OffsetDateTime;
 use unicode_normalization::{is_nfc, UnicodeNormalization};
 
 use super::address::{addresses, grouped_addresses, is_one_line, EmailAddress, EmailAddressGroup};
-use crate::jmap::core::fields::FromJson;
-use crate::jmap::core::types::Date;
 use crate::mime::{identifiers, parse_addresses, to_offset_date_time};
+use lyxal_jmap::fields::FromJson;
+use lyxal_jmap::types::Date;
 
 /// Longueur d'une ligne écrite au plus, en octets (RFC 5322 §2.1.1).
 const MAX_LINE_BYTES: usize = 998;

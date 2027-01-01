@@ -6,9 +6,9 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use lyxal_mail_proto::jmap::core::json::{parse_json, JsonLimits};
-use lyxal_mail_proto::jmap::core::pointer::{resolve_references, Pointer, MAX_REFERENCE_ITEMS};
-use lyxal_mail_proto::jmap::core::request::Invocation;
+use lyxal_jmap::json::{parse_json, JsonLimits};
+use lyxal_jmap::pointer::{resolve_references, Pointer, MAX_REFERENCE_ITEMS};
+use lyxal_jmap::request::Invocation;
 use serde_json::{json, Value};
 
 fuzz_target!(|data: &[u8]| {

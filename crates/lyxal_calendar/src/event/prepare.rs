@@ -7,6 +7,7 @@
 
 use super::{
     personal::{is_personal, Personal, OVERRIDES},
+    seen::{known, said_at, seen, Target},
     Change, EventChange, EventError,
 };
 use crate::view::Reader;
@@ -96,15 +97,6 @@ pub(super) struct Applied {
     pub(super) empty: bool,
 }
 
-/// Où est ce que désigne un identifiant.
-#[derive(Clone, Copy, PartialEq)]
-enum Target {
-    /// Tout un objet : événement, série, ou date reçue sans sa série.
-    Whole(usize),
-    /// Une date d'une série.
-    Date(usize, RecurrenceKey),
-}
-
 struct Opened<'a> {
     view: EventView<'a>,
     zones: ZoneResolver<'a>,
@@ -146,19 +138,13 @@ impl<'a> Opened<'a> {
         }
     }
 
-    /// Dates de `keys` que la série a sans qu'une exception les dise.
     fn known(
         &self,
         rank: usize,
         keys: &[RecurrenceKey],
         budget: &mut Budget,
     ) -> Result<Vec<RecurrenceKey>> {
-        if keys.is_empty() {
-            return Ok(Vec::new());
-        }
-        let found = self.view.occurrences_at(rank, keys, &self.zones, budget)?;
-        let found = keys.iter().zip(found).filter(|(_, one)| one.is_some());
-        Ok(found.map(|(key, _)| *key).collect())
+        Ok(known(&self.view, &self.zones, (rank, keys), budget)?)
     }
 
     /// Ce que la personne voit de `full` ; `None` : rien.
@@ -170,34 +156,9 @@ impl<'a> Opened<'a> {
         setting: &Setting,
         budget: &mut Budget,
     ) -> Result<Option<Object>> {
-        let reader = &setting.reader;
-        let Some(seen) = reader.see(full, budget)? else {
-            return Ok(None);
-        };
-        let mut seen = seen.into_owned();
-        if reader.is_owner() {
-            return Ok(Some(seen));
-        }
-        match target {
-            Target::Date(_, key) => {
-                let own = Personal {
-                    base: personal.at(key),
-                    updated: personal.updated.clone(),
-                    ..Personal::default()
-                };
-                own.join(&mut seen, |_| false);
-            }
-            Target::Whole(rank) => {
-                let keys = personal.dates.keys();
-                let keys: Vec<_> = keys
-                    .filter(|key| said_at(&seen, key).is_none())
-                    .filter_map(|key| RecurrenceKey::from_local(key))
-                    .collect();
-                let known = self.known(rank, &keys, budget)?;
-                personal.join(&mut seen, |key| known.contains(&key));
-            }
-        }
-        Ok(Some(seen))
+        let person = (&setting.reader, personal);
+        let seen = seen(&self.view, &self.zones, (target, full), person, budget);
+        Ok(seen?)
     }
 }
 
@@ -377,6 +338,8 @@ impl Applied {
         let Target::Whole(rank) = target else {
             return Err(EventError::NotFound);
         };
+        let object = opened.view.objects().get(rank);
+        let instance = object.and_then(|object| object.instance());
         let patch = match change {
             Change::Patch(patch) => patch,
             Change::Destroy => {
@@ -388,6 +351,11 @@ impl Applied {
                 if !self.empty {
                     let edits = opened.view.remove_instance(rank)?;
                     self.edit(edits)?;
+                    let own = instance.and_then(|key| {
+                        let dates = &mut self.kept.personal.dates;
+                        dates.remove(&key.local())
+                    });
+                    self.personal |= own.is_some();
                 }
                 return Ok(());
             }
@@ -415,7 +383,11 @@ impl Applied {
             self.settle_dates(opened, rank, (&seen, &mut split), budget)?;
         }
         if split.is_personal {
-            self.kept.personal = split.personal;
+            match instance {
+                // Les autres dates reçues sans leur série ont les leurs
+                Some(key) => self.kept.personal.set_at(key, &split.personal.base),
+                None => self.kept.personal = split.personal,
+            }
             self.personal = true;
         }
         if !split.is_common {
@@ -741,11 +713,6 @@ fn privacy(event: &Object) -> &str {
         .get("privacy")
         .and_then(Value::as_str)
         .unwrap_or("public")
-}
-
-/// Exception que dit une série à cette date.
-fn said_at<'o>(series: &'o Object, key: &str) -> Option<&'o Value> {
-    series.get(OVERRIDES)?.get(key)
 }
 
 /// Rappel vu, ou repoussé : c'est la série qui le retient, jamais une exception de plus (§6.2 et

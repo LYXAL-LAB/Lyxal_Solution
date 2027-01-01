@@ -55,6 +55,12 @@ const VCARD_PROPERTIES: [&str; 3] = ["vCardProps", "vCardParams", "vCardName"];
 /// Conversions d'une carte avant de pouvoir l'éditer ligne à ligne.
 const REWRITES: usize = 3;
 
+/// Un client peut-il demander cette propriété d'une carte ? Celles de la norme, ou celle d'un
+/// éditeur, dont le nom commence par son domaine (`exemple.fr:service`).
+pub fn is_card_property(name: &str) -> bool {
+    name == "@type" || validate::CARD.field(name).is_some() || name.contains(':')
+}
+
 /// Bornes d'un texte à modifier ou produit.
 fn text_limits() -> Limits {
     Limits::default()

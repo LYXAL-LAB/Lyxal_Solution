@@ -11,15 +11,15 @@
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
-use lyxal_mail_proto::imap::Flag;
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::filter::Filter;
-use lyxal_mail_proto::jmap::core::method::{
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::filter::Filter;
+use lyxal_jmap::method::{
     read_sort, AddedItem, Comparator, QueryArguments, QueryChangesArguments, QueryChangesResponse,
     QueryResponse, Sort,
 };
-use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_jmap::types::Id;
+use lyxal_mail_proto::imap::Flag;
 use lyxal_mail_proto::jmap::mail::mailbox::{Mailbox, MailboxCondition, MailboxSort, MailboxTree};
 use lyxal_mail_proto::jmap::mail::search::{
     collapse_threads, EmailSort, SearchProgram, SearchStep,
@@ -29,12 +29,12 @@ use serde_json::Value;
 
 use super::filter::{translate, Selection, Translated};
 use super::objects::{count, ids, mailbox};
-use super::service::Meter;
 use super::{id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{
     EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, FoundEmail, MailDatetime,
     SearchNode, SyncPoint,
 };
+use lyxal_jmap::service::Meter;
 
 /// Messages lus par recherche au plus.
 const MAX_SCANNED: u64 = 200_000;
@@ -754,7 +754,7 @@ mod tests {
     #![allow(clippy::unwrap_used)]
 
     use super::*;
-    use lyxal_mail_proto::jmap::core::fields::FromJson;
+    use lyxal_jmap::fields::FromJson;
     use lyxal_mail_proto::jmap::mail::mailbox::MailboxRights;
     use serde_json::json;
 

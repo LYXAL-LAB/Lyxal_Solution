@@ -1,29 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Requêtes JMAP et messages WebSocket quelconques : aucun arrêt, une requête lue se réécrit et se
-//! relit à l'identique, un identifiant de blob lu s'écrit comme il a été reçu.
+//! relit à l'identique.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::{GetArguments, QueryArguments, SetArguments};
-use lyxal_mail_proto::jmap::core::request::{CoreLimits, Request, Response};
-use lyxal_mail_proto::jmap::core::types::Id;
-use lyxal_mail_proto::jmap::core::websocket::ClientMessage;
-use lyxal_mail_proto::jmap::mail::blob::BlobRef;
-use lyxal_mail_proto::jmap::mail::email::{BodyArguments, ImportArguments, ParseArguments};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::method::{GetArguments, QueryArguments, SetArguments};
+use lyxal_jmap::request::{CoreLimits, Request, Response};
+use lyxal_jmap::websocket::ClientMessage;
 use serde_json::{json, Value};
 
 const CAPABILITIES: [&str; 2] = ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:mail"];
 
 fuzz_target!(|text: &[u8]| {
     let limits = CoreLimits::default();
-    if let Some(id) = std::str::from_utf8(text).ok().and_then(Id::new) {
-        if let Some(blob) = BlobRef::parse(&id) {
-            assert_eq!(blob.id(), Some(id));
-        }
-    }
     if let Err(error) = ClientMessage::parse(text, &limits, &CAPABILITIES) {
         serde_json::to_vec(&error).unwrap();
     }
@@ -36,9 +28,6 @@ fuzz_target!(|text: &[u8]| {
         let _ = GetArguments::read(&mut fields(), &limits);
         let _ = SetArguments::read(&mut fields(), &limits);
         let _ = QueryArguments::read(&mut fields()).page(&[], 10);
-        let _ = BodyArguments::read(&mut fields());
-        let _ = ParseArguments::read(&mut fields(), &limits);
-        let _ = ImportArguments::read(&mut fields(), &limits);
     }
     let response = Response {
         method_responses: request.method_calls.clone(),
