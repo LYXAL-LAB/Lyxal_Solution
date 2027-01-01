@@ -6432,6 +6432,64 @@ pour `posthog` et `clickup`.
 **À confirmer aux essais réels** : `clickup`, le commentaire de repère n'est pas rendu de nouveau par la page suivante (sinon la dernière
 page finirait en erreur) ; `monday`, une page au-delà de la dernière est vide.
 
+### 17.63. Lot P13 : Avis Vérifiés, Partoo, Trustpilot, Mention, Buffer et Pinterest (fait)
+
+**But.** Six connecteurs d'avis clients, de présence locale et de réseaux sociaux, dont trois services français. Aucune table, aucun code
+d'erreur, aucune dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto`, ni le code Rust d'exécution ne changent. Aucun compte créé,
+aucune API appelée avec des identifiants.
+
+| Connecteur | Source | Authentification | Repris | Laissé de côté |
+| :--- | :--- | :--- | :--- | :--- |
+| `avis_verifies` | OpenAPI 3.1 de Skeepers | `oauth2_client_credentials` | avis et notes de produits et de marque, demande d'avis | rien |
+| `partoo` | OpenAPI de l'éditeur | clé `x-apikey`, environnement choisi | établissements, présence, avis, messages, enquêtes, comptes | clés d'API, jetons de connexion, webhooks, code de vérification Google, opérations dépréciées, mot de passe d'un utilisateur |
+| `trustpilot` | référence en pages | clé et secret, ou clé seule | avis, réponses, invitations, établissements, consommateurs | « Data Solutions » (autre produit), accord par code, webhooks (signature non documentée) |
+| `mention` | référence en pages, version 1.21 | jeton, ou code | compte, alertes, mentions, tâches, statistiques | création et suppression de compte, flux continu |
+| `buffer` | référence GraphQL en Markdown | clé d'API, ou code avec PKCE | publications, idées, contenus, étiquettes, notes, commentaires | téléversement, lectures `configuration` et `instagramAudioPreview` |
+| `pinterest` | OpenAPI v5 de l'éditeur | code ; environnement choisi | compte, tableaux, épingles, tendances, catalogues, publicité en lecture | écritures publicitaires (dépense), rapports différés à jeton, téléversement signé, code de vérification d'un site |
+
+**Déclencheurs.** `partoo` : webhook saisi, signé en Ed25519 ; la clé publique de l'éditeur est saisie comme secret et vérifiée par le schéma
+`ed25519` existant. Interrogation : `avis_verifies`, `partoo`, `trustpilot`, `mention`, `buffer`. La relecture part du curseur, le premier
+passage ne signale rien. `mention` garde le plus grand numéro vu ; une page pleine qui ne monte pas finit en `CONNECT_RESPONSE_INVALID`.
+`pinterest` n'en a pas : ordre non documenté, aucun filtre par date.
+
+**Projets ouverts lus** (faits et comportements seulement ; code écrit par nous).
+
+| Projet | Ce qu'il montre | Chez nous |
+| :--- | :--- | :--- |
+| Airbyte, `source-trustpilot` et `source-mention` | adresses, moyens, pages | confirme la clé jointe au jeton et la suite `_links.more.href` |
+| Airbyte, `source-pinterest` | attente lue dans `X-RateLimit-Reset` ; « Retry after » lu dans un refus 400 ; 409 des groupes de produits ignoré | attente déclarée (`rate_limit.wait`) ; les deux autres restent des refus visibles |
+| Activepieces, `pinterest` et `buffer` | déclencheurs par relecture de toute la liste | non repris : coût et ordre non garantis |
+| n8n | aucun nœud pour ces services dans la liste relevée | — |
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_iso8601` et
+`fn::validation_required_string` dans les fonctions propres. Aucune fonction manquante connue.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Bilan.** 433 opérations : `avis_verifies` 8, `partoo` 142, `trustpilot` 77, `mention` 35, `buffer` 74, `pinterest` 97. Chacune a son cas
+enregistré. Six fiches d'essais réels ajoutées (C26, C27, F35 à F38).
+
+**Descriptions tierces.** Aucune n'est versée au dépôt. Pour les reconstruire, relire les pages publiques, préparer comme ci-dessous, puis
+lancer `generate.py`. Une page modifiée depuis donne des écarts à relire dans `coverage.md`.
+
+| Connecteur | Pages publiques | Préparation avant `generate.py` |
+| :--- | :--- | :--- |
+| `avis_verifies` | `developers.skeepers.io`, fichier `verified-reviews-api.yaml` | un paramètre par opérateur de date ; réponse XML écartée |
+| `partoo` | `developers.partoo.co/assets/openapi/openapi-bundled.yaml` | clés, jetons, webhooks et opérations dépréciées écartés ; listes à virgules déclarées ; format `date-time` |
+| `trustpilot` | `developers.trustpilot.com`, pages de référence | tables des paramètres lues page à page ; types des réponses tirés des exemples |
+| `mention` | `dev.mention.com/current/`, pages de référence | description écrite page à page |
+| `buffer` | `developers.buffer.com/reference.md` | types et opérations du Markdown écrits en schéma SDL |
+| `pinterest` | `pinterest/api-description`, `v5/openapi.yaml` (5.32.0) | sécurités réduites au parcours par code ; formes d'un flux de produits réunies, sans `credentials` |
+
+Points non confirmés et décisions à valider : `README.md`, « Connecteurs du lot P13 ».
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

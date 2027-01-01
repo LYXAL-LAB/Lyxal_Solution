@@ -16,7 +16,7 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 191 services extérieurs (les « connecteurs »). Pour
+**Ce qu'il y a à faire.** Lyxal sait parler à 197 services extérieurs (les « connecteurs »). Pour
 vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 25 n'en demandent pas.
 
 **L'ordre.**
@@ -67,11 +67,11 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | :--- | :--- | :-: |
 | A — rien à créer | Claude seul | 25 |
 | B — compte gratuit, simple clé | apprenti | 40 |
-| C — compte gratuit, application à déclarer | apprenti | 26 |
+| C — compte gratuit, application à déclarer | apprenti | 28 |
 | D — bac à sable ou compte développeur | apprenti | 26 |
 | E — essai limité ⏳ | apprenti, sur ordre | 40 |
-| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 34 |
-| **Total** | | **191** |
+| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 38 |
+| **Total** | | **197** |
 
 En plus : **84 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
@@ -517,7 +517,7 @@ est exigée, s'arrêter et le noter. Les noms des boutons peuvent différer : no
 4. Ne rien envoyer soi-même. Ne pas lancer de recherche de numéro : elle est facturée.
 5. Vérifier : deux valeurs dans le coffre, la réponse à la question du point 3 notée.
 
-### 7.C Compte gratuit et application à déclarer (26)
+### 7.C Compte gratuit et application à déclarer (28)
 
 Une étape de plus : déclarer une application avec l'adresse de retour (§4). Ne jamais la publier ni la
 soumettre à validation : le mode « test », « brouillon » ou « privé » suffit. Quand une ligne cite un
@@ -550,6 +550,8 @@ jeton **et** une application, créer les deux.
 | C23 | **GitLab** `gitlab` | Un compte [GitLab](https://gitlab.com/users/sign_up), un jeton personnel et une application. Pas à pas ci-dessous | adresse `https://gitlab.com` ; `Personal access token` ; `Application ID`, `Secret` ; secret du webhook | `api` ; adresse de retour | 1 projet privé, 3 tickets, 1 branche, 1 demande de fusion | oui : adresse à coller chez le service | gratuit, sans carte (5 personnes) | ✔ 30/12/2026 |
 | C24 | **Miro** `miro` | Un compte [Miro](https://miro.com/signup/), une équipe de développement et une application. Pas à pas ci-dessous | `Client ID`, `Client secret` ; `Access token` ; numéro de l'équipe | `boards:read`, `boards:write` ; adresse de retour | 2 tableaux, 3 notes, 1 étiquette | non : Lyxal relit la liste | gratuit (3 tableaux modifiables) | ✔ 30/12/2026 |
 | C25 | **HubRise (relie caisses et plateformes de livraison)** `hubrise` | Un [compte HubRise](https://www.hubrise.com/) (« Sign up »), converti en compte développeur, puis un client OAuth ([aide, en anglais](https://www.hubrise.com/developers/quick-start)). Pas à pas ci-dessous | `client_id`, `client_secret` | la troisième portée, tout en écriture ; adresse de retour | 1 établissement, 1 catalogue de 3 produits, 2 commandes | non : Lyxal relit la liste | gratuit, sans limite de durée | ✔ 31/12/2026 |
+| C26 | **Buffer (publications sur les réseaux sociaux)** `buffer` | Un compte [Buffer](https://buffer.com/pricing), offre gratuite ; une clé d'API et une application. Pas à pas ci-dessous | clé d'API ; `client_id`, `client_secret` | toutes celles proposées ; adresse de retour | 1 compte de réseau social **d'essai**, 2 publications programmées dans un mois | non : Lyxal relit la liste | gratuit : 3 réseaux, 5 clés, 1 application | ✔ 01/01/2027 ; à vérifier : libellés des écrans |
+| C27 | **Pinterest (épingles et tableaux)** `pinterest` | 🧪 Un [compte Pinterest d'entreprise](https://www.pinterest.com/business/create/), puis une application dans [My apps](https://developers.pinterest.com/apps/) ([aide, en anglais](https://developers.pinterest.com/docs/getting-started/connect-app/)). Pas à pas ci-dessous | `App ID`, `App secret key` ; « Environnement : `sandbox` » | toutes celles proposées par Lyxal ; adresse de retour | 1 tableau, 2 épingles avec une image à nous | non : aucun déclencheur | gratuit ; Pinterest doit accepter l'application | ✔ 01/01/2027 ; à vérifier : champs du formulaire |
 
 #### Jira, Confluence et Bitbucket, pas à pas (C20 à C22)
 
@@ -636,6 +638,34 @@ Les trois appartiennent à Atlassian : **un seul compte**, avec l'adresse d'essa
    `inventory.write]`. Deux lignes cochées feraient échouer l'accord.
 8. Choisir ensuite l'établissement et le catalogue d'essai, puis « Allow ».
 9. Les 2 commandes se créent **avec Claude**. Vérifier : deux valeurs dans le coffre, 3 produits visibles.
+
+#### Buffer et Pinterest, pas à pas (C26 et C27)
+
+Ces services publient pour de vrai. **Ne jamais relier un vrai compte de réseau social**, ni celui de l'entreprise, ni le sien. Les noms des
+boutons peuvent différer : noter ceux de l'écran.
+
+**C26 — Buffer**
+
+1. S'inscrire avec l'adresse d'essai, offre gratuite. Aucune carte bancaire.
+2. Relier un seul réseau social, avec un compte créé pour les essais. Sans compte d'essai, sauter cette étape et le noter.
+3. Ouvrir **Settings** → **API** ([page directe](https://publish.buffer.com/settings/api)). Créer une clé `lyxal-essais`, cocher tous les
+   droits proposés, la copier dans le coffre.
+4. Sur la même page, déclarer une application `lyxal-essais`. Type : « confidential » (elle garde un secret). Adresse de retour : celle du §4.
+5. Copier `client_id` et `client_secret` dans le coffre.
+6. Créer 2 publications, **programmées dans un mois**, avec le texte « Essai, à ignorer ». Ne pas cliquer sur « publier maintenant ».
+7. Vérifier : trois valeurs dans le coffre, 2 publications en attente.
+8. À la fin des essais : supprimer les 2 publications avant leur date.
+
+**C27 — Pinterest**
+
+1. Créer un compte d'**entreprise** avec l'adresse d'essai : nom `Lyxal essais`. Confirmer l'adresse par le courriel reçu.
+2. Ouvrir [My apps](https://developers.pinterest.com/apps/) et accepter les conditions pour les développeurs, après accord du CTO.
+3. Demander une application `lyxal-essais`. Elle demande l'adresse d'une page publique de confidentialité : prendre celle que le CTO donne.
+4. Attendre la réponse de Pinterest : l'accès commence par « Trial access ». Noter la date de la demande et celle de la réponse.
+5. Ouvrir l'application, onglet **Configure**. Coller l'adresse de retour du §4. Copier `App ID` et `App secret key` dans le coffre.
+6. Ne pas cliquer sur **Upgrade** : l'accès complet demande une vidéo, Claude la prépare plus tard.
+7. Noter « Environnement : `sandbox` ». Les épingles y sont invisibles des autres : c'est voulu.
+8. Le tableau et les 2 épingles se créent **avec Claude**. Vérifier : deux valeurs dans le coffre.
 
 ### 7.D Bac à sable ou compte développeur (26)
 
@@ -1059,14 +1089,14 @@ Attendre le signal du CTO, noter la date de fin de l'essai. **Aucune carte banca
 5. Créer une campagne et **ne pas la lancer** : Claude le fait.
 6. Vérifier : une clé dans le coffre, 2 contacts visibles.
 
-### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (34)
+### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (38)
 
 **Le premier jour**, depuis l'adresse de l'entreprise (accord du CTO du 25 décembre 2026) :
 
 * **s'inscrire seul** : F2 Qonto, F7 HelloAsso, F8 QuickBooks, F9 Procore, F11 Fintecture, F12 Alma ;
 * **envoyer un message** ✉️ : F10 Inqom, F13 Ankorstore, F14 Weezevent, F15 Taleez, F16 iAdvize, F17 Chift,
   F18 MyUnisoft, F19 Sage Active, F20 Dashdoc, F21 Samsara, F22 Wedof, F23 Welcome to the Jungle, F24 Teamtailor, F25 Hibob, F26 Cloudbeds, F27 Hostaway, F28 Lightspeed Restaurant, F29 TheFork,
-  F30 Innovorder, F31 Back Market, F32 Lengow, F33 Colissimo, et E1 Pennylane ;
+  F30 Innovorder, F31 Back Market, F32 Lengow, F33 Colissimo, F34 Batch, F35 Partoo, F36 Avis Vérifiés, F37 Trustpilot, F38 Mention, et E1 Pennylane ;
 * **ne rien envoyer** : F1 PayFit (fermé), F3 Urssaf (dossier avec le CTO), F4 Lucca, F5 Factorial et
   F6 Spendesk (décision du CTO).
 
@@ -1152,8 +1182,12 @@ La ligne 🛑 toucherait de vraies personnes : on ne branche rien sans l'accord 
 | F32 | **Lengow (toutes les places de marché)** `lengow` | Écrire par le [site](https://www.lengow.com/fr/). Objet : « Éditeur de logiciel : compte de démonstration avec accès API ». Pas à pas ci-dessous | `Access token`, `Secret` ; numéro du compte | aucun choix à faire | 1 catalogue de 3 produits, 2 commandes | non : Lyxal relit la liste | ✉️ abonnement ; prix non affiché | ◐ 31/12/2026 |
 | F33 | **Colissimo (La Poste)** `colissimo` | Une offre [Colissimo Entreprise](https://www.colissimo.entreprise.laposte.fr/). Pas de compte de test : 🛑 **contrat à décider par le CTO**. Pas à pas ci-dessous | clé de connexion aux Web Services ; « Environnement : `sandbox` » | aucun choix à faire | 2 adresses inventées, 1 étiquette « DEMO » | non : rien n'est relu | ✉️ 💶 contrat ; une étiquette d'essai n'est pas facturée | ✔ 31/12/2026 |
 | F34 | **Batch (messages et profils clients)** `batch` | Écrire par la page [Contact](https://batch.com/contact). Objet : « Éditeur de logiciel : projet d'essai avec accès API ». Pas à pas ci-dessous | clé d'API (« REST API key »), clé du **projet** ; secret choisi pour l'alerte | aucun choix à faire | 2 profils inventés, 1 audience, 1 campagne non lancée | oui : adresse à coller chez le service | ✉️ abonnement ; prix non affiché | ✔ 31/12/2026 |
+| F35 | **Partoo (fiches d'établissement et avis)** `partoo` | 🧪 La [demande de démonstration](https://www.partoo.co/fr/demo/) ou le [contact](https://www.partoo.co/fr/contactez-nous/). Objet : « Éditeur de logiciel : accès au bac à sable de l'API ». Pas à pas ci-dessous | clé d'API du **bac à sable** ; « Environnement : `sandbox` » ; clé publique de signature | droits de la personne qui crée la clé : administrateur de l'organisation d'essai | 2 établissements inventés, 1 avis de test | oui : réglé avec Claude | ✉️ 💶 prix non affiché | ✔ 01/01/2027 |
+| F36 | **Avis Vérifiés (avis clients, Skeepers)** `avis_verifies` | Écrire par le [site](https://skeepers.io/fr/). Objet : « Éditeur de logiciel : compte d'essai avec accès à l'API Verified Reviews ». Pas à pas ci-dessous | `client_id`, `client_secret` ; numéro du site (`website_id`) | lecture des avis, envoi d'une demande d'avis | 2 produits, 2 avis de test | non : Lyxal relit la liste | ✉️ 💶 prix non confirmé | ◐ 01/01/2027 |
+| F37 | **Trustpilot (avis clients)** `trustpilot` | La [demande de démonstration](https://business.trustpilot.com/request-demo) : nom, courriel, téléphone, entreprise, site. Objet : « Software company: test account with the API module ». Pas à pas ci-dessous | `API key`, `API secret` ; numéro de l'entreprise (`business unit ID`) | aucun choix à faire | 1 entreprise d'essai ; **aucun faux avis** | non : Lyxal relit la liste | ✉️ 💶 option payante, prix non affiché | ✔ 01/01/2027 |
+| F38 | **Mention (veille sur le web)** `mention` | L'[essai](https://mention.com/en/pricing/), puis demander au vendeur l'option API. Objet : « Software company: trial with API access ». Pas à pas ci-dessous | jeton de l'application (`access token`) ; `client_id`, `client_secret` | aucun choix à faire ; adresse de retour si elle est demandée | 1 alerte sur un mot courant, comme « Lyon » | non : Lyxal relit la liste | ⏳ ✉️ 💶 API en option payante, prix et durée de l'essai non affichés | ✔ 01/01/2027 |
 
-#### Chift, MyUnisoft, Sage Active, Dashdoc, Samsara, Wedof, les trois logiciels de RH, Cloudbeds, Hostaway, Lightspeed Restaurant, TheFork, Innovorder, Back Market, Lengow et Colissimo, pas à pas (F17 à F33 ; Batch, F34, à la fin)
+#### Chift, MyUnisoft, Sage Active, Dashdoc, Samsara, Wedof, les trois logiciels de RH, Cloudbeds, Hostaway, Lightspeed Restaurant, TheFork, Innovorder, Back Market, Lengow et Colissimo, pas à pas (F17 à F33 ; Batch, Partoo, Avis Vérifiés, Trustpilot et Mention, F34 à F38, à la fin)
 
 **Dans les dix-sept cas** : utiliser l'adresse de l'entreprise et le modèle de demande plus bas ; noter la date dans le suivi ;
 relancer une seule fois après 7 jours ; ne signer aucun contrat et n'accepter aucun prix : tout va au CTO.
@@ -1362,6 +1396,39 @@ seule relance après 7 jours sans réponse.
 2. À la réponse, ouvrir le projet d'essai. Copier la clé d'API et la clé du **projet**, pas celle d'une application.
 3. Créer 2 profils inventés. Ne lancer aucune campagne.
 4. L'alerte se règle avec Claude, avec un secret inventé rangé dans le coffre.
+
+**F35 — Partoo**
+
+1. Envoyer le message du §7.F par la page de la fiche, avec son objet. Demander le **bac à sable** (« sandbox »). Prix ou contrat : au CTO.
+2. À la réponse, se connecter au bac à sable et créer 2 établissements inventés (§3.5).
+3. Créer la clé d'API comme l'éditeur l'indique. Elle a les droits de son auteur. La copier dans le coffre, noter « Environnement : `sandbox` ».
+4. Demander où lire la **clé publique** qui signe les alertes et la copier. Elle n'est pas secrète, mais Lyxal en a besoin.
+5. Ne relier aucune vraie fiche Google. Vérifier : la clé, l'environnement et la clé publique sont notés.
+
+**F36 — Avis Vérifiés**
+
+1. Envoyer le message du §7.F avec l'objet de la fiche. Prix ou contrat : au CTO.
+2. À la réponse, demander `client_id` et `client_secret` de l'API « Verified Reviews », et le numéro du site. Tout copier dans le coffre.
+3. Créer 2 produits inventés. Une demande d'avis part par courriel : n'utiliser **que la boîte 0.2**.
+4. Vérifier : trois valeurs dans le coffre.
+
+**F37 — Trustpilot**
+
+1. Remplir la demande de démonstration avec les coordonnées de l'entreprise. Dire que l'API (« API module ») est nécessaire.
+2. Prix ou contrat : au CTO. Ne rien signer.
+3. À la réponse, ouvrir la partie des applications ou de l'API dans le compte. Créer l'application `lyxal-essais`. Copier clé et secret dans le coffre.
+4. Noter le numéro de l'entreprise (« business unit ID »).
+5. **Ne jamais écrire un faux avis** : c'est interdit, même pour un essai. Ne répondre à aucun avis : la réponse est publique.
+6. Vérifier : trois valeurs dans le coffre.
+
+**F38 — Mention**
+
+1. Envoyer d'abord le message du §7.F : demander si l'option API est ouverte pendant l'essai. Attendre la réponse avant d'ouvrir l'essai.
+2. Avec l'accord du CTO, ouvrir l'essai avec l'adresse d'essai. Si une carte est demandée, s'arrêter. Noter le jour de fin.
+3. Créer 1 alerte sur un mot courant. Ne relier aucun réseau social.
+4. Ouvrir [la création d'application](https://dev.mention.com/apps/create), nom `lyxal-essais`. Copier le jeton affiché, puis
+   `client_id` et `client_secret` s'ils apparaissent ([liste des applications](https://dev.mention.com/apps)).
+5. Vérifier : le jeton est dans le coffre, l'alerte a trouvé quelques mentions.
 
 ### 7.G Ce que cela peut coûter
 
@@ -1724,6 +1791,12 @@ s'ajoutent au parcours commun)
 | Octopush | **en-tête ajouté à l'alerte ou non** ; forme d'une réponse reçue ; débit |
 | La Growth Machine | ordre des conversations ; réponse relue ; débit |
 | Batch | secret de l'alerte ; lot d'événements ; profil refusé lu comme un refus |
+| Avis Vérifiés | ordre des avis de marque ; jeton sans portée ; demande d'avis reçue par la boîte 0.2 |
+| Partoo | **alerte signée, avec la clé publique saisie** ; listes annoncées sans page ; fuseau des dates ; réponse à un avis de test |
+| Trustpilot | champs exigés ; taille de page ; fuseau des dates ; **aucune réponse publique sans accord du CTO** |
+| Mention | ordre des mentions ; alerte créée et supprimée ; débit ; durée du jeton |
+| Buffer | portées des étiquettes et modèles ; publication programmée puis supprimée **avant** sa date ; refus de débit |
+| Pinterest | bac à sable ; épingle et tableau créés puis supprimés ; statistiques ; attente demandée par le service |
 
 ---
 
@@ -1864,6 +1937,8 @@ Déjà suivis plus haut avec leur compte commun : C2 Slack (ligne 2.7), C13 Disc
 | C23 GitLab `gitlab` | ☐ | | ☐ | ☐ | ☐ |  |
 | C24 Miro `miro` | ☐ | | ☐ | ☐ | ☐ | numéro de l'équipe noté : ☐ |
 | C25 HubRise `hubrise` | ☐ | | ☐ | ☐ | ☐ | compte converti en compte développeur : ☐ |
+| C26 Buffer `buffer` | ☐ | | ☐ | ☐ | ☐ | aucun vrai réseau social relié : ☐ |
+| C27 Pinterest `pinterest` | ☐ | | ☐ | ☐ | ☐ | application acceptée le … ; « Environnement : `sandbox` » noté : ☐ |
 
 ### Vague D — bac à sable
 
@@ -1980,6 +2055,10 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | F32 Lengow `lengow` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; aucune vraie place de marché reliée : ☐ |
 | F33 Colissimo `colissimo` | ☐ | | ☐ | ☐ | — | accord du CTO pour le contrat : ☐ ; environnement `sandbox` : ☐ |
 | F34 Batch `batch` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; clé du projet notée : ☐ |
+| F35 Partoo `partoo` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; bac à sable : ☐ |
+| F36 Avis Vérifiés `avis_verifies` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; numéro du site noté : ☐ |
+| F37 Trustpilot `trustpilot` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; numéro de l'entreprise noté : ☐ |
+| F38 Mention `mention` | ☐ | | ☐ | ☐ | ☐ | essai ouvert le … / fin le … ; option API ouverte : ☐ |
 
 ### Vague H — accès pour les prochains connecteurs
 

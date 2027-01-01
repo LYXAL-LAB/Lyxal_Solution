@@ -1781,6 +1781,12 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`octopush`](connectors/octopush/) | 13 services (généré ; non recopiée) | `composite_key` | 47 générées ; 8 exclues | Déclencheur `events` à secret partagé |
 | [`batch`](connectors/batch/) | 8 services (généré ; non recopiée) | `composite_key` | 28 générées ; 2 exclues | Déclencheurs `events` et `event_batches` à secret partagé |
 | [`customer_io`](connectors/customer_io/) | 18 services (généré ; non recopiée) | `bearer` ; étiquette `region` | 230 générées ; 50 exclues | Deux hôtes par région ; déclencheur `events` |
+| [`avis_verifies`](connectors/avis_verifies/) | 3 services (généré ; non recopiée) | `oauth2_client_credentials` | 8 : 6 générées et 2 écrites à la main | Déclencheurs `product_reviews_polled` et `brand_reviews_polled` |
+| [`partoo`](connectors/partoo/) | 6 services (généré ; non recopiée) | `api_key_header` ; étiquette `environment` | 142 : 141 générées et 1 écrite à la main ; 27 exclues | Déclencheurs `events` (signature Ed25519) et `reviews_polled` |
+| [`trustpilot`](connectors/trustpilot/) | 7 services (généré ; non recopiée) | `oauth2_client_credentials` avec la clé jointe, ou `api_key_header` seule pour les lectures publiques | 77 : 76 générées et 1 écrite à la main ; 5 exclues | Déclencheur `reviews_polled` |
+| [`mention`](connectors/mention/) | 3 services (généré ; non recopiée) | `bearer`, `oauth2_code` | 35 : 33 générées et 2 écrites à la main | Déclencheur `mentions_polled` |
+| [`buffer`](connectors/buffer/) | 6 services (GraphQL, généré ; non recopiée) | `bearer`, `oauth2_code` (PKCE) | 74 : 72 générées et 2 écrites à la main ; 2 exclues | Commentaires avec la clé d'API seulement ; déclencheur `posts_polled` |
+| [`pinterest`](connectors/pinterest/) | 6 services (généré ; non recopiée) | `oauth2_code` ; étiquette `environment` | 97 : 96 générées et 1 écrite à la main ; 228 exclues | Publicité en lecture ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1883,7 +1889,9 @@ veille du curseur, 180 jours au plus) ; `cloudbeds` → `events` (`shared_token`
 `lightspeed_restaurant` → `sales_polled` ; `thefork` → `reservations_polled` ; `innovorder` → `orders_polled` ; `hubrise` →
 `orders_polled` (commandes nouvelles seulement) ; `shippo` →
 `labels_polled` (étiquettes nouvelles) ; `back_market`, `lengow` et `ebay` → `orders_polled` ;
-`smsmode` et `la_growth_machine` → `replies_polled` (réponses reçues).
+`smsmode` et `la_growth_machine` → `replies_polled` (réponses reçues) ; `avis_verifies` → `product_reviews_polled` et
+`brand_reviews_polled` ; `partoo` → `events` (Ed25519, `x-partoo-signature-v1`) et `reviews_polled` ; `trustpilot` →
+`reviews_polled` ; `mention` → `mentions_polled` ; `buffer` → `posts_polled` (publications créées).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).

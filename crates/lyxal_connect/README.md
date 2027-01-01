@@ -62,8 +62,9 @@ Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara), le **lot P7** (connecteurs 3
 Wedof, Dendreo et Moodle), le **lot P8** (connecteurs Welcome to the Jungle, Teamtailor, Personio,
 Hibob, Recruitee et Workable), le **lot P9** (connecteurs Mews, Cloudbeds, Guesty, Hostaway et
 Beds24), le **lot P10** (connecteurs Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et
-HubRise), le **lot P11** (connecteurs Shippo, Back Market, Lengow, UPS, eBay et Colissimo) et le
-**lot P12** (connecteurs smsmode, La Growth Machine, systeme.io, Octopush, Batch et Customer.io) ; la suite est dans
+HubRise), le **lot P11** (connecteurs Shippo, Back Market, Lengow, UPS, eBay et Colissimo), le
+**lot P12** (connecteurs smsmode, La Growth Machine, systeme.io, Octopush, Batch et Customer.io) et le **lot P13**
+(connecteurs Avis Vérifiés, Partoo, Trustpilot, Mention, Buffer et Pinterest) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2924,6 +2925,84 @@ page au-delà de la dernière est vide.
 | 2 | Deux pages de suite égales | Arrêt en erreur, et non fin silencieuse : la liste serait incomplète sans que personne le sache |
 | 3 | `legifrance`, taille de page | Bornée à 100, le maximum que la description donne |
 
+## Connecteurs du lot P13 : avis, visibilité et réseaux sociaux
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, essais SurrealQL dans `tests/connectors/`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale. Aucune description n'est recopiée :
+adresse et empreinte sont dans chaque `coverage.md`.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `avis_verifies` | OpenAPI de Skeepers (Verified Reviews) | identifiant et secret (`oauth2_client_credentials`) | 8, dont 7 lectures ; 2 écrites à la main |
+| `partoo` | OpenAPI de l'éditeur | clé d'API (`x-apikey`) ; environnement `production` ou `sandbox` | 142, dont 70 lectures ; 27 exclues |
+| `trustpilot` | pages de la référence | clé et secret (`oauth2_client_credentials`), ou clé seule pour les données publiques | 77, dont 59 lectures ; 5 exclues |
+| `mention` | pages de la référence, version 1.21 | jeton de l'application, ou OAuth 2.0 par code | 35, dont 18 lectures |
+| `buffer` | référence GraphQL de l'éditeur | clé d'API, ou OAuth 2.0 par code avec PKCE | 74, dont 39 lectures ; 2 exclues |
+| `pinterest` | OpenAPI de l'éditeur (v5) | OAuth 2.0 par code ; environnement `production` ou `sandbox` | 97, dont 70 lectures ; 228 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `avis_verifies` : lire les avis et les notes, demander un avis après un achat. L'API ne permet pas de répondre à un avis.
+* `partoo` : une clé porte les droits de la personne qui la crée. Les clés, les jetons de connexion et les mots de passe ne passent
+  jamais par une opération.
+* `trustpilot` : il faut l'offre payante qui ouvre l'API. La réponse à un avis est publique. L'écran d'accord par code n'est pas offert :
+  le compte de l'entreprise suffit.
+* `mention` : l'API est une option payante. Créer une alerte consomme le quota de l'offre.
+* `buffer` : répondre aux commentaires demande une clé d'API ; l'accès par code ne le permet pas. L'envoi d'un fichier n'est pas repris :
+  donner l'adresse publique de l'image. Plusieurs fonctions sont dites « expérimentales » par Buffer et peuvent changer.
+* `pinterest` : une application neuve n'a qu'un accès d'essai. Ses épingles vont dans le bac à sable et personne d'autre ne les voit.
+  Publier pour de bon demande l'accord de Pinterest, avec une vidéo de démonstration. Un compte d'entreprise est conseillé. La
+  publicité se lit mais ne se modifie pas : une écriture y engagerait une dépense.
+
+**Écritures sensibles.** Toute réponse publique à un avis ou à un commentaire, toute publication, tout message, toute demande d'avis, et ce
+qui touche aux comptes et aux offres de Partoo. La liste de chaque connecteur est dans son `generate.toml`. **Aucune clé
+d'idempotence n'est utilisée** : une écriture d'issue inconnue n'est jamais rejouée. Relire avant de recommencer, sinon une
+publication peut paraître deux fois.
+
+**Secrets et données.** Jamais demandés ni rendus : clés d'API, mots de passe, jetons, identifiants du fichier d'un flux de produits
+(Pinterest). L'adresse à jeton d'une mention et les adresses d'aperçu signées de Buffer sont retirées des réponses. Un avis porte
+le nom de son auteur, parfois son adresse électronique : c'est une donnée personnelle.
+
+**Déclencheurs.** Les interrogations repartent du curseur et ne signalent rien au premier passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `avis_verifies` | `product_reviews_polled`, `brand_reviews_polled` | avis publiés, toutes les 15 minutes |
+| `partoo` | `events` | webhook saisi, signature Ed25519 (`x-partoo-signature-v1`) ; le secret saisi est la clé publique de Partoo |
+| `partoo` | `reviews_polled` | avis reçus ou modifiés, relus depuis deux jours avant le curseur |
+| `trustpilot` | `reviews_polled` | avis d'une entreprise, relus depuis un jour avant le curseur |
+| `mention` | `mentions_polled` | mentions d'une alerte, après le plus grand numéro vu |
+| `buffer` | `posts_polled` | publications créées, relues depuis cinq minutes avant le curseur |
+
+Pinterest n'en a pas : l'ordre de ses listes n'est pas documenté et aucune ne se filtre par date. Les projets ouverts relisent alors toute
+la liste à chaque passage, ce que nous ne faisons pas.
+
+**Non confirmé sans compte réel** :
+
+* Avis Vérifiés : tri des avis de marque par date de publication ; jeton demandé sans portée ;
+* Partoo : suite des listes `feedback_result_list`, `feedback_form_list` et `review_invitation_list`, annoncée sans paramètre ; fuseau de
+  la date de modification ;
+* Trustpilot : champs obligatoires des corps ; taille de page maximale ; fuseau de la date de début ; webhooks, dont la signature n'est
+  pas documentée, non offerts ;
+* Mention : ordre de la liste avec `since_id` ; `group_id` obligatoire ou non pour créer une alerte ; durée du jeton ; débit ;
+* Buffer : portées des étiquettes, modèles et contenus, non rattachées par la référence ; refus de débit rendu dans un 200 ;
+* Pinterest : bac à sable ; attente de quelques secondes demandée dans le texte d'un refus 400 des statistiques (Airbyte la lit, nous rendons
+  le refus) ; 409 des groupes de produits quand aucun catalogue n'existe.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p13_reviews`, `_trustpilot_mention`, `_social`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P13 (à valider par le CTO)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Descriptions | Trustpilot, Mention et Buffer n'ont pas de fichier OpenAPI : description écrite d'après leur référence publique, sans rien ajouter |
+| 2 | Pinterest, publicité | Lecture seule ; 228 opérations exclues, dont toutes les écritures publicitaires et le téléversement de médias par adresse signée |
+| 3 | Pinterest, essai | Étiquette `environment` : production par défaut, bac à sable officiel au choix |
+| 4 | Pinterest, déclencheur | Aucun, plutôt qu'une relecture de toute la liste |
+| 5 | Trustpilot | API « Data Solutions » (autre produit, autre clé) et accord par code non repris |
+| 6 | Partoo, signature | Clé publique Ed25519 saisie par le client et vérifiée par le schéma existant ; aucune cryptographie nouvelle |
+| 7 | Buffer, commentaires | Réservés à la clé d'API, comme la documentation |
+
 ## Connecteurs du lot P9 : hôtellerie et location saisonnière
 
 Cinq connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie nouvelle `hospitality`. Aucun
@@ -4909,7 +4988,6 @@ Services étudiés au lot C7 quinquies **reportés** (ROADMAP, « Compléments d
 
 | Service | Raison du report |
 | :--- | :--- |
-| Mention | Documentation de l'API (`dev.mention.com`) en pages HTML ; aucune description lisible par machine |
 | Agorapulse, compléments | Médias d'une publication (adresse de téléversement signée : chemin Rust à écrire) ; webhooks `PUBLISHING_POST` et `INBOX_ITEM` (signature HMAC-SHA256 dans `X-Hook-Signature`, vérifiable par la vérification `hmac` existante) : la description ne décrit aucun point d'abonnement, déclencheur à écrire quand la forme est connue |
 | Mailjet, compléments | Webhooks d'événements (`eventcallbackurl`) : abonnement à tenir en Rust comme `brevo_webhook` (adresse de rappel portant le secret) ; Parse API ; Content API (`openapi-passport.yaml` : gabarits et images, jetons d'accès à exclure, envois multipart) ; API SMS (autre hôte, jeton Bearer) ; import CSV (API DATA) ; vérification de liste ; région des États-Unis en étiquette d'adresse ; déclencheurs par interrogation (`message_list`, `contact_list`) |
 | Front, compléments | Pièces jointes (multipart) et téléchargements binaires ; exports d'activité ; création et modification d'un canal ; API des canaux d'application (`channel-api`) et des modules d'extension ; webhooks d'application et de règle (signature `X-Front-Signature`) ; déclencheur par interrogation des événements (`event_list`) |
@@ -4938,7 +5016,7 @@ pagination sans liste d'éléments désignée.
 
 | Point | Décision |
 | :--- | :--- |
-| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Mention n'a aucune description lisible par machine, Aircall et Crisp sont livrés au lot P2, Batch au lot P12, Livestorm est livré au lot C7 septies, lemlist et Algolia au lot C7 sexies |
+| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Mention est livré au lot P13, Aircall et Crisp sont livrés au lot P2, Batch au lot P12, Livestorm est livré au lot C7 septies, lemlist et Algolia au lot C7 sexies |
 | Catégories | Aucune catégorie nouvelle : `marketing` et `communication` (Agorapulse), `email` et `marketing` (Mailjet), `communication` (Front) |
 | Corrections du lot C7 quater | Faites par les réglages des trois connecteurs, versions gardées en `0.1.0` ; heuristiques du générateur corrigées dans un lot propre (lot F3) |
 | Générateur, cas d'une liste déclarée | Quand `[output.operations]` déclare le pointeur d'une liste paginée et que l'exemple de réponse n'y porte pas une liste (Infomaniak : `data` booléen), le cas enregistré y met une liste (l'objet d'exemple, sinon vide), noté dans le rapport ; essai unitaire ; aucun autre connecteur concerné |
