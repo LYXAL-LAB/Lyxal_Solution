@@ -512,7 +512,7 @@ impl EventWriter {
         };
         let is_moved = options.to_calendar.is_some();
         written.kept.calendar = self.put(writer, &open, text, options).await?;
-        Ok(Some(written).filter(|_| !is_moved))
+        Ok((!is_moved).then_some(written))
     }
 
     /// Range un texte à la place de celui qui a été lu, et de lui seul ; rend ce qui est rangé.
