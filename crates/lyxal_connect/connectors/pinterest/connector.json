@@ -1,0 +1,111 @@
+{
+  "id": "pinterest",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.pinterest.name",
+    "description": "connect.pinterest.description"
+  },
+  "categories": [
+    "marketing",
+    "analytics"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.pinterest.com/docs/api/v5/",
+  "hosts": {
+    "exact": [
+      "api.pinterest.com",
+      "www.pinterest.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.pinterest.com/v5",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://www.pinterest.com/oauth/",
+      "token_url": "https://api.pinterest.com/v5/oauth/token",
+      "revoke_url": "https://api.pinterest.com/v5/oauth/token/revoke",
+      "client_auth": "client_secret_basic",
+      "pkce": "none",
+      "scope_separator": ",",
+      "default_scopes": [
+        "user_accounts:read",
+        "boards:read",
+        "pins:read"
+      ],
+      "offered_scopes": [
+        "boards:write",
+        "pins:write",
+        "boards:read_secret",
+        "boards:write_secret",
+        "pins:read_secret",
+        "pins:write_secret",
+        "user_accounts:write",
+        "ads:read",
+        "catalogs:read",
+        "catalogs:write"
+      ],
+      "token_params": [
+        {
+          "name": "continuous_refresh",
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte et abonnements",
+        "en": "Account and follows"
+      }
+    },
+    {
+      "id": "boards",
+      "labels": {
+        "fr": "Tableaux et sections",
+        "en": "Boards and sections"
+      }
+    },
+    {
+      "id": "pins",
+      "labels": {
+        "fr": "Épingles et médias",
+        "en": "Pins and media"
+      }
+    },
+    {
+      "id": "discovery",
+      "labels": {
+        "fr": "Recherche et tendances",
+        "en": "Search and trends"
+      }
+    },
+    {
+      "id": "catalogs",
+      "labels": {
+        "fr": "Catalogues de produits",
+        "en": "Product catalogs"
+      }
+    },
+    {
+      "id": "ads",
+      "labels": {
+        "fr": "Publicité (lecture)",
+        "en": "Advertising (read)"
+      }
+    }
+  ]
+}

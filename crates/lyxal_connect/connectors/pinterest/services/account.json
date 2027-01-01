@@ -1,0 +1,1282 @@
+{
+  "operations": [
+    {
+      "id": "user_account_get",
+      "effect": "read",
+      "scopes": [
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lire le compte Pinterest",
+        "en": "Get user account"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user_account"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_account_analytics_get",
+      "effect": "read",
+      "scopes": [
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques du compte",
+        "en": "Get user account analytics"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "from_claimed_content": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OTHER",
+                    "CLAIMED",
+                    "BOTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "pin_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "ORGANIC_IMAGE",
+                    "ORGANIC_PRODUCT",
+                    "ORGANIC_VIDEO",
+                    "ADS_STANDARD",
+                    "ADS_PRODUCT",
+                    "ADS_VIDEO",
+                    "ADS_IDEA"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "app_types": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "MOBILE",
+                    "TABLET",
+                    "WEB"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "PAID",
+                    "ORGANIC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "YOUR_PINS",
+                    "OTHER_PINS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "metric_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "split_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NO_SPLIT",
+                    "APP_TYPE",
+                    "OWNED_CONTENT",
+                    "SOURCE",
+                    "PIN_FORMAT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user_account",
+          "analytics"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "from_claimed_content": "input.from_claimed_content",
+          "pin_format": "input.pin_format",
+          "app_types": "input.app_types",
+          "content_type": "input.content_type",
+          "source": "input.source",
+          "metric_types": "input.metric_types",
+          "split_field": "input.split_field",
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_account_top_pin_list",
+      "effect": "read",
+      "scopes": [
+        "pins:read",
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lister les meilleures épingles du compte",
+        "en": "Get user account top pins analytics"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ENGAGEMENT",
+                    "SAVE",
+                    "IMPRESSION",
+                    "OUTBOUND_CLICK",
+                    "PIN_CLICK"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_claimed_content": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OTHER",
+                    "CLAIMED",
+                    "BOTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "pin_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "ORGANIC_IMAGE",
+                    "ORGANIC_PRODUCT",
+                    "ORGANIC_VIDEO",
+                    "ADS_STANDARD",
+                    "ADS_PRODUCT",
+                    "ADS_VIDEO",
+                    "ADS_IDEA"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "app_types": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "MOBILE",
+                    "TABLET",
+                    "WEB"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "PAID",
+                    "ORGANIC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "YOUR_PINS",
+                    "OTHER_PINS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "metric_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "num_of_pins": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "created_in_last_n_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    30
+                  ]
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user_account",
+          "analytics",
+          "top_pins"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "sort_by": "input.sort_by",
+          "from_claimed_content": "input.from_claimed_content",
+          "pin_format": "input.pin_format",
+          "app_types": "input.app_types",
+          "content_type": "input.content_type",
+          "source": "input.source",
+          "metric_types": "input.metric_types",
+          "num_of_pins": "input.num_of_pins",
+          "created_in_last_n_days": "input.created_in_last_n_days",
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_account_top_video_pin_list",
+      "effect": "read",
+      "scopes": [
+        "pins:read",
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lister les meilleures vidéos du compte",
+        "en": "Get user account top video pins analytics"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SAVE",
+                    "IMPRESSION",
+                    "OUTBOUND_CLICK",
+                    "VIDEO_MRC_VIEW",
+                    "VIDEO_AVG_WATCH_TIME",
+                    "VIDEO_V50_WATCH_TIME",
+                    "QUARTILE_95_PERCENT_VIEW",
+                    "VIDEO_10S_VIEW",
+                    "VIDEO_START"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_claimed_content": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OTHER",
+                    "CLAIMED",
+                    "BOTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "pin_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "ORGANIC_IMAGE",
+                    "ORGANIC_PRODUCT",
+                    "ORGANIC_VIDEO",
+                    "ADS_STANDARD",
+                    "ADS_PRODUCT",
+                    "ADS_VIDEO",
+                    "ADS_IDEA"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "app_types": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "MOBILE",
+                    "TABLET",
+                    "WEB"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "PAID",
+                    "ORGANIC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "YOUR_PINS",
+                    "OTHER_PINS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "metric_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "num_of_pins": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "created_in_last_n_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    30
+                  ]
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user_account",
+          "analytics",
+          "top_video_pins"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "sort_by": "input.sort_by",
+          "from_claimed_content": "input.from_claimed_content",
+          "pin_format": "input.pin_format",
+          "app_types": "input.app_types",
+          "content_type": "input.content_type",
+          "source": "input.source",
+          "metric_types": "input.metric_types",
+          "num_of_pins": "input.num_of_pins",
+          "created_in_last_n_days": "input.created_in_last_n_days",
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_account_business_list",
+      "effect": "read",
+      "scopes": [
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lister les entreprises liées au compte",
+        "en": "List linked businesses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user_account",
+          "businesses"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "follower_list",
+      "effect": "read",
+      "scopes": [
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lister les abonnés du compte",
+        "en": "List followers"
+      },
+      "input": {
+        "fields": {
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user_account",
+          "followers"
+        ],
+        "query": {
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "followers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "following_list",
+      "effect": "read",
+      "scopes": [
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lister les comptes suivis",
+        "en": "List following"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "explicit_following": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "feed_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "RANKED",
+                    "CREATOR_ONLY",
+                    "RANKED_CREATOR_ONLY"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user_account",
+          "following"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id",
+          "explicit_following": "input.explicit_following",
+          "feed_type": "input.feed_type",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "following"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "following_board_list",
+      "effect": "read",
+      "scopes": [
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lister les tableaux suivis",
+        "en": "List following boards"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "explicit_following": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user_account",
+          "following",
+          "boards"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id",
+          "explicit_following": "input.explicit_following",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "boards"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "following_create",
+      "effect": "write",
+      "scopes": [
+        "user_accounts:write"
+      ],
+      "labels": {
+        "fr": "Suivre un compte",
+        "en": "Follow user"
+      },
+      "input": {
+        "fields": {
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.*[^0-9].*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "auto_follow": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "user_account",
+          "following",
+          "input.username"
+        ],
+        "body": {
+          "json": {
+            "auto_follow": "input.auto_follow"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "website_list",
+      "effect": "read",
+      "scopes": [
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lister les sites du compte",
+        "en": "Get user websites"
+      },
+      "input": {
+        "fields": {
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user_account",
+          "websites"
+        ],
+        "query": {
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "websites"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "website_create",
+      "effect": "write",
+      "scopes": [
+        "user_accounts:write"
+      ],
+      "labels": {
+        "fr": "Revendiquer un site",
+        "en": "Verify website"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "verification_method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FILENAME",
+                    "METATAG",
+                    "DNSTXT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "user_account",
+          "websites"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": {
+            "verification_method": "input.verification_method",
+            "website": "input.website"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "website_delete",
+      "effect": "write",
+      "scopes": [
+        "user_accounts:write"
+      ],
+      "labels": {
+        "fr": "Retirer un site du compte",
+        "en": "Unverify website"
+      },
+      "input": {
+        "fields": {
+          "website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "user_account",
+          "websites"
+        ],
+        "query": {
+          "website": "input.website"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "user_interest_list",
+      "effect": "read",
+      "scopes": [
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lister les centres d'intérêt suivis",
+        "en": "List following interests"
+      },
+      "input": {
+        "fields": {
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.*[^0-9].*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "interests",
+          "follow"
+        ],
+        "query": {
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "follow"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "scopes": [
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lire le compte Pinterest connecté (qui suis-je)",
+        "en": "Read the connected Pinterest account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

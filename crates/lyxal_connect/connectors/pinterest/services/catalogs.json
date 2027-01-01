@@ -1,0 +1,5085 @@
+{
+  "operations": [
+    {
+      "id": "catalog_list",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lister les catalogues",
+        "en": "List catalogs"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "catalogs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "catalog_create",
+      "effect": "write",
+      "scopes": [
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Créer un catalogue",
+        "en": "Create catalog"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "catalog_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RETAIL",
+                    "HOTEL",
+                    "CREATIVE_ASSETS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "catalogs"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": {
+            "catalog_type": "input.catalog_type",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "catalog_filter_value_list",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs de filtre d'un catalogue",
+        "en": "List available filter values"
+      },
+      "input": {
+        "fields": {
+          "catalog_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    "AD",
+                    "AE",
+                    "AF",
+                    "AG",
+                    "AI",
+                    "AL",
+                    "AM",
+                    "AO",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "AT",
+                    "AU",
+                    "AW",
+                    "AX",
+                    "AZ",
+                    "BA",
+                    "BB",
+                    "BD",
+                    "BE",
+                    "BF",
+                    "BG",
+                    "BH",
+                    "BI",
+                    "BJ",
+                    "BL",
+                    "BM",
+                    "BN",
+                    "BO",
+                    "BQ",
+                    "BR",
+                    "BS",
+                    "BT",
+                    "BV",
+                    "BW",
+                    "BY",
+                    "BZ",
+                    "CA",
+                    "CC",
+                    "CD",
+                    "CF",
+                    "CG",
+                    "CH",
+                    "CI",
+                    "CK",
+                    "CL",
+                    "CM",
+                    "CN",
+                    "CO",
+                    "CR",
+                    "CU",
+                    "CV",
+                    "CW",
+                    "CX",
+                    "CY",
+                    "CZ",
+                    "DE",
+                    "DJ",
+                    "DK",
+                    "DM",
+                    "DO",
+                    "DZ",
+                    "EC",
+                    "EE",
+                    "EG",
+                    "EH",
+                    "ER",
+                    "ES",
+                    "ET",
+                    "FI",
+                    "FJ",
+                    "FK",
+                    "FM",
+                    "FO",
+                    "FR",
+                    "GA",
+                    "GB",
+                    "GD",
+                    "GE",
+                    "GF",
+                    "GG",
+                    "GH",
+                    "GI",
+                    "GL",
+                    "GM",
+                    "GN",
+                    "GP",
+                    "GQ",
+                    "GR",
+                    "GS",
+                    "GT",
+                    "GU",
+                    "GW",
+                    "GY",
+                    "HK",
+                    "HM",
+                    "HN",
+                    "HR",
+                    "HT",
+                    "HU",
+                    "ID",
+                    "IE",
+                    "IL",
+                    "IM",
+                    "IN",
+                    "IO",
+                    "IQ",
+                    "IR",
+                    "IS",
+                    "IT",
+                    "JE",
+                    "JM",
+                    "JO",
+                    "JP",
+                    "KE",
+                    "KG",
+                    "KH",
+                    "KI",
+                    "KM",
+                    "KN",
+                    "KR",
+                    "KW",
+                    "KY",
+                    "KZ",
+                    "LA",
+                    "LB",
+                    "LC",
+                    "LI",
+                    "LK",
+                    "LR",
+                    "LS",
+                    "LT",
+                    "LU",
+                    "LV",
+                    "LY",
+                    "MA",
+                    "MC",
+                    "MD",
+                    "ME",
+                    "MF",
+                    "MG",
+                    "MH",
+                    "MK",
+                    "ML",
+                    "MM",
+                    "MN",
+                    "MO",
+                    "MP",
+                    "MQ",
+                    "MR",
+                    "MS",
+                    "MT",
+                    "MU",
+                    "MV",
+                    "MW",
+                    "MX",
+                    "MY",
+                    "MZ",
+                    "NA",
+                    "NC",
+                    "NE",
+                    "NF",
+                    "NG",
+                    "NI",
+                    "NL",
+                    false,
+                    "NP",
+                    "NR",
+                    "NU",
+                    "NZ",
+                    "OM",
+                    "PA",
+                    "PE",
+                    "PF",
+                    "PG",
+                    "PH",
+                    "PK",
+                    "PL",
+                    "PM",
+                    "PN",
+                    "PR",
+                    "PS",
+                    "PT",
+                    "PW",
+                    "PY",
+                    "QA",
+                    "RE",
+                    "RO",
+                    "RS",
+                    "RU",
+                    "RW",
+                    "SA",
+                    "SB",
+                    "SC",
+                    "SD",
+                    "SE",
+                    "SG",
+                    "SH",
+                    "SI",
+                    "SJ",
+                    "SK",
+                    "SL",
+                    "SM",
+                    "SN",
+                    "SO",
+                    "SR",
+                    "SS",
+                    "ST",
+                    "SV",
+                    "SX",
+                    "SY",
+                    "SZ",
+                    "TC",
+                    "TD",
+                    "TF",
+                    "TG",
+                    "TH",
+                    "TJ",
+                    "TK",
+                    "TL",
+                    "TM",
+                    "TN",
+                    "TO",
+                    "TR",
+                    "TT",
+                    "TV",
+                    "TW",
+                    "TZ",
+                    "UA",
+                    "UG",
+                    "UM",
+                    "US",
+                    "UY",
+                    "UZ",
+                    "VA",
+                    "VC",
+                    "VE",
+                    "VG",
+                    "VI",
+                    "VN",
+                    "VU",
+                    "WF",
+                    "WS",
+                    "YE",
+                    "YT",
+                    "ZA",
+                    "ZM",
+                    "ZW"
+                  ]
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "af-ZA",
+                    "ar-SA",
+                    "bg-BG",
+                    "bn-IN",
+                    "cs-CZ",
+                    "da-DK",
+                    "de",
+                    "el-GR",
+                    "en-AU",
+                    "en-CA",
+                    "en-GB",
+                    "en-IN",
+                    "en-US",
+                    "es-419",
+                    "es-AR",
+                    "es-ES",
+                    "es-MX",
+                    "fi-FI",
+                    "fr",
+                    "fr-CA",
+                    "he-IL",
+                    "hi-IN",
+                    "hr-HR",
+                    "hu-HU",
+                    "id-ID",
+                    "it",
+                    "ja",
+                    "ko-KR",
+                    "ms-MY",
+                    "nb-NO",
+                    "nl",
+                    "pl-PL",
+                    "pt-BR",
+                    "pt-PT",
+                    "ro-RO",
+                    "ru-RU",
+                    "sk-SK",
+                    "sv-SE",
+                    "te-IN",
+                    "th-TH",
+                    "tl-PH",
+                    "tr",
+                    "uk-UA",
+                    "vi-VN",
+                    "zh-CN",
+                    "zh-TW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "available_filter_values"
+        ],
+        "query": {
+          "catalog_id": "input.catalog_id",
+          "feed_id": "input.feed_id",
+          "country": "input.country",
+          "language": "input.language",
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "feed_list",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lister les flux de produits",
+        "en": "List feeds"
+      },
+      "input": {
+        "fields": {
+          "catalog_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "feeds"
+        ],
+        "query": {
+          "catalog_id": "input.catalog_id",
+          "ad_account_id": "input.ad_account_id",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "feeds",
+        "redact": [
+          "password"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "feed_create",
+      "effect": "write",
+      "scopes": [
+        "catalogs:read",
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Créer un flux de produits",
+        "en": "Create feed"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "catalog_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "catalog_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATIVE_ASSETS",
+                    "HOTEL",
+                    "RETAIL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "default_availability": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "IN_STOCK",
+                    "OUT_OF_STOCK",
+                    "PREORDER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_country": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    "AD",
+                    "AE",
+                    "AF",
+                    "AG",
+                    "AI",
+                    "AL",
+                    "AM",
+                    "AO",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "AT",
+                    "AU",
+                    "AW",
+                    "AX",
+                    "AZ",
+                    "BA",
+                    "BB",
+                    "BD",
+                    "BE",
+                    "BF",
+                    "BG",
+                    "BH",
+                    "BI",
+                    "BJ",
+                    "BL",
+                    "BM",
+                    "BN",
+                    "BO",
+                    "BQ",
+                    "BR",
+                    "BS",
+                    "BT",
+                    "BV",
+                    "BW",
+                    "BY",
+                    "BZ",
+                    "CA",
+                    "CC",
+                    "CD",
+                    "CF",
+                    "CG",
+                    "CH",
+                    "CI",
+                    "CK",
+                    "CL",
+                    "CM",
+                    "CN",
+                    "CO",
+                    "CR",
+                    "CU",
+                    "CV",
+                    "CW",
+                    "CX",
+                    "CY",
+                    "CZ",
+                    "DE",
+                    "DJ",
+                    "DK",
+                    "DM",
+                    "DO",
+                    "DZ",
+                    "EC",
+                    "EE",
+                    "EG",
+                    "EH",
+                    "ER",
+                    "ES",
+                    "ET",
+                    "FI",
+                    "FJ",
+                    "FK",
+                    "FM",
+                    "FO",
+                    "FR",
+                    "GA",
+                    "GB",
+                    "GD",
+                    "GE",
+                    "GF",
+                    "GG",
+                    "GH",
+                    "GI",
+                    "GL",
+                    "GM",
+                    "GN",
+                    "GP",
+                    "GQ",
+                    "GR",
+                    "GS",
+                    "GT",
+                    "GU",
+                    "GW",
+                    "GY",
+                    "HK",
+                    "HM",
+                    "HN",
+                    "HR",
+                    "HT",
+                    "HU",
+                    "ID",
+                    "IE",
+                    "IL",
+                    "IM",
+                    "IN",
+                    "IO",
+                    "IQ",
+                    "IR",
+                    "IS",
+                    "IT",
+                    "JE",
+                    "JM",
+                    "JO",
+                    "JP",
+                    "KE",
+                    "KG",
+                    "KH",
+                    "KI",
+                    "KM",
+                    "KN",
+                    "KR",
+                    "KW",
+                    "KY",
+                    "KZ",
+                    "LA",
+                    "LB",
+                    "LC",
+                    "LI",
+                    "LK",
+                    "LR",
+                    "LS",
+                    "LT",
+                    "LU",
+                    "LV",
+                    "LY",
+                    "MA",
+                    "MC",
+                    "MD",
+                    "ME",
+                    "MF",
+                    "MG",
+                    "MH",
+                    "MK",
+                    "ML",
+                    "MM",
+                    "MN",
+                    "MO",
+                    "MP",
+                    "MQ",
+                    "MR",
+                    "MS",
+                    "MT",
+                    "MU",
+                    "MV",
+                    "MW",
+                    "MX",
+                    "MY",
+                    "MZ",
+                    "NA",
+                    "NC",
+                    "NE",
+                    "NF",
+                    "NG",
+                    "NI",
+                    "NL",
+                    false,
+                    "NP",
+                    "NR",
+                    "NU",
+                    "NZ",
+                    "OM",
+                    "PA",
+                    "PE",
+                    "PF",
+                    "PG",
+                    "PH",
+                    "PK",
+                    "PL",
+                    "PM",
+                    "PN",
+                    "PR",
+                    "PS",
+                    "PT",
+                    "PW",
+                    "PY",
+                    "QA",
+                    "RE",
+                    "RO",
+                    "RS",
+                    "RU",
+                    "RW",
+                    "SA",
+                    "SB",
+                    "SC",
+                    "SD",
+                    "SE",
+                    "SG",
+                    "SH",
+                    "SI",
+                    "SJ",
+                    "SK",
+                    "SL",
+                    "SM",
+                    "SN",
+                    "SO",
+                    "SR",
+                    "SS",
+                    "ST",
+                    "SV",
+                    "SX",
+                    "SY",
+                    "SZ",
+                    "TC",
+                    "TD",
+                    "TF",
+                    "TG",
+                    "TH",
+                    "TJ",
+                    "TK",
+                    "TL",
+                    "TM",
+                    "TN",
+                    "TO",
+                    "TR",
+                    "TT",
+                    "TV",
+                    "TW",
+                    "TZ",
+                    "UA",
+                    "UG",
+                    "UM",
+                    "US",
+                    "UY",
+                    "UZ",
+                    "VA",
+                    "VC",
+                    "VE",
+                    "VG",
+                    "VI",
+                    "VN",
+                    "VU",
+                    "WF",
+                    "WS",
+                    "YE",
+                    "YT",
+                    "ZA",
+                    "ZM",
+                    "ZW"
+                  ]
+                }
+              }
+            ]
+          },
+          "default_currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BYR",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GGP",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "IMP",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JEP",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRO",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SLL",
+                    "SOS",
+                    "SPL",
+                    "SRD",
+                    "STD",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TVD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XCD",
+                    "XDR",
+                    "XOF",
+                    "XPF",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZWD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "af-ZA",
+                    "ar-SA",
+                    "bg-BG",
+                    "bn-IN",
+                    "cs-CZ",
+                    "da-DK",
+                    "de",
+                    "el-GR",
+                    "en-AU",
+                    "en-CA",
+                    "en-GB",
+                    "en-IN",
+                    "en-US",
+                    "es-419",
+                    "es-AR",
+                    "es-ES",
+                    "es-MX",
+                    "fi-FI",
+                    "fr",
+                    "fr-CA",
+                    "he-IL",
+                    "hi-IN",
+                    "hr-HR",
+                    "hu-HU",
+                    "id-ID",
+                    "it",
+                    "ja",
+                    "ko-KR",
+                    "ms-MY",
+                    "nb-NO",
+                    "nl",
+                    "pl-PL",
+                    "pt-BR",
+                    "pt-PT",
+                    "ro-RO",
+                    "ru-RU",
+                    "sk-SK",
+                    "sv-SE",
+                    "te-IN",
+                    "th-TH",
+                    "tl-PH",
+                    "tr",
+                    "uk-UA",
+                    "vi-VN",
+                    "zh-CN",
+                    "zh-TW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TSV",
+                    "CSV",
+                    "XML",
+                    "INTEGRATION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(http|https|ftp|sftp)://"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "preferred_processing_schedule": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "time": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "timezone": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Africa/Abidjan",
+                                "Africa/Accra",
+                                "Africa/Algiers",
+                                "Africa/Bissau",
+                                "Africa/Cairo",
+                                "Africa/Casablanca",
+                                "Africa/Ceuta",
+                                "Africa/El_Aaiun",
+                                "Africa/Johannesburg",
+                                "Africa/Juba",
+                                "Africa/Khartoum",
+                                "Africa/Lagos",
+                                "Africa/Maputo",
+                                "Africa/Monrovia",
+                                "Africa/Nairobi",
+                                "Africa/Ndjamena",
+                                "Africa/Sao_Tome",
+                                "Africa/Tripoli",
+                                "Africa/Tunis",
+                                "Africa/Windhoek",
+                                "America/Adak",
+                                "America/Anchorage",
+                                "America/Araguaina",
+                                "America/Argentina/Buenos_Aires",
+                                "America/Argentina/Catamarca",
+                                "America/Argentina/Cordoba",
+                                "America/Argentina/Jujuy",
+                                "America/Argentina/La_Rioja",
+                                "America/Argentina/Mendoza",
+                                "America/Argentina/Rio_Gallegos",
+                                "America/Argentina/Salta",
+                                "America/Argentina/San_Juan",
+                                "America/Argentina/San_Luis",
+                                "America/Argentina/Tucuman",
+                                "America/Argentina/Ushuaia",
+                                "America/Asuncion",
+                                "America/Atikokan",
+                                "America/Bahia",
+                                "America/Bahia_Banderas",
+                                "America/Barbados",
+                                "America/Belem",
+                                "America/Belize",
+                                "America/Blanc-Sablon",
+                                "America/Boa_Vista",
+                                "America/Bogota",
+                                "America/Boise",
+                                "America/Cambridge_Bay",
+                                "America/Campo_Grande",
+                                "America/Cancun",
+                                "America/Caracas",
+                                "America/Cayenne",
+                                "America/Chicago",
+                                "America/Chihuahua",
+                                "America/Costa_Rica",
+                                "America/Creston",
+                                "America/Cuiaba",
+                                "America/Curacao",
+                                "America/Danmarkshavn",
+                                "America/Dawson",
+                                "America/Dawson_Creek",
+                                "America/Denver",
+                                "America/Detroit",
+                                "America/Edmonton",
+                                "America/Eirunepe",
+                                "America/El_Salvador",
+                                "America/Fort_Nelson",
+                                "America/Fortaleza",
+                                "America/Glace_Bay",
+                                "America/Goose_Bay",
+                                "America/Grand_Turk",
+                                "America/Guatemala",
+                                "America/Guayaquil",
+                                "America/Guyana",
+                                "America/Halifax",
+                                "America/Havana",
+                                "America/Hermosillo",
+                                "America/Indiana/Indianapolis",
+                                "America/Indiana/Knox",
+                                "America/Indiana/Marengo",
+                                "America/Indiana/Petersburg",
+                                "America/Indiana/Tell_City",
+                                "America/Indiana/Vevay",
+                                "America/Indiana/Vincennes",
+                                "America/Indiana/Winamac",
+                                "America/Inuvik",
+                                "America/Iqaluit",
+                                "America/Jamaica",
+                                "America/Juneau",
+                                "America/Kentucky/Louisville",
+                                "America/Kentucky/Monticello",
+                                "America/La_Paz",
+                                "America/Lima",
+                                "America/Los_Angeles",
+                                "America/Maceio",
+                                "America/Managua",
+                                "America/Manaus",
+                                "America/Martinique",
+                                "America/Matamoros",
+                                "America/Mazatlan",
+                                "America/Menominee",
+                                "America/Merida",
+                                "America/Metlakatla",
+                                "America/Mexico_City",
+                                "America/Miquelon",
+                                "America/Moncton",
+                                "America/Monterrey",
+                                "America/Montevideo",
+                                "America/Nassau",
+                                "America/New_York",
+                                "America/Nipigon",
+                                "America/Nome",
+                                "America/Noronha",
+                                "America/North_Dakota/Beulah",
+                                "America/North_Dakota/Center",
+                                "America/North_Dakota/New_Salem",
+                                "America/Nuuk",
+                                "America/Ojinaga",
+                                "America/Panama",
+                                "America/Pangnirtung",
+                                "America/Paramaribo",
+                                "America/Phoenix",
+                                "America/Port-au-Prince",
+                                "America/Port_of_Spain",
+                                "America/Porto_Velho",
+                                "America/Puerto_Rico",
+                                "America/Punta_Arenas",
+                                "America/Rainy_River",
+                                "America/Rankin_Inlet",
+                                "America/Recife",
+                                "America/Regina",
+                                "America/Resolute",
+                                "America/Rio_Branco",
+                                "America/Santarem",
+                                "America/Santiago",
+                                "America/Santo_Domingo",
+                                "America/Sao_Paulo",
+                                "America/Scoresbysund",
+                                "America/Sitka",
+                                "America/St_Johns",
+                                "America/Swift_Current",
+                                "America/Tegucigalpa",
+                                "America/Thule",
+                                "America/Thunder_Bay",
+                                "America/Tijuana",
+                                "America/Toronto",
+                                "America/Vancouver",
+                                "America/Whitehorse",
+                                "America/Winnipeg",
+                                "America/Yakutat",
+                                "America/Yellowknife",
+                                "Antarctica/Casey",
+                                "Antarctica/Davis",
+                                "Antarctica/DumontDUrville",
+                                "Antarctica/Macquarie",
+                                "Antarctica/Mawson",
+                                "Antarctica/Palmer",
+                                "Antarctica/Rothera",
+                                "Antarctica/Syowa",
+                                "Antarctica/Troll",
+                                "Antarctica/Vostok",
+                                "Asia/Almaty",
+                                "Asia/Amman",
+                                "Asia/Anadyr",
+                                "Asia/Aqtau",
+                                "Asia/Aqtobe",
+                                "Asia/Ashgabat",
+                                "Asia/Atyrau",
+                                "Asia/Baghdad",
+                                "Asia/Baku",
+                                "Asia/Bangkok",
+                                "Asia/Barnaul",
+                                "Asia/Beirut",
+                                "Asia/Bishkek",
+                                "Asia/Brunei",
+                                "Asia/Chita",
+                                "Asia/Choibalsan",
+                                "Asia/Colombo",
+                                "Asia/Damascus",
+                                "Asia/Dhaka",
+                                "Asia/Dili",
+                                "Asia/Dubai",
+                                "Asia/Dushanbe",
+                                "Asia/Famagusta",
+                                "Asia/Gaza",
+                                "Asia/Hebron",
+                                "Asia/Ho_Chi_Minh",
+                                "Asia/Hong_Kong",
+                                "Asia/Hovd",
+                                "Asia/Irkutsk",
+                                "Asia/Jakarta",
+                                "Asia/Jayapura",
+                                "Asia/Jerusalem",
+                                "Asia/Kabul",
+                                "Asia/Kamchatka",
+                                "Asia/Karachi",
+                                "Asia/Kathmandu",
+                                "Asia/Khandyga",
+                                "Asia/Kolkata",
+                                "Asia/Krasnoyarsk",
+                                "Asia/Kuala_Lumpur",
+                                "Asia/Kuching",
+                                "Asia/Macau",
+                                "Asia/Magadan",
+                                "Asia/Makassar",
+                                "Asia/Manila",
+                                "Asia/Nicosia",
+                                "Asia/Novokuznetsk",
+                                "Asia/Novosibirsk",
+                                "Asia/Omsk",
+                                "Asia/Oral",
+                                "Asia/Pontianak",
+                                "Asia/Pyongyang",
+                                "Asia/Qatar",
+                                "Asia/Qostanay",
+                                "Asia/Qyzylorda",
+                                "Asia/Riyadh",
+                                "Asia/Sakhalin",
+                                "Asia/Samarkand",
+                                "Asia/Seoul",
+                                "Asia/Shanghai",
+                                "Asia/Singapore",
+                                "Asia/Srednekolymsk",
+                                "Asia/Taipei",
+                                "Asia/Tashkent",
+                                "Asia/Tbilisi",
+                                "Asia/Tehran",
+                                "Asia/Thimphu",
+                                "Asia/Tokyo",
+                                "Asia/Tomsk",
+                                "Asia/Ulaanbaatar",
+                                "Asia/Urumqi",
+                                "Asia/Ust-Nera",
+                                "Asia/Vladivostok",
+                                "Asia/Yakutsk",
+                                "Asia/Yangon",
+                                "Asia/Yekaterinburg",
+                                "Asia/Yerevan",
+                                "Atlantic/Azores",
+                                "Atlantic/Bermuda",
+                                "Atlantic/Canary",
+                                "Atlantic/Cape_Verde",
+                                "Atlantic/Faroe",
+                                "Atlantic/Madeira",
+                                "Atlantic/Reykjavik",
+                                "Atlantic/South_Georgia",
+                                "Atlantic/Stanley",
+                                "Australia/Adelaide",
+                                "Australia/Brisbane",
+                                "Australia/Broken_Hill",
+                                "Australia/Currie",
+                                "Australia/Darwin",
+                                "Australia/Eucla",
+                                "Australia/Hobart",
+                                "Australia/Lindeman",
+                                "Australia/Lord_Howe",
+                                "Australia/Melbourne",
+                                "Australia/Perth",
+                                "Australia/Sydney",
+                                "CET",
+                                "CST6CDT",
+                                "EET",
+                                "EST",
+                                "EST5EDT",
+                                "Etc/GMT",
+                                "Etc/GMT+1",
+                                "Etc/GMT+10",
+                                "Etc/GMT+11",
+                                "Etc/GMT+12",
+                                "Etc/GMT+2",
+                                "Etc/GMT+3",
+                                "Etc/GMT+4",
+                                "Etc/GMT+5",
+                                "Etc/GMT+6",
+                                "Etc/GMT+7",
+                                "Etc/GMT+8",
+                                "Etc/GMT+9",
+                                "Etc/GMT-1",
+                                "Etc/GMT-10",
+                                "Etc/GMT-11",
+                                "Etc/GMT-12",
+                                "Etc/GMT-13",
+                                "Etc/GMT-14",
+                                "Etc/GMT-2",
+                                "Etc/GMT-3",
+                                "Etc/GMT-4",
+                                "Etc/GMT-5",
+                                "Etc/GMT-6",
+                                "Etc/GMT-7",
+                                "Etc/GMT-8",
+                                "Etc/GMT-9",
+                                "Etc/UTC",
+                                "Europe/Amsterdam",
+                                "Europe/Andorra",
+                                "Europe/Astrakhan",
+                                "Europe/Athens",
+                                "Europe/Belgrade",
+                                "Europe/Berlin",
+                                "Europe/Brussels",
+                                "Europe/Bucharest",
+                                "Europe/Budapest",
+                                "Europe/Chisinau",
+                                "Europe/Copenhagen",
+                                "Europe/Dublin",
+                                "Europe/Gibraltar",
+                                "Europe/Helsinki",
+                                "Europe/Istanbul",
+                                "Europe/Kaliningrad",
+                                "Europe/Kiev",
+                                "Europe/Kirov",
+                                "Europe/Lisbon",
+                                "Europe/London",
+                                "Europe/Luxembourg",
+                                "Europe/Madrid",
+                                "Europe/Malta",
+                                "Europe/Minsk",
+                                "Europe/Monaco",
+                                "Europe/Moscow",
+                                "Europe/Oslo",
+                                "Europe/Paris",
+                                "Europe/Prague",
+                                "Europe/Riga",
+                                "Europe/Rome",
+                                "Europe/Samara",
+                                "Europe/Saratov",
+                                "Europe/Simferopol",
+                                "Europe/Sofia",
+                                "Europe/Stockholm",
+                                "Europe/Tallinn",
+                                "Europe/Tirane",
+                                "Europe/Ulyanovsk",
+                                "Europe/Uzhgorod",
+                                "Europe/Vienna",
+                                "Europe/Vilnius",
+                                "Europe/Volgograd",
+                                "Europe/Warsaw",
+                                "Europe/Zaporozhye",
+                                "Europe/Zurich",
+                                "HST",
+                                "Indian/Chagos",
+                                "Indian/Christmas",
+                                "Indian/Cocos",
+                                "Indian/Kerguelen",
+                                "Indian/Mahe",
+                                "Indian/Maldives",
+                                "Indian/Mauritius",
+                                "Indian/Reunion",
+                                "MET",
+                                "MST",
+                                "MST7MDT",
+                                "PST8PDT",
+                                "Pacific/Apia",
+                                "Pacific/Auckland",
+                                "Pacific/Bougainville",
+                                "Pacific/Chatham",
+                                "Pacific/Chuuk",
+                                "Pacific/Easter",
+                                "Pacific/Efate",
+                                "Pacific/Enderbury",
+                                "Pacific/Fakaofo",
+                                "Pacific/Fiji",
+                                "Pacific/Funafuti",
+                                "Pacific/Galapagos",
+                                "Pacific/Gambier",
+                                "Pacific/Guadalcanal",
+                                "Pacific/Guam",
+                                "Pacific/Honolulu",
+                                "Pacific/Kiritimati",
+                                "Pacific/Kosrae",
+                                "Pacific/Kwajalein",
+                                "Pacific/Majuro",
+                                "Pacific/Marquesas",
+                                "Pacific/Nauru",
+                                "Pacific/Niue",
+                                "Pacific/Norfolk",
+                                "Pacific/Noumea",
+                                "Pacific/Pago_Pago",
+                                "Pacific/Palau",
+                                "Pacific/Pitcairn",
+                                "Pacific/Pohnpei",
+                                "Pacific/Port_Moresby",
+                                "Pacific/Rarotonga",
+                                "Pacific/Tahiti",
+                                "Pacific/Tarawa",
+                                "Pacific/Tongatapu",
+                                "Pacific/Wake",
+                                "Pacific/Wallis",
+                                "WET"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACTIVE",
+                    "INACTIVE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "catalogs",
+          "feeds"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": {
+            "catalog_id": "input.catalog_id",
+            "catalog_type": "input.catalog_type",
+            "default_availability": "input.default_availability",
+            "default_country": "input.default_country",
+            "default_currency": "input.default_currency",
+            "default_locale": "input.default_locale",
+            "format": "input.format",
+            "location": "input.location",
+            "name": "input.name",
+            "preferred_processing_schedule": "input.preferred_processing_schedule",
+            "status": "input.status"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "password"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "feed_get",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lire un flux de produits",
+        "en": "Get feed"
+      },
+      "input": {
+        "fields": {
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "feeds",
+          "input.feed_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "output": {
+        "redact": [
+          "password"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "feed_update",
+      "effect": "write",
+      "scopes": [
+        "catalogs:read",
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Modifier un flux de produits",
+        "en": "Update feed"
+      },
+      "input": {
+        "fields": {
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "catalog_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATIVE_ASSETS",
+                    "HOTEL",
+                    "RETAIL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "default_availability": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "IN_STOCK",
+                    "OUT_OF_STOCK",
+                    "PREORDER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "default_currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BYR",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GGP",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "IMP",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JEP",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRO",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SLL",
+                    "SOS",
+                    "SPL",
+                    "SRD",
+                    "STD",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TVD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XCD",
+                    "XDR",
+                    "XOF",
+                    "XPF",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZWD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TSV",
+                    "CSV",
+                    "XML",
+                    "INTEGRATION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(http|https|ftp|sftp)://"
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preferred_processing_schedule": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "time": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "timezone": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Africa/Abidjan",
+                                "Africa/Accra",
+                                "Africa/Algiers",
+                                "Africa/Bissau",
+                                "Africa/Cairo",
+                                "Africa/Casablanca",
+                                "Africa/Ceuta",
+                                "Africa/El_Aaiun",
+                                "Africa/Johannesburg",
+                                "Africa/Juba",
+                                "Africa/Khartoum",
+                                "Africa/Lagos",
+                                "Africa/Maputo",
+                                "Africa/Monrovia",
+                                "Africa/Nairobi",
+                                "Africa/Ndjamena",
+                                "Africa/Sao_Tome",
+                                "Africa/Tripoli",
+                                "Africa/Tunis",
+                                "Africa/Windhoek",
+                                "America/Adak",
+                                "America/Anchorage",
+                                "America/Araguaina",
+                                "America/Argentina/Buenos_Aires",
+                                "America/Argentina/Catamarca",
+                                "America/Argentina/Cordoba",
+                                "America/Argentina/Jujuy",
+                                "America/Argentina/La_Rioja",
+                                "America/Argentina/Mendoza",
+                                "America/Argentina/Rio_Gallegos",
+                                "America/Argentina/Salta",
+                                "America/Argentina/San_Juan",
+                                "America/Argentina/San_Luis",
+                                "America/Argentina/Tucuman",
+                                "America/Argentina/Ushuaia",
+                                "America/Asuncion",
+                                "America/Atikokan",
+                                "America/Bahia",
+                                "America/Bahia_Banderas",
+                                "America/Barbados",
+                                "America/Belem",
+                                "America/Belize",
+                                "America/Blanc-Sablon",
+                                "America/Boa_Vista",
+                                "America/Bogota",
+                                "America/Boise",
+                                "America/Cambridge_Bay",
+                                "America/Campo_Grande",
+                                "America/Cancun",
+                                "America/Caracas",
+                                "America/Cayenne",
+                                "America/Chicago",
+                                "America/Chihuahua",
+                                "America/Costa_Rica",
+                                "America/Creston",
+                                "America/Cuiaba",
+                                "America/Curacao",
+                                "America/Danmarkshavn",
+                                "America/Dawson",
+                                "America/Dawson_Creek",
+                                "America/Denver",
+                                "America/Detroit",
+                                "America/Edmonton",
+                                "America/Eirunepe",
+                                "America/El_Salvador",
+                                "America/Fort_Nelson",
+                                "America/Fortaleza",
+                                "America/Glace_Bay",
+                                "America/Goose_Bay",
+                                "America/Grand_Turk",
+                                "America/Guatemala",
+                                "America/Guayaquil",
+                                "America/Guyana",
+                                "America/Halifax",
+                                "America/Havana",
+                                "America/Hermosillo",
+                                "America/Indiana/Indianapolis",
+                                "America/Indiana/Knox",
+                                "America/Indiana/Marengo",
+                                "America/Indiana/Petersburg",
+                                "America/Indiana/Tell_City",
+                                "America/Indiana/Vevay",
+                                "America/Indiana/Vincennes",
+                                "America/Indiana/Winamac",
+                                "America/Inuvik",
+                                "America/Iqaluit",
+                                "America/Jamaica",
+                                "America/Juneau",
+                                "America/Kentucky/Louisville",
+                                "America/Kentucky/Monticello",
+                                "America/La_Paz",
+                                "America/Lima",
+                                "America/Los_Angeles",
+                                "America/Maceio",
+                                "America/Managua",
+                                "America/Manaus",
+                                "America/Martinique",
+                                "America/Matamoros",
+                                "America/Mazatlan",
+                                "America/Menominee",
+                                "America/Merida",
+                                "America/Metlakatla",
+                                "America/Mexico_City",
+                                "America/Miquelon",
+                                "America/Moncton",
+                                "America/Monterrey",
+                                "America/Montevideo",
+                                "America/Nassau",
+                                "America/New_York",
+                                "America/Nipigon",
+                                "America/Nome",
+                                "America/Noronha",
+                                "America/North_Dakota/Beulah",
+                                "America/North_Dakota/Center",
+                                "America/North_Dakota/New_Salem",
+                                "America/Nuuk",
+                                "America/Ojinaga",
+                                "America/Panama",
+                                "America/Pangnirtung",
+                                "America/Paramaribo",
+                                "America/Phoenix",
+                                "America/Port-au-Prince",
+                                "America/Port_of_Spain",
+                                "America/Porto_Velho",
+                                "America/Puerto_Rico",
+                                "America/Punta_Arenas",
+                                "America/Rainy_River",
+                                "America/Rankin_Inlet",
+                                "America/Recife",
+                                "America/Regina",
+                                "America/Resolute",
+                                "America/Rio_Branco",
+                                "America/Santarem",
+                                "America/Santiago",
+                                "America/Santo_Domingo",
+                                "America/Sao_Paulo",
+                                "America/Scoresbysund",
+                                "America/Sitka",
+                                "America/St_Johns",
+                                "America/Swift_Current",
+                                "America/Tegucigalpa",
+                                "America/Thule",
+                                "America/Thunder_Bay",
+                                "America/Tijuana",
+                                "America/Toronto",
+                                "America/Vancouver",
+                                "America/Whitehorse",
+                                "America/Winnipeg",
+                                "America/Yakutat",
+                                "America/Yellowknife",
+                                "Antarctica/Casey",
+                                "Antarctica/Davis",
+                                "Antarctica/DumontDUrville",
+                                "Antarctica/Macquarie",
+                                "Antarctica/Mawson",
+                                "Antarctica/Palmer",
+                                "Antarctica/Rothera",
+                                "Antarctica/Syowa",
+                                "Antarctica/Troll",
+                                "Antarctica/Vostok",
+                                "Asia/Almaty",
+                                "Asia/Amman",
+                                "Asia/Anadyr",
+                                "Asia/Aqtau",
+                                "Asia/Aqtobe",
+                                "Asia/Ashgabat",
+                                "Asia/Atyrau",
+                                "Asia/Baghdad",
+                                "Asia/Baku",
+                                "Asia/Bangkok",
+                                "Asia/Barnaul",
+                                "Asia/Beirut",
+                                "Asia/Bishkek",
+                                "Asia/Brunei",
+                                "Asia/Chita",
+                                "Asia/Choibalsan",
+                                "Asia/Colombo",
+                                "Asia/Damascus",
+                                "Asia/Dhaka",
+                                "Asia/Dili",
+                                "Asia/Dubai",
+                                "Asia/Dushanbe",
+                                "Asia/Famagusta",
+                                "Asia/Gaza",
+                                "Asia/Hebron",
+                                "Asia/Ho_Chi_Minh",
+                                "Asia/Hong_Kong",
+                                "Asia/Hovd",
+                                "Asia/Irkutsk",
+                                "Asia/Jakarta",
+                                "Asia/Jayapura",
+                                "Asia/Jerusalem",
+                                "Asia/Kabul",
+                                "Asia/Kamchatka",
+                                "Asia/Karachi",
+                                "Asia/Kathmandu",
+                                "Asia/Khandyga",
+                                "Asia/Kolkata",
+                                "Asia/Krasnoyarsk",
+                                "Asia/Kuala_Lumpur",
+                                "Asia/Kuching",
+                                "Asia/Macau",
+                                "Asia/Magadan",
+                                "Asia/Makassar",
+                                "Asia/Manila",
+                                "Asia/Nicosia",
+                                "Asia/Novokuznetsk",
+                                "Asia/Novosibirsk",
+                                "Asia/Omsk",
+                                "Asia/Oral",
+                                "Asia/Pontianak",
+                                "Asia/Pyongyang",
+                                "Asia/Qatar",
+                                "Asia/Qostanay",
+                                "Asia/Qyzylorda",
+                                "Asia/Riyadh",
+                                "Asia/Sakhalin",
+                                "Asia/Samarkand",
+                                "Asia/Seoul",
+                                "Asia/Shanghai",
+                                "Asia/Singapore",
+                                "Asia/Srednekolymsk",
+                                "Asia/Taipei",
+                                "Asia/Tashkent",
+                                "Asia/Tbilisi",
+                                "Asia/Tehran",
+                                "Asia/Thimphu",
+                                "Asia/Tokyo",
+                                "Asia/Tomsk",
+                                "Asia/Ulaanbaatar",
+                                "Asia/Urumqi",
+                                "Asia/Ust-Nera",
+                                "Asia/Vladivostok",
+                                "Asia/Yakutsk",
+                                "Asia/Yangon",
+                                "Asia/Yekaterinburg",
+                                "Asia/Yerevan",
+                                "Atlantic/Azores",
+                                "Atlantic/Bermuda",
+                                "Atlantic/Canary",
+                                "Atlantic/Cape_Verde",
+                                "Atlantic/Faroe",
+                                "Atlantic/Madeira",
+                                "Atlantic/Reykjavik",
+                                "Atlantic/South_Georgia",
+                                "Atlantic/Stanley",
+                                "Australia/Adelaide",
+                                "Australia/Brisbane",
+                                "Australia/Broken_Hill",
+                                "Australia/Currie",
+                                "Australia/Darwin",
+                                "Australia/Eucla",
+                                "Australia/Hobart",
+                                "Australia/Lindeman",
+                                "Australia/Lord_Howe",
+                                "Australia/Melbourne",
+                                "Australia/Perth",
+                                "Australia/Sydney",
+                                "CET",
+                                "CST6CDT",
+                                "EET",
+                                "EST",
+                                "EST5EDT",
+                                "Etc/GMT",
+                                "Etc/GMT+1",
+                                "Etc/GMT+10",
+                                "Etc/GMT+11",
+                                "Etc/GMT+12",
+                                "Etc/GMT+2",
+                                "Etc/GMT+3",
+                                "Etc/GMT+4",
+                                "Etc/GMT+5",
+                                "Etc/GMT+6",
+                                "Etc/GMT+7",
+                                "Etc/GMT+8",
+                                "Etc/GMT+9",
+                                "Etc/GMT-1",
+                                "Etc/GMT-10",
+                                "Etc/GMT-11",
+                                "Etc/GMT-12",
+                                "Etc/GMT-13",
+                                "Etc/GMT-14",
+                                "Etc/GMT-2",
+                                "Etc/GMT-3",
+                                "Etc/GMT-4",
+                                "Etc/GMT-5",
+                                "Etc/GMT-6",
+                                "Etc/GMT-7",
+                                "Etc/GMT-8",
+                                "Etc/GMT-9",
+                                "Etc/UTC",
+                                "Europe/Amsterdam",
+                                "Europe/Andorra",
+                                "Europe/Astrakhan",
+                                "Europe/Athens",
+                                "Europe/Belgrade",
+                                "Europe/Berlin",
+                                "Europe/Brussels",
+                                "Europe/Bucharest",
+                                "Europe/Budapest",
+                                "Europe/Chisinau",
+                                "Europe/Copenhagen",
+                                "Europe/Dublin",
+                                "Europe/Gibraltar",
+                                "Europe/Helsinki",
+                                "Europe/Istanbul",
+                                "Europe/Kaliningrad",
+                                "Europe/Kiev",
+                                "Europe/Kirov",
+                                "Europe/Lisbon",
+                                "Europe/London",
+                                "Europe/Luxembourg",
+                                "Europe/Madrid",
+                                "Europe/Malta",
+                                "Europe/Minsk",
+                                "Europe/Monaco",
+                                "Europe/Moscow",
+                                "Europe/Oslo",
+                                "Europe/Paris",
+                                "Europe/Prague",
+                                "Europe/Riga",
+                                "Europe/Rome",
+                                "Europe/Samara",
+                                "Europe/Saratov",
+                                "Europe/Simferopol",
+                                "Europe/Sofia",
+                                "Europe/Stockholm",
+                                "Europe/Tallinn",
+                                "Europe/Tirane",
+                                "Europe/Ulyanovsk",
+                                "Europe/Uzhgorod",
+                                "Europe/Vienna",
+                                "Europe/Vilnius",
+                                "Europe/Volgograd",
+                                "Europe/Warsaw",
+                                "Europe/Zaporozhye",
+                                "Europe/Zurich",
+                                "HST",
+                                "Indian/Chagos",
+                                "Indian/Christmas",
+                                "Indian/Cocos",
+                                "Indian/Kerguelen",
+                                "Indian/Mahe",
+                                "Indian/Maldives",
+                                "Indian/Mauritius",
+                                "Indian/Reunion",
+                                "MET",
+                                "MST",
+                                "MST7MDT",
+                                "PST8PDT",
+                                "Pacific/Apia",
+                                "Pacific/Auckland",
+                                "Pacific/Bougainville",
+                                "Pacific/Chatham",
+                                "Pacific/Chuuk",
+                                "Pacific/Easter",
+                                "Pacific/Efate",
+                                "Pacific/Enderbury",
+                                "Pacific/Fakaofo",
+                                "Pacific/Fiji",
+                                "Pacific/Funafuti",
+                                "Pacific/Galapagos",
+                                "Pacific/Gambier",
+                                "Pacific/Guadalcanal",
+                                "Pacific/Guam",
+                                "Pacific/Honolulu",
+                                "Pacific/Kiritimati",
+                                "Pacific/Kosrae",
+                                "Pacific/Kwajalein",
+                                "Pacific/Majuro",
+                                "Pacific/Marquesas",
+                                "Pacific/Nauru",
+                                "Pacific/Niue",
+                                "Pacific/Norfolk",
+                                "Pacific/Noumea",
+                                "Pacific/Pago_Pago",
+                                "Pacific/Palau",
+                                "Pacific/Pitcairn",
+                                "Pacific/Pohnpei",
+                                "Pacific/Port_Moresby",
+                                "Pacific/Rarotonga",
+                                "Pacific/Tahiti",
+                                "Pacific/Tarawa",
+                                "Pacific/Tongatapu",
+                                "Pacific/Wake",
+                                "Pacific/Wallis",
+                                "WET"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACTIVE",
+                    "INACTIVE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "catalogs",
+          "feeds",
+          "input.feed_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": {
+            "catalog_type": "input.catalog_type",
+            "default_availability": "input.default_availability",
+            "default_currency": "input.default_currency",
+            "format": "input.format",
+            "location": "input.location",
+            "name": "input.name",
+            "preferred_processing_schedule": "input.preferred_processing_schedule",
+            "status": "input.status"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "password"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "feed_delete",
+      "effect": "write",
+      "scopes": [
+        "catalogs:read",
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un flux de produits",
+        "en": "Delete feed"
+      },
+      "input": {
+        "fields": {
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "catalogs",
+          "feeds",
+          "input.feed_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "output": {
+        "redact": [
+          "password"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "feed_ingest",
+      "effect": "write",
+      "scopes": [
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Relire un flux de produits",
+        "en": "Ingest feed items"
+      },
+      "input": {
+        "fields": {
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "catalogs",
+          "feeds",
+          "input.feed_id",
+          "ingest"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "feed_result_list",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lister les lectures d'un flux",
+        "en": "List feed processing results"
+      },
+      "input": {
+        "fields": {
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "feeds",
+          "input.feed_id",
+          "processing_results"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "processing_results"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "catalog_item_query",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lire des articles d'un catalogue",
+        "en": "Get catalogs items (POST)"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    "AD",
+                    "AE",
+                    "AF",
+                    "AG",
+                    "AI",
+                    "AL",
+                    "AM",
+                    "AO",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "AT",
+                    "AU",
+                    "AW",
+                    "AX",
+                    "AZ",
+                    "BA",
+                    "BB",
+                    "BD",
+                    "BE",
+                    "BF",
+                    "BG",
+                    "BH",
+                    "BI",
+                    "BJ",
+                    "BL",
+                    "BM",
+                    "BN",
+                    "BO",
+                    "BQ",
+                    "BR",
+                    "BS",
+                    "BT",
+                    "BV",
+                    "BW",
+                    "BY",
+                    "BZ",
+                    "CA",
+                    "CC",
+                    "CD",
+                    "CF",
+                    "CG",
+                    "CH",
+                    "CI",
+                    "CK",
+                    "CL",
+                    "CM",
+                    "CN",
+                    "CO",
+                    "CR",
+                    "CU",
+                    "CV",
+                    "CW",
+                    "CX",
+                    "CY",
+                    "CZ",
+                    "DE",
+                    "DJ",
+                    "DK",
+                    "DM",
+                    "DO",
+                    "DZ",
+                    "EC",
+                    "EE",
+                    "EG",
+                    "EH",
+                    "ER",
+                    "ES",
+                    "ET",
+                    "FI",
+                    "FJ",
+                    "FK",
+                    "FM",
+                    "FO",
+                    "FR",
+                    "GA",
+                    "GB",
+                    "GD",
+                    "GE",
+                    "GF",
+                    "GG",
+                    "GH",
+                    "GI",
+                    "GL",
+                    "GM",
+                    "GN",
+                    "GP",
+                    "GQ",
+                    "GR",
+                    "GS",
+                    "GT",
+                    "GU",
+                    "GW",
+                    "GY",
+                    "HK",
+                    "HM",
+                    "HN",
+                    "HR",
+                    "HT",
+                    "HU",
+                    "ID",
+                    "IE",
+                    "IL",
+                    "IM",
+                    "IN",
+                    "IO",
+                    "IQ",
+                    "IR",
+                    "IS",
+                    "IT",
+                    "JE",
+                    "JM",
+                    "JO",
+                    "JP",
+                    "KE",
+                    "KG",
+                    "KH",
+                    "KI",
+                    "KM",
+                    "KN",
+                    "KR",
+                    "KW",
+                    "KY",
+                    "KZ",
+                    "LA",
+                    "LB",
+                    "LC",
+                    "LI",
+                    "LK",
+                    "LR",
+                    "LS",
+                    "LT",
+                    "LU",
+                    "LV",
+                    "LY",
+                    "MA",
+                    "MC",
+                    "MD",
+                    "ME",
+                    "MF",
+                    "MG",
+                    "MH",
+                    "MK",
+                    "ML",
+                    "MM",
+                    "MN",
+                    "MO",
+                    "MP",
+                    "MQ",
+                    "MR",
+                    "MS",
+                    "MT",
+                    "MU",
+                    "MV",
+                    "MW",
+                    "MX",
+                    "MY",
+                    "MZ",
+                    "NA",
+                    "NC",
+                    "NE",
+                    "NF",
+                    "NG",
+                    "NI",
+                    "NL",
+                    false,
+                    "NP",
+                    "NR",
+                    "NU",
+                    "NZ",
+                    "OM",
+                    "PA",
+                    "PE",
+                    "PF",
+                    "PG",
+                    "PH",
+                    "PK",
+                    "PL",
+                    "PM",
+                    "PN",
+                    "PR",
+                    "PS",
+                    "PT",
+                    "PW",
+                    "PY",
+                    "QA",
+                    "RE",
+                    "RO",
+                    "RS",
+                    "RU",
+                    "RW",
+                    "SA",
+                    "SB",
+                    "SC",
+                    "SD",
+                    "SE",
+                    "SG",
+                    "SH",
+                    "SI",
+                    "SJ",
+                    "SK",
+                    "SL",
+                    "SM",
+                    "SN",
+                    "SO",
+                    "SR",
+                    "SS",
+                    "ST",
+                    "SV",
+                    "SX",
+                    "SY",
+                    "SZ",
+                    "TC",
+                    "TD",
+                    "TF",
+                    "TG",
+                    "TH",
+                    "TJ",
+                    "TK",
+                    "TL",
+                    "TM",
+                    "TN",
+                    "TO",
+                    "TR",
+                    "TT",
+                    "TV",
+                    "TW",
+                    "TZ",
+                    "UA",
+                    "UG",
+                    "UM",
+                    "US",
+                    "UY",
+                    "UZ",
+                    "VA",
+                    "VC",
+                    "VE",
+                    "VG",
+                    "VI",
+                    "VN",
+                    "VU",
+                    "WF",
+                    "WS",
+                    "YE",
+                    "YT",
+                    "ZA",
+                    "ZM",
+                    "ZW"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "af-ZA",
+                    "ar-SA",
+                    "bg-BG",
+                    "bn-IN",
+                    "cs-CZ",
+                    "da-DK",
+                    "de",
+                    "el-GR",
+                    "en-AU",
+                    "en-CA",
+                    "en-GB",
+                    "en-IN",
+                    "en-US",
+                    "es-419",
+                    "es-AR",
+                    "es-ES",
+                    "es-MX",
+                    "fi-FI",
+                    "fr",
+                    "fr-CA",
+                    "he-IL",
+                    "hi-IN",
+                    "hr-HR",
+                    "hu-HU",
+                    "id-ID",
+                    "it",
+                    "ja",
+                    "ko-KR",
+                    "ms-MY",
+                    "nb-NO",
+                    "nl",
+                    "pl-PL",
+                    "pt-BR",
+                    "pt-PT",
+                    "ro-RO",
+                    "ru-RU",
+                    "sk-SK",
+                    "sv-SE",
+                    "te-IN",
+                    "th-TH",
+                    "tl-PH",
+                    "tr",
+                    "uk-UA",
+                    "vi-VN",
+                    "zh-CN",
+                    "zh-TW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "catalogs",
+          "items"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": {
+            "country": "input.country",
+            "filters": "input.filters",
+            "language": "input.language"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "catalog_item_batch_create",
+      "effect": "write",
+      "scopes": [
+        "catalogs:read",
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Écrire un lot d'articles d'un catalogue",
+        "en": "Operate on item batch"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "catalogs",
+          "items",
+          "batch"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "catalog_item_batch_get",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lire un lot d'articles",
+        "en": "Get item batch status"
+      },
+      "input": {
+        "fields": {
+          "batch_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "items",
+          "batch",
+          "input.batch_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "feed_result_issue_list",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lister les défauts d'une lecture de flux",
+        "en": "List item issues"
+      },
+      "input": {
+        "fields": {
+          "processing_result_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_numbers": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "item_validation_issue": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AD_IMAGE_0_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_1_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_2_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_3_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_4_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_5_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_6_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_7_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_8_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_9_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_10_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_11_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_12_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_13_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_14_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_15_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_16_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_17_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_18_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_19_LINK_LENGTH_TOO_LONG",
+                    "AD_IMAGE_0_LINK_WARNING",
+                    "AD_IMAGE_1_LINK_WARNING",
+                    "AD_IMAGE_2_LINK_WARNING",
+                    "AD_IMAGE_3_LINK_WARNING",
+                    "AD_IMAGE_4_LINK_WARNING",
+                    "AD_IMAGE_5_LINK_WARNING",
+                    "AD_IMAGE_6_LINK_WARNING",
+                    "AD_IMAGE_7_LINK_WARNING",
+                    "AD_IMAGE_8_LINK_WARNING",
+                    "AD_IMAGE_9_LINK_WARNING",
+                    "AD_IMAGE_10_LINK_WARNING",
+                    "AD_IMAGE_11_LINK_WARNING",
+                    "AD_IMAGE_12_LINK_WARNING",
+                    "AD_IMAGE_13_LINK_WARNING",
+                    "AD_IMAGE_14_LINK_WARNING",
+                    "AD_IMAGE_15_LINK_WARNING",
+                    "AD_IMAGE_16_LINK_WARNING",
+                    "AD_IMAGE_17_LINK_WARNING",
+                    "AD_IMAGE_18_LINK_WARNING",
+                    "AD_IMAGE_19_LINK_WARNING",
+                    "AD_IMAGE_0_LINK_REQUIRED",
+                    "AD_IMAGE_1_LINK_REQUIRED",
+                    "AD_IMAGE_2_LINK_REQUIRED",
+                    "AD_IMAGE_3_LINK_REQUIRED",
+                    "AD_IMAGE_4_LINK_REQUIRED",
+                    "AD_IMAGE_5_LINK_REQUIRED",
+                    "AD_IMAGE_6_LINK_REQUIRED",
+                    "AD_IMAGE_7_LINK_REQUIRED",
+                    "AD_IMAGE_8_LINK_REQUIRED",
+                    "AD_IMAGE_9_LINK_REQUIRED",
+                    "AD_IMAGE_10_LINK_REQUIRED",
+                    "AD_IMAGE_11_LINK_REQUIRED",
+                    "AD_IMAGE_12_LINK_REQUIRED",
+                    "AD_IMAGE_13_LINK_REQUIRED",
+                    "AD_IMAGE_14_LINK_REQUIRED",
+                    "AD_IMAGE_15_LINK_REQUIRED",
+                    "AD_IMAGE_16_LINK_REQUIRED",
+                    "AD_IMAGE_17_LINK_REQUIRED",
+                    "AD_IMAGE_18_LINK_REQUIRED",
+                    "AD_IMAGE_19_LINK_REQUIRED",
+                    "AD_IMAGE_0_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_1_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_2_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_3_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_4_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_5_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_6_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_7_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_8_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_9_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_10_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_11_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_12_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_13_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_14_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_15_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_16_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_17_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_18_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_19_TAG_LENGTH_TOO_LONG",
+                    "AD_IMAGE_0_TAG_REQUIRED",
+                    "AD_IMAGE_1_TAG_REQUIRED",
+                    "AD_IMAGE_2_TAG_REQUIRED",
+                    "AD_IMAGE_3_TAG_REQUIRED",
+                    "AD_IMAGE_4_TAG_REQUIRED",
+                    "AD_IMAGE_5_TAG_REQUIRED",
+                    "AD_IMAGE_6_TAG_REQUIRED",
+                    "AD_IMAGE_7_TAG_REQUIRED",
+                    "AD_IMAGE_8_TAG_REQUIRED",
+                    "AD_IMAGE_9_TAG_REQUIRED",
+                    "AD_IMAGE_10_TAG_REQUIRED",
+                    "AD_IMAGE_11_TAG_REQUIRED",
+                    "AD_IMAGE_12_TAG_REQUIRED",
+                    "AD_IMAGE_13_TAG_REQUIRED",
+                    "AD_IMAGE_14_TAG_REQUIRED",
+                    "AD_IMAGE_15_TAG_REQUIRED",
+                    "AD_IMAGE_16_TAG_REQUIRED",
+                    "AD_IMAGE_17_TAG_REQUIRED",
+                    "AD_IMAGE_18_TAG_REQUIRED",
+                    "AD_IMAGE_19_TAG_REQUIRED",
+                    "AD_IMAGE_0_LINK_DUPLICATED",
+                    "AD_IMAGE_1_LINK_DUPLICATED",
+                    "AD_IMAGE_2_LINK_DUPLICATED",
+                    "AD_IMAGE_3_LINK_DUPLICATED",
+                    "AD_IMAGE_4_LINK_DUPLICATED",
+                    "AD_IMAGE_5_LINK_DUPLICATED",
+                    "AD_IMAGE_6_LINK_DUPLICATED",
+                    "AD_IMAGE_7_LINK_DUPLICATED",
+                    "AD_IMAGE_8_LINK_DUPLICATED",
+                    "AD_IMAGE_9_LINK_DUPLICATED",
+                    "AD_IMAGE_10_LINK_DUPLICATED",
+                    "AD_IMAGE_11_LINK_DUPLICATED",
+                    "AD_IMAGE_12_LINK_DUPLICATED",
+                    "AD_IMAGE_13_LINK_DUPLICATED",
+                    "AD_IMAGE_14_LINK_DUPLICATED",
+                    "AD_IMAGE_15_LINK_DUPLICATED",
+                    "AD_IMAGE_16_LINK_DUPLICATED",
+                    "AD_IMAGE_17_LINK_DUPLICATED",
+                    "AD_IMAGE_18_LINK_DUPLICATED",
+                    "AD_IMAGE_19_LINK_DUPLICATED",
+                    "AD_IMAGE_0_TAG_DUPLICATED",
+                    "AD_IMAGE_1_TAG_DUPLICATED",
+                    "AD_IMAGE_2_TAG_DUPLICATED",
+                    "AD_IMAGE_3_TAG_DUPLICATED",
+                    "AD_IMAGE_4_TAG_DUPLICATED",
+                    "AD_IMAGE_5_TAG_DUPLICATED",
+                    "AD_IMAGE_6_TAG_DUPLICATED",
+                    "AD_IMAGE_7_TAG_DUPLICATED",
+                    "AD_IMAGE_8_TAG_DUPLICATED",
+                    "AD_IMAGE_9_TAG_DUPLICATED",
+                    "AD_IMAGE_10_TAG_DUPLICATED",
+                    "AD_IMAGE_11_TAG_DUPLICATED",
+                    "AD_IMAGE_12_TAG_DUPLICATED",
+                    "AD_IMAGE_13_TAG_DUPLICATED",
+                    "AD_IMAGE_14_TAG_DUPLICATED",
+                    "AD_IMAGE_15_TAG_DUPLICATED",
+                    "AD_IMAGE_16_TAG_DUPLICATED",
+                    "AD_IMAGE_17_TAG_DUPLICATED",
+                    "AD_IMAGE_18_TAG_DUPLICATED",
+                    "AD_IMAGE_19_TAG_DUPLICATED",
+                    "AD_VIDEO_0_LINK_LENGTH_TOO_LONG",
+                    "AD_VIDEO_1_LINK_LENGTH_TOO_LONG",
+                    "AD_VIDEO_2_LINK_LENGTH_TOO_LONG",
+                    "AD_VIDEO_0_LINK_WARNING",
+                    "AD_VIDEO_1_LINK_WARNING",
+                    "AD_VIDEO_2_LINK_WARNING",
+                    "AD_VIDEO_0_LINK_REQUIRED",
+                    "AD_VIDEO_1_LINK_REQUIRED",
+                    "AD_VIDEO_2_LINK_REQUIRED",
+                    "AD_VIDEO_0_LINK_DUPLICATED",
+                    "AD_VIDEO_1_LINK_DUPLICATED",
+                    "AD_VIDEO_2_LINK_DUPLICATED",
+                    "AD_VIDEO_0_TAG_LENGTH_TOO_LONG",
+                    "AD_VIDEO_1_TAG_LENGTH_TOO_LONG",
+                    "AD_VIDEO_2_TAG_LENGTH_TOO_LONG",
+                    "AD_VIDEO_0_TAG_REQUIRED",
+                    "AD_VIDEO_1_TAG_REQUIRED",
+                    "AD_VIDEO_2_TAG_REQUIRED",
+                    "AD_VIDEO_0_TAG_DUPLICATED",
+                    "AD_VIDEO_1_TAG_DUPLICATED",
+                    "AD_VIDEO_2_TAG_DUPLICATED",
+                    "VIDEO_REQUIRED_WHEN_AD_VIDEO_PROVIDED",
+                    "AD_LINK_FORMAT_WARNING",
+                    "AD_LINK_SAME_AS_LINK",
+                    "ADDITIONAL_IMAGE_LINK_LENGTH_TOO_LONG",
+                    "ADDITIONAL_IMAGE_LINK_WARNING",
+                    "ADULT_INVALID",
+                    "ADWORDS_FORMAT_INVALID",
+                    "ADWORDS_FORMAT_WARNING",
+                    "ADWORDS_SAME_AS_LINK",
+                    "AGE_GROUP_INVALID",
+                    "ANDROID_DEEP_LINK_INVALID",
+                    "AVAILABILITY_DATE_INVALID",
+                    "AVAILABILITY_INVALID",
+                    "BLOCKLISTED_IMAGE_SIGNATURE",
+                    "COUNTRY_DOES_NOT_MAP_TO_CURRENCY",
+                    "CUSTOM_LABEL_LENGTH_TOO_LONG",
+                    "DESCRIPTION_LENGTH_TOO_LONG",
+                    "DESCRIPTION_MISSING",
+                    "DUPLICATE_PRODUCTS",
+                    "EXPIRATION_DATE_INVALID",
+                    "GENDER_INVALID",
+                    "GTIN_INVALID",
+                    "IMAGE_LINK_INVALID",
+                    "IMAGE_LINK_LENGTH_TOO_LONG",
+                    "IMAGE_LINK_MISSING",
+                    "IMAGE_LINK_WARNING",
+                    "INVALID_DOMAIN",
+                    "IOS_DEEP_LINK_INVALID",
+                    "IS_BUNDLE_INVALID",
+                    "ITEM_ADDITIONAL_IMAGE_DOWNLOAD_FAILURE",
+                    "ITEM_MAIN_IMAGE_DOWNLOAD_FAILURE",
+                    "ITEMID_MISSING",
+                    "LINK_FORMAT_INVALID",
+                    "LINK_FORMAT_WARNING",
+                    "LINK_LENGTH_TOO_LONG",
+                    "LIST_PRICE_INVALID",
+                    "MAX_ITEMS_PER_ITEM_GROUP_EXCEEDED",
+                    "MIN_AD_PRICE_INVALID",
+                    "MPN_INVALID",
+                    "MULTIPACK_INVALID",
+                    "OPTIONAL_CONDITION_INVALID",
+                    "OPTIONAL_CONDITION_MISSING",
+                    "OPTIONAL_PRODUCT_CATEGORY_INVALID",
+                    "OPTIONAL_PRODUCT_CATEGORY_MISSING",
+                    "PARSE_LINE_ERROR",
+                    "PINJOIN_CONTENT_UNSAFE",
+                    "PRICE_CANNOT_BE_DETERMINED",
+                    "PRICE_MISSING",
+                    "PRODUCT_CATEGORY_DEPTH_WARNING",
+                    "PRODUCT_LINK_MISSING",
+                    "PRODUCT_PRICE_INVALID",
+                    "PRODUCT_TYPE_LENGTH_TOO_LONG",
+                    "SALE_DATE_INVALID",
+                    "SALES_PRICE_INVALID",
+                    "SALES_PRICE_TOO_HIGH",
+                    "SALES_PRICE_TOO_LOW",
+                    "SHIPPING_INVALID",
+                    "SHIPPING_HEIGHT_INVALID",
+                    "SHIPPING_WEIGHT_INVALID",
+                    "SHIPPING_WIDTH_INVALID",
+                    "SIZE_SYSTEM_INVALID",
+                    "SIZE_TYPE_INVALID",
+                    "TAX_INVALID",
+                    "TITLE_LENGTH_TOO_LONG",
+                    "TITLE_MISSING",
+                    "TOO_MANY_ADDITIONAL_IMAGE_LINKS",
+                    "UTM_SOURCE_AUTO_CORRECTED",
+                    "WEIGHT_UNIT_INVALID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "processing_results",
+          "input.processing_result_id",
+          "item_issues"
+        ],
+        "query": {
+          "item_numbers": "input.item_numbers",
+          "item_validation_issue": "input.item_validation_issue",
+          "ad_account_id": "input.ad_account_id",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "item_issues"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_group_list",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lister les groupes de produits",
+        "en": "List product groups"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "catalog_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "product_groups"
+        ],
+        "query": {
+          "id": "input.id",
+          "feed_id": "input.feed_id",
+          "catalog_id": "input.catalog_id",
+          "ad_account_id": "input.ad_account_id",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "product_groups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_group_create",
+      "effect": "write",
+      "scopes": [
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Créer un groupe de produits",
+        "en": "Create product group"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "catalogs",
+          "product_groups"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_group_multi_create",
+      "effect": "write",
+      "scopes": [
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Créer plusieurs groupes de produits",
+        "en": "Create product groups"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "catalogs",
+          "product_groups",
+          "multiple"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_group_multi_delete",
+      "effect": "write",
+      "scopes": [
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Supprimer plusieurs groupes de produits",
+        "en": "Delete product groups"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "catalogs",
+          "product_groups",
+          "multiple"
+        ],
+        "query": {
+          "id": "input.id",
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_group_get",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lire un groupe de produits",
+        "en": "Get product group"
+      },
+      "input": {
+        "fields": {
+          "product_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "product_groups",
+          "input.product_group_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_group_update",
+      "effect": "write",
+      "scopes": [
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Modifier un groupe de produits",
+        "en": "Update single product group"
+      },
+      "input": {
+        "fields": {
+          "product_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "catalogs",
+          "product_groups",
+          "input.product_group_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_group_delete",
+      "effect": "write",
+      "scopes": [
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un groupe de produits",
+        "en": "Delete product group"
+      },
+      "input": {
+        "fields": {
+          "product_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "catalogs",
+          "product_groups",
+          "input.product_group_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_group_count_get",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Compter les produits d'un groupe",
+        "en": "Get product counts"
+      },
+      "input": {
+        "fields": {
+          "product_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "product_groups",
+          "input.product_group_id",
+          "product_counts"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_group_product_list",
+      "effect": "read",
+      "scopes": [
+        "boards:read",
+        "catalogs:read",
+        "pins:read"
+      ],
+      "labels": {
+        "fr": "Lister les produits d'un groupe",
+        "en": "List products by product group"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "product_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "pin_metrics": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "product_groups",
+          "input.product_group_id",
+          "products"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id",
+          "pin_metrics": "input.pin_metrics",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "products"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "product_search",
+      "effect": "read",
+      "scopes": [
+        "boards:read",
+        "catalogs:read",
+        "pins:read"
+      ],
+      "labels": {
+        "fr": "Lister les produits d'un filtre",
+        "en": "List products by filter"
+      },
+      "input": {
+        "fields": {
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "pin_metrics": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "catalogs",
+          "products",
+          "get_by_product_group_filters"
+        ],
+        "query": {
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size",
+          "ad_account_id": "input.ad_account_id",
+          "pin_metrics": "input.pin_metrics"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "get_by_product_group_filters"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "catalog_report_stat_list",
+      "effect": "read",
+      "scopes": [
+        "catalogs:read"
+      ],
+      "labels": {
+        "fr": "Lister le bilan des défauts d'un catalogue",
+        "en": "List report stats"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "parameters": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "catalogs",
+          "reports",
+          "stats"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id",
+          "parameters": "input.parameters",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "stats"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "catalog_update",
+      "effect": "write",
+      "scopes": [
+        "catalogs:read",
+        "catalogs:write"
+      ],
+      "labels": {
+        "fr": "Modifier un catalogue",
+        "en": "Update catalog default country and locale"
+      },
+      "input": {
+        "fields": {
+          "catalog_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "catalog_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RETAIL",
+                    "HOTEL",
+                    "CREATIVE_ASSETS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    "AD",
+                    "AE",
+                    "AF",
+                    "AG",
+                    "AI",
+                    "AL",
+                    "AM",
+                    "AO",
+                    "AQ",
+                    "AR",
+                    "AS",
+                    "AT",
+                    "AU",
+                    "AW",
+                    "AX",
+                    "AZ",
+                    "BA",
+                    "BB",
+                    "BD",
+                    "BE",
+                    "BF",
+                    "BG",
+                    "BH",
+                    "BI",
+                    "BJ",
+                    "BL",
+                    "BM",
+                    "BN",
+                    "BO",
+                    "BQ",
+                    "BR",
+                    "BS",
+                    "BT",
+                    "BV",
+                    "BW",
+                    "BY",
+                    "BZ",
+                    "CA",
+                    "CC",
+                    "CD",
+                    "CF",
+                    "CG",
+                    "CH",
+                    "CI",
+                    "CK",
+                    "CL",
+                    "CM",
+                    "CN",
+                    "CO",
+                    "CR",
+                    "CU",
+                    "CV",
+                    "CW",
+                    "CX",
+                    "CY",
+                    "CZ",
+                    "DE",
+                    "DJ",
+                    "DK",
+                    "DM",
+                    "DO",
+                    "DZ",
+                    "EC",
+                    "EE",
+                    "EG",
+                    "EH",
+                    "ER",
+                    "ES",
+                    "ET",
+                    "FI",
+                    "FJ",
+                    "FK",
+                    "FM",
+                    "FO",
+                    "FR",
+                    "GA",
+                    "GB",
+                    "GD",
+                    "GE",
+                    "GF",
+                    "GG",
+                    "GH",
+                    "GI",
+                    "GL",
+                    "GM",
+                    "GN",
+                    "GP",
+                    "GQ",
+                    "GR",
+                    "GS",
+                    "GT",
+                    "GU",
+                    "GW",
+                    "GY",
+                    "HK",
+                    "HM",
+                    "HN",
+                    "HR",
+                    "HT",
+                    "HU",
+                    "ID",
+                    "IE",
+                    "IL",
+                    "IM",
+                    "IN",
+                    "IO",
+                    "IQ",
+                    "IR",
+                    "IS",
+                    "IT",
+                    "JE",
+                    "JM",
+                    "JO",
+                    "JP",
+                    "KE",
+                    "KG",
+                    "KH",
+                    "KI",
+                    "KM",
+                    "KN",
+                    "KR",
+                    "KW",
+                    "KY",
+                    "KZ",
+                    "LA",
+                    "LB",
+                    "LC",
+                    "LI",
+                    "LK",
+                    "LR",
+                    "LS",
+                    "LT",
+                    "LU",
+                    "LV",
+                    "LY",
+                    "MA",
+                    "MC",
+                    "MD",
+                    "ME",
+                    "MF",
+                    "MG",
+                    "MH",
+                    "MK",
+                    "ML",
+                    "MM",
+                    "MN",
+                    "MO",
+                    "MP",
+                    "MQ",
+                    "MR",
+                    "MS",
+                    "MT",
+                    "MU",
+                    "MV",
+                    "MW",
+                    "MX",
+                    "MY",
+                    "MZ",
+                    "NA",
+                    "NC",
+                    "NE",
+                    "NF",
+                    "NG",
+                    "NI",
+                    "NL",
+                    false,
+                    "NP",
+                    "NR",
+                    "NU",
+                    "NZ",
+                    "OM",
+                    "PA",
+                    "PE",
+                    "PF",
+                    "PG",
+                    "PH",
+                    "PK",
+                    "PL",
+                    "PM",
+                    "PN",
+                    "PR",
+                    "PS",
+                    "PT",
+                    "PW",
+                    "PY",
+                    "QA",
+                    "RE",
+                    "RO",
+                    "RS",
+                    "RU",
+                    "RW",
+                    "SA",
+                    "SB",
+                    "SC",
+                    "SD",
+                    "SE",
+                    "SG",
+                    "SH",
+                    "SI",
+                    "SJ",
+                    "SK",
+                    "SL",
+                    "SM",
+                    "SN",
+                    "SO",
+                    "SR",
+                    "SS",
+                    "ST",
+                    "SV",
+                    "SX",
+                    "SY",
+                    "SZ",
+                    "TC",
+                    "TD",
+                    "TF",
+                    "TG",
+                    "TH",
+                    "TJ",
+                    "TK",
+                    "TL",
+                    "TM",
+                    "TN",
+                    "TO",
+                    "TR",
+                    "TT",
+                    "TV",
+                    "TW",
+                    "TZ",
+                    "UA",
+                    "UG",
+                    "UM",
+                    "US",
+                    "UY",
+                    "UZ",
+                    "VA",
+                    "VC",
+                    "VE",
+                    "VG",
+                    "VI",
+                    "VN",
+                    "VU",
+                    "WF",
+                    "WS",
+                    "YE",
+                    "YT",
+                    "ZA",
+                    "ZM",
+                    "ZW"
+                  ]
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "af-ZA",
+                    "ar-SA",
+                    "bg-BG",
+                    "bn-IN",
+                    "cs-CZ",
+                    "da-DK",
+                    "de",
+                    "el-GR",
+                    "en-AU",
+                    "en-CA",
+                    "en-GB",
+                    "en-IN",
+                    "en-US",
+                    "es-419",
+                    "es-AR",
+                    "es-ES",
+                    "es-MX",
+                    "fi-FI",
+                    "fr",
+                    "fr-CA",
+                    "he-IL",
+                    "hi-IN",
+                    "hr-HR",
+                    "hu-HU",
+                    "id-ID",
+                    "it",
+                    "ja",
+                    "ko-KR",
+                    "ms-MY",
+                    "nb-NO",
+                    "nl",
+                    "pl-PL",
+                    "pt-BR",
+                    "pt-PT",
+                    "ro-RO",
+                    "ru-RU",
+                    "sk-SK",
+                    "sv-SE",
+                    "te-IN",
+                    "th-TH",
+                    "tl-PH",
+                    "tr",
+                    "uk-UA",
+                    "vi-VN",
+                    "zh-CN",
+                    "zh-TW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "catalogs",
+          "input.catalog_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": {
+            "catalog_type": "input.catalog_type",
+            "country": "input.country",
+            "locale": "input.locale",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}
