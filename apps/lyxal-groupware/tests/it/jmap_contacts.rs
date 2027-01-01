@@ -26,7 +26,7 @@ fn card(uid: &str, name: &str) -> String {
 }
 
 /// Personne sans courrier, dans une organisation qui existe ; clé de son identité.
-async fn person(host: &Host, name: &str, organization: &str) -> String {
+pub async fn person(host: &Host, name: &str, organization: &str) -> String {
     run(
         &host.client,
         &format!(
@@ -39,14 +39,14 @@ async fn person(host: &Host, name: &str, organization: &str) -> String {
     identity(host, name).await
 }
 
-async fn identity(host: &Host, name: &str) -> String {
+pub async fn identity(host: &Host, name: &str) -> String {
     let query = format!("SELECT VALUE identity FROM ONLY auth_session:{name}");
     let identity: RecordId = value(&host.client, &query).await;
     key(&identity.to_sql())
 }
 
 /// Logiciel de la personne, avec ces droits, pour JMAP et CardDAV.
-async fn client<'h>(host: &'h Host, who: (&str, &str), permissions: &[&str]) -> Client<'h> {
+pub async fn client<'h>(host: &'h Host, who: (&str, &str), permissions: &[&str]) -> Client<'h> {
     let protocols = [AppProtocol::Jmap, AppProtocol::Dav];
     let password = issue_password(
         &host.client,

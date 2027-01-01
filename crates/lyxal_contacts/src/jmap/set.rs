@@ -7,12 +7,7 @@
 //! écriture étrangère passe ensuite entre deux objets, `oldState` est `null` : le client relit les
 //! changements au lieu de sauter à `newState`.
 
-use super::{
-    books::state_of,
-    method_error,
-    state::{card_mark, CardState, Received},
-    AccountView,
-};
+use super::{books::state_of, cards::card_mark, method_error, AccountView};
 use crate::{
     models::{AccountBook, AccountSeen, AccountStep, BookSeq, ContactsRecordId},
     ContactsError,
@@ -20,6 +15,7 @@ use crate::{
 use lyxal_jmap::{
     error::{MethodError, MethodErrorKind, SetError},
     service::{Call, WriteError, TIME_TO_START},
+    state::{ItemsState, Received},
     types::Id,
 };
 use lyxal_surreal::{LyxalSurrealError, ToSql};
@@ -84,7 +80,7 @@ impl Until {
 
 /// États des fiches pendant une méthode qui écrit.
 pub(super) struct CardWriter {
-    opening: CardState,
+    opening: ItemsState,
     /// Numéros exigés, jusqu'à la première écriture.
     expected: Option<Vec<BookSeq>>,
     /// Par carnet écrit : numéro avant la première écriture et après la dernière.
@@ -135,7 +131,7 @@ impl CardWriter {
             let mut state = self.opening.clone();
             let written = self.written.iter();
             let written = written.map(|(mark, seqs)| (mark.clone(), Received::at(pick(seqs))));
-            state.0.extend(written);
+            state.marks.extend(written);
             state.write()
         };
         (

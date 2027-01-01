@@ -17,7 +17,6 @@ mod compose;
 mod error;
 mod query;
 mod set;
-mod state;
 
 use crate::{
     models::{AccountBook, AccountChangesParams, AccountListParams, ContactsRecordId, PersonRef},

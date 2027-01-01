@@ -2,15 +2,11 @@
 
 //! `ContactCard/get` et `/changes` (RFC 9610 §3), et photos des fiches.
 
-use super::{
-    json_of, key, method_error,
-    state::{mark, CardState, Received},
-    AccountView,
-};
+use super::{json_of, key, method_error, AccountView};
 use crate::{
     models::{
-        AccountChangesParams, BookMark, CardFindParams, CardScanParams, ContactsRecordId,
-        PlacedCard,
+        AccountBook, AccountChangesParams, BookMark, CardFindParams, CardScanParams,
+        ContactsRecordId, PlacedCard,
     },
     ContactsError,
 };
@@ -19,6 +15,7 @@ use futures::{stream, StreamExt};
 use lyxal_dav::{
     jscontact::{is_card_property, CardPhotos, CardView, PhotoId},
     json::{Blobs, ReadOptions},
+    text::reading_weight,
     vcard::{parse_vcards, Vcard},
     Limits,
 };
@@ -27,8 +24,10 @@ use lyxal_jmap::{
     fields::Fields,
     method::{ChangesArguments, ChangesResponse, GetArguments, GetResponse, UpdatedProperties},
     service::{Download, Meter},
+    state::{self, ItemsState, Received},
     types::Id,
 };
+use lyxal_surreal::ToSql;
 use serde_json::{json, Map, Value};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -50,6 +49,15 @@ const CONVERTED_BYTES: u64 = 4 * 1024 * 1024;
 /// Place d'une photo à télécharger : sa fiche d'un Mio scellée, ouverte et lue, puis ses images.
 const PHOTO_BYTES: u64 = 8 * 1024 * 1024;
 
+/// Marque d'un carnet à son époque : un carnet qui en change devient inconnu.
+pub(super) fn card_mark(book: &ContactsRecordId, epoch: &str) -> String {
+    state::mark(&[&book.to_sql(), epoch])
+}
+
+fn mark(book: &AccountBook) -> String {
+    card_mark(&book.id, &book.epoch)
+}
+
 /// Fiche à rendre.
 struct Opened {
     id: Id,
@@ -61,13 +69,13 @@ struct Opened {
 impl AccountView {
     /// État des fiches à l'ouverture du compte : un changement survenu depuis sera rendu par
     /// `/changes`.
-    pub(super) fn card_state(&self) -> CardState {
+    pub(super) fn card_state(&self) -> ItemsState {
         let books = self.books.iter();
-        CardState(
-            books
-                .map(|book| (mark(book), Received::at(book.seq)))
-                .collect(),
-        )
+        let marks = books.map(|book| (mark(book), Received::at(book.seq)));
+        ItemsState {
+            personal: None,
+            marks: marks.collect(),
+        }
     }
 
     pub(super) async fn card_get(
@@ -263,7 +271,7 @@ impl AccountView {
         let arguments = ChangesArguments::read(&mut fields)?;
         let arguments = fields.arguments(Some(arguments))?;
         let unknown = || MethodError::from(MethodErrorKind::CannotCalculateChanges);
-        let CardState(mut marks) = CardState::read(&arguments.since_state).ok_or_else(unknown)?;
+        let mut state = ItemsState::read(&arguments.since_state).ok_or_else(unknown)?;
         let mut response = ChangesResponse {
             account_id: self.id.clone(),
             new_state: arguments.since_state.clone(),
@@ -275,9 +283,15 @@ impl AccountView {
             updated_properties: UpdatedProperties::NotApplicable,
         };
         // Numéros lus à l'ouverture du compte, droits compris : rien n'a avancé depuis
-        if marks == self.card_state().0 {
+        let now = self.card_state();
+        if state == now {
             return json_of(&response);
         }
+        // État d'un autre compte
+        if state.personal != now.personal {
+            return Err(unknown());
+        }
+        let marks = &mut state.marks;
         let names: BTreeMap<String, &ContactsRecordId> = self
             .books
             .iter()
@@ -330,7 +344,7 @@ impl AccountView {
         response.created = ids(&changes.created)?;
         response.updated = ids(&changes.updated)?;
         response.destroyed = ids(&changes.destroyed)?;
-        response.new_state = CardState(marks).write();
+        response.new_state = state.write();
         response.has_more_changes = changes.more;
         json_of(&response)
     }
@@ -392,18 +406,7 @@ pub(super) fn card_record(id: &Id) -> ContactsRecordId {
 /// Place d'une fiche pendant sa conversion, par excès : son texte, ses lignes et leurs valeurs, lues
 /// puis écrites en JSON.
 fn weight(card: &Opened) -> u64 {
-    text_weight(card.text.as_deref().unwrap_or_default())
-}
-
-pub(super) fn text_weight(text: &[u8]) -> u64 {
-    text.iter()
-        .fold(4 * text.len() as u64 + 4_096, |sum, byte| {
-            sum + match byte {
-                b'\n' => 2_048,
-                b',' | b';' => 256,
-                _ => 0,
-            }
-        })
+    reading_weight(card.text.as_deref().unwrap_or_default())
 }
 
 pub(super) fn parsed(text: &[u8]) -> Option<Vcard> {

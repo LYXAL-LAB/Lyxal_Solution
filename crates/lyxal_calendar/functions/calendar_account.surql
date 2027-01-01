@@ -245,8 +245,21 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_find($params: object) {
 
 DEFINE FUNCTION OVERWRITE fn::calendar_objects_light($rows: array) -> array {
     -- Un seul SELECT pour la page : une fonction ou une fermeture par ligne coûte cinq fois plus
-    RETURN (SELECT id, collection, uid, starts_at, ends_at, recurring, exact, instances.key AS instances, privacy, event_created, event_updated, size, seq FROM $rows);
+    RETURN (SELECT id, collection, uid, starts_at, ends_at, recurring, exact, instances.key AS instances, privacy, event_created, event_updated, size, clear_bytes, seq FROM $rows);
 } COMMENT "Interne : événements légers rendus par fn::calendar_object_scan, dans l'ordre de $rows";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_objects_page($calendars: array, $rows: array, $next: any, $most: int) -> object {
+    IF math::sum($rows.clear_bytes) <= $most { RETURN { items: $rows, next: $next }; };
+    -- Coupée : dans l'ordre des agendas puis des numéros, pour reprendre après le dernier rendu
+    LET $sorted = (SELECT *, array::find_index($calendars, collection) AS rank FROM $rows ORDER BY rank, seq);
+    LET $count = array::fold($sorted.clear_bytes, { count: 0, bytes: 0 }, |$acc, $bytes| {
+        LET $sum = $acc.bytes + $bytes;
+        RETURN { count: IF $acc.count = 0 OR $sum <= $most { $acc.count + 1 } ELSE { $acc.count }, bytes: $sum };
+    }).count;
+    LET $items = (SELECT * OMIT rank FROM array::slice($sorted, 0, $count));
+    LET $last = array::last($items);
+    RETURN { items: $items, next: IF $count = array::len($sorted) { $next } ELSE { { calendar: $last.collection, seq: $last.seq } } };
+} COMMENT "Interne : page d'événements légers ($rows) ramenée à $most octets en clair (clear_bytes), un événement au moins ; $next : suite de la page entière ; $calendars : ordre des agendas";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_scan($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -258,6 +271,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_scan($params: object) {
             calendar: { checks: [|$x: any| object::extend(fn::validation_array_of_records([$x], "calendar_collection", false), { value: $x })], required: true }, seq: { checks: [|$x: any| fn::validation_integer($x, 0, 9007199254740991)], required: true }
         }, "reject")] },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 5000)], default: 5000 },
+        max_bytes: { checks: [|$v: any| fn::validation_integer($v, 1, 2097152)], default: 2097152 },
         person: { checks: [|$v: any| fn::calendar_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
@@ -270,14 +284,16 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_scan($params: object) {
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $found = fn::calendar_readable($person, $ids, IF $p.person IS NONE { "write" } ELSE { "read" });
     IF array::len($found) != array::len($ids) { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    LET $from_index = IF $p.after IS NONE { 0 } ELSE { array::find_index($ids, $p.after.calendar) };
+    LET $since = $p.after.seq ?? 0;
     LET $own = $found.filter(|$one| $one.level = "owner").id;
     IF $p.uid IS NOT NONE {
         LET $uid = $p.uid;
-        LET $holders = array::flatten($ids.map(|$place| (SELECT * FROM calendar_object WHERE collection = $place AND uid = $uid AND component = "VEVENT" AND (privacy != "secret" OR $place IN $own) LIMIT 1)));
-        RETURN fn::result_ok({ items: fn::calendar_objects_light($holders), next: NONE });
+        LET $holders = array::flatten(array::slice($ids, $from_index).map(|$place| (SELECT * FROM calendar_object WHERE collection = $place AND uid = $uid AND component = "VEVENT" AND (privacy != "secret" OR $place IN $own) LIMIT 1)));
+        LET $rest = $holders.filter(|$one| $one.collection != $p.after.calendar OR $one.seq > $since);
+        RETURN fn::result_ok(fn::calendar_objects_page($ids, fn::calendar_objects_light($rest), NONE, $p.max_bytes));
     };
-    LET $since = $p.after.seq ?? 0;
-    LET $order = array::slice($ids, IF $p.after IS NONE { 0 } ELSE { array::find_index($ids, $p.after.calendar) }).map(|$id| {
+    LET $order = array::slice($ids, $from_index).map(|$id| {
         LET $one = $found.find(|$one| $one.id = $id);
         LET $start = IF $id = $p.after.calendar { $since } ELSE { 0 };
         RETURN { id: $id, seen: fn::calendar_privacies($id IN $own), since: $start, most: math::min([$one.object_count, $one.seq - $start]) };
@@ -291,7 +307,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_scan($params: object) {
             WHERE collection = $one.id AND ends_at >= $from AND starts_at <= $until AND component = "VEVENT" AND seq > $one.since AND privacy IN $one.seen ORDER BY seq LIMIT $room)));
         LET $page = array::slice($rows, 0, $p.limit);
         LET $last = array::last($page);
-        RETURN fn::result_ok({ items: fn::calendar_objects_light($page), next: IF array::len($rows) > $p.limit { { calendar: $last.collection, seq: $last.seq } } ELSE { NONE } });
+        LET $next = IF array::len($rows) > $p.limit { { calendar: $last.collection, seq: $last.seq } } ELSE { NONE };
+        RETURN fn::result_ok(fn::calendar_objects_page($ids, fn::calendar_objects_light($page), $next, $p.max_bytes));
     };
     -- Agendas qui tiennent entiers dans la page, puis le premier qui déborde, lu à part et borné : dans une fermeture, ou avec
     -- ORDER BY, LIMIT ne borne pas la lecture ; l'index rend les numéros dans l'ordre
@@ -301,7 +318,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_scan($params: object) {
     });
     LET $whole = array::flatten(array::slice($order, 0, $fit.count).filter(|$one| $one.most > 0).map(|$one| (SELECT * FROM calendar_object WHERE collection = $one.id AND component = "VEVENT" AND seq > $one.since AND privacy IN $one.seen)));
     LET $large = $order[$fit.count];
-    IF $large == NONE { RETURN fn::result_ok({ items: fn::calendar_objects_light($whole), next: NONE }); };
+    IF $large == NONE { RETURN fn::result_ok(fn::calendar_objects_page($ids, fn::calendar_objects_light($whole), NONE, $p.max_bytes)); };
     LET $place = $large.id;
     LET $start = $large.since;
     LET $seen = $large.seen;
@@ -310,5 +327,5 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_scan($params: object) {
     -- Moins que la place : l'agenda est fini, le suivant reprend au début
     LET $following = $order[$fit.count + 1];
     LET $next = IF array::len($rows) = $left { { calendar: $place, seq: array::last($rows).seq ?? $start } } ELSE IF $following == NONE { NONE } ELSE { { calendar: $following.id, seq: 0 } };
-    RETURN fn::result_ok({ items: fn::calendar_objects_light(array::concat($whole, $rows)), next: $next });
-} COMMENT "Événements légers d'agendas, pour filtrer et trier sans ouvrir de texte ({ calendars (1 à 1 000), from et until (chacun facultatif : ceux qui peuvent toucher cette période), uid (seulement ceux qui le portent), after (le next de la page d'avant, mêmes calendars), limit (5 000 au plus), person }) : { items : [{ id, collection, uid, starts_at, ends_at, recurring, exact (les dates disent tout), instances (dates reçues sans leur série), privacy, event_created, event_updated, size, seq }], next (absent : fini) }. Un événement secret n'est rendu qu'au propriétaire ; les tâches et les notes, jamais. Un événement modifié entre deux pages peut revenir, avec un seq plus grand ; aucun n'est oublié tant qu'il reste dans son agenda. CALENDAR_NOT_FOUND : un agenda n'est pas lisible. Droit : écrire dans chaque agenda, ou session système au nom de person ({ identity, tenant }) qui les lit";
+    RETURN fn::result_ok(fn::calendar_objects_page($ids, fn::calendar_objects_light(array::concat($whole, $rows)), $next, $p.max_bytes));
+} COMMENT "Événements légers d'agendas, pour filtrer et trier sans ouvrir de texte ({ calendars (1 à 1 000), from et until (chacun facultatif : ceux qui peuvent toucher cette période), uid (seulement ceux qui le portent), after (le next de la page d'avant, mêmes calendars), limit (5 000 au plus), max_bytes (texte en clair d'une page, 2 Mio au plus : elle s'arrête avant, après un événement au moins), person }) : { items : [{ id, collection, uid, starts_at, ends_at, recurring, exact (les dates disent tout), instances (dates reçues sans leur série), privacy, event_created, event_updated, size, clear_bytes, seq }], next (absent : fini) }. Un événement secret n'est rendu qu'au propriétaire ; les tâches et les notes, jamais. Un événement modifié entre deux pages peut revenir, avec un seq plus grand ; aucun n'est oublié tant qu'il reste dans son agenda. CALENDAR_NOT_FOUND : un agenda n'est pas lisible. Droit : écrire dans chaque agenda, ou session système au nom de person ({ identity, tenant }) qui les lit";

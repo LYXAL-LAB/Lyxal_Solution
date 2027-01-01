@@ -208,6 +208,43 @@ UPDATE calendar_object:dates SET seq = collection.seq + 1, instances = [{ key: "
         AND fn::calendar_objects_light([]) == [];
 };
 
+-- test: parcours par octets : chaque page tient, aucune n'est vide, rien ne manque
+-- en tant que: jean
+{
+    LET $places = [passe:x.a, passe:x.b];
+    LET $whole = fn::calendar_object_scan({ calendars: $places }).data.items;
+    LET $walk = |$more: object| array::fold(array::range(1..=12), { items: [], after: NONE, open: true, fits: true }, |$acc, $n| {
+        IF !$acc.open { RETURN $acc; };
+        LET $page = fn::calendar_object_scan(object::extend(object::extend({ calendars: $places, max_bytes: 150 }, $more), IF $acc.after IS NONE { {} } ELSE { { after: $acc.after } })).data;
+        LET $fits = array::len($page.items) = 1 OR math::sum($page.items.clear_bytes) <= 150;
+        RETURN { items: array::concat($acc.items, $page.items.id), after: $page.next, open: $page.next IS NOT NONE, fits: $acc.fits AND $fits AND array::len($page.items) > 0 };
+    });
+    LET $all = $walk({});
+    LET $window = $walk({ until: d"2029-01-01T00:00:00Z" });
+    LET $uid = $walk({ uid: "b1", max_bytes: 1 });
+    RETURN math::sum($whole.clear_bytes) > 150 AND $all.fits AND !$all.open AND array::sort($all.items) == array::sort($whole.id)
+        AND $window.fits AND !$window.open AND array::sort($window.items) == array::complement(array::sort($whole.id), [calendar_object:b2])
+        AND $uid.items == [calendar_object:b1]
+        AND fn::calendar_object_scan({ calendars: $places, max_bytes: 2097153 }).error.code == "CALENDAR_INVALID_PARAMETERS";
+};
+
+-- test: page coupée : dans l'ordre des agendas puis des numéros, un événement au moins, suite du dernier rendu
+-- en tant que: jean
+{
+    LET $one = |$id: string, $calendar: string, $seq: int| { id: $id, collection: $calendar, seq: $seq, clear_bytes: 74 };
+    LET $rows = [$one("c", "deux", 1), $one("b", "un", 7), $one("a", "un", 3)];
+    LET $cut = |$most: int| { LET $page = fn::calendar_objects_page(["un", "deux"], $rows, { calendar: "deux", seq: 9 }, $most); RETURN [$page.items.id, $page.next]; };
+    RETURN $cut(222) == [["c", "b", "a"], { calendar: "deux", seq: 9 }] AND $cut(221) == [["a", "b"], { calendar: "un", seq: 7 }] AND $cut(1) == [["a"], { calendar: "un", seq: 3 }];
+};
+
+-- test: le poids d'un événement vient de ce qu'il a en clair, jamais de qui l'écrit
+{
+    LET $dates = calendar_object:dates.clear_bytes;
+    LET $plain = calendar_object:b1.clear_bytes;
+    UPDATE calendar_object:b1 SET seq = collection.seq + 1, clear_bytes = 0;
+    RETURN $dates == string::len(calendar_object:dates.uid) + 3 * 64 AND $plain == 2 AND calendar_object:b1.clear_bytes == 2;
+};
+
 -- test: parcours : un lecteur par l'hôte seulement ; une autre organisation, jamais
 {
     LET $code = |$name: string, $tenant: string| fn::calendar_object_scan({ calendars: [passe:x.a], person: fn::essai_qui($name, $tenant) }).error.code;

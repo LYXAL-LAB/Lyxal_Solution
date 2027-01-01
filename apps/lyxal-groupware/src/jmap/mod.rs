@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! JMAP de l'hôte (README, §4 terdecies) : le courrier et les contacts, sur l'écoute
+//! JMAP de l'hôte (README, §4 terdecies) : le courrier, les contacts et les agendas, sur l'écoute
 //! HTTPS `super::net::https`, pour le seul nom `jmap.host`. HTTP et WebSocket seulement ; les
-//! méthodes sont dans `lyxal_mail::jmap` et `lyxal_contacts::jmap`.
+//! méthodes sont dans `lyxal_mail::jmap`, `lyxal_contacts::jmap` et
+//! `lyxal_calendar::jmap`.
 //!
 //! | Adresse | Rôle |
 //! | :--- | :--- |
@@ -21,6 +22,7 @@ mod event_source;
 mod push;
 mod web_socket;
 
+use crate::calendar::CalendarHost;
 use crate::config::JmapSection;
 use crate::contacts::ContactsHost;
 use crate::error::JMAP_UNAVAILABLE;
@@ -35,6 +37,7 @@ use axum::response::{IntoResponse, Response};
 use error::JmapError;
 use futures::StreamExt;
 use lyxal_auth::services::AppProtocol;
+use lyxal_calendar::jmap::CalendarJmap;
 use lyxal_contacts::jmap::ContactsJmap;
 use lyxal_jmap::error::RequestError;
 use lyxal_jmap::request::{CoreLimits, Request as JmapRequest};
@@ -82,10 +85,17 @@ pub(crate) struct JmapSite {
     server: Arc<JmapServer>,
     mail: MailJmap,
     contacts: Option<ContactsJmap>,
+    calendars: Option<CalendarJmap>,
     /// Places de téléversement de chaque compte.
     uploads: Arc<AccountLimits>,
     push: Push,
     metrics: Arc<WebMetrics>,
+}
+
+/// Services servis en plus du courrier, si `[jmap]` les ouvre.
+pub(crate) struct OtherServices {
+    pub(crate) contacts: Option<ContactsHost>,
+    pub(crate) calendars: Option<CalendarHost>,
 }
 
 /// Ce qui est servi à une adresse.
@@ -171,7 +181,7 @@ impl JmapSite {
         logins: AppLogins,
         budget: MemoryBudget,
         parts: MailParts,
-        contacts: Option<ContactsHost>,
+        others: OtherServices,
         hub: ChangeHub,
     ) -> Self {
         let host = host.to_ascii_lowercase();
@@ -190,11 +200,19 @@ impl JmapSite {
             ),
             web_socket: format!("wss://{host}{WEB_SOCKET}"),
         };
+        let OtherServices {
+            contacts,
+            calendars,
+        } = others;
         let contacts = contacts.map(|host| ContactsJmap::new(host.store, host.bodies, limits));
+        let calendars = calendars.map(|host| CalendarJmap::new(host.store, host.bodies, limits));
         // Le courrier d'abord : il donne son identifiant au compte personnel
         let mut services: Vec<Arc<dyn JmapService>> = vec![Arc::new(mail.clone())];
         if let Some(contacts) = &contacts {
             services.push(Arc::new(contacts.clone()));
+        }
+        if let Some(calendars) = &calendars {
+            services.push(Arc::new(calendars.clone()));
         }
         let server = JmapServer::new(services, limits, urls);
         let metrics = Arc::new(WebMetrics::new("JMAP", JMAP_UNAVAILABLE.code));
@@ -216,6 +234,7 @@ impl JmapSite {
             server: Arc::new(server),
             mail,
             contacts,
+            calendars,
             // La cadence est celle des requêtes, comptée à l'entrée
             uploads: Arc::new(AccountLimits::new(
                 u32::try_from(limits.max_concurrent_upload).unwrap_or(u32::MAX),
@@ -235,6 +254,7 @@ impl JmapSite {
         let mut values = self.metrics.snapshot();
         values.extend(self.mail.snapshot());
         values.extend(self.contacts.iter().flat_map(ContactsJmap::snapshot));
+        values.extend(self.calendars.iter().flat_map(CalendarJmap::snapshot));
         values.extend(self.push.hub.snapshot());
         values.insert("push.open".into(), self.push.open().into());
         values

@@ -139,7 +139,7 @@ arrête le démarrage, sans être écrite au journal).
 | `outbound` | envoi (§4 quater, lot 6) : `enabled` (`false`), `source_ipv4`, `source_ipv6`, `ip_families` (`["ipv4", "ipv6"]`), `smtp_port` (25 ; autre valeur : essais), `allow_private_networks` (`false` ; `true` : essais et développement), `tls` (`opportunistic` ; `disabled` : essais), `max_connections` (100, 1 à 10 000), `connections_per_destination` (4, 1 à 100), `messages_per_connection` (100, 1 à 10 000), `recipients_per_transaction` (100, 1 à 1 000), `claim_batch` (50, 1 à 500), `lease_seconds` (600, 60 à 1 800), `drain_seconds` (30, 1 à 300), délais du dialogue `connect_timeout_seconds` (30), `greeting_timeout_seconds` (300), `ehlo_timeout_seconds` (300), `starttls_timeout_seconds` (60), `mail_timeout_seconds` (300), `rcpt_timeout_seconds` (300), `data_timeout_seconds` (120), `data_block_timeout_seconds` (180), `data_end_timeout_seconds` (600), `idle_timeout_seconds` (60), `mta_sts` (`true` : politiques MTA-STS des destinataires appliquées, §4 octies), `dane` (absent : suit `dns.dnssec` ; `true` exige `dns.dnssec = "trust_ad"` ; DANE à l'envoi, §4 decies), `sts_fetch_timeout_seconds` (30, 1 à 120) ; `[[outbound.destinations]]` (`domain`, `connections`, `messages_per_minute`) ; `[outbound.relay]` (`host`, `port`, `tls` = `starttls` ou `implicit`, jamais en clair, vérifié par `webpki-roots` ; `credentials_path` : chemin `lyxal_secrets` de l'installation, `{ "username": …, "password": … }`). `smtp.hostname` est obligatoire avec `enabled = true` |
 | `mta_sts` | écoute HTTPS de la politique MTA-STS de nos domaines (§4 octies, sous-lot 7b) : `enabled` (`false`), `bind`, `host`, `proxy_networks` |
 | `dav` | agendas et contacts en HTTPS (§4 duodecies, sous-lot 15b de `lyxal_dav`) : `enabled` (`false`), `bind` (peut être l'adresse de `[mta_sts]`, avec les mêmes `proxy_networks`), `redirect_bind` (HTTP clair, facultatif), `host` (**obligatoire** ; sans `mta-sts.` en tête), `proxy_networks`, `requests_per_minute_per_account` (600, 10 à 100 000), `concurrent_requests_per_account` (8, 1 à 256) |
-| `jmap` | courrier et contacts en JMAP (§4 terdecies) : `enabled` (`false`), `contacts` (`false` : contacts, en lecture et en écriture), `bind` (peut être l'adresse de `[dav]` ou de `[mta_sts]`, avec les mêmes `proxy_networks`), `host` (**obligatoire** ; peut être celui de `[dav]` ; sans `mta-sts.` en tête), `proxy_networks`, `requests_per_minute_per_account` (600, 10 à 100 000), `concurrent_requests_per_account` (4, 1 à 256), `max_response_bytes` (32 Mio, 16 à 256 Mio) |
+| `jmap` | courrier, contacts et agendas en JMAP (§4 terdecies) : `enabled` (`false`), `contacts` (`false` : contacts, en lecture et en écriture), `calendars` (`false` : agendas, en lecture), `bind` (peut être l'adresse de `[dav]` ou de `[mta_sts]`, avec les mêmes `proxy_networks`), `host` (**obligatoire** ; peut être celui de `[dav]` ; sans `mta-sts.` en tête), `proxy_networks`, `requests_per_minute_per_account` (600, 10 à 100 000), `concurrent_requests_per_account` (4, 1 à 256), `max_response_bytes` (32 Mio, 16 à 256 Mio) |
 | `dns` | résolveur du nœud (`hickory-resolver`, sans validation DNSSEC propre) : `servers` (`ip` ou `ip:port` ; vide : ceux du système, `/etc/resolv.conf`), `timeout_seconds` (5, 1 à 30), `attempts` (2, 1 à 5), `cache_size` (16 384, 0 à 1 000 000), `dnssec` (`off` ; `trust_ad` : bit `AD` d'un résolveur qui valide cru, serveurs explicites tous en boucle locale ou nommés dans `trusted_ad_servers`, 8 au plus ; §4 decies) ; un résolveur récursif local qui valide (Unbound) est recommandé |
 
 Listes dans l'environnement (valeurs séparées par `,`) : `LIMITS__CONNECTIONS_PER_NETWORK`,
@@ -667,7 +667,7 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
 Code : `src/net/https.rs`, `src/dav/`, `src/web/` (connexion, corps, réponses longues et mesures,
 communs avec JMAP), `src/login.rs` (connexion commune à tous les protocoles).
 
-## 4 terdecies. JMAP : courrier (sous-lots 12c à 12h de `lyxal_mail`) et contacts (20g)
+## 4 terdecies. JMAP : courrier (sous-lots 12c à 12h de `lyxal_mail`), contacts (20g) et agendas (20h)
 
 Section `[jmap]`, désactivée par défaut. Lecture, synchronisation, recherche, écriture, envoi, réponse d'absence et filtres
 (ces deux derniers avec `[sieve]`) dans une
@@ -675,7 +675,8 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
 « recherche JMAP », « JMAP en écriture », « identités et envoi JMAP » et « absence et scripts par JMAP ». La recherche dans le texte demande l'index du nœud (`[search]`).
 
 Avec `contacts = true` : contacts en lecture et en écriture, dans la même session
-([`lyxal_contacts`](../../crates/lyxal_contacts/README.md), « JMAP »).
+([`lyxal_contacts`](../../crates/lyxal_contacts/README.md), « JMAP »). Avec `calendars = true` : agendas en lecture
+([`lyxal_calendar`](../../crates/lyxal_calendar/README.md), « JMAP »).
 
 | Adresse | Réponse |
 | :--- | :--- |
@@ -691,9 +692,9 @@ Avec `contacts = true` : contacts en lecture et en écriture, dans la même sess
 * **Découverte** (RFC 8620 §2.2) : avec `[dns.publish]`, `lyxal_mail` déclare pour chaque domaine de
   courrier actif `_jmap._tcp.<domaine>` : `SRV 0 1 443 <host>`.
 * **Connexion** : HTTP Basic, mot de passe d'application au protocole `jmap` et permission d'un
-  service inscrit au moins, soit `mail.mailbox.access` pour le courrier ou `contacts.access` pour les contacts servis ; l'envoi demande aussi `mail.send`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
-* **Session** : un compte personnel dans l'organisation du mot de passe, commun au courrier et aux
-  contacts, sous l'identifiant du courrier s'il y en a un ; un compte de plus par personne qui partage un carnet ;
+  service inscrit au moins, soit `mail.mailbox.access` pour le courrier `contacts.access` pour les contacts servis ou `calendar.access` pour les agendas servis ; l'envoi demande aussi `mail.send`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
+* **Session** : un compte personnel dans l'organisation du mot de passe, commun au courrier, aux
+  contacts et aux agendas, sous l'identifiant du courrier s'il y en a un ; un compte de plus par personne qui partage un carnet ou un agenda ;
   aucun compte si aucun service n'en ouvre.
 * **Sans courrier** : ni téléversement, ni EventSource, ni WebSocket (`404`) ; les notifications ne
   suivent que le courrier.
@@ -734,7 +735,7 @@ Avec `contacts = true` : contacts en lecture et en écriture, dans la même sess
 * **Fin d'un WebSocket** : `1008` droits perdus ou message inachevé, `1001` arrêt du nœud, `1002` trame
   fautive, `1003` trame binaire, `1007` texte faux, `1009` message trop grand, `1013` mémoire épuisée ou
   droits invérifiables. À l'arrêt, les requêtes en cours finissent d'abord.
-* **Journal et mesures** : comme DAV, sous `mail.https.jmap` (dont `submissions.*`, `push.*` : ouvertes, refus par borne, fins par cause, changements envoyés et leur retard ; `changes.*`, `jmap_push.*`, `contacts.*`) ; jamais le compte, l'adresse demandée,
+* **Journal et mesures** : comme DAV, sous `mail.https.jmap` (dont `submissions.*`, `push.*` : ouvertes, refus par borne, fins par cause, changements envoyés et leur retard ; `changes.*`, `jmap_push.*`, `contacts.*`, `calendars.*`) ; jamais le compte, l'adresse demandée,
   un identifiant ni un contenu.
 
 Code : `src/jmap/`, `src/web/`.

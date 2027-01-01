@@ -2,15 +2,13 @@
 
 //! `AddressBook/get` et `/changes` (RFC 9610 §2), sur les carnets lus à l'ouverture du compte.
 
-use super::{json_of, key, state::BookState, AccountView};
+use super::{json_of, key, AccountView};
 use crate::models::{AccessLevel, AccountBook};
 use lyxal_jmap::{
     error::{MethodError, MethodErrorKind},
     fields::Fields,
-    method::{
-        project, select_properties, ChangesArguments, ChangesResponse, GetArguments, GetResponse,
-        UpdatedProperties,
-    },
+    method::{project, select_properties, ChangesArguments, GetArguments, GetResponse},
+    state::SeenState,
     types::Id,
 };
 use serde::Serialize;
@@ -75,8 +73,8 @@ impl<'b> AddressBook<'b> {
 }
 
 /// État de ces carnets.
-pub(super) fn state_of(books: &[AccountBook]) -> Result<BookState, MethodError> {
-    let mut state = BookState::default();
+pub(super) fn state_of(books: &[AccountBook]) -> Result<SeenState, MethodError> {
+    let mut state = SeenState::default();
     for book in books {
         let book = AddressBook::new(book)?;
         let seen = json_of(&book)?.to_string();
@@ -119,45 +117,9 @@ impl AccountView {
     pub(super) fn book_changes(&self, mut fields: Fields) -> Result<Value, MethodError> {
         let arguments = ChangesArguments::read(&mut fields)?;
         let arguments = fields.arguments(Some(arguments))?;
-        // État que cette réponse fera atteindre, un carnet à la fois
-        let mut reached = BookState::read(&arguments.since_state)
-            .ok_or(MethodErrorKind::CannotCalculateChanges)?;
+        let since = SeenState::read(&arguments.since_state);
+        let since = since.ok_or(MethodErrorKind::CannotCalculateChanges)?;
         let now = state_of(&self.books)?;
-        let before = reached.0.clone();
-        let gone = before.keys().filter(|id| !now.0.contains_key(id));
-        let changed = now
-            .0
-            .iter()
-            .filter(|(id, seen)| before.get(id) != Some(seen));
-        let mut left = arguments.max_changes.unwrap_or(u64::MAX);
-        let (mut created, mut updated, mut destroyed) = (Vec::new(), Vec::new(), Vec::new());
-        for id in gone {
-            if left == 0 {
-                break;
-            }
-            left -= 1;
-            reached.0.remove(id);
-            destroyed.push(id.clone());
-        }
-        for (id, seen) in changed {
-            if left == 0 {
-                break;
-            }
-            left -= 1;
-            match reached.0.insert(id.clone(), seen.clone()) {
-                Some(_) => updated.push(id.clone()),
-                None => created.push(id.clone()),
-            }
-        }
-        json_of(&ChangesResponse {
-            account_id: self.id.clone(),
-            old_state: arguments.since_state,
-            new_state: reached.write(),
-            has_more_changes: reached != now,
-            created,
-            updated,
-            destroyed,
-            updated_properties: UpdatedProperties::NotApplicable,
-        })
+        json_of(&since.changes(&now, self.id.clone(), arguments))
     }
 }

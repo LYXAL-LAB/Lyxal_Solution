@@ -11,8 +11,8 @@
 //! elles qui retirent les octets des fichiers supprimés du courrier et rescellent leurs clés.
 
 use crate::calendar::{
-    self, CalendarMaintenanceHandler, CALENDAR_MAINTENANCE_EVERY, CALENDAR_MAINTENANCE_SCHEDULE,
-    CALENDAR_MAINTENANCE_TASK,
+    self, CalendarHost, CalendarMaintenanceHandler, CALENDAR_MAINTENANCE_EVERY,
+    CALENDAR_MAINTENANCE_SCHEDULE, CALENDAR_MAINTENANCE_TASK,
 };
 use crate::config::{GroupwareConfig, ENV_PREFIX};
 use crate::contacts::{
@@ -161,6 +161,8 @@ pub struct MailHost {
     pub changes: ChangeHub,
     /// Contacts, pour JMAP.
     pub contacts: ContactsHost,
+    /// Agendas, pour JMAP.
+    pub calendars: CalendarHost,
     /// Mots de passe d'application (DAV), si un protocole du nœud en demande.
     pub logins: Option<AppLogins>,
     /// Anti-spam de la remise (lot 11, sous-lot 11c), pour ses mesures, si `[spam] enabled` et
@@ -647,6 +649,10 @@ pub fn register_services(
             signal,
         ),
     };
+    let calendars = CalendarHost {
+        store: calendar_store.clone(),
+        bodies: bodies.clone(),
+    };
     let contacts_store = ContactsStore::new(database.clone());
     let contacts = ContactsHost {
         store: contacts_store.clone(),
@@ -675,6 +681,7 @@ pub fn register_services(
         report_sender: report_sender.clone(),
         changes,
         contacts,
+        calendars,
         logins,
         spam,
         push,

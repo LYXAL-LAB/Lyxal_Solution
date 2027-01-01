@@ -17,6 +17,7 @@ mod error;
 pub mod event;
 mod feed;
 mod import;
+pub mod jmap;
 mod maintenance;
 pub mod models;
 mod module;

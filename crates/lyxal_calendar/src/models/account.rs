@@ -173,6 +173,8 @@ pub struct ObjectScanParams {
     pub after: Option<ScanMark>,
     /// Événements au plus : 5 000, valeur par défaut.
     pub limit: Option<i64>,
+    /// Octets en clair d'une page au plus : 2 Mio, valeur par défaut.
+    pub max_bytes: Option<i64>,
     /// Pour la session de l'hôte.
     pub person: Option<PersonRef>,
 }

@@ -4,7 +4,7 @@
 //! un autre entre la lecture et l'écriture, elle est relue et la modification refaite dessus.
 
 use super::{
-    cards::{card_record, text_weight},
+    cards::card_record,
     compose::{self, Composed, Composing, Source},
     json_of, key, method_error,
     set::{forbidden, not_found, CardWriter, Failure},
@@ -19,7 +19,10 @@ use crate::{
     text::CardText,
 };
 use futures::StreamExt;
-use lyxal_dav::jscontact::{PhotoId, MAX_PHOTO_BYTES};
+use lyxal_dav::{
+    jscontact::{PhotoId, MAX_PHOTO_BYTES},
+    text::reading_weight,
+};
 use lyxal_jmap::{
     error::{MethodError, MethodErrorKind, SetError},
     fields::Fields,
@@ -291,7 +294,7 @@ impl AccountView {
         let held = source.text.len() as u64;
         let start = call.meter.used() - held;
         call.meter
-            .take(text_weight(&source.text))
+            .take(reading_weight(&source.text))
             .map_err(too_heavy)?;
         let work = move || {
             let changes = compose::patch(&source, &patch, &book)?;

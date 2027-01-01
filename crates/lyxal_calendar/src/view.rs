@@ -88,11 +88,16 @@ impl Reader {
         object.retain(|name, _| !PERSONAL.contains(&name.as_str()));
         let hides = object.get("hideAttendees") == Some(&Value::Bool(true));
         if hides && !self.level.writes() {
-            if let Some(Value::Object(people)) = object.get_mut("participants") {
-                people.retain(|_, one| {
-                    one.get("isOwner") == Some(&Value::Bool(true)) || is_one_of(one, &self.own)
-                });
-            }
+            self.keep_concerned(object);
+        }
+    }
+
+    /// Ne garde des participants que les organisateurs et la personne.
+    pub(crate) fn keep_concerned(&self, object: &mut Object) {
+        if let Some(Value::Object(people)) = object.get_mut("participants") {
+            people.retain(|_, one| {
+                one.get("isOwner") == Some(&Value::Bool(true)) || is_one_of(one, &self.own)
+            });
         }
     }
 

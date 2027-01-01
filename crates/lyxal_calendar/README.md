@@ -3,7 +3,7 @@
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
 `calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1), disponibilités (18b2), `Schedule-Tag`, heures de travail et agenda par
-défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; fichiers `.ics` importés (20b) ; adresse `.ics` secrète (20a) ; rappels (20c) ; suite : JMAP
+défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; fichiers `.ics` importés (20b) ; adresse `.ics` secrète (20a) ; rappels (20c) ; lecture par JMAP (20h, éteinte par défaut) ; suite : écriture par JMAP
 (lot 20) ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -371,6 +371,7 @@ fermeture par ligne coûte cinq fois plus.
 | `CalendarDav` | magasin du moteur de `lyxal_dav` pour une personne |
 | `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
 | `CalendarSearch` | recherche dans plusieurs agendas, séries développées ou non (JMAP) |
+| `jmap::CalendarJmap` | agendas lus en JMAP |
 | `EventWriter` | crée, modifie et supprime un événement ou ses dates en JSCalendar (JMAP) |
 | `CalendarImports` | range un fichier `.ics` dans un agenda |
 | `CalendarFeeds` | crée une adresse `.ics` et écrit ce qu'elle montre |
@@ -399,6 +400,7 @@ fermeture par ligne coûte cinq fois plus.
 * **Recherche.** Les fiches écartent ce qu'elles peuvent juger ; un texte n'est ouvert que s'il est seul à trancher. 50 000 fiches,
   5 000 textes et 32 Mio au plus : au-delà, un refus nommé (`SearchError`), compté sans le terme cherché, jamais une liste
   incomplète. Un mot ne se cherche que dans ce que la personne voit, ses valeurs personnelles comprises (elles comptent dans les 32 Mio).
+  Ce qu'une recherche garde est d'abord demandé à la mémoire de l'appelant, à sa taille réelle.
 * **Ce que voit autrui en JMAP** : un événement privé sans son titre ni ses détails, un secret pas du tout ; CalDAV et les
   adresses `.ics` gardent « Occupé ».
 * **Valeurs personnelles** (`keywords`, `color`, `freeBusyStatus`, `useDefaultAlerts`, `alerts`) : celles du propriétaire sont dans le texte, celles des autres
@@ -439,6 +441,29 @@ fermeture par ligne coûte cinq fois plus.
 * **Propriétés** : nom, description, couleur, ordre, fuseau (rangé par son nom IANA ; un `VTIMEZONE` que
   rien n'y rattache est refusé), transparence, composants acceptés (fixés à la création) ; les autres sont
   gardées telles quelles, 64 au plus. Une seule refusée, aucune n'est changée.
+
+### JMAP (`jmap::CalendarJmap`)
+
+`draft-ietf-jmap-calendars-36`, service inscrit au registre de [`lyxal_jmap`](../lyxal_jmap/README.md), servi si l'hôte a `[jmap] calendars = true`. Lecture seule :
+tous les comptes sont `isReadOnly`, même là où `myRights` dit ce que la personne peut écrire par CalDAV.
+
+| Méthode | Ce qui est propre à ce serveur |
+| :--- | :--- |
+| `Calendar/get`, `/changes` | `shareWith` toujours `null`, `mayShare` faux ; alarmes par défaut lues de ce que les téléphones rangent par CalDAV ; un agenda ouvert pour la seule occupation n'apparaît pas |
+| `CalendarEvent/get` | un événement, ou une date de série par `<événement>_<date d'origine>` ; un seul agenda par événement ; tâches et notes exclues ; `ids: null` jusqu'à 500 événements |
+| `CalendarEvent/changes` | 500 identifiants par défaut, 5 000 au plus. Agenda retiré, d'une autre époque, ou droit d'y écrire changé : `cannotCalculateChanges`, le logiciel relit tout |
+| `CalendarEvent/query` | bornes de la recherche ci-dessus, 32 textes de 1 024 octets ; `expandRecurrences` sur 366 jours au plus, avec une seule condition qui a `after` et `before` |
+| `CalendarEvent/queryChanges` | compte inchangé, sinon `cannotCalculateChanges` |
+
+* **Comptes** : un par propriétaire d'agendas lus, comme les contacts. Compte d'un autre, agenda retiré, événement secret et
+  identifiant inventé ont la même réponse.
+* **Événement privé d'un collègue** : ni `/get` ni `/query` ne laissent voir ou deviner son titre, son lieu, ses participants ; un
+  événement devenu secret est annoncé supprimé.
+* **`iCalendar`** (lignes que JSCalendar ne sait pas dire) : rendu au propriétaire seulement.
+* **Bornes** : textes lus par pages de 4 Mio, un seul budget de calcul par requête ; au-delà, `requestTooLarge`, jamais une
+  réponse incomplète. Un texte rangé illisible est rendu inconnu et compté.
+* **Pas encore de notifications** : un client relit `/changes`.
+* **Mesures** : `calendars.search.*`, `calendars.unreadable`, `calendars.unreadable_alarms`.
 
 ## Restauration
 
