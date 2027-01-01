@@ -1,0 +1,171 @@
+{
+  "id": "docusign",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.docusign.name",
+    "description": "connect.docusign.description"
+  },
+  "categories": [
+    "signature"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.docusign.com/docs/esign-rest-api/reference/",
+  "hosts": {
+    "exact": [
+      "account-d.docusign.com",
+      "account.docusign.com"
+    ],
+    "suffixes": [
+      "docusign.net"
+    ]
+  },
+  "base_url": "https://{server}.docusign.net/restapi/v2.1/accounts/{account_id}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "login": "account.docusign.com"
+        },
+        "sandbox": {
+          "login": "account-d.docusign.com"
+        }
+      }
+    },
+    "server": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]{1,20}$"
+          }
+        }
+      ]
+    },
+    "account_id": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://{environment.login}/oauth/auth",
+      "token_url": "https://{environment.login}/oauth/token",
+      "pkce": "S256",
+      "client_auth": "client_secret_basic",
+      "scope_separator": " ",
+      "default_scopes": [
+        "signature",
+        "extended"
+      ],
+      "offered_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection",
+    "wait": {
+      "header": "x-ratelimit-reset",
+      "unit": "unix_seconds"
+    }
+  },
+  "test": {
+    "operation": "folder_list"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "envelopes",
+      "labels": {
+        "fr": "Enveloppes",
+        "en": "Envelopes"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents",
+        "en": "Documents"
+      }
+    },
+    {
+      "id": "recipients",
+      "labels": {
+        "fr": "Destinataires",
+        "en": "Recipients"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles",
+        "en": "Templates"
+      }
+    },
+    {
+      "id": "bulk_send",
+      "labels": {
+        "fr": "Envois groupés",
+        "en": "Bulk send"
+      }
+    },
+    {
+      "id": "folders",
+      "labels": {
+        "fr": "Dossiers",
+        "en": "Folders"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-docusign-signature-1",
+        "encoding": "base64"
+      },
+      "secret": "supplied",
+      "event_id_fields": [
+        "/event",
+        "/data/envelopeId",
+        "/generatedDateTime"
+      ],
+      "event_type": "/event",
+      "labels": {
+        "name": "connect.docusign.events"
+      }
+    },
+    {
+      "id": "envelopes_polled",
+      "kind": "polling",
+      "operation": "envelope_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.docusign.envelopes_polled"
+      }
+    }
+  ]
+}

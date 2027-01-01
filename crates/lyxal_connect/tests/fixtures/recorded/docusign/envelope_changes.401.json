@@ -1,0 +1,41 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "signature",
+    "extended"
+  ],
+  "config": {
+    "environment": "sandbox",
+    "server": "demo",
+    "account_id": "18b4799a-0000-4000-8000-b5b4b8a97604"
+  },
+  "input": {
+    "cursor": "2026-12-30T10:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/restapi/v2.1/accounts/18b4799a-0000-4000-8000-b5b4b8a97604/envelopes",
+    "query": {
+      "from_date": "2026-12-30T09:59:00.000Z",
+      "order": "asc",
+      "count": "100",
+      "from_to_status": "Changed",
+      "order_by": "status_changed"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errorCode": "AUTHORIZATION_INVALID_TOKEN",
+      "message": "texte du service"
+    }
+  },
+  "error": "CONNECT_REMOTE_AUTH_FAILED",
+  "provider_code": "AUTHORIZATION_INVALID_TOKEN"
+}

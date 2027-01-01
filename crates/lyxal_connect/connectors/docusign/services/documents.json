@@ -1,0 +1,561 @@
+{
+  "operations": [
+    {
+      "id": "envelope_comment_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger les commentaires",
+        "en": "Download the comments"
+      },
+      "input": {
+        "fields": {
+          "envelope_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "envelopes",
+          "input.envelope_id",
+          "comments",
+          "transcript"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "document_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les documents d'une enveloppe",
+        "en": "List documents"
+      },
+      "input": {
+        "fields": {
+          "envelope_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "envelopes",
+          "input.envelope_id",
+          "documents"
+        ]
+      },
+      "output": {
+        "redact": [
+          "accessCode",
+          "embeddedRecipientStartURL",
+          "lockToken",
+          "powerFormUrl",
+          "recipientSigningUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "document_replace",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter ou remplacer des documents",
+        "en": "Add or replace documents"
+      },
+      "input": {
+        "fields": {
+          "envelope_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "documents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "documentId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9A-Za-z-]{1,64}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "documentBase64": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 4000000
+                                  }
+                                },
+                                {
+                                  "rule": "base64",
+                                  "options": {
+                                    "url_safe": false,
+                                    "require_padding": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fileExtension": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 10
+                                  }
+                                }
+                              ]
+                            },
+                            "order": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9]{1,9}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "includeInDownload": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "true",
+                                      "false"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "transformPdfFields": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "true",
+                                      "false"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "envelopes",
+          "input.envelope_id",
+          "documents"
+        ],
+        "body": {
+          "json": {
+            "documents": "input.documents"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "accessCode",
+          "embeddedRecipientStartURL",
+          "lockToken",
+          "powerFormUrl",
+          "recipientSigningUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "document_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer des documents d'un brouillon",
+        "en": "Delete documents"
+      },
+      "input": {
+        "fields": {
+          "envelope_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "documents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "documentId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9A-Za-z-]{1,64}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "envelopes",
+          "input.envelope_id",
+          "documents"
+        ],
+        "body": {
+          "json": {
+            "documents": "input.documents"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "accessCode",
+          "embeddedRecipientStartURL",
+          "lockToken",
+          "powerFormUrl",
+          "recipientSigningUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "document_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un document, signé ou non",
+        "en": "Download a document"
+      },
+      "input": {
+        "fields": {
+          "envelope_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "certificate": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "watermark": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "show_changes": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "envelopes",
+          "input.envelope_id",
+          "documents",
+          "input.document_id"
+        ],
+        "query": {
+          "certificate": "input.certificate",
+          "watermark": "input.watermark",
+          "show_changes": "input.show_changes",
+          "language": "input.language"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "document_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs posés sur un document",
+        "en": "List document fields"
+      },
+      "input": {
+        "fields": {
+          "envelope_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "envelopes",
+          "input.envelope_id",
+          "documents",
+          "input.document_id",
+          "tabs"
+        ]
+      },
+      "output": {
+        "redact": [
+          "accessCode",
+          "embeddedRecipientStartURL",
+          "lockToken",
+          "powerFormUrl",
+          "recipientSigningUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    }
+  ]
+}

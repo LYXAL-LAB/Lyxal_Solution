@@ -1,0 +1,83 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "environment": "sandbox",
+    "server": "demo",
+    "account_id": "18b4799a-0000-4000-8000-b5b4b8a97604"
+  },
+  "input": {
+    "bulk_send_list_id": "exemple",
+    "name": "exemple",
+    "bulk_copies": [
+      {
+        "recipients": [
+          {
+            "roleName": "exemple",
+            "name": "exemple",
+            "email": "client@exemple.test"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/restapi/v2.1/accounts/18b4799a-0000-4000-8000-b5b4b8a97604/bulk_send_lists/exemple",
+    "query": {},
+    "body_json": {
+      "name": "exemple",
+      "bulkCopies": [
+        {
+          "recipients": [
+            {
+              "roleName": "exemple",
+              "name": "exemple",
+              "email": "client@exemple.test"
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "listId": "5f1e0c52-5555-4555-8555-000000000005",
+      "name": "Liste de janvier",
+      "bulkCopies": [
+        {
+          "recipients": [
+            {
+              "roleName": "Client",
+              "name": "Camille Exemple",
+              "email": "personne@exemple.test"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "listId": "5f1e0c52-5555-4555-8555-000000000005",
+    "name": "Liste de janvier",
+    "bulkCopies": [
+      {
+        "recipients": [
+          {
+            "roleName": "Client",
+            "name": "Camille Exemple",
+            "email": "personne@exemple.test"
+          }
+        ]
+      }
+    ]
+  }
+}

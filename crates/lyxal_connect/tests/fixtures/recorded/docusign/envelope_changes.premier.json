@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "signature",
+    "extended"
+  ],
+  "config": {
+    "environment": "sandbox",
+    "server": "demo",
+    "account_id": "18b4799a-0000-4000-8000-b5b4b8a97604"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/restapi/v2.1/accounts/18b4799a-0000-4000-8000-b5b4b8a97604/envelopes",
+    "query": {
+      "from_date": "2003-01-01T00:00:00.000Z",
+      "order": "desc",
+      "count": "1",
+      "from_to_status": "Changed",
+      "order_by": "status_changed"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resultSetSize": "1",
+      "envelopes": [
+        {
+          "envelopeId": "5f1e0c52-1111-4111-8111-000000000003",
+          "status": "sent",
+          "statusChangedDateTime": "2026-12-30T10:12:14.5030000Z",
+          "emailSubject": "Contrat à signer",
+          "sender": {
+            "email": "personne@exemple.test"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [],
+    "cursor": "2026-12-30T10:12:14.503Z"
+  }
+}

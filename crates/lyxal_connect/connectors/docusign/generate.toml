@@ -1,0 +1,284 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur docusign (lot P14 ; plan §17.64).
+# Docusign, API REST eSignature v2.1 : enveloppes (documents à signer), destinataires, modèles, envois groupés, dossiers.
+#
+# Description écrite par Lyxal : 54 opérations choisies, adresses, paramètres et champs relus un à un contre la description
+# officielle (github.com/docusign/OpenAPI-Specifications, esignature.rest.swagger-v2.1, non recopiée).
+#
+# Aucune opération ne signe, ne refuse ni n'approuve à la place d'une personne. Jamais repris : vues de signature,
+# d'envoi et d'édition (views/*, qui rendent une adresse ouverte), formulaires PowerForm (adresse de signature publique),
+# signataire embarqué (clientUserId), signature en personne, cachets, notaires, images de signature et d'initiales,
+# preuves d'identité, verrous, codes d'accès (ni demandés ni rendus), configuration et secrets de Connect, utilisateurs et
+# droits, réglages, facturation et moyens de paiement, purge des documents.
+#
+# Adresse : chaque compte a son serveur (« base_uri » : na3, eu, demo…), saisi avec l'identifiant du compte ; les deux se
+# lisent dans Docusign, page « Apps and Keys » (« Account Base URI » et « API Account ID »).
+#
+# Listes : totalSetSize est un nombre écrit en texte ; la suite s'arrête donc à la première page vide.
+
+keep = ["user_whoami", "envelope_changes"]
+
+[connector]
+id = "docusign"
+version = "0.1.0"
+stability = "beta"
+categories = ["signature"]
+documentation = "https://developers.docusign.com/docs/esign-rest-api/reference/"
+base_url = "https://{server}.docusign.net/restapi/v2.1/accounts/{account_id}"
+host_suffixes = ["docusign.net"]
+
+[source]
+url = "description écrite par Lyxal d'après https://raw.githubusercontent.com/docusign/OpenAPI-Specifications/master/esignature.rest.swagger-v2.1.json (lue le 2027-01-01)"
+license = "aucune recopie dans le dépôt (empreinte dans coverage.md)"
+
+# extended : jeton de renouvellement dont la durée repart à chaque renouvellement (30 jours environ sans lui)
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{environment.login}/oauth/auth", token_url = "https://{environment.login}/oauth/token", pkce = "S256", client_auth = "client_secret_basic", scope_separator = " ", default_scopes = ["signature", "extended"], offered_scopes = [] },
+]
+
+[cases]
+auth = "oauth"
+scopes = ["signature", "extended"]
+
+[cases.config]
+environment = "sandbox"
+server = "demo"
+account_id = "18b4799a-0000-4000-8000-b5b4b8a97604"
+
+# 3 000 appels par heure et par compte, toutes applications réunies
+[rate_limit]
+per_second = 1
+level = "connection"
+wait = { header = "x-ratelimit-reset", unit = "unix_seconds" }
+
+[test]
+operation = "folder_list"
+
+[whoami]
+operation = "user_whoami"
+
+[errors]
+style = "json_pointer"
+code = "/errorCode"
+
+[inputs]
+base64_content = ["documentBase64"]
+
+[pagination.operations]
+envelope_list = { style = "offset_limit", param = "start_position", items = "/envelopes" }
+template_list = { style = "offset_limit", param = "start_position", items = "/envelopeTemplates" }
+bulk_send_batch_list = { style = "offset_limit", param = "start_position", items = "/bulkBatchSummaries" }
+bulk_send_batch_envelope_list = { style = "offset_limit", param = "start_position", items = "/envelopes" }
+folder_list = { style = "offset_limit", param = "start_position", items = "/folders" }
+folder_envelope_list = { style = "offset_limit", param = "start_position", items = "/envelopes" }
+user_list = { style = "offset_limit", param = "start_position", items = "/users" }
+group_list = { style = "offset_limit", param = "start_position", items = "/groups" }
+group_user_list = { style = "offset_limit", param = "start_position", items = "/users" }
+
+[output]
+empty_lists = true
+
+[output.operations]
+document_field_list = {}
+recipient_field_list = {}
+envelope_generated_field_list = {}
+envelope_list = { pointer = "/envelopes", key = "envelopes" }
+template_list = { pointer = "/envelopeTemplates", key = "templates" }
+bulk_send_batch_list = { pointer = "/bulkBatchSummaries", key = "batches" }
+bulk_send_batch_envelope_list = { pointer = "/envelopes", key = "envelopes" }
+folder_list = { pointer = "/folders", key = "folders" }
+folder_envelope_list = { pointer = "/envelopes", key = "envelopes" }
+user_list = { pointer = "/users", key = "users" }
+group_list = { pointer = "/groups", key = "groups" }
+group_user_list = { pointer = "/users", key = "users" }
+
+# Codes d'accès, adresses de signature (destinataire, formulaire public) et jeton de verrou, retirés partout où un destinataire ou une enveloppe est rendu
+[secrets.operations]
+bulk_send_batch_envelope_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+bulk_send_batch_get = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+bulk_send_batch_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+bulk_send_list_create = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+bulk_send_list_get = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+bulk_send_list_replace = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+document_delete = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+document_field_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+document_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+document_replace = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+envelope_audit_event_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+envelope_create = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+envelope_form_data_get = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+envelope_get = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+envelope_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+envelope_move = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+envelope_template_apply = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+envelope_update = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+folder_envelope_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+recipient_add = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+recipient_delete = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+recipient_field_add = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+recipient_field_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+recipient_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+recipient_update = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+template_create = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+template_document_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+template_get = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+template_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+template_recipient_list = ["accessCode", "embeddedRecipientStartURL", "recipientSigningUri", "lockToken", "powerFormUrl"]
+
+# Des personnes reçoivent une demande ou une relance, ou ne peuvent plus signer (envelope_move : vers « recyclebin »,
+# une enveloppe en cours est annulée)
+[writes]
+sensitive = ["envelope_create", "envelope_update", "recipient_add", "recipient_update", "recipient_delete", "envelope_move", "bulk_send_list_send", "document_replace", "envelope_notification_set"]
+
+[effects]
+"POST /bulk_send_lists/{bulkSendListId}/test" = "read"
+
+[services.map]
+Envelopes = "envelopes"
+Documents = "documents"
+Recipients = "recipients"
+Templates = "templates"
+"Bulk Send" = "bulk_send"
+Folders = "folders"
+Account = "account"
+
+[services.labels.envelopes]
+fr = "Enveloppes"
+en = "Envelopes"
+
+[services.labels.documents]
+fr = "Documents"
+en = "Documents"
+
+[services.labels.recipients]
+fr = "Destinataires"
+en = "Recipients"
+
+[services.labels.templates]
+fr = "Modèles"
+en = "Templates"
+
+[services.labels.bulk_send]
+fr = "Envois groupés"
+en = "Bulk send"
+
+[services.labels.folders]
+fr = "Dossiers"
+en = "Folders"
+
+[services.labels.account]
+fr = "Compte"
+en = "Account"
+
+[labels_fr]
+account_custom_field_list = "Lister les champs personnalisés du compte"
+brand_list = "Lister les marques"
+bulk_send_batch_envelope_list = "Lister les enveloppes d'un envoi groupé"
+bulk_send_batch_get = "Lire un envoi groupé"
+bulk_send_batch_list = "Lister les envois groupés"
+bulk_send_list_create = "Créer une liste d'envoi groupé"
+bulk_send_list_delete = "Supprimer une liste d'envoi groupé"
+bulk_send_list_get = "Lire une liste d'envoi groupé"
+bulk_send_list_list = "Lister les listes d'envoi groupé"
+bulk_send_list_replace = "Remplacer une liste d'envoi groupé"
+bulk_send_list_send = "Envoyer une enveloppe à toute une liste"
+bulk_send_list_test = "Vérifier un envoi groupé sans l'envoyer"
+document_delete = "Supprimer des documents d'un brouillon"
+document_download = "Télécharger un document, signé ou non"
+document_field_list = "Lister les champs posés sur un document"
+document_list = "Lister les documents d'une enveloppe"
+document_replace = "Ajouter ou remplacer des documents"
+envelope_audit_event_list = "Lire l'historique d'une enveloppe"
+envelope_comment_download = "Télécharger les commentaires"
+envelope_create = "Créer une enveloppe, en brouillon ou envoyée"
+envelope_custom_field_add = "Ajouter des champs personnalisés à une enveloppe"
+envelope_custom_field_delete = "Supprimer des champs personnalisés d'une enveloppe"
+envelope_custom_field_list = "Lire les champs personnalisés d'une enveloppe"
+envelope_custom_field_update = "Modifier les champs personnalisés d'une enveloppe"
+envelope_form_data_get = "Lire les réponses saisies par les destinataires"
+envelope_generated_field_list = "Lire les champs d'un document généré"
+envelope_generated_field_update = "Remplir les champs d'un document généré"
+envelope_get = "Lire une enveloppe"
+envelope_list = "Lister les enveloppes"
+envelope_move = "Déplacer des enveloppes vers un dossier"
+envelope_notification_get = "Lire les rappels et l'échéance"
+envelope_notification_set = "Régler les rappels et l'échéance"
+envelope_template_apply = "Appliquer des modèles à une enveloppe"
+envelope_update = "Modifier, envoyer, relancer ou annuler une enveloppe"
+folder_envelope_list = "Lister les enveloppes d'un dossier"
+folder_list = "Lister les dossiers"
+group_list = "Lister les groupes"
+group_user_list = "Lister les utilisateurs d'un groupe"
+recipient_add = "Ajouter des destinataires"
+recipient_delete = "Supprimer des destinataires"
+recipient_field_add = "Ajouter des champs à un destinataire"
+recipient_field_list = "Lister les champs d'un destinataire"
+recipient_list = "Lister les destinataires"
+recipient_update = "Modifier des destinataires ou les relancer"
+signing_group_get = "Lire un groupe de signature"
+signing_group_list = "Lister les groupes de signature"
+template_create = "Créer un modèle"
+template_custom_field_list = "Lire les champs personnalisés d'un modèle"
+template_document_download = "Télécharger un document d'un modèle"
+template_document_list = "Lister les documents d'un modèle"
+template_get = "Lire un modèle"
+template_list = "Lister les modèles"
+template_recipient_list = "Lister les rôles d'un modèle"
+user_list = "Lister les utilisateurs"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /bulk_send_lists/{bulkSendListId}" = "bulk_send_list_delete"
+"DELETE /envelopes/{envelopeId}/custom_fields" = "envelope_custom_field_delete"
+"DELETE /envelopes/{envelopeId}/documents" = "document_delete"
+"DELETE /envelopes/{envelopeId}/recipients" = "recipient_delete"
+"GET /brands" = "brand_list"
+"GET /bulk_send_batch" = "bulk_send_batch_list"
+"GET /bulk_send_batch/{bulkSendBatchId}" = "bulk_send_batch_get"
+"GET /bulk_send_batch/{bulkSendBatchId}/envelopes" = "bulk_send_batch_envelope_list"
+"GET /bulk_send_lists" = "bulk_send_list_list"
+"GET /bulk_send_lists/{bulkSendListId}" = "bulk_send_list_get"
+"GET /custom_fields" = "account_custom_field_list"
+"GET /envelopes" = "envelope_list"
+"GET /envelopes/{envelopeId}" = "envelope_get"
+"GET /envelopes/{envelopeId}/audit_events" = "envelope_audit_event_list"
+"GET /envelopes/{envelopeId}/comments/transcript" = "envelope_comment_download"
+"GET /envelopes/{envelopeId}/custom_fields" = "envelope_custom_field_list"
+"GET /envelopes/{envelopeId}/docGenFormFields" = "envelope_generated_field_list"
+"GET /envelopes/{envelopeId}/documents" = "document_list"
+"GET /envelopes/{envelopeId}/documents/{documentId}" = "document_download"
+"GET /envelopes/{envelopeId}/documents/{documentId}/tabs" = "document_field_list"
+"GET /envelopes/{envelopeId}/form_data" = "envelope_form_data_get"
+"GET /envelopes/{envelopeId}/notification" = "envelope_notification_get"
+"GET /envelopes/{envelopeId}/recipients" = "recipient_list"
+"GET /envelopes/{envelopeId}/recipients/{recipientId}/tabs" = "recipient_field_list"
+"GET /folders" = "folder_list"
+"GET /folders/{folderId}" = "folder_envelope_list"
+"GET /groups" = "group_list"
+"GET /groups/{groupId}/users" = "group_user_list"
+"GET /signing_groups" = "signing_group_list"
+"GET /signing_groups/{signingGroupId}" = "signing_group_get"
+"GET /templates" = "template_list"
+"GET /templates/{templateId}" = "template_get"
+"GET /templates/{templateId}/custom_fields" = "template_custom_field_list"
+"GET /templates/{templateId}/documents" = "template_document_list"
+"GET /templates/{templateId}/documents/{documentId}" = "template_document_download"
+"GET /templates/{templateId}/recipients" = "template_recipient_list"
+"GET /users" = "user_list"
+"POST /bulk_send_lists" = "bulk_send_list_create"
+"POST /bulk_send_lists/{bulkSendListId}/send" = "bulk_send_list_send"
+"POST /bulk_send_lists/{bulkSendListId}/test" = "bulk_send_list_test"
+"POST /envelopes" = "envelope_create"
+"POST /envelopes/{envelopeId}/custom_fields" = "envelope_custom_field_add"
+"POST /envelopes/{envelopeId}/recipients" = "recipient_add"
+"POST /envelopes/{envelopeId}/recipients/{recipientId}/tabs" = "recipient_field_add"
+"POST /envelopes/{envelopeId}/templates" = "envelope_template_apply"
+"POST /templates" = "template_create"
+"PUT /bulk_send_lists/{bulkSendListId}" = "bulk_send_list_replace"
+"PUT /envelopes/{envelopeId}" = "envelope_update"
+"PUT /envelopes/{envelopeId}/custom_fields" = "envelope_custom_field_update"
+"PUT /envelopes/{envelopeId}/docGenFormFields" = "envelope_generated_field_update"
+"PUT /envelopes/{envelopeId}/documents" = "document_replace"
+"PUT /envelopes/{envelopeId}/notification" = "envelope_notification_set"
+"PUT /envelopes/{envelopeId}/recipients" = "recipient_update"
+"PUT /folders/{folderId}" = "envelope_move"

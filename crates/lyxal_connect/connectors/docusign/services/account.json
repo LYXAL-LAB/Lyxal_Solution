@@ -1,0 +1,448 @@
+{
+  "operations": [
+    {
+      "id": "brand_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les marques",
+        "en": "List brands"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "account_custom_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés du compte",
+        "en": "List account custom fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_fields"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes",
+        "en": "List groups"
+      },
+      "input": {
+        "fields": {
+          "group_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "search_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "include_usercount": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "start_position": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups"
+        ],
+        "query": {
+          "group_type": "input.group_type",
+          "search_text": "input.search_text",
+          "include_usercount": "input.include_usercount",
+          "count": "input.count",
+          "start_position": "input.start_position"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start_position",
+        "items": "/groups"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/groups",
+        "key": "groups",
+        "empty": []
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "group_user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs d'un groupe",
+        "en": "List users of a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "start_position": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups",
+          "input.group_id",
+          "users"
+        ],
+        "query": {
+          "count": "input.count",
+          "start_position": "input.start_position"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start_position",
+        "items": "/users"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/users",
+        "key": "users",
+        "empty": []
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "signing_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes de signature",
+        "en": "List signing groups"
+      },
+      "input": {
+        "fields": {
+          "include_users": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "signing_groups"
+        ],
+        "query": {
+          "include_users": "input.include_users"
+        }
+      },
+      "output": {
+        "pointer": "/groups",
+        "key": "signing_groups",
+        "empty": []
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "signing_group_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un groupe de signature",
+        "en": "Get a signing group"
+      },
+      "input": {
+        "fields": {
+          "signing_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "signing_groups",
+          "input.signing_group_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs",
+        "en": "List users"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "email_substring": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "user_name_substring": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,9}$"
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "start_position": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users"
+        ],
+        "query": {
+          "email": "input.email",
+          "email_substring": "input.email_substring",
+          "user_name_substring": "input.user_name_substring",
+          "status": "input.status",
+          "group_id": "input.group_id",
+          "count": "input.count",
+          "start_position": "input.start_position"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start_position",
+        "items": "/users"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/users",
+        "key": "users",
+        "empty": []
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne Docusign connectée (qui suis-je)",
+        "en": "Read the connected Docusign user (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "response": true
+      },
+      "http": {
+        "method": "GET",
+        "base_url": "https://{environment.login}",
+        "path": [
+          "oauth",
+          "userinfo"
+        ]
+      }
+    }
+  ]
+}

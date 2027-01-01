@@ -1,0 +1,43 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "signature",
+    "extended"
+  ],
+  "config": {
+    "environment": "production",
+    "server": "eu",
+    "account_id": "18b4799a-0000-4000-8000-b5b4b8a97604"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/oauth/userinfo",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "sub": "564f7988-0000-4000-8000-781ee556ab7a",
+      "name": "Camille Exemple",
+      "email": "personne@exemple.test",
+      "accounts": [
+        {
+          "account_id": "18b4799a-0000-4000-8000-b5b4b8a97604",
+          "is_default": true,
+          "account_name": "Exemple",
+          "base_uri": "https://eu.docusign.net"
+        }
+      ]
+    }
+  },
+  "output": {
+    "account_id": "564f7988-0000-4000-8000-781ee556ab7a",
+    "account_label": "Camille Exemple"
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "operations": [
+    {
+      "id": "folder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers",
+        "en": "List folders"
+      },
+      "input": {
+        "fields": {
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "user_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "owned_by_me",
+                    "shared_with_me"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "start_position": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "folders"
+        ],
+        "query": {
+          "include": "input.include",
+          "user_filter": "input.user_filter",
+          "count": "input.count",
+          "start_position": "input.start_position"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start_position",
+        "items": "/folders"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/folders",
+        "key": "folders",
+        "empty": []
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "folder_envelope_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enveloppes d'un dossier",
+        "en": "List envelopes of a folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "search_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "start_position": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "folders",
+          "input.folder_id"
+        ],
+        "query": {
+          "from_date": "input.from_date",
+          "to_date": "input.to_date",
+          "search_text": "input.search_text",
+          "start_position": "input.start_position"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start_position",
+        "items": "/envelopes"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/envelopes",
+        "key": "envelopes",
+        "empty": [],
+        "redact": [
+          "accessCode",
+          "embeddedRecipientStartURL",
+          "lockToken",
+          "powerFormUrl",
+          "recipientSigningUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "envelope_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer des enveloppes vers un dossier",
+        "en": "Move envelopes to a folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "envelope_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9A-Za-z-]{1,64}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9A-Za-z-]{1,64}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "folders",
+          "input.folder_id"
+        ],
+        "body": {
+          "json": {
+            "envelopeIds": "input.envelope_ids",
+            "fromFolderId": "input.from_folder_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "accessCode",
+          "embeddedRecipientStartURL",
+          "lockToken",
+          "powerFormUrl",
+          "recipientSigningUri"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    }
+  ]
+}
