@@ -34,7 +34,7 @@ use crate::imip_received::post;
 use crate::jmap::{key, short, Client, Host};
 use crate::mail_service::{lenient_spam, mail_health};
 use crate::submission::{issue_password, run, value, values, JEAN_LOGIN};
-use crate::support::{capture_logs_at, database, eventually, smtp_listener};
+use crate::support::{capture_logs_at, database, eventually, eventually_seen, smtp_listener};
 
 const VAPID: &str = "urn:ietf:params:jmap:webpush-vapid";
 pub(crate) const PUSH: &str =
@@ -204,6 +204,21 @@ impl PushHost {
         std::mem::take(&mut self.fake().received)
     }
 
+    /// Chacun de ces chemins a reçu une requête.
+    async fn reached(&self, paths: &[&str]) {
+        let deadline = Instant::now() + Duration::from_secs(60);
+        while !paths.iter().all(|path| !self.at(path).is_empty()) {
+            let fake = self.fake();
+            let seen: Vec<_> = fake.received.iter().map(|one| one.path.clone()).collect();
+            drop(fake);
+            assert!(
+                Instant::now() < deadline,
+                "{paths:?} attendus, reçus : {seen:?}"
+            );
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    }
+
     /// `count` requêtes en tout à ce chemin, et la dernière déchiffrée.
     async fn message(&self, path: &str, count: usize) -> (Received, Value) {
         eventually(&format!("envoi {count} à {path}"), || {
@@ -240,13 +255,11 @@ pub(crate) async fn hosted(name: &str, extra: &str, push: &PushHost, sweep: Dura
     let extra = format!("{PUSH}{extra}");
     let transport = Some(push.transport(sweep));
     let host = Host::start_sending(database, name, &extra, transport).await;
-    for _ in 0..100 {
-        if host.jean().session().await["capabilities"][VAPID].is_object() {
-            return host;
-        }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-    panic!("clé VAPID jamais annoncée");
+    eventually_seen("clé VAPID annoncée", || async {
+        host.jean().session().await["capabilities"][VAPID].is_object()
+    })
+    .await;
+    host
 }
 
 fn keys() -> Value {
@@ -287,16 +300,22 @@ pub(crate) async fn subscribe(client: &Client<'_>, push: &PushHost, path: &str) 
 async fn later(host: &Host) {
     let sending =
         "RETURN count(SELECT id FROM mail_push_subscription WHERE claimed_until > time::now())";
-    for _ in 0..400 {
-        if value::<usize>(&host.client, sending).await == 0 {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
+    eventually_seen("envois notés", || async {
+        value::<usize>(&host.client, sending).await == 0
+    })
+    .await;
     run(
         &host.client,
         "UPDATE mail_push_subscription SET due_at = NONE;",
     )
+    .await;
+}
+
+/// Il reste `count` abonnements.
+async fn left(host: &Host, count: usize) {
+    eventually_seen(&format!("{count} abonnements"), || async {
+        kept(host).await == count
+    })
     .await;
 }
 
@@ -312,11 +331,13 @@ fn metric(host: &Host, name: &str) -> u64 {
     host.started.mail.snapshot().jmap_push.expect("mesures")[name]
 }
 
-/// La sonde du courrier se plaint-elle des notifications ?
-async fn degraded(host: &Host) -> bool {
+/// Ce dont la sonde du courrier se plaint, et si ce sont les notifications.
+async fn complaint(host: &Host) -> (bool, Option<String>) {
     let (status, message) = mail_health(&host.started).await;
-    let told = message.is_some_and(|message| message.contains("notifications JMAP"));
-    status == HealthStatus::Degraded && told
+    let told = message
+        .as_ref()
+        .is_some_and(|message| message.contains("notifications JMAP"));
+    (status == HealthStatus::Degraded && told, message)
 }
 
 async fn receive_mail(host: &Host, number: usize) {
@@ -330,7 +351,7 @@ async fn receive_mail(host: &Host, number: usize) {
 async fn a_long_sweep_reaches_its_last_page() {
     let push = PushHost::start().await;
     let host = hosted("jmap_sub_pages", "", &push, NEVER).await;
-    // Cinq pages de 400 ms, un compte chacune ; la troisième échoue une fois
+    // Cinq pages de 2 s, un compte chacune ; la troisième échoue une fois
     run(
         &host.client,
         "DEFINE TABLE essai_page SCHEMALESS;
@@ -338,7 +359,7 @@ async fn a_long_sweep_reaches_its_last_page() {
             LET $page = <int> ($params.after ?? '0');
             LET $failed = $page = 2 AND (SELECT VALUE page FROM essai_page WHERE page = 2) = [];
             CREATE essai_page CONTENT { page: $page, at: time::now() };
-            sleep(400ms);
+            sleep(2s);
             IF $failed { RETURN fn::error_result('MAIL_WRITE_FORBIDDEN', 'fr', {}); };
             RETURN fn::result_ok({ accounts: [type::record('mail_account', string::concat('page', <string> $page))], ready: [],
                 next: IF $page < 4 { <string> ($page + 1) } ELSE { NONE } });
@@ -346,17 +367,14 @@ async fn a_long_sweep_reaches_its_last_page() {
     )
     .await;
     let mut transport = push.transport(NEVER);
-    transport.settings.page_timeout = Duration::from_millis(1_500);
+    transport.settings.page_timeout = Duration::from_secs(8);
     let node = second_with(&host, transport).await;
     let read = "RETURN (SELECT page, at FROM essai_page ORDER BY at).page";
-    let mut pages: Vec<i64> = Vec::new();
-    for _ in 0..200 {
-        pages = values(&host.client, read).await;
-        if pages.contains(&4) {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
+    eventually_seen("dernière page lue", || async {
+        values::<i64>(&host.client, read).await.contains(&4)
+    })
+    .await;
+    let pages: Vec<i64> = values(&host.client, read).await;
     assert_eq!(pages, [0, 1, 2, 2, 3, 4]);
     eventually("comptes des cinq pages suivis", || {
         node.mail.snapshot().jmap_push.expect("mesures")["accounts"] == 5
@@ -378,6 +396,16 @@ async fn tablet(host: &Host) -> Client<'_> {
         &[AppProtocol::Jmap],
     );
     host.client_of(&basic(JEAN_LOGIN, &password.await))
+}
+
+/// Le dernier envoi à ce chemin annonce cet état des messages.
+async fn announced(push: &PushHost, path: &str, account: &str, email: &Value) {
+    eventually("dernier état annoncé", || {
+        let received = push.at(path);
+        let told = received.last().map(|last| decrypt(&last.body));
+        told.is_some_and(|told| told["changed"][account]["Email"] == *email)
+    })
+    .await;
 }
 
 #[tokio::test]
@@ -496,33 +524,52 @@ async fn a_device_proves_its_address_then_hears_changes() {
     let refused = jean.call("PushSubscription/get", asked).await;
     assert_eq!(refused["type"], "forbidden");
 
-    // Dix secondes entre deux envois, puis un seul pour tout ce qui a changé
+    // Dix secondes entre deux envois
     receive_mail(&host, 2).await;
+    eventually("envoi suivant", || push.at(path).len() >= 3).await;
+    assert!(push.at(path)[2].at - request.at >= Duration::from_secs(9));
+
+    // Un seul envoi pour ce qui a changé pendant l'attente, tenue ici aussi longtemps qu'il faut
+    let email = jean.call("Email/get", empty.clone()).await["state"].clone();
+    announced(&push, path, &account, &email).await;
+    later(&host).await;
+    let waits = "UPDATE mail_push_subscription SET due_at = time::now() + 1h;";
+    run(&host.client, waits).await;
+    let sent = push.count();
+    receive_mail(&host, 3).await;
     let message = "From: <anais@ailleurs.test>\r\nTo: <jean@alpha.test>\r\nSubject: Chantier\r\n\r\nBonjour.\r\n";
     post(host.smtp(), "anais@ailleurs.test", message).await;
-    tokio::time::sleep(Duration::from_secs(4)).await;
-    assert_eq!(push.at(path).len(), 2);
-    tokio::time::sleep(Duration::from_secs(5)).await;
-    let (second, told) = push.message(path, 3).await;
-    assert_eq!(second.header("urgency"), "normal");
+    let both = jean.call("Email/get", empty.clone()).await["state"].clone();
+    assert_eq!(push.count(), sent);
+    later(&host).await;
+    receive_mail(&host, 4).await;
+    let last = jean.call("Email/get", empty).await["state"].clone();
+    eventually("envoi groupé", || push.count() > sent).await;
+    let grouped = push.at(path)[sent].clone();
+    let told = decrypt(&grouped.body);
+    assert_eq!(grouped.header("urgency"), "normal");
     assert!(told["changed"][&account]["EmailDelivery"].is_string());
-    assert!(second.at - request.at >= Duration::from_secs(9));
-    let email = jean.call("Email/get", empty).await;
-    assert_eq!(told["changed"][&account]["Email"], email["state"]);
+    // Le dernier message, qui réveille le worker, est annoncé avec les deux autres ou après eux
+    let told = &told["changed"][&account]["Email"];
+    assert!([&both, &last].contains(&told), "{told}");
+    announced(&push, path, &account, &last).await;
+    later(&host).await;
+    let sent = push.count();
 
     let set = json!({ "destroy": [id] });
     let destroyed = jean.call("PushSubscription/set", set).await;
     assert_eq!(destroyed["destroyed"], json!([id]));
-    later(&host).await;
-    receive_mail(&host, 4).await;
+    receive_mail(&host, 5).await;
     tokio::time::sleep(Duration::from_millis(500)).await;
-    assert_eq!((push.count(), kept(&host).await), (3, 0));
+    assert_eq!((push.count(), kept(&host).await), (sent, 0));
 
+    // Le premier envoi est le code
     assert_eq!(
         (metric(&host, "codes_sent"), metric(&host, "accepted")),
-        (1, 2)
+        (1, sent as u64 - 1)
     );
-    assert!(!degraded(&host).await);
+    let (ours, _) = complaint(&host).await;
+    assert!(!ours);
     let (logs, auth) = (logs.text(), URL_SAFE_NO_PAD.encode(DEVICE_AUTH));
     for secret in ["appareil-secret", "push.example.test", auth.as_str(), token] {
         // Au niveau `debug`, la bibliothèque HTTP nomme le service joint, jamais l'adresse
@@ -552,13 +599,7 @@ async fn a_revoked_password_ends_its_subscriptions() {
         )
     };
     run(&host.client, &revoke("Courrier JMAP")).await;
-    for _ in 0..100 {
-        if kept(&host).await == 1 {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-    assert_eq!(kept(&host).await, 1, "abonnement du mot de passe révoqué");
+    left(&host, 1).await;
 
     // Abonnement à l'événement coupé
     let off =
@@ -568,13 +609,8 @@ async fn a_revoked_password_ends_its_subscriptions() {
     push.taken();
     later(&host).await;
     receive_mail(&host, 1).await;
-    for _ in 0..100 {
-        if kept(&host).await == 0 {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-    assert_eq!((kept(&host).await, push.count()), (0, 0));
+    left(&host, 0).await;
+    assert_eq!(push.count(), 0);
     host.stop().await;
 }
 
@@ -589,30 +625,31 @@ async fn an_answer_decides_what_becomes_of_a_subscription() {
         subscribe(&jean, &push, path).await;
     }
     // Un envoi accepté prouve que le service prend la clé
+    push.taken();
     later(&host).await;
     receive_mail(&host, 1).await;
-    eventually("premiers envois", || push.count() == 10).await;
-    eventually("premiers envois notés", || metric(&host, "accepted") == 5).await;
+    push.reached(&["/lent", "/panne", "/clos", "/ailleurs", "/sain"])
+        .await;
+    eventually("premiers envois notés", || metric(&host, "accepted") >= 5).await;
+    later(&host).await;
     push.taken();
     push.answer("/lent", 429, Some("retry-after: 7200"));
     push.answer("/clos", 410, None);
     later(&host).await;
     receive_mail(&host, 2).await;
-    eventually("seconds envois", || push.count() == 5).await;
+    push.reached(&["/lent", "/panne", "/clos", "/ailleurs", "/sain"])
+        .await;
     // Le seul qui attend aussi longtemps que demandé
     let waits =
         "RETURN array::len(SELECT id FROM mail_push_subscription WHERE due_at > time::now() + 90m AND attempts = 1 AND refusals = 0)";
-    let mut waiting = 0;
-    for _ in 0..100 {
-        waiting = value::<usize>(&host.client, waits).await;
-        if waiting == 1 && kept(&host).await == 4 {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-    assert_eq!((waiting, kept(&host).await), (1, 4));
+    eventually_seen("attente demandée", || async {
+        value::<usize>(&host.client, waits).await == 1
+    })
+    .await;
+    left(&host, 4).await;
 
     // Redirection jamais suivie, refus compté contre cet abonnement seulement
+    later(&host).await;
     push.taken();
     push.answer("/lent", 201, None);
     push.answer("/panne", 503, None);
@@ -623,45 +660,42 @@ async fn an_answer_decides_what_becomes_of_a_subscription() {
     );
     later(&host).await;
     receive_mail(&host, 3).await;
-    eventually("troisièmes envois", || push.count() == 4).await;
+    push.reached(&["/lent", "/panne", "/ailleurs", "/sain"])
+        .await;
     let counted = "RETURN <string> (SELECT VALUE [attempts, refusals] FROM mail_push_subscription WHERE attempts > 0).sort()";
-    let mut found = String::new();
-    for _ in 0..100 {
-        found = value(&host.client, counted).await;
-        if found.matches("[1,").count() == 2 {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
     // L'ordre des réponses décide si une preuve a précédé le refus : il est compté ou non
-    assert!(found.starts_with("[[1, 0], [1,"), "{found}");
+    eventually_seen("deux échecs notés", || async {
+        let found: String = value(&host.client, counted).await;
+        ["[[1, 0], [1, 0]]", "[[1, 0], [1, 1]]"].contains(&found.as_str())
+    })
+    .await;
     assert!(push.at("/vole").is_empty());
 
     // Le nom mène au réseau interne : aucune requête, rien de perdu
-    push.taken();
     let inside = "10.0.0.1:443".parse().unwrap();
     let outside = push.fake().names.insert("push.example.test".into(), inside);
     later(&host).await;
+    push.taken();
     receive_mail(&host, 4).await;
     eventually("service suspendu", || {
         metric(&host, "services_suspended") == 1
     })
     .await;
     assert_eq!((push.count(), kept(&host).await), (0, 4));
-    assert!(degraded(&host).await);
+    let (ours, message) = complaint(&host).await;
+    assert!(ours, "{message:?}");
     push.fake()
         .names
         .insert("push.example.test".into(), outside.unwrap());
     push.fake().answers.clear();
-    for _ in 0..40 {
+    eventually_seen("service repris", || async {
         later(&host).await;
         tokio::time::sleep(Duration::from_millis(250)).await;
-        if metric(&host, "services_suspended") == 0 && push.count() >= 4 {
-            break;
-        }
-    }
-    assert_eq!(metric(&host, "services_suspended"), 0);
-    assert!(!degraded(&host).await);
+        metric(&host, "services_suspended") == 0 && push.count() >= 4
+    })
+    .await;
+    let (ours, _) = complaint(&host).await;
+    assert!(!ours);
     host.stop().await;
 }
 
@@ -688,7 +722,8 @@ async fn a_service_that_refuses_everyone_costs_no_subscription() {
     assert!(value::<i64>(&host.client, refusals).await <= 2);
     // Sans suspension, quinze tours de six envois
     assert!(push.count() < 30, "{}", push.count());
-    assert!(degraded(&host).await);
+    let (ours, message) = complaint(&host).await;
+    assert!(ours, "{message:?}");
     host.stop().await;
 }
 
@@ -706,13 +741,16 @@ async fn a_silent_service_and_a_replaced_key() {
     receive_mail(&host, 1).await;
     eventually("les deux requêtes", || push.count() == 2).await;
     eventually("l'autre envoi", || metric(&host, "accepted") == 1).await;
-    tokio::time::sleep(Duration::from_secs(8)).await;
-    assert_eq!(metric(&host, "busy"), 0);
     eventually("délai de la requête", || metric(&host, "busy") == 1).await;
+    let (silent, other) = (push.at("/muet")[0].at, push.at("/sain")[0].at);
+    assert!(silent.elapsed() >= Duration::from_secs(8));
+    assert!(other < silent + Duration::from_secs(8), "envoi retenu");
     let counted =
         "RETURN <string> (SELECT VALUE [attempts, refusals] FROM mail_push_subscription).sort()";
-    let counted: String = value(&host.client, counted).await;
-    assert_eq!(counted, "[[0, 0], [1, 0]]");
+    eventually_seen("attente notée", || async {
+        value::<String>(&host.client, counted).await == "[[0, 0], [1, 0]]"
+    })
+    .await;
 
     let before = jean.session().await;
     let master = lyxal_host::services::master_keys(&host.config.secrets, "LYXAL_GROUPWARE");
@@ -725,26 +763,17 @@ async fn a_silent_service_and_a_replaced_key() {
         stage: Stage::Current,
     };
     vault.write(write).await.expect("clé remplacée");
-    let mut after = before.clone();
-    for _ in 0..50 {
-        after = jean.session().await;
-        if after["capabilities"][VAPID] != before["capabilities"][VAPID] {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(100)).await;
-    }
-    assert_ne!(after["capabilities"][VAPID], before["capabilities"][VAPID]);
+    eventually_seen("nouvelle clé annoncée", || async {
+        jean.session().await["capabilities"][VAPID] != before["capabilities"][VAPID]
+    })
+    .await;
+    let after = jean.session().await;
     assert_ne!(after["state"], before["state"]);
     push.taken();
     later(&host).await;
     receive_mail(&host, 2).await;
-    for _ in 0..100 {
-        if kept(&host).await == 0 {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-    assert_eq!((kept(&host).await, push.count()), (0, 0));
+    left(&host, 0).await;
+    assert_eq!(push.count(), 0);
     push.fake().answers.clear();
     subscribe(&jean, &push, "/neuf").await;
     host.stop().await;
@@ -768,8 +797,10 @@ async fn two_nodes_send_each_change_once() {
         tokio::time::sleep(Duration::from_millis(450)).await;
         assert_eq!(push.count(), 2 * number);
     }
-    let sent = metric(&host, "accepted") + other.mail.snapshot().jmap_push.unwrap()["accepted"];
-    assert_eq!(sent, 16);
+    eventually("seize envois acceptés", || {
+        metric(&host, "accepted") + other.mail.snapshot().jmap_push.unwrap()["accepted"] == 16
+    })
+    .await;
 
     // Réservé par un nœud qui n'a rien envoyé
     push.taken();

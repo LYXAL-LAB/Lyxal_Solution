@@ -547,12 +547,15 @@ async fn jmap_push_load() {
 /// Lecture à grande échelle (sous-lot 12j) : `LYXAL_PUSH_ACCOUNTS` personnes connectées, chacune
 /// sur sa connexion, relisent leur boîte toutes les dix secondes, pendant que dix messages arrivent
 /// par seconde. Les clients sont dans ce processus : leur travail pèse sur les durées.
+/// `LYXAL_READ_PERIOD` (secondes) et `LYXAL_DELIVERIES` (remises par seconde, 0 : aucune) séparent
+/// ce que coûtent les lectures et les remises.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 #[ignore = "mesure, lancée à la main"]
 async fn jmap_readers_load() {
-    const PERIOD: Duration = Duration::from_secs(10);
     const ROUNDS: u32 = 12;
     let accounts = setting("LYXAL_PUSH_ACCOUNTS", 1_000);
+    let period = Duration::from_secs(setting("LYXAL_READ_PERIOD", 10) as u64);
+    let deliveries = setting("LYXAL_DELIVERIES", 10);
     let extra = "[limits]\nexempt_networks = [\"127.0.0.0/8\"]\nmax_connections = 5000\n";
     let name = format!("readers{}", std::process::id());
     let database = remote("lyxal_test", &name).await;
@@ -617,11 +620,11 @@ async fn jmap_readers_load() {
         ]));
         let (address, headers) = (host.https, format!("{}{JSON}", person.headers));
         // Arrivées réparties sur la période
-        let first = PERIOD * u32::try_from(number).unwrap() / u32::try_from(accounts).unwrap();
+        let first = period * u32::try_from(number).unwrap() / u32::try_from(accounts).unwrap();
         readers.spawn(async move {
             tokio::time::sleep(first).await;
             let mut connection = Connection::open(address, HOST).await;
-            let mut tick = tokio::time::interval(PERIOD);
+            let mut tick = tokio::time::interval(period);
             let (mut times, mut refused) = (Vec::new(), 0);
             for _ in 0..ROUNDS {
                 tick.tick().await;
@@ -638,8 +641,10 @@ async fn jmap_readers_load() {
         });
     }
     let mut writers = JoinSet::new();
-    let mut tick = tokio::time::interval(Duration::from_millis(100));
-    let (mut times, mut refused, mut number) = (Vec::new(), 0, 0);
+    let mut tick = tokio::time::interval(Duration::from_secs(1) / deliveries.max(1) as u32);
+    let mut told = tokio::time::interval(Duration::from_secs(10));
+    let (mut times, mut written) = (Vec::new(), Vec::new());
+    let (mut refused, mut number) = (0, 0);
     while !readers.is_empty() {
         tokio::select! {
             Some(reader) = readers.join_next() => {
@@ -647,7 +652,13 @@ async fn jmap_readers_load() {
                 times.extend(mine);
                 refused += lost;
             }
-            _ = tick.tick() => {
+            Some(time) = writers.join_next() => written.push(time.unwrap()),
+            _ = told.tick() => println!(
+                "{:.0} s : {} remises en cours",
+                started.elapsed().as_secs_f64(),
+                writers.len()
+            ),
+            _ = tick.tick(), if deliveries > 0 => {
                 let (person, inbox) = &people[number * 37 % people.len()];
                 number += 1;
                 writers.spawn(deliver(person.account.clone(), inbox.clone(), 1_000 + number));
@@ -655,15 +666,14 @@ async fn jmap_readers_load() {
         }
     }
     let for_ = started.elapsed();
-    let mut written = Vec::new();
-    while let Some(time) = writers.join_next().await {
-        written.push(time.unwrap());
-    }
     println!(
         "lecture d'une boîte : {} ; {refused} refus",
         percentiles(times)
     );
-    println!("remise pendant ce temps : {}", percentiles(written));
+    if deliveries > 0 {
+        written.extend(writers.join_all().await);
+        println!("remise pendant ce temps : {}", percentiles(written));
+    }
     println!(
         "processeur du nœud et des clients : {:.0} % d'un cœur",
         (usage("self").1 - cpu).as_secs_f64() / for_.as_secs_f64() * 100.0

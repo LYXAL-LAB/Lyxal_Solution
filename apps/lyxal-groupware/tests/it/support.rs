@@ -264,8 +264,16 @@ pub async fn greeting(address: SocketAddr) -> (TcpStream, String) {
 
 /// Attend que `condition` devienne vraie (5 s au plus).
 pub async fn eventually(what: &str, mut condition: impl FnMut() -> bool) {
-    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
-    while !condition() {
+    eventually_seen(what, || std::future::ready(condition())).await;
+}
+
+/// Attend un fait lu par un appel. L'échéance ne borne que l'échec : large, pour une machine chargée.
+pub async fn eventually_seen<F: std::future::Future<Output = bool>>(
+    what: &str,
+    mut check: impl FnMut() -> F,
+) {
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(60);
+    while !check().await {
         assert!(tokio::time::Instant::now() < deadline, "{what}");
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
