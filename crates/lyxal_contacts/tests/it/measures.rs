@@ -156,14 +156,17 @@ async fn jmap_reads_of_ten_thousand_cards() {
     let first = jmap.call(&jean, "ContactCard/query", all).await;
     let ids = &first["ids"];
     // Écritures des deux protocoles tour à tour, sur le même carnet : même charge, même moment
-    let (mut put, mut patched, mut added, mut made) =
-        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let (mut put, mut patched, mut added, mut made, mut opened) =
+        <(Vec<_>, Vec<_>, Vec<_>, Vec<_>, Vec<_>)>::default();
     let home = jmap.call(&jean, "AddressBook/get", account(json!({ "ids": null })));
     let home = home.await["list"].as_array().unwrap().clone();
     let home = home.iter().find(|book| book["isDefault"] == true).unwrap()["id"].clone();
-    for (number, id) in ids.as_array().unwrap().iter().take(60).enumerate() {
+    for (number, id) in ids.as_array().unwrap().iter().take(100).enumerate() {
         let note = format!("NOTE:{}\r\nEND:VCARD", "y".repeat(700));
         let text = |uid: &str| card(uid, "Changée").replace("END:VCARD", &note);
+        let start = Instant::now();
+        jmap.open(&jean).await;
+        opened.push(start.elapsed());
         let uid = format!("n{}", 9_000 + number);
         let name = bench
             .values::<String>(&format!(
@@ -197,6 +200,7 @@ async fn jmap_reads_of_ten_thousand_cards() {
         made.push(start.elapsed());
         assert!(wrote["created"].is_object(), "{wrote}");
     }
+    show("JMAP, ouverture des comptes", opened);
     show("CardDAV, fiche changée", put);
     show("ContactCard/set, fiche changée", patched);
     show("CardDAV, fiche neuve", added);

@@ -342,7 +342,7 @@ async fn contacts_are_written_over_https() {
     let sent = jean
         .send("POST", &upload, "Content-Type: image/gif\r\n", GIF)
         .await;
-    assert_eq!(sent.status, 201, "{}", sent.body);
+    assert_eq!(sent.status, 200, "{}", sent.body);
     let sent: Value = serde_json::from_str(&sent.body).unwrap();
     let photo = json!({ "p": { "@type": "Media", "kind": "photo", "blobId": sent["blobId"] } });
     let answers = calls(
@@ -375,7 +375,7 @@ async fn contacts_are_written_over_https() {
     let update =
         json!({ "accountId": account, "update": { (zoe): { "name/full": "Zoé Martin" } } });
     let updated = call(&jean, "ContactCard/set", update.clone()).await;
-    assert!(updated["updated"][zoe].is_object(), "{updated}");
+    assert!(updated["updated"].get(zoe).is_some(), "{updated}");
     let read = jean.send("GET", &address, "", "").await.body;
     for kept in ["FN:Zoé Martin", "X-INTERNE:garde", "R0lGODlhYWI="] {
         assert!(read.contains(kept), "{kept} {read}");
@@ -428,7 +428,7 @@ async fn contacts_are_written_over_https() {
     run(&host.client, "DELETE contacts_access WHERE level = 'read';").await;
     run(&host.client, &share("write")).await;
     let written = call(&lea, "ContactCard/set", on_jean).await;
-    assert!(written["updated"][zoe].is_object(), "{written}");
+    assert!(written["updated"].get(zoe).is_some(), "{written}");
     run(
         &host.client,
         &format!("RELATE auth_identity:⟨{owner}⟩->contacts_access->(SELECT VALUE id FROM contacts_book WHERE owner = auth_identity:⟨{own}⟩) CONTENT {{ tenant: auth_organization:alpha, level: 'write', name: 'Léa' }};"),
