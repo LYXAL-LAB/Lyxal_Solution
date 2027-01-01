@@ -43,8 +43,6 @@ pub struct AccountBook {
     pub book: Option<String>,
     /// Nom affiché.
     pub name: String,
-    /// Description.
-    pub description: Option<String>,
     /// Rang d'affichage.
     pub sort_order: i64,
     /// Faux : ôté de chez soi.
@@ -61,9 +59,37 @@ pub struct AccountBook {
     pub floor: i64,
     /// Contacts.
     pub card_count: i64,
+    /// Empreinte de la description, que rend [`BookDetails`].
+    pub details: String,
 }
 
-/// N'écrit ni le nom, ni l'adresse, ni la description.
+/// Paramètres de `fn::contacts_account_details`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct AccountDetailsParams {
+    /// Carnets, 50 au plus.
+    pub books: Vec<ContactsRecordId>,
+    /// Pour la session de l'hôte.
+    pub person: Option<PersonRef>,
+}
+
+/// Ce qu'un carnet a de long, lu à la demande. `Debug` ne l'écrit pas.
+#[derive(Clone, SurrealValue)]
+pub struct BookDetails {
+    /// Carnet.
+    pub id: ContactsRecordId,
+    /// Description.
+    pub description: Option<String>,
+}
+
+impl fmt::Debug for BookDetails {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("BookDetails")
+            .field("id", &self.id)
+            .finish_non_exhaustive()
+    }
+}
+
+/// N'écrit ni le nom, ni l'adresse.
 impl fmt::Debug for AccountBook {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("AccountBook")
@@ -115,8 +141,10 @@ pub(crate) struct AccountStep {
 }
 
 /// Résultat de l'écriture d'un carnet dont le compte est nommé.
-#[derive(Debug, Clone, SurrealValue)]
+#[derive(Clone, SurrealValue)]
 pub(crate) struct BooksWritten {
+    /// Description du carnet créé ou modifié.
+    pub(crate) description: Option<String>,
     pub(crate) account: AccountStep,
 }
 

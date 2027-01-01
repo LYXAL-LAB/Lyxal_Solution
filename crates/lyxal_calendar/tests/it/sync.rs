@@ -5,8 +5,8 @@
 use crate::support::{bench, event, Bench, Person};
 use lyxal_calendar::{
     models::{
-        Account, AccountChanges, AccountChangesParams, AccountListParams, CalendarMark, EventRef,
-        PersonRef,
+        Account, AccountChanges, AccountChangesParams, AccountDetailsParams, AccountListParams,
+        CalendarDetails, CalendarMark, EventRef, PersonRef,
     },
     CalendarStore,
 };
@@ -418,7 +418,13 @@ async fn every_field_of_an_answer_is_read() {
     let accounts: Vec<Account> = same(&host, "calendar_account_list", params).await;
     let first = &accounts[0].calendars[0];
     assert_eq!(first.sort_order, Some(7));
-    assert_eq!(first.description.as_deref(), Some("Équipe"));
+
+    let params = AccountDetailsParams {
+        calendars: vec![first.id.clone()],
+        person: person.clone(),
+    };
+    let details: Vec<CalendarDetails> = same(&host, "calendar_account_details", params).await;
+    assert_eq!(details[0].description.as_deref(), Some("Équipe"));
 
     let params = AccountChangesParams {
         initial: vec![first.id.clone()],

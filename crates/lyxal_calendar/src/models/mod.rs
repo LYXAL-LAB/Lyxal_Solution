@@ -20,8 +20,9 @@ pub use access::{
     AccessRevoked, SharedCalendar, SharedListParams, SharedSet, SharedSetParams,
 };
 pub use account::{
-    Account, AccountCalendar, AccountChanges, AccountChangesParams, AccountListParams,
-    CalendarMark, CalendarReached, EventPage, EventRef, EventRow, ObjectScanParams, ScanMark,
+    Account, AccountCalendar, AccountChanges, AccountChangesParams, AccountDetailsParams,
+    AccountListParams, CalendarDetails, CalendarMark, CalendarReached, EventPage, EventRef,
+    EventRow, ObjectScanParams, ScanMark,
 };
 pub(crate) use account::{
     EventFindParams, FoundCalendar, FoundEvent, FoundEvents, PersonalSetParams, PersonalWritten,

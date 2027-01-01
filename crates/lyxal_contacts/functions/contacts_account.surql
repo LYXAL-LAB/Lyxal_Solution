@@ -30,8 +30,10 @@ DEFINE FUNCTION OVERWRITE fn::contacts_account_books($person: object) -> array {
     -- Le dernier choisi, sinon le premier créé
     LET $chosen = (SELECT book.id AS id, book.created_at AS created_at, view.default_at AS default_at FROM $mine ORDER BY default_at DESC, created_at, id LIMIT 1)[0].id;
     RETURN (SELECT book.owner AS owner, book.created_at AS created_at, {
-        id: book.id, book: view.key, name: view.name ?? name, description: view.description, sort_order: view.sort_order ?? 0, subscribed: !(view.hidden ?? false), default: book.id = $chosen,
-        level: level, epoch: book.epoch, seq: book.seq, floor: book.floor, card_count: book.card_count
+        id: book.id, book: view.key, name: view.name ?? name, sort_order: view.sort_order ?? 0, subscribed: !(view.hidden ?? false), default: book.id = $chosen,
+        level: level, epoch: book.epoch, seq: book.seq, floor: book.floor, card_count: book.card_count,
+        -- Jusqu'à 16 Kio par carnet : lue à la demande (fn::contacts_account_details)
+        details: string::slice(crypto::blake3(<string> [view.description]), 0, 16)
     } AS book FROM array::concat($mine, fn::contacts_shared($person)) ORDER BY created_at);
 } COMMENT "Interne : carnets que la personne ($person) lit, masqués et jamais ouverts compris, par date de création : [{ owner, created_at, book (fn::contacts_account_list) }]";
 
@@ -41,7 +43,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_account_check($v: any) -> object {
         cards: { checks: [|$x: any| fn::validation_array_length($x, 0, 1000), |$x: any| fn::validation_array_objects($x, false)] },
         books: { checks: [|$x: any| fn::validation_array_length($x, 0, 1000), |$x: any| fn::validation_array_objects($x, false)] }
     }, "reject");
-} COMMENT "Interne : contrôle du paramètre account des écritures JMAP ({ owner (absent : propriétaire supprimé), cards ([{ id, epoch, seq }] : état exigé des fiches, tous les carnets du compte), books ([{ id, name, description, sort_order, subscribed, default, level }] : état exigé des carnets) })";
+} COMMENT "Interne : contrôle du paramètre account des écritures JMAP ({ owner (absent : propriétaire supprimé), cards ([{ id, epoch, seq }] : état exigé des fiches, tous les carnets du compte), books ([{ id, name, details, sort_order, subscribed, default, level }] : état exigé des carnets) })";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_cards_hold($person: object, $account: any) -> bool {
     IF $account.cards IS NONE { RETURN true; };
@@ -57,7 +59,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_account_state($person: object, $account: 
 
 DEFINE FUNCTION OVERWRITE fn::contacts_books_hold($now: option<array>, $account: any) -> bool {
     RETURN $account.books IS NONE
-        OR (SELECT id, name, description, sort_order, subscribed, default, level FROM $now ORDER BY id) == (SELECT id, name, description, sort_order, subscribed, default, level FROM $account.books ORDER BY id);
+        OR (SELECT id, name, details, sort_order, subscribed, default, level FROM $now ORDER BY id) == (SELECT id, name, details, sort_order, subscribed, default, level FROM $account.books ORDER BY id);
 } COMMENT "Interne : vrai si les carnets ($now : fn::contacts_account_state) sont encore dans l'état exigé par $account ; sans état exigé, toujours";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_with_state($person: object, $account: any, $held: option<array>, $result: object) -> object {
@@ -86,7 +88,24 @@ DEFINE FUNCTION OVERWRITE fn::contacts_account_list($params: object) {
     RETURN fn::result_ok($owners.map(|$owner| {
         owner: $owner, name: $names.find(|$one| $one.identity = $owner).name, books: $books.filter(|$one| $one.owner = $owner).book
     }));
-} COMMENT "Comptes d'une personne, un par propriétaire de carnets qu'elle lit, le sien d'abord, même vide ({}) : [{ owner (NONE : propriétaire supprimé), name (nom affiché, session système seulement ; vide ou absent sans nom), books : [{ id, book (son adresse ; absente s'il n'a jamais été ouvert), name, description, sort_order, subscribed (faux : ôté de chez soi), default (fn::contacts_book_default_set), level, epoch, seq, floor, card_count }] }]. Droit : contacts.access, ou session système au nom de person ({ identity, tenant })";
+} COMMENT "Comptes d'une personne, un par propriétaire de carnets qu'elle lit, le sien d'abord, même vide ({}) : [{ owner (NONE : propriétaire supprimé), name (nom affiché, session système seulement ; vide ou absent sans nom), books : [{ id, book (son adresse ; absente s'il n'a jamais été ouvert), name, sort_order, subscribed (faux : ôté de chez soi), default (fn::contacts_book_default_set), level, epoch, seq, floor, card_count, details (empreinte de sa description, rendue par fn::contacts_account_details) }] }]. Droit : contacts.access, ou session système au nom de person ({ identity, tenant })";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_account_details($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        books: { checks: [|$v: any| fn::validation_array_length($v, 1, 50), |$v: any| fn::validation_array_of_records($v, "contacts_book", false)], required: true },
+        person: { checks: [|$v: any| fn::contacts_person_check($v)] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    LET $person = fn::contacts_person({ person: $p.person });
+    IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
+    LET $identity = $person.identity;
+    LET $tenant = $person.tenant;
+    LET $readable = fn::contacts_readable($person, $p.books).id;
+    LET $views = (SELECT book, description FROM contacts_view WHERE identity = $identity AND tenant = $tenant AND book IN $readable);
+    RETURN fn::result_ok($readable.map(|$id| { id: $id, description: $views.find(|$one| $one.book = $id).description }));
+} COMMENT "Ce que fn::contacts_account_list ne dit que par son empreinte, pour 50 carnets au plus ({ books, person }) : [{ id, description }], sans ceux que la personne ne lit pas ou plus. Droit : contacts.access, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_account_changes($params: object) {
     LET $report = fn::validation_fields_execute($params, {

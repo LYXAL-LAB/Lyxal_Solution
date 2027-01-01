@@ -5,7 +5,8 @@
 use crate::support::{bench, card, Bench, Person};
 use lyxal_contacts::{
     models::{
-        Account, AccountChanges, AccountChangesParams, AccountListParams, BookMark, PersonRef,
+        Account, AccountChanges, AccountChangesParams, AccountDetailsParams, AccountListParams,
+        BookDetails, BookMark, PersonRef,
     },
     ContactsStore,
 };
@@ -358,7 +359,13 @@ async fn every_field_of_an_answer_is_read() {
     let accounts: Vec<Account> = same(&host, "contacts_account_list", params).await;
     let first = &accounts[0].books[0];
     assert_eq!(first.sort_order, 7);
-    assert_eq!(first.description.as_deref(), Some("Équipe"));
+
+    let params = AccountDetailsParams {
+        books: vec![first.id.clone()],
+        person: person.clone(),
+    };
+    let details: Vec<BookDetails> = same(&host, "contacts_account_details", params).await;
+    assert_eq!(details[0].description.as_deref(), Some("Équipe"));
 
     let params = AccountChangesParams {
         initial: vec![first.id.clone()],

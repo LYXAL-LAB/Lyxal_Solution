@@ -464,7 +464,8 @@ impl CalendarSearch {
             if own.is_none() && page.calendars.iter().any(is_shared) {
                 own = Some(self.addresses(search).await?);
             }
-            let readers = readers(page.calendars, own.as_deref().unwrap_or_default());
+            let mine = own.clone().unwrap_or_default();
+            let readers = readers(page.calendars, &mine);
             let next = rest.split_off(read.len().min(rest.len()));
             let mut opened = Vec::with_capacity(read.len());
             for (row, one) in std::mem::replace(&mut rest, next).into_iter().zip(read) {
@@ -515,23 +516,23 @@ impl CalendarSearch {
     }
 
     /// Adresses de la personne qui cherche.
-    async fn addresses(&self, search: &EventSearch) -> Result<Vec<Address>, CalendarError> {
+    async fn addresses(&self, search: &EventSearch) -> Result<Arc<[Address]>, CalendarError> {
         let params = ScheduleContextParams {
             person: search.person(),
             calendar: None,
         };
         let found = self.store.schedule_context(params).await?;
-        Ok(addresses(&found.addresses))
+        Ok(addresses(&found.addresses).into())
     }
 }
 
 /// Qui lit chaque agenda.
-fn readers(calendars: Vec<FoundCalendar>, own: &[Address]) -> HashMap<String, Arc<Reader>> {
+fn readers(calendars: Vec<FoundCalendar>, own: &Arc<[Address]>) -> HashMap<String, Arc<Reader>> {
     let readers = calendars.into_iter().map(|one| {
         let reader = Reader {
             level: one.level,
-            own: own.to_vec(),
-            owner: addresses(&one.addresses),
+            own: own.clone(),
+            owner: addresses(&one.addresses).into(),
         };
         (one.id.to_sql(), Arc::new(reader))
     });

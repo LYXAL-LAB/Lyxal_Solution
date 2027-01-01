@@ -191,6 +191,71 @@ async fn an_account_shows_its_calendars() {
     assert_eq!(jmap.calendars.snapshot()["calendars.unreadable_alarms"], 0);
 }
 
+/// Rien n'est lu de ce que les agendas rangent de long sans place réservée, même pour une réponse
+/// minuscule ; et rien n'en est lu si personne ne le demande.
+#[tokio::test]
+async fn calendars_read_their_alarms_within_the_memory() {
+    let (_bench, mut jmap, jean, _marie, _hand) = team(AccessLevel::Read).await;
+    // « Aucune alarme », soixante fois : longues à lire, rien à rendre
+    let none = format!(
+        "BEGIN:VALARM&#13;\nACTION:NONE&#13;\nDESCRIPTION:{}&#13;\nTRIGGER:-PT15M&#13;\nEND:VALARM&#13;\n",
+        "x".repeat(130)
+    );
+    let set = async |place: &str, alarms: &str| {
+        let body = format!(
+            "<d:propertyupdate xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:set><d:prop>\
+             <c:calendar-description>{place}</c:calendar-description>\
+             <c:default-alarm-vevent-datetime>{alarms}</c:default-alarm-vevent-datetime>\
+             </d:prop></d:set></d:propertyupdate>"
+        );
+        let set = jean.send("PROPPATCH", place, &[], &body).await;
+        assert_eq!(set.status, 207, "{}", set.body);
+        assert!(set.body.contains("200 OK"), "{}", set.body);
+    };
+    for number in 0..40 {
+        let place = format!("a{number}/");
+        let made = jean.send("MKCALENDAR", &place, &[], "").await;
+        assert_eq!(made.status, 201, "{}", made.body);
+        set(&place, &none.repeat(60)).await;
+    }
+    let all = json!({ "ids": null, "properties": ["description", "defaultAlertsWithTime"] });
+    let read = jmap.calendar(&jean, "get", all.clone()).await;
+    let list = read["list"].as_array().unwrap();
+    assert_eq!(list.len(), 41);
+    for number in 0..40 {
+        let place = format!("a{number}/");
+        let mut with = list
+            .iter()
+            .filter(|one| one["description"] == place.as_str());
+        assert_eq!(with.next().unwrap()["defaultAlertsWithTime"], json!({}));
+    }
+
+    jmap.memory = MIB;
+    let refused = jmap.calendar(&jean, "get", all.clone()).await;
+    assert_eq!(kind(&refused), "requestTooLarge", "{refused}");
+    // Ni l'état ni le nom n'en dépendent
+    let light = json!({ "ids": null, "properties": ["name"] });
+    let light = jmap.calendar(&jean, "get", light).await;
+    assert_eq!(light["list"].as_array().unwrap().len(), 41, "{light}");
+    let empty = jmap.calendar(&jean, "get", json!({ "ids": [] })).await;
+    assert_eq!(empty["state"], read["state"], "{empty}");
+    let since = json!({ "sinceState": read["state"] });
+    let same = jmap.calendar(&jean, "changes", since.clone()).await;
+    assert_eq!(same["newState"], read["state"], "{same}");
+    // Lus par groupes : la place ne grandit pas avec le nombre d'agendas
+    jmap.memory = 8 * MIB;
+    assert_eq!(jmap.calendar(&jean, "get", all).await, read);
+
+    // Une alarme change l'état de son agenda, et de lui seul
+    set("a7/", &none).await;
+    let changed = jmap.calendar(&jean, "changes", since).await;
+    let [id] = ids(&changed["updated"]).try_into().unwrap();
+    let one = json!({ "ids": [id], "properties": ["description"] });
+    let one = jmap.calendar(&jean, "get", one).await;
+    assert_eq!(one["list"][0]["description"], "a7/");
+    assert_eq!(jmap.calendars.snapshot()["calendars.unreadable_alarms"], 0);
+}
+
 #[tokio::test]
 async fn an_event_and_its_dates_are_read() {
     let (_bench, jmap, jean, marie, hand) = team(AccessLevel::Read).await;

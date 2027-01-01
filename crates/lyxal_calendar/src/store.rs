@@ -127,6 +127,14 @@ impl CalendarStore {
         self.call_fn("calendar_account_list", params).await
     }
 
+    /// `fn::calendar_account_details`.
+    pub async fn account_details(
+        &self,
+        params: AccountDetailsParams,
+    ) -> Call<Vec<CalendarDetails>> {
+        self.call_fn("calendar_account_details", params).await
+    }
+
     /// `fn::calendar_account_changes`.
     pub async fn account_changes(&self, params: AccountChangesParams) -> Call<AccountChanges> {
         self.call_fn("calendar_account_changes", params).await

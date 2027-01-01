@@ -3,7 +3,7 @@
 //! Alarmes par défaut d'un agenda : les `VALARM` que les téléphones rangent par CalDAV dans
 //! `default-alarm-vevent-datetime` et `default-alarm-vevent-date`, rendus en `Alert`.
 
-use crate::{models::AccountCalendar, schedule::parsed};
+use crate::{models::CalendarDetails, schedule::parsed};
 use lyxal_dav::{
     ical::{Calendar, ComponentKind, Property},
     jscalendar::EventView,
@@ -24,8 +24,8 @@ pub(super) const WITHOUT_TIME: &str = "default-alarm-vevent-date";
 
 /// Alarmes de cette sorte ; `Ok(None)` : aucune n'est rangée. Une alarme sans identifiant en reçoit un
 /// tiré de ce qu'elle dit et de l'agenda : deux agendas n'en ont pas de communs (§4). `Err` : illisibles.
-pub(super) fn defaults(calendar: &AccountCalendar, kind: &str) -> Result<Option<Object>, ()> {
-    let mut all = calendar.properties.iter();
+pub(super) fn defaults(calendar: &CalendarDetails, kind: &str) -> Result<Option<Object>, ()> {
+    let mut all = calendar.alarms.iter();
     let found = all.find(|one| {
         read_stored_name(&one.name).is_some_and(|name| name.is(&XmlNamespace::CalDav, kind))
     });

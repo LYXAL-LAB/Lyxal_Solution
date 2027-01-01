@@ -20,6 +20,7 @@ use lyxal_dav::{
     Address, Budget, Limits,
 };
 use serde_json::{json, Value};
+use std::sync::Arc;
 use uuid::Uuid;
 
 /// Version de JSCalendar que dit un événement neuf.
@@ -61,7 +62,7 @@ type Result<T> = std::result::Result<T, EventError>;
 pub(crate) struct Setting {
     pub(crate) reader: Reader,
     /// Adresses du propriétaire, la principale d'abord.
-    pub(crate) owner: Vec<Address>,
+    pub(crate) owner: Arc<[Address]>,
     /// Fuseau de l'agenda.
     pub(crate) zone: Zone,
     /// L'événement est un brouillon.

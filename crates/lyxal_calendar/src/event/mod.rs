@@ -24,7 +24,7 @@ use lyxal_dav::{
     json::{ConvertError, Object},
     tz::Zone,
     webdav::DavCondition,
-    Budget, DavFormatError,
+    Address, Budget, DavFormatError,
 };
 use lyxal_secrets::SealedTexts;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError, ToSql};
@@ -32,7 +32,7 @@ pub(crate) use personal::Personal;
 pub(crate) use prepare::{look as look_at, Kept, Look, Setting};
 use prepare::{Applied, Made};
 pub(crate) use seen::{seen, Target};
-use std::fmt;
+use std::{fmt, sync::Arc};
 use uuid::Uuid;
 
 const EVENT: &str = "VEVENT";
@@ -578,16 +578,16 @@ impl EventWriter {
         let level = level.or(context.level).ok_or(EventError::NotFound)?;
         let own = match level.writes() {
             // Tous les participants sont montrés à qui écrit
-            true => Vec::new(),
+            true => Arc::default(),
             false => {
                 let own = self.store.schedule_context(ScheduleContextParams {
                     person: person.reference(),
                     calendar: None,
                 });
-                addresses(&own.await?.addresses)
+                addresses(&own.await?.addresses).into()
             }
         };
-        let owner = addresses(&context.addresses);
+        let owner: Arc<[Address]> = addresses(&context.addresses).into();
         let zone = context.timezone.as_deref().and_then(Zone::iana);
         Ok(Setting {
             reader: Reader {

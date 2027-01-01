@@ -1,23 +1,46 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! `Calendar/get` et `/changes` (§4), sur les agendas lus à l'ouverture du compte.
+//! `Calendar/get` et `/changes` (§4), sur les agendas lus à l'ouverture du compte. Description et alarmes
+//! par défaut, jusqu'à 80 Kio par agenda, ne sont lues que demandées ; l'état n'en prend que l'empreinte.
 
 use super::{
     alerts::{defaults, WITHOUT_TIME, WITH_TIME},
-    json_of, key, CalendarScope, Inner,
+    json_of, key, method_error, CalendarScope,
 };
-use crate::models::{AccessLevel, AccountCalendar, Availability};
-use lyxal_dav::json::Object;
+use crate::models::{
+    AccessLevel, AccountCalendar, AccountDetailsParams, Availability, CalendarDetails,
+};
+use lyxal_dav::{json::Object, text::reading_weight};
 use lyxal_jmap::{
     error::{MethodError, MethodErrorKind},
     fields::Fields,
     method::{project, select_properties, ChangesArguments, GetArguments, GetResponse},
+    service::Meter,
     state::SeenState,
     types::Id,
 };
+use lyxal_surreal::ToSql;
 use serde::Serialize;
 use serde_json::Value;
-use std::{collections::BTreeSet, sync::atomic::Ordering::Relaxed};
+use std::{
+    collections::{BTreeSet, HashMap},
+    sync::atomic::Ordering::Relaxed,
+};
+
+/// Place d'un agenda en JSON, sans ses détails.
+const CALENDAR_BYTES: u64 = 8 * 1024;
+/// Place d'un agenda dans un état.
+const STATE_BYTES: u64 = 256;
+/// Agendas dont les détails sont lus ensemble.
+const DETAILED: usize = 16;
+/// Place des détails d'un agenda : 16 Kio de description et 64 Kio d'alarmes au plus, reçus puis lus.
+const DETAILS_BYTES: u64 = 2 * 80 * 1024;
+/// Propriétés tirées des détails.
+const DETAILS: [&str; 3] = [
+    "description",
+    "defaultAlertsWithTime",
+    "defaultAlertsWithoutTime",
+];
 
 /// Propriétés connues.
 const PROPERTIES: [&str; 14] = [
@@ -74,18 +97,24 @@ struct Rights {
 }
 
 impl<'c> Calendar<'c> {
-    fn new(calendars: &Inner, calendar: &'c AccountCalendar) -> Result<Self, MethodError> {
+    /// Sans `details` : ce qu'il en est tiré est `null`. Rend aussi combien d'alarmes sont illisibles.
+    fn new(
+        calendar: &'c AccountCalendar,
+        details: Option<&'c CalendarDetails>,
+    ) -> Result<(Self, u64), MethodError> {
         let writes = calendar.level.writes();
-        let alerts = |kind| {
-            defaults(calendar, kind).unwrap_or_else(|()| {
-                calendars.unreadable_alarms.fetch_add(1, Relaxed);
+        let mut unreadable = 0;
+        let mut alerts = |kind| {
+            let read = details.map_or(Ok(None), |details| defaults(details, kind));
+            read.unwrap_or_else(|()| {
+                unreadable += 1;
                 None
             })
         };
-        Ok(Self {
+        let shown = Self {
             id: key(&calendar.id)?,
             name: &calendar.name,
-            description: calendar.description.as_deref(),
+            description: details.and_then(|one| one.description.as_deref()),
             // Le canal alpha de macOS n'a pas de place en JSCalendar
             color: calendar
                 .color
@@ -114,58 +143,169 @@ impl<'c> Calendar<'c> {
                 may_share: false,
                 may_delete: calendar.level == AccessLevel::Owner,
             },
-        })
+        };
+        Ok((shown, unreadable))
     }
 }
 
+/// Place de la conversion de ces détails.
+fn converted_weight(details: &CalendarDetails) -> u64 {
+    let description = details.description.as_ref().map_or(0, String::len);
+    let alarms = details.alarms.iter();
+    let alarms = alarms.map(|one| reading_weight(one.value.as_bytes()));
+    2 * description as u64 + 3 * alarms.sum::<u64>()
+}
+
 impl CalendarScope {
-    fn shown(&self) -> Result<Vec<Calendar<'_>>, MethodError> {
-        let calendars = self.account.calendars.iter();
-        let inner = &self.opened.calendars;
-        calendars.map(|one| Calendar::new(inner, one)).collect()
+    /// État des agendas du compte.
+    async fn calendars_state(&self, meter: &mut Meter) -> Result<SeenState, MethodError> {
+        let calendars = self.account.calendars.clone();
+        let start = meter.used();
+        meter.take(CALENDAR_BYTES * calendars.len() as u64)?;
+        let state = meter
+            .blocking(start, move || state_of(&calendars))
+            .await??;
+        meter.take(STATE_BYTES * self.account.calendars.len() as u64)?;
+        Ok(state)
     }
 
-    pub(super) fn calendar_get(&self, mut fields: Fields) -> Result<Value, MethodError> {
+    pub(super) async fn calendar_get(
+        &self,
+        mut fields: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
         let limits = &self.opened.calendars.limits;
         let get = GetArguments::read(&mut fields, limits)?;
         let get = fields.arguments(Some(get))?;
         let properties = select_properties(get.properties.as_deref(), &PROPERTIES)?;
-        let calendars = self.shown()?;
+        let is_detailed = DETAILS.iter().any(|one| properties.contains(one));
+        let calendars = &self.account.calendars;
         if get.ids.is_none() && calendars.len() > limits.max_objects_in_get {
             return Err(MethodErrorKind::RequestTooLarge.into());
         }
-        let asked: Option<BTreeSet<&Id>> = get.ids.as_ref().map(|ids| ids.iter().collect());
-        let known: BTreeSet<&Id> = calendars.iter().map(|one| &one.id).collect();
-        let ids = get.ids.iter().flatten();
-        let not_found = ids.filter(|id| !known.contains(id)).cloned().collect();
-        let list = calendars
-            .iter()
-            .filter(|one| asked.as_ref().is_none_or(|ids| ids.contains(&one.id)))
-            .map(|one| project(one, &properties))
-            .collect::<Result<_, _>>()?;
-        json_of(&GetResponse {
+        // Rangs des agendas à rendre
+        let mut asked: Option<BTreeSet<Id>> = get.ids.map(|ids| ids.into_iter().collect());
+        let mut ranks = Vec::new();
+        for (rank, one) in calendars.iter().enumerate() {
+            let id = key(&one.id)?;
+            if asked.as_mut().is_none_or(|ids| ids.remove(&id)) {
+                ranks.push(rank);
+            }
+        }
+        let mut not_found: Vec<Id> = asked.into_iter().flatten().collect();
+        // Avant les détails : un changement survenu depuis sera rendu par `/changes`
+        let state = self.calendars_state(meter).await?.write();
+        let mut list = Vec::with_capacity(ranks.len());
+        // Les alarmes de chaque agenda ont leur propre place
+        let (page, together) = if is_detailed {
+            (DETAILED, 1)
+        } else {
+            (ranks.len().max(1), usize::MAX)
+        };
+        for page in ranks.chunks(page) {
+            let held = if is_detailed {
+                DETAILS_BYTES * page.len() as u64
+            } else {
+                0
+            };
+            meter.take(held)?;
+            let mut details = if is_detailed {
+                self.details(page).await?
+            } else {
+                HashMap::new()
+            };
+            for group in page.chunks(together) {
+                let mut work = Vec::with_capacity(group.len());
+                let start = meter.used();
+                for &rank in group {
+                    let Some(one) = calendars.get(rank) else {
+                        continue;
+                    };
+                    let details = details.remove(&one.id.to_sql());
+                    // Fermé à la personne depuis l'ouverture du compte
+                    if is_detailed && details.is_none() {
+                        not_found.push(key(&one.id)?);
+                        continue;
+                    }
+                    meter.take(CALENDAR_BYTES + details.as_ref().map_or(0, converted_weight))?;
+                    work.push((rank, details));
+                }
+                let (calendars, properties) = (calendars.clone(), properties.clone());
+                let shown = move || shown(&calendars, &work, &properties);
+                let (found, unreadable) = meter.blocking(start, shown).await??;
+                let counter = &self.opened.calendars.unreadable_alarms;
+                counter.fetch_add(unreadable, Relaxed);
+                for one in found {
+                    meter.hold(&one)?;
+                    list.push(one);
+                }
+            }
+            meter.give_back(held);
+        }
+        GetResponse {
             account_id: Some(self.account.id.clone()),
-            state: Some(state_of(&calendars)?.write()),
+            state: Some(state),
             list,
             not_found,
-        })
+        }
+        .into_value()
     }
 
-    pub(super) fn calendar_changes(&self, mut fields: Fields) -> Result<Value, MethodError> {
+    /// Détails des agendas de ces rangs, par identifiant.
+    async fn details(
+        &self,
+        ranks: &[usize],
+    ) -> Result<HashMap<String, CalendarDetails>, MethodError> {
+        let calendars = &self.account.calendars;
+        let ids = ranks.iter().filter_map(|&rank| calendars.get(rank));
+        let params = AccountDetailsParams {
+            calendars: ids.map(|one| one.id.clone()).collect(),
+            person: Some(self.opened.person.named()),
+        };
+        let found = self.opened.calendars.store.account_details(params).await;
+        let found = found.map_err(method_error)?.into_iter();
+        Ok(found.map(|one| (one.id.to_sql(), one)).collect())
+    }
+
+    pub(super) async fn calendar_changes(
+        &self,
+        mut fields: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
         let arguments = ChangesArguments::read(&mut fields)?;
         let arguments = fields.arguments(Some(arguments))?;
         let since = SeenState::read(&arguments.since_state);
         let since = since.ok_or(MethodErrorKind::CannotCalculateChanges)?;
-        let now = state_of(&self.shown()?)?;
+        let now = self.calendars_state(meter).await?;
         json_of(&since.changes(&now, self.account.id.clone(), arguments))
     }
 }
 
+/// Agendas de ces rangs, réduits à ces propriétés, et combien d'alarmes y sont illisibles.
+fn shown(
+    calendars: &[AccountCalendar],
+    asked: &[(usize, Option<CalendarDetails>)],
+    properties: &[&str],
+) -> Result<(Vec<Value>, u64), MethodError> {
+    let (mut list, mut unreadable) = (Vec::with_capacity(asked.len()), 0);
+    for (rank, details) in asked {
+        let Some(one) = calendars.get(*rank) else {
+            continue;
+        };
+        let (one, failed) = Calendar::new(one, details.as_ref())?;
+        unreadable += failed;
+        list.push(project(&one, properties)?);
+    }
+    Ok((list, unreadable))
+}
+
 /// État de ces agendas.
-fn state_of(calendars: &[Calendar<'_>]) -> Result<SeenState, MethodError> {
+fn state_of(calendars: &[AccountCalendar]) -> Result<SeenState, MethodError> {
     let mut state = SeenState::default();
-    for one in calendars {
-        state.insert(one.id.clone(), &json_of(one)?.to_string());
+    for calendar in calendars {
+        let (one, _) = Calendar::new(calendar, None)?;
+        let seen = format!("{}{}", json_of(&one)?, calendar.details);
+        state.insert(one.id, &seen);
     }
     Ok(state)
 }

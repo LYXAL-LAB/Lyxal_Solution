@@ -183,7 +183,7 @@ struct Opened {
     calendars: Arc<Inner>,
     person: Person,
     /// Adresses de la personne, lues si une méthode en a besoin.
-    addresses: OnceCell<Vec<Address>>,
+    addresses: OnceCell<Arc<[Address]>>,
 }
 
 /// Agendas d'un même propriétaire.
@@ -194,7 +194,7 @@ struct OwnerAccount {
     /// Dernier numéro des valeurs propres à la personne ; absent chez elle : les siennes sont dans le
     /// texte.
     personal: Option<i64>,
-    calendars: Vec<AccountCalendar>,
+    calendars: Arc<Vec<AccountCalendar>>,
 }
 
 impl Inner {
@@ -215,7 +215,7 @@ impl Inner {
                     .or_else(|| first.map(|one| one.name.clone()))
                     .unwrap_or_default(),
                 personal: (!is_personal).then_some(account.personal_seq),
-                calendars: account.calendars,
+                calendars: Arc::new(account.calendars),
             })
         });
         found.collect()
@@ -224,16 +224,16 @@ impl Inner {
 
 impl Opened {
     /// Adresses de la personne.
-    async fn own_addresses(&self) -> Result<&[Address], MethodError> {
+    async fn own_addresses(&self) -> Result<&Arc<[Address]>, MethodError> {
         let read = || async {
             let params = ScheduleContextParams {
                 person: self.person.named(),
                 calendar: None,
             };
             let found = self.calendars.store.schedule_context(params).await;
-            Ok::<_, MethodError>(addresses(&found.map_err(method_error)?.addresses))
+            Ok::<_, MethodError>(addresses(&found.map_err(method_error)?.addresses).into())
         };
-        Ok(self.addresses.get_or_try_init(read).await?.as_slice())
+        self.addresses.get_or_try_init(read).await
     }
 }
 
@@ -315,8 +315,8 @@ impl JmapScope for CalendarScope {
     ) -> Result<Value, MethodError> {
         let method = Method::parse(method).ok_or(MethodErrorKind::UnknownMethod)?;
         match method {
-            Method::CalendarGet => self.calendar_get(arguments),
-            Method::CalendarChanges => self.calendar_changes(arguments),
+            Method::CalendarGet => self.calendar_get(arguments, call.meter).await,
+            Method::CalendarChanges => self.calendar_changes(arguments, call.meter).await,
             Method::EventGet => self.event_get(arguments, call.meter).await,
             Method::EventChanges => self.event_changes(arguments, call.meter).await,
             Method::EventQuery => self.event_query(arguments, call.meter).await,

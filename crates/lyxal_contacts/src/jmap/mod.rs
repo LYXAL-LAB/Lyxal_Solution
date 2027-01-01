@@ -356,8 +356,8 @@ impl JmapScope for ContactsScope {
         let method = Method::parse(method).ok_or(MethodErrorKind::UnknownMethod)?;
         let view = self.view().await?;
         match method {
-            Method::BookGet => view.book_get(arguments),
-            Method::BookChanges => view.book_changes(arguments),
+            Method::BookGet => view.book_get(arguments, call.meter).await,
+            Method::BookChanges => view.book_changes(arguments, call.meter).await,
             Method::BookSet => view.book_set(arguments, call).await,
             Method::CardGet => view.card_get(arguments, call.meter).await,
             Method::CardChanges => view.card_changes(arguments, call.meter).await,

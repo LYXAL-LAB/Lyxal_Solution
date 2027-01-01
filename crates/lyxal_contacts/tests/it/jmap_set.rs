@@ -3,7 +3,7 @@
 //! Écritures par JMAP : carnets, fiches et copies, mêlées à celles de CardDAV.
 
 use crate::{
-    jmap::{grant, grant_level, jean, kind, revoke, Jmap},
+    jmap::{grant, grant_level, jean, kind, revoke, Jmap, MIB},
     support::{bench, card, Person},
 };
 use lyxal_contacts::models::AccessLevel;
@@ -231,6 +231,63 @@ async fn books_are_created_changed_and_destroyed() {
         .await;
     let over = set(json!({ "create": { "b": { "name": "x" } } })).await;
     assert_eq!(kind(&over["notCreated"]["b"]), "overQuota", "{over}");
+}
+
+/// Les descriptions ne sont lues que demandées, dans la place réservée ; l'état les suit sans elles.
+#[tokio::test]
+async fn long_descriptions_are_read_on_demand() {
+    let bench = bench().await;
+    let mut jmap = Jmap::new(&bench);
+    let jean = jean(&bench).await;
+    let long = |number: usize| format!("{number} {}", "é".repeat(4_000));
+    let books = (0..40).map(|number| {
+        let book = json!({ "name": format!("C{number}"), "description": long(number) });
+        (format!("c{number}"), book)
+    });
+    let books = json!({ "create": serde_json::Map::from_iter(books) });
+    let made = on_jean(&jmap, &jean, "AddressBook/set", books).await;
+    assert_eq!(made["created"].as_object().unwrap().len(), 40, "{made}");
+    // Rien à redire de ce qui est rangé comme demandé
+    assert!(made["created"]["c1"].get("description").is_none());
+    let read = all(&jmap, &jean, "jean", "AddressBook").await;
+    assert_eq!(read["state"], made["newState"]);
+    let list = read["list"].as_array().unwrap();
+    for number in 0..40 {
+        let name = format!("C{number}");
+        let book = list.iter().find(|book| book["name"] == name.as_str());
+        assert_eq!(book.unwrap()["description"], long(number));
+    }
+
+    jmap.memory = MIB;
+    let refused = all(&jmap, &jean, "jean", "AddressBook").await;
+    assert_eq!(kind(&refused), "requestTooLarge", "{refused}");
+    for asked in [
+        json!({ "ids": [] }),
+        json!({ "ids": null, "properties": ["name"] }),
+    ] {
+        let light = on_jean(&jmap, &jean, "AddressBook/get", asked).await;
+        assert_eq!(light["state"], read["state"], "{light}");
+    }
+    let since = json!({ "sinceState": read["state"] });
+    let same = on_jean(&jmap, &jean, "AddressBook/changes", since.clone()).await;
+    assert_eq!(same["newState"], read["state"], "{same}");
+
+    jmap.memory = 8 * MIB;
+    assert_eq!(all(&jmap, &jean, "jean", "AddressBook").await, read);
+    let id = made["created"]["c3"]["id"].as_str().unwrap();
+    for description in [json!("court"), Value::Null] {
+        let patch = json!({ "update": { (id): { "description": description, "sortOrder": 9 } } });
+        let set = on_jean(&jmap, &jean, "AddressBook/set", patch.clone()).await;
+        assert_eq!(set["updated"], json!({ (id): null }), "{set}");
+        let told = on_jean(&jmap, &jean, "AddressBook/changes", since.clone()).await;
+        assert_eq!(told["updated"], json!([id]));
+        assert_eq!(told["newState"], set["newState"]);
+        // Déjà ainsi : rien n'est écrit
+        let again = on_jean(&jmap, &jean, "AddressBook/set", patch).await;
+        assert_eq!(again["newState"], set["newState"]);
+        let one = on_jean(&jmap, &jean, "AddressBook/get", json!({ "ids": [id] })).await;
+        assert_eq!(one["list"][0]["description"], description, "{one}");
+    }
 }
 
 #[tokio::test]

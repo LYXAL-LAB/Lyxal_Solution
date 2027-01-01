@@ -48,8 +48,6 @@ pub struct AccountCalendar {
     pub calendar: Option<String>,
     /// Nom affiché.
     pub name: String,
-    /// Description.
-    pub description: Option<String>,
     /// Couleur (`#RRGGBB` ou `#RRGGBBAA`).
     pub color: Option<String>,
     /// Rang d'affichage.
@@ -64,8 +62,8 @@ pub struct AccountCalendar {
     pub timezone: Option<String>,
     /// Ce qui l'occupe ; rien dans l'agenda d'un autre.
     pub availability: Availability,
-    /// Autres propriétés, dont les alarmes par défaut.
-    pub properties: Vec<StoredProperty>,
+    /// Empreinte de ce que rend [`CalendarDetails`].
+    pub details: String,
     /// Niveau de la personne.
     pub level: AccessLevel,
     /// Époque des numéros.
@@ -76,7 +74,35 @@ pub struct AccountCalendar {
     pub floor: i64,
 }
 
-/// N'écrit ni le nom, ni l'adresse, ni la description.
+/// Paramètres de `fn::calendar_account_details`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct AccountDetailsParams {
+    /// Agendas, 50 au plus.
+    pub calendars: Vec<CalendarRecordId>,
+    /// Pour la session de l'hôte.
+    pub person: Option<PersonRef>,
+}
+
+/// Ce qu'un agenda a de long, lu à la demande. `Debug` ne l'écrit pas.
+#[derive(Clone, SurrealValue)]
+pub struct CalendarDetails {
+    /// Agenda.
+    pub id: CalendarRecordId,
+    /// Description.
+    pub description: Option<String>,
+    /// Alarmes par défaut, telles que reçues.
+    pub alarms: Vec<StoredProperty>,
+}
+
+impl fmt::Debug for CalendarDetails {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CalendarDetails")
+            .field("id", &self.id)
+            .finish_non_exhaustive()
+    }
+}
+
+/// N'écrit ni le nom, ni l'adresse.
 impl fmt::Debug for AccountCalendar {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("AccountCalendar")

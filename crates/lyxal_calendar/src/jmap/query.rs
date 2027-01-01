@@ -31,6 +31,8 @@ use serde_json::{Map, Value};
 /// Textes cherchés dans un filtre, et longueur de chacun.
 const MAX_TEXTS: usize = 32;
 const MAX_TEXT_BYTES: usize = 1_024;
+/// Place d'un identifiant trouvé.
+const ID_BYTES: u64 = 128;
 
 /// Ce que ces méthodes ajoutent à celles de la RFC 8620.
 struct Reading {
@@ -155,8 +157,16 @@ impl CalendarScope {
         let found = self.opened.calendars.search.run(search, &mut room).await;
         let found = found.map_err(search_error)?;
         meter.join(room);
-        let ids = found.iter().map(|hit| event_id(&hit.object, hit.instance));
-        ids.collect()
+        // Les identifiants, recopiés, prennent ensuite la place de ce qui a été trouvé
+        let start = meter.used();
+        meter.take(ID_BYTES * found.len() as u64)?;
+        let ids = move || {
+            let found = found.into_iter();
+            found
+                .map(|hit| event_id(&hit.object, hit.instance))
+                .collect()
+        };
+        meter.blocking(start, ids).await?
     }
 }
 

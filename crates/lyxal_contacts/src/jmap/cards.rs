@@ -107,12 +107,13 @@ impl AccountView {
                 .await?;
             meter.give_back(PAGE_BYTES);
         }
-        json_of(&GetResponse {
+        GetResponse {
             account_id: Some(self.id.clone()),
             state: Some(self.card_state().write()),
             list,
             not_found,
-        })
+        }
+        .into_value()
     }
 
     /// Toutes les fiches du compte, `max` au plus.

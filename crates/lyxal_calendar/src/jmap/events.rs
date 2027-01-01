@@ -210,12 +210,13 @@ impl CalendarScope {
             }
             meter.give_back(PAGE_BYTES);
         }
-        json_of(&GetResponse {
+        GetResponse {
             account_id: Some(self.account.id.clone()),
             state: Some(self.event_state().write()),
             list,
             not_found,
-        })
+        }
+        .into_value()
     }
 
     /// Tous les événements du compte, `max` au plus.
@@ -290,6 +291,8 @@ impl CalendarScope {
         }
         let (read, now) = (items.len(), Timestamp::now());
         let mut opened = Vec::with_capacity(read);
+        // Les adresses d'un agenda sont partagées par ses événements
+        let mut readers: HashMap<String, Reader> = HashMap::new();
         for (asked, item) in page.iter().zip(items) {
             let mut places = found.calendars.iter();
             let place = places.find(|one| item.collection.as_ref() == Some(&one.id));
@@ -304,7 +307,15 @@ impl CalendarScope {
                 continue;
             };
             let draft = item.object.as_ref().and_then(|one| one.draft) == Some(true);
-            let setting = setting(place, own, zone, (draft, now));
+            let reader = readers.entry(place.id.to_sql());
+            let reader = reader.or_insert_with(|| reader_of(place, own)).clone();
+            let setting = Setting {
+                owner: reader.owner.clone(),
+                reader,
+                zone: zone.clone(),
+                draft,
+                now,
+            };
             opened.push(
                 self.open_event(asked, item, setting, key(&place.id)?)
                     .await?,
@@ -469,27 +480,16 @@ fn is_known(property: &str) -> bool {
 }
 
 /// Ce que la personne voit d'un agenda.
-fn setting(
-    place: &FoundCalendar,
-    own: &[Address],
-    zone: &Zone,
-    (draft, now): (bool, Timestamp),
-) -> Setting {
+fn reader_of(place: &FoundCalendar, own: &Arc<[Address]>) -> Reader {
     let mut reader = Reader {
         level: place.level,
-        own: own.to_vec(),
-        owner: addresses(&place.addresses),
+        own: own.clone(),
+        owner: addresses(&place.addresses).into(),
     };
     if reader.is_owner() {
-        reader.owner = own.to_vec();
+        reader.owner = own.clone();
     }
-    Setting {
-        owner: reader.owner.clone(),
-        reader,
-        zone: zone.clone(),
-        draft,
-        now,
-    }
+    reader
 }
 
 /// Dates demandées, par événement, dans l'ordre de la demande.

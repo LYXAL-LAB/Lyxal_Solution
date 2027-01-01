@@ -17,8 +17,8 @@ pub use access::{
     AccessRevoked, SharedBook, SharedListParams, SharedSet, SharedSetParams,
 };
 pub use account::{
-    Account, AccountBook, AccountChanges, AccountChangesParams, AccountListParams, AccountSeen,
-    BookMark, BookReached, BookSeq,
+    Account, AccountBook, AccountChanges, AccountChangesParams, AccountDetailsParams,
+    AccountListParams, AccountSeen, BookDetails, BookMark, BookReached, BookSeq,
 };
 pub(crate) use account::{AccountStep, BooksWritten};
 pub(crate) use book::BookDefaultParams;

@@ -63,7 +63,7 @@ lit en lit tout. Un carnet partagé avec toute l'organisation sert d'annuaire co
 | `fn::contacts_shared_list`, `_set` | carnets reçus ; ôter de chez soi ou remontrer |
 | `fn::contacts_card_put`, `_delete`, `_move` | écritures d'une fiche ; `_put` peut aussi la déplacer (`to_book`) et refuser un `UID` déjà pris dans un autre carnet du même propriétaire (`unique_uid`, `CONTACTS_UID_EXISTS`) |
 | `fn::contacts_card_get_many`, `_list`, `fn::contacts_changes` | lectures par noms, par page, depuis un numéro |
-| `fn::contacts_account_list`, `_account_changes`, `fn::contacts_card_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire de carnets), changements d'un compte page à page, lecture de 500 fiches. `CONTACTS_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms |
+| `fn::contacts_account_list`, `_account_details`, `_account_changes`, `fn::contacts_card_find` | par identifiant, pour JMAP : comptes d'une personne (un par propriétaire de carnets), dont les descriptions (16 Kio au plus chacune) ne sont dites que par leur empreinte et rendues à la demande pour 50 carnets, changements d'un compte page à page, lecture de 500 fiches. `CONTACTS_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms |
 | `fn::contacts_card_scan` | fiches légères de plusieurs carnets, sans texte, pour filtrer et trier |
 | `fn::contacts_complete` | destinataires proposés au fil de la frappe |
 | `fn::contacts_known` | une adresse est-elle dans un carnet que la personne voit (invitations reçues par courrier) |

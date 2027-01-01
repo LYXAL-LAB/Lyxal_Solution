@@ -18,7 +18,7 @@ use serde_json::{json, Value};
 use std::sync::Arc;
 use surrealdb::types::RecordId;
 
-const MIB: u64 = 1 << 20;
+pub const MIB: u64 = 1 << 20;
 
 /// Ce nœud, pour plusieurs personnes.
 pub struct Jmap {

@@ -49,7 +49,7 @@
     LET $all = fn::calendar_account_list({});
     LET $list = $all.data[0].calendars;
     RETURN $all.ok AND array::len($all.data) == 1 AND $all.data[0].owner == auth_identity:jean AND $all.data[0].name IS NONE AND $list.calendar == ["a", "b"]
-        AND $list[0].{ name, description, subscribed, default, level, seq, floor, visible, availability, object_count } == { name: "A", description: "Chantiers", subscribed: true, default: true, level: "owner", seq: 0, floor: 0, visible: true, availability: "all", object_count: NONE }
+        AND $list[0].{ name, subscribed, default, level, seq, floor, visible, availability, object_count } == { name: "A", subscribed: true, default: true, level: "owner", seq: 0, floor: 0, visible: true, availability: "all", object_count: NONE }
         AND $list[0].sort_order == 3 AND $list[0].id == passe:x.a AND string::len($list[0].epoch) == 12 AND !$list[1].default;
 };
 
@@ -79,11 +79,39 @@
     RETURN $marie.data.name == ["marie Martin", "jean Martin"] AND $away.data.owner == [auth_identity:jean] AND $away.data[0].calendars == [] AND array::len($other.data) == 1 AND $other.data[0].calendars == [];
 };
 
+-- test: détails d'un agenda : description et alarmes de sa propre vue ; l'empreinte ne change qu'avec elles
+-- en tant que: jean
+{
+    LET $mark = || fn::calendar_account_list({}).data[0].calendars.details;
+    LET $alarms = fn::calendar_alarm_properties().map(|$name| { name: $name, value: "<alarme/>" });
+    LET $other = { name: "{urn:essai}autre", value: "<autre/>" };
+    LET $first = $mark();
+    fn::calendar_collection_update({ calendar: "a", properties: [$other], sort_order: 4 });
+    LET $same = $mark();
+    fn::calendar_collection_update({ calendar: "a", properties: [$other, $alarms[0], $alarms[1]] });
+    LET $second = $mark();
+    LET $read = fn::calendar_account_details({ calendars: [passe:x.b, passe:x.a, calendar_collection:inconnu] }).data;
+    fn::calendar_collection_update({ calendar: "a", clear: ["description"] });
+    LET $last = $mark();
+    fn::calendar_collection_update({ calendar: "a", properties: [], description: "Chantiers", sort_order: 3 });
+    RETURN array::len($alarms) == 2 AND $first.all(|$one| string::len($one) == 16) AND $first[0] != $first[1] AND $same == $first AND $second[0] != $first[0] AND $second[1] == $first[1]
+        AND $last[0] != $second[0] AND $mark() == $first AND array::len($read) == 2
+        AND $read.find(|$one| $one.id = passe:x.a) == { id: passe:x.a, description: "Chantiers", alarms: $alarms } AND $read.find(|$one| $one.id = passe:x.b) == { id: passe:x.b, description: NONE, alarms: [] };
+};
+
+-- test: détails : rien de la vue d'un autre, rien d'un agenda qui n'est pas lu
+-- en tant que: lise
+RETURN fn::calendar_account_details({ calendars: [passe:x.a, passe:x.b] }).data == [] AND fn::calendar_account_details({ calendars: [] }).error.code == "CALENDAR_INVALID_PARAMETERS";
+
+-- test: détails d'un partage jamais ouvert
+-- en tant que: paul
+RETURN fn::calendar_account_details({ calendars: [passe:x.a] }).data == [{ id: passe:x.a, description: NONE, alarms: [] }];
+
 -- test: droits refusés : sans permission, ou au nom d'un autre
 -- en tant que: membre
 {
     LET $p = { identity: "auth_identity:jean", tenant: "auth_organization:alpha" };
-    RETURN [{}, { person: $p }].all(|$who| [fn::calendar_account_list($who), fn::calendar_account_changes($who), fn::calendar_object_find(object::extend({ objects: [calendar_object:c1] }, $who))]
+    RETURN [{}, { person: $p }].all(|$who| [fn::calendar_account_list($who), fn::calendar_account_changes($who), fn::calendar_account_details(object::extend({ calendars: [passe:x.a] }, $who)), fn::calendar_object_find(object::extend({ objects: [calendar_object:c1] }, $who))]
         .all(|$answer| $answer.error.code == "CALENDAR_PERMISSION_DENIED"));
 };
 

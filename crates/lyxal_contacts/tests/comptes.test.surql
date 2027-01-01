@@ -45,7 +45,7 @@
     LET $all = fn::contacts_account_list({});
     LET $books = $all.data[0].books;
     RETURN $all.ok AND array::len($all.data) == 1 AND $all.data[0].owner == auth_identity:jean AND $all.data[0].name IS NONE AND $books.book == ["a", "b"]
-        AND $books[0].{ name, description, subscribed, default, level, seq, floor, card_count } == { name: "A", description: "Chantiers", subscribed: true, default: true, level: "owner", seq: 0, floor: 0, card_count: 0 }
+        AND $books[0].{ name, subscribed, default, level, seq, floor, card_count } == { name: "A", subscribed: true, default: true, level: "owner", seq: 0, floor: 0, card_count: 0 }
         AND $books[0].id == passe:x.a AND string::len($books[0].epoch) == 12 AND !$books[1].default;
 };
 
@@ -75,11 +75,30 @@
     RETURN $marie.data.name == ["marie Martin", "jean Martin"] AND $away.data.owner == [auth_identity:jean] AND $away.data[0].books == [] AND array::len($other.data) == 1 AND $other.data[0].books == [];
 };
 
+-- test: détails d'un carnet : description de sa propre vue ; l'empreinte ne change qu'avec elle
+-- en tant que: jean
+{
+    LET $mark = || fn::contacts_account_list({}).data[0].books.details;
+    LET $first = $mark();
+    fn::contacts_book_update({ book: "a", sort_order: 4 });
+    LET $same = $mark();
+    fn::contacts_book_update({ book: "a", clear: ["description"] });
+    LET $second = $mark();
+    fn::contacts_book_update({ book: "a", sort_order: 0, description: "Chantiers" });
+    LET $read = fn::contacts_account_details({ books: [passe:x.b, passe:x.a, contacts_book:inconnu] }).data;
+    RETURN $first.all(|$one| string::len($one) == 16) AND $first[0] != $first[1] AND $same == $first AND $second == [$first[1], $first[1]] AND $mark() == $first AND array::len($read) == 2
+        AND $read.find(|$one| $one.id = passe:x.a) == { id: passe:x.a, description: "Chantiers" } AND $read.find(|$one| $one.id = passe:x.b) == { id: passe:x.b, description: NONE };
+};
+
+-- test: détails : rien de la vue d'un autre ; un carnet inconnu ou d'ailleurs n'est pas rendu
+-- en tant que: marie
+RETURN fn::contacts_account_details({ books: [passe:x.a, contacts_book:inconnu] }).data == [{ id: passe:x.a, description: NONE }] AND fn::contacts_account_details({ books: [] }).error.code == "CONTACTS_INVALID_PARAMETERS";
+
 -- test: droits refusés : sans permission, ou au nom d'un autre
 -- en tant que: membre
 {
     LET $p = { identity: "auth_identity:jean", tenant: "auth_organization:alpha" };
-    RETURN [{}, { person: $p }].all(|$who| [fn::contacts_account_list($who), fn::contacts_account_changes($who), fn::contacts_card_find(object::extend({ cards: [contacts_card:c1] }, $who))]
+    RETURN [{}, { person: $p }].all(|$who| [fn::contacts_account_list($who), fn::contacts_account_changes($who), fn::contacts_account_details(object::extend({ books: [passe:x.a] }, $who)), fn::contacts_card_find(object::extend({ cards: [contacts_card:c1] }, $who))]
         .all(|$answer| $answer.error.code == "CONTACTS_PERMISSION_DENIED"));
 };
 
