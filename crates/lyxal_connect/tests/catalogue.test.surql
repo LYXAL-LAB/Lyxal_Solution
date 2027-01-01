@@ -353,7 +353,10 @@ RETURN fn::connect_operations_register({ token: "connect_publication:x", connect
     LET $shape = $register($pkg.fingerprint, [$pkg.operations[1], object::extend($op, { effect: "delete", max_pages: 500 })]);
     LET $format = $register($pkg.fingerprint, [object::extend($op, { output: { format: "multipart/mixed" } })]);
     LET $twice = $register($pkg.fingerprint, [$op, $op]);
-    RETURN $fingerprint.error.code = "CONNECT_DEFINITION_FINGERPRINT_MISMATCH"
+    -- Page suivante posée dans un champ que le corps ne déclare pas (lot F8)
+    LET $misplaced = $register($pkg.fingerprint, [$op, object::extend($op, { id: "essai", pagination: { style: "page_number", field: "pageNumber" } })]);
+    RETURN $misplaced.error.code = "CONNECT_OPERATION_DECLARATION_INVALID" AND $misplaced.error.details.fields == { "pagination.field": ["essai"] }
+        AND $fingerprint.error.code = "CONNECT_DEFINITION_FINGERPRINT_MISMATCH"
         AND fn::connect_publication_ticket(<record> $ticket, "test_echo", "0.1.0", string::repeat("b", 64)) == { code: "CONNECT_DEFINITION_FINGERPRINT_MISMATCH" }
         AND fn::connect_publication_ticket(<record> $ticket, "test_echo", "0.1.0", $pkg.fingerprint).connector = "test_echo"
         AND $shape.error.code = "CONNECT_OPERATION_DECLARATION_INVALID" AND array::any(object::keys($shape.error.details.fields), |$k| string::starts_with($k, "effect["))

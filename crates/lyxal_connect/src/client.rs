@@ -1099,6 +1099,7 @@ impl ConnectClient {
         let mut pages = Vec::new();
         let mut next_page = None;
         let mut truncated = false;
+        let mut previous_items: Option<Value> = None;
         let mut status: u16;
         let mut refreshed = false;
         loop {
@@ -1136,7 +1137,7 @@ impl ConnectClient {
                 ));
             }
             let mut attempts = 0;
-            let (output, next, last_status) = loop {
+            let (output, next, last_status, items) = loop {
                 let started = Instant::now();
                 let sent = self
                     .send(
@@ -1187,6 +1188,10 @@ impl ConnectClient {
                         parts.values().map(SecretString::expose_secret).collect();
                     crate::redact::hide(&mut value, &secrets);
                 }
+                let items = functions
+                    .counted
+                    .as_deref()
+                    .and_then(|pointer| page_items(&value, pointer));
                 params.insert("response".into(), value);
                 params.insert("input".into(), input.clone());
                 if let Some(page) = &page_param {
@@ -1213,7 +1218,7 @@ impl ConnectClient {
                         truncated: cut,
                     } => {
                         truncated |= cut;
-                        break (output, next, response.status);
+                        break (output, next, response.status, items);
                     }
                     ResponseOutcome::Err { code, details } => (code, details),
                 };
@@ -1262,6 +1267,16 @@ impl ConnectClient {
                 return Err(failure);
             };
             status = last_status;
+            // Page égale à la précédente : le service ignore le numéro demandé, la liste n'avance pas
+            if items.is_some() && items == previous_items {
+                let mut failure = remote(
+                    ConnectError::refused(RESPONSE_INVALID, "page suivante égale à la précédente"),
+                    &definition,
+                );
+                failure.details = json!({ "status": status });
+                return Err(failure);
+            }
+            previous_items = items;
             pages.push(output);
             match next {
                 Some(next) if pages.len() < max_pages as usize => page = Some(next),
@@ -2696,6 +2711,9 @@ struct Functions {
     format: ResponseFormat,
     /// Suffixes d'hôtes d'une redirection déclarée ; vide : jamais suivie.
     redirect: Vec<String>,
+    /// Pointeur des éléments d'une page dont le numéro ou le rang est posé dans le corps
+    /// ([`counted_in_body`]).
+    counted: Option<String>,
 }
 
 impl Functions {
@@ -2721,6 +2739,7 @@ impl Functions {
             redaction: redaction_of(declaration.as_ref())?,
             format: ResponseFormat::of_declaration(declaration.as_ref())?,
             redirect: redirect::of_declaration(declaration.as_ref())?,
+            counted: counted_in_body(declaration.as_ref()),
             declaration,
         })
     }
@@ -2739,6 +2758,37 @@ impl Functions {
     fn response_declaration(&self) -> Option<&Value> {
         self.declared(&self.response)
     }
+}
+
+/// Pointeur des éléments d'une page (`page_number`, `offset_limit`) dont le numéro ou le rang est
+/// posé dans le corps (`pagination.field`) : un service qui l'ignorerait rendrait toujours la
+/// première page. Lyxal calcule seul ce numéro, rien dans la réponse ne le contredit : la page
+/// est comparée à la précédente.
+fn counted_in_body(declaration: Option<&Value>) -> Option<String> {
+    let declaration = declaration?;
+    let pagination = declaration.get("pagination")?;
+    let counted = matches!(
+        pagination.get("style").and_then(Value::as_str),
+        Some("page_number" | "offset_limit")
+    );
+    if !counted || !pagination.get("field").is_some_and(Value::is_string) {
+        return None;
+    }
+    let pointer = pagination
+        .get("items")
+        .or_else(|| declaration.pointer("/output/pointer"))
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    Some(pointer.to_string())
+}
+
+/// Éléments de la page lue, pris dans la réponse décodée ; `None` : page vide ou sans liste.
+fn page_items(response: &Value, pointer: &str) -> Option<Value> {
+    response
+        .get("body")?
+        .pointer(pointer)
+        .filter(|items| items.as_array().is_some_and(|list| !list.is_empty()))
+        .cloned()
 }
 
 /// Code `CONNECT_*` d'un appel de connexion en échec (moyen `session`) et vrai si le

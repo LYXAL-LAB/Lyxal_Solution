@@ -814,6 +814,132 @@ async fn pages_follow_next_up_to_the_ceiling() {
     assert_eq!(last.next, Some(json!({ "cursor": "c4" })));
 }
 
+/// Page suivante posée dans le corps JSON (numéro, rang rendu par le service) et curseur à deux
+/// paramètres (lot F8) : suite jusqu'à la fin ou au plafond, et erreur quand elle n'avance pas.
+#[tokio::test]
+async fn pages_placed_in_the_body_or_tied_advance_or_fail() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = marie(&world).await;
+    let id = world
+        .static_connection(
+            &user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({}),
+        )
+        .await;
+    let call = |operation: &str, input: Value| {
+        let mut call = request(&id, &format!("test_echo@0/{operation}"), input);
+        call.max_pages = Some(5);
+        call
+    };
+
+    // Numéro de page dans le corps, jusqu'au total
+    for notes in [json!([1, 2]), json!([3, 4]), json!([5])] {
+        world.provider.reply(
+            "/v1/notes/search",
+            Reply::json(200, json!({ "notes": notes, "total": 5 })),
+        );
+    }
+    let listed = world
+        .client
+        .execute(&user, call("notes_search", json!({ "text": "a" })))
+        .await
+        .expect("notes");
+    assert_eq!(
+        listed.output,
+        json!([{ "notes": [1, 2] }, { "notes": [3, 4] }, { "notes": [5] }])
+    );
+    assert_eq!(listed.next, None);
+    let seen = world.provider.received("/v1/notes/search");
+    assert_eq!(seen[0].json(), json!({ "text": "a", "pageSize": 2 }));
+    assert_eq!(
+        seen[2].json(),
+        json!({ "text": "a", "pageSize": 2, "pageNumber": 3 })
+    );
+
+    // Service qui ignore le numéro demandé : arrêt à la deuxième page, pas au plafond
+    for _ in 0..5 {
+        world.provider.reply(
+            "/v1/notes/search",
+            Reply::json(200, json!({ "notes": [1, 2], "total": 500 })),
+        );
+    }
+    let stuck = world
+        .client
+        .execute(&user, call("notes_search", json!({})))
+        .await
+        .expect_err("la page n'avance pas");
+    assert_eq!(stuck.code(), "CONNECT_RESPONSE_INVALID");
+    assert!(!stuck.outcome_unknown);
+    assert_eq!(world.provider.received("/v1/notes/search").len(), 5);
+
+    // Rang rendu par le service, écrit en nombre ; puis un rang qui n'avance pas
+    for (traces, next) in [(json!(["a"]), 1), (json!(["b"]), 2), (json!(["c"]), 2)] {
+        world.provider.reply(
+            "/v1/traces/search",
+            Reply::json(
+                200,
+                json!({ "traces": traces, "hasMore": true, "nextOffset": next }),
+            ),
+        );
+    }
+    let stuck = world
+        .client
+        .execute(&user, call("traces_search", json!({})))
+        .await
+        .expect_err("le rang n'avance pas");
+    assert_eq!(stuck.code(), "CONNECT_RESPONSE_INVALID");
+    let seen = world.provider.received("/v1/traces/search");
+    assert_eq!(seen.len(), 3);
+    assert_eq!(seen[0].json(), json!({}));
+    assert_eq!(seen[2].json(), json!({ "offset": 2 }));
+
+    // Curseur et départage : même date, autre identifiant ; page vide : fin
+    let comment = |id: &str| json!({ "id": id, "date": "1700000000000" });
+    for comments in [
+        json!([comment("c1"), comment("c2")]),
+        json!([comment("c3")]),
+        json!([]),
+    ] {
+        world.provider.reply(
+            "/v1/comments",
+            Reply::json(200, json!({ "comments": comments })),
+        );
+    }
+    let listed = world
+        .client
+        .execute(&user, call("comments_list", json!({})))
+        .await
+        .expect("commentaires");
+    assert_eq!(listed.pages.len(), 3);
+    assert_eq!(listed.next, None);
+    let mut query = world.provider.received("/v1/comments")[2].query.clone();
+    query.sort();
+    assert_eq!(
+        query,
+        vec![
+            ("start".to_string(), "1700000000000".to_string()),
+            ("start_id".to_string(), "c3".to_string())
+        ]
+    );
+    // Même page rendue deux fois
+    for _ in 0..3 {
+        world.provider.reply(
+            "/v1/comments",
+            Reply::json(200, json!({ "comments": [comment("c1")] })),
+        );
+    }
+    let stuck = world
+        .client
+        .execute(&user, call("comments_list", json!({})))
+        .await
+        .expect_err("la page n'avance pas");
+    assert_eq!(stuck.code(), "CONNECT_RESPONSE_INVALID");
+    assert_eq!(world.provider.received("/v1/comments").len(), 5);
+}
+
 #[tokio::test]
 async fn relative_next_addresses_stay_on_the_base_host() {
     let world = world(&[TEST_OPENAPI]).await;
@@ -2881,6 +3007,8 @@ async fn replay_group(index: usize) {
                 case["input"].clone(),
             );
             call.max_pages = Some(1);
+            // Page suivante demandée (`page` : `next` du cas précédent)
+            call.page = case.get("page").cloned();
             let outcome = world.client.execute(&user, call).await;
             let seen = world.provider.received(&path);
             assert_eq!(
