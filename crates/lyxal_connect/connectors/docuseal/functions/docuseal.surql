@@ -63,12 +63,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_docuseal_v0_submitter_get_response($p: 
 } COMMENT "DocuSeal GET /submitters/{id} : lit la réponse (signataire et ses réponses, sans lien de signature ni adresse de fichier)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_docuseal_v0_submitter_list_request($p: object) -> object {
-    LET $input = $p.input;
+    LET $given = $p.input;
     LET $query = {
-        submission_id: IF $input.submission_id IS NONE { NONE } ELSE { <string> $input.submission_id },
-        q: $input.q, external_id: $input.external_id,
-        completed_after: $input.completed_after, completed_before: $input.completed_before,
-        limit: <string> ($input.limit ?? 100),
+        submission_id: IF $given.submission_id IS NONE { NONE } ELSE { <string> $given.submission_id },
+        q: $given.q, external_id: $given.external_id,
+        completed_after: $given.completed_after, completed_before: $given.completed_before,
+        limit: <string> ($given.limit ?? 100),
         after: $p.page.after
     };
     RETURN { method: "GET", path: ["submitters"], query: object::from_entries(array::filter(object::entries($query), |$e| $e[1] IS NOT NONE)), auth: "default" };

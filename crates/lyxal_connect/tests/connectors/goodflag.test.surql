@@ -19,7 +19,7 @@
 {
     LET $ops = (fn::test_connector_goodflag()).operations;
     LET $op = |$id: string| array::first(array::filter($ops, |$o| $o.id = $id));
-    LET $status = |$value: string| (fn::validation_object_execute({ workflow_id: "wfl_exemple", workflow_status: $value }, ($op("workflow_update")).input, 20)).valid;
+    LET $status = |$wanted: string| (fn::validation_object_execute({ workflow_id: "wfl_exemple", workflow_status: $wanted }, ($op("workflow_update")).input, 20)).valid;
     RETURN "inviteUrl" IN ($op("workflow_invite_send")).output.redact AND "sharedPassphrase" IN ($op("consent_page_get")).output.redact
         AND $status("started") AND $status("stopped") AND !$status("finished") AND !$status("archived");
 };

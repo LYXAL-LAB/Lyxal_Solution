@@ -29,7 +29,7 @@
 -- en tant que: runner
 {
     LET $cursor = "2026-12-30T10:00:00.000Z";
-    LET $ask = |$input: object, $page: any| (fn::connect_op_docusign_v0_envelope_changes_request({ input: $input, page: $page })).query;
+    LET $ask = |$given: object, $page: any| (fn::connect_op_docusign_v0_envelope_changes_request({ input: $given, page: $page })).query;
     LET $read = |$body: any, $cursor: any, $page: any| fn::connect_op_docusign_v0_envelope_changes_response({ response: { status: 200, headers: {}, body: $body }, input: { cursor: $cursor }, page: $page, language: "fr" });
     LET $row = |$id: any, $status: any, $at: any| { envelopeId: $id, status: $status, statusChangedDateTime: $at, emailSubject: "Contrat", sender: { email: "personne@exemple.test" } };
     LET $full = array::map(array::range(0, 100), |$n| $row("e-" + <string> $n, "sent", "2026-12-30T10:01:00.5000000Z"));
