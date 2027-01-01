@@ -1,0 +1,1631 @@
+{
+  "operations": [
+    {
+      "id": "feedback_metric_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures des enquêtes",
+        "en": "Feedback analytics metrics"
+      },
+      "input": {
+        "fields": {
+          "metrics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "dimensions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:business|user|feedback_form|group|group_section|feedback_form_field|result|day|month|year)(?:,(?:business|user|feedback_form|group|group_section|feedback_form_field|result|day|month|year))*$"
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "business_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "business_notin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groups": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_section_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_date_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_date_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "survey_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "survey_field_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "survey_field_type_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "result_nps_score_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "result_id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "verbatim_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "issues_in": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "deleted_business",
+                    "missing_store_code"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "issues_notin": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "deleted_business",
+                    "missing_store_code"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "download": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "table_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "feedback",
+          "analytics",
+          "metrics"
+        ],
+        "query": {
+          "metrics": "input.metrics",
+          "dimensions": "input.dimensions",
+          "order_by": "input.order_by",
+          "business__in": "input.business_in",
+          "business__notin": "input.business_notin",
+          "user__in": "input.user_in",
+          "groups": "input.groups",
+          "group_section_id": "input.group_section_id",
+          "city": "input.city",
+          "query": "input.query",
+          "filter_date__gte": "input.filter_date_gte",
+          "filter_date__lte": "input.filter_date_lte",
+          "survey__in": "input.survey_in",
+          "survey_field__in": "input.survey_field_in",
+          "survey_field_type__in": "input.survey_field_type_in",
+          "result_nps_score__in": "input.result_nps_score_in",
+          "result_id__in": "input.result_id_in",
+          "verbatim_query": "input.verbatim_query",
+          "issues__in": "input.issues_in",
+          "issues__notin": "input.issues_notin",
+          "metadata": "input.metadata",
+          "download": "input.download",
+          "table_name": "input.table_name",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "metrics"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_campaign_requirement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prérequis d'une campagne d'enquête",
+        "en": "Get campaign requirements"
+      },
+      "input": {
+        "fields": {
+          "feedback_form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "feedback_email_template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "feedback",
+          "campaign",
+          "requirements"
+        ],
+        "query": {
+          "feedback_form_id": "input.feedback_form_id",
+          "feedback_email_template_id": "input.feedback_email_template_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_campaign_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une campagne d'enquête par courriel",
+        "en": "Send a feedback email campaign"
+      },
+      "input": {
+        "fields": {
+          "feedback_form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "feedback_email_template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sender_email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "sender_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "email_address": {
+                              "pipeline": [
+                                {
+                                  "rule": "email",
+                                  "options": {
+                                    "max_length": 254
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "unsubscribe_url": {
+                              "pipeline": [
+                                {
+                                  "rule": "url",
+                                  "options": {
+                                    "max_length": 2048
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "variables": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_dry_run": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "feedback",
+          "campaign",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "feedback_form_id": "input.feedback_form_id",
+            "feedback_email_template_id": "input.feedback_email_template_id",
+            "sender_email": "input.sender_email",
+            "sender_name": "input.sender_name",
+            "recipients": "input.recipients",
+            "is_dry_run": "input.is_dry_run"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_email_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de courriel d'enquête",
+        "en": "List email templates"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "feedback",
+          "email-templates"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "items": "/items",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "email_templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_email_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un modèle de courriel d'enquête",
+        "en": "Create an email template"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cta_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cta_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BUTTON",
+                    "EMBEDDED_NPS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "post_cta_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "closing_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "signature_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "logo_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "banner_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "font_family": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Arial",
+                    "Helvetica",
+                    "Verdana",
+                    "Georgia",
+                    "Trebuchet"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "feedback",
+          "email-templates"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "subject": "input.subject",
+            "title": "input.title",
+            "body": "input.body",
+            "cta_text": "input.cta_text",
+            "cta_type": "input.cta_type",
+            "post_cta_text": "input.post_cta_text",
+            "closing_text": "input.closing_text",
+            "signature_name": "input.signature_name",
+            "logo_url": "input.logo_url",
+            "banner_url": "input.banner_url",
+            "color": "input.color",
+            "font_family": "input.font_family"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_email_template_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un modèle de courriel d'enquête",
+        "en": "Update an email template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cta_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cta_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BUTTON",
+                    "EMBEDDED_NPS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "post_cta_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "closing_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "signature_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "logo_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "banner_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "font_family": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Arial",
+                    "Helvetica",
+                    "Verdana",
+                    "Georgia",
+                    "Trebuchet"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "feedback",
+          "email-templates",
+          "input.template_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "subject": "input.subject",
+            "title": "input.title",
+            "body": "input.body",
+            "cta_text": "input.cta_text",
+            "cta_type": "input.cta_type",
+            "post_cta_text": "input.post_cta_text",
+            "closing_text": "input.closing_text",
+            "signature_name": "input.signature_name",
+            "logo_url": "input.logo_url",
+            "banner_url": "input.banner_url",
+            "color": "input.color",
+            "font_family": "input.font_family"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_email_template_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un modèle de courriel d'enquête",
+        "en": "Delete an email template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "feedback",
+          "email-templates",
+          "input.template_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_form_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formulaires d'enquête",
+        "en": "Search for feedback forms"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "feedback",
+          "feedback_form"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_form_stats_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les statistiques d'envoi d'une enquête",
+        "en": "Push email-delivery stats for a feedback form"
+      },
+      "input": {
+        "fields": {
+          "feedback_form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "sent": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          "clicked": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          "processed": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "delivered": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "opened": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "bounced": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "feedback",
+          "feedback_form",
+          "stats"
+        ],
+        "body": {
+          "json": {
+            "feedback_form_id": "input.feedback_form_id",
+            "business_id": "input.business_id",
+            "date": "input.date",
+            "sent": "input.sent",
+            "clicked": "input.clicked",
+            "processed": "input.processed",
+            "delivered": "input.delivered",
+            "opened": "input.opened",
+            "bounced": "input.bounced"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_form_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un formulaire d'enquête",
+        "en": "Update a feedback form"
+      },
+      "input": {
+        "fields": {
+          "feedback_form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "feedback",
+          "feedback_form",
+          "input.feedback_form_id"
+        ],
+        "body": {
+          "json": {
+            "display_name": "input.display_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_result_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réponses aux enquêtes",
+        "en": "Search for feedback results"
+      },
+      "input": {
+        "fields": {
+          "business_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "business_notin": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "state_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "treated",
+                          "not_treated"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nps_lte": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 10
+                }
+              }
+            ]
+          },
+          "nps_gte": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 10
+                }
+              }
+            ]
+          },
+          "nps_in": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 0,
+                        "max_value": 10
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 6
+                }
+              }
+            ]
+          },
+          "optin": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ]
+          },
+          "feedback_form_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "feedback",
+          "feedback_result"
+        ],
+        "query": {
+          "business__in": "input.business_in",
+          "business__notin": "input.business_notin",
+          "state__in": "input.state_in",
+          "created__lte": "input.created_lte",
+          "created__gte": "input.created_gte",
+          "nps__lte": "input.nps_lte",
+          "nps__gte": "input.nps_gte",
+          "nps__in": "input.nps_in",
+          "search": "input.search",
+          "optin": "input.optin",
+          "feedback_form_ids": "input.feedback_form_ids"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_reply_suggestion_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une proposition de réponse à une enquête",
+        "en": "Fetch AI reply suggestion for feedback results"
+      },
+      "input": {
+        "fields": {
+          "feedback_result_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "index": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "feedback",
+          "feedback_result",
+          "fetch-suggestion",
+          "input.feedback_result_id",
+          "input.index"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_result_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une réponse à une enquête",
+        "en": "Get a feedback result by ID"
+      },
+      "input": {
+        "fields": {
+          "feedback_result_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "feedback",
+          "feedback_result",
+          "input.feedback_result_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feedback_result_reply",
+      "effect": "write",
+      "labels": {
+        "fr": "Répondre à un client qui a rempli une enquête",
+        "en": "Reply to a feedback result"
+      },
+      "input": {
+        "fields": {
+          "feedback_result_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reply_suggestion": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reply_suggestion_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "reply_suggestion_modified": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "feedback",
+          "feedback_result",
+          "input.feedback_result_id",
+          "reply"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content",
+            "reply_suggestion": "input.reply_suggestion"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

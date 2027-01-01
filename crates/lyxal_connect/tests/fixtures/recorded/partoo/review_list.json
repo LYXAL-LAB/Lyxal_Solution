@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "cursor": "1",
+    "split_translation": true,
+    "update_date_gte": "2017-08-01T00:00:00",
+    "update_date_lte": "2017-08-02T00:00:00",
+    "with_media_links": true,
+    "without_tag": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/reviews",
+    "query": {
+      "cursor": "1",
+      "per_page": "100",
+      "split_translation": "true",
+      "update_date__gte": "2017-08-01T00:00:00",
+      "update_date__lte": "2017-08-02T00:00:00",
+      "with_media_links": "true",
+      "without_tag": "true"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "next_cursor": "MjAyNi0xMS0xOSAxMDoxMjozMXwxMjM0NTY=",
+      "count": 287,
+      "reviews": [
+        {
+          "key": "exemple",
+          "org_id": 42,
+          "id": 34,
+          "business_id": "5409c35a97bbc544d8e26737",
+          "partner": "google_my_business",
+          "partner_id": "accounts/114063712393225091258/locations/74805271119400652054",
+          "author_name": "Castorche",
+          "date": "2017-07-01T16:10:23.156000+02:00",
+          "update_date": "2017-08-01T19:15:54.256000+02:00",
+          "delete_date": "exemple",
+          "rating": 3,
+          "recommended": false,
+          "title": "exemple",
+          "content": "Magasin un peu vieillot , mais personnel très sympathique, nombreuses références en rayons , un très bon choix côté vin...",
+          "state": "treated",
+          "link": "https://exemple.test/a",
+          "comments": [
+            {}
+          ],
+          "tags": [
+            {}
+          ],
+          "media_links": [
+            "https://lh3.googleusercontent.com/gpms...",
+            "https://lh3.googleusercontent.com/gpms-cs-s/AB8u6HYwO..."
+          ],
+          "translated_content": "Slightly dated store, but very friendly staff, many references on the shelves, a very good choice of wine..."
+        }
+      ]
+    }
+  },
+  "output": {
+    "reviews": [
+      {
+        "key": "exemple",
+        "org_id": 42,
+        "id": 34,
+        "business_id": "5409c35a97bbc544d8e26737",
+        "partner": "google_my_business",
+        "partner_id": "accounts/114063712393225091258/locations/74805271119400652054",
+        "author_name": "Castorche",
+        "date": "2017-07-01T16:10:23.156000+02:00",
+        "update_date": "2017-08-01T19:15:54.256000+02:00",
+        "delete_date": "exemple",
+        "rating": 3,
+        "recommended": false,
+        "title": "exemple",
+        "content": "Magasin un peu vieillot , mais personnel très sympathique, nombreuses références en rayons , un très bon choix côté vin...",
+        "state": "treated",
+        "link": "https://exemple.test/a",
+        "comments": [
+          {}
+        ],
+        "tags": [
+          {}
+        ],
+        "media_links": [
+          "https://lh3.googleusercontent.com/gpms...",
+          "https://lh3.googleusercontent.com/gpms-cs-s/AB8u6HYwO..."
+        ],
+        "translated_content": "Slightly dated store, but very friendly staff, many references on the shelves, a very good choice of wine..."
+      }
+    ]
+  },
+  "next": {
+    "cursor": "MjAyNi0xMS0xOSAxMDoxMjozMXwxMjM0NTY="
+  }
+}

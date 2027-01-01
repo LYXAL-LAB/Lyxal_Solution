@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "business_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/business/exemple/food_menus",
+    "query": {},
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "menus": [
+        {
+          "name": "Starters",
+          "order": 1,
+          "items": [
+            {
+              "name": "Starter 1",
+              "order": 1,
+              "description": "First starter of the food menu",
+              "price": 1,
+              "media": {
+                "source_url": "https://www.source_url.com/main_dishes",
+                "public_url": "https://www.partoo_url.com/main_dishes"
+              }
+            },
+            {
+              "name": "Starter 2",
+              "order": 2,
+              "description": "Second starter of the food menu",
+              "price": 5
+            }
+          ]
+        },
+        {
+          "name": "Main dishes",
+          "order": 2,
+          "items": [
+            {
+              "name": "Today's special",
+              "order": 1,
+              "description": "Today's special description",
+              "price": 25,
+              "media": {
+                "source_url": "https://www.source_url.com/main_dishes",
+                "public_url": "https://www.partoo_url.com/main_dishes"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "food_menus": [
+      {
+        "name": "Starters",
+        "order": 1,
+        "items": [
+          {
+            "name": "Starter 1",
+            "order": 1,
+            "description": "First starter of the food menu",
+            "price": 1,
+            "media": {
+              "source_url": "https://www.source_url.com/main_dishes",
+              "public_url": "https://www.partoo_url.com/main_dishes"
+            }
+          },
+          {
+            "name": "Starter 2",
+            "order": 2,
+            "description": "Second starter of the food menu",
+            "price": 5
+          }
+        ]
+      },
+      {
+        "name": "Main dishes",
+        "order": 2,
+        "items": [
+          {
+            "name": "Today's special",
+            "order": 1,
+            "description": "Today's special description",
+            "price": 25,
+            "media": {
+              "source_url": "https://www.source_url.com/main_dishes",
+              "public_url": "https://www.partoo_url.com/main_dishes"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

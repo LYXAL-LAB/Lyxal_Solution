@@ -1,0 +1,245 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "business_id": "exemple",
+    "place_action_links": [
+      {
+        "gmb_id": "SHOP_ONLINE",
+        "urls": [
+          {
+            "value": "https://www.example.com/shop_online",
+            "is_preferred": true
+          },
+          {
+            "id": 2,
+            "value": "https://www.example.com/shop_online2",
+            "is_preferred": false
+          }
+        ]
+      },
+      {
+        "gmb_id": "FOOD_TAKEOUT",
+        "urls": [
+          {
+            "id": 3,
+            "value": "https://www.example.com/food_takeout1",
+            "is_preferred": false
+          },
+          {
+            "id": 4,
+            "value": "https://www.example.com/food_takeout2",
+            "is_preferred": false
+          },
+          {
+            "value": "https://www.example.com/food_takeout3",
+            "is_preferred": false
+          }
+        ]
+      },
+      {
+        "gmb_id": "ONLINE_APPOINTMENT",
+        "urls": [
+          {
+            "value": "https://www.example.com/online_appointment",
+            "is_preferred": true
+          },
+          {
+            "id": 7,
+            "value": "https://www.example.com/online_appointment2",
+            "is_preferred": false
+          }
+        ]
+      },
+      {
+        "gmb_id": "DINING_RESERVATION",
+        "urls": [
+          {
+            "id": 8,
+            "value": "https://www.example.com/dining_reservation1",
+            "is_preferred": true
+          },
+          {
+            "id": 9,
+            "value": "https://www.example.com/dining_reservation2",
+            "is_preferred": false
+          }
+        ]
+      },
+      {
+        "gmb_id": "APPOINTMENT",
+        "urls": [
+          {
+            "value": "https://www.example.com/appointment1",
+            "is_preferred": true
+          },
+          {
+            "id": 11,
+            "value": "https://www.example.com/appointment2",
+            "is_preferred": false
+          }
+        ]
+      },
+      {
+        "gmb_id": "FOOD_ORDERING",
+        "urls": [
+          {
+            "value": "https://www.example.com/food_ordering1",
+            "is_preferred": true
+          },
+          {
+            "id": 13,
+            "value": "https://www.example.com/food_ordering2",
+            "is_preferred": false
+          }
+        ]
+      },
+      {
+        "gmb_id": "FOOD_DELIVERY",
+        "urls": [
+          {
+            "id": 14,
+            "value": "https://www.example.com/food_delivery1",
+            "is_preferred": true
+          },
+          {
+            "value": "https://www.example.com/food_delivery2",
+            "is_preferred": false
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/business/exemple/place_action_links",
+    "query": {},
+    "body_json": {
+      "place_action_links": [
+        {
+          "gmb_id": "SHOP_ONLINE",
+          "urls": [
+            {
+              "value": "https://www.example.com/shop_online",
+              "is_preferred": true
+            },
+            {
+              "id": 2,
+              "value": "https://www.example.com/shop_online2",
+              "is_preferred": false
+            }
+          ]
+        },
+        {
+          "gmb_id": "FOOD_TAKEOUT",
+          "urls": [
+            {
+              "id": 3,
+              "value": "https://www.example.com/food_takeout1",
+              "is_preferred": false
+            },
+            {
+              "id": 4,
+              "value": "https://www.example.com/food_takeout2",
+              "is_preferred": false
+            },
+            {
+              "value": "https://www.example.com/food_takeout3",
+              "is_preferred": false
+            }
+          ]
+        },
+        {
+          "gmb_id": "ONLINE_APPOINTMENT",
+          "urls": [
+            {
+              "value": "https://www.example.com/online_appointment",
+              "is_preferred": true
+            },
+            {
+              "id": 7,
+              "value": "https://www.example.com/online_appointment2",
+              "is_preferred": false
+            }
+          ]
+        },
+        {
+          "gmb_id": "DINING_RESERVATION",
+          "urls": [
+            {
+              "id": 8,
+              "value": "https://www.example.com/dining_reservation1",
+              "is_preferred": true
+            },
+            {
+              "id": 9,
+              "value": "https://www.example.com/dining_reservation2",
+              "is_preferred": false
+            }
+          ]
+        },
+        {
+          "gmb_id": "APPOINTMENT",
+          "urls": [
+            {
+              "value": "https://www.example.com/appointment1",
+              "is_preferred": true
+            },
+            {
+              "id": 11,
+              "value": "https://www.example.com/appointment2",
+              "is_preferred": false
+            }
+          ]
+        },
+        {
+          "gmb_id": "FOOD_ORDERING",
+          "urls": [
+            {
+              "value": "https://www.example.com/food_ordering1",
+              "is_preferred": true
+            },
+            {
+              "id": 13,
+              "value": "https://www.example.com/food_ordering2",
+              "is_preferred": false
+            }
+          ]
+        },
+        {
+          "gmb_id": "FOOD_DELIVERY",
+          "urls": [
+            {
+              "id": 14,
+              "value": "https://www.example.com/food_delivery1",
+              "is_preferred": true
+            },
+            {
+              "value": "https://www.example.com/food_delivery2",
+              "is_preferred": false
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success"
+    }
+  },
+  "output": {
+    "status": "success"
+  }
+}

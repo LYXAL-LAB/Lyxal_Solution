@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/custom_role",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "max_page": 10,
+      "count": 1000,
+      "custom_roles": [
+        {
+          "name": "This is My Custom Role",
+          "api_id": "this_is_my_custom_role",
+          "description": "It has a custom permission configuration!",
+          "org_id": 42,
+          "is_builtin": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "custom_role": [
+      {
+        "name": "This is My Custom Role",
+        "api_id": "this_is_my_custom_role",
+        "description": "It has a custom permission configuration!",
+        "org_id": 42,
+        "is_builtin": false
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

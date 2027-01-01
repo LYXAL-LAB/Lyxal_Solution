@@ -1,0 +1,2118 @@
+{
+  "operations": [
+    {
+      "id": "review_reply_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier une réponse à un avis",
+        "en": "Post a reply to a review"
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reply_template_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "reply_suggestion": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reply_suggestion_id": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "reply_suggestion_modified": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "comments"
+        ],
+        "body": {
+          "json": {
+            "review_id": "input.review_id",
+            "parent_id": "input.parent_id",
+            "content": "input.content",
+            "reply_template_id": "input.reply_template_id",
+            "reply_suggestion": "input.reply_suggestion"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_reply_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une réponse publiée à un avis",
+        "en": "Modify a reply to a review"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "comments",
+          "input.comment_id"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_reply_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une réponse à un avis",
+        "en": "Delete the given reply to a review"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "comments",
+          "input.comment_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_partner_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les plateformes d'avis",
+        "en": "List review partners"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "review-partners"
+        ]
+      },
+      "output": {
+        "pointer": "/partners",
+        "key": "review_partners"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_metric_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures des avis",
+        "en": "Get Review metrics"
+      },
+      "input": {
+        "fields": {
+          "metrics": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:average_rating|rating_distribution|reviews_count|reply_time|reply_means|average_rating_distribution|rank)(?:,(?:average_rating|rating_distribution|reviews_count|reply_time|reply_means|average_rating_distribution|rank))*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "dimensions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:day|week|month|year|business|group|user|tag)(?:,(?:day|week|month|year|business|group|user|tag))*$"
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "business_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "business_notin": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "groups": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "update_date_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "update_date_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "review_analytics",
+          "metrics"
+        ],
+        "query": {
+          "metrics": "input.metrics",
+          "dimensions": "input.dimensions",
+          "order_by": "input.order_by",
+          "business__in": "input.business_in",
+          "business__notin": "input.business_notin",
+          "groups": "input.groups",
+          "tags": "input.tags",
+          "update_date__gte": "input.update_date_gte",
+          "update_date__lte": "input.update_date_lte",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "metrics"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_invitation_sender_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le nom d'expéditeur des demandes d'avis",
+        "en": "The expeditor name of a business"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "review_booster",
+          "expeditor"
+        ],
+        "query": {
+          "business_id": "input.business_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_invitation_sender_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Choisir le nom d'expéditeur des demandes d'avis",
+        "en": "Set the expeditor name of a business"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expeditor_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "review_booster",
+          "expeditor"
+        ],
+        "body": {
+          "json": {
+            "business_id": "input.business_id",
+            "expeditor_name": "input.expeditor_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_invitation_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'une demande d'avis",
+        "en": "The status of a review invitation"
+      },
+      "input": {
+        "fields": {
+          "invitation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "review_booster",
+          "invitation_status"
+        ],
+        "query": {
+          "invitation_id": "input.invitation_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_invitation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes d'avis envoyées",
+        "en": "Search for an invitation matching a set of criteria"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "review_booster",
+          "search-invitation"
+        ],
+        "query": {
+          "business_id": "input.business_id",
+          "target_phone": "input.target_phone",
+          "after": "input.after"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_invitation_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une demande d'avis par SMS",
+        "en": "Send a review invitation"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ],
+            "required": true
+          },
+          "target_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "invite_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "True",
+                    "False"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "review_booster",
+          "send_invitation"
+        ],
+        "body": {
+          "json": {
+            "business_id": "input.business_id",
+            "target_phone": "input.target_phone",
+            "target_name": "input.target_name",
+            "template_id": "input.template_id",
+            "invite_content": "input.invite_content",
+            "force": "input.force"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_invitation_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le modèle des demandes d'avis",
+        "en": "Template for a user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "review_booster",
+          "template"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_invitation_template_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le modèle des demandes d'avis",
+        "en": "Update the template of a user"
+      },
+      "input": {
+        "fields": {
+          "template": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "review_booster",
+          "template"
+        ],
+        "body": {
+          "json": {
+            "template": "input.template"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis",
+        "en": "Search for reviews"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "default": "1"
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "business_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "business_notin": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "content_isnull": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "gmb_rating_in": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          1,
+                          2,
+                          3,
+                          4,
+                          5
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "keywords": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "partner_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "recommended_in": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          true,
+                          false
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "split_translation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "state_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "treated",
+                          "not_treated",
+                          "deleted"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "state_notin": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "treated",
+                          "not_treated",
+                          "deleted"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "tag_label_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "tripadvisor_rating_in": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          1,
+                          2,
+                          3,
+                          4,
+                          5
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "update_date_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "update_date_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "with_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_media_links": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "without_tag": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reviews"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "per_page": "input.per_page",
+          "business__in": "input.business_in",
+          "business__notin": "input.business_notin",
+          "content__isnull": "input.content_isnull",
+          "gmb_rating__in": "input.gmb_rating_in",
+          "keywords": "input.keywords",
+          "partner__in": "input.partner_in",
+          "recommended__in": "input.recommended_in",
+          "split_translation": "input.split_translation",
+          "state__in": "input.state_in",
+          "state__notin": "input.state_notin",
+          "tag_label__in": "input.tag_label_in",
+          "tripadvisor_rating__in": "input.tripadvisor_rating_in",
+          "update_date__gte": "input.update_date_gte",
+          "update_date__lte": "input.update_date_lte",
+          "with_count": "input.with_count",
+          "with_media_links": "input.with_media_links",
+          "without_tag": "input.without_tag"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/reviews",
+        "key": "reviews"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_push",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un avis d'une plateforme personnalisée",
+        "en": "Create and update a review from a custom partner"
+      },
+      "input": {
+        "fields": {
+          "partner_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "rating": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 5
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "author": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "display_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "is_anonymous": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "profile_photo_url": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "update_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "link": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reply": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reviews"
+        ],
+        "body": {
+          "json": {
+            "partner_slug": "input.partner_slug",
+            "external_id": "input.external_id",
+            "business_id": "input.business_id",
+            "rating": "input.rating",
+            "content": "input.content",
+            "author": "input.author",
+            "date": "input.date",
+            "update_date": "input.update_date",
+            "link": "input.link",
+            "reply": "input.reply"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les avis",
+        "en": "Count reviews"
+      },
+      "input": {
+        "fields": {
+          "business_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "business_notin": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "content_isnull": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "partner_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "gmb_rating_in": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          1,
+                          2,
+                          3,
+                          4,
+                          5
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "tripadvisor_rating_in": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          1,
+                          2,
+                          3,
+                          4,
+                          5
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "recommended_in": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          true,
+                          false
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "update_date_gte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "update_date_lte": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "treated",
+                          "not_treated",
+                          "deleted"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "state_notin": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "treated",
+                          "not_treated",
+                          "deleted"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "tag_label_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "without_tag": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "keywords": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reviews",
+          "count"
+        ],
+        "query": {
+          "business__in": "input.business_in",
+          "business__notin": "input.business_notin",
+          "content__isnull": "input.content_isnull",
+          "partner__in": "input.partner_in",
+          "gmb_rating__in": "input.gmb_rating_in",
+          "tripadvisor_rating__in": "input.tripadvisor_rating_in",
+          "recommended__in": "input.recommended_in",
+          "update_date__gte": "input.update_date_gte",
+          "update_date__lte": "input.update_date_lte",
+          "state__in": "input.state_in",
+          "state__notin": "input.state_notin",
+          "tag_label__in": "input.tag_label_in",
+          "without_tag": "input.without_tag",
+          "keywords": "input.keywords"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_reply_suggestion_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une proposition de réponse à un avis",
+        "en": "Fetch AI reply suggestion for reviews"
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "index": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reviews",
+          "fetch-suggestion",
+          "input.review_id",
+          "input.index"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un modèle de réponse",
+        "en": "Create a review reply template"
+      },
+      "input": {
+        "fields": {
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "en",
+                    "es",
+                    "it",
+                    "pt-br",
+                    "de",
+                    "ar",
+                    "nl",
+                    "pl",
+                    "cs",
+                    "ca",
+                    "sk",
+                    "pt",
+                    "lv",
+                    "ro",
+                    "bg",
+                    "hu"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "negative": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "neutral": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "positive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "reviews",
+          "template"
+        ],
+        "body": {
+          "json": {
+            "language": "input.language",
+            "negative": "input.negative",
+            "neutral": "input.neutral",
+            "positive": "input.positive",
+            "text": "input.text",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_template_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un modèle de réponse",
+        "en": "Delete a review reply template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reviews",
+          "template",
+          "input.template_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_template_placeholder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs d'un modèle de réponse",
+        "en": "All available placeholders"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reviews",
+          "templates",
+          "placeholders"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de réponse",
+        "en": "Search for review reply templates"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "positive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "neutral": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "negative": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "language_in": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "fr",
+                          "en",
+                          "es",
+                          "it",
+                          "pt-br",
+                          "de",
+                          "ar",
+                          "nl",
+                          "pl",
+                          "cs",
+                          "ca",
+                          "sk",
+                          "pt",
+                          "lv",
+                          "ro",
+                          "bg",
+                          "hu"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "title_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "reviews",
+          "templates",
+          "search"
+        ],
+        "query": {
+          "page": "input.page",
+          "positive": "input.positive",
+          "neutral": "input.neutral",
+          "negative": "input.negative",
+          "language__in": "input.language_in",
+          "title_query": "input.title_query",
+          "text_query": "input.text_query"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/reply_templates"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/reply_templates",
+        "key": "search"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_state_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'état d'un avis",
+        "en": "Update a review"
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "treated",
+                    "not_treated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "reviews",
+          "input.review_id"
+        ],
+        "body": {
+          "json": {
+            "state": "input.state"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un avis d'une plateforme personnalisée",
+        "en": "Delete a review from a custom partner"
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "reviews",
+          "input.review_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_changes",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis nouveaux ou modifiés",
+        "en": "List new or updated reviews"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 20
+    }
+  ]
+}

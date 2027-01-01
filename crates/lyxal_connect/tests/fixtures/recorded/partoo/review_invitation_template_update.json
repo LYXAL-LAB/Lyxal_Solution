@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "template": "Hello ${client_name}, please leave a review ${url}"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/review_booster/template",
+    "query": {},
+    "body_json": {
+      "template": "Hello ${client_name}, please leave a review ${url}"
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success"
+    }
+  },
+  "output": {
+    "status": "success"
+  }
+}

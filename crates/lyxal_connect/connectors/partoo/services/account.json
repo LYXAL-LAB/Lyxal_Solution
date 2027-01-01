@@ -1,0 +1,2315 @@
+{
+  "operations": [
+    {
+      "id": "business_plan_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formules d'un établissement",
+        "en": "Get Business's plans"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "business",
+          "input.business_id",
+          "plans"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_plan_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer les formules d'un établissement",
+        "en": "Update business's plans"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "plans": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "presence_management",
+                                      "review_management",
+                                      "posts",
+                                      "messages",
+                                      "review_booster",
+                                      "feedback_management",
+                                      "competitive_benchmark"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "expiration_date": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ]
+                            },
+                            "enabled": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "business",
+          "input.business_id",
+          "plans"
+        ],
+        "body": {
+          "json": {
+            "plans": "input.plans"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_role_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rôles personnalisés",
+        "en": "List Custom Roles"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "only_available_roles": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_role"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "org_id": "input.org_id",
+          "only_available_roles": "input.only_available_roles"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "items": "/custom_roles",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/custom_roles",
+        "key": "custom_role"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_role_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un rôle personnalisé",
+        "en": "Create Custom Role"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^,;\\/\\\\|<>]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "api_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^,;\\/\\\\|<>]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^,;\\/\\\\|<>]{1,200}$"
+                }
+              }
+            ]
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_role"
+        ],
+        "query": {
+          "org_id": "input.org_id"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "api_id": "input.api_id",
+            "description": "input.description",
+            "permissions": "input.permissions",
+            "org_id": "input.body_org_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_role_duplicate",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier un rôle personnalisé",
+        "en": "Duplicate Custom Role"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_role",
+          "duplicate"
+        ],
+        "query": {
+          "org_id": "input.org_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_role_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un rôle personnalisé",
+        "en": "Get Custom Role"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "custom_role_api_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_role",
+          "input.custom_role_api_id"
+        ],
+        "query": {
+          "org_id": "input.org_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_role_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un rôle personnalisé",
+        "en": "Update Custom Role"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "custom_role_api_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^,;\\/\\\\|<>]{1,100}$"
+                }
+              }
+            ]
+          },
+          "api_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^,;\\/\\\\|<>]{1,100}$"
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^,;\\/\\\\|<>]{1,200}$"
+                }
+              }
+            ]
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "body_org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_role",
+          "input.custom_role_api_id"
+        ],
+        "query": {
+          "org_id": "input.org_id"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "api_id": "input.api_id",
+            "description": "input.description",
+            "permissions": "input.permissions",
+            "org_id": "input.body_org_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "custom_role_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un rôle personnalisé",
+        "en": "Delete Custom Role"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "custom_role_api_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "custom_role",
+          "input.custom_role_api_id"
+        ],
+        "query": {
+          "org_id": "input.org_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "org_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une organisation",
+        "en": "Create organization"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "alias": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_businesses": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "org"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "alias": "input.alias",
+            "max_businesses": "input.max_businesses"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "org_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les organisations",
+        "en": "Search for organizations"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "alias": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "has_feature": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "diffusion",
+                    "feedback_management",
+                    "messages",
+                    "posts",
+                    "review_invite",
+                    "review_management"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "org",
+          "search"
+        ],
+        "query": {
+          "org_id": "input.org_id",
+          "query": "input.query",
+          "alias": "input.alias",
+          "has_feature": "input.has_feature",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "items": "/orgs",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/orgs",
+        "key": "search"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "org_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une organisation",
+        "en": "Organization information"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "org",
+          "input.org_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "org_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une organisation",
+        "en": "Update organization"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "alias": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_businesses": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "org",
+          "input.org_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "alias": "input.alias",
+            "max_businesses": "input.max_businesses"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "org_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une organisation",
+        "en": "Delete organization"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "org",
+          "input.org_id"
+        ],
+        "query": {
+          "force": "input.force"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "org_plan_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formules d'une organisation",
+        "en": "Get Organization's plans"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "org",
+          "input.org_id",
+          "plans"
+        ]
+      },
+      "output": {
+        "pointer": "/plans",
+        "key": "plans"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "org_plan_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer les formules d'une organisation",
+        "en": "Update organization's plans"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "plans": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "presence_management",
+                                      "review_management",
+                                      "posts",
+                                      "messages",
+                                      "review_booster",
+                                      "bulk_modification",
+                                      "feedback_management",
+                                      "competitive_benchmark",
+                                      "messages_channel_sms",
+                                      "booking_links",
+                                      "webhooks"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "expiration_date": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "org",
+          "input.org_id",
+          "plans"
+        ],
+        "body": {
+          "json": {
+            "plans": "input.plans"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "org_custom_role_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état du passage aux rôles personnalisés",
+        "en": "Get Custom Roles switch status"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "org",
+          "input.org_id",
+          "switch_to_custom_roles"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "org_custom_role_switch",
+      "effect": "write",
+      "labels": {
+        "fr": "Passer l'organisation aux rôles personnalisés",
+        "en": "Switch to Custom Roles"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "switch_to_custom_roles": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "org",
+          "input.org_id",
+          "switch_to_custom_roles"
+        ],
+        "body": {
+          "json": {
+            "switch_to_custom_roles": "input.switch_to_custom_roles"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "permission_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les permissions",
+        "en": "Get Permissions"
+      },
+      "input": {
+        "fields": {
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "permissions"
+        ],
+        "query": {
+          "org_id": "input.org_id"
+        }
+      },
+      "output": {
+        "pointer": "/sections",
+        "key": "permissions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un utilisateur",
+        "en": "Create user"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "accesses": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "array_integers"
+                    },
+                    {
+                      "rule": "array_length",
+                      "options": {
+                        "max_length": 1000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "business_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ORG_ADMIN",
+                    "ORG_MANAGER",
+                    "GROUP_MANAGER",
+                    "BUSINESS_MANAGER",
+                    "PUBLISHER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sidebar_pages": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "bulk_modification",
+                          "diffusion",
+                          "feedback_management",
+                          "messages",
+                          "posts",
+                          "presence_analytics",
+                          "review_analytics",
+                          "review_invite",
+                          "review_management"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "send_invitation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "invited"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "en",
+                    "es",
+                    "it",
+                    "pt-br",
+                    "de",
+                    "ar",
+                    "nl",
+                    "pl",
+                    "cs",
+                    "ca",
+                    "sk",
+                    "pt",
+                    "lv",
+                    "ro",
+                    "bg",
+                    "hu"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sso_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "user"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "org_id": "input.org_id",
+            "accesses": "input.accesses",
+            "business_ids": "input.business_ids",
+            "role": "input.role",
+            "custom_role": "input.custom_role",
+            "sidebar_pages": "input.sidebar_pages",
+            "send_invitation": "input.send_invitation",
+            "status": "input.status",
+            "lang": "input.lang",
+            "sso_only": "input.sso_only"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_me_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'utilisateur de la clé d'API",
+        "en": "My user"
+      },
+      "input": {
+        "fields": {
+          "display_business_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "org_id_custom_fields_permissions": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "me"
+        ],
+        "query": {
+          "display_business_ids": "input.display_business_ids",
+          "org_id_custom_fields_permissions": "input.org_id_custom_fields_permissions"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs",
+        "en": "Search for users"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "invited"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_assigned_businesses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_not_permission": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "has_permission": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PROVIDER",
+                    "ORG_ADMIN",
+                    "ORG_MANAGER",
+                    "GROUP_MANAGER",
+                    "BUSINESS_MANAGER",
+                    "PUBLISHER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "display_business_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "first_name",
+                    "group_id",
+                    "id",
+                    "last_activity_date",
+                    "last_name",
+                    "org_id",
+                    "role",
+                    "status",
+                    "-email",
+                    "-first_name",
+                    "-group_id",
+                    "-id",
+                    "-last_activity_date",
+                    "-last_name",
+                    "-org_id",
+                    "-role",
+                    "-status"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "search"
+        ],
+        "query": {
+          "email": "input.email",
+          "org_id": "input.org_id",
+          "query": "input.query",
+          "status": "input.status",
+          "disabled": "input.disabled",
+          "has_assigned_businesses": "input.has_assigned_businesses",
+          "has_not_permission": "input.has_not_permission",
+          "has_permission": "input.has_permission",
+          "last_name": "input.last_name",
+          "role": "input.role",
+          "display_business_ids": "input.display_business_ids",
+          "business_id": "input.business_id",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order_by": "input.order_by"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "items": "/users",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/users",
+        "key": "search"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "User information"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "display_business_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "input.user_id"
+        ],
+        "query": {
+          "display_business_ids": "input.display_business_ids"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un utilisateur",
+        "en": "Update user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "org_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "accesses": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "array_integers"
+                    },
+                    {
+                      "rule": "array_length",
+                      "options": {
+                        "max_length": 1000
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "business_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ORG_ADMIN",
+                    "ORG_MANAGER",
+                    "GROUP_MANAGER",
+                    "BUSINESS_MANAGER",
+                    "PUBLISHER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sidebar_pages": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "bulk_modification",
+                          "diffusion",
+                          "feedback_management",
+                          "messages",
+                          "posts",
+                          "presence_analytics",
+                          "review_analytics",
+                          "review_invite",
+                          "review_management"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "invited"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "en",
+                    "es",
+                    "it",
+                    "pt-br",
+                    "de",
+                    "ar",
+                    "nl",
+                    "pl",
+                    "cs",
+                    "ca",
+                    "sk",
+                    "pt",
+                    "lv",
+                    "ro",
+                    "bg",
+                    "hu"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sso_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "receive_reviews_email_notifications": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "user",
+          "input.user_id"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "org_id": "input.org_id",
+            "accesses": "input.accesses",
+            "business_ids": "input.business_ids",
+            "role": "input.role",
+            "custom_role": "input.custom_role",
+            "sidebar_pages": "input.sidebar_pages",
+            "status": "input.status",
+            "disabled": "input.disabled",
+            "lang": "input.lang",
+            "sso_only": "input.sso_only",
+            "receive_reviews_email_notifications": "input.receive_reviews_email_notifications"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un utilisateur",
+        "en": "Delete user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "user",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_business_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les établissements d'un utilisateur",
+        "en": "User businesses"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "input.user_id",
+          "businesses"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "items": "/businesses",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/businesses",
+        "key": "businesses"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_invite",
+      "effect": "write",
+      "labels": {
+        "fr": "Inviter un utilisateur",
+        "en": "Invite user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "user",
+          "input.user_id",
+          "invite"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_preference_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les préférences d'un utilisateur",
+        "en": "User preferences"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "input.user_id",
+          "preferences"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_preference_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les préférences d'un utilisateur",
+        "en": "Set user preferences"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reports": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "review_management_daily": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "review_management_weekly": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "review_management_monthly": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "daily_review_preferences": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "partners": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "facebook",
+                                                  "google_my_business",
+                                                  "tripadvisor"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "review_type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum_any",
+                                        "options": {
+                                          "allowed_values": [
+                                            1,
+                                            2,
+                                            3
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "receive_negative_reviews_email_notifications": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "user",
+          "input.user_id",
+          "preferences"
+        ],
+        "body": {
+          "json": {
+            "reports": "input.reports",
+            "receive_negative_reviews_email_notifications": "input.receive_negative_reviews_email_notifications"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

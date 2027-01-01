@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "review_id": 34,
+    "parent_id": 1234,
+    "content": "Merci ❤️",
+    "reply_template_id": 5678
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/comments",
+    "query": {},
+    "body_json": {
+      "review_id": 34,
+      "parent_id": 1234,
+      "content": "Merci ❤️",
+      "reply_template_id": 5678
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

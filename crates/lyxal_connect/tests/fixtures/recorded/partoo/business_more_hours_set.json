@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "business_id": "exemple",
+    "more_hours": [
+      {
+        "gmb_id": "KITCHEN",
+        "value": {
+          "monday": [],
+          "tuesday": [],
+          "wednesday": [],
+          "thursday": [],
+          "friday": [],
+          "saturday": [
+            "08:00-15:00",
+            "18:00-23:00"
+          ],
+          "sunday": [
+            "08:00-15:00",
+            "18:00-23:00"
+          ]
+        }
+      },
+      {
+        "gmb_id": "BRUNCH",
+        "value": null
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/business/exemple/more_hours",
+    "query": {},
+    "body_json": {
+      "more_hours": [
+        {
+          "gmb_id": "KITCHEN",
+          "value": {
+            "monday": [],
+            "tuesday": [],
+            "wednesday": [],
+            "thursday": [],
+            "friday": [],
+            "saturday": [
+              "08:00-15:00",
+              "18:00-23:00"
+            ],
+            "sunday": [
+              "08:00-15:00",
+              "18:00-23:00"
+            ]
+          }
+        },
+        {
+          "gmb_id": "BRUNCH",
+          "value": null
+        }
+      ]
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "id": "545f7bf982efa41a496379d2"
+    }
+  },
+  "output": {
+    "status": "success",
+    "id": "545f7bf982efa41a496379d2"
+  }
+}

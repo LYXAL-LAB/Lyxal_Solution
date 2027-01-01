@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "last_message_date_gte": "2023-01-01T00:00:00Z",
+    "last_message_date_lte": "2023-01-31T23:59:59Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/conversations",
+    "query": {
+      "last_message_date__gte": "2023-01-01T00:00:00Z",
+      "last_message_date__lte": "2023-01-31T23:59:59Z"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "google_location_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/verifications/google-locations/exemple/options",
+    "query": {},
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "options": [
+        {
+          "method": "PHONE_CALL",
+          "phone_number": "+33100000000",
+          "email": "camille@exemple.test",
+          "full_name": "John Doe",
+          "full_address": "190 Rue Championnet, 75018 Paris",
+          "expected_delivery_days": 2,
+          "status": "AVAILABLE"
+        }
+      ],
+      "message": "listing_verified"
+    }
+  },
+  "output": {
+    "status": "success",
+    "options": [
+      {
+        "method": "PHONE_CALL",
+        "phone_number": "+33100000000",
+        "email": "camille@exemple.test",
+        "full_name": "John Doe",
+        "full_address": "190 Rue Championnet, 75018 Paris",
+        "expected_delivery_days": 2,
+        "status": "AVAILABLE"
+      }
+    ],
+    "message": "listing_verified"
+  }
+}

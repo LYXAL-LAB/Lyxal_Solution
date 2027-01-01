@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "cursor": "2026-12-30T09:00:00Z"
+  },
+  "page": {
+    "cursor": "c2",
+    "top": "2026-12-30T10:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/reviews",
+    "query": {
+      "cursor": "c2",
+      "per_page": "100",
+      "with_count": "false",
+      "update_date__gte": "2026-12-28T09:00:00"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reviews": [
+        {
+          "id": 2,
+          "business_id": "5409c35a97bbc544d8e26737",
+          "partner": "google_my_business",
+          "rating": 4,
+          "content": "Très bon accueil",
+          "state": "not_treated",
+          "link": "https://exemple.test/avis",
+          "date": "2026-11-01T09:00:00Z",
+          "update_date": "2026-12-30T09:30:00Z"
+        }
+      ],
+      "next_cursor": null
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "2|2026-12-30T09:30:00Z",
+        "at": "2026-12-30T09:30:00Z",
+        "type": "review.updated",
+        "data": {
+          "review_id": 2,
+          "business_id": "5409c35a97bbc544d8e26737",
+          "partner": "google_my_business",
+          "rating": 4,
+          "content": "Très bon accueil",
+          "state": "not_treated",
+          "link": "https://exemple.test/avis",
+          "created_at": "2026-11-01T09:00:00Z",
+          "updated_at": "2026-12-30T09:30:00Z"
+        }
+      }
+    ],
+    "cursor": "2026-12-30T10:00:00Z"
+  }
+}
