@@ -68,7 +68,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_shippo_v0_transaction_changes_request($
 DEFINE FUNCTION OVERWRITE fn::connect_op_shippo_v0_transaction_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_shippo_v0_error($p); };
     LET $rows = $p.response.body.results;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_string($r.object_id) AND type::is_string($r.status) AND fn::validation_regex($r.object_created, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$").valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_string($r.object_id) AND type::is_string($r.status) AND type::is_string($r.object_created) AND fn::validation_iso8601($r.object_created, true).value = $r.object_created AND string::ends_with($r.object_created, "Z")) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $known = $p.page.top ?? $p.input.cursor;

@@ -183,9 +183,12 @@ fn body_value(
     format: ResponseFormat,
 ) -> ConnectResult<Option<Value>> {
     // Plusieurs parties : lues de la même façon quel que soit le statut, pour que le code d'un refus
-    // rendu dans une partie JSON soit lu ; un refus illisible garde son statut
+    // rendu dans une partie JSON soit lu ; un refus illisible garde son statut. Document JSON seul
+    // dans un succès : le fournisseur peut y rendre un refus, lu plus bas et jugé par l'opération
+    // (sans ses parties, jamais un succès pour une opération déclarée)
+    let is_json = announced_type.to_ascii_lowercase().contains("json");
     if format == ResponseFormat::Multipart
-        && (success || crate::multipart::announced(announced_type))
+        && (crate::multipart::announced(announced_type) || (success && !is_json))
     {
         return match crate::multipart::read(bytes, announced_type) {
             Ok(mut parts) => {
@@ -223,19 +226,19 @@ fn body_value(
     }
     match format {
         ResponseFormat::Json if document.trim_ascii().is_empty() => Ok(None),
-        ResponseFormat::Json => serde_json::from_slice(document).map(Some).map_err(|_| {
-            ConnectError::refused(
-                RESPONSE_INVALID,
-                "réponse qui n'est pas du JSON (page de maintenance, texte)",
-            )
-        }),
+        ResponseFormat::Json | ResponseFormat::Multipart => {
+            serde_json::from_slice(document).map(Some).map_err(|_| {
+                ConnectError::refused(
+                    RESPONSE_INVALID,
+                    "réponse qui n'est pas du JSON (page de maintenance, texte)",
+                )
+            })
+        }
         ResponseFormat::Text if is_page(document) => Err(html_refused()),
         ResponseFormat::Text => Ok(Some(text_or_binary(bytes, content_type))),
         ResponseFormat::Binary => Ok(Some(binary(bytes, content_type))),
         ResponseFormat::Any if is_html(document, content_type) => Err(html_refused()),
-        ResponseFormat::Any | ResponseFormat::Raw | ResponseFormat::Multipart => {
-            Ok(Some(by_type(document, content_type)))
-        }
+        ResponseFormat::Any | ResponseFormat::Raw => Ok(Some(by_type(document, content_type))),
     }
 }
 
@@ -344,16 +347,21 @@ mod tests {
             assert_eq!(body["infos"], json!({ "id": "30000" }), "{status}");
             assert_eq!(body["label"]["content_base64"], "JVBERg==");
         }
-        // Refus en JSON simple lu ; refus illisible : le statut suffit
-        assert_eq!(
-            read(400, "application/json", b"{\"id\":1,\"cle\":2}").ok(),
-            Some(Some(json!({ "id": 1 })))
-        );
+        // JSON simple lu à tout statut (un refus peut être rendu dans un 200) ; refus illisible : le
+        // statut suffit
+        for status in [200, 400] {
+            assert_eq!(
+                read(status, "application/json", b"{\"id\":1,\"cle\":2}").ok(),
+                Some(Some(json!({ "id": 1 })))
+            );
+        }
         assert_eq!(read(500, KIND, &PARTS[..40]).ok(), Some(None));
         assert_eq!(read(503, "text/html", PAGE).ok(), Some(None));
         for (kind, body) in [
             (KIND, &PARTS[..PARTS.len() - 6]),
-            ("application/json", b"{}".as_slice()),
+            ("application/json", b"{".as_slice()),
+            ("application/json", b""),
+            ("text/plain", b"{}"),
             ("text/html", PAGE),
             (KIND, b""),
         ] {

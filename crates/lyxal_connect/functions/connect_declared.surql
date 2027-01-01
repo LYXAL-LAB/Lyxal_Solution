@@ -412,6 +412,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
     LET $language = $p.language ?? "fr";
     LET $failure = fn::connect_declared_failure($op.errors ?? { style: "http_status" }, $p.response);
     IF $failure IS NOT NONE { RETURN fn::error_result($failure.code, $language, $failure.details); };
+    -- Plusieurs parties attendues : un document JSON seul n'est lu que pour son refus
+    IF $op.output.format = "multipart" AND $p.response.status != 204 AND !string::starts_with(string::lowercase($p.response.headers["content-type"] ?? ""), "multipart/") {
+        RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status });
+    };
     LET $pointer = $op.output.pointer ?? "";
     LET $found = fn::connect_declared_pointer($p.response.body, $pointer);
     -- Liste vide que le service omet de sa réponse (empty : forme JSON de protobuf, Google)

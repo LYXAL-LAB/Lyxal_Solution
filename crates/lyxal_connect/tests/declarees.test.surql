@@ -519,6 +519,18 @@ RETURN (SELECT * FROM connect_operation) == [] AND (SELECT * FROM connect_packag
         AND $read($located, { status: 200, headers: {}, body: { id: "a" } }) == { id: "a" };
 };
 
+-- test: plusieurs parties attendues : document JSON seul d'un succès lu pour son refus, jamais un succès (lot P11)
+-- en tant que: runner
+{
+    LET $op = { output: { format: "multipart" }, errors: { style: "success_code", code: "/code", success: "0" } };
+    LET $read = |$type: any, $code: string| fn::connect_declared_response($op, { response: { status: 200, headers: { "content-type": $type }, body: { code: $code } }, input: {}, language: "fr" });
+    LET $refused = ($read("application/json", "30204")).error;
+    RETURN $refused.code = "CONNECT_REMOTE_REJECTED" AND $refused.details.provider_code = "30204"
+        AND ($read("application/json", "0")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(NONE, "0")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("Multipart/Mixed; boundary=b", "0")).ok;
+};
+
 -- test: refus partiel d'une écriture par lot rendu dans un 2xx : CONNECT_REMOTE_REJECTED (lot F6)
 -- en tant que: runner
 {

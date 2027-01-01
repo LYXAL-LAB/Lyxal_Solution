@@ -73,7 +73,7 @@
         AND $end.data.output.cursor = "2026-01-03T00:00:00.000Z"
         AND $quiet.data.output == { items: [], cursor: "2026-01-02T00:00:00.000Z" }
         AND !string::contains(<string> $page.data.output, "Camille")
-        AND ($read($from, NONE, { total: 1, orders: [$row("1", "hier")] })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND array::all(["hier", "2026-13-01T00:00:00Z", " 2026-01-02T00:00:00Z", "2026-01-02T00:00:00+01:00"], |$on| ($read($from, NONE, { total: 1, orders: [$row("1", $on)] })).error.code = "CONNECT_RESPONSE_INVALID")
         AND ($read($from, NONE, {})).error.code = "CONNECT_RESPONSE_INVALID";
 };
 

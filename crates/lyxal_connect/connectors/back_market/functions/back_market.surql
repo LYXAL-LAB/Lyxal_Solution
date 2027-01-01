@@ -20,7 +20,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_back_market_v0_error($p: object) -> obj
 DEFINE FUNCTION OVERWRITE fn::connect_op_back_market_v0_date($text: any) -> option<datetime> {
     IF !type::is_string($text) OR !fn::validation_regex($text, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})?$").valid { RETURN NONE; };
     LET $zoned = fn::validation_regex($text, "(Z|[+-][0-9]{2}:[0-9]{2})$").valid;
-    RETURN <datetime> (IF $zoned { $text } ELSE { $text + "Z" });
+    LET $date = fn::validation_iso8601(IF $zoned { $text } ELSE { $text + "Z" }, true);
+    RETURN IF $date.valid { <datetime> $date.value } ELSE { NONE };
 } COMMENT "Back Market : date d'une commande, en temps universel quand le fuseau manque ; NONE si elle est illisible" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------
