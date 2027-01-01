@@ -427,13 +427,13 @@ struct Done {
 
 impl MailScope {
     /// Lit des envois du compte ; tous s'il n'en est pas demandé, un de plus que ce qu'un `/get`
-    /// peut rendre. Destinataires lus si `whole`.
+    /// peut rendre. Destinataires lus si `whole`. Rend l'état lu avec eux.
     async fn submissions(
         &self,
         ids: Option<&[Id]>,
         whole: bool,
         meter: &mut Meter,
-    ) -> Result<(Vec<EmailSubmission>, Vec<Id>, i64), MethodError> {
+    ) -> Result<(Vec<EmailSubmission>, i64), MethodError> {
         let store = &self.mail.store;
         let account = self.grant.scope().account;
         let all = self.mail.limits.max_objects_in_get + 1;
@@ -484,8 +484,7 @@ impl MailScope {
                 submission(row, recipients)
             })
             .collect::<Result<_, _>>()?;
-        let missing = read.missing.iter().map(submission_key);
-        Ok((found, missing.collect::<Result<_, _>>()?, read.state))
+        Ok((found, read.state))
     }
 
     pub(super) async fn submission_get(
@@ -501,16 +500,19 @@ impl MailScope {
             .iter()
             .any(|name| matches!(*name, "envelope" | "deliveryStatus"));
         let ids = get.ids.as_deref();
-        let (found, not_found, at) = if ids.is_some_and(<[Id]>::is_empty) {
+        let (found, at) = if ids.is_some_and(<[Id]>::is_empty) {
             let states = self.mail.store.jmap_states(self.grant.scope()).await;
             let at = states.map_err(method_error)?.submission;
-            (Vec::new(), Vec::new(), at)
+            (Vec::new(), at)
         } else {
             self.submissions(ids, whole, meter).await?
         };
         if found.len() > self.mail.limits.max_objects_in_get {
             return Err(MethodErrorKind::RequestTooLarge.into());
         }
+        let known: HashSet<&Id> = found.iter().map(|one| &one.id).collect();
+        let mut not_found = get.ids.clone().unwrap_or_default();
+        not_found.retain(|id| !known.contains(id));
         json_of(&GetResponse {
             account_id: Some(self.id.clone()),
             state: Some(state::write(SyncPoint::at(at))),
@@ -726,7 +728,7 @@ impl MailScope {
             HashMap::new()
         } else {
             let whole = !update.is_empty();
-            let (found, _, _) = self.submissions(Some(&asked), whole, call.meter).await?;
+            let (found, _) = self.submissions(Some(&asked), whole, call.meter).await?;
             found.into_iter().map(|one| (one.id.clone(), one)).collect()
         };
         let find = |reference: &IdRef, call: &Call<'_>| {
@@ -831,7 +833,7 @@ impl MailScope {
             return;
         }
         let found = match self.submissions(Some(&ids), true, meter).await {
-            Ok((found, _, _)) => found,
+            Ok((found, _)) => found,
             Err(error) => {
                 tracing::warn!(
                     kind = error.kind.as_str(),
