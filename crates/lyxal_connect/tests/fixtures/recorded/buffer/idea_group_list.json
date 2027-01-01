@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query IdeaGroups($input: IdeaGroupsInput!) {\n  ideaGroups(input: $input) {\n    id\n    isLocked\n    name\n  }\n}",
+      "variables": {
+        "input": {
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "IdeaGroups"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "ideaGroups": [
+          {
+            "id": "id-1",
+            "isLocked": false,
+            "name": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "idea_groups": [
+      {
+        "id": "id-1",
+        "isLocked": false,
+        "name": "exemple"
+      }
+    ]
+  }
+}

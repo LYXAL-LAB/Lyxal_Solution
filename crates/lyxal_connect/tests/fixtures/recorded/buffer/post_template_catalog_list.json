@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query PostTemplateCatalog($after: String, $first: Int, $input: PostTemplateCatalogInput!) {\n  postTemplateCatalog(after: $after, first: $first, input: $input) {\n    edges { cursor node { id body categories channels description emoji format intent madeFor slug title } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+      "variables": {
+        "first": 50,
+        "input": {
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "PostTemplateCatalog"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "postTemplateCatalog": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "exemple",
+                "body": "exemple",
+                "categories": [
+                  "exemple"
+                ],
+                "channels": [
+                  "exemple"
+                ],
+                "description": "exemple",
+                "emoji": "exemple",
+                "format": "exemple",
+                "intent": "exemple",
+                "madeFor": [
+                  "exemple"
+                ],
+                "slug": "exemple",
+                "title": "exemple"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          },
+          "totalCount": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "post_template_catalog": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "exemple",
+          "body": "exemple",
+          "categories": [
+            "exemple"
+          ],
+          "channels": [
+            "exemple"
+          ],
+          "description": "exemple",
+          "emoji": "exemple",
+          "format": "exemple",
+          "intent": "exemple",
+          "madeFor": [
+            "exemple"
+          ],
+          "slug": "exemple",
+          "title": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

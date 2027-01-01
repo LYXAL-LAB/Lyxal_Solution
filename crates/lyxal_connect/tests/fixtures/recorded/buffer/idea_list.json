@@ -1,0 +1,115 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query Ideas($after: String, $first: Int, $input: IdeasInput!) {\n  ideas(after: $after, first: $first, input: $input) {\n    edges { cursor node { id content { aiAssisted date media { id } services tags { id } text title } groupId organizationId position createdAt updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50,
+        "input": {
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "Ideas"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "ideas": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1",
+                "content": {
+                  "aiAssisted": false,
+                  "date": "2026-01-15T10:00:00Z",
+                  "media": [
+                    {
+                      "id": "id-1"
+                    }
+                  ],
+                  "services": [
+                    "bluesky"
+                  ],
+                  "tags": [
+                    {
+                      "id": "id-1"
+                    }
+                  ],
+                  "text": "exemple",
+                  "title": "exemple"
+                },
+                "groupId": "id-1",
+                "organizationId": "id-1",
+                "position": 1.5,
+                "createdAt": 1,
+                "updatedAt": 1
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "ideas": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "id-1",
+          "content": {
+            "aiAssisted": false,
+            "date": "2026-01-15T10:00:00Z",
+            "media": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "services": [
+              "bluesky"
+            ],
+            "tags": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "text": "exemple",
+            "title": "exemple"
+          },
+          "groupId": "id-1",
+          "organizationId": "id-1",
+          "position": 1.5,
+          "createdAt": 1,
+          "updatedAt": 1
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

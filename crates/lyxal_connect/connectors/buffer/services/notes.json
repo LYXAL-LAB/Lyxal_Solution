@@ -1,0 +1,818 @@
+{
+  "operations": [
+    {
+      "id": "note_create",
+      "effect": "write",
+      "scopes": [
+        "notes:write"
+      ],
+      "labels": {
+        "fr": "Créer une note",
+        "en": "Creates a collaboration Note in a thread"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "annotations": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "content": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "displayValue": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "indices": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_integers"
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer",
+                                                    "options": {
+                                                      "min_value": -2147483648,
+                                                      "max_value": 2147483647
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "serviceEntityId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "text": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "annotation",
+                                                  "bold",
+                                                  "bulletedListItem",
+                                                  "cashtag",
+                                                  "hashtag",
+                                                  "heading",
+                                                  "italic",
+                                                  "mention",
+                                                  "orderedListItem",
+                                                  "strikethrough",
+                                                  "url"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "url": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "contentItemId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "postId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation CreateCollaborationNote($input: CreateCollaborationNoteInput!) {\n  createCollaborationNote(input: $input) {\n    __typename\n    ... on CreateCollaborationNoteSuccess { edge { cursor node { id allowedActions author { id } authorId text createdAt updatedAt } } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CreateCollaborationNote"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/createCollaborationNote/edge",
+        "key": "edge"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/createCollaborationNote",
+          "success": [
+            "CreateCollaborationNoteSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "note_delete",
+      "effect": "write",
+      "scopes": [
+        "notes:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une note",
+        "en": "Deletes a collaboration Note"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "noteId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation DeleteCollaborationNote($input: DeleteCollaborationNoteInput!) {\n  deleteCollaborationNote(input: $input) {\n    __typename\n    ... on DeleteCollaborationNoteSuccess { noteId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DeleteCollaborationNote"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteCollaborationNote/noteId",
+        "key": "note_id"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/deleteCollaborationNote",
+          "success": [
+            "DeleteCollaborationNoteSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "note_update",
+      "effect": "write",
+      "scopes": [
+        "notes:write"
+      ],
+      "labels": {
+        "fr": "Modifier une note",
+        "en": "Updates a collaboration Note"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "annotations": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "content": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "displayValue": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "indices": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_integers"
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer",
+                                                    "options": {
+                                                      "min_value": -2147483648,
+                                                      "max_value": 2147483647
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "serviceEntityId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "text": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "annotation",
+                                                  "bold",
+                                                  "bulletedListItem",
+                                                  "cashtag",
+                                                  "hashtag",
+                                                  "heading",
+                                                  "italic",
+                                                  "mention",
+                                                  "orderedListItem",
+                                                  "strikethrough",
+                                                  "url"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "url": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "noteId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateCollaborationNote($input: UpdateCollaborationNoteInput!) {\n  updateCollaborationNote(input: $input) {\n    __typename\n    ... on UpdateCollaborationNoteSuccess { note { id allowedActions annotations { content displayValue indices serviceEntityId text type url } author { id avatar email isDeleted name urn } authorId text createdAt updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateCollaborationNote"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateCollaborationNote/note",
+        "key": "note"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/updateCollaborationNote",
+          "success": [
+            "UpdateCollaborationNoteSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "note_list",
+      "effect": "read",
+      "scopes": [
+        "notes:read"
+      ],
+      "labels": {
+        "fr": "Lister les notes d'un fil",
+        "en": "The authorized Notes in a thread, in descending creation order"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "subject": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "contentItemId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "postId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query CollaborationNotes($after: String, $first: Int, $input: CollaborationNotesInput!) {\n  collaborationNotes(after: $after, first: $first, input: $input) {\n    edges { cursor node { id allowedActions annotations { content displayValue indices serviceEntityId text type url } author { id avatar email isDeleted name urn } authorId text createdAt updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "input": "input.input"
+            },
+            "operation_name": "CollaborationNotes"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/collaborationNotes/pageInfo/endCursor",
+        "has_more": "/data/collaborationNotes/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/collaborationNotes/edges",
+        "key": "collaboration_notes"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "team_member_list",
+      "effect": "read",
+      "scopes": [
+        "notes:read"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'équipe à mentionner",
+        "en": "The team members the requesting account may offer for selection, ordered by display name and then by account ID"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "scope": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "channelId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "organizationId": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "search": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query SelectableTeamMembers($after: String, $first: Int, $input: SelectableTeamMembersInput!) {\n  selectableTeamMembers(after: $after, first: $first, input: $input) {\n    edges { cursor node { id avatar email isLocked name urn } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "input": "input.input"
+            },
+            "operation_name": "SelectableTeamMembers"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/selectableTeamMembers/pageInfo/endCursor",
+        "has_more": "/data/selectableTeamMembers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/selectableTeamMembers/edges",
+        "key": "selectable_team_members"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "action": "add",
+      "engagementId": "exemple",
+      "engagementType": "comment",
+      "reactionType": "celebrate"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation ReactToEngagement($input: ReactToEngagementInput!) {\n  reactToEngagement(input: $input) {\n    __typename\n    ... on ReactToEngagementSuccess { engagement { id assets { id } channelId contentType dismissedAt isOwnEngagement organizationId parentId publicUrl publishedAt repliedAt responseTimeDiffInSeconds serviceType status text createdAt updatedAt } usageLimit { limit name resetsAt scope used } }\n  }\n}",
+      "variables": {
+        "input": {
+          "action": "add",
+          "engagementId": "exemple",
+          "engagementType": "comment",
+          "reactionType": "celebrate"
+        }
+      },
+      "operationName": "ReactToEngagement"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "reactToEngagement": {
+          "__typename": "ReactToEngagementSuccess",
+          "engagement": {
+            "id": "exemple",
+            "assets": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "channelId": "exemple",
+            "contentType": "audio",
+            "dismissedAt": "2026-01-15T10:00:00Z",
+            "isOwnEngagement": false,
+            "organizationId": "exemple",
+            "parentId": "exemple",
+            "publicUrl": "exemple",
+            "publishedAt": "2026-01-15T10:00:00Z",
+            "repliedAt": "2026-01-15T10:00:00Z",
+            "responseTimeDiffInSeconds": 1,
+            "serviceType": "bluesky",
+            "status": "dismissed",
+            "text": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "usageLimit": {
+            "limit": 1,
+            "name": "exemple",
+            "resetsAt": "2026-01-15T10:00:00Z",
+            "scope": "channel",
+            "used": 1
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "react_to_engagement": {
+      "__typename": "ReactToEngagementSuccess",
+      "engagement": {
+        "id": "exemple",
+        "assets": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "channelId": "exemple",
+        "contentType": "audio",
+        "dismissedAt": "2026-01-15T10:00:00Z",
+        "isOwnEngagement": false,
+        "organizationId": "exemple",
+        "parentId": "exemple",
+        "publicUrl": "exemple",
+        "publishedAt": "2026-01-15T10:00:00Z",
+        "repliedAt": "2026-01-15T10:00:00Z",
+        "responseTimeDiffInSeconds": 1,
+        "serviceType": "bluesky",
+        "status": "dismissed",
+        "text": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "usageLimit": {
+        "limit": 1,
+        "name": "exemple",
+        "resetsAt": "2026-01-15T10:00:00Z",
+        "scope": "channel",
+        "used": 1
+      }
+    }
+  }
+}

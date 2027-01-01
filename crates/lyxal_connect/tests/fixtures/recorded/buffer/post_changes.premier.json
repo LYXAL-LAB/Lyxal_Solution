@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "organization_id": "org-exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body": {
+      "json": {
+        "query": "query LyxalPostChanges($after: String, $first: Int, $input: PostsInput!) { posts(after: $after, first: $first, input: $input) { edges { node { id text status channelId channelService dueAt sentAt externalLink createdAt } } pageInfo { hasNextPage endCursor } } }",
+        "variables": {
+          "first": 1,
+          "input": {
+            "organizationId": "org-exemple",
+            "filter": {},
+            "sort": [
+              {
+                "field": "createdAt",
+                "direction": "desc"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "posts": {
+          "edges": [
+            {
+              "node": {
+                "id": "pub-1",
+                "text": "Bonjour",
+                "status": "scheduled",
+                "channelId": "canal-1",
+                "channelService": "linkedin",
+                "dueAt": "2027-01-04T09:00:00.000Z",
+                "sentAt": null,
+                "externalLink": null,
+                "createdAt": "2026-12-30T10:00:00.000Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": true,
+            "endCursor": "curseur-0"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "items": [],
+    "cursor": "2026-12-30T10:00:00Z"
+  }
+}

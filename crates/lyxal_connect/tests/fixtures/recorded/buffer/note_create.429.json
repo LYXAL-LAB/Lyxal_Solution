@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "subject": {},
+      "text": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation CreateCollaborationNote($input: CreateCollaborationNoteInput!) {\n  createCollaborationNote(input: $input) {\n    __typename\n    ... on CreateCollaborationNoteSuccess { edge { cursor node { id allowedActions author { id } authorId text createdAt updatedAt } } }\n  }\n}",
+      "variables": {
+        "input": {
+          "subject": {},
+          "text": "exemple"
+        }
+      },
+      "operationName": "CreateCollaborationNote"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "channelId": "exemple",
+      "mode": "addToQueue",
+      "schedulingType": "automatic"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation CreatePost($input: CreatePostInput!) {\n  createPost(input: $input) {\n    __typename\n    ... on PostActionSuccess { post { id allowedActions assets { id mimeType source status thumbnail type } author { id avatar email isDeleted name urn } channel { id allowedActions avatar descriptor displayName externalLink hasActiveMemberDevice isDisconnected isLocked isNew isQueuePaused name organizationId products scopes service serviceId showTrendingTopicSuggestions timezone type createdAt updatedAt } channelId channelService contentItemId dueAt error { message rawError supportUrl } externalLink ideaId isCustomScheduled metrics { description name type unit value } metricsUpdatedAt notificationStatus schedulingType sentAt sharedNow shareMode status tags { id color colorName isLocked name } text via createdAt updatedAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "channelId": "exemple",
+          "mode": "addToQueue",
+          "schedulingType": "automatic"
+        }
+      },
+      "operationName": "CreatePost"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

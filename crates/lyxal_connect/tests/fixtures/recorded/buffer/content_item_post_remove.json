@@ -1,0 +1,165 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple",
+      "postId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation RemovePostFromContentItem($input: RemovePostFromContentItemInput!) {\n  removePostFromContentItem(input: $input) {\n    __typename\n    ... on RemovePostFromContentItemSuccess { contentItem { id accountId allowedActions author { id } organizationId tags { id } targetDate title createdAt } post { id allowedActions assets { id } author { id } channel { id } channelId channelService contentItemId dueAt externalLink ideaId isCustomScheduled metricsUpdatedAt notificationStatus schedulingType sentAt sharedNow shareMode status tags { id } text via createdAt updatedAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple",
+          "postId": "exemple"
+        }
+      },
+      "operationName": "RemovePostFromContentItem"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "removePostFromContentItem": {
+          "__typename": "RemovePostFromContentItemSuccess",
+          "contentItem": {
+            "id": "exemple",
+            "accountId": "exemple",
+            "allowedActions": [
+              "deleteContentItem"
+            ],
+            "author": {
+              "id": "exemple"
+            },
+            "organizationId": "exemple",
+            "tags": [
+              {
+                "id": "exemple"
+              }
+            ],
+            "targetDate": "2026-01-15T10:00:00Z",
+            "title": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z"
+          },
+          "post": {
+            "id": "exemple",
+            "allowedActions": [
+              "addPostNote"
+            ],
+            "assets": [
+              {
+                "id": "id-1"
+              }
+            ],
+            "author": {
+              "id": "exemple"
+            },
+            "channel": {
+              "id": "exemple"
+            },
+            "channelId": "exemple",
+            "channelService": "bluesky",
+            "contentItemId": "exemple",
+            "dueAt": "2026-01-15T10:00:00Z",
+            "externalLink": "exemple",
+            "ideaId": "exemple",
+            "isCustomScheduled": false,
+            "metricsUpdatedAt": "2026-01-15T10:00:00Z",
+            "notificationStatus": "markedAsPublished",
+            "schedulingType": "automatic",
+            "sentAt": "2026-01-15T10:00:00Z",
+            "sharedNow": false,
+            "shareMode": "addToQueue",
+            "status": "draft",
+            "tags": [
+              {
+                "id": "exemple"
+              }
+            ],
+            "text": "exemple",
+            "via": "api",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "remove_post_from_content_item": {
+      "__typename": "RemovePostFromContentItemSuccess",
+      "contentItem": {
+        "id": "exemple",
+        "accountId": "exemple",
+        "allowedActions": [
+          "deleteContentItem"
+        ],
+        "author": {
+          "id": "exemple"
+        },
+        "organizationId": "exemple",
+        "tags": [
+          {
+            "id": "exemple"
+          }
+        ],
+        "targetDate": "2026-01-15T10:00:00Z",
+        "title": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z"
+      },
+      "post": {
+        "id": "exemple",
+        "allowedActions": [
+          "addPostNote"
+        ],
+        "assets": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "author": {
+          "id": "exemple"
+        },
+        "channel": {
+          "id": "exemple"
+        },
+        "channelId": "exemple",
+        "channelService": "bluesky",
+        "contentItemId": "exemple",
+        "dueAt": "2026-01-15T10:00:00Z",
+        "externalLink": "exemple",
+        "ideaId": "exemple",
+        "isCustomScheduled": false,
+        "metricsUpdatedAt": "2026-01-15T10:00:00Z",
+        "notificationStatus": "markedAsPublished",
+        "schedulingType": "automatic",
+        "sentAt": "2026-01-15T10:00:00Z",
+        "sharedNow": false,
+        "shareMode": "addToQueue",
+        "status": "draft",
+        "tags": [
+          {
+            "id": "exemple"
+          }
+        ],
+        "text": "exemple",
+        "via": "api",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    }
+  }
+}

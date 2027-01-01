@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "endDateTime": "2026-01-15T10:00:00Z",
+      "organizationId": "exemple",
+      "startDateTime": "2026-01-15T10:00:00Z"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query AggregatedPostMetrics($input: AggregatedPostMetricsInput!) {\n  aggregatedPostMetrics(input: $input) {\n    metrics { description name type unit value }\n    metricsUpdatedAt\n  }\n}",
+      "variables": {
+        "input": {
+          "endDateTime": "2026-01-15T10:00:00Z",
+          "organizationId": "exemple",
+          "startDateTime": "2026-01-15T10:00:00Z"
+        }
+      },
+      "operationName": "AggregatedPostMetrics"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "aggregatedPostMetrics": {
+          "metrics": [
+            {
+              "description": "exemple",
+              "name": "exemple",
+              "type": "averageTimeWatched",
+              "unit": "count",
+              "value": 1.5
+            }
+          ],
+          "metricsUpdatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "aggregated_post_metrics": {
+      "metrics": [
+        {
+          "description": "exemple",
+          "name": "exemple",
+          "type": "averageTimeWatched",
+          "unit": "count",
+          "value": 1.5
+        }
+      ],
+      "metricsUpdatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

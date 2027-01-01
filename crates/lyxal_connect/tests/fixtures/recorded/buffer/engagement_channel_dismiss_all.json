@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "engagementType": "comment",
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation DismissAllEngagementsByChannelIds($input: DismissAllEngagementsByChannelIdsInput!) {\n  dismissAllEngagementsByChannelIds(input: $input) {\n    __typename\n    ... on DismissAllEngagementsByChannelIdsSuccess { channels { id dismissed status } }\n  }\n}",
+      "variables": {
+        "input": {
+          "engagementType": "comment",
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "DismissAllEngagementsByChannelIds"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "dismissAllEngagementsByChannelIds": {
+          "__typename": "DismissAllEngagementsByChannelIdsSuccess",
+          "channels": [
+            {
+              "id": "exemple",
+              "dismissed": 1,
+              "status": "error"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "channels": [
+      {
+        "id": "exemple",
+        "dismissed": 1,
+        "status": "error"
+      }
+    ]
+  }
+}

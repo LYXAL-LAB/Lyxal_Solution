@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "engagementType": "comment",
+      "organizationId": "exemple",
+      "postIds": [
+        "exemple"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query EngagementCountsByPostIds($input: EngagementCountsByPostIdsInput!) {\n  engagementCountsByPostIds(input: $input) {\n    counts { postId }\n  }\n}",
+      "variables": {
+        "input": {
+          "engagementType": "comment",
+          "organizationId": "exemple",
+          "postIds": [
+            "exemple"
+          ]
+        }
+      },
+      "operationName": "EngagementCountsByPostIds"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "engagementCountsByPostIds": {
+          "counts": [
+            {
+              "postId": "exemple"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "engagement_counts_by_post_ids": {
+      "counts": [
+        {
+          "postId": "exemple"
+        }
+      ]
+    }
+  }
+}

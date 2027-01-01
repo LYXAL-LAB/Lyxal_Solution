@@ -1,0 +1,118 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query ContentItems($after: String, $first: Int, $input: ContentItemsInput!) {\n  contentItems(after: $after, first: $first, input: $input) {\n    edges { cursor node { id accountId allowedActions author { id avatar email isDeleted name urn } organizationId tags { id color colorName isLocked name } targetDate title createdAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+      "variables": {
+        "first": 50,
+        "input": {
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "ContentItems"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "contentItems": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "exemple",
+                "accountId": "exemple",
+                "allowedActions": [
+                  "deleteContentItem"
+                ],
+                "author": {
+                  "id": "exemple",
+                  "avatar": "exemple",
+                  "email": "exemple",
+                  "isDeleted": false,
+                  "name": "exemple",
+                  "urn": "exemple"
+                },
+                "organizationId": "exemple",
+                "tags": [
+                  {
+                    "id": "exemple",
+                    "color": "exemple",
+                    "colorName": "blue",
+                    "isLocked": false,
+                    "name": "exemple"
+                  }
+                ],
+                "targetDate": "2026-01-15T10:00:00Z",
+                "title": "exemple",
+                "createdAt": "2026-01-15T10:00:00Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          },
+          "totalCount": 1
+        }
+      }
+    }
+  },
+  "output": {
+    "content_items": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "exemple",
+          "accountId": "exemple",
+          "allowedActions": [
+            "deleteContentItem"
+          ],
+          "author": {
+            "id": "exemple",
+            "avatar": "exemple",
+            "email": "exemple",
+            "isDeleted": false,
+            "name": "exemple",
+            "urn": "exemple"
+          },
+          "organizationId": "exemple",
+          "tags": [
+            {
+              "id": "exemple",
+              "color": "exemple",
+              "colorName": "blue",
+              "isLocked": false,
+              "name": "exemple"
+            }
+          ],
+          "targetDate": "2026-01-15T10:00:00Z",
+          "title": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

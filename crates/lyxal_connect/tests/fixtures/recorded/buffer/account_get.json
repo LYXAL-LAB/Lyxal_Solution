@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query Account {\n  account {\n    id\n    email\n    avatar\n    createdAt\n    organizations { id channelCount entitlements name ownerEmail shouldEnforce2FASetup }\n    timezone\n    name\n  }\n}",
+      "variables": {},
+      "operationName": "Account"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "account": {
+          "id": "id-1",
+          "email": "exemple",
+          "avatar": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "organizations": [
+            {
+              "id": "exemple",
+              "channelCount": 1,
+              "entitlements": [
+                "analytics"
+              ],
+              "name": "exemple",
+              "ownerEmail": "exemple",
+              "shouldEnforce2FASetup": false
+            }
+          ],
+          "timezone": "exemple",
+          "name": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "account": {
+      "id": "id-1",
+      "email": "exemple",
+      "avatar": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "organizations": [
+        {
+          "id": "exemple",
+          "channelCount": 1,
+          "entitlements": [
+            "analytics"
+          ],
+          "name": "exemple",
+          "ownerEmail": "exemple",
+          "shouldEnforce2FASetup": false
+        }
+      ],
+      "timezone": "exemple",
+      "name": "exemple"
+    }
+  }
+}

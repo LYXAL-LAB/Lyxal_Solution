@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "noteId": "exemple",
+      "text": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateCollaborationNote($input: UpdateCollaborationNoteInput!) {\n  updateCollaborationNote(input: $input) {\n    __typename\n    ... on UpdateCollaborationNoteSuccess { note { id allowedActions annotations { content displayValue indices serviceEntityId text type url } author { id avatar email isDeleted name urn } authorId text createdAt updatedAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "noteId": "exemple",
+          "text": "exemple"
+        }
+      },
+      "operationName": "UpdateCollaborationNote"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateCollaborationNote": {
+          "__typename": "UpdateCollaborationNoteSuccess",
+          "note": {
+            "id": "exemple",
+            "allowedActions": [
+              "deleteNote"
+            ],
+            "annotations": [
+              {
+                "content": "exemple",
+                "displayValue": "exemple",
+                "indices": [
+                  1
+                ],
+                "serviceEntityId": "exemple",
+                "text": "exemple",
+                "type": "annotation",
+                "url": "exemple"
+              }
+            ],
+            "author": {
+              "id": "exemple",
+              "avatar": "exemple",
+              "email": "exemple",
+              "isDeleted": false,
+              "name": "exemple",
+              "urn": "exemple"
+            },
+            "authorId": "exemple",
+            "text": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "note": {
+      "id": "exemple",
+      "allowedActions": [
+        "deleteNote"
+      ],
+      "annotations": [
+        {
+          "content": "exemple",
+          "displayValue": "exemple",
+          "indices": [
+            1
+          ],
+          "serviceEntityId": "exemple",
+          "text": "exemple",
+          "type": "annotation",
+          "url": "exemple"
+        }
+      ],
+      "author": {
+        "id": "exemple",
+        "avatar": "exemple",
+        "email": "exemple",
+        "isDeleted": false,
+        "name": "exemple",
+        "urn": "exemple"
+      },
+      "authorId": "exemple",
+      "text": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}
