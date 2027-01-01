@@ -7,12 +7,13 @@ use std::sync::Arc;
 
 use bytes::Bytes;
 use lyxal_jmap::request::CoreLimits;
-use lyxal_jmap::service::{JmapServer, JmapSession, JmapUrls, Meter};
+use lyxal_jmap::service::{JmapServer, JmapSession, JmapUrls, Login, Meter};
 use lyxal_mail::content::MailContent;
 use lyxal_mail::jmap::{MailJmap, MailParts, UploadError};
 use lyxal_mail::net::{MemoryBudget, MemoryClass};
 use lyxal_surreal::SurrealPool;
 use serde_json::{json, Value};
+use surrealdb::types::RecordId;
 
 use crate::support::{bench, Bench, Person};
 
@@ -37,7 +38,7 @@ pub struct Jmap {
     server: JmapServer,
     session: JmapSession,
     mail: MailJmap,
-    user: SurrealPool,
+    user: Login,
     budget: MemoryBudget,
     pub account: String,
 }
@@ -60,6 +61,7 @@ impl Jmap {
                 scanner: None,
                 hostname: "mail.example.test".into(),
                 filters,
+                push: None,
             },
             budget.clone(),
             limits,
@@ -73,7 +75,10 @@ impl Jmap {
             web_socket: url(),
         };
         let server = JmapServer::new(vec![Arc::new(mail.clone())], limits, urls);
-        let user = SurrealPool::from(person.client.clone());
+        let user = Login {
+            client: SurrealPool::from(person.client.clone()),
+            credential: RecordId::new("auth_app_password", "essai"),
+        };
         Self {
             session: server.open(user.clone()).await.expect("session"),
             server,

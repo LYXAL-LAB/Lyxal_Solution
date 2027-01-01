@@ -710,6 +710,10 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
   réel JMAP ». Une place par connexion, EventSource et WebSocket ensemble : `streams_per_account` (10) et
   `streams_per_person` (20, toutes organisations) répondent `429`, `streams_per_node` (2 000) `503`.
   64 Kio réservés par connexion. Places et mémoire sont rendues à toute fin, panique comprise.
+* **Application fermée** : `push = true`, avec `push_contact` (`mailto:` ou `https:`, remis aux services push) et,
+  au besoin, `push_hosts` (20 noms exacts ajoutés aux services de Google, Mozilla, Apple et Microsoft).
+  Coupé par défaut : des requêtes partent vers ces services. Règles :
+  [`lyxal_mail`](../../crates/lyxal_mail/README.md), « notifications application fermée ».
 * **Retour de tous les clients** après un redémarrage : 16 ouvertures avancent à la fois ; une
   ouverture qui attend 5 s, ou qui dure 20 s, reçoit `503`. `Retry-After` est tiré au hasard entre 5 et 60 s, et le
   `retry:` d'EventSource entre 1 et 15 s.
@@ -724,7 +728,7 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
 * **Fin d'un WebSocket** : `1008` droits perdus ou message inachevé, `1001` arrêt du nœud, `1002` trame
   fautive, `1003` trame binaire, `1007` texte faux, `1009` message trop grand, `1013` mémoire épuisée ou
   droits invérifiables. À l'arrêt, les requêtes en cours finissent d'abord.
-* **Journal et mesures** : comme DAV, sous `mail.https.jmap` (dont `submissions.*`, `push.*` : ouvertes, refus par borne, fins par cause, changements envoyés et leur retard ; `changes.*`) ; jamais le compte, l'adresse demandée,
+* **Journal et mesures** : comme DAV, sous `mail.https.jmap` (dont `submissions.*`, `push.*` : ouvertes, refus par borne, fins par cause, changements envoyés et leur retard ; `changes.*`, `jmap_push.*`) ; jamais le compte, l'adresse demandée,
   un identifiant ni un contenu.
 
 Code : `src/jmap/`, `src/web/`.

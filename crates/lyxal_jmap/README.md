@@ -19,7 +19,8 @@ Sans base, réseau, moteur asynchrone ni horloge.
 | `method` | arguments et réponses de `/get`, `/changes`, `/set`, `/copy`, `/query`, `/queryChanges` et `Blob/copy` |
 | `filter`, `patch` | filtre lu en forme postfixe, `PatchObject` |
 | `session` | objet session, comptes, capacités du cœur, de WebSocket et de VAPID |
-| `push`, `websocket` | `StateChange`, abonnements, trames de la RFC 8887 |
+| `push`, `websocket` | `StateChange`, trames de la RFC 8887 |
+| `subscription` | `PushSubscription/get` et `/set` : arguments, réponses, `PushVerification` |
 | `error` | erreurs de requête, de méthode et d'objet |
 
 Un argument inconnu ou mal formé est refusé, jamais ignoré : `Fields` exige que tout ait été lu.

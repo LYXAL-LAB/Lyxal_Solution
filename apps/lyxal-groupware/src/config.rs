@@ -187,6 +187,12 @@ pub struct JmapSection {
     pub streams_per_person: u32,
     /// … et sur le nœud.
     pub streams_per_node: u32,
+    /// Notifications application fermée (`PushSubscription`), par les services push des appareils.
+    pub push: bool,
+    /// Contact de l'exploitant donné aux services push (`mailto:` ou `https:`), exigé avec `push`.
+    pub push_contact: Option<String>,
+    /// Services push ajoutés aux services connus : noms d'hôte exacts, d'adresses publiques.
+    pub push_hosts: Vec<String>,
 }
 
 impl Default for JmapSection {
@@ -202,6 +208,9 @@ impl Default for JmapSection {
             streams_per_account: 10,
             streams_per_person: 20,
             streams_per_node: 2_000,
+            push: false,
+            push_contact: None,
+            push_hosts: Vec::new(),
         }
     }
 }
@@ -1854,6 +1863,29 @@ impl GroupwareConfig {
         }
         if !(1..=50_000).contains(&section.streams_per_node) {
             return invalid("jmap.streams_per_node doit être compris entre 1 et 50000");
+        }
+        if section.push {
+            let contact = section.push_contact.as_deref().unwrap_or_default();
+            let reachable = contact.len() <= 200
+                && contact.is_ascii()
+                && !contact.contains(|c: char| c.is_whitespace() || c.is_control())
+                && (contact.strip_prefix("mailto:"))
+                    .map(|address| address.contains('@'))
+                    .or(contact
+                        .strip_prefix("https://")
+                        .map(|rest| !rest.is_empty()))
+                    .unwrap_or_default();
+            if !reachable {
+                return invalid(
+                    "jmap.push_contact : adresse mailto: ou https: de l'exploitant obligatoire avec jmap.push = true",
+                );
+            }
+            if section.push_hosts.len() > 20
+                || !(section.push_hosts.iter())
+                    .all(|host| is_public_name(host) && host.parse::<std::net::IpAddr>().is_err())
+            {
+                return invalid("jmap.push_hosts : 20 noms DNS complets au plus");
+            }
         }
         Ok(())
     }

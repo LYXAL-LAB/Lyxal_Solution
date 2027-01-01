@@ -35,11 +35,10 @@ use futures::StreamExt;
 use lyxal_auth::services::AppProtocol;
 use lyxal_jmap::error::RequestError;
 use lyxal_jmap::request::{CoreLimits, Request as JmapRequest};
-use lyxal_jmap::service::{request_weight, Download, JmapServer, JmapUrls, Meter};
+use lyxal_jmap::service::{request_weight, Download, JmapServer, JmapUrls, Login, Meter};
 use lyxal_mail::changes::ChangeHub;
 use lyxal_mail::jmap::{MailJmap, MailParts};
 use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget, MemoryClass, MemoryReservation};
-use lyxal_surreal::SurrealPool;
 use push::{Kind, Push};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -324,17 +323,18 @@ impl JmapSite {
         link: &Link,
         record: &mut Record,
     ) -> Result<Reply, JmapError> {
-        let user = session
-            .client()
-            .await
-            .map_err(|refusal| self.door.refused(refusal, link))?;
+        let client = session.client().await;
+        let login = Login {
+            client: client.map_err(|refusal| self.door.refused(refusal, link))?,
+            credential: session.app_password().clone(),
+        };
         let reservation = self
             .budget
             .reservation(MemoryClass::Read, self.max_response_bytes);
         match route {
             Route::Session => {
                 let mut meter = Meter::new(reservation);
-                let opened = self.server.open(user).await?;
+                let opened = self.server.open(login).await?;
                 let text = serde_json::to_vec(opened.session()).map_err(|_| JmapError::Failed)?;
                 meter.take(text.len() as u64)?;
                 let mut headers = json();
@@ -347,7 +347,7 @@ impl JmapSite {
             }
             Route::Api => {
                 let (request, mut meter) = self.read(request, reservation, record).await?;
-                let opened = self.server.open(user).await?;
+                let opened = self.server.open(login).await?;
                 let text = self.server.run(&opened, request, &mut meter).await?;
                 Ok(Reply {
                     headers: json(),
@@ -356,7 +356,7 @@ impl JmapSite {
             }
             // Servies avant d'arriver ici
             Route::EventSource | Route::WebSocket => Err(JmapError::Failed),
-            Route::Upload { account } => self.upload(user, account, request, record).await,
+            Route::Upload { account } => self.upload(login, account, request, record).await,
             Route::Download {
                 account,
                 blob,
@@ -364,7 +364,7 @@ impl JmapSite {
             } => {
                 let asked = query_value(request.uri().query().unwrap_or_default(), "type");
                 let headers = download_headers(name, asked.as_deref());
-                self.download(user, account, blob, Meter::new(reservation), headers)
+                self.download(login, account, blob, Meter::new(reservation), headers)
                     .await
             }
         }
@@ -373,7 +373,7 @@ impl JmapSite {
     /// Range un fichier au fur et à mesure de sa réception ; coupé, il n'en reste rien.
     async fn upload(
         &self,
-        user: SurrealPool,
+        login: Login,
         account: &str,
         request: Request,
         record: &mut Record,
@@ -387,7 +387,7 @@ impl JmapSite {
         let size = header(header::CONTENT_LENGTH).and_then(|text| text.parse().ok());
         let reception = Arc::new(Reception::default());
         let content = reception.stream(body, UPLOAD_IDLE, Instant::now() + UPLOAD_TIMEOUT);
-        let stored = self.mail.upload(user, account, media_type, size, content);
+        let stored = self.mail.upload(login, account, media_type, size, content);
         let stored = stored.await;
         record.received = reception.received();
         if let Some(cut) = reception.failure() {
@@ -464,14 +464,14 @@ impl JmapSite {
     /// Ouvre un contenu et lit son premier morceau : un échec a encore un statut.
     async fn download(
         &self,
-        user: SurrealPool,
+        login: Login,
         account: &str,
         blob: &str,
         mut meter: Meter,
         mut headers: HeaderMap,
     ) -> Result<Reply, JmapError> {
         meter.take(STREAM_BYTES)?;
-        let opened = self.server.open(user).await?;
+        let opened = self.server.open(login).await?;
         let found = self.server.download(&opened, account, blob, meter).await?;
         let mut found = found.ok_or(JmapError::NotFound)?;
         let first = match found.content.next().await {

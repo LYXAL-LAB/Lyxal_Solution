@@ -40,6 +40,7 @@ use lyxal_mail::MailStore;
 use lyxal_surreal::SurrealPool;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use surrealdb::types::RecordId;
 
 /// Un jeton d'accès est renouvelé quand il lui reste moins que cette durée.
 const RENEW_MARGIN: Duration = Duration::from_secs(60);
@@ -163,6 +164,11 @@ impl UserSession {
     /// Identité, organisation et permissions de la session.
     pub fn session(&self) -> &SessionIssued {
         &self.login.session
+    }
+
+    /// Mot de passe d'application de la session.
+    pub(crate) fn app_password(&self) -> &RecordId {
+        &self.login.app_password
     }
 
     /// Client SurrealDB au nom de l'utilisateur, jeton renouvelé avant son expiration. Un

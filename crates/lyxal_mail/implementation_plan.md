@@ -1704,7 +1704,7 @@ Taille : environ 3 000 lignes, essais compris.
 
 # Sous-lot 12i — notifications application fermée (`PushSubscription`)
 
-> **État : validé (délégation, 2026-12-31), pas encore codé.** I-1 à I-5 selon les recommandations, réservation sans chef, précisions au §I10.
+> **État : réalisé.** I-1 à I-5 selon les recommandations, réservation sans chef, précisions au §I10 ; écarts au §I11.
 
 ## I1. Objet
 
@@ -1818,3 +1818,16 @@ Taille : environ 3 000 lignes, essais compris. Service push réel : lot 22.
 1. `fn::auth_app_password_permitted` : session système seule ; aucune donnée de la personne rendue ; même code pour un mot de passe absent, expiré ou révoqué.
 2. L'adresse d'un appareil n'est jamais dans un journal, une mesure ni une erreur, hôte compris quand il est ajouté par l'exploitant.
 3. La destruction après dix échecs demande des refus du service **pour cet abonnement**. Un `403` général (clé VAPID refusée pour tous) est une panne du nœud : aucun abonnement effacé, envois suspendus, sonde « dégradé ». Le classement se fait par clé VAPID et par service, sur l'ensemble des abonnements, avant de compter un échec à l'un d'eux.
+
+## I11. Écarts au plan
+
+| Prévu | Fait |
+| :--- | :--- |
+| `verification_sent_at`, `last_sent_at` | absents : la création est la note de l'envoi du code ; `due_at` veut dire « aucun envoi avant » |
+| Index `(due_at)` | absent : la réservation part des comptes ; le balayage lit tous les abonnements vérifiés |
+| `failures` | deux compteurs : `attempts` (tout échec, allonge l'attente) et `refusals` (refus pour cet abonnement, détruit au dixième) |
+| `vapid_key` | et `vapid_version`, pour qu'un nœud en retard relise sa clé au lieu de détruire |
+| Quatre fonctions du logiciel, trois du worker | et `mail_push_sweep`, `mail_push_purge` ; table `mail_push_account` pour les créations par heure |
+| `fn::auth_app_password_permitted` d'un mot de passe | par lots de 500, employée aussi par le temps réel (12h) |
+| Issue d'un envoi : accepté, repris, refusé, clos | et `unknown` : refus dont rien ne dit s'il vise cet abonnement, repris sans être compté |
+| Personne désactivée : abonnement détruit | par le contrôle du mot de passe ; un compte de courrier désactivé garde les siens, sans envoi |

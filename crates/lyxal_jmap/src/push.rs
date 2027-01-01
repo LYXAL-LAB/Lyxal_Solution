@@ -40,6 +40,14 @@ impl PushTypes {
         }
     }
 
+    /// Noms, pour une liste rangée ou rendue ; `None` pour tous.
+    pub fn names(&self) -> Option<Vec<String>> {
+        match self {
+            Self::All => None,
+            Self::Only(names) => Some(names.iter().cloned().collect()),
+        }
+    }
+
     pub(super) fn from_names(names: Option<Vec<String>>) -> Option<Self> {
         match names {
             None => Some(Self::All),

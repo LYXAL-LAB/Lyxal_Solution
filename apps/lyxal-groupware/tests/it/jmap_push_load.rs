@@ -543,3 +543,128 @@ async fn jmap_push_load() {
     run(&host.client, &format!("REMOVE DATABASE {name}")).await;
     host.started.mail.close();
 }
+
+/// Application fermée (sous-lot 12i) : `LYXAL_PUSH_ACCOUNTS` comptes d'un abonnement chacun, et un
+/// faux service push dans ce processus (son processeur compte avec celui du nœud).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "mesure, lancée à la main"]
+async fn jmap_push_load_closed() {
+    use crate::jmap_push_subscription::{wanted, PushHost, PUSH};
+    let _ = tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::WARN)
+        .try_init();
+    let accounts = setting("LYXAL_PUSH_ACCOUNTS", 1_000);
+    let extra = format!("{PUSH}[limits]\nexempt_networks = [\"127.0.0.0/8\"]\n");
+    let name = format!("push{}", std::process::id());
+    let push = PushHost::start().await;
+    let transport = push.transport(Duration::from_secs(60));
+    let host = Host::start_sending(
+        remote("lyxal_test", &name).await,
+        &name,
+        &extra,
+        Some(transport),
+    )
+    .await;
+    let domain: String = value(
+        &host.client,
+        "SELECT VALUE <string> id FROM ONLY mail_domain LIMIT 1",
+    )
+    .await;
+    let mut people = Vec::new();
+    for number in 0..accounts {
+        people.push(person(&host, &domain, number).await);
+    }
+    calm().await;
+    let quiet = processor(Duration::from_secs(60)).await;
+    println!(
+        "{accounts} comptes, sans abonnement : nœud {:.1} %, base {:.1} % d'un cœur",
+        quiet.0, quiet.1
+    );
+    let (_, times) = write(&host, &people, "sans", 1_000).await;
+    println!("écriture, sans abonnement : {}", percentiles(times));
+    for person in &people {
+        let path = person.account.split_once(':').unwrap().1;
+        let set =
+            json!({ "create": { "a": wanted(&format!("https://push.example.test/{path}")) } });
+        let client = host.client_of(&person.headers);
+        let created = client.call("PushSubscription/set", set).await;
+        assert!(created["created"]["a"]["id"].is_string(), "{created}");
+    }
+    let proven = "UPDATE mail_push_subscription SET verified_at = time::now(), kept_until = expires_at RETURN NONE;";
+    run(&host.client, proven).await;
+    // Un balayage connaît tous les comptes, et leur dit ce qui a changé
+    tokio::time::sleep(Duration::from_secs(90)).await;
+    push.taken();
+    calm().await;
+    let idle = processor(Duration::from_secs(60)).await;
+    println!(
+        "un abonnement par compte, rien à dire : nœud {:.1} %, base {:.1} %",
+        idle.0, idle.1
+    );
+
+    // Au fil de l'eau : chaque compte change une fois
+    let started = micros();
+    let (starts, times) = write(&host, &people, "fil", accounts).await;
+    println!("écriture, avec abonnement : {}", percentiles(times));
+    tokio::time::sleep(Duration::from_secs(5)).await;
+    let now = (Instant::now(), micros());
+    let mut waits = Vec::new();
+    for received in push.taken() {
+        let at = now.1 - u64::try_from((now.0 - received.at).as_micros()).unwrap();
+        let begun = starts[received.path.trim_start_matches('/')][0];
+        #[allow(clippy::cast_precision_loss)]
+        waits.push(at.saturating_sub(begun) as f64 / 1_000.0);
+    }
+    println!(
+        "du début de l'écriture à la requête reçue : {} en {} s",
+        percentiles(waits),
+        (now.1 - started) / 1_000_000
+    );
+
+    // Tous d'un coup, trouvés par le balayage
+    let all = "UPDATE mail_push_subscription SET sent.Mailbox = 0, due_at = NONE RETURN NONE;";
+    run(&host.client, all).await;
+    let deadline = Instant::now() + Duration::from_secs(120);
+    while push.count() < accounts && Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    let received = push.taken();
+    let first = received.iter().map(|one| one.at).min().unwrap();
+    let last = received.iter().map(|one| one.at).max().unwrap();
+    println!(
+        "{} envois d'un coup : {:?} du premier au dernier",
+        received.len(),
+        last - first
+    );
+
+    // Dix mille abonnements : ce que coûte un balayage
+    let many = "FOR $one IN (SELECT * OMIT id FROM mail_push_subscription) { FOR $i IN 1..10 { CREATE mail_push_subscription CONTENT $one RETURN NONE; }; };";
+    tokio::time::sleep(Duration::from_secs(5)).await;
+    run(&host.client, many).await;
+    let system = &host.started.services.system;
+    for _ in 0..3 {
+        let base = std::env::var("LYXAL_SURREAL_PID").ok();
+        let used = || base.as_ref().map(|pid| usage(pid).1).unwrap_or_default();
+        let (begun, before) = (Instant::now(), used());
+        let (mut after, mut pages) = (None, 0);
+        loop {
+            let page = system.push_sweep(lyxal_mail::models::PushSweepParams {
+                after,
+                served: vec!["Email".into(), "Mailbox".into(), "EmailDelivery".into()],
+                limit: 1_000,
+            });
+            pages += 1;
+            after = page.await.unwrap().next;
+            if after.is_none() {
+                break;
+            }
+        }
+        println!(
+            "balayage de {} abonnements : {pages} pages, {:?}, processeur de la base {:?}",
+            accounts * 10,
+            begun.elapsed(),
+            used() - before
+        );
+    }
+    host.stop().await;
+}

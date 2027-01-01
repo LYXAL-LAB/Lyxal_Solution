@@ -32,7 +32,7 @@ struct Shown {
 }
 
 /// Date rangée, fraction de seconde comprise : une date relue puis réécrite ne change pas.
-fn instant(date: &MailDatetime) -> Result<UtcDate, MethodError> {
+pub(super) fn instant(date: &MailDatetime) -> Result<UtcDate, MethodError> {
     OffsetDateTime::from_unix_timestamp_nanos(i128::from(date.timestamp_micros()) * 1_000)
         .ok()
         .and_then(UtcDate::new)

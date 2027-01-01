@@ -158,7 +158,7 @@ RETURN fn::mail_change_states({ accounts: [] }).error.code == "MAIL_INVALID_PARA
     AND fn::mail_change_states({ accounts: ["mail_account:jean"] }).error.code == "MAIL_INVALID_PARAMETERS"
     AND fn::mail_change_states({ accounts: [auth_identity:jean] }).error.code == "MAIL_INVALID_PARAMETERS"
     AND fn::mail_change_states({ accounts: array::range(0..501).map(|$n| type::record("mail_account", $n)) }).error.code == "MAIL_INVALID_PARAMETERS"
-    AND fn::mail_change_states({ accounts: array::range(0..500).map(|$n| type::record("mail_account", $n)) }).data == { accounts: [], objects: [] };
+    AND fn::mail_change_states({ accounts: array::range(0..500).map(|$n| type::record("mail_account", $n)) }).data == { accounts: [], limits: [], objects: [] };
 
 -- test: relecture des notifications refusée à une personne, titulaire et administrateur compris
 -- en tant que: jean

@@ -101,7 +101,7 @@ pub(crate) async fn start(config: &GroupwareConfig, client: &Surreal<Any>) -> St
     .expect("démarrage")
 }
 
-async fn mail_health(started: &Started) -> (HealthStatus, Option<String>) {
+pub(crate) async fn mail_health(started: &Started) -> (HealthStatus, Option<String>) {
     let probe = started
         .runtime
         .health_registry()

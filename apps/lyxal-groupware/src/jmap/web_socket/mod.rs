@@ -28,6 +28,7 @@ use futures::StreamExt;
 use hyper_util::rt::TokioIo;
 use lyxal_jmap::push::{PushTypes, StateChange};
 use lyxal_jmap::request::Request as JmapRequest;
+use lyxal_jmap::service::Login;
 use lyxal_jmap::service::Meter;
 use lyxal_jmap::websocket::{ClientMessage, MessageError, SUBPROTOCOL};
 use lyxal_mail::jmap::push::{Follower, Person, PushEvent};
@@ -175,7 +176,7 @@ struct Asked {
     meter: Meter,
     guard: AccountGuard,
     record: Record,
-    /// Déjà essayée avec des droits qui venaient d'être confirmés.
+    /// Droits confirmés depuis un premier essai : reprise avec un jeton neuf, une seule fois.
     again: bool,
 }
 
@@ -424,7 +425,7 @@ impl Desk {
     /// Répond au nom de la personne, dont les droits sont relus par la requête elle-même.
     async fn answer(self, asked: Asked) -> Done {
         let server = &self.site.server;
-        let user = match self.person.client(false).await {
+        let user = match self.person.client(asked.again).await {
             Ok(user) => user,
             Err(LoginRefusal::Unavailable) => {
                 return Done::Answer(refused(asked.id, JmapError::Unavailable, asked.record));
@@ -435,7 +436,11 @@ impl Desk {
             }
             Err(_) => return Done::Rights(Box::new(asked)),
         };
-        let opened = match server.open(user).await {
+        let login = Login {
+            client: user,
+            credential: self.person.credential(),
+        };
+        let opened = match server.open(login).await {
             Ok(opened) => opened,
             Err(error) => {
                 return Done::Answer(refused(asked.id, error.into(), asked.record));

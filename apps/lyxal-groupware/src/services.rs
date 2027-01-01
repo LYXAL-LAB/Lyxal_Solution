@@ -28,6 +28,7 @@ use lyxal_calendar::{
     InvitationMail, MailOutcomeConsumer, ReceivedMailConsumer, ScheduleSignal,
 };
 use lyxal_contacts::{ContactsMaintenance, ContactsStore};
+use lyxal_event::EventSubscription;
 use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
 use lyxal_i18n::{I18nStore, Translator};
@@ -46,6 +47,10 @@ use lyxal_mail::tls_policy::{
     OutboundPolicyFetcher, PolicyFetcher, StsCoverage, StsRefreshReport, StsRefresher,
 };
 use lyxal_mail::SieveEngine;
+use lyxal_mail::{
+    AppPasswordRevokedConsumer, PushParts, PushService, PushTransport, PushWorker,
+    APP_PASSWORD_REVOKED_HANDLER, APP_PASSWORD_REVOKED_SUBSCRIPTION,
+};
 use lyxal_mail::{
     DeliveryPipeline, MailContent, MailError, MailHealthCheck, MailIngest, MailMaintenance,
     MailStore, MaintenanceReport, OutboundReportPoster, ReportLedger, ReportLedgerWorker,
@@ -70,6 +75,8 @@ use std::sync::Arc;
 use std::time::Duration;
 use surrealdb::types::{Object, SurrealValue};
 
+/// Essais d'un événement de révocation avant sa mise de côté.
+const REVOKED_ATTEMPTS: u32 = 10;
 /// Hôte qui exécute, sur la base partagée, le nettoyage du stockage et la maintenance du
 /// coffre-fort (octets des messages effacés, rescellement des clés des fichiers).
 pub const SERVER_HOST_ID: &str = "lyxal_server";
@@ -157,6 +164,8 @@ pub struct MailHost {
     /// Anti-spam de la remise (lot 11, sous-lot 11c), pour ses mesures, si `[spam] enabled` et
     /// que ce nœud a le DNS.
     pub spam: Option<lyxal_mail::SpamEngine>,
+    /// Notifications JMAP application fermée, si `[jmap] push`.
+    pub push: Option<PushService>,
 }
 
 /// Services des modules hébergés à compléter après leur installation.
@@ -168,6 +177,7 @@ pub struct HostedServices {
     /// Services DAV.
     pub dav: Vec<DavService>,
     calendar_mail: calendar::MailFollowers,
+    app_passwords: Option<AppPasswordRevokedConsumer>,
     scheduler: SchedulerEngine,
     workers: u32,
     has_master_key: bool,
@@ -184,6 +194,7 @@ pub fn register_services(
     config: &GroupwareConfig,
     budget: &MemoryBudget,
     dav: Option<Vec<DavService>>,
+    push: Option<PushTransport>,
 ) -> Result<HostedServices, GroupwareError> {
     let master = master_keys(&config.secrets, ENV_PREFIX)?;
     match &master {
@@ -406,6 +417,42 @@ pub fn register_services(
         runtime.register_worker(Arc::new(worker))?;
         probe = probe.with_changes(changes.clone());
     }
+    // Notifications JMAP application fermée : un service partagé par les méthodes et le worker
+    let push = if config.jmap.enabled && config.jmap.push {
+        let crypto = lyxal_host::services::application_crypto(&config.crypto, ENV_PREFIX)?
+            .ok_or(GroupwareError::ApplicationKeyMissing)?;
+        let secrets = mail_secrets
+            .clone()
+            .ok_or(GroupwareError::MasterKeyMissing)?;
+        let transport = push.map_or_else(PushTransport::new, Ok);
+        let transport = transport.map_err(|error| GroupwareError::Configuration {
+            message: format!("[jmap] push : client HTTP sortant : {error}"),
+        })?;
+        let parts = PushParts {
+            store: system.clone(),
+            hub: changes.clone(),
+            secrets,
+            secrets_store: secrets_store.clone(),
+            contact: config.jmap.push_contact.clone().unwrap_or_default(),
+            hosts: config.jmap.push_hosts.clone(),
+            filters: config.sieve.enabled,
+            transport,
+        };
+        let push = PushService::new(parts, crypto);
+        runtime.register_worker(Arc::new(PushWorker::new(push.clone())?))?;
+        probe = probe.with_push(push.clone());
+        tracing::info!(
+            "notifications JMAP application fermée actives (worker lyxal_mail:mail.jmap_push)"
+        );
+        Some(push)
+    } else {
+        None
+    };
+    // Un mot de passe révoqué efface ses abonnements, que ce nœud envoie ou non
+    let app_passwords = config
+        .jmap
+        .enabled
+        .then(|| AppPasswordRevokedConsumer::new(system.clone()));
     // IMAP (lot 8) : session des écoutes imap, au nom de l'utilisateur
     let content = MailContent::new(storage.clone());
     let imap = match &authenticator {
@@ -623,6 +670,7 @@ pub fn register_services(
         changes,
         logins,
         spam,
+        push,
     };
     if let Some(ledger) = report_ledger {
         runtime.register_worker(Arc::new(ReportLedgerWorker::new(
@@ -714,6 +762,7 @@ pub fn register_services(
         dav,
         mail_probe,
         calendar_mail,
+        app_passwords,
         scheduler,
         workers: config.scheduler.workers,
         has_master_key,
@@ -744,6 +793,36 @@ pub async fn require_master_key(
     Ok(())
 }
 
+/// Abonnement du courrier aux mots de passe d'application révoqués.
+async fn follow_app_passwords(
+    runtime: &LyxalRuntime,
+    consumer: AppPasswordRevokedConsumer,
+) -> Result<(), GroupwareError> {
+    let failed = |message: String| GroupwareError::ModuleInstall {
+        module: lyxal_mail::MODULE_ID.to_string(),
+        message,
+    };
+    runtime.register_event_consumer(Arc::new(consumer)).await;
+    let store = runtime
+        .event_store()
+        .ok_or_else(|| failed("moteur d'événements absent".to_string()))?;
+    let (name, event_type) = APP_PASSWORD_REVOKED_SUBSCRIPTION;
+    let subscription = EventSubscription {
+        id: None,
+        name: name.to_string(),
+        target_module: lyxal_mail::MODULE_ID.to_string(),
+        host: crate::modules::HOST_ID.to_string(),
+        event_pattern: event_type.to_string(),
+        handler_name: APP_PASSWORD_REVOKED_HANDLER.to_string(),
+        is_active: true,
+        max_attempts: REVOKED_ATTEMPTS,
+        created_at: None,
+    };
+    let done = store.register_subscription(&subscription).await;
+    done.map_err(|error| failed(format!("abonnement {name} : {error}")))?;
+    Ok(())
+}
+
 fn install_error(detail: impl std::fmt::Display) -> GroupwareError {
     GroupwareError::ModuleInstall {
         module: crate::modules::HOST_ID.to_string(),
@@ -762,6 +841,9 @@ pub async fn complete_services(
 ) -> Result<(), GroupwareError> {
     crate::modules::install_host_seeds(database.fixed()).await?;
     calendar::follow_mail(runtime, services.calendar_mail.clone()).await?;
+    if let Some(consumer) = services.app_passwords.clone() {
+        follow_app_passwords(runtime, consumer).await?;
+    }
     let mut spec = ScheduleSpec::new("UTC");
     spec.every = vec![MAIL_MAINTENANCE_EVERY.into()];
     spec.jitter = Some(JITTER.into());
@@ -889,6 +971,7 @@ impl TaskHandler for MailMaintenanceHandler {
                     keys_resealed,
                     keys_released,
                     keys_failed,
+                    push_subscriptions,
                 } = report;
                 let mut result = Object::new();
                 for (name, value) in [
@@ -911,6 +994,7 @@ impl TaskHandler for MailMaintenanceHandler {
                     ("keys_resealed", keys_resealed),
                     ("keys_released", keys_released),
                     ("keys_failed", keys_failed),
+                    ("push_subscriptions", push_subscriptions),
                 ] {
                     result.insert(name, count(value).into_value());
                 }

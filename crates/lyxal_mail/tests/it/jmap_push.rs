@@ -4,7 +4,6 @@
 //! par les vraies requêtes `LIVE`, le vrai hub et les droits de la personne.
 
 use std::collections::BTreeMap;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -13,13 +12,13 @@ use lyxal_jmap::push::PushTypes;
 use lyxal_mail::changes::{ChangeHub, ChangeHubSettings, Feed};
 use lyxal_mail::jmap::push::{Follower, Person as Connected, PushEnd, PushEvent};
 use lyxal_mail::login::LoginRefusal;
-use lyxal_surreal::SurrealPool;
+use lyxal_surreal::{RecordId, SurrealPool, ToSql};
 use serde_json::{json, Value};
 
 use crate::imap::{deliver, MESSAGE};
 use crate::imap_sync::{run_worker, until_live};
 use crate::jmap_write::Jmap;
-use crate::support::{bench, token_in, Bench, Person};
+use crate::support::{bench, Bench, Person};
 
 const ALL: [&str; 9] = [
     "Email",
@@ -33,61 +32,44 @@ const ALL: [&str; 9] = [
     "VacationResponse",
 ];
 
-/// Personne connectée dont l'essai choisit la session.
+/// Personne connectée par un mot de passe d'application.
 #[derive(Clone)]
 struct Fake {
     client: SurrealPool,
-    /// Session rendue après un renouvellement.
-    renewed: SurrealPool,
-    refused: Arc<AtomicBool>,
-    unavailable: Arc<AtomicBool>,
-    renewals: Arc<AtomicUsize>,
-    /// Sessions demandées : une par contrôle.
-    asked: Arc<AtomicUsize>,
-    session: String,
-    /// Demandes en même temps, et le plus grand nombre vu.
-    together: Arc<(AtomicUsize, AtomicUsize)>,
+    session: RecordId,
 }
 
 impl Fake {
-    fn new(person: &Person) -> Self {
-        let client = SurrealPool::from(person.client.clone());
+    /// Mot de passe et session neufs de `name`.
+    async fn new(bench: &Bench, person: &Person, name: &str) -> Self {
+        let key = uuid::Uuid::new_v4().simple().to_string();
+        let hash = key.repeat(2);
+        bench
+            .run(&format!(
+                "CREATE auth_app_password:⟨{key}⟩ CONTENT {{ identity: auth_identity:{name}, organization: auth_organization:alpha, name: 'Tablette', password_hash: '{hash}', permissions: ['mail.mailbox.access'], protocols: ['jmap'], expires_at: time::now() + 1d }};
+                 FOR $member IN (SELECT VALUE id FROM auth_member_of WHERE in = auth_identity:{name} AND array::len(->auth_has_role) = 0) {{ RELATE $member->auth_has_role->auth_role:organization_member; }};
+                 CREATE auth_session:⟨{key}⟩ CONTENT {{ kind: 'app_password', app_password: auth_app_password:⟨{key}⟩, identity: auth_identity:{name}, organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1h }};"
+            ))
+            .await;
         Self {
-            renewed: client.clone(),
-            client,
-            refused: Arc::default(),
-            unavailable: Arc::default(),
-            renewals: Arc::default(),
-            asked: Arc::default(),
-            session: uuid::Uuid::new_v4().to_string(),
-            together: Arc::default(),
+            client: person.client.clone().into(),
+            session: RecordId::new("auth_session", key),
         }
     }
 }
 
 #[async_trait]
 impl Connected for Fake {
-    async fn client(&self, renew: bool) -> Result<SurrealPool, LoginRefusal> {
-        if self.unavailable.load(Ordering::SeqCst) {
-            return Err(LoginRefusal::Unavailable);
-        }
-        if self.refused.load(Ordering::SeqCst) {
-            return Err(LoginRefusal::Invalid);
-        }
-        if renew {
-            self.renewals.fetch_add(1, Ordering::SeqCst);
-        }
-        let together = self.together.0.fetch_add(1, Ordering::SeqCst) + 1;
-        self.together.1.fetch_max(together, Ordering::SeqCst);
-        tokio::time::sleep(Duration::from_millis(10)).await;
-        self.together.0.fetch_sub(1, Ordering::SeqCst);
-        let renewed = self.renewals.load(Ordering::SeqCst) > 0;
-        self.asked.fetch_add(1, Ordering::SeqCst);
-        Ok(if renewed { &self.renewed } else { &self.client }.clone())
+    async fn client(&self, _renew: bool) -> Result<SurrealPool, LoginRefusal> {
+        Ok(self.client.clone())
     }
 
-    fn session(&self) -> String {
+    fn session(&self) -> RecordId {
         self.session.clone()
+    }
+
+    fn credential(&self) -> RecordId {
+        RecordId::new("auth_app_password", "essai")
     }
 }
 
@@ -111,7 +93,7 @@ async fn a_write_already_running_when_the_queries_open_is_told() {
     // La fiche des états existe
     let set = json!({ "update": { "singleton": { "isEnabled": true } } });
     jmap.call("VacationResponse/set", set).await;
-    let mut follower = follow(&jmap, &hub, &Fake::new(&jean)).await;
+    let mut follower = follow(&jmap, &hub, &Fake::new(&bench, &jean, "jean").await).await;
     follower.enable(PushTypes::All, None);
     let mut imap = hub.subscribe(&jean.account.to_string());
     let write = format!(
@@ -218,8 +200,8 @@ async fn every_type_is_told_with_the_state_a_client_reads() {
         Jmap::open(&bench, &jean).await,
         Jmap::open(&bench, &marie).await,
     );
-    let mut follower = follow(&jmap, &hub, &Fake::new(&jean)).await;
-    let mut other = follow(&hers, &hub, &Fake::new(&marie)).await;
+    let mut follower = follow(&jmap, &hub, &Fake::new(&bench, &jean, "jean").await).await;
+    let mut other = follow(&hers, &hub, &Fake::new(&bench, &marie, "marie").await).await;
     let first = follower.enable(PushTypes::All, None).expect("identifiant");
     other.enable(PushTypes::All, None).expect("identifiant");
 
@@ -250,7 +232,7 @@ async fn every_type_is_told_with_the_state_a_client_reads() {
     assert_eq!(told["Identity"], state(&jmap, "Identity").await);
 
     // Un identifiant gardé par le client : ce qui a changé depuis, rien s'il est à jour
-    let mut again = follow(&jmap, &hub, &Fake::new(&jean)).await;
+    let mut again = follow(&jmap, &hub, &Fake::new(&bench, &jean, "jean").await).await;
     assert_eq!(again.enable(PushTypes::All, Some(&last)), Some(last));
     for (since, expected) in [
         (
@@ -294,7 +276,7 @@ async fn a_burst_is_grouped_and_ends_on_the_last_state() {
     let worker = run_worker(&hub, &bench);
     until_live(&hub, 1).await;
     let jmap = Jmap::open(&bench, &jean).await;
-    let mut follower = follow(&jmap, &hub, &Fake::new(&jean)).await;
+    let mut follower = follow(&jmap, &hub, &Fake::new(&bench, &jean, "jean").await).await;
     follower.enable(PushTypes::All, None);
     let burst = async {
         for _ in 0..30 {
@@ -331,7 +313,7 @@ async fn a_lost_live_query_is_read_again_then_given_up() {
     let worker = run_worker(&hub, &bench);
     until_live(&hub, 1).await;
     let jmap = Jmap::open(&bench, &jean).await;
-    let mut follower = follow(&jmap, &hub, &Fake::new(&jean)).await;
+    let mut follower = follow(&jmap, &hub, &Fake::new(&bench, &jean, "jean").await).await;
     follower.enable(PushTypes::All, None);
 
     // Requête supprimée par la base, sans rien dire au nœud ; un changement manque
@@ -351,82 +333,61 @@ async fn a_lost_live_query_is_read_again_then_given_up() {
         give_up_after: Duration::from_millis(100),
         ..quick().settings().clone()
     });
-    let mut follower = follow(&jmap, &short, &Fake::new(&jean)).await;
+    let mut follower = follow(&jmap, &short, &Fake::new(&bench, &jean, "jean").await).await;
     assert_eq!(ending(&mut follower).await, PushEnd::Unreachable);
 }
 
-/// Droits : gardés par un jeton neuf, perdus une fois refusés ou le compte supprimé.
+/// Droits : contrôlés par session. Perdus, ils ferment ses connexions et elles seules.
 #[tokio::test]
-async fn lost_rights_end_the_connection_and_changed_ones_do_not() {
+async fn lost_rights_end_the_connections_of_their_session() {
     let (bench, jean, marie) = two().await;
     let hub = quick();
     let worker = run_worker(&hub, &bench);
     until_live(&hub, 1).await;
     let jmap = Jmap::open(&bench, &jean).await;
+    let hers = Jmap::open(&bench, &marie).await;
+    let (one, other) = (
+        Fake::new(&bench, &jean, "jean").await,
+        Fake::new(&bench, &jean, "jean").await,
+    );
+    let mut same = tokio::task::JoinSet::new();
+    for _ in 0..10 {
+        let mut follower = follow(&jmap, &hub, &one).await;
+        same.spawn(async move { ending(&mut follower).await });
+    }
+    let mut second = follow(&jmap, &hub, &other).await;
+    let mut third = follow(&hers, &hub, &Fake::new(&bench, &marie, "marie").await).await;
+    silence(&mut second, Duration::from_millis(600)).await;
+    assert!(same.try_join_next().is_none());
 
-    // Jeton dépassé, droits encore suffisants : renouvelé une fois, connexion gardée
-    let database = bench.value::<String>("RETURN session::db()").await;
-    let stale = jean.client.clone();
-    stale
-        .authenticate(token_in(&database, "auth_session:jean", &[]))
-        .await
-        .expect("jeton");
-    let fake = Fake::new(&jean);
-    let changed = Fake {
-        client: fake.renewed.clone(),
-        renewed: fake.renewed.clone(),
-        ..fake.clone()
-    };
-    let mut follower = follow(&jmap, &hub, &changed).await;
-    follower.enable(PushTypes::All, None);
-    silence(&mut follower, Duration::from_millis(600)).await;
-    assert_eq!(changed.renewals.load(Ordering::SeqCst), 0);
-    let mut expired = Fake {
-        client: stale.clone().into(),
-        ..fake.clone()
-    };
-    let mut follower = {
-        let opened = jmap
-            .mail()
-            .follow(&hub, fake.client.clone(), Arc::new(expired.clone()))
-            .await;
-        opened.expect("suivi").expect("compte")
-    };
-    follower.enable(PushTypes::All, None);
-    silence(&mut follower, Duration::from_millis(600)).await;
-    assert_eq!(expired.renewals.load(Ordering::SeqCst), 1);
-
-    // Base injoignable : la connexion attend ; mot de passe révoqué : elle se ferme
-    expired.unavailable.store(true, Ordering::SeqCst);
-    silence(&mut follower, Duration::from_millis(500)).await;
-    expired.unavailable.store(false, Ordering::SeqCst);
-    expired.refused.store(true, Ordering::SeqCst);
-    assert_eq!(ending(&mut follower).await, PushEnd::Denied);
-
-    // Droit retiré : même le jeton neuf est refusé
-    expired = Fake {
-        client: stale.clone().into(),
-        renewed: stale.into(),
-        ..Fake::new(&jean)
-    };
-    let opened = jmap
-        .mail()
-        .follow(&hub, fake.client.clone(), Arc::new(expired))
+    // Session révoquée : l'autre session de la même personne garde sa connexion
+    let revoked = format!(
+        "UPDATE {} SET state = 'revoked', revoked_at = time::now()",
+        one.session.to_sql()
+    );
+    bench.run(&revoked).await;
+    while let Some(end) = same.join_next().await {
+        assert_eq!(end.unwrap(), PushEnd::Denied);
+    }
+    silence(&mut second, Duration::from_millis(600)).await;
+    // Mot de passe révoqué, puis droit retiré à la personne
+    let revoked = format!(
+        "UPDATE {}.app_password SET revoked_at = time::now()",
+        other.session.to_sql()
+    );
+    bench.run(&revoked).await;
+    assert_eq!(ending(&mut second).await, PushEnd::Denied);
+    silence(&mut third, Duration::from_millis(400)).await;
+    bench
+        .run("DELETE auth_has_role WHERE in.in = auth_identity:marie")
         .await;
-    let mut follower = opened.expect("suivi").expect("compte");
-    assert_eq!(ending(&mut follower).await, PushEnd::Denied);
-    // Même titulaire exigé : la session d'une autre personne ferme aussi
-    let opened = jmap
-        .mail()
-        .follow(&hub, fake.client.clone(), Arc::new(Fake::new(&marie)))
-        .await;
-    let mut follower = opened.expect("suivi").expect("compte");
-    assert_eq!(ending(&mut follower).await, PushEnd::Denied);
+    assert_eq!(ending(&mut third).await, PushEnd::Denied);
 
     // Compte supprimé : aussitôt, sans attendre un contrôle
     let slow = ChangeHub::default();
-    let second = run_worker(&slow, &bench);
+    let running = run_worker(&slow, &bench);
     until_live(&slow, 1).await;
+    let fake = Fake::new(&bench, &jean, "jean").await;
     let mut follower = follow(&jmap, &slow, &fake).await;
     follower.enable(PushTypes::All, None);
     bench.run(&format!("DELETE {}", jean.account)).await;
@@ -440,89 +401,89 @@ async fn lost_rights_end_the_connection_and_changed_ones_do_not() {
     assert!(opened.expect("lecture").is_none());
     drop(follower);
     assert_eq!(slow.subscriptions(), 0);
-    second.stop().await;
+    running.stop().await;
     worker.stop().await;
 }
 
-/// Dix connexions d'une même session : un contrôle par intervalle, et le refus les ferme toutes.
+/// Un doute est levé sans attendre l'intervalle, même quand une autre connexion n'est plus lue ;
+/// nombreux, ils aboutissent tous.
 #[tokio::test]
-async fn connections_of_one_session_share_a_check() {
-    let (bench, jean, _) = two().await;
-    let hub = quick();
-    let worker = run_worker(&hub, &bench);
-    until_live(&hub, 1).await;
-    let jmap = Jmap::open(&bench, &jean).await;
-    let (one, other) = (Fake::new(&jean), Fake::new(&jean));
-    let mut tasks = tokio::task::JoinSet::new();
-    for fake in std::iter::repeat_n(&one, 10).chain([&other]) {
-        let mut follower = follow(&jmap, &hub, fake).await;
-        tasks.spawn(async move { ending(&mut follower).await });
-    }
-    let first = one.asked.load(Ordering::SeqCst);
-    tokio::time::sleep(Duration::from_secs(4)).await;
-    let asked = one.asked.load(Ordering::SeqCst) - first;
-    // 20 intervalles de 200 ms, et leurs relectures qui prennent un peu de temps
-    assert!((4..=25).contains(&asked), "{asked}");
-    one.refused.store(true, Ordering::SeqCst);
-    for _ in 0..10 {
-        assert_eq!(tasks.join_next().await.unwrap().unwrap(), PushEnd::Denied);
-    }
-    // L'autre session de la même personne garde sa connexion
-    let last = tokio::time::timeout(Duration::from_millis(600), tasks.join_next()).await;
-    assert!(last.is_err());
-    other.refused.store(true, Ordering::SeqCst);
-    assert_eq!(tasks.join_next().await.unwrap().unwrap(), PushEnd::Denied);
-    worker.stop().await;
-}
-
-/// Une connexion que son client ne lit plus n'attend plus rien : son contrôle en cours finit quand même,
-/// et ne retient pas celui des autres connexions de la même session.
-#[tokio::test]
-async fn an_unread_connection_does_not_hold_the_checks() {
+async fn a_doubt_is_settled_at_once() {
     let (bench, jean, _) = two().await;
     let hub = ChangeHub::default();
     let worker = run_worker(&hub, &bench);
     until_live(&hub, 1).await;
     let jmap = Jmap::open(&bench, &jean).await;
-    let fake = Fake::new(&jean);
+    let fake = Fake::new(&bench, &jean, "jean").await;
     let mut unread = follow(&jmap, &hub, &fake).await;
-    let mut read = follow(&jmap, &hub, &fake).await;
     unread.check_now();
-    // Le contrôle commence, et la connexion n'est plus suivie
-    let started = tokio::time::timeout(Duration::from_millis(5), unread.next()).await;
-    assert!(started.is_err());
-    read.check_now();
-    let next = tokio::time::timeout(Duration::from_secs(5), read.next()).await;
-    assert!(matches!(next, Ok(PushEvent::Confirmed)), "{next:?}");
-    drop((unread, read));
-    worker.stop().await;
-}
-
-/// Les contrôles de nombreuses connexions passent par seize au plus à la fois, et aboutissent tous.
-#[tokio::test]
-async fn many_checks_wait_for_their_turn() {
-    let (bench, jean, _) = two().await;
-    let hub = quick();
-    let jmap = Jmap::open(&bench, &jean).await;
-    let first = Fake::new(&jean);
-    let mut followers = Vec::new();
-    for number in 0..40 {
-        let fake = Fake {
-            session: number.to_string(),
-            ..first.clone()
-        };
-        followers.push(follow(&jmap, &hub, &fake).await);
-    }
     let mut tasks = tokio::task::JoinSet::new();
-    for mut follower in followers {
+    for number in 0..40 {
+        let fake = match number {
+            0..10 => fake.clone(),
+            _ => Fake::new(&bench, &jean, "jean").await,
+        };
+        let mut follower = follow(&jmap, &hub, &fake).await;
         follower.check_now();
-        tasks.spawn(async move { while !matches!(follower.next().await, PushEvent::Confirmed) {} });
+        tasks.spawn(async move {
+            let next = tokio::time::timeout(Duration::from_secs(5), follower.next()).await;
+            assert!(matches!(next, Ok(PushEvent::Confirmed)), "{next:?}");
+        });
     }
     while let Some(done) = tasks.join_next().await {
         done.unwrap();
     }
-    assert!(first.asked.load(Ordering::SeqCst) >= 40);
-    assert_eq!(first.together.1.load(Ordering::SeqCst), 16);
+    worker.stop().await;
+}
+
+/// Contrôle impossible : la connexion le sait, attend, puis se ferme ; elle reprend si la base
+/// répond à nouveau.
+#[tokio::test]
+async fn unverifiable_rights_are_told_then_end_the_connection() {
+    let (bench, jean, _) = two().await;
+    let hub = ChangeHub::new(ChangeHubSettings {
+        give_up_after: Duration::from_secs(4),
+        ..quick().settings().clone()
+    });
+    let worker = run_worker(&hub, &bench);
+    until_live(&hub, 1).await;
+    let jmap = Jmap::open(&bench, &jean).await;
+    let mut follower = follow(&jmap, &hub, &Fake::new(&bench, &jean, "jean").await).await;
+    let saved: String = bench
+        .value("RETURN (INFO FOR DB).functions.auth_app_password_permitted")
+        .await;
+    bench
+        .run("REMOVE FUNCTION fn::auth_app_password_permitted")
+        .await;
+    let unsure = async { while !matches!(follower.next().await, PushEvent::Unconfirmed) {} };
+    let waited = tokio::time::timeout(Duration::from_secs(5), unsure).await;
+    waited.expect("contrôle impossible annoncé");
+    bench.run(&saved).await;
+    silence(&mut follower, Duration::from_secs(5)).await;
+    bench
+        .run("REMOVE FUNCTION fn::auth_app_password_permitted")
+        .await;
+    assert_eq!(ending(&mut follower).await, PushEnd::Unreachable);
+    worker.stop().await;
+}
+
+/// Limite de l'organisation changée : aucune requête `LIVE` ne la dit, la relecture l'annonce.
+#[tokio::test]
+async fn a_changed_limit_of_the_organization_is_told() {
+    let (bench, jean, _) = two().await;
+    let hub = quick();
+    let worker = run_worker(&hub, &bench);
+    until_live(&hub, 1).await;
+    let jmap = Jmap::open(&bench, &jean).await;
+    let mut follower = follow(&jmap, &hub, &Fake::new(&bench, &jean, "jean").await).await;
+    follower.enable(PushTypes::All, None);
+    bench
+        .run("RETURN fn::mail_settings_set({ tenant: 'auth_organization:alpha', default_quota_bytes: 123456 });")
+        .await;
+    let (told, _) = message(&mut follower, &jmap.account).await;
+    assert_eq!(told.keys().collect::<Vec<_>>(), ["Quota"]);
+    assert_eq!(told["Quota"], state(&jmap, "Quota").await);
+    worker.stop().await;
 }
 
 /// Suite tirée au hasard d'écritures, de coupures et de reprises : un client qui ne garde que les
@@ -534,7 +495,7 @@ async fn whatever_happens_a_client_ends_up_to_date() {
     let mut worker = Some(run_worker(&hub, &bench));
     until_live(&hub, 1).await;
     let jmap = Jmap::open(&bench, &jean).await;
-    let mut follower = follow(&jmap, &hub, &Fake::new(&jean)).await;
+    let mut follower = follow(&jmap, &hub, &Fake::new(&bench, &jean, "jean").await).await;
     // Rien de connu : tout est annoncé une fois
     follower.enable(PushTypes::All, Some(""));
     let known = tokio::sync::Mutex::new(BTreeMap::new());
