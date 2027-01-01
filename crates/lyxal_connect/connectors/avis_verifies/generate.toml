@@ -1,0 +1,91 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur avis_verifies (lot P13 ; plan §17.63).
+# Avis Vérifiés (Skeepers) : avis publiés sur les produits et la marque, notes, achats qui déclenchent une demande d'avis.
+#
+# Description de l'éditeur sans licence, non recopiée dans le dépôt. Avant la génération : chaque filtre
+# « publish_date.$KEYWORD » écrit un paramètre par opérateur documenté (gte, gt, lte, lt), réponse XML écartée.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/avis_verifies --spec <fichier>
+
+keep = ["product_review_changes", "brand_review_changes"]
+
+[connector]
+id = "avis_verifies"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing", "ecommerce"]
+documentation = "https://developers.skeepers.io/verified-reviews"
+base_url = "https://verified-reviews.api.skeepers.io"
+
+[source]
+url = "https://developers.skeepers.io/ (fichier verified-reviews-api.yaml du portail, version 2.0.0, lue le 2027-01-01)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Jeton de 5 minutes, demandé sans portée : Skeepers donne celles du compte d'API
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://auth.skeepers.io/realms/skeepers/protocol/openid-connect/token", client_auth = "client_secret_basic", default_scopes = [] },
+]
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# 100 appels par minute
+[rate_limit]
+per_second = 1
+level = "connection"
+
+[test]
+operation = "brand_rating_list"
+
+[errors]
+style = "json_pointer"
+code = "/error"
+
+# Achat refusé rendu dans un 206, avec log_status « not_ok » ; un achat enregistré n'a pas ce champ
+[errors.operations]
+purchase_send = { style = "success_code", code = "/0/log_status", success = "ok" }
+
+# Un achat par appel : son refus se lit alors comme un refus
+[inputs]
+single_root = true
+plain = ["order_reference", "product_ean", "product_jan", "product_upc", "product_sku", "product_mpn", "ean", "jan", "upc", "isbn", "sku", "phone", "country"]
+
+# Chaque achat déclenche une demande d'avis envoyée au client
+[writes]
+sensitive = ["purchase_send"]
+
+[services.map]
+"product-reviews" = "products"
+"brand-reviews" = "brand"
+"purchase-events" = "purchases"
+
+[services.labels.products]
+fr = "Avis et notes des produits"
+en = "Product reviews and ratings"
+
+[services.labels.brand]
+fr = "Avis et notes de la marque"
+en = "Brand reviews and ratings"
+
+[services.labels.purchases]
+fr = "Achats et demandes d'avis"
+en = "Purchases and review requests"
+
+[labels_fr]
+product_list = "Lister les produits et leurs notes"
+product_review_list = "Lister les avis des produits"
+product_rating_list = "Lire les notes de produits choisis"
+brand_review_list = "Lister les avis de la marque"
+brand_rating_list = "Lire les notes de la marque et des boutiques"
+purchase_send = "Envoyer un achat pour demander un avis"
+
+[cases.replace]
+"+123456789" = "+33600000000"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /v2/published/brands" = "brand_rating_list"
+"GET /v2/published/brands/reviews" = "brand_review_list"
+"GET /v2/published/products" = "product_list"
+"GET /v2/published/products/ratings" = "product_rating_list"
+"GET /v2/published/products/reviews" = "product_review_list"
+"POST /v2/purchase-events/bulk" = "purchase_send"

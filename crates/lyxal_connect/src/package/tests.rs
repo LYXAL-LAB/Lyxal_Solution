@@ -847,7 +847,7 @@ fn a_closed_choice_of_hosts_is_complete_declared_and_whole() {
 #[test]
 fn address_labels_are_declared_used_and_placed() {
     let shop = ConnectorPackage::check(shop_files(), Some("test_shop")).expect("test_shop");
-    assert_eq!(shop.operations.len(), 4);
+    assert_eq!(shop.operations.len(), 5);
     let header = |edit: Box<dyn FnOnce(&mut Value)>| {
         shop_refused(|files| edit_json(files, "connector.json", edit))
     };
