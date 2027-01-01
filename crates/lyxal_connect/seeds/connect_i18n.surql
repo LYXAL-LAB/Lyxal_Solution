@@ -5686,3 +5686,185 @@ IF !record::exists(i18n_translation:["connect.pinterest.description", "fr", "ins
 IF !record::exists(i18n_translation:["connect.pinterest.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.pinterest.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pinterest.description⟩, locale: i18n_locale:⟨en⟩, text: "Publish Pins, manage boards and product catalogs and read statistics.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Publier des épingles, tenir les tableaux et les catalogues de produits et lire les statistiques."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+-- Lot P14 (signature et documents)
+
+IF !record::exists(i18n_key:⟨connect.docusign.name⟩) THEN (
+    CREATE i18n_key:⟨connect.docusign.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "docusign.name", full_key: "connect.docusign.name", description: "Nom du connecteur docusign", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docusign.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docusign.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.docusign.name⟩, locale: i18n_locale:⟨fr⟩, text: "Docusign", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Docusign"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docusign.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docusign.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.docusign.name⟩, locale: i18n_locale:⟨en⟩, text: "Docusign", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Docusign"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.docusign.description⟩) THEN (
+    CREATE i18n_key:⟨connect.docusign.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "docusign.description", full_key: "connect.docusign.description", description: "Description du connecteur docusign", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docusign.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docusign.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.docusign.description⟩, locale: i18n_locale:⟨fr⟩, text: "Envoyer des documents à signer, suivre, relancer ou annuler les demandes, et récupérer les documents signés.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer des documents à signer, suivre, relancer ou annuler les demandes, et récupérer les documents signés."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docusign.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docusign.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.docusign.description⟩, locale: i18n_locale:⟨en⟩, text: "Send documents for signature, follow, remind or void requests, and get the signed documents.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer des documents à signer, suivre, relancer ou annuler les demandes, et récupérer les documents signés."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.docusign.events⟩) THEN (
+    CREATE i18n_key:⟨connect.docusign.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "docusign.events", full_key: "connect.docusign.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docusign.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docusign.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.docusign.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement de Docusign reçu", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de Docusign reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docusign.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docusign.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.docusign.events⟩, locale: i18n_locale:⟨en⟩, text: "Docusign event received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de Docusign reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.docusign.envelopes_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.docusign.envelopes_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "docusign.envelopes_polled", full_key: "connect.docusign.envelopes_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docusign.envelopes_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docusign.envelopes_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.docusign.envelopes_polled⟩, locale: i18n_locale:⟨fr⟩, text: "État d’une enveloppe changé", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("État d’une enveloppe changé"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docusign.envelopes_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docusign.envelopes_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.docusign.envelopes_polled⟩, locale: i18n_locale:⟨en⟩, text: "Envelope status changed", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("État d’une enveloppe changé"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dropbox_sign.name⟩) THEN (
+    CREATE i18n_key:⟨connect.dropbox_sign.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "dropbox_sign.name", full_key: "connect.dropbox_sign.name", description: "Nom du connecteur dropbox_sign", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox_sign.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox_sign.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox_sign.name⟩, locale: i18n_locale:⟨fr⟩, text: "Dropbox Sign", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dropbox Sign"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox_sign.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox_sign.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox_sign.name⟩, locale: i18n_locale:⟨en⟩, text: "Dropbox Sign", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dropbox Sign"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dropbox_sign.description⟩) THEN (
+    CREATE i18n_key:⟨connect.dropbox_sign.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "dropbox_sign.description", full_key: "connect.dropbox_sign.description", description: "Description du connecteur dropbox_sign", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox_sign.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox_sign.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox_sign.description⟩, locale: i18n_locale:⟨fr⟩, text: "Envoyer des documents à signer, suivre, relancer ou annuler les demandes, tenir les modèles et l’équipe.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer des documents à signer, suivre, relancer ou annuler les demandes, tenir les modèles et l’équipe."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox_sign.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox_sign.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox_sign.description⟩, locale: i18n_locale:⟨en⟩, text: "Send documents for signature, follow, remind or cancel requests, and manage templates and the team.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer des documents à signer, suivre, relancer ou annuler les demandes, tenir les modèles et l’équipe."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.goodflag.name⟩) THEN (
+    CREATE i18n_key:⟨connect.goodflag.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "goodflag.name", full_key: "connect.goodflag.name", description: "Nom du connecteur goodflag", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.goodflag.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.goodflag.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.goodflag.name⟩, locale: i18n_locale:⟨fr⟩, text: "Goodflag", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Goodflag"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.goodflag.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.goodflag.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.goodflag.name⟩, locale: i18n_locale:⟨en⟩, text: "Goodflag", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Goodflag"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.goodflag.description⟩) THEN (
+    CREATE i18n_key:⟨connect.goodflag.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "goodflag.description", full_key: "connect.goodflag.description", description: "Description du connecteur goodflag", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.goodflag.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.goodflag.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.goodflag.description⟩, locale: i18n_locale:⟨fr⟩, text: "Préparer et envoyer des parapheurs, suivre les signatures et récupérer les documents signés.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Préparer et envoyer des parapheurs, suivre les signatures et récupérer les documents signés."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.goodflag.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.goodflag.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.goodflag.description⟩, locale: i18n_locale:⟨en⟩, text: "Prepare and send signature workflows, follow signatures and get the signed documents.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Préparer et envoyer des parapheurs, suivre les signatures et récupérer les documents signés."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.goodflag.events⟩) THEN (
+    CREATE i18n_key:⟨connect.goodflag.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "goodflag.events", full_key: "connect.goodflag.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.goodflag.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.goodflag.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.goodflag.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement de Goodflag reçu", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de Goodflag reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.goodflag.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.goodflag.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.goodflag.events⟩, locale: i18n_locale:⟨en⟩, text: "Goodflag event received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de Goodflag reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.universign.name⟩) THEN (
+    CREATE i18n_key:⟨connect.universign.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "universign.name", full_key: "connect.universign.name", description: "Nom du connecteur universign", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.universign.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.universign.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.universign.name⟩, locale: i18n_locale:⟨fr⟩, text: "Universign", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Universign"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.universign.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.universign.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.universign.name⟩, locale: i18n_locale:⟨en⟩, text: "Universign", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Universign"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.universign.description⟩) THEN (
+    CREATE i18n_key:⟨connect.universign.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "universign.description", full_key: "connect.universign.description", description: "Description du connecteur universign", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.universign.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.universign.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.universign.description⟩, locale: i18n_locale:⟨fr⟩, text: "Créer et envoyer des transactions de signature, les relancer ou les annuler, et récupérer les documents signés.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer et envoyer des transactions de signature, les relancer ou les annuler, et récupérer les documents signés."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.universign.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.universign.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.universign.description⟩, locale: i18n_locale:⟨en⟩, text: "Create and send signature transactions, remind or cancel them, and get the signed documents.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer et envoyer des transactions de signature, les relancer ou les annuler, et récupérer les documents signés."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.universign.transactions_closed⟩) THEN (
+    CREATE i18n_key:⟨connect.universign.transactions_closed⟩ CONTENT { namespace: i18n_namespace:connect, name: "universign.transactions_closed", full_key: "connect.universign.transactions_closed", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.universign.transactions_closed", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.universign.transactions_closed", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.universign.transactions_closed⟩, locale: i18n_locale:⟨fr⟩, text: "Transaction terminée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Transaction terminée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.universign.transactions_closed", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.universign.transactions_closed", "en", "installation"] CONTENT { key: i18n_key:⟨connect.universign.transactions_closed⟩, locale: i18n_locale:⟨en⟩, text: "Transaction closed", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Transaction terminée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.docuseal.name⟩) THEN (
+    CREATE i18n_key:⟨connect.docuseal.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "docuseal.name", full_key: "connect.docuseal.name", description: "Nom du connecteur docuseal", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docuseal.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docuseal.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.docuseal.name⟩, locale: i18n_locale:⟨fr⟩, text: "DocuSeal", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("DocuSeal"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docuseal.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docuseal.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.docuseal.name⟩, locale: i18n_locale:⟨en⟩, text: "DocuSeal", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("DocuSeal"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.docuseal.description⟩) THEN (
+    CREATE i18n_key:⟨connect.docuseal.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "docuseal.description", full_key: "connect.docuseal.description", description: "Description du connecteur docuseal", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docuseal.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docuseal.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.docuseal.description⟩, locale: i18n_locale:⟨fr⟩, text: "Envoyer des documents à signer depuis des modèles, suivre les signataires et tenir les modèles.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer des documents à signer depuis des modèles, suivre les signataires et tenir les modèles."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docuseal.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docuseal.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.docuseal.description⟩, locale: i18n_locale:⟨en⟩, text: "Send documents for signature from templates, follow signers and manage templates.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer des documents à signer depuis des modèles, suivre les signataires et tenir les modèles."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.docuseal.submitters_completed⟩) THEN (
+    CREATE i18n_key:⟨connect.docuseal.submitters_completed⟩ CONTENT { namespace: i18n_namespace:connect, name: "docuseal.submitters_completed", full_key: "connect.docuseal.submitters_completed", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docuseal.submitters_completed", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docuseal.submitters_completed", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.docuseal.submitters_completed⟩, locale: i18n_locale:⟨fr⟩, text: "Document signé par une personne", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Document signé par une personne"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.docuseal.submitters_completed", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.docuseal.submitters_completed", "en", "installation"] CONTENT { key: i18n_key:⟨connect.docuseal.submitters_completed⟩, locale: i18n_locale:⟨en⟩, text: "Document signed by a person", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Document signé par une personne"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.pdfmonkey.name⟩) THEN (
+    CREATE i18n_key:⟨connect.pdfmonkey.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "pdfmonkey.name", full_key: "connect.pdfmonkey.name", description: "Nom du connecteur pdfmonkey", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pdfmonkey.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pdfmonkey.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.pdfmonkey.name⟩, locale: i18n_locale:⟨fr⟩, text: "PDFMonkey", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PDFMonkey"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pdfmonkey.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pdfmonkey.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pdfmonkey.name⟩, locale: i18n_locale:⟨en⟩, text: "PDFMonkey", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PDFMonkey"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.pdfmonkey.description⟩) THEN (
+    CREATE i18n_key:⟨connect.pdfmonkey.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "pdfmonkey.description", full_key: "connect.pdfmonkey.description", description: "Description du connecteur pdfmonkey", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pdfmonkey.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pdfmonkey.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.pdfmonkey.description⟩, locale: i18n_locale:⟨fr⟩, text: "Créer des documents PDF et des images depuis des modèles et des données.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer des documents PDF et des images depuis des modèles et des données."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pdfmonkey.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pdfmonkey.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pdfmonkey.description⟩, locale: i18n_locale:⟨en⟩, text: "Create PDF documents and images from templates and data.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer des documents PDF et des images depuis des modèles et des données."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.pdfmonkey.documents_generated⟩) THEN (
+    CREATE i18n_key:⟨connect.pdfmonkey.documents_generated⟩ CONTENT { namespace: i18n_namespace:connect, name: "pdfmonkey.documents_generated", full_key: "connect.pdfmonkey.documents_generated", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pdfmonkey.documents_generated", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pdfmonkey.documents_generated", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.pdfmonkey.documents_generated⟩, locale: i18n_locale:⟨fr⟩, text: "Document créé", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Document créé"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pdfmonkey.documents_generated", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pdfmonkey.documents_generated", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pdfmonkey.documents_generated⟩, locale: i18n_locale:⟨en⟩, text: "Document generated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Document créé"), created_at: time::now(), updated_at: time::now() }
+) END;

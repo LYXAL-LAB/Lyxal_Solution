@@ -590,6 +590,18 @@ pub const MENTION: EmbeddedPackage = embedded!("mention");
 pub const BUFFER: EmbeddedPackage = embedded!("buffer");
 /// Connecteur Pinterest (épingles, tableaux et catalogues, lot P13).
 pub const PINTEREST: EmbeddedPackage = embedded!("pinterest");
+/// Connecteur Docusign (signature électronique, lot P14).
+pub const DOCUSIGN: EmbeddedPackage = embedded!("docusign");
+/// Connecteur Dropbox Sign (signature électronique et fax, lot P14).
+pub const DROPBOX_SIGN: EmbeddedPackage = embedded!("dropbox_sign");
+/// Connecteur Goodflag (signature électronique, lot P14).
+pub const GOODFLAG: EmbeddedPackage = embedded!("goodflag");
+/// Connecteur Universign (signature électronique, lot P14).
+pub const UNIVERSIGN: EmbeddedPackage = embedded!("universign");
+/// Connecteur DocuSeal (signature électronique, lot P14).
+pub const DOCUSEAL: EmbeddedPackage = embedded!("docuseal");
+/// Connecteur PDFMonkey (création de PDF, lot P14).
+pub const PDFMONKEY: EmbeddedPackage = embedded!("pdfmonkey");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -792,6 +804,12 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     MENTION,
     BUFFER,
     PINTEREST,
+    DOCUSIGN,
+    DROPBOX_SIGN,
+    GOODFLAG,
+    UNIVERSIGN,
+    DOCUSEAL,
+    PDFMONKEY,
 ];
 
 /// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux
