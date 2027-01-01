@@ -1,0 +1,251 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "signature_request_id": "fa5c8a0b0f492d768749333ad6fcc214c111e967",
+    "file_urls": [
+      "https://exemple.test/lien"
+    ],
+    "signers": [
+      {
+        "email_address": "personne@exemple.test",
+        "name": "Camille Exemple",
+        "order": 0
+      },
+      {
+        "email_address": "personne@exemple.test",
+        "name": "Camille Exemple",
+        "order": 1
+      }
+    ],
+    "cc_email_addresses": [
+      "personne@exemple.test",
+      "personne@exemple.test"
+    ],
+    "field_options": {
+      "date_format": "DD - MM - YYYY"
+    },
+    "message": "Please sign this NDA and then we can discuss more. Let me know if you\nhave any questions.",
+    "metadata": {
+      "custom_id": 1234,
+      "custom_text": "NDA #9"
+    },
+    "signing_options": {
+      "draw": true,
+      "type": true,
+      "upload": true,
+      "phone": false,
+      "default_type": "draw"
+    },
+    "subject": "The NDA we talked about",
+    "test_mode": true,
+    "title": "NDA with Acme Co."
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v3/signature_request/edit/fa5c8a0b0f492d768749333ad6fcc214c111e967",
+    "query": {},
+    "body_json": {
+      "file_urls": [
+        "https://exemple.test/lien"
+      ],
+      "signers": [
+        {
+          "email_address": "personne@exemple.test",
+          "name": "Camille Exemple",
+          "order": 0
+        },
+        {
+          "email_address": "personne@exemple.test",
+          "name": "Camille Exemple",
+          "order": 1
+        }
+      ],
+      "cc_email_addresses": [
+        "personne@exemple.test",
+        "personne@exemple.test"
+      ],
+      "field_options": {
+        "date_format": "DD - MM - YYYY"
+      },
+      "message": "Please sign this NDA and then we can discuss more. Let me know if you\nhave any questions.",
+      "metadata": {
+        "custom_id": 1234,
+        "custom_text": "NDA #9"
+      },
+      "signing_options": {
+        "draw": true,
+        "type": true,
+        "upload": true,
+        "phone": false,
+        "default_type": "draw"
+      },
+      "subject": "The NDA we talked about",
+      "test_mode": true,
+      "title": "NDA with Acme Co."
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "signature_request": {
+        "signature_request_id": "exemple-2b3889",
+        "title": "NDA with Acme Co.",
+        "original_title": "The NDA we talked about",
+        "subject": "The NDA we talked about",
+        "message": "Please sign this NDA and then we can discuss more. Let me know if you have any questions.",
+        "test_mode": true,
+        "metadata": {
+          "custom_id": "1234",
+          "custom_text": "NDA #9"
+        },
+        "created_at": 1570471067,
+        "is_complete": false,
+        "is_declined": false,
+        "has_error": false,
+        "custom_fields": [],
+        "response_data": [],
+        "signing_url": "https://exemple.test/lien",
+        "signing_redirect_url": null,
+        "files_url": "https://exemple.test/lien",
+        "details_url": "https://exemple.test/lien",
+        "requester_email_address": "personne@exemple.test",
+        "signatures": [
+          {
+            "signature_id": "exemple-78caf2",
+            "signer_email_address": "personne@exemple.test",
+            "signer_name": "Camille Exemple",
+            "signer_role": null,
+            "order": 0,
+            "status_code": "awaiting_signature",
+            "signed_at": null,
+            "last_viewed_at": null,
+            "last_reminded_at": null,
+            "has_pin": false,
+            "has_sms_auth": false
+          },
+          {
+            "signature_id": "exemple-616629",
+            "signer_email_address": "personne@exemple.test",
+            "signer_name": "Camille Exemple",
+            "signer_role": null,
+            "order": 1,
+            "status_code": "awaiting_signature",
+            "signed_at": null,
+            "last_viewed_at": null,
+            "last_reminded_at": null,
+            "has_pin": false,
+            "has_sms_auth": false
+          }
+        ],
+        "cc_email_addresses": [
+          "personne@exemple.test",
+          "personne@exemple.test"
+        ],
+        "attachments": [
+          {
+            "id": "id_1",
+            "signer": "1",
+            "name": "Attachment #1",
+            "required": true,
+            "instructions": "Instructions #1",
+            "uploaded_at": 1650398513
+          },
+          {
+            "id": "id_2",
+            "signer": "2",
+            "name": "Attachment #2",
+            "required": true,
+            "instructions": null,
+            "uploaded_at": null
+          }
+        ],
+        "template_ids": null
+      }
+    }
+  },
+  "output": {
+    "signature_request": {
+      "signature_request_id": "exemple-2b3889",
+      "title": "NDA with Acme Co.",
+      "original_title": "The NDA we talked about",
+      "subject": "The NDA we talked about",
+      "message": "Please sign this NDA and then we can discuss more. Let me know if you have any questions.",
+      "test_mode": true,
+      "metadata": {
+        "custom_id": "1234",
+        "custom_text": "NDA #9"
+      },
+      "created_at": 1570471067,
+      "is_complete": false,
+      "is_declined": false,
+      "has_error": false,
+      "custom_fields": [],
+      "response_data": [],
+      "signing_redirect_url": null,
+      "files_url": "https://exemple.test/lien",
+      "requester_email_address": "personne@exemple.test",
+      "signatures": [
+        {
+          "signature_id": "exemple-78caf2",
+          "signer_email_address": "personne@exemple.test",
+          "signer_name": "Camille Exemple",
+          "signer_role": null,
+          "order": 0,
+          "status_code": "awaiting_signature",
+          "signed_at": null,
+          "last_viewed_at": null,
+          "last_reminded_at": null,
+          "has_pin": false,
+          "has_sms_auth": false
+        },
+        {
+          "signature_id": "exemple-616629",
+          "signer_email_address": "personne@exemple.test",
+          "signer_name": "Camille Exemple",
+          "signer_role": null,
+          "order": 1,
+          "status_code": "awaiting_signature",
+          "signed_at": null,
+          "last_viewed_at": null,
+          "last_reminded_at": null,
+          "has_pin": false,
+          "has_sms_auth": false
+        }
+      ],
+      "cc_email_addresses": [
+        "personne@exemple.test",
+        "personne@exemple.test"
+      ],
+      "attachments": [
+        {
+          "id": "id_1",
+          "signer": "1",
+          "name": "Attachment #1",
+          "required": true,
+          "instructions": "Instructions #1",
+          "uploaded_at": 1650398513
+        },
+        {
+          "id": "id_2",
+          "signer": "2",
+          "name": "Attachment #2",
+          "required": true,
+          "instructions": null,
+          "uploaded_at": null
+        }
+      ],
+      "template_ids": null
+    }
+  }
+}

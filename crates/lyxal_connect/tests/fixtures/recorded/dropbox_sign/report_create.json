@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "end_date": "09/01/2020",
+    "report_type": [
+      "user_activity",
+      "document_status"
+    ],
+    "start_date": "09/01/2020"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/report/create",
+    "query": {},
+    "body_json": {
+      "end_date": "09/01/2020",
+      "report_type": [
+        "user_activity",
+        "document_status"
+      ],
+      "start_date": "09/01/2020"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "report": {
+        "success": "Your request is being processed. You will receive an email when the report is ready.",
+        "start_date": "09/01/2020",
+        "end_date": "09/02/2020",
+        "report_type": [
+          "user_activity",
+          "document_status"
+        ]
+      }
+    }
+  },
+  "output": {
+    "report": {
+      "success": "Your request is being processed. You will receive an email when the report is ready.",
+      "start_date": "09/01/2020",
+      "end_date": "09/02/2020",
+      "report_type": [
+        "user_activity",
+        "document_status"
+      ]
+    }
+  }
+}

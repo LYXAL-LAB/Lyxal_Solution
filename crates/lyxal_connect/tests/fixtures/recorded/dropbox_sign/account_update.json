@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "callback_url": "https://exemple.test/lien",
+    "locale": "en-US"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v3/account",
+    "query": {},
+    "body_json": {
+      "callback_url": "https://exemple.test/lien",
+      "locale": "en-US"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "account": {
+        "account_id": "exemple-5008b2",
+        "email_address": "personne@exemple.test",
+        "is_locked": false,
+        "is_paid_hs": true,
+        "is_paid_hf": false,
+        "quotas": {
+          "api_signature_requests_left": 1250,
+          "documents_left": null,
+          "templates_left": null,
+          "sms_signatures_left": 1
+        },
+        "callback_url": "https://exemple.test/lien",
+        "role_code": null,
+        "locale": "en-US"
+      }
+    }
+  },
+  "output": {
+    "account": {
+      "account_id": "exemple-5008b2",
+      "email_address": "personne@exemple.test",
+      "is_locked": false,
+      "is_paid_hs": true,
+      "is_paid_hf": false,
+      "quotas": {
+        "api_signature_requests_left": 1250,
+        "documents_left": null,
+        "templates_left": null,
+        "sms_signatures_left": 1
+      },
+      "callback_url": "https://exemple.test/lien",
+      "role_code": null,
+      "locale": "en-US"
+    }
+  }
+}

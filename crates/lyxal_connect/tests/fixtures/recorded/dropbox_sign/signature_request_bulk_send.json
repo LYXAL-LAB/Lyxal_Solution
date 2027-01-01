@@ -1,0 +1,130 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "template_ids": [
+      "exemple-c26b8a"
+    ],
+    "signer_list": [
+      {
+        "signers": [
+          {
+            "role": "Client",
+            "name": "Camille Exemple",
+            "email_address": "personne@exemple.test"
+          }
+        ],
+        "custom_fields": [
+          {
+            "name": "company",
+            "value": "ABC Corp"
+          }
+        ]
+      },
+      {
+        "signers": [
+          {
+            "role": "Client",
+            "name": "Camille Exemple",
+            "email_address": "personne@exemple.test"
+          }
+        ],
+        "custom_fields": [
+          {
+            "name": "company",
+            "value": "123 LLC"
+          }
+        ]
+      }
+    ],
+    "ccs": [
+      {
+        "role": "Accounting",
+        "email_address": "personne@exemple.test"
+      }
+    ],
+    "message": "Glad we could come to an agreement.",
+    "subject": "Purchase Order",
+    "test_mode": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/signature_request/bulk_send_with_template",
+    "query": {},
+    "body_json": {
+      "template_ids": [
+        "exemple-c26b8a"
+      ],
+      "signer_list": [
+        {
+          "signers": [
+            {
+              "role": "Client",
+              "name": "Camille Exemple",
+              "email_address": "personne@exemple.test"
+            }
+          ],
+          "custom_fields": [
+            {
+              "name": "company",
+              "value": "ABC Corp"
+            }
+          ]
+        },
+        {
+          "signers": [
+            {
+              "role": "Client",
+              "name": "Camille Exemple",
+              "email_address": "personne@exemple.test"
+            }
+          ],
+          "custom_fields": [
+            {
+              "name": "company",
+              "value": "123 LLC"
+            }
+          ]
+        }
+      ],
+      "ccs": [
+        {
+          "role": "Accounting",
+          "email_address": "personne@exemple.test"
+        }
+      ],
+      "message": "Glad we could come to an agreement.",
+      "subject": "Purchase Order",
+      "test_mode": true
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bulk_send_job": {
+        "bulk_send_job_id": "exemple-4bce66",
+        "total": 1,
+        "is_creator": true,
+        "created_at": 1532640962
+      }
+    }
+  },
+  "output": {
+    "bulk_send_job": {
+      "bulk_send_job_id": "exemple-4bce66",
+      "total": 1,
+      "is_creator": true,
+      "created_at": 1532640962
+    }
+  }
+}

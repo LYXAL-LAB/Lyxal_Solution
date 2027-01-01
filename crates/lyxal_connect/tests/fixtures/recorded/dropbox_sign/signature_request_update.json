@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "signature_request_id": "fa5c8a0b0f492d768749333ad6fcc214c111e967",
+    "email_address": "personne@exemple.test",
+    "signature_id": "exemple-2f9781"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/signature_request/update/fa5c8a0b0f492d768749333ad6fcc214c111e967",
+    "query": {},
+    "body_json": {
+      "email_address": "personne@exemple.test",
+      "signature_id": "exemple-2f9781"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "signature_request": {
+        "signature_request_id": "exemple-fa5c8a",
+        "title": "Purchase Agreement",
+        "subject": "Purchase Agreement",
+        "message": "Please sign and return.",
+        "created_at": 1570471067,
+        "is_complete": true,
+        "has_error": false,
+        "custom_fields": [],
+        "signing_url": null,
+        "signing_redirect_url": null,
+        "details_url": "https://exemple.test/lien",
+        "requester_email_address": "personne@exemple.test",
+        "signatures": [
+          {
+            "signature_id": "exemple-78caf2",
+            "signer_email_address": "personne@exemple.test",
+            "signer_name": "Danaerys Stormborn",
+            "signer_role": null,
+            "order": null,
+            "status_code": "awaiting_signature",
+            "signed_at": null,
+            "last_viewed_at": null,
+            "last_reminded_at": null,
+            "has_pin": false,
+            "has_sms_auth": false
+          }
+        ],
+        "cc_email_addresses": []
+      }
+    }
+  },
+  "output": {
+    "signature_request": {
+      "signature_request_id": "exemple-fa5c8a",
+      "title": "Purchase Agreement",
+      "subject": "Purchase Agreement",
+      "message": "Please sign and return.",
+      "created_at": 1570471067,
+      "is_complete": true,
+      "has_error": false,
+      "custom_fields": [],
+      "signing_redirect_url": null,
+      "requester_email_address": "personne@exemple.test",
+      "signatures": [
+        {
+          "signature_id": "exemple-78caf2",
+          "signer_email_address": "personne@exemple.test",
+          "signer_name": "Danaerys Stormborn",
+          "signer_role": null,
+          "order": null,
+          "status_code": "awaiting_signature",
+          "signed_at": null,
+          "last_viewed_at": null,
+          "last_reminded_at": null,
+          "has_pin": false,
+          "has_sms_auth": false
+        }
+      ],
+      "cc_email_addresses": []
+    }
+  }
+}

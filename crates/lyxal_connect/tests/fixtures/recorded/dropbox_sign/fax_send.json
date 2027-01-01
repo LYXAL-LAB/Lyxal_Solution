@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "recipient": "33100000000",
+    "sender": "33100000000",
+    "file_urls": [
+      "https://exemple.test/lien"
+    ],
+    "test_mode": true,
+    "cover_page_to": "Jill Fax",
+    "cover_page_from": "Faxer Faxerson",
+    "cover_page_message": "I'm sending you a fax!",
+    "title": "This is what the fax is about!"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/fax/send",
+    "query": {},
+    "body_json": {
+      "recipient": "33100000000",
+      "sender": "33100000000",
+      "file_urls": [
+        "https://exemple.test/lien"
+      ],
+      "test_mode": true,
+      "cover_page_to": "Jill Fax",
+      "cover_page_from": "Faxer Faxerson",
+      "cover_page_message": "I'm sending you a fax!",
+      "title": "This is what the fax is about!"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "fax": {
+        "fax_id": "exemple-c2e969",
+        "title": "example title",
+        "original_title": "example original title",
+        "subject": "example subject",
+        "message": "example message",
+        "test_mode": true,
+        "metadata": {},
+        "created_at": 1726774555,
+        "sender": "personne@exemple.test",
+        "transmissions": [
+          {
+            "recipient": "personne@exemple.test",
+            "sender": "personne@exemple.test",
+            "sent_at": 1723231831,
+            "status_code": "success"
+          }
+        ],
+        "files_url": "https://exemple.test/lien"
+      }
+    }
+  },
+  "output": {
+    "fax": {
+      "fax_id": "exemple-c2e969",
+      "title": "example title",
+      "original_title": "example original title",
+      "subject": "example subject",
+      "message": "example message",
+      "test_mode": true,
+      "metadata": {},
+      "created_at": 1726774555,
+      "sender": "personne@exemple.test",
+      "transmissions": [
+        {
+          "recipient": "personne@exemple.test",
+          "sender": "personne@exemple.test",
+          "sent_at": 1723231831,
+          "status_code": "success"
+        }
+      ],
+      "files_url": "https://exemple.test/lien"
+    }
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "operations": [
+    {
+      "id": "fax_files_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un fax",
+        "en": "Download Fax Files"
+      },
+      "input": {
+        "fields": {
+          "fax_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fax",
+          "files",
+          "input.fax_id"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "fax_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fax",
+        "en": "Lists Faxes"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fax",
+          "list"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "items": "/faxes",
+        "total": "/list_info/num_results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/faxes",
+        "key": "faxes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "fax_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un fax",
+        "en": "Send Fax"
+      },
+      "input": {
+        "fields": {
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file_urls": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "test_mode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "cover_page_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cover_page_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cover_page_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "fax",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "recipient": "input.recipient",
+            "sender": "input.sender",
+            "file_urls": "input.file_urls",
+            "test_mode": "input.test_mode",
+            "cover_page_to": "input.cover_page_to",
+            "cover_page_from": "input.cover_page_from",
+            "cover_page_message": "input.cover_page_message",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "fax_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un fax",
+        "en": "Get Fax"
+      },
+      "input": {
+        "fields": {
+          "fax_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fax",
+          "input.fax_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "fax_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un fax",
+        "en": "Delete Fax"
+      },
+      "input": {
+        "fields": {
+          "fax_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "fax",
+          "input.fax_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "fax_line_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une ligne de fax",
+        "en": "Get Fax Line"
+      },
+      "input": {
+        "fields": {
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fax_line"
+        ],
+        "query": {
+          "number": "input.number"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "fax_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes de fax",
+        "en": "List Fax Lines"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "show_team_lines": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fax_line",
+          "list"
+        ],
+        "query": {
+          "account_id": "input.account_id",
+          "page": "input.page",
+          "page_size": "input.page_size",
+          "show_team_lines": "input.show_team_lines"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "items": "/fax_lines",
+        "total": "/list_info/num_results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/fax_lines",
+        "key": "fax_lines"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    }
+  ]
+}

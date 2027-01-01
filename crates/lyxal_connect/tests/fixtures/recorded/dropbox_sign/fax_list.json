@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "page": 1,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/fax/list",
+    "query": {
+      "page": "1",
+      "page_size": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "list_info": {
+        "num_pages": 1,
+        "num_results": 1000,
+        "page": 1,
+        "page_size": 1
+      },
+      "faxes": [
+        {
+          "fax_id": "exemple-c2e969",
+          "title": "example title",
+          "original_title": "example original title",
+          "subject": "example subject",
+          "message": "example message",
+          "test_mode": true,
+          "metadata": {},
+          "created_at": 1726774555,
+          "sender": "personne@exemple.test",
+          "transmissions": [
+            {
+              "recipient": "personne@exemple.test",
+              "sender": "personne@exemple.test",
+              "sent_at": 1723231831,
+              "status_code": "success"
+            }
+          ],
+          "files_url": "https://exemple.test/lien"
+        }
+      ]
+    }
+  },
+  "output": {
+    "faxes": [
+      {
+        "fax_id": "exemple-c2e969",
+        "title": "example title",
+        "original_title": "example original title",
+        "subject": "example subject",
+        "message": "example message",
+        "test_mode": true,
+        "metadata": {},
+        "created_at": 1726774555,
+        "sender": "personne@exemple.test",
+        "transmissions": [
+          {
+            "recipient": "personne@exemple.test",
+            "sender": "personne@exemple.test",
+            "sent_at": 1723231831,
+            "status_code": "success"
+          }
+        ],
+        "files_url": "https://exemple.test/lien"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

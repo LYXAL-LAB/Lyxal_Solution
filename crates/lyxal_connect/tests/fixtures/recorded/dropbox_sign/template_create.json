@@ -1,0 +1,534 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "file_urls": [
+      "https://exemple.test/lien"
+    ],
+    "cc_roles": [
+      "Manager"
+    ],
+    "client_id": "exemple-37dee8",
+    "field_options": {
+      "date_format": "DD - MM - YYYY"
+    },
+    "form_fields_per_document": [
+      {
+        "document_index": 0,
+        "api_id": "uniqueIdHere_1",
+        "type": "text",
+        "x": 112,
+        "y": 328,
+        "width": 100,
+        "height": 16,
+        "required": true,
+        "signer": "1",
+        "page": 1,
+        "validation_type": "numbers_only"
+      },
+      {
+        "document_index": 0,
+        "api_id": "uniqueIdHere_2",
+        "type": "signature",
+        "x": 530,
+        "y": 415,
+        "width": 120,
+        "height": 30,
+        "required": true,
+        "signer": "0",
+        "page": 1
+      }
+    ],
+    "merge_fields": [
+      {
+        "name": "Full Name",
+        "type": "text"
+      },
+      {
+        "name": "Is Registered?",
+        "type": "checkbox"
+      }
+    ],
+    "message": "For your approval",
+    "signer_roles": [
+      {
+        "name": "Client",
+        "order": 0
+      },
+      {
+        "name": "Witness",
+        "order": 1
+      }
+    ],
+    "subject": "Please sign this document",
+    "test_mode": true,
+    "title": "Test Template"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/template/create",
+    "query": {},
+    "body_json": {
+      "file_urls": [
+        "https://exemple.test/lien"
+      ],
+      "cc_roles": [
+        "Manager"
+      ],
+      "client_id": "exemple-37dee8",
+      "field_options": {
+        "date_format": "DD - MM - YYYY"
+      },
+      "form_fields_per_document": [
+        {
+          "document_index": 0,
+          "api_id": "uniqueIdHere_1",
+          "type": "text",
+          "x": 112,
+          "y": 328,
+          "width": 100,
+          "height": 16,
+          "required": true,
+          "signer": "1",
+          "page": 1,
+          "validation_type": "numbers_only"
+        },
+        {
+          "document_index": 0,
+          "api_id": "uniqueIdHere_2",
+          "type": "signature",
+          "x": 530,
+          "y": 415,
+          "width": 120,
+          "height": 30,
+          "required": true,
+          "signer": "0",
+          "page": 1
+        }
+      ],
+      "merge_fields": [
+        {
+          "name": "Full Name",
+          "type": "text"
+        },
+        {
+          "name": "Is Registered?",
+          "type": "checkbox"
+        }
+      ],
+      "message": "For your approval",
+      "signer_roles": [
+        {
+          "name": "Client",
+          "order": 0
+        },
+        {
+          "name": "Witness",
+          "order": 1
+        }
+      ],
+      "subject": "Please sign this document",
+      "test_mode": true,
+      "title": "Test Template"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "template": {
+        "template_id": "exemple-f57db6",
+        "title": "Mutual NDA",
+        "message": "Please sign this NDA as soon as possible.",
+        "updated_at": 1570471067,
+        "is_creator": true,
+        "is_embedded": false,
+        "can_edit": true,
+        "metadata": {},
+        "is_locked": false,
+        "signer_roles": [
+          {
+            "name": "Outside Vendor",
+            "order": 0
+          },
+          {
+            "name": "Internal Manager",
+            "order": 1
+          }
+        ],
+        "cc_roles": [
+          {
+            "name": "Corporate Attorney"
+          }
+        ],
+        "documents": [
+          {
+            "index": 0,
+            "name": "mutual_nda.pdf",
+            "field_groups": [
+              {
+                "name": "group1",
+                "rule": {
+                  "requirement": "require_1-ormore",
+                  "groupLabel": "Options"
+                }
+              }
+            ],
+            "form_fields": [
+              {
+                "api_id": "b65e03_10",
+                "name": "DepartmentA",
+                "type": "checkbox",
+                "signer": "1",
+                "x": 117,
+                "y": 19,
+                "width": 15,
+                "height": 15,
+                "required": false,
+                "group": "group1"
+              },
+              {
+                "api_id": "b65e03_11",
+                "name": "DepartmentB",
+                "type": "checkbox",
+                "signer": "2",
+                "x": 118,
+                "y": 41,
+                "width": 15,
+                "height": 15,
+                "required": false,
+                "group": "group1"
+              },
+              {
+                "api_id": "0ec7a7_1",
+                "name": "VendorName",
+                "type": "text",
+                "signer": "1",
+                "x": 160,
+                "y": 141,
+                "width": 80,
+                "height": 30,
+                "required": true,
+                "group": null,
+                "avg_text_length": {
+                  "num_lines": 1,
+                  "num_chars_per_line": 19
+                },
+                "isMultiline": false,
+                "originalFontSize": 12,
+                "fontFamily": "arial"
+              },
+              {
+                "api_id": "0ec7a7_2",
+                "name": "VendorTitle",
+                "type": "text",
+                "signer": "2",
+                "x": 160,
+                "y": 181,
+                "width": 80,
+                "height": 30,
+                "required": true,
+                "group": null,
+                "avg_text_length": {
+                  "num_lines": 1,
+                  "num_chars_per_line": 19
+                },
+                "isMultiline": false,
+                "originalFontSize": 12,
+                "fontFamily": "arial"
+              },
+              {
+                "api_id": "0ec7a7_3",
+                "name": "ManagerName",
+                "type": "text",
+                "signer": "2",
+                "x": 160,
+                "y": 221,
+                "width": 80,
+                "height": 30,
+                "required": true,
+                "group": null,
+                "avg_text_length": {
+                  "num_lines": 1,
+                  "num_chars_per_line": 19
+                },
+                "isMultiline": false,
+                "originalFontSize": 12,
+                "fontFamily": "arial"
+              },
+              {
+                "api_id": "0ec7a7_4",
+                "name": "ManagerTitle",
+                "type": "text",
+                "signer": "2",
+                "x": 160,
+                "y": 251,
+                "width": 80,
+                "height": 30,
+                "required": true,
+                "group": null,
+                "avg_text_length": {
+                  "num_lines": 1,
+                  "num_chars_per_line": 19
+                },
+                "isMultiline": false,
+                "originalFontSize": 12,
+                "fontFamily": "arial"
+              },
+              {
+                "api_id": "0ec7a7_5",
+                "name": "DateSigned",
+                "type": "date_signed",
+                "signer": "1",
+                "x": 523,
+                "y": 28,
+                "width": 105,
+                "height": 16,
+                "required": true,
+                "group": null
+              }
+            ],
+            "custom_fields": [
+              {
+                "name": "Effective Date",
+                "type": "text",
+                "signer": "None",
+                "x": 378,
+                "y": 36,
+                "width": 84,
+                "height": 14,
+                "required": false,
+                "api_id": "78083014-32d8-4b5b-b65e-fe6010f3be64",
+                "group": null,
+                "avg_text_length": {
+                  "num_lines": 1,
+                  "num_chars_per_line": 22
+                },
+                "isMultiline": false,
+                "originalFontSize": 12,
+                "fontFamily": "arial"
+              }
+            ]
+          }
+        ],
+        "accounts": [
+          {
+            "account_id": "exemple-5008b2",
+            "email_address": "personne@exemple.test",
+            "is_locked": false,
+            "is_paid_hs": true,
+            "is_paid_hf": false,
+            "quotas": {
+              "templates_left": null,
+              "documents_left": 3600000,
+              "api_signature_requests_left": 0,
+              "sms_verifications_left": 300000
+            }
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "template": {
+      "template_id": "exemple-f57db6",
+      "title": "Mutual NDA",
+      "message": "Please sign this NDA as soon as possible.",
+      "updated_at": 1570471067,
+      "is_creator": true,
+      "is_embedded": false,
+      "can_edit": true,
+      "metadata": {},
+      "is_locked": false,
+      "signer_roles": [
+        {
+          "name": "Outside Vendor",
+          "order": 0
+        },
+        {
+          "name": "Internal Manager",
+          "order": 1
+        }
+      ],
+      "cc_roles": [
+        {
+          "name": "Corporate Attorney"
+        }
+      ],
+      "documents": [
+        {
+          "index": 0,
+          "name": "mutual_nda.pdf",
+          "field_groups": [
+            {
+              "name": "group1",
+              "rule": {
+                "requirement": "require_1-ormore",
+                "groupLabel": "Options"
+              }
+            }
+          ],
+          "form_fields": [
+            {
+              "api_id": "b65e03_10",
+              "name": "DepartmentA",
+              "type": "checkbox",
+              "signer": "1",
+              "x": 117,
+              "y": 19,
+              "width": 15,
+              "height": 15,
+              "required": false,
+              "group": "group1"
+            },
+            {
+              "api_id": "b65e03_11",
+              "name": "DepartmentB",
+              "type": "checkbox",
+              "signer": "2",
+              "x": 118,
+              "y": 41,
+              "width": 15,
+              "height": 15,
+              "required": false,
+              "group": "group1"
+            },
+            {
+              "api_id": "0ec7a7_1",
+              "name": "VendorName",
+              "type": "text",
+              "signer": "1",
+              "x": 160,
+              "y": 141,
+              "width": 80,
+              "height": 30,
+              "required": true,
+              "group": null,
+              "avg_text_length": {
+                "num_lines": 1,
+                "num_chars_per_line": 19
+              },
+              "isMultiline": false,
+              "originalFontSize": 12,
+              "fontFamily": "arial"
+            },
+            {
+              "api_id": "0ec7a7_2",
+              "name": "VendorTitle",
+              "type": "text",
+              "signer": "2",
+              "x": 160,
+              "y": 181,
+              "width": 80,
+              "height": 30,
+              "required": true,
+              "group": null,
+              "avg_text_length": {
+                "num_lines": 1,
+                "num_chars_per_line": 19
+              },
+              "isMultiline": false,
+              "originalFontSize": 12,
+              "fontFamily": "arial"
+            },
+            {
+              "api_id": "0ec7a7_3",
+              "name": "ManagerName",
+              "type": "text",
+              "signer": "2",
+              "x": 160,
+              "y": 221,
+              "width": 80,
+              "height": 30,
+              "required": true,
+              "group": null,
+              "avg_text_length": {
+                "num_lines": 1,
+                "num_chars_per_line": 19
+              },
+              "isMultiline": false,
+              "originalFontSize": 12,
+              "fontFamily": "arial"
+            },
+            {
+              "api_id": "0ec7a7_4",
+              "name": "ManagerTitle",
+              "type": "text",
+              "signer": "2",
+              "x": 160,
+              "y": 251,
+              "width": 80,
+              "height": 30,
+              "required": true,
+              "group": null,
+              "avg_text_length": {
+                "num_lines": 1,
+                "num_chars_per_line": 19
+              },
+              "isMultiline": false,
+              "originalFontSize": 12,
+              "fontFamily": "arial"
+            },
+            {
+              "api_id": "0ec7a7_5",
+              "name": "DateSigned",
+              "type": "date_signed",
+              "signer": "1",
+              "x": 523,
+              "y": 28,
+              "width": 105,
+              "height": 16,
+              "required": true,
+              "group": null
+            }
+          ],
+          "custom_fields": [
+            {
+              "name": "Effective Date",
+              "type": "text",
+              "signer": "None",
+              "x": 378,
+              "y": 36,
+              "width": 84,
+              "height": 14,
+              "required": false,
+              "api_id": "78083014-32d8-4b5b-b65e-fe6010f3be64",
+              "group": null,
+              "avg_text_length": {
+                "num_lines": 1,
+                "num_chars_per_line": 22
+              },
+              "isMultiline": false,
+              "originalFontSize": 12,
+              "fontFamily": "arial"
+            }
+          ]
+        }
+      ],
+      "accounts": [
+        {
+          "account_id": "exemple-5008b2",
+          "email_address": "personne@exemple.test",
+          "is_locked": false,
+          "is_paid_hs": true,
+          "is_paid_hf": false,
+          "quotas": {
+            "templates_left": null,
+            "documents_left": 3600000,
+            "api_signature_requests_left": 0,
+            "sms_verifications_left": 300000
+          }
+        }
+      ]
+    }
+  }
+}

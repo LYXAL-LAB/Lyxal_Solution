@@ -1,0 +1,75 @@
+{
+  "id": "dropbox_sign",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.dropbox_sign.name",
+    "description": "connect.dropbox_sign.description"
+  },
+  "categories": [
+    "signature"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.hellosign.com/api/reference/overview",
+  "hosts": {
+    "exact": [
+      "api.hellosign.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.hellosign.com/v3",
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection",
+    "wait": {
+      "header": "x-ratelimit-reset",
+      "unit": "unix_seconds"
+    }
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    },
+    {
+      "id": "signature_requests",
+      "labels": {
+        "fr": "Demandes de signature",
+        "en": "Signature requests"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles",
+        "en": "Templates"
+      }
+    },
+    {
+      "id": "team",
+      "labels": {
+        "fr": "Équipe",
+        "en": "Team"
+      }
+    },
+    {
+      "id": "faxes",
+      "labels": {
+        "fr": "Fax",
+        "en": "Faxes"
+      }
+    }
+  ],
+  "triggers": []
+}

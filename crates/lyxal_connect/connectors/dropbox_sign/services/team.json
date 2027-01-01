@@ -1,0 +1,497 @@
+{
+  "operations": [
+    {
+      "id": "team_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'équipe",
+        "en": "Get Team"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "team_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Renommer l'équipe",
+        "en": "Update Team"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "team"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "team_member_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une personne à l'équipe",
+        "en": "Add User to Team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Member",
+                    "Developer",
+                    "Team Manager",
+                    "Admin"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "team",
+          "add_member"
+        ],
+        "query": {
+          "team_id": "input.team_id"
+        },
+        "body": {
+          "json": {
+            "account_id": "input.account_id",
+            "email_address": "input.email_address",
+            "role": "input.role"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "team_info_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé de l'équipe",
+        "en": "Get Team Info"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team",
+          "info"
+        ],
+        "query": {
+          "team_id": "input.team_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "team_invite_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les invitations de l'équipe",
+        "en": "List Team Invites"
+      },
+      "input": {
+        "fields": {
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team",
+          "invites"
+        ],
+        "query": {
+          "email_address": "input.email_address"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "team_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres de l'équipe",
+        "en": "List Team Members"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team",
+          "members",
+          "input.team_id"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "items": "/team_members",
+        "total": "/list_info/num_results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/team_members",
+        "key": "team_members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "team_member_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une personne de l'équipe",
+        "en": "Remove User from Team"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "new_owner_email_address": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "new_team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "new_role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Member",
+                    "Developer",
+                    "Team Manager",
+                    "Admin"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "remove_member"
+        ],
+        "body": {
+          "json": {
+            "account_id": "input.account_id",
+            "email_address": "input.email_address",
+            "new_owner_email_address": "input.new_owner_email_address",
+            "new_team_id": "input.new_team_id",
+            "new_role": "input.new_role"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "team_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de l'équipe",
+        "en": "Get team settings"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team",
+          "settings"
+        ],
+        "query": {
+          "team_id": "input.team_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "sub_team_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sous-équipes",
+        "en": "List Sub Teams"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team",
+          "sub_teams",
+          "input.team_id"
+        ],
+        "query": {
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "items": "/sub_teams",
+        "total": "/list_info/num_results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sub_teams",
+        "key": "sub_teams"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    }
+  ]
+}

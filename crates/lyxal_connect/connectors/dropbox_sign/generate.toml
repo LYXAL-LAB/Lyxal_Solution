@@ -1,0 +1,265 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur dropbox_sign (lot P14 ; plan §17.64).
+# Dropbox Sign (ex-HelloSign) : demandes de signature, modèles, envois groupés, équipe et fax.
+#
+# Description OpenAPI publiée par Dropbox (github.com/hellosign/hellosign-openapi, version 3.0.0), non recopiée.
+#
+# Aucune opération ne signe ni ne refuse à la place d'une personne ; adresses de signature et parcours « embarqués » (qui
+# rendent une adresse de signature ou d'édition) non repris, signing_url et details_url (page de suivi ouverte aux signataires) retirées, code d'accès d'un signataire (pin) ni
+# demandé ni rendu.
+#
+# Fichiers : par leurs adresses (file_urls), ou un seul fichier envoyé avec la demande (signature_request_send_file).
+#
+# OAuth 2.0 non offert : l'échange du code exige de renvoyer state, et le renouvellement se fait à une autre adresse.
+# Aucun déclencheur : la signature des événements (event_hash) ne couvre ni leur contenu ni la demande, et aucune liste ne
+# dit sa date de modification.
+
+keep = ["account_whoami", "signature_request_send_file"]
+
+[connector]
+id = "dropbox_sign"
+version = "0.1.0"
+stability = "beta"
+categories = ["signature"]
+documentation = "https://developers.hellosign.com/api/reference/overview"
+base_url = "https://api.hellosign.com/v3"
+
+[source]
+url = "https://raw.githubusercontent.com/hellosign/hellosign-openapi/main/openapi.yaml (version 3.0.0, lue le 2027-01-01)"
+license = "aucune recopie dans le dépôt (empreinte dans coverage.md)"
+
+# Clé d'API en nom d'utilisateur, mot de passe vide
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+[cases]
+auth = "basic"
+
+[rate_limit]
+per_second = 1
+level = "connection"
+wait = { header = "x-ratelimit-reset", unit = "unix_seconds" }
+
+[test]
+operation = "account_whoami"
+
+[errors]
+style = "json_pointer"
+code = "/error/error_name"
+
+[inputs]
+skip_binary = true
+free_objects = ["metadata"]
+
+[inputs.body_omitted]
+"POST /signature_request/send" = ["signers/pin", "grouped_signers/signers/pin", "client_id"]
+"PUT /signature_request/edit/{signature_request_id}" = ["signers/pin", "grouped_signers/signers/pin", "client_id"]
+"POST /signature_request/send_with_template" = ["signers/pin", "client_id"]
+"PUT /signature_request/edit_with_template/{signature_request_id}" = ["signers/pin", "client_id"]
+"POST /signature_request/bulk_send_with_template" = ["signer_list/signers/pin", "client_id"]
+
+# « Number of objects to be returned per page. Must be between 1 and 100 »
+[pagination]
+size_max = 100
+
+[pagination.operations]
+bulk_send_job_get = { style = "page_number", param = "page", size = "input.page_size", items = "/signature_requests", total = "/list_info/num_results" }
+bulk_send_job_list = { style = "page_number", param = "page", size = "input.page_size", items = "/bulk_send_jobs", total = "/list_info/num_results" }
+fax_list = { style = "page_number", param = "page", size = "input.page_size", items = "/faxes", total = "/list_info/num_results" }
+fax_line_list = { style = "page_number", param = "page", size = "input.page_size", items = "/fax_lines", total = "/list_info/num_results" }
+signature_request_list = { style = "page_number", param = "page", size = "input.page_size", items = "/signature_requests", total = "/list_info/num_results" }
+team_member_list = { style = "page_number", param = "page", size = "input.page_size", items = "/team_members", total = "/list_info/num_results" }
+sub_team_list = { style = "page_number", param = "page", size = "input.page_size", items = "/sub_teams", total = "/list_info/num_results" }
+template_list = { style = "page_number", param = "page", size = "input.page_size", items = "/templates", total = "/list_info/num_results" }
+
+# Un service qui vérifie une adresse n'écrit rien
+[effects]
+"POST /account/verify" = "read"
+
+# Les avertissements (warnings) et la pagination (list_info) ne sont pas le contenu
+[output]
+envelope = ["list_info", "warnings"]
+
+[output.operations]
+bulk_send_job_list = { pointer = "/bulk_send_jobs", key = "bulk_send_jobs" }
+signature_request_list = { pointer = "/signature_requests", key = "signature_requests" }
+team_member_list = { pointer = "/team_members", key = "team_members" }
+sub_team_list = { pointer = "/sub_teams", key = "sub_teams" }
+template_list = { pointer = "/templates", key = "templates" }
+fax_list = { pointer = "/faxes", key = "faxes" }
+fax_line_list = { pointer = "/fax_lines", key = "fax_lines" }
+
+[secrets]
+redact = ["signing_url", "details_url"]
+
+# Des personnes reçoivent une demande, une relance ou un fax (facturé), ou ne peuvent plus signer
+# « Optional header on an authenticated POST or PUT » : la même clé à chaque essai
+[writes]
+idempotency_header = "idempotency-key"
+idempotent = ["account_update", "fax_send", "report_create", "signature_request_access_remove", "signature_request_bulk_send", "signature_request_cancel", "signature_request_edit", "signature_request_edit_with_template", "signature_request_hold_release", "signature_request_remind", "signature_request_send", "signature_request_send_with_template", "signature_request_update", "team_member_add", "team_member_remove", "team_update", "template_create", "template_delete", "template_files_update", "template_user_add", "template_user_remove"]
+sensitive = ["signature_request_send", "signature_request_send_with_template", "signature_request_bulk_send", "signature_request_edit", "signature_request_edit_with_template", "signature_request_update", "signature_request_remind", "signature_request_cancel", "signature_request_hold_release", "signature_request_access_remove", "fax_send", "team_member_add", "team_member_remove", "template_files_update"]
+
+[exclude]
+"GET /api_key" = "clés d'API"
+"POST /api_key" = "clés d'API"
+"GET /api_key/{api_key_id}" = "clés d'API"
+"PUT /api_key/{api_key_id}" = "clés d'API"
+"DELETE /api_key/{api_key_id}" = "clés d'API"
+"POST /oauth/token" = "jetons OAuth 2.0"
+"POST /oauth/token?refresh" = "jetons OAuth 2.0"
+"POST /account/create" = "création d'un compte, qui rend ses jetons"
+"POST /account/settings" = "réglages qui s'imposent à toutes les demandes : à tenir dans Dropbox Sign"
+"POST /team/settings" = "réglages qui s'imposent à toutes les demandes : à tenir dans Dropbox Sign"
+"POST /api_app" = "applications OAuth et leurs secrets"
+"GET /api_app/{client_id}" = "applications OAuth et leurs secrets"
+"PUT /api_app/{client_id}" = "applications OAuth et leurs secrets"
+"DELETE /api_app/{client_id}" = "applications OAuth et leurs secrets"
+"GET /api_app/list" = "applications OAuth et leurs secrets"
+"POST /document/detect_fields" = "envoi d'un document seul pour y chercher des champs, sans demande de signature"
+"POST /embedded/edit_url/{template_id}" = "rend une adresse de signature ou d'édition"
+"GET /embedded/sign_url/{signature_id}" = "rend une adresse de signature ou d'édition"
+"POST /signature_request/bulk_create_embedded_with_template" = "signature embarquée dans une page : rien n'est envoyé aux signataires, une adresse de signature doit leur être remise"
+"POST /signature_request/create_embedded" = "signature embarquée dans une page : rien n'est envoyé aux signataires, une adresse de signature doit leur être remise"
+"POST /signature_request/create_embedded_with_template" = "signature embarquée dans une page : rien n'est envoyé aux signataires, une adresse de signature doit leur être remise"
+"PUT /signature_request/edit_embedded/{signature_request_id}" = "signature embarquée dans une page : rien n'est envoyé aux signataires, une adresse de signature doit leur être remise"
+"PUT /signature_request/edit_embedded_with_template/{signature_request_id}" = "signature embarquée dans une page : rien n'est envoyé aux signataires, une adresse de signature doit leur être remise"
+"POST /template/create_embedded_draft" = "brouillon rendu par une adresse d'édition ouverte"
+"POST /unclaimed_draft/create" = "brouillon rendu par une adresse d'édition ouverte"
+"POST /unclaimed_draft/create_embedded" = "brouillon rendu par une adresse d'édition ouverte"
+"POST /unclaimed_draft/create_embedded_with_template" = "brouillon rendu par une adresse d'édition ouverte"
+"POST /unclaimed_draft/edit_and_resend/{signature_request_id}" = "brouillon rendu par une adresse d'édition ouverte"
+"GET /signature_request/files_as_file_url/{signature_request_id}" = "rend une adresse de téléchargement ouverte (signature_request_files_download rend le fichier)"
+"GET /template/files_as_file_url/{template_id}" = "rend une adresse de téléchargement ouverte (template_files_download rend le fichier)"
+"GET /signature_request/files_as_data_uri/{signature_request_id}" = "même fichier que le téléchargement, en Base64"
+"GET /template/files_as_data_uri/{template_id}" = "même fichier que le téléchargement, en Base64"
+"GET /fax_line/area_codes" = "achat, résiliation ou partage d'une ligne de fax : à faire dans Dropbox Sign"
+"POST /fax_line/create" = "achat, résiliation ou partage d'une ligne de fax : à faire dans Dropbox Sign"
+"DELETE /fax_line" = "achat, résiliation ou partage d'une ligne de fax : à faire dans Dropbox Sign"
+"PUT /fax_line/add_user" = "achat, résiliation ou partage d'une ligne de fax : à faire dans Dropbox Sign"
+"PUT /fax_line/remove_user" = "achat, résiliation ou partage d'une ligne de fax : à faire dans Dropbox Sign"
+"POST /team/create" = "création ou suppression de l'équipe entière : à faire dans Dropbox Sign"
+"DELETE /team/destroy" = "création ou suppression de l'équipe entière : à faire dans Dropbox Sign"
+
+[services.map]
+"Account" = "account"
+"Signature Request" = "signature_requests"
+"Bulk Send Job" = "signature_requests"
+"Template" = "templates"
+"Team" = "team"
+"Report" = "account"
+"Fax" = "faxes"
+"Fax Line" = "faxes"
+
+[services.labels.account]
+fr = "Compte"
+en = "Account"
+
+[services.labels.signature_requests]
+fr = "Demandes de signature"
+en = "Signature requests"
+
+[services.labels.templates]
+fr = "Modèles"
+en = "Templates"
+
+[services.labels.team]
+fr = "Équipe"
+en = "Team"
+
+[services.labels.faxes]
+fr = "Fax"
+en = "Faxes"
+
+[labels_fr]
+account_get = "Lire un compte"
+account_settings_get = "Lire les réglages du compte"
+account_update = "Modifier la langue et l'adresse de rappel du compte"
+account_verify = "Vérifier qu'une adresse a un compte"
+bulk_send_job_get = "Lire un envoi groupé"
+bulk_send_job_list = "Lister les envois groupés"
+fax_delete = "Supprimer un fax"
+fax_files_download = "Télécharger un fax"
+fax_get = "Lire un fax"
+fax_line_get = "Lire une ligne de fax"
+fax_line_list = "Lister les lignes de fax"
+fax_list = "Lister les fax"
+fax_send = "Envoyer un fax"
+report_create = "Demander un rapport"
+signature_request_access_remove = "Renoncer à l'accès à une demande terminée"
+signature_request_bulk_send = "Envoyer un modèle à plusieurs groupes de signataires"
+signature_request_cancel = "Annuler une demande de signature"
+signature_request_edit = "Modifier et renvoyer une demande de signature"
+signature_request_edit_with_template = "Modifier et renvoyer une demande tirée d'un modèle"
+signature_request_files_download = "Télécharger les documents d'une demande"
+signature_request_get = "Lire une demande de signature"
+signature_request_hold_release = "Envoyer une demande mise en attente"
+signature_request_list = "Lister les demandes de signature"
+signature_request_remind = "Relancer un signataire"
+signature_request_send = "Envoyer une demande de signature"
+signature_request_send_with_template = "Envoyer une demande depuis un modèle"
+signature_request_update = "Modifier un signataire ou l'échéance"
+sub_team_list = "Lister les sous-équipes"
+team_get = "Lire l'équipe"
+team_info_get = "Lire le résumé de l'équipe"
+team_invite_list = "Lister les invitations de l'équipe"
+team_member_add = "Ajouter une personne à l'équipe"
+team_member_list = "Lister les membres de l'équipe"
+team_member_remove = "Retirer une personne de l'équipe"
+team_settings_get = "Lire les réglages de l'équipe"
+team_update = "Renommer l'équipe"
+template_create = "Créer un modèle"
+template_delete = "Supprimer un modèle"
+template_files_download = "Télécharger les documents d'un modèle"
+template_files_update = "Remplacer les documents d'un modèle"
+template_get = "Lire un modèle"
+template_list = "Lister les modèles"
+template_user_add = "Partager un modèle avec une personne"
+template_user_remove = "Retirer à une personne l'accès à un modèle"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /fax/{fax_id}" = "fax_delete"
+"GET /account" = "account_get"
+"GET /account/settings" = "account_settings_get"
+"GET /bulk_send_job/list" = "bulk_send_job_list"
+"GET /bulk_send_job/{bulk_send_job_id}" = "bulk_send_job_get"
+"GET /fax/files/{fax_id}" = "fax_files_download"
+"GET /fax/list" = "fax_list"
+"GET /fax/{fax_id}" = "fax_get"
+"GET /fax_line" = "fax_line_get"
+"GET /fax_line/list" = "fax_line_list"
+"GET /signature_request/files/{signature_request_id}" = "signature_request_files_download"
+"GET /signature_request/list" = "signature_request_list"
+"GET /signature_request/{signature_request_id}" = "signature_request_get"
+"GET /team" = "team_get"
+"GET /team/info" = "team_info_get"
+"GET /team/invites" = "team_invite_list"
+"GET /team/members/{team_id}" = "team_member_list"
+"GET /team/settings" = "team_settings_get"
+"GET /team/sub_teams/{team_id}" = "sub_team_list"
+"GET /template/files/{template_id}" = "template_files_download"
+"GET /template/list" = "template_list"
+"GET /template/{template_id}" = "template_get"
+"POST /account/verify" = "account_verify"
+"POST /fax/send" = "fax_send"
+"POST /report/create" = "report_create"
+"POST /signature_request/bulk_send_with_template" = "signature_request_bulk_send"
+"POST /signature_request/cancel/{signature_request_id}" = "signature_request_cancel"
+"POST /signature_request/release_hold/{signature_request_id}" = "signature_request_hold_release"
+"POST /signature_request/remind/{signature_request_id}" = "signature_request_remind"
+"POST /signature_request/remove/{signature_request_id}" = "signature_request_access_remove"
+"POST /signature_request/send" = "signature_request_send"
+"POST /signature_request/send_with_template" = "signature_request_send_with_template"
+"POST /signature_request/update/{signature_request_id}" = "signature_request_update"
+"POST /team/remove_member" = "team_member_remove"
+"POST /template/add_user/{template_id}" = "template_user_add"
+"POST /template/create" = "template_create"
+"POST /template/delete/{template_id}" = "template_delete"
+"POST /template/remove_user/{template_id}" = "template_user_remove"
+"POST /template/update_files/{template_id}" = "template_files_update"
+"PUT /account" = "account_update"
+"PUT /signature_request/edit/{signature_request_id}" = "signature_request_edit"
+"PUT /signature_request/edit_with_template/{signature_request_id}" = "signature_request_edit_with_template"
+"PUT /team" = "team_update"
+"PUT /team/add_member" = "team_member_add"

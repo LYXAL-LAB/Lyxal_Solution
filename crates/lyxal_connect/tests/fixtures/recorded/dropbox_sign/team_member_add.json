@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "team_id": "4fea99bfcf2b26bfccf6cea3e127fb8bb74d8d9c",
+    "email_address": "personne@exemple.test"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v3/team/add_member",
+    "query": {
+      "team_id": "4fea99bfcf2b26bfccf6cea3e127fb8bb74d8d9c"
+    },
+    "body_json": {
+      "email_address": "personne@exemple.test"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "team": {
+        "name": "New Team Name",
+        "accounts": [
+          {
+            "account_id": "exemple-5008b2",
+            "email_address": "personne@exemple.test",
+            "is_locked": false,
+            "is_paid_hs": true,
+            "is_paid_hf": false,
+            "quotas": {
+              "templates_left": null,
+              "documents_left": null,
+              "api_signature_requests_left": 1250
+            },
+            "role_code": "a"
+          }
+        ],
+        "invited_accounts": [
+          {
+            "account_id": "exemple-8e239b",
+            "email_address": "personne@exemple.test",
+            "is_locked": false,
+            "is_paid_hs": false,
+            "is_paid_hf": false,
+            "quotas": {
+              "templates_left": 0,
+              "documents_left": 3,
+              "api_signature_requests_left": 0
+            }
+          }
+        ],
+        "invited_emails": [
+          "personne@exemple.test",
+          "personne@exemple.test",
+          "personne@exemple.test"
+        ]
+      }
+    }
+  },
+  "output": {
+    "team": {
+      "name": "New Team Name",
+      "accounts": [
+        {
+          "account_id": "exemple-5008b2",
+          "email_address": "personne@exemple.test",
+          "is_locked": false,
+          "is_paid_hs": true,
+          "is_paid_hf": false,
+          "quotas": {
+            "templates_left": null,
+            "documents_left": null,
+            "api_signature_requests_left": 1250
+          },
+          "role_code": "a"
+        }
+      ],
+      "invited_accounts": [
+        {
+          "account_id": "exemple-8e239b",
+          "email_address": "personne@exemple.test",
+          "is_locked": false,
+          "is_paid_hs": false,
+          "is_paid_hf": false,
+          "quotas": {
+            "templates_left": 0,
+            "documents_left": 3,
+            "api_signature_requests_left": 0
+          }
+        }
+      ],
+      "invited_emails": [
+        "personne@exemple.test",
+        "personne@exemple.test",
+        "personne@exemple.test"
+      ]
+    }
+  }
+}

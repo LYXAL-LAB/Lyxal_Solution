@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "template_id": "f57db65d3f933b5316d398057a36176831451a35",
+    "email_address": "personne@exemple.test"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/template/add_user/f57db65d3f933b5316d398057a36176831451a35",
+    "query": {},
+    "body_json": {
+      "email_address": "personne@exemple.test"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "error_name": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

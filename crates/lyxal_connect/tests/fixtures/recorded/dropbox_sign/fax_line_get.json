@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "number": "123-123-1234"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/fax_line",
+    "query": {
+      "number": "123-123-1234"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "fax_line": {
+        "number": "33100000000",
+        "created_at": 1723231831,
+        "updated_at": 1723231831,
+        "accounts": [
+          {
+            "account_id": "exemple-c2e969",
+            "email_address": "personne@exemple.test",
+            "is_locked": false,
+            "is_paid_hs": false,
+            "is_paid_hf": true
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "fax_line": {
+      "number": "33100000000",
+      "created_at": 1723231831,
+      "updated_at": 1723231831,
+      "accounts": [
+        {
+          "account_id": "exemple-c2e969",
+          "email_address": "personne@exemple.test",
+          "is_locked": false,
+          "is_paid_hs": false,
+          "is_paid_hf": true
+        }
+      ]
+    }
+  }
+}

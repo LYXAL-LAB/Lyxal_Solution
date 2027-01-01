@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "filename": "contrat.pdf",
+    "content_type": "application/pdf",
+    "content_base64": "Qm9uam91ciAhCg==",
+    "title": "Contrat",
+    "signers": [
+      {
+        "name": "Camille Exemple",
+        "email_address": "personne@exemple.test"
+      }
+    ],
+    "test_mode": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/signature_request/send",
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"title\"\r\n\r\nContrat\r\n",
+      "Content-Disposition: form-data; name=\"signers[0][email_address]\"\r\n\r\npersonne@exemple.test\r\n",
+      "Content-Disposition: form-data; name=\"files[0]\"; filename=\"contrat.pdf\"",
+      "Content-Type: application/pdf\r\n\r\nBonjour !\n\r\n--lyxal_"
+    ],
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "signature_request": {
+        "signature_request_id": "sr-exemple",
+        "title": "Contrat",
+        "is_complete": false,
+        "signatures": [
+          {
+            "signature_id": "sig-exemple",
+            "signer_email_address": "personne@exemple.test",
+            "signer_name": "Camille Exemple",
+            "status_code": "awaiting_signature"
+          }
+        ],
+        "signing_url": "https://exemple.test/lien"
+      }
+    }
+  },
+  "output": {
+    "signature_request": {
+      "signature_request_id": "sr-exemple",
+      "title": "Contrat",
+      "is_complete": false,
+      "signatures": [
+        {
+          "signature_id": "sig-exemple",
+          "signer_email_address": "personne@exemple.test",
+          "signer_name": "Camille Exemple",
+          "status_code": "awaiting_signature"
+        }
+      ]
+    }
+  }
+}

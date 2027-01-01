@@ -1,0 +1,305 @@
+{
+  "operations": [
+    {
+      "id": "account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte",
+        "en": "Get Account"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "account"
+        ],
+        "query": {
+          "account_id": "input.account_id",
+          "email_address": "input.email_address"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "account_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la langue et l'adresse de rappel du compte",
+        "en": "Update Account"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "callback_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "account"
+        ],
+        "body": {
+          "json": {
+            "account_id": "input.account_id",
+            "callback_url": "input.callback_url",
+            "locale": "input.locale"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "account_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages du compte",
+        "en": "Get account settings"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "account",
+          "settings"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "account_verify",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier qu'une adresse a un compte",
+        "en": "Verify Account"
+      },
+      "input": {
+        "fields": {
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "account",
+          "verify"
+        ],
+        "body": {
+          "json": {
+            "email_address": "input.email_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      }
+    },
+    {
+      "id": "report_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander un rapport",
+        "en": "Create Report"
+      },
+      "input": {
+        "fields": {
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "report_type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 2,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "user_activity",
+                          "document_status",
+                          "sms_activity",
+                          "fax_usage"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "report",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "end_date": "input.end_date",
+            "report_type": "input.report_type",
+            "start_date": "input.start_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/error_name"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte Dropbox Sign connecté (qui suis-je)",
+        "en": "Read the connected Dropbox Sign account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}
