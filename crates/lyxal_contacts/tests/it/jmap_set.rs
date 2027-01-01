@@ -418,8 +418,8 @@ async fn cards_are_created_changed_moved_and_destroyed() {
     bench
         .run("fn::contacts_settings_set({ tenant: 'auth_organization:alpha', max_cards: 100 });")
         .await;
-    // En quatre fois : une méthode ne commence plus d'écriture après son délai
-    for (count, room) in [(30, 30), (30, 30), (30, 30), (11, 10)] {
+    // Dix à la fois : une méthode ne commence plus d'écriture après son délai
+    for (count, room) in [(10, 10); 9].into_iter().chain([(11, 10)]) {
         let card = json!({ "addressBookIds": { (&home): true }, "name": full });
         let many = (0..count).map(|n| (format!("c{n}"), card.clone()));
         let many: serde_json::Map<String, Value> = many.collect();
@@ -707,6 +707,44 @@ async fn an_unknown_outcome_is_never_a_success() {
     let create = json!({ "create": { "a": card("Panne"), "b": card("Zoé") } });
     let answer = on_jean(&jmap, &jean, "ContactCard/set", create).await;
     assert_eq!(answer, json!({ "type": "serverPartialFail" }));
+}
+
+/// Un carnet par défaut qui n'a pas pu être changé n'est jamais un succès (RFC 9610 §2.3 : seul un
+/// carnet inconnu ou d'un autre est ignoré).
+#[tokio::test]
+async fn a_default_left_unchanged_is_told() {
+    let bench = bench().await;
+    let jmap = Jmap::new(&bench);
+    let jean = jean(&bench).await;
+    let made = json!({ "create": { "b": { "name": "Chantier" } } });
+    let made = on_jean(&jmap, &jean, "AddressBook/set", made).await;
+    let book = &made["created"]["b"]["id"];
+    for event in [
+        "contacts_view WHEN $event = 'UPDATE' AND $before.default_at != $after.default_at THEN { THROW 'This transaction can be retried' }",
+        "contacts_view WHEN $event = 'UPDATE' AND $before.default_at != $after.default_at THEN { THROW 'panne' }",
+    ] {
+        bench
+            .run(&format!("DEFINE EVENT OVERWRITE essai ON {event};"))
+            .await;
+        let unknown = json!({ "onSuccessSetIsDefault": "inconnu" });
+        let ignored = on_jean(&jmap, &jean, "AddressBook/set", unknown).await;
+        assert_eq!(ignored["oldState"], ignored["newState"], "{ignored}");
+        let is_conflict = event.contains("retried");
+        let alone = json!({ "onSuccessSetIsDefault": book });
+        let alone = on_jean(&jmap, &jean, "AddressBook/set", alone).await;
+        let expected = if is_conflict { "serverUnavailable" } else { "serverPartialFail" };
+        assert_eq!(kind(&alone), expected, "{alone}");
+        let after = json!({ "create": { "c": { "name": "Autre" } }, "onSuccessSetIsDefault": "#c" });
+        let after = on_jean(&jmap, &jean, "AddressBook/set", after).await;
+        assert_eq!(kind(&after), "serverPartialFail", "{after}");
+    }
+    // Le temps de commencer un objet est passé après la création
+    bench
+        .run("DEFINE EVENT OVERWRITE essai ON contacts_view WHEN $event = 'CREATE' THEN { sleep(21s) };")
+        .await;
+    let slow = json!({ "create": { "d": { "name": "Lent" } }, "onSuccessSetIsDefault": "#d" });
+    let late = on_jean(&jmap, &jean, "AddressBook/set", slow).await;
+    assert_eq!(kind(&late), "serverPartialFail", "{late}");
 }
 
 /// Une fiche écrite au même instant par CardDAV et par JMAP : aucune écriture annoncée n'est perdue.

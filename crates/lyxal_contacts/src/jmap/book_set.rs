@@ -15,7 +15,7 @@ use crate::models::{
     BookUpdateParams, ContactsRecordId,
 };
 use lyxal_jmap::{
-    error::{MethodError, SetError},
+    error::{MethodError, MethodErrorKind, SetError},
     fields::Fields,
     method::{SetArguments, SetResponse},
     patch::PatchObject,
@@ -226,7 +226,7 @@ impl AccountView {
     }
 
     /// Choisit le carnet par défaut. Inconnu ou d'un autre, il est ignoré sans rien dire (RFC 9610
-    /// §2.3).
+    /// §2.3) ; tout autre échec arrête la méthode : aucune réponse ne dirait que le choix n'est pas fait.
     async fn book_default(
         &self,
         id: &Id,
@@ -234,8 +234,12 @@ impl AccountView {
         call: &mut Call<'_>,
     ) -> Result<(), MethodError> {
         let possible = self.is_personal && known(writer, id).is_some_and(|book| !book.default);
-        if !possible || writer.until.is_late() {
+        if !possible {
             return Ok(());
+        }
+        let busy = || Err(MethodErrorKind::ServerUnavailable.into());
+        if writer.until.is_late() {
+            return busy();
         }
         let params = BookDefaultParams {
             book: record(id).into(),
@@ -244,7 +248,13 @@ impl AccountView {
         let writing = self.opened.user.account_book_default(params);
         match self.write(call, writing).await {
             Ok(written) => writer.note(written.account),
-            Err(failure) => failure.object().map(drop),
+            Err(Failure::Method(error)) => Err(error),
+            Err(Failure::Object(error))
+                if [SetError::NOT_FOUND, SetError::FORBIDDEN].contains(&error.kind()) =>
+            {
+                Ok(())
+            }
+            Err(Failure::Object(_) | Failure::Changed) => busy(),
         }
     }
 
