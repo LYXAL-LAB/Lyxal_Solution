@@ -4,7 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Innovorder, version `2026-12-23` (OpenAPI 3.0.3)
-* Empreinte de la spécification : `sha256:07e2e629bee6111ba87c07b78cf8c436cd7c1f15ecfdfaae6f55c1e481bb01b8`
+* Empreinte de la spécification : `sha256:0337b090421b577fec1393fb1c86e8875614f1f29d61188579c17462a40a18f6`
 * Source : https://developers.innovorder.io/llms-full.txt (référence du 2026-12-23 lue le 2026-12-31, ramenée à OpenAPI depuis ses exemples)
 * Licence de la spécification : aucune : non recopiée dans le dépôt (empreinte dans coverage.md)
 * Version du connecteur : `0.1.0`
