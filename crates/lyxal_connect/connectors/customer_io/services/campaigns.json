@@ -1,0 +1,1374 @@
+{
+  "operations": [
+    {
+      "id": "campaign_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les automatisations",
+        "en": "List automations"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns"
+        ]
+      },
+      "output": {
+        "pointer": "/campaigns",
+        "key": "campaigns"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une automatisation",
+        "en": "Get an automation"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_action_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les actions d'une automatisation",
+        "en": "List automation actions"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "actions"
+        ],
+        "query": {
+          "start": "input.start"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/actions"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/actions",
+        "key": "actions",
+        "redact": [
+          "/actions/*/headers",
+          "/actions/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_action_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une action d'une automatisation",
+        "en": "Get an automation action"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "actions",
+          "input.action_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/action/headers",
+          "/action/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_action_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une action d'une automatisation",
+        "en": "Update an automation action"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "sending_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "automatic",
+                    "draft",
+                    "off"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reply_to_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preheader_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_amp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_json": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "sender_identity_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "send_to_unsubscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tracked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "get",
+                    "post",
+                    "put",
+                    "delete",
+                    "patch"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "actions",
+          "input.action_id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "sending_state": "input.sending_state",
+            "from_id": "input.from_id",
+            "reply_to_id": "input.reply_to_id",
+            "recipient": "input.recipient",
+            "subject": "input.subject",
+            "preheader_text": "input.preheader_text",
+            "body_amp": "input.body_amp",
+            "image_url": "input.image_url",
+            "body_json": "input.body_json",
+            "sender_identity_id": "input.sender_identity_id",
+            "send_to_unsubscribed": "input.send_to_unsubscribed",
+            "tracked": "input.tracked",
+            "method": "input.method"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_action_language_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la traduction d'une action d'une automatisation",
+        "en": "Get a translation of an automation message"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "actions",
+          "input.action_id",
+          "language",
+          "input.language"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/action/headers",
+          "/action/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_action_language_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la traduction d'une action d'une automatisation",
+        "en": "Update a translation of an automation message"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "sending_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "automatic",
+                    "draft",
+                    "off"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reply_to_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preheader_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_amp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_json": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "sender_identity_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "send_to_unsubscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tracked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "get",
+                    "post",
+                    "put",
+                    "delete",
+                    "patch"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "actions",
+          "input.action_id",
+          "language",
+          "input.language"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "sending_state": "input.sending_state",
+            "from_id": "input.from_id",
+            "reply_to_id": "input.reply_to_id",
+            "recipient": "input.recipient",
+            "subject": "input.subject",
+            "preheader_text": "input.preheader_text",
+            "body_amp": "input.body_amp",
+            "image_url": "input.image_url",
+            "body_json": "input.body_json",
+            "sender_identity_id": "input.sender_identity_id",
+            "send_to_unsubscribed": "input.send_to_unsubscribed",
+            "tracked": "input.tracked",
+            "method": "input.method"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_action_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'une action d'une automatisation",
+        "en": "Get automation action metrics"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1",
+                    "2"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "res": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "hourly",
+                    "days",
+                    "daily",
+                    "weeks",
+                    "weekly",
+                    "months",
+                    "monthly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "tz": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "whatsapp",
+                    "slack",
+                    "push",
+                    "web_push",
+                    "in_app",
+                    "live_notification"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "actions",
+          "input.action_id",
+          "metrics"
+        ],
+        "query": {
+          "version": "input.version",
+          "res": "input.res",
+          "start": "input.start",
+          "end": "input.end",
+          "tz": "input.tz",
+          "period": "input.period",
+          "steps": "input.steps",
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_action_link_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics des liens d'une action d'une automatisation",
+        "en": "Get link metrics for an action"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "whatsapp",
+                    "slack",
+                    "push",
+                    "web_push",
+                    "in_app",
+                    "live_notification"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unique": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "actions",
+          "input.action_id",
+          "metrics",
+          "links"
+        ],
+        "query": {
+          "period": "input.period",
+          "steps": "input.steps",
+          "type": "input.type",
+          "unique": "input.unique"
+        }
+      },
+      "output": {
+        "pointer": "/links",
+        "key": "links"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_journey_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures de parcours d'une automatisation",
+        "en": "Get automation journey metrics"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "resolution": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "hourly",
+                    "days",
+                    "daily",
+                    "weeks",
+                    "weekly",
+                    "months",
+                    "monthly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "journey_metrics"
+        ],
+        "query": {
+          "start": "input.start",
+          "end": "input.end",
+          "resolution": "input.resolution"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'une automatisation",
+        "en": "Get automation message metadata"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "whatsapp",
+                    "slack",
+                    "push",
+                    "web_push",
+                    "in_app",
+                    "live_notification"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "metric": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attempted",
+                    "sent",
+                    "delivered",
+                    "opened",
+                    "clicked",
+                    "converted",
+                    "bounced",
+                    "spammed",
+                    "unsubscribed",
+                    "dropped",
+                    "failed",
+                    "undeliverable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "drafts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "start_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "get_tracked_responses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "messages"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit",
+          "type": "input.type",
+          "metric": "input.metric",
+          "drafts": "input.drafts",
+          "start_ts": "input.start_ts",
+          "end_ts": "input.end_ts",
+          "get_tracked_responses": "input.get_tracked_responses"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/messages"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/messages",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'une automatisation",
+        "en": "Get automation metrics"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1",
+                    "2"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "res": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "hourly",
+                    "days",
+                    "daily",
+                    "weeks",
+                    "weekly",
+                    "months",
+                    "monthly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "tz": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "whatsapp",
+                    "slack",
+                    "push",
+                    "web_push",
+                    "in_app",
+                    "live_notification"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "metrics"
+        ],
+        "query": {
+          "version": "input.version",
+          "res": "input.res",
+          "start": "input.start",
+          "end": "input.end",
+          "tz": "input.tz",
+          "period": "input.period",
+          "steps": "input.steps",
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "campaign_link_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics des liens d'une automatisation",
+        "en": "Get automation link metrics"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unique": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.campaign_id",
+          "metrics",
+          "links"
+        ],
+        "query": {
+          "period": "input.period",
+          "steps": "input.steps",
+          "unique": "input.unique"
+        }
+      },
+      "output": {
+        "pointer": "/links",
+        "key": "links"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

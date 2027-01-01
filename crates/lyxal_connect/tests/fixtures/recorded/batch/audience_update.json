@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "name": "AUDIENCE_NAME",
+    "ids": [
+      {
+        "action": "add",
+        "id": "CUSTOM-ID-1",
+        "attributes": {
+          "att1": 3,
+          "att2": "string",
+          "date(att15)": "2023-08-12T22:30:05Z",
+          "url(att20)": "https://example.com/image.jpg"
+        }
+      },
+      {
+        "action": "remove",
+        "id": "CUSTOM-ID-2"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.14/audiences/update",
+    "query": {},
+    "body_json": {
+      "name": "AUDIENCE_NAME",
+      "ids": [
+        {
+          "action": "add",
+          "id": "CUSTOM-ID-1",
+          "attributes": {
+            "att1": 3,
+            "att2": "string",
+            "date(att15)": "2023-08-12T22:30:05Z",
+            "url(att20)": "https://example.com/image.jpg"
+          }
+        },
+        {
+          "action": "remove",
+          "id": "CUSTOM-ID-2"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "indexing_token": "exemple"
+    }
+  },
+  "output": {
+    "indexing_token": "exemple"
+  }
+}

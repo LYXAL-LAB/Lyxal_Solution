@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "parcel_numbers": [
+      "6A00000000001",
+      "6A00000000002"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sls-ws/SlsServiceWSRest/3.1/generateBordereauByParcelsNumbers",
+    "headers": {
+      "apikey": "cle-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "generateBordereauParcelNumberList": {
+        "parcelsNumbers": [
+          "6A00000000001",
+          "6A00000000002"
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "multipart/mixed; boundary=\"uuid:Essai-1\"; type=\"application/json\""
+    },
+    "text": "--uuid:Essai-1\r\nContent-Type: application/json;charset=UTF-8\r\nContent-Transfer-Encoding: binary\r\nContent-ID: <jsonInfos>\r\n\r\n{\"messages\": [{\"id\": \"0\", \"type\": \"INFOS\", \"messageContent\": \"La requête a été traitée avec succès\", \"replacementValues\": []}], \"bordereauHeader\": {\"bordereauNumber\": 5, \"publishingDate\": 1767315600000, \"numberOfParcels\": 2, \"address\": \"1 place des Essais\", \"company\": \"Boutique Exemple\"}}\r\n--uuid:Essai-1\r\nContent-Type: application/octet-stream\r\nContent-Transfer-Encoding: binary\r\nContent-ID: <bordereauDataHandler>\r\n\r\n%PDF-bordereau\r\n--uuid:Essai-1--"
+  },
+  "output": {
+    "number": 5,
+    "parcel_count": 2,
+    "documents": {
+      "bordereauDataHandler": {
+        "size": 14,
+        "content_type": "application/octet-stream",
+        "content_base64": "JVBERi1ib3JkZXJlYXU="
+      }
+    },
+    "warnings": []
+  }
+}

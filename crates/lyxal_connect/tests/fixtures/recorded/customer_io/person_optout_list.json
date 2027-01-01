@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "customer_id": "cio_03000001"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers/cio_03000001/optouts",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "optouts": [
+        {
+          "channel": "sms",
+          "from": "+33612345678"
+        },
+        {
+          "channel": "whatsapp",
+          "from": "+33612345679"
+        }
+      ]
+    }
+  },
+  "output": {
+    "optouts": [
+      {
+        "channel": "sms",
+        "from": "+33612345678"
+      },
+      {
+        "channel": "whatsapp",
+        "from": "+33612345679"
+      }
+    ]
+  }
+}

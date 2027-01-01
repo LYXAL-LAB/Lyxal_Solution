@@ -1,0 +1,566 @@
+{
+  "operations": [
+    {
+      "id": "email_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer des courriels",
+        "en": "Send an Email campaign"
+      },
+      "input": {
+        "fields": {
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "first_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "last_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "param1": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "param2": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "param3": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "param4": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "param5": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "authorize_tracking_pixel": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "template_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cc_emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "bcc_emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "purpose": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "alert",
+                    "wholesale"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "send_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "emailing_service": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "gateway",
+                    "mailbox"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65000
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "plain_text",
+                    "html"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "fr",
+                    "es"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "opening_click_tracking": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "per_contact_tracking": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "track_unknown_consents": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unsubscribe_link": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "attachments": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "content": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 4000000
+                                  }
+                                },
+                                {
+                                  "rule": "base64",
+                                  "options": {
+                                    "url_safe": false,
+                                    "require_padding": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "file_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "public",
+          "email-campaign",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "recipients": "input.recipients",
+            "subject": "input.subject",
+            "template_name": "input.template_name",
+            "name_from": "input.name_from",
+            "email_from": "input.email_from",
+            "cc_emails": "input.cc_emails",
+            "bcc_emails": "input.bcc_emails",
+            "purpose": "input.purpose",
+            "send_at": "input.send_at",
+            "emailing_service": "input.emailing_service",
+            "text": "input.text",
+            "body_format": "input.body_format",
+            "language": "input.language",
+            "list_name": "input.list_name",
+            "opening_click_tracking": "input.opening_click_tracking",
+            "per_contact_tracking": "input.per_contact_tracking",
+            "track_unknown_consents": "input.track_unknown_consents",
+            "unsubscribe_link": "input.unsubscribe_link",
+            "attachments": "input.attachments"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "email_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un modèle de courriel",
+        "en": "Create an email template"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "html_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          },
+          "json_design": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "css_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "unsubscription_mention_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "public",
+          "email-templates"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "page_title": "input.page_title",
+            "page_description": "input.page_description",
+            "html_content": "input.html_content",
+            "json_design": "input.json_design",
+            "css_content": "input.css_content",
+            "unsubscription_mention_language": "input.unsubscription_mention_language"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

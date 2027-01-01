@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "from": "eW9kYSBVRAMjAyNS0wNS0xNFQxNDo1cGRhdGUgc2FtcGxlIEFuZHJvaWMzo1NFo=",
+    "limit": 10,
+    "status": [
+      "running",
+      "completed"
+    ],
+    "type": [
+      "campaign"
+    ],
+    "channels": [
+      "email",
+      "push"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.14/orchestrations/list",
+    "query": {
+      "from": "eW9kYSBVRAMjAyNS0wNS0xNFQxNDo1cGRhdGUgc2FtcGxlIEFuZHJvaWMzo1NFo=",
+      "limit": "10",
+      "status": [
+        "running",
+        "completed"
+      ],
+      "type": [
+        "campaign"
+      ],
+      "channels": [
+        "email",
+        "push"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error_code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

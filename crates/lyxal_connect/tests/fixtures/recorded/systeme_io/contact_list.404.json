@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "tags": "1,2,3",
+    "registered_before": "2023-11-22T00:00:00+00:00",
+    "registered_after": "2023-11-22T23:59:59+00:00"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/contacts",
+    "query": {
+      "tags": "1,2,3",
+      "registeredBefore": "2023-11-22T00:00:00+00:00",
+      "registeredAfter": "2023-11-22T23:59:59+00:00"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -93,6 +93,8 @@ RESERVED_HEADERS = {
 MAX_DEPTH = 4
 # Type de contenu des documents JSON:API (https://jsonapi.org), exigé en requête par ces services
 JSON_API = "application/vnd.api+json"
+# Corps d'une modification partielle (RFC 7386), exigé par certains services (Systeme.io, 415 sinon)
+MERGE_PATCH = "application/merge-patch+json"
 # Moyens OAuth qui demandent des portées (portées offertes à l'autorisation : offered_scopes)
 OAUTH_SCOPED = ("oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer")
 # Types de SurrealDB (type::of) admis par une union oneOf / anyOf de formes mêlées
@@ -3430,7 +3432,7 @@ def json_api_envelope(shape: dict, flat: dict, template: bool = False) -> dict:
 
 
 # Formes du corps d'une réponse 2xx (`output.format`, lot F5) ; `json` : aucune déclaration
-RESPONSE_FORMATS = ("json", "text", "binary", "any")
+RESPONSE_FORMATS = ("json", "text", "binary", "any", "multipart")
 
 
 def described_format(spec: "Spec", operation: dict) -> str:
@@ -3580,6 +3582,9 @@ class Operation:
             # Formulaire décrit sans aucun champ (Chargebee) : aucun corps
             self.body_media, self.body_schema = None, {}
         self.json_api_body = bool(self.body_media) and is_json_api(body.get("content", {}))
+        # Type de contenu déclaré à la place d'application/json, s'il est le seul décrit
+        self.json_body_type = JSON_API if self.json_api_body else (
+            MERGE_PATCH if [key.split(";")[0].strip().lower() for key in body.get("content") or {}] == [MERGE_PATCH] else None)
         self.json_api: dict | None = None
         # Listes du corps ramenées à un seul élément ([inputs] single_items)
         self.single_items: set[str] = set()
@@ -4486,24 +4491,25 @@ class Generator:
         same = re.fullmatch(re.sub(r"\{[a-z0-9_]+\}", "[A-Za-z0-9-]+", template), parsed.netloc)
         return None if same else server
 
-    def case_base(self) -> str:
-        """Adresse de base des cas enregistrés : un choix fermé d'hôtes ({region.api}, lot M4) y
-        devient l'hôte de la valeur du cas ([cases] config), sinon de la valeur par défaut."""
-        choice = re.match("https://" + LABELS_HOST + CHOICE_HOST, self.base)
+    def case_base(self, base: str | None = None) -> str:
+        """Adresse de base des cas enregistrés, ou adresse propre à une opération : un choix fermé d'hôtes
+        ({region.api}, lot M4) y devient l'hôte de la valeur du cas ([cases] config), sinon de la valeur par défaut."""
+        base = base or self.base
+        choice = re.match("https://" + LABELS_HOST + CHOICE_HOST, base)
         if not choice:
-            return self.base
+            return base
         config = (self.settings.get("cases") or {}).get("config") or {}
         given = config.get(choice[1], self.host_defaults.get(choice[1]))
         host = self.host_choices.get(choice[1], {}).get(given, {}).get(choice[2])
         if host is None:
             raise GenerateError(f"[cases] config : valeur du choix d'hôtes {choice[1]} attendue, parmi "
                                 f"{', '.join(sorted(self.host_choices.get(choice[1], {}))) or 'address_labels de connector.json'}")
-        return self.base[:choice.start(1) - 1] + host + self.base[choice.end():]
+        return base[:choice.start(1) - 1] + host + base[choice.end():]
 
     def case_host(self, model: dict) -> str | None:
         """Hôte appelé par le cas d'une opération, étiquettes ordinaires non remplies : les en-têtes
         réservés à certains hôtes (`hosts`) n'y sont attendus que s'il est l'un d'eux."""
-        return urlparse(model.get("base") or self.case_base()).hostname
+        return urlparse(self.case_base(model.get("base"))).hostname
 
     def operation_base_path(self, raw: dict, base_path: str) -> str:
         own = self.operation_base(raw)
@@ -4949,7 +4955,7 @@ class Generator:
             # paramètre `include` ; lot C7 septies) : la réponse est rendue entière, la liste
             # restant comptée dans /data par la pagination
             pagination = self.pagination(name, operation, inputs, output)
-            if pagination and (pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty")):
+            if pagination and (pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty") or pagination.get("increasing")):
                 pagination.setdefault("items", output["pointer"])
             return None, pagination
         whole, lost = self.enveloped(*found)
@@ -4977,7 +4983,7 @@ class Generator:
         """Une pagination par rang (`offset_limit`, `page_number`) ou arrêtée par une page vide
         (`stop_on_empty`) compte les éléments de la page : sans liste désignée, la page suivante ne
         serait jamais demandée, sans erreur. Les opérations en défaut arrêtent la génération."""
-        if not pagination or not (pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty")):
+        if not pagination or not (pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty") or pagination.get("increasing")):
             return
         if pagination.get("items") is not None or (output or {}).get("pointer") is not None:
             return
@@ -5530,9 +5536,9 @@ class Generator:
             http["query"] = query
         self.add_headers(name, service, fields, headers, model)
         headers.update(fixed)
-        if operation.json_api_body:
-            # Type de contenu exigé par JSON:API (415 sinon) : déclaré, gardé par le client Rust
-            headers["content-type"] = JSON_API
+        if operation.json_body_type:
+            # Type de contenu exigé (415 sinon) : déclaré, gardé par le client Rust
+            headers["content-type"] = operation.json_body_type
         if headers:
             http["headers"] = dict(sorted(headers.items()))
         if operation.media == "upload":
@@ -6084,7 +6090,7 @@ class Generator:
         request["query"] = query
         if model.get("base"):
             # Hôte propre à l'opération : contrôlé par le rejeu (en-tête Host reçu)
-            request["host"] = urlparse(model["base"]).hostname
+            request["host"] = self.case_host(model)
         headers = {}
         if auth["apply"] in ("bearer",):
             # Gabarit déclaré de l'en-tête (token_template : « Alma-Auth {token} »), sinon Bearer ;
@@ -6104,7 +6110,7 @@ class Generator:
                 headers[name] = as_text(values[field_name])
         headers.update(model.get("fixed_headers") or {})
         if model["body_kind"] == "json":
-            headers["content-type"] = JSON_API if operation.json_api_body else "application/json"
+            headers["content-type"] = operation.json_body_type or "application/json"
             if model["body"] == "body":
                 request["body_json"] = values.get("body")
             else:
@@ -6892,6 +6898,12 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
         if pagination.get("stop_on_empty"):
             listed = pointer_get(body, pagination["items"]) if pagination.get("items") else data
             if not isinstance(listed, list) or not listed:
+                return None
+        if pagination.get("increasing"):
+            # Borne entière qui dépasse celle de la page lue, ou l'entrée de l'appelant sur la première
+            reached = values.get((query or {}).get(pagination["param"]))
+            floor = reached if isinstance(reached, int) and not isinstance(reached, bool) else 0
+            if not cursor.isdigit() or int(cursor) <= floor:
                 return None
         key = pagination.get("field") if style in ("body_cursor", "graphql_cursor") else "cursor" if style == "continue_operation" else pagination["param"]
         return {key: cursor}

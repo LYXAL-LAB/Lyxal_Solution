@@ -1,0 +1,190 @@
+{
+  "operations": [
+    {
+      "id": "subaccount_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un sous-compte",
+        "en": "Subaccount information"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+\\@.+\\..+"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "public",
+          "subaccount",
+          "input.email"
+        ]
+      },
+      "output": {
+        "redact": [
+          "api_key",
+          "callbacks"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "subaccount_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un sous-compte",
+        "en": "Delete a subaccount"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+\\@.+\\..+"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "public",
+          "subaccount",
+          "input.email",
+          "delete"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "subaccount_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un sous-compte",
+        "en": "Modify a subaccount"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+\\@.+\\..+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "public",
+          "subaccount",
+          "input.email",
+          "edit"
+        ],
+        "body": {
+          "json": {
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "company_name": "input.company_name"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "api_key",
+          "callbacks"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

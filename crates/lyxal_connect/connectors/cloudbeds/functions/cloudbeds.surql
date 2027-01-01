@@ -77,8 +77,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_cloudbeds_v0_reservation_changes_respon
         type: IF $r.status = "canceled" { "reservation.canceled" } ELSE { "reservation.updated" },
         data: { id: $r.reservationID, property_id: $r.propertyID, guest_id: $r.guestID, status: $r.status, start_date: $r.startDate, end_date: $r.endDate, source_id: $r.sourceID, source_name: $r.sourceName, created_at: $r.dateCreated, updated_at: $r.dateModified }
     });
-    IF !$first AND array::len($rows) >= 100 {
+    -- Le total du service finit la liste, une page peut être courte
+    LET $more = IF type::is_int($body.total) { ($p.page.number ?? 1) * 100 < $body.total } ELSE { array::len($rows) >= 100 };
+    IF !$first AND $more {
         RETURN fn::result_ok({ output: { items: $items }, next: { number: ($p.page.number ?? 1) + 1, top: $top } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
-} COMMENT "Cloudbeds GET /getReservations : lit la réponse (réservations modifiées depuis le curseur : clé = identifiant et date de modification ; identifiants, état et dates du séjour, ni nom, ni solde ; page suivante tant que la page est pleine ; curseur = date la plus récente rencontrée, rendue à la dernière)" PERMISSIONS FULL;
+} COMMENT "Cloudbeds GET /getReservations : lit la réponse (réservations modifiées depuis le curseur : clé = identifiant et date de modification ; identifiants, état et dates du séjour, ni nom, ni solde ; page suivante tant que total n'est pas atteint ; curseur = date la plus récente rencontrée, rendue à la dernière)" PERMISSIONS FULL;

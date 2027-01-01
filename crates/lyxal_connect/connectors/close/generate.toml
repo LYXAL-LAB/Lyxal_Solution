@@ -165,6 +165,10 @@ membership_bulk_update = ["hangup_recording_url"]
 [pagination]
 default = { style = "offset_limit", param = "_skip", size = "input.limit", has_more = "/has_more" }
 
+# Liste absente de l'exemple enregistré, relue dans la documentation (contrôle de la CI)
+[pagination.exceptions]
+event_list = "l'exemple ne montre que cursor_next ; la documentation nomme la liste data"
+
 [pagination.operations]
 data_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
 event_list = { style = "cursor_param", param = "_cursor", next = "/cursor_next", items = "/data" }

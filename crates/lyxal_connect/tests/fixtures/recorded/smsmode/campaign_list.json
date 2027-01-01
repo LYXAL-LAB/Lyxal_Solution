@@ -1,0 +1,158 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "start_date": "2021-03-01T00:00:00",
+    "end_date": "2021-05-01T00:00:00",
+    "page": 1,
+    "page_size": 1,
+    "search_by_ref_client": "MyRefClient",
+    "sort_by_sent_date": "DESC",
+    "sort_by_ref_client": "DESC"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/sms/v1/campaigns",
+    "query": {
+      "startDate": "2021-03-01T00:00:00",
+      "endDate": "2021-05-01T00:00:00",
+      "page": "1",
+      "pageSize": "1",
+      "searchBy[refClient]": "MyRefClient",
+      "sortBy[sentDate]": "DESC",
+      "sortBy[refClient]": "DESC"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "startDate": "2021-01-01T12:00:00",
+      "endDate": "2021-01-10T12:00:00",
+      "page": 1,
+      "pageSize": 10,
+      "count": 2,
+      "totalCount": 1000,
+      "links": {
+        "first": "https://rest.smsmode.com/sms/v1/campaigns?page=1",
+        "last": "https://rest.smsmode.com/sms/v1/campaigns?page=1",
+        "previous": null,
+        "next": null
+      },
+      "items": [
+        {
+          "campaignId": "67c15045-1067-4588-ba3c-737cc5051438",
+          "acceptedAt": "2021-01-02T12:00:00",
+          "sentDate": "2021-01-02T12:00:00",
+          "endDate": "2021-01-09T12:00:00",
+          "channel": {
+            "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+            "name": "marketing_channel",
+            "type": "SMS",
+            "flow": "MARKETING"
+          },
+          "type": "SMS",
+          "from": "36034",
+          "body": {
+            "text": "message",
+            "encoding": "GSM7"
+          },
+          "quantity": 2,
+          "price": {
+            "amount": 0.068,
+            "currency": "EUR"
+          },
+          "status": "ENDED",
+          "href": "https://rest.smsmode.com/sms/v1/campaigns/67c15045-1067-4588-ba3c-737cc5051438"
+        },
+        {
+          "campaignId": "67c15045-1067-4588-ba3c-737cc5051458",
+          "acceptedAt": "2021-01-03T12:00:00",
+          "sentDate": "2021-01-03T12:00:00",
+          "endDate": "2021-01-10T12:00:00",
+          "channel": {
+            "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+            "name": "marketing_channel",
+            "type": "SMS",
+            "flow": "MARKETING"
+          },
+          "type": "SMS",
+          "from": "36034",
+          "body": {
+            "text": "message with $key1 and $key2\\nSTOP 36034",
+            "encoding": "GSM7"
+          },
+          "quantity": 2,
+          "price": {
+            "amount": 0.068,
+            "currency": "EUR"
+          },
+          "status": "ENDED",
+          "href": "https://rest.smsmode.com/sms/v1/campaigns/67c15045-1067-4588-ba3c-737cc5051458"
+        }
+      ]
+    }
+  },
+  "output": {
+    "campaigns": [
+      {
+        "campaignId": "67c15045-1067-4588-ba3c-737cc5051438",
+        "acceptedAt": "2021-01-02T12:00:00",
+        "sentDate": "2021-01-02T12:00:00",
+        "endDate": "2021-01-09T12:00:00",
+        "channel": {
+          "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+          "name": "marketing_channel",
+          "type": "SMS",
+          "flow": "MARKETING"
+        },
+        "type": "SMS",
+        "from": "36034",
+        "body": {
+          "text": "message",
+          "encoding": "GSM7"
+        },
+        "quantity": 2,
+        "price": {
+          "amount": 0.068,
+          "currency": "EUR"
+        },
+        "status": "ENDED",
+        "href": "https://rest.smsmode.com/sms/v1/campaigns/67c15045-1067-4588-ba3c-737cc5051438"
+      },
+      {
+        "campaignId": "67c15045-1067-4588-ba3c-737cc5051458",
+        "acceptedAt": "2021-01-03T12:00:00",
+        "sentDate": "2021-01-03T12:00:00",
+        "endDate": "2021-01-10T12:00:00",
+        "channel": {
+          "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+          "name": "marketing_channel",
+          "type": "SMS",
+          "flow": "MARKETING"
+        },
+        "type": "SMS",
+        "from": "36034",
+        "body": {
+          "text": "message with $key1 and $key2\\nSTOP 36034",
+          "encoding": "GSM7"
+        },
+        "quantity": 2,
+        "price": {
+          "amount": 0.068,
+          "currency": "EUR"
+        },
+        "status": "ENDED",
+        "href": "https://rest.smsmode.com/sms/v1/campaigns/67c15045-1067-4588-ba3c-737cc5051458"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

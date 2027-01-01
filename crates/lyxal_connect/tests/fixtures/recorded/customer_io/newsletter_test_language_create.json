@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "newsletter_id": 1,
+    "test_group_id": "exemple",
+    "language": "es",
+    "subject": "¡Hola, {{ customer.name }}!",
+    "preheader_text": "Mira nuestras últimas novedades",
+    "body": "<html><body><h1>¡Hola!</h1></body></html>",
+    "body_json": "{\"topics\": [\"general\", \"updates\"], \"type\": \"notification\", \"expiration\": {\"type\": \"relative\", \"value\": \"30\", \"unit\": \"days\"}, \"properties\": {\"title\": \"Welcome!\", \"message\": \"Thanks for signing up\", \"link\": \"https://customer.io\"}}"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/newsletters/1/test_group/exemple/language",
+    "query": {},
+    "body_json": {
+      "language": "es",
+      "subject": "¡Hola, {{ customer.name }}!",
+      "preheader_text": "Mira nuestras últimas novedades",
+      "body": "<html><body><h1>¡Hola!</h1></body></html>",
+      "body_json": "{\"topics\": [\"general\", \"updates\"], \"type\": \"notification\", \"expiration\": {\"type\": \"relative\", \"value\": \"30\", \"unit\": \"days\"}, \"properties\": {\"title\": \"Welcome!\", \"message\": \"Thanks for signing up\", \"link\": \"https://customer.io\"}}"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "newsletter": {
+        "id": 128275,
+        "deduplicate_id": "128275:1481653929",
+        "type": "email",
+        "content_ids": [
+          45
+        ],
+        "name": "Weekly Product Update",
+        "sent_at": 1481653929,
+        "send_state": "sent",
+        "scheduled_at": null,
+        "created": 1481653919,
+        "updated": 1481653929,
+        "recipient_segment_ids": [
+          42,
+          99
+        ],
+        "tags": [
+          "Product Updates"
+        ],
+        "subscription_topic_id": 5,
+        "trigger_mode": "none",
+        "trigger_activated_at": null
+      }
+    }
+  },
+  "output": {
+    "newsletter": {
+      "id": 128275,
+      "deduplicate_id": "128275:1481653929",
+      "type": "email",
+      "content_ids": [
+        45
+      ],
+      "name": "Weekly Product Update",
+      "sent_at": 1481653929,
+      "send_state": "sent",
+      "scheduled_at": null,
+      "created": 1481653919,
+      "updated": 1481653929,
+      "recipient_segment_ids": [
+        42,
+        99
+      ],
+      "tags": [
+        "Product Updates"
+      ],
+      "subscription_topic_id": 5,
+      "trigger_mode": "none",
+      "trigger_activated_at": null
+    }
+  }
+}

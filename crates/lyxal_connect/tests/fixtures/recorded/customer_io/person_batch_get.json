@@ -1,0 +1,122 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/customers/attributes",
+    "query": {},
+    "body_json": {
+      "ids": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "customers": [
+        {
+          "customer": {
+            "id": "1",
+            "attributes": {
+              "_last_emailed": "1528932553",
+              "created_at": "1489014595",
+              "email": "test@example.com",
+              "title": "tester",
+              "department": "qa",
+              "id": "1",
+              "cio_id": "03000001",
+              "cio_subscription_preferences": "{\"topics\":{\"topic_7\":false,\"topic_8\":false}}",
+              "_cio_subscription_preferences_computed": "{\"topics\":{\"topic_6\":false,\"topic_7\":false,\"topic_8\":false}}"
+            },
+            "timestamps": {
+              "cio_id": 1489014595,
+              "_last_emailed": 1528932553,
+              "created_at": 1489014595,
+              "email": 1508932553,
+              "id": 1489014595,
+              "department": 1508932553,
+              "title": 1508932553,
+              "_cio_subscription_preferences_computed": 0,
+              "cio_subscription_preferences": 1673987303
+            },
+            "unsubscribed": false,
+            "devices": [
+              {
+                "id": "my_android_device_id",
+                "last_used": 1514764800,
+                "platform": "android",
+                "token_type": "fid"
+              },
+              {
+                "id": "my_ios_device_id",
+                "last_used": 1514764800,
+                "platform": "ios"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "attributes": [
+      {
+        "customer": {
+          "id": "1",
+          "attributes": {
+            "_last_emailed": "1528932553",
+            "created_at": "1489014595",
+            "email": "test@example.com",
+            "title": "tester",
+            "department": "qa",
+            "id": "1",
+            "cio_id": "03000001",
+            "cio_subscription_preferences": "{\"topics\":{\"topic_7\":false,\"topic_8\":false}}",
+            "_cio_subscription_preferences_computed": "{\"topics\":{\"topic_6\":false,\"topic_7\":false,\"topic_8\":false}}"
+          },
+          "timestamps": {
+            "cio_id": 1489014595,
+            "_last_emailed": 1528932553,
+            "created_at": 1489014595,
+            "email": 1508932553,
+            "id": 1489014595,
+            "department": 1508932553,
+            "title": 1508932553,
+            "_cio_subscription_preferences_computed": 0,
+            "cio_subscription_preferences": 1673987303
+          },
+          "unsubscribed": false,
+          "devices": [
+            {
+              "id": "my_android_device_id",
+              "last_used": 1514764800,
+              "platform": "android",
+              "token_type": "fid"
+            },
+            {
+              "id": "my_ios_device_id",
+              "last_used": 1514764800,
+              "platform": "ios"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

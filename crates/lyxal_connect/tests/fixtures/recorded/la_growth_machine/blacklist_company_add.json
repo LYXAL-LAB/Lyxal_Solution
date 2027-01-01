@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "domain": "acme.test"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/flow/company-blacklist",
+    "query": {},
+    "body_json": {
+      "domains": [
+        "acme.test"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusCode": 200,
+      "data": [
+        {
+          "value": "acme.test",
+          "normalizedValue": "acme.test",
+          "result": "ADDED"
+        }
+      ],
+      "added": 1,
+      "alreadyExcluded": 0,
+      "invalid": 0,
+      "refused": 0
+    }
+  },
+  "output": {
+    "value": "acme.test",
+    "normalizedValue": "acme.test",
+    "result": "ADDED"
+  }
+}

@@ -76,8 +76,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_synchroteam_v0_job_changes_response($p:
         type: IF $j.created != NONE AND ($j.created > $since OR $j.created = $j.updated) { "job.created" } ELSE { "job.updated" },
         data: { id: $j.job.id, num: $j.job.num, my_id: $j.job.myId, status: $j.job.status, priority: $j.job.priority, customer_id: $j.job.customer.id, site_id: $j.job.site.id, equipment_id: $j.job.equipment.id, technician_id: $j.job.technician.id, type_id: $j.job.type.id, scheduled_start: $j.job.scheduledStart, scheduled_end: $j.job.scheduledEnd, created_at: $j.created, updated_at: $j.updated }
     });
-    IF !$first AND array::len($fresh) = array::len($jobs) AND array::len($jobs) >= 100 {
+    -- Le total du service finit la liste, une page peut être courte
+    LET $total = $p.response.body.recordsTotal;
+    LET $more = IF type::is_int($total) { ($p.page.page ?? 1) * 100 < $total } ELSE { array::len($jobs) >= 100 };
+    IF !$first AND $more AND array::len($fresh) = array::len($jobs) {
         RETURN fn::result_ok({ output: { items: $items }, next: { page: ($p.page.page ?? 1) + 1, top: $top } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
-} COMMENT "Synchroteam GET /job/list : lit la réponse (interventions modifiées depuis le curseur : clé = intervention et date de modification, type job.created ou job.updated, dates telles que le service les écrit, fuseau non documenté ; curseur = date la plus récente de la première page, rendue sur la dernière ; page suivante = { page, top } tant qu'une page pleine est toute nouvelle ; premier passage : curseur seul)" PERMISSIONS FULL;
+} COMMENT "Synchroteam GET /job/list : lit la réponse (interventions modifiées depuis le curseur : clé = intervention et date de modification, type job.created ou job.updated, dates telles que le service les écrit, fuseau non documenté ; curseur = date la plus récente de la première page, rendue sur la dernière ; page suivante = { page, top } tant que recordsTotal n'est pas atteint et que la page est toute nouvelle ; premier passage : curseur seul)" PERMISSIONS FULL;

@@ -1,0 +1,823 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur customer_io (lot P12 ; plan §17.60).
+# Customer.io : personnes et événements (API Track), messages transactionnels, automatisations, envois, segments, objets,
+# collections, centre d'abonnement et Design Studio (API App).
+#
+# Description OpenAPI publique, sans licence et non recopiée dans le dépôt. Préparation : hôte de chaque opération écrit
+# selon la région de la connexion (étiquette region : us ou eu), clés d'un abonnement push retirées.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/customer_io --spec <fichier préparé>
+
+[connector]
+id = "customer_io"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing"]
+documentation = "https://docs.customer.io/integrations/api/"
+base_url = "https://{region.api}"
+
+[source]
+url = "https://docs.customer.io/integrations/api/ (description OpenAPI, lue le 2026-12-31)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Clé privée (sk_…) d'un espace de travail, admise par l'API Track et par l'API App
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+[cases.replace]
+"cperson@gmail.com" = "client@exemple.test"
+"road@runner.net" = "client@exemple.test"
+"cool.person@company.com" = "client@exemple.test"
+"hugh.mann@example.com" = "client@exemple.test"
+"person@email.com" = "client@exemple.test"
+"second.person@exapmle.com" = "autre@exemple.test"
+"dscs@test.com" = "studio@exemple.test"
+"penguin@customer.io" = "envoi@exemple.test"
+"pigeon@customer.io" = "envoi@exemple.test"
+"noreply@customer.io" = "envoi@exemple.test"
+"+12065550101" = "+33612345678"
+"+14155550102" = "+33612345679"
+"+15551234567" = "+33612345678"
+"+15559876543" = "+33612345679"
+
+[test]
+operation = "workspace_list"
+
+[cases]
+config = { region = "eu" }
+
+[inputs]
+headers_omitted = ["X-Workspace-Id"]
+merge_alternatives = "all"
+# Lecture par clés : autre forme de réponse que la page de lignes
+query_omitted = ["keys"]
+# `to` d'une notification push : aussi le jeton d'un appareil
+open_values = ["to"]
+
+[inputs.object_sizes]
+attachments = 3900000
+
+# Corps des messages et contenus du studio
+[inputs.text_lengths]
+body = 1000000
+body_amp = 1000000
+body_plain = 1000000
+body_json = 1000000
+content = 1000000
+html = 1000000
+amp = 1000000
+value = 1000000
+
+# Identifiants déjà dans le chemin
+[inputs.body_omitted]
+"PUT /v1/campaigns/{campaign_id}/actions/{action_id}" = ["broadcast_id", "campaign_id"]
+"PUT /v1/campaigns/{campaign_id}/actions/{action_id}/language/{language}" = ["broadcast_id", "campaign_id"]
+"PUT /v1/broadcasts/{broadcast_id}/actions/{action_id}" = ["broadcast_id"]
+"PUT /v1/broadcasts/{broadcast_id}/actions/{action_id}/language/{language}" = ["broadcast_id"]
+
+[exclude]
+"POST /unsubscribe/{delivery_id}" = "page de désinscription appelée par le destinataire"
+"POST /api/v1/push/events" = "dépréciée par le service"
+"POST /api/v2/batch" = "lot dont une partie peut être refusée : entity_send, un élément à la fois"
+"POST /v1/live_notifications/batch" = "lot dont une partie peut être refusée : une notification à la fois"
+"POST /v1/service_accounts/oauth/token" = "rend un jeton de session"
+"POST /v1/assets/files" = "envoi en multipart/form-data"
+"GET /v1/exports/{export_id}/download" = "rend une adresse signée"
+"POST /v1/imports" = "reçoit l'adresse d'un fichier, qui peut être signée"
+"POST /v1/reporting_webhooks" = "adresse de rappel, qui peut porter un secret : réglée dans Customer.io"
+"GET /v1/reporting_webhooks" = "adresse de rappel, qui peut porter un secret : réglée dans Customer.io"
+"GET /v1/reporting_webhooks/{webhook_id}" = "adresse de rappel, qui peut porter un secret : réglée dans Customer.io"
+"PUT /v1/reporting_webhooks/{webhook_id}" = "adresse de rappel, qui peut porter un secret : réglée dans Customer.io"
+"DELETE /v1/reporting_webhooks/{webhook_id}" = "adresse de rappel, qui peut porter un secret : réglée dans Customer.io"
+"GET /v1/subscription_center/{customer_id}/token" = "rend un jeton du centre d'abonnement d'une personne"
+"POST /v1/collections/sources" = "reçoit les identifiants d'un stockage"
+"GET /v1/design_studio/emails/{id}/preview_link" = "lien d'aperçu public d'un message"
+"POST /v1/design_studio/emails/{id}/preview_link" = "lien d'aperçu public d'un message"
+"PATCH /v1/design_studio/emails/{id}/preview_link" = "lien d'aperçu public d'un message"
+"DELETE /v1/design_studio/emails/{id}/preview_link" = "lien d'aperçu public d'un message"
+"POST /v1/design_studio/emails/{id}/preview_link/snapshot" = "lien d'aperçu public d'un message"
+"GET /v1/design_studio/emails/{id}/languages/{language}/preview_link" = "lien d'aperçu public d'un message"
+"POST /v1/design_studio/emails/{id}/languages/{language}/preview_link" = "lien d'aperçu public d'un message"
+"PATCH /v1/design_studio/emails/{id}/languages/{language}/preview_link" = "lien d'aperçu public d'un message"
+"DELETE /v1/design_studio/emails/{id}/languages/{language}/preview_link" = "lien d'aperçu public d'un message"
+"POST /v1/design_studio/emails/{id}/languages/{language}/preview_link/snapshot" = "lien d'aperçu public d'un message"
+"GET /v1/design_studio/sms/{id}/preview_link" = "lien d'aperçu public d'un message"
+"POST /v1/design_studio/sms/{id}/preview_link" = "lien d'aperçu public d'un message"
+"PATCH /v1/design_studio/sms/{id}/preview_link" = "lien d'aperçu public d'un message"
+"DELETE /v1/design_studio/sms/{id}/preview_link" = "lien d'aperçu public d'un message"
+"POST /v1/design_studio/sms/{id}/preview_link/snapshot" = "lien d'aperçu public d'un message"
+"GET /v1/design_studio/whatsapp/{id}/preview_link" = "lien d'aperçu public d'un message"
+"POST /v1/design_studio/whatsapp/{id}/preview_link" = "lien d'aperçu public d'un message"
+"PATCH /v1/design_studio/whatsapp/{id}/preview_link" = "lien d'aperçu public d'un message"
+"DELETE /v1/design_studio/whatsapp/{id}/preview_link" = "lien d'aperçu public d'un message"
+"POST /v1/design_studio/whatsapp/{id}/preview_link/snapshot" = "lien d'aperçu public d'un message"
+"GET /v1/design_studio/inbox_previews/clients" = "aperçus facturés rendus en images par des adresses à clé"
+"GET /v1/design_studio/inbox_previews/credits" = "aperçus facturés rendus en images par des adresses à clé"
+"POST /v1/design_studio/emails/{id}/inbox_previews" = "aperçus facturés rendus en images par des adresses à clé"
+"GET /v1/design_studio/emails/{id}/inbox_previews/{run_id}" = "aperçus facturés rendus en images par des adresses à clé"
+"GET /v1/design_studio/emails/{id}/inbox_previews/{run_id}/captures/{client_id}" = "aperçus facturés rendus en images par des adresses à clé"
+"GET /v1/design_studio/inbox_previews/jobs" = "aperçus facturés rendus en images par des adresses à clé"
+"POST /identify" = "API Pipelines : clé d'une source, autre hôte ; l'API Track fait le même travail"
+"POST /track" = "API Pipelines : clé d'une source, autre hôte ; l'API Track fait le même travail"
+"POST /page" = "API Pipelines : clé d'une source, autre hôte ; l'API Track fait le même travail"
+"POST /screen" = "API Pipelines : clé d'une source, autre hôte ; l'API Track fait le même travail"
+"POST /group" = "API Pipelines : clé d'une source, autre hôte ; l'API Track fait le même travail"
+"POST /alias" = "API Pipelines : clé d'une source, autre hôte ; l'API Track fait le même travail"
+"POST /batch" = "API Pipelines : clé d'une source, autre hôte ; l'API Track fait le même travail"
+"GET /v1/account/audit_logs" = "demande une clé du journal ou un jeton de compte de service, pas la clé d'un espace de travail"
+"GET /v1/account/audit_logs/{id}" = "demande une clé du journal ou un jeton de compte de service, pas la clé d'un espace de travail"
+
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+# Adresses signées des lignes refusées d'un import ; clés de la fiche d'un appareil push d'un navigateur
+[secrets]
+redact = ["error_download_url", "warning_download_url", "webpush_auth", "webpush_p256dh"]
+
+# Appel de webhook d'une étape : adresse et en-têtes, qui portent souvent une clé
+[secrets.operations]
+campaign_action_list = ["/actions/*/headers", "/actions/*/url"]
+broadcast_action_list = ["/actions/*/headers", "/actions/*/url"]
+campaign_action_get = ["/action/headers", "/action/url"]
+broadcast_action_get = ["/action/headers", "/action/url"]
+campaign_action_language_get = ["/action/headers", "/action/url"]
+broadcast_action_language_get = ["/action/headers", "/action/url"]
+message_archive_get = ["/archived_message/headers", "/archived_message/url"]
+newsletter_content_list = ["/contents/*/headers"]
+newsletter_content_get = ["/content/headers"]
+newsletter_language_get = ["/content/headers"]
+newsletter_test_language_get = ["/content/headers"]
+
+[secrets.inputs]
+"custom_device.token" = "jeton d'envoi push de l'appareil d'une personne, objet de l'appel ; n'ouvre aucun accès"
+"device.token" = "jeton d'envoi push de l'appareil d'une personne, objet de l'appel ; n'ouvre aucun accès"
+
+# Suite des listes : `next` (décrit par le paramètre `start`) ou `next_cursor`. Demandées page par page par l'appelant,
+# réponse entière : listes du Design Studio (dossiers et contenus dans la même page, total des seuls dossiers selon la
+# description) et journal (`next_cursor` à 0 sur la dernière page).
+[pagination.operations]
+studio_component_list = { style = "none" }
+studio_email_list = { style = "none" }
+studio_in_app_list = { style = "none" }
+studio_sms_list = { style = "none" }
+studio_whatsapp_list = { style = "none" }
+audit_log_list = { style = "none" }
+suppression_list = { style = "offset_limit", param = "offset", size = 1000, items = "/suppressions" }
+activity_list = { style = "cursor_param", param = "start", next = "/next", items = "/activities" }
+person_activity_list = { style = "cursor_param", param = "start", next = "/next", items = "/activities" }
+message_list = { style = "cursor_param", param = "start", next = "/next", items = "/messages" }
+campaign_message_list = { style = "cursor_param", param = "start", next = "/next", items = "/messages" }
+broadcast_message_list = { style = "cursor_param", param = "start", next = "/next", items = "/messages" }
+newsletter_message_list = { style = "cursor_param", param = "start", next = "/next", items = "/messages" }
+transactional_message_list = { style = "cursor_param", param = "start", next = "/next", items = "/messages" }
+person_message_list = { style = "cursor_param", param = "start", next = "/next", items = "/messages" }
+campaign_action_list = { style = "cursor_param", param = "start", next = "/next", items = "/actions" }
+newsletter_list = { style = "cursor_param", param = "start", next = "/next", items = "/newsletters" }
+broadcast_trigger_error_list = { style = "cursor_param", param = "start", next = "/next", items = "/errors" }
+suppression_domain_list = { style = "cursor_param", param = "start", next = "/next", items = "/suppressions" }
+person_search = { style = "cursor_param", param = "start", next = "/next", items = "/identifiers" }
+object_search = { style = "cursor_param", param = "start", next = "/next", items = "/identifiers" }
+object_relationship_list = { style = "cursor_param", param = "start", next = "/next", items = "/cio_relationships" }
+person_relationship_list = { style = "cursor_param", param = "start", next = "/next", items = "/cio_relationships" }
+segment_person_list = { style = "cursor_param", param = "start", next = "/next", items = "/identifiers" }
+sender_identity_list = { style = "cursor_param", param = "start", next = "/next", items = "/sender_identities" }
+optout_list = { style = "cursor_param", param = "start", next = "/next", items = "/optouts" }
+collection_row_list = { style = "cursor_param", param = "cursor", next = "/next_cursor", items = "/rows" }
+collection_sync_reject_list = { style = "cursor_param", param = "cursor", next = "/next_cursor", items = "/rejects" }
+
+[output]
+envelope = ["next", "next_cursor", "segment_id", "ids", "category"]
+
+[rate_limit]
+per_second = 10
+level = "connection"
+
+[effects]
+"POST /v1/customers" = "read"
+"POST /v1/customers/attributes" = "read"
+"POST /v1/objects" = "read"
+"POST /v1/design_studio/emails/{id}/preview" = "read"
+"POST /v1/collections/sources/{source_id}/check" = "read"
+
+# Envois à des personnes, contenus d'automatisations en service, suppressions et remplacements entiers
+[writes]
+sensitive = ["person_delete", "person_device_delete", "person_suppress", "person_unsuppress", "person_merge", "entity_send", "asset_file_delete", "asset_folder_delete", "broadcast_action_update", "broadcast_action_language_update", "broadcast_trigger", "campaign_action_update", "campaign_action_language_update", "collection_delete", "collection_row_replace", "collection_source_delete", "collection_sync_delete", "person_optout_update", "studio_component_delete", "studio_email_delete", "studio_email_language_delete", "studio_email_publish", "studio_email_test_send", "studio_email_version_delete", "studio_folder_delete", "studio_in_app_delete", "studio_in_app_publish", "studio_sms_delete", "studio_sms_publish", "studio_whatsapp_delete", "studio_whatsapp_publish", "studio_whatsapp_submit", "suppression_add", "suppression_delete", "live_notification_start", "live_notification_update", "live_notification_end", "newsletter_create", "newsletter_delete", "newsletter_activate", "newsletter_send", "newsletter_schedule", "newsletter_trigger", "newsletter_content_update", "newsletter_language_update", "newsletter_language_delete", "newsletter_test_language_delete", "segment_delete", "email_send", "in_app_send", "inbox_message_send", "push_send", "sms_send", "web_push_send", "whatsapp_send", "snippet_set", "snippet_delete", "transactional_content_update", "transactional_language_update"]
+
+[[services.pattern]]
+pattern = '^[A-Z]+ (?:/api/).*$'
+service = "tracking"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/(?:send|transactional)(?:/.*)?$'
+service = "transactional"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/campaigns(?:/\{campaign_id\}.*)?$'
+service = "campaigns"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/(?:broadcasts.*|campaigns/\{broadcast_id\}.*)$'
+service = "broadcasts"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/newsletters.*$'
+service = "newsletters"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/live_notifications.*$'
+service = "live_notifications"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/(?:customers|activities).*$'
+service = "people"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/(?:objects|object_types).*$'
+service = "objects"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/segments.*$'
+service = "segments"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/(?:optouts|subscription_).*$'
+service = "subscriptions"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/esp/.*$'
+service = "suppressions"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/messages.*$'
+service = "messages"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/collections.*$'
+service = "collections"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/design_studio/emails.*$'
+service = "studio_emails"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/design_studio/(?:sms|whatsapp|in_app).*$'
+service = "studio_messages"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/design_studio/(?:components|folders).*$'
+service = "studio_library"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/assets.*$'
+service = "assets"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /v1/(?:workspaces|sender_identities|snippets|exports|imports|audit_logs|info|data_index).*$'
+service = "workspace"
+
+[services.labels.tracking]
+fr = "Personnes et événements (API Track)"
+en = "People and events (Track API)"
+
+[services.labels.transactional]
+fr = "Messages transactionnels"
+en = "Transactional messages"
+
+[services.labels.campaigns]
+fr = "Automatisations"
+en = "Automations"
+
+[services.labels.broadcasts]
+fr = "Diffusions déclenchées par API"
+en = "API-triggered broadcasts"
+
+[services.labels.newsletters]
+fr = "Envois"
+en = "One-time and repeatable sends"
+
+[services.labels.live_notifications]
+fr = "Notifications en direct"
+en = "Live notifications"
+
+[services.labels.people]
+fr = "Personnes"
+en = "People"
+
+[services.labels.objects]
+fr = "Objets"
+en = "Objects"
+
+[services.labels.segments]
+fr = "Segments"
+en = "Segments"
+
+[services.labels.subscriptions]
+fr = "Abonnements et refus"
+en = "Subscriptions and opt-outs"
+
+[services.labels.suppressions]
+fr = "Adresses écartées"
+en = "Suppressed addresses"
+
+[services.labels.messages]
+fr = "Messages envoyés"
+en = "Sent messages"
+
+[services.labels.collections]
+fr = "Collections"
+en = "Collections of data"
+
+[services.labels.studio_emails]
+fr = "Studio : courriels"
+en = "Design Studio: emails"
+
+[services.labels.studio_messages]
+fr = "Studio : SMS, WhatsApp et application"
+en = "Design Studio: SMS, WhatsApp and in-app"
+
+[services.labels.studio_library]
+fr = "Studio : composants et dossiers"
+en = "Design Studio: components and folders"
+
+[services.labels.assets]
+fr = "Fichiers"
+en = "File assets"
+
+[services.labels.workspace]
+fr = "Espace de travail : expéditeurs, extraits, exports, journal"
+en = "Workspace: senders, snippets, exports, audit log"
+
+[labels_fr]
+person_update = "Ajouter ou modifier une personne"
+person_delete = "Supprimer une personne"
+person_device_set = "Ajouter ou modifier l'appareil d'une personne"
+person_device_delete = "Retirer l'appareil d'une personne"
+person_suppress = "Supprimer une personne et bloquer son retour"
+person_unsuppress = "Autoriser de nouveau une personne bloquée"
+person_merge = "Fusionner deux personnes"
+person_event_send = "Inscrire un événement d'une personne"
+anonymous_event_send = "Inscrire un événement anonyme"
+form_submit = "Inscrire l'envoi d'un formulaire"
+delivery_metric_send = "Signaler l'ouverture, le clic ou l'échec d'un message"
+segment_person_add = "Ajouter des personnes à un segment manuel"
+segment_person_remove = "Retirer des personnes d'un segment manuel"
+entity_send = "Créer, modifier ou supprimer une personne ou un objet, inscrire un événement"
+account_region_get = "Lire la région du compte"
+activity_list = "Lister les activités des personnes"
+asset_list = "Lister les fichiers"
+asset_file_get = "Lire la fiche d'un fichier"
+asset_file_update = "Modifier la fiche d'un fichier"
+asset_file_delete = "Supprimer un fichier"
+asset_folder_list = "Lister les dossiers de fichiers"
+asset_folder_get = "Lire un dossier de fichiers"
+asset_folder_create = "Créer un dossier de fichiers"
+asset_folder_update = "Modifier un dossier de fichiers"
+asset_folder_delete = "Supprimer un dossier de fichiers"
+audit_log_list = "Lister le journal de l'espace de travail"
+audit_log_get = "Lire une entrée du journal"
+broadcast_list = "Lister les diffusions déclenchées par API"
+broadcast_get = "Lire une diffusion"
+broadcast_action_list = "Lister les actions d'une diffusion"
+broadcast_action_get = "Lire une action d'une diffusion"
+broadcast_action_update = "Modifier une action d'une diffusion"
+broadcast_action_language_get = "Lire la traduction d'une action d'une diffusion"
+broadcast_action_language_update = "Modifier la traduction d'une action d'une diffusion"
+broadcast_action_metric_get = "Lire les mesures d'une action d'une diffusion"
+broadcast_action_link_metric_get = "Lire les clics des liens d'une action d'une diffusion"
+broadcast_message_list = "Lister les messages d'une diffusion"
+broadcast_metric_get = "Lire les mesures d'une diffusion"
+broadcast_link_metric_get = "Lire les clics des liens d'une diffusion"
+broadcast_trigger_list = "Lister les déclenchements d'une diffusion"
+broadcast_trigger = "Déclencher une diffusion"
+broadcast_trigger_get = "Lire un déclenchement d'une diffusion"
+broadcast_trigger_error_list = "Lister les erreurs d'un déclenchement"
+broadcast_trigger_cancel = "Annuler un déclenchement programmé"
+campaign_list = "Lister les automatisations"
+campaign_get = "Lire une automatisation"
+campaign_action_list = "Lister les actions d'une automatisation"
+campaign_action_get = "Lire une action d'une automatisation"
+campaign_action_update = "Modifier une action d'une automatisation"
+campaign_action_language_get = "Lire la traduction d'une action d'une automatisation"
+campaign_action_language_update = "Modifier la traduction d'une action d'une automatisation"
+campaign_action_metric_get = "Lire les mesures d'une action d'une automatisation"
+campaign_action_link_metric_get = "Lire les clics des liens d'une action d'une automatisation"
+campaign_journey_metric_get = "Lire les mesures de parcours d'une automatisation"
+campaign_message_list = "Lister les messages d'une automatisation"
+campaign_metric_get = "Lire les mesures d'une automatisation"
+campaign_link_metric_get = "Lire les clics des liens d'une automatisation"
+collection_list = "Lister les collections"
+collection_get = "Lire une collection"
+collection_create = "Créer une collection"
+collection_update = "Modifier une collection"
+collection_delete = "Supprimer une collection"
+collection_row_list = "Lister les lignes d'une collection"
+collection_row_replace = "Remplacer toutes les lignes d'une collection"
+collection_row_write = "Mettre en file des lignes à écrire dans une collection"
+collection_write_get = "Lire le résultat d'une écriture de lignes"
+collection_source_list = "Lister les stockages reliés aux collections"
+collection_source_get = "Lire un stockage relié"
+collection_source_check = "Essayer la lecture d'un stockage relié"
+collection_source_delete = "Retirer un stockage relié"
+collection_sync_get = "Lire la synchronisation d'une collection"
+collection_sync_set = "Régler la synchronisation d'une collection"
+collection_sync_run = "Lancer la synchronisation d'une collection"
+collection_sync_delete = "Arrêter la synchronisation d'une collection"
+collection_sync_reject_list = "Lister les lignes refusées d'une synchronisation"
+person_find = "Chercher une personne par son adresse électronique"
+person_search = "Chercher des personnes par un filtre"
+person_batch_get = "Lire les attributs et les appareils de plusieurs personnes"
+person_activity_list = "Lister les activités d'une personne"
+person_get = "Lire les attributs d'une personne"
+person_message_list = "Lister les messages envoyés à une personne"
+person_optout_list = "Lister les refus de SMS et WhatsApp d'une personne"
+person_optout_update = "Modifier les refus de SMS et WhatsApp d'une personne"
+person_relationship_list = "Lister les objets liés à une personne"
+person_segment_list = "Lister les segments d'une personne"
+person_subscription_get = "Lire les préférences d'abonnement d'une personne"
+data_index_attribute_set = "Décrire des attributs dans l'index des données"
+data_index_event_set = "Décrire des événements dans l'index des données"
+studio_component_list = "Lister les composants"
+studio_component_get = "Lire un composant"
+studio_component_create = "Créer un composant"
+studio_component_update = "Modifier un composant"
+studio_component_delete = "Supprimer un composant"
+studio_email_list = "Lister les courriels du studio"
+studio_email_get = "Lire un courriel du studio"
+studio_email_create = "Créer un courriel du studio"
+studio_email_update = "Modifier un courriel du studio"
+studio_email_delete = "Supprimer un courriel du studio"
+studio_email_language_list = "Lister les traductions d'un courriel du studio"
+studio_email_language_get = "Lire la traduction d'un courriel du studio"
+studio_email_language_create = "Ajouter une traduction à un courriel du studio"
+studio_email_language_update = "Modifier la traduction d'un courriel du studio"
+studio_email_language_delete = "Supprimer la traduction d'un courriel du studio"
+studio_email_link = "Relier un courriel du studio à un message"
+studio_email_preview = "Rendre l'aperçu d'un courriel du studio"
+studio_email_publish = "Publier un courriel du studio"
+studio_email_publish_status_get = "Lire l'état de publication d'un courriel du studio"
+studio_email_render_get = "Lire le rendu d'un courriel du studio"
+studio_email_review_get = "Lire la vérification d'un courriel du studio"
+studio_email_test_send = "Envoyer un courriel d'essai"
+studio_email_change_list = "Lister les modifications non publiées d'un courriel"
+studio_email_version_list = "Lister les versions d'un courriel du studio"
+studio_email_version_get = "Lire une version d'un courriel du studio"
+studio_email_version_create = "Enregistrer une version d'un courriel du studio"
+studio_email_version_restore = "Rétablir une version d'un courriel du studio"
+studio_email_version_delete = "Supprimer une version d'un courriel du studio"
+studio_folder_list = "Lister les dossiers du studio"
+studio_folder_get = "Lire un dossier du studio"
+studio_folder_create = "Créer un dossier du studio"
+studio_folder_update = "Modifier un dossier du studio"
+studio_folder_delete = "Supprimer un dossier du studio"
+studio_in_app_list = "Lister les messages dans l'application"
+studio_in_app_get = "Lire un message dans l'application"
+studio_in_app_create = "Créer un message dans l'application"
+studio_in_app_update = "Modifier un message dans l'application"
+studio_in_app_delete = "Supprimer un message dans l'application"
+studio_in_app_link = "Relier un message dans l'application à un parcours"
+studio_in_app_publish = "Publier un message dans l'application"
+studio_in_app_render_get = "Lire le rendu d'un message dans l'application"
+studio_in_app_change_list = "Lister les modifications non publiées d'un message dans l'application"
+studio_sms_list = "Lister les SMS du studio"
+studio_sms_get = "Lire un SMS du studio"
+studio_sms_create = "Créer un SMS du studio"
+studio_sms_update = "Modifier un SMS du studio"
+studio_sms_delete = "Supprimer un SMS du studio"
+studio_sms_link = "Relier un SMS du studio à un message"
+studio_sms_publish = "Publier un SMS du studio"
+studio_whatsapp_list = "Lister les modèles WhatsApp"
+studio_whatsapp_get = "Lire un modèle WhatsApp"
+studio_whatsapp_create = "Créer un modèle WhatsApp"
+studio_whatsapp_update = "Modifier un modèle WhatsApp"
+studio_whatsapp_delete = "Supprimer un modèle WhatsApp"
+studio_whatsapp_link = "Relier un modèle WhatsApp à un message"
+studio_whatsapp_publish = "Publier un modèle WhatsApp"
+studio_whatsapp_status_get = "Lire l'approbation d'un modèle WhatsApp"
+studio_whatsapp_submit = "Soumettre un modèle WhatsApp à l'approbation"
+suppression_domain_list = "Lister les adresses écartées d'un domaine"
+suppression_find = "Chercher une adresse écartée"
+suppression_list = "Lister les adresses écartées"
+suppression_add = "Écarter une adresse des envois"
+suppression_delete = "Retirer une adresse des adresses écartées"
+export_list = "Lister les exports"
+export_get = "Lire un export"
+export_person_create = "Demander un export de personnes"
+export_delivery_create = "Demander un export d'envois"
+import_get = "Lire un import"
+ip_address_list = "Lister les adresses IP du service"
+live_notification_get = "Lire une notification en direct"
+live_notification_start = "Démarrer une notification en direct"
+live_notification_update = "Modifier une notification en direct"
+live_notification_end = "Terminer une notification en direct"
+message_list = "Lister les messages"
+message_get = "Lire un message"
+message_archive_get = "Lire le contenu archivé d'un message"
+newsletter_list = "Lister les envois"
+newsletter_get = "Lire un envoi"
+newsletter_create = "Créer un envoi"
+newsletter_delete = "Supprimer un envoi"
+newsletter_activate = "Activer un envoi répété"
+newsletter_send = "Lancer un envoi"
+newsletter_schedule = "Programmer un envoi"
+newsletter_trigger = "Déclencher un envoi répété"
+newsletter_trigger_cancel = "Annuler un déclenchement d'envoi répété"
+newsletter_content_list = "Lister les contenus d'un envoi"
+newsletter_content_get = "Lire un contenu d'un envoi"
+newsletter_content_update = "Modifier un contenu d'un envoi"
+newsletter_content_metric_get = "Lire les mesures d'un contenu d'un envoi"
+newsletter_content_link_metric_get = "Lire les clics des liens d'un contenu d'un envoi"
+newsletter_language_get = "Lire la traduction d'un envoi"
+newsletter_language_create = "Ajouter une traduction à un envoi"
+newsletter_language_update = "Modifier la traduction d'un envoi"
+newsletter_language_delete = "Supprimer la traduction d'un envoi"
+newsletter_message_list = "Lister les messages d'un envoi"
+newsletter_metric_get = "Lire les mesures d'un envoi"
+newsletter_link_metric_get = "Lire les clics des liens d'un envoi"
+newsletter_test_group_list = "Lister les groupes d'essai d'un envoi"
+newsletter_test_group_create = "Ajouter un groupe d'essai à un envoi"
+newsletter_test_language_get = "Lire la traduction d'un groupe d'essai"
+newsletter_test_language_create = "Ajouter une traduction à un groupe d'essai"
+newsletter_test_language_update = "Modifier la traduction d'un groupe d'essai"
+newsletter_test_language_delete = "Supprimer la traduction d'un groupe d'essai"
+object_type_list = "Lister les types d'objets"
+object_search = "Chercher des objets par un filtre"
+object_get = "Lire les attributs d'un objet"
+object_relationship_list = "Lister les personnes liées à un objet"
+optout_list = "Lister les refus de SMS et WhatsApp"
+segment_list = "Lister les segments"
+segment_get = "Lire un segment"
+segment_create = "Créer un segment manuel"
+segment_delete = "Supprimer un segment manuel"
+segment_count_get = "Compter les personnes d'un segment"
+segment_person_list = "Lister les personnes d'un segment"
+segment_usage_get = "Lire où sert un segment"
+email_send = "Envoyer un courriel transactionnel"
+in_app_send = "Envoyer un message transactionnel dans l'application"
+inbox_message_send = "Envoyer un message transactionnel de boîte de réception"
+push_send = "Envoyer une notification push transactionnelle"
+sms_send = "Envoyer un SMS transactionnel"
+web_push_send = "Envoyer une notification push web transactionnelle"
+whatsapp_send = "Envoyer un message WhatsApp transactionnel"
+sender_identity_list = "Lister les expéditeurs"
+sender_identity_get = "Lire un expéditeur"
+sender_identity_usage_get = "Lire où sert un expéditeur"
+snippet_list = "Lister les extraits de texte"
+snippet_create = "Créer un extrait de texte"
+snippet_set = "Enregistrer un extrait de texte"
+snippet_delete = "Supprimer un extrait de texte"
+subscription_channel_list = "Lister les canaux d'abonnement"
+subscription_topic_list = "Lister les sujets d'abonnement"
+transactional_list = "Lister les messages transactionnels"
+transactional_get = "Lire un message transactionnel"
+transactional_content_list = "Lister les contenus d'un message transactionnel"
+transactional_content_get = "Lire un contenu d'un message transactionnel"
+transactional_content_update = "Modifier un contenu d'un message transactionnel"
+transactional_language_get = "Lire la traduction d'un message transactionnel"
+transactional_language_update = "Modifier la traduction d'un message transactionnel"
+transactional_message_list = "Lister les envois d'un message transactionnel"
+transactional_metric_get = "Lire les mesures d'un message transactionnel"
+transactional_link_metric_get = "Lire les clics des liens d'un message transactionnel"
+workspace_list = "Lister les espaces de travail"
+
+# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
+[pagination.exceptions]
+studio_email_list = "dossiers et contenus dans la même page, total des seuls dossiers : page demandée par l'appelant"
+studio_component_list = "dossiers et contenus dans la même page, total des seuls dossiers : page demandée par l'appelant"
+studio_in_app_list = "dossiers et contenus dans la même page, total des seuls dossiers : page demandée par l'appelant"
+studio_sms_list = "dossiers et contenus dans la même page, total des seuls dossiers : page demandée par l'appelant"
+studio_whatsapp_list = "dossiers et contenus dans la même page, total des seuls dossiers : page demandée par l'appelant"
+audit_log_list = "next_cursor vaut 0 sur la dernière page, et 0 est un curseur : page demandée par l'appelant"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v1/customers/{identifier}" = "person_delete"
+"DELETE /api/v1/customers/{identifier}/devices/{device_id}" = "person_device_delete"
+"DELETE /v1/assets/files/{id}" = "asset_file_delete"
+"DELETE /v1/assets/folders/{id}" = "asset_folder_delete"
+"DELETE /v1/collections/sources/{source_id}" = "collection_source_delete"
+"DELETE /v1/collections/{collection_id}" = "collection_delete"
+"DELETE /v1/collections/{collection_id}/sync" = "collection_sync_delete"
+"DELETE /v1/design_studio/components/{id}" = "studio_component_delete"
+"DELETE /v1/design_studio/emails/{id}" = "studio_email_delete"
+"DELETE /v1/design_studio/emails/{id}/languages/{language}" = "studio_email_language_delete"
+"DELETE /v1/design_studio/emails/{id}/versions/{version_id}" = "studio_email_version_delete"
+"DELETE /v1/design_studio/folders/{id}" = "studio_folder_delete"
+"DELETE /v1/design_studio/in_app/{id}" = "studio_in_app_delete"
+"DELETE /v1/design_studio/sms/{id}" = "studio_sms_delete"
+"DELETE /v1/design_studio/whatsapp/{id}" = "studio_whatsapp_delete"
+"DELETE /v1/esp/suppression/{suppression_type}/{email_address}" = "suppression_delete"
+"DELETE /v1/newsletters/{newsletter_id}" = "newsletter_delete"
+"DELETE /v1/newsletters/{newsletter_id}/language/{language}" = "newsletter_language_delete"
+"DELETE /v1/newsletters/{newsletter_id}/test_group/{test_group_id}/language/{language}" = "newsletter_test_language_delete"
+"DELETE /v1/segments/{segment_id}" = "segment_delete"
+"DELETE /v1/snippets/{snippet_name}" = "snippet_delete"
+"GET /api/v1/accounts/region" = "account_region_get"
+"GET /v1/activities" = "activity_list"
+"GET /v1/assets" = "asset_list"
+"GET /v1/assets/files/{id}" = "asset_file_get"
+"GET /v1/assets/folders" = "asset_folder_list"
+"GET /v1/assets/folders/{id}" = "asset_folder_get"
+"GET /v1/audit_logs" = "audit_log_list"
+"GET /v1/audit_logs/{id}" = "audit_log_get"
+"GET /v1/broadcasts" = "broadcast_list"
+"GET /v1/broadcasts/{broadcast_id}" = "broadcast_get"
+"GET /v1/broadcasts/{broadcast_id}/actions" = "broadcast_action_list"
+"GET /v1/broadcasts/{broadcast_id}/actions/{action_id}" = "broadcast_action_get"
+"GET /v1/broadcasts/{broadcast_id}/actions/{action_id}/language/{language}" = "broadcast_action_language_get"
+"GET /v1/broadcasts/{broadcast_id}/actions/{action_id}/metrics" = "broadcast_action_metric_get"
+"GET /v1/broadcasts/{broadcast_id}/actions/{action_id}/metrics/links" = "broadcast_action_link_metric_get"
+"GET /v1/broadcasts/{broadcast_id}/messages" = "broadcast_message_list"
+"GET /v1/broadcasts/{broadcast_id}/metrics" = "broadcast_metric_get"
+"GET /v1/broadcasts/{broadcast_id}/metrics/links" = "broadcast_link_metric_get"
+"GET /v1/broadcasts/{broadcast_id}/triggers" = "broadcast_trigger_list"
+"GET /v1/campaigns" = "campaign_list"
+"GET /v1/campaigns/{broadcast_id}/triggers/{trigger_id}" = "broadcast_trigger_get"
+"GET /v1/campaigns/{broadcast_id}/triggers/{trigger_id}/errors" = "broadcast_trigger_error_list"
+"GET /v1/campaigns/{campaign_id}" = "campaign_get"
+"GET /v1/campaigns/{campaign_id}/actions" = "campaign_action_list"
+"GET /v1/campaigns/{campaign_id}/actions/{action_id}" = "campaign_action_get"
+"GET /v1/campaigns/{campaign_id}/actions/{action_id}/language/{language}" = "campaign_action_language_get"
+"GET /v1/campaigns/{campaign_id}/actions/{action_id}/metrics" = "campaign_action_metric_get"
+"GET /v1/campaigns/{campaign_id}/actions/{action_id}/metrics/links" = "campaign_action_link_metric_get"
+"GET /v1/campaigns/{campaign_id}/journey_metrics" = "campaign_journey_metric_get"
+"GET /v1/campaigns/{campaign_id}/messages" = "campaign_message_list"
+"GET /v1/campaigns/{campaign_id}/metrics" = "campaign_metric_get"
+"GET /v1/campaigns/{campaign_id}/metrics/links" = "campaign_link_metric_get"
+"GET /v1/collections" = "collection_list"
+"GET /v1/collections/sources" = "collection_source_list"
+"GET /v1/collections/sources/{source_id}" = "collection_source_get"
+"GET /v1/collections/{collection_id}" = "collection_get"
+"GET /v1/collections/{collection_id}/content" = "collection_row_list"
+"GET /v1/collections/{collection_id}/sync" = "collection_sync_get"
+"GET /v1/collections/{collection_id}/sync/rejects" = "collection_sync_reject_list"
+"GET /v1/collections/{collection_id}/writes/{write_id}" = "collection_write_get"
+"GET /v1/customers" = "person_find"
+"GET /v1/customers/{customer_id}/activities" = "person_activity_list"
+"GET /v1/customers/{customer_id}/attributes" = "person_get"
+"GET /v1/customers/{customer_id}/messages" = "person_message_list"
+"GET /v1/customers/{customer_id}/optouts" = "person_optout_list"
+"GET /v1/customers/{customer_id}/relationships" = "person_relationship_list"
+"GET /v1/customers/{customer_id}/segments" = "person_segment_list"
+"GET /v1/customers/{customer_id}/subscription_preferences" = "person_subscription_get"
+"GET /v1/design_studio/components" = "studio_component_list"
+"GET /v1/design_studio/components/{id}" = "studio_component_get"
+"GET /v1/design_studio/emails" = "studio_email_list"
+"GET /v1/design_studio/emails/{id}" = "studio_email_get"
+"GET /v1/design_studio/emails/{id}/languages" = "studio_email_language_list"
+"GET /v1/design_studio/emails/{id}/languages/{language}" = "studio_email_language_get"
+"GET /v1/design_studio/emails/{id}/publish_status" = "studio_email_publish_status_get"
+"GET /v1/design_studio/emails/{id}/render" = "studio_email_render_get"
+"GET /v1/design_studio/emails/{id}/review" = "studio_email_review_get"
+"GET /v1/design_studio/emails/{id}/unpublished_changes" = "studio_email_change_list"
+"GET /v1/design_studio/emails/{id}/versions" = "studio_email_version_list"
+"GET /v1/design_studio/emails/{id}/versions/{version_id}" = "studio_email_version_get"
+"GET /v1/design_studio/folders" = "studio_folder_list"
+"GET /v1/design_studio/folders/{id}" = "studio_folder_get"
+"GET /v1/design_studio/in_app" = "studio_in_app_list"
+"GET /v1/design_studio/in_app/{id}" = "studio_in_app_get"
+"GET /v1/design_studio/in_app/{id}/render" = "studio_in_app_render_get"
+"GET /v1/design_studio/in_app/{id}/unpublished_changes" = "studio_in_app_change_list"
+"GET /v1/design_studio/sms" = "studio_sms_list"
+"GET /v1/design_studio/sms/{id}" = "studio_sms_get"
+"GET /v1/design_studio/whatsapp" = "studio_whatsapp_list"
+"GET /v1/design_studio/whatsapp/{id}" = "studio_whatsapp_get"
+"GET /v1/design_studio/whatsapp/{id}/status" = "studio_whatsapp_status_get"
+"GET /v1/esp/domains/{domain_name}/suppression/{suppression_type}" = "suppression_domain_list"
+"GET /v1/esp/search_suppression/{email_address}" = "suppression_find"
+"GET /v1/esp/suppression/{suppression_type}" = "suppression_list"
+"GET /v1/exports" = "export_list"
+"GET /v1/exports/{export_id}" = "export_get"
+"GET /v1/imports/{import_id}" = "import_get"
+"GET /v1/info/ip_addresses" = "ip_address_list"
+"GET /v1/live_notifications/{instance_id}" = "live_notification_get"
+"GET /v1/messages" = "message_list"
+"GET /v1/messages/{message_id}" = "message_get"
+"GET /v1/messages/{message_id}/archived_message" = "message_archive_get"
+"GET /v1/newsletters" = "newsletter_list"
+"GET /v1/newsletters/{newsletter_id}" = "newsletter_get"
+"GET /v1/newsletters/{newsletter_id}/contents" = "newsletter_content_list"
+"GET /v1/newsletters/{newsletter_id}/contents/{content_id}" = "newsletter_content_get"
+"GET /v1/newsletters/{newsletter_id}/contents/{content_id}/metrics" = "newsletter_content_metric_get"
+"GET /v1/newsletters/{newsletter_id}/contents/{content_id}/metrics/links" = "newsletter_content_link_metric_get"
+"GET /v1/newsletters/{newsletter_id}/language/{language}" = "newsletter_language_get"
+"GET /v1/newsletters/{newsletter_id}/messages" = "newsletter_message_list"
+"GET /v1/newsletters/{newsletter_id}/metrics" = "newsletter_metric_get"
+"GET /v1/newsletters/{newsletter_id}/metrics/links" = "newsletter_link_metric_get"
+"GET /v1/newsletters/{newsletter_id}/test_group/{test_group_id}/language/{language}" = "newsletter_test_language_get"
+"GET /v1/newsletters/{newsletter_id}/test_groups" = "newsletter_test_group_list"
+"GET /v1/object_types" = "object_type_list"
+"GET /v1/objects/{object_type_id}/{object_id}/attributes" = "object_get"
+"GET /v1/objects/{object_type_id}/{object_id}/relationships" = "object_relationship_list"
+"GET /v1/optouts" = "optout_list"
+"GET /v1/segments" = "segment_list"
+"GET /v1/segments/{segment_id}" = "segment_get"
+"GET /v1/segments/{segment_id}/customer_count" = "segment_count_get"
+"GET /v1/segments/{segment_id}/membership" = "segment_person_list"
+"GET /v1/segments/{segment_id}/used_by" = "segment_usage_get"
+"GET /v1/sender_identities" = "sender_identity_list"
+"GET /v1/sender_identities/{sender_id}" = "sender_identity_get"
+"GET /v1/sender_identities/{sender_id}/used_by" = "sender_identity_usage_get"
+"GET /v1/snippets" = "snippet_list"
+"GET /v1/subscription_channels" = "subscription_channel_list"
+"GET /v1/subscription_topics" = "subscription_topic_list"
+"GET /v1/transactional" = "transactional_list"
+"GET /v1/transactional/{transactional_id}" = "transactional_get"
+"GET /v1/transactional/{transactional_id}/contents" = "transactional_content_list"
+"GET /v1/transactional/{transactional_id}/contents/{content_id}" = "transactional_content_get"
+"GET /v1/transactional/{transactional_id}/language/{language}" = "transactional_language_get"
+"GET /v1/transactional/{transactional_id}/messages" = "transactional_message_list"
+"GET /v1/transactional/{transactional_id}/metrics" = "transactional_metric_get"
+"GET /v1/transactional/{transactional_id}/metrics/links" = "transactional_link_metric_get"
+"GET /v1/workspaces" = "workspace_list"
+"POST /api/v1/customers/{identifier}/events" = "person_event_send"
+"POST /api/v1/customers/{identifier}/suppress" = "person_suppress"
+"POST /api/v1/customers/{identifier}/unsuppress" = "person_unsuppress"
+"POST /api/v1/events" = "anonymous_event_send"
+"POST /api/v1/forms/{form_id}/submit" = "form_submit"
+"POST /api/v1/merge_customers" = "person_merge"
+"POST /api/v1/metrics" = "delivery_metric_send"
+"POST /api/v1/segments/{segment_id}/add_customers" = "segment_person_add"
+"POST /api/v1/segments/{segment_id}/remove_customers" = "segment_person_remove"
+"POST /api/v2/entity" = "entity_send"
+"POST /v1/assets/folders" = "asset_folder_create"
+"POST /v1/campaigns/{broadcast_id}/triggers" = "broadcast_trigger"
+"POST /v1/campaigns/{broadcast_id}/triggers/{trigger_id}/cancel" = "broadcast_trigger_cancel"
+"POST /v1/collections" = "collection_create"
+"POST /v1/collections/sources/{source_id}/check" = "collection_source_check"
+"POST /v1/collections/{collection_id}/sync/poll" = "collection_sync_run"
+"POST /v1/collections/{collection_id}/writes" = "collection_row_write"
+"POST /v1/customers" = "person_search"
+"POST /v1/customers/attributes" = "person_batch_get"
+"POST /v1/data_index/attributes" = "data_index_attribute_set"
+"POST /v1/data_index/events" = "data_index_event_set"
+"POST /v1/design_studio/components" = "studio_component_create"
+"POST /v1/design_studio/emails" = "studio_email_create"
+"POST /v1/design_studio/emails/{id}/languages" = "studio_email_language_create"
+"POST /v1/design_studio/emails/{id}/link" = "studio_email_link"
+"POST /v1/design_studio/emails/{id}/preview" = "studio_email_preview"
+"POST /v1/design_studio/emails/{id}/publish" = "studio_email_publish"
+"POST /v1/design_studio/emails/{id}/test_send" = "studio_email_test_send"
+"POST /v1/design_studio/emails/{id}/versions" = "studio_email_version_create"
+"POST /v1/design_studio/emails/{id}/versions/{version_id}/restore" = "studio_email_version_restore"
+"POST /v1/design_studio/folders" = "studio_folder_create"
+"POST /v1/design_studio/in_app" = "studio_in_app_create"
+"POST /v1/design_studio/in_app/{id}/link" = "studio_in_app_link"
+"POST /v1/design_studio/in_app/{id}/publish" = "studio_in_app_publish"
+"POST /v1/design_studio/sms" = "studio_sms_create"
+"POST /v1/design_studio/sms/{id}/link" = "studio_sms_link"
+"POST /v1/design_studio/sms/{id}/publish" = "studio_sms_publish"
+"POST /v1/design_studio/whatsapp" = "studio_whatsapp_create"
+"POST /v1/design_studio/whatsapp/{id}/link" = "studio_whatsapp_link"
+"POST /v1/design_studio/whatsapp/{id}/publish" = "studio_whatsapp_publish"
+"POST /v1/design_studio/whatsapp/{id}/submit" = "studio_whatsapp_submit"
+"POST /v1/esp/suppression/{suppression_type}/{email_address}" = "suppression_add"
+"POST /v1/exports/customers" = "export_person_create"
+"POST /v1/exports/deliveries" = "export_delivery_create"
+"POST /v1/live_notifications/end" = "live_notification_end"
+"POST /v1/live_notifications/start" = "live_notification_start"
+"POST /v1/live_notifications/update" = "live_notification_update"
+"POST /v1/newsletters" = "newsletter_create"
+"POST /v1/newsletters/{newsletter_id}/activate" = "newsletter_activate"
+"POST /v1/newsletters/{newsletter_id}/language" = "newsletter_language_create"
+"POST /v1/newsletters/{newsletter_id}/schedule" = "newsletter_schedule"
+"POST /v1/newsletters/{newsletter_id}/send" = "newsletter_send"
+"POST /v1/newsletters/{newsletter_id}/test_group/{test_group_id}/language" = "newsletter_test_language_create"
+"POST /v1/newsletters/{newsletter_id}/test_groups" = "newsletter_test_group_create"
+"POST /v1/newsletters/{newsletter_id}/triggers" = "newsletter_trigger"
+"POST /v1/newsletters/{newsletter_id}/triggers/{trigger_id}/cancel" = "newsletter_trigger_cancel"
+"POST /v1/objects" = "object_search"
+"POST /v1/segments" = "segment_create"
+"POST /v1/send/email" = "email_send"
+"POST /v1/send/in_app" = "in_app_send"
+"POST /v1/send/inbox_message" = "inbox_message_send"
+"POST /v1/send/push" = "push_send"
+"POST /v1/send/sms" = "sms_send"
+"POST /v1/send/web_push" = "web_push_send"
+"POST /v1/send/whatsapp" = "whatsapp_send"
+"POST /v1/snippets" = "snippet_create"
+"PUT /api/v1/customers/{identifier}" = "person_update"
+"PUT /api/v1/customers/{identifier}/devices" = "person_device_set"
+"PUT /v1/assets/files/{id}" = "asset_file_update"
+"PUT /v1/assets/folders/{id}" = "asset_folder_update"
+"PUT /v1/broadcasts/{broadcast_id}/actions/{action_id}" = "broadcast_action_update"
+"PUT /v1/broadcasts/{broadcast_id}/actions/{action_id}/language/{language}" = "broadcast_action_language_update"
+"PUT /v1/campaigns/{campaign_id}/actions/{action_id}" = "campaign_action_update"
+"PUT /v1/campaigns/{campaign_id}/actions/{action_id}/language/{language}" = "campaign_action_language_update"
+"PUT /v1/collections/{collection_id}" = "collection_update"
+"PUT /v1/collections/{collection_id}/content" = "collection_row_replace"
+"PUT /v1/collections/{collection_id}/sync" = "collection_sync_set"
+"PUT /v1/customers/{customer_id}/optouts" = "person_optout_update"
+"PUT /v1/design_studio/components/{id}" = "studio_component_update"
+"PUT /v1/design_studio/emails/{id}" = "studio_email_update"
+"PUT /v1/design_studio/emails/{id}/languages/{language}" = "studio_email_language_update"
+"PUT /v1/design_studio/folders/{id}" = "studio_folder_update"
+"PUT /v1/design_studio/in_app/{id}" = "studio_in_app_update"
+"PUT /v1/design_studio/sms/{id}" = "studio_sms_update"
+"PUT /v1/design_studio/whatsapp/{id}" = "studio_whatsapp_update"
+"PUT /v1/newsletters/{newsletter_id}/contents/{content_id}" = "newsletter_content_update"
+"PUT /v1/newsletters/{newsletter_id}/language/{language}" = "newsletter_language_update"
+"PUT /v1/newsletters/{newsletter_id}/test_group/{test_group_id}/language/{language}" = "newsletter_test_language_update"
+"PUT /v1/snippets" = "snippet_set"
+"PUT /v1/transactional/{transactional_id}/content/{content_id}" = "transactional_content_update"
+"PUT /v1/transactional/{transactional_id}/language/{language}" = "transactional_language_update"

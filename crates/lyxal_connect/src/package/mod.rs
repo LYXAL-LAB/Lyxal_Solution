@@ -1134,12 +1134,13 @@ fn operation_check(
             if !crate::response::FORMATS.contains(&format.as_str()) {
                 refuse(format!("output.format hors liste : {format}"));
             }
-            // Texte et fichier : ni propriété à désigner, ni secret que l'on sache retirer
-            if output.redact.is_some()
+            // Texte et fichier : ni propriété à désigner, ni secret que l'on sache retirer ; plusieurs
+            // parties : les deux, dans leurs parties JSON
+            if (output.redact.is_some() && format != "multipart")
                 || (output.pointer.is_some() && matches!(format.as_str(), "text" | "binary"))
             {
                 refuse(
-                    "output.format : sans output.redact, ni output.pointer pour text et binary"
+                    "output.format : sans output.redact (hors multipart), ni output.pointer pour text et binary"
                         .into(),
                 );
             }
@@ -1392,6 +1393,14 @@ fn operation_check(
         {
             refuse(
                 "pagination.stop_on_empty : cursor_param, page_token et next_url seulement".into(),
+            );
+        }
+        if pagination.increasing
+            && (style != "cursor_param" || pagination.next.is_none() || pagination.stop_on_empty)
+        {
+            refuse(
+                "pagination.increasing : cursor_param avec next, sans stop_on_empty, seulement"
+                    .into(),
             );
         }
         if style == "continue_operation" {

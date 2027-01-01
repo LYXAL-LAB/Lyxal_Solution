@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "collection_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/collections/1/sync/rejects",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rejects": [
+        {
+          "file": "daily/2026-11-02.csv",
+          "row": 17,
+          "key": "A-100",
+          "code": "duplicate-key",
+          "file_version": "1793630000123456",
+          "created_at": "2026-11-02T15:31:31Z"
+        }
+      ],
+      "next_cursor": "exemple"
+    }
+  },
+  "output": {
+    "rejects": [
+      {
+        "file": "daily/2026-11-02.csv",
+        "row": 17,
+        "key": "A-100",
+        "code": "duplicate-key",
+        "file_version": "1793630000123456",
+        "created_at": "2026-11-02T15:31:31Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

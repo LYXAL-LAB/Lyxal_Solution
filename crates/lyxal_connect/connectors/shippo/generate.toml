@@ -1,0 +1,278 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur shippo (lot P11 ; plan §17.59).
+# Shippo : adresses, colis, tarifs, étiquettes, suivi, douane et commandes chez plusieurs transporteurs.
+#
+# Description OpenAPI publique, sans licence et non recopiée dans le dépôt.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/shippo --spec <fichier>
+
+[connector]
+id = "shippo"
+version = "0.1.0"
+stability = "beta"
+categories = ["logistics"]
+keep = ["transaction_changes", "transaction_create", "refund_create", "pickup_create", "manifest_create"]
+documentation = "https://docs.goshippo.com/shippoapi/public-api/"
+base_url = "https://api.goshippo.com"
+
+[source]
+url = "https://docs.goshippo.com/spec/shippoapi/public-api.yaml (lue le 2026-12-31)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Jeton d'essai (shippo_test_…) ou réel (shippo_live_…) : même adresse, c'est le jeton qui décide
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "ShippoToken {token}" },
+]
+
+[test]
+operation = "carrier_parcel_template_list"
+
+[cases]
+auth = "bearer"
+
+[errors]
+style = "http_status"
+
+# Adresse complète de la page suivante, nulle à la dernière ; une page au-delà est refusée par le service
+[pagination.operations]
+address_list = { style = "next_url", next = "/next", items = "/results" }
+carrier_account_list = { style = "next_url", next = "/next", items = "/results" }
+customs_declaration_list = { style = "next_url", next = "/next", items = "/results" }
+customs_item_list = { style = "next_url", next = "/next", items = "/results" }
+manifest_list = { style = "next_url", next = "/next", items = "/results" }
+order_list = { style = "next_url", next = "/next", items = "/results" }
+parcel_list = { style = "next_url", next = "/next", items = "/results" }
+shipment_list = { style = "next_url", next = "/next", items = "/results" }
+shipment_rate_list = { style = "next_url", next = "/next", items = "/results" }
+shipment_rate_list_by_currency = { style = "next_url", next = "/next", items = "/results" }
+transaction_list = { style = "next_url", next = "/next", items = "/results" }
+
+[inputs]
+headers_omitted = ["SHIPPO-API-VERSION", "SHIPPO-ACCOUNT-ID"]
+# Numéros écrits librement, avec ou sans indicatif
+plain = ["phone"]
+# Achat d'une étiquette : depuis un tarif, ou directement depuis un envoi
+merge_alternatives = "all"
+
+[paths]
+trailing_slash = true
+
+# Achat, annulation et remise d'étiquettes ; suivi facturé au-delà du forfait
+[writes]
+sensitive = ["batch_purchase", "tracking_create"]
+
+[headers]
+"shippo-api-version" = "2018-02-08"
+
+[services.map]
+"Addresses" = "addresses"
+"Orders" = "orders"
+"Shipments" = "shipments"
+"Rates" = "shipments"
+"Rates at Checkout" = "shipments"
+"Service Groups" = "shipments"
+"Parcels" = "parcels"
+"Carrier Parcel Templates" = "parcels"
+"User Parcel Templates" = "parcels"
+"Transactions" = "labels"
+"Batches" = "labels"
+"Refunds" = "labels"
+"Manifests" = "labels"
+"Pickups" = "labels"
+"Tracking Status" = "tracking"
+"Customs Declarations" = "customs"
+"Customs Items" = "customs"
+"Carrier Accounts" = "carriers"
+
+[services.labels.addresses]
+fr = "Adresses"
+en = "Addresses"
+
+[services.labels.orders]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.shipments]
+fr = "Envois et tarifs"
+en = "Shipments and rates"
+
+[services.labels.parcels]
+fr = "Colis et modèles de colis"
+en = "Parcels and parcel templates"
+
+[services.labels.labels]
+fr = "Étiquettes, lots et enlèvements"
+en = "Labels, batches and pickups"
+
+[services.labels.tracking]
+fr = "Suivi des colis"
+en = "Tracking"
+
+[services.labels.customs]
+fr = "Douane"
+en = "Customs"
+
+[services.labels.carriers]
+fr = "Comptes de transporteur"
+en = "Carrier accounts"
+
+[exclude]
+"POST /transactions" = "écrite à la main (transaction_create) : réponse propre, un échec y est rendu dans un 2xx"
+"POST /refunds" = "écrite à la main (refund_create) : réponse propre, un échec y est rendu dans un 2xx"
+"POST /pickups" = "écrite à la main (pickup_create) : réponse propre, un échec y est rendu dans un 2xx"
+"POST /manifests" = "écrite à la main (manifest_create) : réponse propre, un échec y est rendu dans un 2xx"
+"POST /carrier_accounts" = "reçoit les identifiants d'un compte de transporteur : à relier dans Shippo"
+"PUT /carrier_accounts/{CarrierAccountId}" = "reçoit les identifiants d'un compte de transporteur"
+"POST /carrier_accounts/register/new" = "ouvre un compte chez un transporteur et accepte ses conditions : à faire dans Shippo"
+"GET /carrier_accounts/reg-status" = "suivi de l'ouverture d'un compte de transporteur, faite dans Shippo"
+"GET /carrier_accounts/{CarrierAccountObjectId}/signin/initiate" = "redirection vers la connexion d'un transporteur"
+"POST /embedded/authz" = "rend un jeton d'accès (JWT)"
+"GET /shippo-accounts" = "comptes gérés d'une plateforme : hors de ce connecteur"
+"POST /shippo-accounts" = "comptes gérés d'une plateforme : hors de ce connecteur"
+"GET /shippo-accounts/{ShippoAccountId}" = "comptes gérés d'une plateforme : hors de ce connecteur"
+"PUT /shippo-accounts/{ShippoAccountId}" = "comptes gérés d'une plateforme : hors de ce connecteur"
+"GET /webhooks" = "leur adresse peut porter une clé de réception ; ils se règlent dans Shippo"
+"POST /webhooks" = "enverrait les données des envois vers une adresse libre"
+"GET /webhooks/{webhookId}" = "leur adresse peut porter une clé de réception"
+"PUT /webhooks/{webhookId}" = "enverrait les données des envois vers une adresse libre"
+"DELETE /webhooks/{webhookId}" = "les webhooks se règlent dans Shippo"
+
+# Réglages d'un compte de transporteur : ils peuvent porter ses identifiants
+[secrets.operations]
+carrier_account_get = ["parameters", "verification_pin"]
+carrier_account_list = ["parameters", "verification_pin"]
+
+[secrets.exceptions]
+"pickup_create:confirmation_code" = "numéro de confirmation d'un enlèvement, à donner au transporteur pour le modifier"
+label_url = "étiquette à imprimer : tout l'objet de l'achat ; adresse à échéance, qui n'ouvre que ce fichier"
+default_servicelevel_token = "nom d'un service de transport (usps_priority)"
+extended_token = "nom d'un service de transport (usps_priority)"
+service_level_token = "nom d'un service de transport (usps_priority)"
+servicelevel_token = "nom d'un service de transport (usps_priority)"
+token = "nom d'un service de transport ou d'un modèle de colis, jamais un jeton"
+
+[secrets.inputs]
+"*servicelevel_token" = "nom d'un service de transport (usps_priority)"
+"*service_level_token" = "nom d'un service de transport (usps_priority)"
+"*template_token" = "nom d'un modèle de colis de transporteur (USPS_FlatRateEnvelope)"
+
+[labels_fr]
+address_create = "Créer une adresse"
+address_get = "Lire une adresse"
+address_list = "Lister les adresses"
+address_validate = "Vérifier une adresse"
+batch_create = "Créer un lot d'envois"
+batch_get = "Lire un lot d'envois"
+batch_purchase = "Acheter les étiquettes d'un lot"
+batch_shipment_add = "Ajouter des envois à un lot"
+batch_shipment_remove = "Retirer des envois d'un lot"
+carrier_account_get = "Lire un compte de transporteur"
+carrier_account_list = "Lister les comptes de transporteur"
+carrier_parcel_template_get = "Lire un modèle de colis de transporteur"
+carrier_parcel_template_list = "Lister les modèles de colis des transporteurs"
+checkout_parcel_template_delete = "Retirer le modèle de colis du calcul au panier"
+checkout_parcel_template_get = "Lire le modèle de colis du calcul au panier"
+checkout_parcel_template_update = "Choisir le modèle de colis du calcul au panier"
+customs_declaration_create = "Créer une déclaration en douane"
+customs_declaration_get = "Lire une déclaration en douane"
+customs_declaration_list = "Lister les déclarations en douane"
+customs_item_create = "Créer un article de déclaration en douane"
+customs_item_get = "Lire un article de déclaration en douane"
+customs_item_list = "Lister les articles de déclaration en douane"
+live_rate_create = "Calculer les tarifs à proposer au panier"
+manifest_get = "Lire un bordereau de remise"
+manifest_list = "Lister les bordereaux de remise"
+order_create = "Créer une commande"
+order_get = "Lire une commande"
+order_list = "Lister les commandes"
+order_packing_slip_get = "Lire le bon de livraison d'une commande"
+parcel_create = "Créer un colis"
+parcel_get = "Lire un colis"
+parcel_list = "Lister les colis"
+rate_get = "Lire un tarif"
+refund_get = "Lire une demande de remboursement"
+refund_list = "Lister les demandes de remboursement"
+service_group_create = "Créer un groupe de services de transport"
+service_group_delete = "Supprimer un groupe de services de transport"
+service_group_list = "Lister les groupes de services de transport"
+service_group_update = "Modifier un groupe de services de transport"
+shipment_create = "Créer un envoi et calculer ses tarifs"
+shipment_get = "Lire un envoi"
+shipment_list = "Lister les envois"
+shipment_rate_list = "Lister les tarifs d'un envoi"
+shipment_rate_list_by_currency = "Lister les tarifs d'un envoi dans une devise"
+tracking_create = "Suivre un colis"
+tracking_get = "Lire le suivi d'un colis"
+transaction_get = "Lire une étiquette achetée"
+transaction_list = "Lister les étiquettes achetées"
+user_parcel_template_create = "Créer un modèle de colis"
+user_parcel_template_delete = "Supprimer un modèle de colis"
+user_parcel_template_get = "Lire un modèle de colis"
+user_parcel_template_list = "Lister les modèles de colis"
+user_parcel_template_update = "Modifier un modèle de colis"
+
+# Lignes d'adresse laissées vides par les exemples de la documentation
+[cases.input.address_create]
+street3 = "Bâtiment B"
+street_no = "1092"
+
+[cases.input.order_create]
+to_address = { name = "Shwan Ippotle", company = "Shippo", street1 = "215 Clayton St.", street3 = "Bâtiment B", street_no = "1092", city = "San Francisco", state = "CA", zip = "94117", country = "US", phone = "+1 555 341 9393", email = "shippotle@shippo.com", is_residential = true, metadata = "Customer ID 123456", validate = true }
+
+[cases.replace]
+"bob+22@gmail.com" = "contact@exemple.test"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /live-rates/settings/parcel-template" = "checkout_parcel_template_delete"
+"DELETE /service-groups/{ServiceGroupId}" = "service_group_delete"
+"DELETE /user-parcel-templates/{UserParcelTemplateObjectId}" = "user_parcel_template_delete"
+"GET /addresses" = "address_list"
+"GET /addresses/{AddressId}" = "address_get"
+"GET /addresses/{AddressId}/validate" = "address_validate"
+"GET /batches/{BatchId}" = "batch_get"
+"GET /carrier_accounts" = "carrier_account_list"
+"GET /carrier_accounts/{CarrierAccountId}" = "carrier_account_get"
+"GET /customs/declarations" = "customs_declaration_list"
+"GET /customs/declarations/{CustomsDeclarationId}" = "customs_declaration_get"
+"GET /customs/items" = "customs_item_list"
+"GET /customs/items/{CustomsItemId}" = "customs_item_get"
+"GET /live-rates/settings/parcel-template" = "checkout_parcel_template_get"
+"GET /manifests" = "manifest_list"
+"GET /manifests/{ManifestId}" = "manifest_get"
+"GET /orders" = "order_list"
+"GET /orders/{OrderId}" = "order_get"
+"GET /orders/{OrderId}/packingslip/" = "order_packing_slip_get"
+"GET /parcel-templates" = "carrier_parcel_template_list"
+"GET /parcel-templates/{CarrierParcelTemplateToken}" = "carrier_parcel_template_get"
+"GET /parcels" = "parcel_list"
+"GET /parcels/{ParcelId}" = "parcel_get"
+"GET /rates/{RateId}" = "rate_get"
+"GET /refunds/" = "refund_list"
+"GET /refunds/{RefundId}" = "refund_get"
+"GET /service-groups" = "service_group_list"
+"GET /shipments" = "shipment_list"
+"GET /shipments/{ShipmentId}" = "shipment_get"
+"GET /shipments/{ShipmentId}/rates" = "shipment_rate_list"
+"GET /shipments/{ShipmentId}/rates/{CurrencyCode}" = "shipment_rate_list_by_currency"
+"GET /tracks/{Carrier}/{TrackingNumber}" = "tracking_get"
+"GET /transactions" = "transaction_list"
+"GET /transactions/{TransactionId}" = "transaction_get"
+"GET /user-parcel-templates" = "user_parcel_template_list"
+"GET /user-parcel-templates/{UserParcelTemplateObjectId}" = "user_parcel_template_get"
+"POST /addresses" = "address_create"
+"POST /batches" = "batch_create"
+"POST /batches/{BatchId}/add_shipments" = "batch_shipment_add"
+"POST /batches/{BatchId}/purchase" = "batch_purchase"
+"POST /batches/{BatchId}/remove_shipments" = "batch_shipment_remove"
+"POST /customs/declarations" = "customs_declaration_create"
+"POST /customs/items" = "customs_item_create"
+"POST /live-rates" = "live_rate_create"
+"POST /orders" = "order_create"
+"POST /parcels" = "parcel_create"
+"POST /service-groups" = "service_group_create"
+"POST /shipments" = "shipment_create"
+"POST /tracks" = "tracking_create"
+"POST /user-parcel-templates" = "user_parcel_template_create"
+"PUT /live-rates/settings/parcel-template" = "checkout_parcel_template_update"
+"PUT /service-groups" = "service_group_update"
+"PUT /user-parcel-templates/{UserParcelTemplateObjectId}" = "user_parcel_template_update"

@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "channel": "sms",
+    "ticket_number": "exemple"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/v1/public/multi-channel/cancel",
+    "query": {},
+    "body_json": {
+      "channel": "sms",
+      "ticket_number": "exemple"
+    },
+    "headers": {
+      "api-login": "login-essai",
+      "api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

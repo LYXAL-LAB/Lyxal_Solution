@@ -313,6 +313,32 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND $read($offsets, { offset: "input.offset", fetch: "input.fetch" }, { data: [1, 2] }, NONE, { fetch: 2 }) IS NONE;
 };
 
+-- test: borne entière qui doit avancer (increasing) : page vidée par un filtre suivie ; zéro, vide ou borne déjà lue finissent la liste
+-- en tant que: runner
+{
+    LET $bounds = { style: "cursor_param", param: "after", next: "/version/max", items: "/data", increasing: true };
+    LET $read = |$count: int, $top: any, $page: any, $input: object| fn::connect_declared_response({ http: { method: "GET", query: { after: "input.after" } }, pagination: $bounds, output: { pointer: "/data" } }, { response: { status: 200, headers: {}, body: { data: array::range(0, $count), version: { max: $top } } }, input: $input, page: $page, language: "fr" });
+    RETURN ($read(2, 9, NONE, {})).data.next == { after: "9" }
+        -- Page vidée par un filtre : la borne avance encore
+        AND ($read(0, 42, { after: "9" }, {})).data.next == { after: "42" }
+        AND ($read(0, 100, { after: "99" }, {})).data.next == { after: "100" }
+        -- Zéro, valeur nulle, borne déjà lue ou plus basse : jamais un curseur
+        AND ($read(0, 0, NONE, {})).data == { output: [] }
+        AND ($read(0, 0, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, NULL, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, 42, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, 41, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, "quarante", { after: "9" }, {})).data == { output: [] }
+        -- Départ donné par l'appelant
+        AND ($read(0, 50, NONE, { after: 50 })).data == { output: [] }
+        AND ($read(1, 51, NONE, { after: 50 })).data.next == { after: "51" }
+        -- Des éléments sans borne qui avance : la liste serait incomplète
+        AND ($read(1, 42, { after: "42" }, {})).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(1, 0, { after: "42" }, {})).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(1, NULL, { after: "42" }, {})).data.next IS NONE
+        AND fn::connect_declared_advances("10", "9") AND !fn::connect_declared_advances("9", "10") AND !fn::connect_declared_advances(NONE, NONE);
+};
+
 -- test: décalage qui avance de la taille demandée (step_by_size) : page réunie ou vide au milieu, seul le total finit la liste
 -- en tant que: runner
 {

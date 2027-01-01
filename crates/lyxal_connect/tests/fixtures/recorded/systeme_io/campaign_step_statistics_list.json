@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "date_from": "2026-01-15",
+    "date_to": "2026-01-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/mailing/statistics/campaign-steps",
+    "query": {
+      "dateFrom": "2026-01-15",
+      "dateTo": "2026-01-15"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "campaignStep": {
+            "id": 1,
+            "campaignId": 1,
+            "content": {},
+            "state": {}
+          },
+          "statistics": {
+            "sentAmount": 1,
+            "sentAmountWithEnabledSpamReportFeedback": 1,
+            "openedAmount": 1,
+            "openedAmountWithEnabledSpamReportFeedback": 1,
+            "openedPercent": 2,
+            "spamReportAmount": 1,
+            "spamReportPercent": 2,
+            "bouncedAmount": 1,
+            "bouncedPercent": 2,
+            "clickedAmount": 1,
+            "clickedPercent": 2
+          },
+          "id": "c2"
+        }
+      ],
+      "hasMore": true
+    }
+  },
+  "output": {
+    "campaign_steps": [
+      {
+        "campaignStep": {
+          "id": 1,
+          "campaignId": 1,
+          "content": {},
+          "state": {}
+        },
+        "statistics": {
+          "sentAmount": 1,
+          "sentAmountWithEnabledSpamReportFeedback": 1,
+          "openedAmount": 1,
+          "openedAmountWithEnabledSpamReportFeedback": 1,
+          "openedPercent": 2,
+          "spamReportAmount": 1,
+          "spamReportPercent": 2,
+          "bouncedAmount": 1,
+          "bouncedPercent": 2,
+          "clickedAmount": 1,
+          "clickedPercent": 2
+        },
+        "id": "c2"
+      }
+    ]
+  },
+  "next": {
+    "startingAfter": "c2"
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {
+    "sku": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/sell/inventory/v1/inventory_item/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "availability": {
+        "pickupAtLocationAvailability": [
+          {
+            "availabilityType": "exemple",
+            "fulfillmentTime": {},
+            "merchantLocationKey": "exemple",
+            "quantity": 1
+          }
+        ],
+        "shipToLocationAvailability": {
+          "allocationByFormat": {
+            "auction": 1,
+            "fixedPrice": 1
+          },
+          "availabilityDistributions": [
+            {}
+          ],
+          "quantity": 1
+        }
+      },
+      "condition": "exemple",
+      "conditionDescription": "exemple",
+      "conditionDescriptors": [
+        {
+          "additionalInfo": "exemple",
+          "name": "exemple",
+          "values": [
+            "exemple"
+          ]
+        }
+      ],
+      "groupIds": [
+        "exemple"
+      ],
+      "inventoryItemGroupKeys": [
+        "exemple"
+      ],
+      "locale": "exemple",
+      "packageWeightAndSize": {
+        "dimensions": {
+          "height": 2,
+          "length": 2,
+          "unit": "exemple",
+          "width": 2
+        },
+        "packageType": "exemple",
+        "shippingIrregular": false,
+        "weight": {
+          "unit": "exemple",
+          "value": 2
+        }
+      },
+      "product": {
+        "aspects": "exemple",
+        "brand": "exemple",
+        "description": "exemple",
+        "ean": [
+          "exemple"
+        ],
+        "epid": "exemple",
+        "imageUrls": [
+          "exemple"
+        ],
+        "isbn": [
+          "exemple"
+        ],
+        "mpn": "exemple",
+        "subtitle": "exemple",
+        "title": "exemple",
+        "upc": [
+          "exemple"
+        ],
+        "videoIds": [
+          "exemple"
+        ]
+      },
+      "sku": "exemple"
+    }
+  },
+  "output": {
+    "availability": {
+      "pickupAtLocationAvailability": [
+        {
+          "availabilityType": "exemple",
+          "fulfillmentTime": {},
+          "merchantLocationKey": "exemple",
+          "quantity": 1
+        }
+      ],
+      "shipToLocationAvailability": {
+        "allocationByFormat": {
+          "auction": 1,
+          "fixedPrice": 1
+        },
+        "availabilityDistributions": [
+          {}
+        ],
+        "quantity": 1
+      }
+    },
+    "condition": "exemple",
+    "conditionDescription": "exemple",
+    "conditionDescriptors": [
+      {
+        "additionalInfo": "exemple",
+        "name": "exemple",
+        "values": [
+          "exemple"
+        ]
+      }
+    ],
+    "groupIds": [
+      "exemple"
+    ],
+    "inventoryItemGroupKeys": [
+      "exemple"
+    ],
+    "locale": "exemple",
+    "packageWeightAndSize": {
+      "dimensions": {
+        "height": 2,
+        "length": 2,
+        "unit": "exemple",
+        "width": 2
+      },
+      "packageType": "exemple",
+      "shippingIrregular": false,
+      "weight": {
+        "unit": "exemple",
+        "value": 2
+      }
+    },
+    "product": {
+      "aspects": "exemple",
+      "brand": "exemple",
+      "description": "exemple",
+      "ean": [
+        "exemple"
+      ],
+      "epid": "exemple",
+      "imageUrls": [
+        "exemple"
+      ],
+      "isbn": [
+        "exemple"
+      ],
+      "mpn": "exemple",
+      "subtitle": "exemple",
+      "title": "exemple",
+      "upc": [
+        "exemple"
+      ],
+      "videoIds": [
+        "exemple"
+      ]
+    },
+    "sku": "exemple"
+  }
+}

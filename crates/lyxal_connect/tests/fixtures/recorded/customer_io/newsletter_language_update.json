@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "newsletter_id": 1,
+    "language": "exemple",
+    "subject": "Did you get that thing I sent you?",
+    "from_id": 1,
+    "reply_to_id": 38
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/newsletters/1/language/exemple",
+    "query": {},
+    "body_json": {
+      "subject": "Did you get that thing I sent you?",
+      "from_id": 1,
+      "reply_to_id": 38
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "content": {
+        "id": 1,
+        "newsletter_id": 10,
+        "deduplicate_id": "15:1492548073",
+        "name": "one-time send variant A",
+        "layout": "<html><body>{{ content }}</body></html>",
+        "body": "<strong>Hello from the API</strong>",
+        "image_url": "exemple",
+        "body_amp": "exemple",
+        "language": "fr",
+        "type": "email",
+        "from": "sentFrom@example.com",
+        "from_id": 1,
+        "reply_to": "replyto@example.com",
+        "reply_to_id": 38,
+        "preprocessor": "premailer",
+        "recipient": "{{customer.email}}",
+        "subject": "Did you get that thing I sent you?",
+        "cc": "exemple",
+        "bcc": "exemple",
+        "fake_bcc": false,
+        "preheader_text": "exemple",
+        "headers": "[{\"name\":\"X-Mailgun-Tag\",\"value\":\"my-cool-tag\"},{\"name\":\"X-Custom-Header\",\"value\":\"custom-value\"}]"
+      }
+    }
+  },
+  "output": {
+    "content": {
+      "id": 1,
+      "newsletter_id": 10,
+      "deduplicate_id": "15:1492548073",
+      "name": "one-time send variant A",
+      "layout": "<html><body>{{ content }}</body></html>",
+      "body": "<strong>Hello from the API</strong>",
+      "image_url": "exemple",
+      "body_amp": "exemple",
+      "language": "fr",
+      "type": "email",
+      "from": "sentFrom@example.com",
+      "from_id": 1,
+      "reply_to": "replyto@example.com",
+      "reply_to_id": 38,
+      "preprocessor": "premailer",
+      "recipient": "{{customer.email}}",
+      "subject": "Did you get that thing I sent you?",
+      "cc": "exemple",
+      "bcc": "exemple",
+      "fake_bcc": false,
+      "preheader_text": "exemple",
+      "headers": "[{\"name\":\"X-Mailgun-Tag\",\"value\":\"my-cool-tag\"},{\"name\":\"X-Custom-Header\",\"value\":\"custom-value\"}]"
+    }
+  }
+}

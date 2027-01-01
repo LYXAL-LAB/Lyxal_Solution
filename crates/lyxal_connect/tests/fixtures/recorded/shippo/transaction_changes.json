@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "2026-01-02T00:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/transactions",
+    "query": {
+      "object_created_gte": "2026-01-01T23:00:00Z",
+      "results": "100",
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "ShippoToken jeton-essai",
+      "shippo-api-version": "2018-02-08"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "next": null,
+      "previous": null,
+      "results": [
+        {
+          "object_id": "915d94940ea54c3a80cbfa328722f5a1",
+          "status": "SUCCESS",
+          "tracking_number": "1Z0000000000000000",
+          "tracking_status": "TRANSIT",
+          "parcel": "7df2ecf8b4224763ab7c71fae7ec8274",
+          "test": false,
+          "object_created": "2026-01-02T09:00:00.123Z",
+          "label_url": "https://exemple.test/etiquette.pdf"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "915d94940ea54c3a80cbfa328722f5a1|SUCCESS",
+        "type": "label.success",
+        "data": {
+          "transaction_id": "915d94940ea54c3a80cbfa328722f5a1",
+          "status": "SUCCESS",
+          "tracking_number": "1Z0000000000000000",
+          "tracking_status": "TRANSIT",
+          "parcel_id": "7df2ecf8b4224763ab7c71fae7ec8274",
+          "test": false,
+          "created_at": "2026-01-02T09:00:00.123Z"
+        }
+      }
+    ],
+    "cursor": "2026-01-02T09:00:00.123Z"
+  }
+}

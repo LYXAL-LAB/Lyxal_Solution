@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "events",
+    "data": [
+      {
+        "eventName": "christmas",
+        "eventDate": "2021-12-25T12:00:00.000Z",
+        "presents": {
+          "something_you_want": "toys",
+          "something_you_need": "socks",
+          "total": 2
+        }
+      },
+      {
+        "eventName": "birthday",
+        "eventDate": "2021-03-15T12:00:00.000Z",
+        "presents": {
+          "something_you_want": "video games",
+          "something_you_need": "books",
+          "total": 2
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/collections",
+    "query": {},
+    "body_json": {
+      "name": "events",
+      "data": [
+        {
+          "eventName": "christmas",
+          "eventDate": "2021-12-25T12:00:00.000Z",
+          "presents": {
+            "something_you_want": "toys",
+            "something_you_need": "socks",
+            "total": 2
+          }
+        },
+        {
+          "eventName": "birthday",
+          "eventDate": "2021-03-15T12:00:00.000Z",
+          "presents": {
+            "something_you_want": "video games",
+            "something_you_need": "books",
+            "total": 2
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "collection": {
+        "bytes": 296,
+        "created_at": 1552341937,
+        "updated_at": 1552341937,
+        "id": 1,
+        "name": "upcoming events",
+        "rows": 2,
+        "schema": [
+          "eventDate",
+          "eventName",
+          "presents"
+        ],
+        "key_field": "sku",
+        "delete_field": "deleted"
+      }
+    }
+  },
+  "output": {
+    "collection": {
+      "bytes": 296,
+      "created_at": 1552341937,
+      "updated_at": 1552341937,
+      "id": 1,
+      "name": "upcoming events",
+      "rows": 2,
+      "schema": [
+        "eventDate",
+        "eventName",
+        "presents"
+      ],
+      "key_field": "sku",
+      "delete_field": "deleted"
+    }
+  }
+}

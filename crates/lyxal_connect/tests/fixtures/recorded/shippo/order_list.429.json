@@ -1,0 +1,30 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "shop_app": "Shippo"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/orders",
+    "query": {
+      "shop_app": "Shippo"
+    },
+    "headers": {
+      "authorization": "ShippoToken jeton-essai",
+      "shippo-api-version": "2018-02-08"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

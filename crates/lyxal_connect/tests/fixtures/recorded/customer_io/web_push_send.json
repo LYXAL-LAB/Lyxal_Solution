@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "transactional_message_id": "booking_confirmed",
+    "to": "last_used",
+    "title": "Your booking is confirmed",
+    "message": "Your room at the Harbor Hotel is ready for check-in on May 12.",
+    "link": "https://www.example.com/bookings/8812",
+    "identifiers": {
+      "id": "user_123"
+    },
+    "message_data": {
+      "booking_id": "8812",
+      "hotel_name": "Harbor Hotel"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/send/web_push",
+    "query": {},
+    "body_json": {
+      "transactional_message_id": "booking_confirmed",
+      "to": "last_used",
+      "title": "Your booking is confirmed",
+      "message": "Your room at the Harbor Hotel is ready for check-in on May 12.",
+      "link": "https://www.example.com/bookings/8812",
+      "identifiers": {
+        "id": "user_123"
+      },
+      "message_data": {
+        "booking_id": "8812",
+        "hotel_name": "Harbor Hotel"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "delivery_id": "exemple",
+      "queued_at": 1,
+      "send_at": 1
+    }
+  },
+  "output": {
+    "delivery_id": "exemple",
+    "queued_at": 1,
+    "send_at": 1
+  }
+}

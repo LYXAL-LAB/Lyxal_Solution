@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "instance_id": "01MAW0C09RMHKDDBZQZ06EXN6E",
+    "identifiers": {
+      "id": "1001"
+    },
+    "notification_type": "io.customer.livenotifications.countdowntimer",
+    "attributes": {
+      "header": "Early access sale"
+    },
+    "content_state": {
+      "title": "Doors open soon",
+      "endTime": 1798390800
+    },
+    "push_payload": {
+      "alert": {
+        "title": "You are on the list",
+        "body": "Watch the countdown to early access"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/live_notifications/start",
+    "query": {},
+    "body_json": {
+      "instance_id": "01MAW0C09RMHKDDBZQZ06EXN6E",
+      "identifiers": {
+        "id": "1001"
+      },
+      "notification_type": "io.customer.livenotifications.countdowntimer",
+      "attributes": {
+        "header": "Early access sale"
+      },
+      "content_state": {
+        "title": "Doors open soon",
+        "endTime": 1798390800
+      },
+      "push_payload": {
+        "alert": {
+          "title": "You are on the list",
+          "body": "Watch the countdown to early access"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "instance_id": "exemple"
+    }
+  },
+  "output": {
+    "instance_id": "exemple"
+  }
+}

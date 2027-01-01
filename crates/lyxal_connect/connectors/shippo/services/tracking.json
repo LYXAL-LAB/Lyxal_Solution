@@ -1,0 +1,122 @@
+{
+  "operations": [
+    {
+      "id": "tracking_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Suivre un colis",
+        "en": "Register a tracking webhook"
+      },
+      "input": {
+        "fields": {
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "tracks"
+        ],
+        "headers": {
+          "shippo-api-version": "2018-02-08"
+        },
+        "body": {
+          "json": {
+            "carrier": "input.carrier",
+            "metadata": "input.metadata",
+            "tracking_number": "input.tracking_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le suivi d'un colis",
+        "en": "Get a tracking status"
+      },
+      "input": {
+        "fields": {
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tracks",
+          "input.carrier",
+          "input.tracking_number"
+        ],
+        "headers": {
+          "shippo-api-version": "2018-02-08"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

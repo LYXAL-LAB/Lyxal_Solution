@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "customer_id": "cio_03000001",
+    "type": "sent_email"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers/cio_03000001/activities",
+    "query": {
+      "type": "sent_email"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "activities": [
+        {
+          "customer_id": "42",
+          "customer_identifiers": {
+            "email": "test@example.com",
+            "id": 2,
+            "cio_id": "a3000001"
+          },
+          "data": {
+            "delivered": 1,
+            "delivery_id": "exemple",
+            "opened": false,
+            "consent_state": "subscribed",
+            "collection_point": "api",
+            "channel": "exemple",
+            "topic_id": 1,
+            "topic_name": "exemple",
+            "sender_id": 1,
+            "from": "exemple",
+            "received_on": "exemple",
+            "profile_identifier": "exemple",
+            "profile_identifier_type": "exemple",
+            "response": "exemple",
+            "source_event_id": "exemple"
+          },
+          "delivery_id": "ZAIAAVTJVG0QcCok0-0ZKj6yiQ==",
+          "delivery_type": "email",
+          "id": "01AK4N8V8G8KVA4HN8Y50CCZ59",
+          "timestamp": 1397566226,
+          "type": "sent_email",
+          "name": "exemple",
+          "url": "exemple"
+        }
+      ],
+      "next": "c2"
+    }
+  },
+  "output": {
+    "activities": [
+      {
+        "customer_id": "42",
+        "customer_identifiers": {
+          "email": "test@example.com",
+          "id": 2,
+          "cio_id": "a3000001"
+        },
+        "data": {
+          "delivered": 1,
+          "delivery_id": "exemple",
+          "opened": false,
+          "consent_state": "subscribed",
+          "collection_point": "api",
+          "channel": "exemple",
+          "topic_id": 1,
+          "topic_name": "exemple",
+          "sender_id": 1,
+          "from": "exemple",
+          "received_on": "exemple",
+          "profile_identifier": "exemple",
+          "profile_identifier_type": "exemple",
+          "response": "exemple",
+          "source_event_id": "exemple"
+        },
+        "delivery_id": "ZAIAAVTJVG0QcCok0-0ZKj6yiQ==",
+        "delivery_type": "email",
+        "id": "01AK4N8V8G8KVA4HN8Y50CCZ59",
+        "timestamp": 1397566226,
+        "type": "sent_email",
+        "name": "exemple",
+        "url": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "start": "c2"
+  }
+}

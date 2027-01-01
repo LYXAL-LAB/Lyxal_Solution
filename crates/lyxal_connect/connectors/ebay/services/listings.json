@@ -1,0 +1,1010 @@
+{
+  "operations": [
+    {
+      "id": "listing_get_many",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/buy.item.bulk"
+      ],
+      "labels": {
+        "fr": "Lire plusieurs annonces",
+        "en": "Get items"
+      },
+      "input": {
+        "fields": {
+          "item_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "item_group_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_ebay_c_enduserctx": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "quantity_for_shipping_estimate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "buy",
+          "browse",
+          "v1",
+          "item"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "item_ids": "input.item_ids",
+          "item_group_ids": "input.item_group_ids",
+          "quantity_for_shipping_estimate": "input.quantity_for_shipping_estimate"
+        },
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-ebay-c-enduserctx": "input.x_ebay_c_enduserctx",
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "listing_get_by_legacy_id",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire une annonce par son ancien numéro",
+        "en": "Get item by legacy id"
+      },
+      "input": {
+        "fields": {
+          "fieldgroups": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "legacy_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "legacy_variation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "legacy_variation_sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_ebay_c_enduserctx": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "quantity_for_shipping_estimate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "buy",
+          "browse",
+          "v1",
+          "item",
+          "get_item_by_legacy_id"
+        ],
+        "query": {
+          "fieldgroups": "input.fieldgroups",
+          "legacy_item_id": "input.legacy_item_id",
+          "legacy_variation_id": "input.legacy_variation_id",
+          "legacy_variation_sku": "input.legacy_variation_sku",
+          "quantity_for_shipping_estimate": "input.quantity_for_shipping_estimate"
+        },
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-ebay-c-enduserctx": "input.x_ebay_c_enduserctx",
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "listing_group_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les variantes d'une annonce",
+        "en": "Get items by item group"
+      },
+      "input": {
+        "fields": {
+          "fieldgroups": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "item_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_ebay_c_enduserctx": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "quantity_for_shipping_estimate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "buy",
+          "browse",
+          "v1",
+          "item",
+          "get_items_by_item_group"
+        ],
+        "query": {
+          "fieldgroups": "input.fieldgroups",
+          "item_group_id": "input.item_group_id",
+          "quantity_for_shipping_estimate": "input.quantity_for_shipping_estimate"
+        },
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-ebay-c-enduserctx": "input.x_ebay_c_enduserctx",
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "listing_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire une annonce",
+        "en": "Get item"
+      },
+      "input": {
+        "fields": {
+          "fieldgroups": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_ebay_c_enduserctx": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "quantity_for_shipping_estimate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "buy",
+          "browse",
+          "v1",
+          "item",
+          "input.item_id"
+        ],
+        "query": {
+          "fieldgroups": "input.fieldgroups",
+          "quantity_for_shipping_estimate": "input.quantity_for_shipping_estimate"
+        },
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-ebay-c-enduserctx": "input.x_ebay_c_enduserctx",
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "listing_compatibility_check",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Vérifier la compatibilité d'une annonce",
+        "en": "Check compatibility"
+      },
+      "input": {
+        "fields": {
+          "item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "compatibility_properties": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "buy",
+          "browse",
+          "v1",
+          "item",
+          "input.item_id",
+          "check_compatibility"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        },
+        "body": {
+          "json": {
+            "compatibilityProperties": "input.compatibility_properties"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "listing_search",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Chercher des annonces",
+        "en": "Search"
+      },
+      "input": {
+        "fields": {
+          "aspect_filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "auto_correct": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "charity_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "compatibility_filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "epid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fieldgroups": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "gtin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_ebay_c_enduserctx": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "buy",
+          "browse",
+          "v1",
+          "item_summary",
+          "search"
+        ],
+        "query": {
+          "aspect_filter": "input.aspect_filter",
+          "auto_correct": "input.auto_correct",
+          "category_ids": "input.category_ids",
+          "charity_ids": "input.charity_ids",
+          "compatibility_filter": "input.compatibility_filter",
+          "epid": "input.epid",
+          "fieldgroups": "input.fieldgroups",
+          "filter": "input.filter",
+          "gtin": "input.gtin",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "q": "input.q",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-ebay-c-enduserctx": "input.x_ebay_c_enduserctx",
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/itemSummaries"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "listing_search_by_image",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Chercher des annonces par image",
+        "en": "Search by image"
+      },
+      "input": {
+        "fields": {
+          "aspect_filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "charity_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fieldgroups": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_ebay_c_enduserctx": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "image": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "url_safe": false,
+                  "require_padding": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "buy",
+          "browse",
+          "v1",
+          "item_summary",
+          "search_by_image"
+        ],
+        "query": {
+          "aspect_filter": "input.aspect_filter",
+          "category_ids": "input.category_ids",
+          "charity_ids": "input.charity_ids",
+          "fieldgroups": "input.fieldgroups",
+          "filter": "input.filter",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "accept-language": "input.accept_language",
+          "x-ebay-c-enduserctx": "input.x_ebay_c_enduserctx",
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        },
+        "body": {
+          "json": {
+            "image": "input.image"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/itemSummaries"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    }
+  ]
+}

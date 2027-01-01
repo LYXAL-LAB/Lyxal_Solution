@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "instance_id": "01MAVPV5DGYF3R190GMZZVBM88",
+    "content_state": {
+      "title": "Doors are open"
+    },
+    "attributes": {
+      "header": "Early access sale"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/live_notifications/end",
+    "query": {},
+    "body_json": {
+      "instance_id": "01MAVPV5DGYF3R190GMZZVBM88",
+      "content_state": {
+        "title": "Doors are open"
+      },
+      "attributes": {
+        "header": "Early access sale"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

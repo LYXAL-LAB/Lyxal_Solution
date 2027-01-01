@@ -1,0 +1,146 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ws/buyback/v1/orders/pending-reply",
+    "query": {
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "Basic jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 133,
+      "next": "https://www.backmarket.fr/ws/buyback/v1/orders?page=3",
+      "previous": "https://www.backmarket.fr/ws/buyback/v1/orders?page=1",
+      "results": [
+        {
+          "orderPublicId": "US-24527-ABCDE",
+          "creationDate": "2019-03-21T14:28:30+01:00",
+          "modificationDate": "2019-03-26T08:00:53+01:00",
+          "shippingDate": "2019-03-21T14:37:54+01:00",
+          "suspensionDate": "2019-03-21T14:37:54+01:00",
+          "receivalDate": "2019-03-21T14:37:54+01:00",
+          "paymentDate": "2019-03-21T14:38:11+01:00",
+          "counterProposalDate": "2019-03-21T14:37:54+01:00",
+          "status": "TO_SEND",
+          "market": "FR",
+          "transferCertificateLink": "https://tranfer-certificate.com",
+          "listing": {
+            "sku": "21000021",
+            "productId": 2311,
+            "title": "Apple iPhone XS 64 Go",
+            "grade": "DIAMOND"
+          },
+          "customer": {
+            "firstName": "John",
+            "lastName": "Doe",
+            "phone": "+33699887766",
+            "dateOfBirth": "1970-03-21",
+            "documents": []
+          },
+          "returnAddress": {
+            "address1": "10, Downing street",
+            "address2": "3rd floor",
+            "city": "London",
+            "zipcode": "93100",
+            "country": "United Kingdom"
+          },
+          "originalPrice": {
+            "value": 1000,
+            "currency": "EUR"
+          },
+          "counterOfferPrice": {
+            "value": 900,
+            "currency": "EUR"
+          },
+          "trackingNumber": "8R41352499203",
+          "shipper": "DHL",
+          "suspendReasons": [
+            {
+              "message": "Empty parcel",
+              "identifier": "parcel_empty"
+            }
+          ],
+          "counterOfferReasons": [
+            {
+              "message": "Empty parcel",
+              "identifier": "parcel_empty"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "pending_reply": [
+      {
+        "orderPublicId": "US-24527-ABCDE",
+        "creationDate": "2019-03-21T14:28:30+01:00",
+        "modificationDate": "2019-03-26T08:00:53+01:00",
+        "shippingDate": "2019-03-21T14:37:54+01:00",
+        "suspensionDate": "2019-03-21T14:37:54+01:00",
+        "receivalDate": "2019-03-21T14:37:54+01:00",
+        "paymentDate": "2019-03-21T14:38:11+01:00",
+        "counterProposalDate": "2019-03-21T14:37:54+01:00",
+        "status": "TO_SEND",
+        "market": "FR",
+        "transferCertificateLink": "https://tranfer-certificate.com",
+        "listing": {
+          "sku": "21000021",
+          "productId": 2311,
+          "title": "Apple iPhone XS 64 Go",
+          "grade": "DIAMOND"
+        },
+        "customer": {
+          "firstName": "John",
+          "lastName": "Doe",
+          "phone": "+33699887766",
+          "dateOfBirth": "1970-03-21"
+        },
+        "returnAddress": {
+          "address1": "10, Downing street",
+          "address2": "3rd floor",
+          "city": "London",
+          "zipcode": "93100",
+          "country": "United Kingdom"
+        },
+        "originalPrice": {
+          "value": 1000,
+          "currency": "EUR"
+        },
+        "counterOfferPrice": {
+          "value": 900,
+          "currency": "EUR"
+        },
+        "trackingNumber": "8R41352499203",
+        "shipper": "DHL",
+        "suspendReasons": [
+          {
+            "message": "Empty parcel",
+            "identifier": "parcel_empty"
+          }
+        ],
+        "counterOfferReasons": [
+          {
+            "message": "Empty parcel",
+            "identifier": "parcel_empty"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://www.backmarket.fr/ws/buyback/v1/orders?page=3"
+  }
+}

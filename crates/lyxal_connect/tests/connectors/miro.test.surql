@@ -68,6 +68,17 @@
         AND (fn::connect_op_miro_v0_board_changes_request({ input: $given, page: { offset: 50 }, config: {}, account: {}, language: "fr" })).query.offset = "50";
 };
 
+-- test: board_changes : total annoncé : une page courte n'est pas la dernière, une page pleine peut l'être
+-- en tant que: runner
+{
+    LET $given = { team_id: "1", cursor: "2026-12-01T00:00:00Z" };
+    LET $boards = array::map(array::range(0..50), |$i| { id: "t" + <string> $i, name: "T", createdAt: "2026-11-01T00:00:00Z", modifiedAt: "2026-12-02T00:00:00Z" });
+    LET $call = |$data: any, $total: int, $page: any| (fn::connect_op_miro_v0_board_changes_response({ response: { status: 200, headers: {}, body: { data: $data, total: $total } }, input: $given, page: $page, language: "fr" })).data;
+    RETURN ($call(array::slice($boards, 0, 48), 70, NONE)).next == { offset: 50, top: "2026-12-02T00:00:00Z" }
+        AND ($call(array::slice($boards, 0, 20), 70, { offset: 50, top: "2026-12-02T00:00:00Z" })).next IS NONE
+        AND ($call($boards, 50, NONE)).next IS NONE AND ($call($boards, 50, NONE)).output.cursor = "2026-12-02T00:00:00Z";
+};
+
 -- test: erreurs : classées, texte du service jamais recopié
 -- en tant que: runner
 {

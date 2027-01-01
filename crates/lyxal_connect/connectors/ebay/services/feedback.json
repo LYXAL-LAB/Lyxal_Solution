@@ -1,0 +1,608 @@
+{
+  "operations": [
+    {
+      "id": "awaiting_feedback_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/commerce.feedback"
+      ],
+      "labels": {
+        "fr": "Lister les ventes sans évaluation",
+        "en": "Get items awaiting feedback"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "feedback",
+          "v1",
+          "awaiting_feedback"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/lineItems",
+        "key": "awaiting_feedback"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "feedback_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/commerce.feedback.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://api.ebay.com/oauth/api_scope/commerce.feedback.readonly"
+        ],
+        [
+          "https://api.ebay.com/oauth/api_scope/commerce.feedback"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les évaluations",
+        "en": "Get feedback"
+      },
+      "input": {
+        "fields": {
+          "feedback_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "feedback_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "order_line_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "feedback",
+          "v1",
+          "feedback"
+        ],
+        "query": {
+          "feedback_id": "input.feedback_id",
+          "feedback_type": "input.feedback_type",
+          "filter": "input.filter",
+          "limit": "input.limit",
+          "listing_id": "input.listing_id",
+          "offset": "input.offset",
+          "order_line_item_id": "input.order_line_item_id",
+          "sort": "input.sort",
+          "transaction_id": "input.transaction_id",
+          "user_id": "input.user_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/feedbackEntries",
+        "key": "feedback"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "feedback_leave",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/commerce.feedback"
+      ],
+      "labels": {
+        "fr": "Évaluer un acheteur",
+        "en": "Leave feedback"
+      },
+      "input": {
+        "fields": {
+          "comment_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "comment_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "images": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "listing_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_line_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "seller_ratings": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "key": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "commerce",
+          "feedback",
+          "v1",
+          "feedback"
+        ],
+        "body": {
+          "json": {
+            "commentText": "input.comment_text",
+            "commentType": "input.comment_type",
+            "images": "input.images",
+            "listingId": "input.listing_id",
+            "orderLineItemId": "input.order_line_item_id",
+            "sellerRatings": "input.seller_ratings",
+            "transactionId": "input.transaction_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "feedback_summary_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/commerce.feedback.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://api.ebay.com/oauth/api_scope/commerce.feedback.readonly"
+        ],
+        [
+          "https://api.ebay.com/oauth/api_scope/commerce.feedback"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire le résumé des évaluations",
+        "en": "Get feedback rating summary"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "commerce",
+          "feedback",
+          "v1",
+          "feedback_rating_summary"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "user_id": "input.user_id"
+        }
+      },
+      "output": {
+        "pointer": "/feedbackRatingSummary",
+        "key": "feedback_rating_summary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "feedback_respond",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/commerce.feedback"
+      ],
+      "labels": {
+        "fr": "Répondre à une évaluation",
+        "en": "Respond to feedback"
+      },
+      "input": {
+        "fields": {
+          "feedback_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recipient_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "response_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "response_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "commerce",
+          "feedback",
+          "v1",
+          "respond_to_feedback"
+        ],
+        "body": {
+          "json": {
+            "feedbackId": "input.feedback_id",
+            "recipientUserId": "input.recipient_user_id",
+            "responseText": "input.response_text",
+            "responseType": "input.response_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    }
+  ]
+}

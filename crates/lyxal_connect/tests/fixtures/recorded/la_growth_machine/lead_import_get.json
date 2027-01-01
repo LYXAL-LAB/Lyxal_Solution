@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "import_id": "674d8a1b2c3d4e5f60718291"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/flow/leads/imports/674d8a1b2c3d4e5f60718291",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusCode": 200,
+      "importId": "674d8a1b2c3d4e5f60718291",
+      "status": "DONE",
+      "audienceId": "65b2c3d4e5f6071829304a5c",
+      "failureReason": null,
+      "counts": {
+        "received": 3,
+        "processed": 3,
+        "created": 1,
+        "merged": 1,
+        "ignored": 0,
+        "invalid": 1
+      },
+      "createdAt": "2026-12-02T09:00:00.000Z",
+      "startedAt": "2026-12-02T09:00:01.000Z",
+      "finishedAt": "2026-12-02T09:00:04.000Z",
+      "expiresAt": "2026-12-09T09:00:04.000Z",
+      "results": [
+        {
+          "position": 1,
+          "outcome": "CREATED",
+          "leadId": "64c1d2e3f4a5b60012345678",
+          "identifier": {
+            "field": "proEmail",
+            "value": "contact@exemple.test"
+          }
+        },
+        {
+          "position": 2,
+          "outcome": "MERGED",
+          "leadId": "64c1d2e3f4a5b60012345679",
+          "identifier": {
+            "field": "linkedinUrl",
+            "value": "https://www.linkedin.com/in/janesmith"
+          }
+        },
+        {
+          "position": 3,
+          "outcome": "INVALID",
+          "identifier": {
+            "field": "name",
+            "value": "Jim Roe"
+          },
+          "reason": "MISSING_IDENTIFIER",
+          "message": "No identifier: provide leadId, proEmail, persoEmail, linkedinUrl, twitter, crm_id, or firstname + lastname + companyName or companyUrl"
+        }
+      ],
+      "resultsTotal": 3
+    }
+  },
+  "output": {
+    "statusCode": 200,
+    "importId": "674d8a1b2c3d4e5f60718291",
+    "status": "DONE",
+    "audienceId": "65b2c3d4e5f6071829304a5c",
+    "failureReason": null,
+    "counts": {
+      "received": 3,
+      "processed": 3,
+      "created": 1,
+      "merged": 1,
+      "ignored": 0,
+      "invalid": 1
+    },
+    "createdAt": "2026-12-02T09:00:00.000Z",
+    "startedAt": "2026-12-02T09:00:01.000Z",
+    "finishedAt": "2026-12-02T09:00:04.000Z",
+    "expiresAt": "2026-12-09T09:00:04.000Z",
+    "results": [
+      {
+        "position": 1,
+        "outcome": "CREATED",
+        "leadId": "64c1d2e3f4a5b60012345678",
+        "identifier": {
+          "field": "proEmail",
+          "value": "contact@exemple.test"
+        }
+      },
+      {
+        "position": 2,
+        "outcome": "MERGED",
+        "leadId": "64c1d2e3f4a5b60012345679",
+        "identifier": {
+          "field": "linkedinUrl",
+          "value": "https://www.linkedin.com/in/janesmith"
+        }
+      },
+      {
+        "position": 3,
+        "outcome": "INVALID",
+        "identifier": {
+          "field": "name",
+          "value": "Jim Roe"
+        },
+        "reason": "MISSING_IDENTIFIER",
+        "message": "No identifier: provide leadId, proEmail, persoEmail, linkedinUrl, twitter, crm_id, or firstname + lastname + companyName or companyUrl"
+      }
+    ],
+    "resultsTotal": 3
+  }
+}

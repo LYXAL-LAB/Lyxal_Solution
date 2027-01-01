@@ -1,0 +1,737 @@
+{
+  "operations": [
+    {
+      "id": "sms_list_campaign_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une campagne de SMS vers une liste",
+        "en": "Cancel an SMS campaign to a list/tag"
+      },
+      "input": {
+        "fields": {
+          "ticket_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "public",
+          "sms-campaign-on-list",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "ticket_number": "input.ticket_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sms_list_campaign_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Préparer une campagne de SMS vers une liste",
+        "en": "Prepare an SMS campaign to a contacts list/tag"
+      },
+      "input": {
+        "fields": {
+          "campaign_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_intersection": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "includes_not_attached_contacts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "should_ignore_other_country_phone_numbers": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "optout_filtering": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "optout_filtering_groups": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "segmentation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "filter",
+                    "group"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "send_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sms_low_cost",
+                    "sms_premium"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "purpose": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "alert",
+                    "wholesale"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "with_replies": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "simulation_mode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_delete_optout_contacts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_optimize_text": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recipient_tracking": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "public",
+          "sms-campaign-on-list",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "campaign_name": "input.campaign_name",
+            "is_intersection": "input.is_intersection",
+            "includes_not_attached_contacts": "input.includes_not_attached_contacts",
+            "should_ignore_other_country_phone_numbers": "input.should_ignore_other_country_phone_numbers",
+            "optout_filtering": "input.optout_filtering",
+            "optout_filtering_groups": "input.optout_filtering_groups",
+            "text": "input.text",
+            "list_name": "input.list_name",
+            "tag_name": "input.tag_name",
+            "segmentation": "input.segmentation",
+            "send_at": "input.send_at",
+            "type": "input.type",
+            "purpose": "input.purpose",
+            "with_replies": "input.with_replies",
+            "sender": "input.sender",
+            "simulation_mode": "input.simulation_mode",
+            "auto_delete_optout_contacts": "input.auto_delete_optout_contacts",
+            "auto_optimize_text": "input.auto_optimize_text",
+            "recipient_tracking": "input.recipient_tracking",
+            "request_id": "input.request_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sms_list_campaign_confirm",
+      "effect": "write",
+      "labels": {
+        "fr": "Confirmer une campagne de SMS vers une liste",
+        "en": "Confirm an SMS campaign to a list/tag"
+      },
+      "input": {
+        "fields": {
+          "ticket_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "public",
+          "sms-campaign-on-list",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "ticket_number": "input.ticket_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sms_list_campaign_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'une campagne de SMS vers une liste",
+        "en": "Status of an SMS campaign to a list/tag"
+      },
+      "input": {
+        "fields": {
+          "ticket_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "public",
+          "sms-campaign-on-list",
+          "status"
+        ],
+        "query": {
+          "ticket_number": "input.ticket_number"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sms_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un envoi de SMS programmé",
+        "en": "Cancel an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "ticket_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "public",
+          "sms-campaign",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "ticket_number": "input.ticket_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sms_draft_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la campagne de SMS en préparation",
+        "en": "Retrieve your draft SMS campaign"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "public",
+          "sms-campaign",
+          "draft"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sms_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer des SMS",
+        "en": "Send an SMS campaign"
+      },
+      "input": {
+        "fields": {
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "send_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "phone_number": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 7,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "\\+\\d+.*"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "first_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "last_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "param1": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "param2": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "param3": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "param4": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "param5": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "purpose": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "alert",
+                    "wholesale"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "auto_delete_optout_contacts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sms_low_cost",
+                    "sms_premium"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "with_replies": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "simulation_mode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "recipient_tracking": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_optimize_text": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "public",
+          "sms-campaign",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "sender": "input.sender",
+            "send_at": "input.send_at",
+            "text": "input.text",
+            "recipients": "input.recipients",
+            "purpose": "input.purpose",
+            "list_name": "input.list_name",
+            "auto_delete_optout_contacts": "input.auto_delete_optout_contacts",
+            "type": "input.type",
+            "with_replies": "input.with_replies",
+            "simulation_mode": "input.simulation_mode",
+            "recipient_tracking": "input.recipient_tracking",
+            "auto_optimize_text": "input.auto_optimize_text"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

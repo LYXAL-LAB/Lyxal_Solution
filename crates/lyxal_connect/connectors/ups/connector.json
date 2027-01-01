@@ -1,0 +1,101 @@
+{
+  "id": "ups",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.ups.name",
+    "description": "connect.ups.description"
+  },
+  "categories": [
+    "logistics"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.ups.com/api/reference",
+  "hosts": {
+    "exact": [
+      "onlinetools.ups.com",
+      "wwwcie.ups.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{environment.api}/api",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "onlinetools.ups.com"
+        },
+        "test": {
+          "api": "wwwcie.ups.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://{environment.api}/security/v1/oauth/token",
+      "client_auth": "client_secret_basic"
+    }
+  ],
+  "services": [
+    {
+      "id": "shipments",
+      "labels": {
+        "fr": "Expéditions et étiquettes",
+        "en": "Shipments and labels"
+      }
+    },
+    {
+      "id": "rates",
+      "labels": {
+        "fr": "Tarifs, délais et droits de douane",
+        "en": "Rates, transit times and duties"
+      }
+    },
+    {
+      "id": "tracking",
+      "labels": {
+        "fr": "Suivi",
+        "en": "Tracking"
+      }
+    },
+    {
+      "id": "pickups",
+      "labels": {
+        "fr": "Enlèvements",
+        "en": "Pickups"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents douaniers",
+        "en": "Customs documents"
+      }
+    },
+    {
+      "id": "locations",
+      "labels": {
+        "fr": "Points de retrait et adresses",
+        "en": "Access points and addresses"
+      }
+    },
+    {
+      "id": "intercepts",
+      "labels": {
+        "fr": "Interception d'un colis",
+        "en": "Delivery intercept"
+      }
+    },
+    {
+      "id": "dangerous_goods",
+      "labels": {
+        "fr": "Marchandises dangereuses",
+        "en": "Dangerous goods"
+      }
+    }
+  ]
+}

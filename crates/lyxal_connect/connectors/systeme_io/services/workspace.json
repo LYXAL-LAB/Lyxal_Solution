@@ -1,0 +1,30 @@
+{
+  "operations": [
+    {
+      "id": "workspace_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres de l'espace de travail",
+        "en": "List workspace members"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspace",
+          "members"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "members"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/flow/manualtasks",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusCode": 200,
+      "data": [
+        {
+          "manualTaskId": "6650a1b2c3d4e5f6a7b8c960",
+          "type": "CALL",
+          "channel": null,
+          "inviteNote": false,
+          "inviteNoteMaxLength": null,
+          "createdAt": "2026-03-18T09:00:00.000Z",
+          "leadId": "6650a1b2c3d4e5f6a7b8c903",
+          "campaignId": "6650a1b2c3d4e5f6a7b8c920",
+          "campaignName": "Q3 outreach",
+          "identityId": "6650a1b2c3d4e5f6a7b8c901",
+          "conversationId": "6650a1b2c3d4e5f6a7b8c940",
+          "lead": {
+            "firstname": "John",
+            "lastname": "Doe",
+            "companyName": "Acme",
+            "jobTitle": "Head of Sales",
+            "phone": "+33102030405",
+            "companyPhone": "",
+            "proEmail": "contact@exemple.test",
+            "linkedinUrl": "https://www.linkedin.com/in/john-doe-acme"
+          }
+        },
+        {
+          "manualTaskId": "6650a1b2c3d4e5f6a7b8c961",
+          "type": "CUSTOM_MESSAGE",
+          "channel": "LINKEDIN",
+          "inviteNote": true,
+          "inviteNoteMaxLength": 300,
+          "createdAt": "2026-03-19T10:30:00.000Z",
+          "leadId": "6650a1b2c3d4e5f6a7b8c904",
+          "campaignId": "6650a1b2c3d4e5f6a7b8c920",
+          "campaignName": "Q3 outreach",
+          "identityId": "6650a1b2c3d4e5f6a7b8c901",
+          "conversationId": "6650a1b2c3d4e5f6a7b8c941",
+          "lead": {
+            "firstname": "Jane",
+            "lastname": "Smith",
+            "companyName": "Acme",
+            "jobTitle": "Marketing Manager",
+            "phone": "",
+            "companyPhone": "",
+            "proEmail": "contact2@exemple.test",
+            "linkedinUrl": "https://www.linkedin.com/in/jane-smith-acme"
+          }
+        }
+      ],
+      "total": 1000
+    }
+  },
+  "output": {
+    "manualtasks": [
+      {
+        "manualTaskId": "6650a1b2c3d4e5f6a7b8c960",
+        "type": "CALL",
+        "channel": null,
+        "inviteNote": false,
+        "inviteNoteMaxLength": null,
+        "createdAt": "2026-03-18T09:00:00.000Z",
+        "leadId": "6650a1b2c3d4e5f6a7b8c903",
+        "campaignId": "6650a1b2c3d4e5f6a7b8c920",
+        "campaignName": "Q3 outreach",
+        "identityId": "6650a1b2c3d4e5f6a7b8c901",
+        "conversationId": "6650a1b2c3d4e5f6a7b8c940",
+        "lead": {
+          "firstname": "John",
+          "lastname": "Doe",
+          "companyName": "Acme",
+          "jobTitle": "Head of Sales",
+          "phone": "+33102030405",
+          "companyPhone": "",
+          "proEmail": "contact@exemple.test",
+          "linkedinUrl": "https://www.linkedin.com/in/john-doe-acme"
+        }
+      },
+      {
+        "manualTaskId": "6650a1b2c3d4e5f6a7b8c961",
+        "type": "CUSTOM_MESSAGE",
+        "channel": "LINKEDIN",
+        "inviteNote": true,
+        "inviteNoteMaxLength": 300,
+        "createdAt": "2026-03-19T10:30:00.000Z",
+        "leadId": "6650a1b2c3d4e5f6a7b8c904",
+        "campaignId": "6650a1b2c3d4e5f6a7b8c920",
+        "campaignName": "Q3 outreach",
+        "identityId": "6650a1b2c3d4e5f6a7b8c901",
+        "conversationId": "6650a1b2c3d4e5f6a7b8c941",
+        "lead": {
+          "firstname": "Jane",
+          "lastname": "Smith",
+          "companyName": "Acme",
+          "jobTitle": "Marketing Manager",
+          "phone": "",
+          "companyPhone": "",
+          "proEmail": "contact2@exemple.test",
+          "linkedinUrl": "https://www.linkedin.com/in/jane-smith-acme"
+        }
+      }
+    ]
+  },
+  "next": {
+    "skip": 2
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "sender": {
+      "line2": "12 rue des Exemples",
+      "countryCode": "FR",
+      "zipCode": "75007",
+      "city": "Paris"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sls-ws/SlsServiceWSRest/3.1/getListMailBoxPickingDates",
+    "headers": {
+      "apikey": "cle-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "sender": {
+        "line2": "12 rue des Exemples",
+        "countryCode": "FR",
+        "zipCode": "75007",
+        "city": "Paris"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": {
+      "messages": [
+        {
+          "id": "0",
+          "type": "INFOS",
+          "messageContent": "La requête a été traitée avec succès",
+          "replacementValues": []
+        }
+      ],
+      "mailBoxPickingDateMaxHour": "08h00",
+      "mailBoxPickingDates": [
+        1491602400000
+      ],
+      "validityTime": "23h00"
+    }
+  },
+  "output": {
+    "dates": [
+      "2017-04-08"
+    ],
+    "latest_hour": "08h00",
+    "valid_until": "23h00",
+    "warnings": []
+  }
+}
