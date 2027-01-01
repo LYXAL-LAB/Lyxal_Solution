@@ -1835,9 +1835,16 @@ Taille : environ 3 000 lignes, essais compris. Service push réel : lot 22.
 
 ---
 
-# Sous-lot 12j — conformité, mesures, corrections, documentation
+# Sous-lot 12j — conformité, mesures, corrections, documentation (validé par le CTO le 2027-01-01, délégation)
 
-> **À valider.** Étude faite sur les sources publiques des suites et des logiciels, lues le 2027-01-01 ; aucune n'a encore été lancée.
+> **Validé par le CTO le 2027-01-01 (délégation)**, décisions Z-1 à Z-4 telles que recommandées. Précisions :
+>
+> * Z-1 : jamais un résultat incomplet (règle du 12d) ; `cannotCalculateChanges` dès que la base ne peut pas répondre juste. Un essai compare, sur des écritures tirées au sort, la liste reconstruite par le client avec un `Email/query` neuf.
+> * Z-3 : pour les deux hôtes, prouvé avec une directive précise (`hyper_util=trace`, `reqwest=trace`).
+> * Suites : versions figées au README de `scripts/conformance/`, lancées dans un dossier temporaire, sans accès à un secret.
+> * Mesures : un passage faussé par la charge est écarté et dit.
+>
+> Étude faite sur les sources publiques des suites et des logiciels, lues le 2027-01-01.
 
 ## Z1. Objet
 
