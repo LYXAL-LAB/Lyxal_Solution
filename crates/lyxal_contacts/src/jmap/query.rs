@@ -5,9 +5,7 @@
 use super::{error::search_error, json_of, key, AccountView};
 use crate::{
     models::ContactsRecordId,
-    search::{
-        CardCondition, CardField, CardFilter, CardOrder, CardSearch, CardSort, SearchLimits, Words,
-    },
+    search::{CardCondition, CardField, CardFilter, CardOrder, CardSearch, CardSort, Words},
 };
 use jiff::Timestamp;
 use lyxal_jmap::{
@@ -26,10 +24,6 @@ use serde_json::{Map, Value};
 /// Textes cherchés dans un filtre, et longueur de chacun.
 const MAX_TEXTS: usize = 32;
 const MAX_TEXT_BYTES: usize = 1_024;
-/// Place d'une page de fiches lue de la base, ou des textes ouverts ensemble.
-const PAGE_BYTES: u64 = 12 * 1024 * 1024;
-/// Place d'une fiche trouvée et de ses clés de tri.
-const FOUND_BYTES: u64 = 320;
 
 impl AccountView {
     pub(super) async fn card_query(
@@ -113,12 +107,10 @@ impl AccountView {
     }
 
     async fn run(&self, search: CardSearch, meter: &mut Meter) -> Result<Vec<Id>, MethodError> {
-        let counted: i64 = self.books.iter().map(|book| book.card_count).sum();
-        let scanned = SearchLimits::default().scanned as u64;
-        let cards = counted.unsigned_abs().min(scanned);
-        meter.take(PAGE_BYTES + FOUND_BYTES * cards)?;
-        let found = self.contacts.search.run(search).await;
-        let found = found.map_err(search_error)?;
+        let mut refused = None;
+        let room = &mut |bytes| meter.take(bytes).map_err(|one| refused = Some(one)).is_ok();
+        let found = self.contacts.search.run(search, room).await;
+        let found = found.map_err(|error| refused.take().unwrap_or_else(|| search_error(error)))?;
         found.iter().map(key).collect()
     }
 }

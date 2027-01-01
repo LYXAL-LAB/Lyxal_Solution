@@ -84,7 +84,7 @@ impl AccountView {
         }
         let asked = match get.ids {
             Some(ids) => ids,
-            None => self.all_cards(max).await?,
+            None => self.all_cards(max, meter).await?,
         };
         let properties = get.properties.map(Arc::new);
         let (mut list, mut not_found) = (Vec::with_capacity(asked.len()), Vec::new());
@@ -108,7 +108,7 @@ impl AccountView {
     }
 
     /// Toutes les fiches du compte, `max` au plus.
-    async fn all_cards(&self, max: usize) -> Result<Vec<Id>, MethodError> {
+    async fn all_cards(&self, max: usize, meter: &mut Meter) -> Result<Vec<Id>, MethodError> {
         let counted: i64 = self.books.iter().map(|book| book.card_count).sum();
         if usize::try_from(counted).is_ok_and(|counted| counted > max) {
             return Err(MethodErrorKind::RequestTooLarge.into());
@@ -116,20 +116,34 @@ impl AccountView {
         if self.books.is_empty() {
             return Ok(Vec::new());
         }
-        let params = CardScanParams {
+        let mut params = CardScanParams {
             books: self.book_ids(),
             uid: None,
             after: None,
             limit: Some(i64::try_from(max).unwrap_or(i64::MAX)),
+            max_bytes: None,
             person: Some(self.person.named()),
         };
-        let scan = self.contacts.store.card_scan(params).await;
-        let scan = scan.map_err(method_error)?;
-        // Des fiches arrivées depuis l'ouverture du compte
-        if scan.next.is_some() {
-            return Err(MethodErrorKind::RequestTooLarge.into());
+        meter.take(PAGE_BYTES)?;
+        let mut all = BTreeSet::new();
+        loop {
+            let scan = self.contacts.store.card_scan(params.clone()).await;
+            let scan = scan.map_err(method_error)?;
+            for card in &scan.items {
+                // Modifiée entre deux pages, une fiche revient
+                all.insert(key(&card.id)?);
+            }
+            // Des fiches arrivées depuis l'ouverture du compte
+            if all.len() > max {
+                return Err(MethodErrorKind::RequestTooLarge.into());
+            }
+            params.after = scan.next;
+            if params.after.is_none() {
+                break;
+            }
         }
-        scan.items.iter().map(|card| key(&card.id)).collect()
+        meter.give_back(PAGE_BYTES);
+        Ok(all.into_iter().collect())
     }
 
     pub(super) fn book_ids(&self) -> Vec<ContactsRecordId> {

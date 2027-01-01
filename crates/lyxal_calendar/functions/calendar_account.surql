@@ -216,18 +216,21 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_find($params: object) {
         FROM fn::calendar_objects_project($asked));
     IF !$p.content { RETURN fn::result_ok({ calendars: $collections, items: $rows }); };
     LET $identity = $person.identity;
-    -- $parent dans un WHERE n'emploie aucun index : chaque objet se demande par son propre paramètre
-    LET $shared = (SELECT VALUE id FROM $rows WHERE object != NONE AND collection NOT IN $own);
-    LET $values = $shared.map(|$id| (SELECT id, object, seq, size, content, sealed_key FROM ONLY calendar_personal WITH INDEX calendar_personal_object WHERE object = $id AND identity = $identity LIMIT 1)).filter(|$one| $one != NONE);
-    LET $mine = object::from_entries($values.map(|$one| [<string> $one.object, $one]));
-    -- Tailles relues avec les textes : au-delà de max_bytes, l'objet suivant est rendu sans le sien et clôt la réponse
-    LET $kept = IF $p.max_bytes != NONE {
-        LET $sizes = (SELECT VALUE (object.size ?? 0) + (object.announced ?? 0) + ($mine[<string> id].size ?? 0) FROM $rows);
-        array::fold($sizes, { count: 0, bytes: 0 }, |$acc, $size| {
-            LET $bytes = $acc.bytes + $size;
-            RETURN IF $bytes > $p.max_bytes { { count: $acc.count, bytes: $bytes } } ELSE { { count: $acc.count + 1, bytes: $bytes } };
-        }).count
-    } ELSE { array::len($rows) };
+    -- Ce que pèse chaque objet avec ses textes : au-delà de max_bytes, l'objet suivant est rendu sans le sien et clôt la réponse.
+    -- Un SELECT dans une fermeture lit toute la fiche : les valeurs de la personne ne sont lues que jusque-là, une à une, chacune
+    -- demandée par son propre paramètre ($parent dans un WHERE n'emploie aucun index). Leurs textes, pour les seuls objets gardés
+    LET $most = $p.max_bytes;
+    LET $sizes = (SELECT id, (object.size ?? 0) + (object.announced ?? 0) AS size, object != NONE AND collection NOT IN $own AS shared FROM $rows);
+    LET $fit = array::fold($sizes, { count: 0, bytes: 0, open: true, mine: [] }, |$acc, $one| {
+        IF !$acc.open { RETURN $acc; };
+        LET $id = $one.id;
+        LET $value = IF $one.shared { (SELECT id, size FROM ONLY calendar_personal WITH INDEX calendar_personal_object WHERE object = $id AND identity = $identity LIMIT 1) } ELSE { NONE };
+        LET $bytes = $acc.bytes + $one.size + ($value.size ?? 0);
+        IF $most != NONE AND $bytes > $most { RETURN object::extend($acc, { open: false }); };
+        RETURN { count: $acc.count + 1, bytes: $bytes, open: true, mine: IF $value = NONE { $acc.mine } ELSE { array::append($acc.mine, [<string> $id, $value.id]) } };
+    });
+    LET $kept = $fit.count;
+    LET $mine = object::from_entries($fit.mine);
     LET $read = (SELECT id, collection, object,
             IF object != NONE { type::record("calendar_body", record::id(id)).{ content, sealed_key } } AS body,
             IF object.announced > 0 AND collection IN $writable { type::record("calendar_announced", record::id(id)).{ content, sealed_key } } AS announced,

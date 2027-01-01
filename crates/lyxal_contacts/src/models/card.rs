@@ -129,6 +129,8 @@ pub(crate) struct CardScanParams {
     pub(crate) uid: Option<String>,
     pub(crate) after: Option<ScanPlace>,
     pub(crate) limit: Option<i64>,
+    /// Octets en clair d'une page ; 2 Mio par défaut et au plus.
+    pub(crate) max_bytes: Option<i64>,
     pub(crate) person: Option<PersonRef>,
 }
 
