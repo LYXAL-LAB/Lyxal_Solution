@@ -5,6 +5,7 @@ use crate::context::AppContext;
 use axum::{extract::State, Json};
 use lyxal_connect::ConnectMetricsSnapshot;
 use lyxal_host::metrics::MetricsSnapshot;
+use lyxal_host::persons::PersonSessionsSnapshot;
 use lyxal_infra::InfraMetricsSnapshot;
 use serde::Serialize;
 
@@ -33,6 +34,8 @@ pub async fn root(State(context): State<AppContext>) -> Json<RootResponse> {
 pub struct ServerMetrics {
     #[serde(flatten)]
     host: MetricsSnapshot,
+    /// Sessions des personnes sur les connexions à la base, et leur plafond.
+    person_sessions: PersonSessionsSnapshot,
     #[serde(skip_serializing_if = "Option::is_none")]
     infra: Option<InfraMetricsSnapshot>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -42,6 +45,7 @@ pub struct ServerMetrics {
 pub async fn metrics(State(context): State<AppContext>) -> Json<ServerMetrics> {
     Json(ServerMetrics {
         host: context.metrics.snapshot(),
+        person_sessions: context.database.persons().snapshot(),
         infra: context.infra.as_ref().map(|infra| infra.metrics.snapshot()),
         connect: context
             .connect

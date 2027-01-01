@@ -27,7 +27,7 @@ use super::config::MAX_AUTH_FAILURES;
 use super::errors::response_for;
 use super::Shared;
 use crate::error::MailError;
-use crate::login::{LoginAttempt, LoginRefusal, MailUser};
+use crate::login::{LoginAttempt, LoginRefusal, MailUser, TOO_MANY_SESSIONS};
 use crate::models::{
     AccountGetParams, SettingsGetParams, SieveActivateParams, SieveRenameParams,
     SieveScriptGetParams, SieveScriptListParams, SieveScriptPutParams, SieveScriptRefParams,
@@ -835,6 +835,11 @@ impl ManageSieveSession {
                 );
                 Flow::Continue
             }
+            LoginRefusal::Full => {
+                self.auth_log(refusal.as_str());
+                self.reply_no(Some(ResponseCode::TryLater), TOO_MANY_SESSIONS);
+                Flow::Continue
+            }
         }
     }
 
@@ -876,6 +881,7 @@ impl ManageSieveSession {
                 self.reply_no(Some(ResponseCode::TryLater), "Temporarily unavailable.");
                 Err(Flow::Continue)
             }
+            Err(refusal @ LoginRefusal::Full) => Err(self.login_failed(refusal)),
             Err(refusal) => {
                 self.auth_log(refusal.as_str());
                 Err(self.bye(None, "Authentication no longer valid."))

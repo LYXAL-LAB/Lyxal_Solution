@@ -14,7 +14,7 @@ use lyxal_surreal::ToSql;
 
 use super::*;
 use crate::delivery::ScanOutcome;
-use crate::login::{LoginAttempt, LoginRefusal};
+use crate::login::{LoginAttempt, LoginRefusal, TOO_MANY_SESSIONS};
 use crate::models::SenderCheckParams;
 use crate::net::MailProtocol;
 use crate::store::MailStore;
@@ -119,6 +119,11 @@ impl SmtpSession {
                             .reply(454, "4.7.0", "Temporary authentication failure");
                         Flow::Continue
                     }
+                    LoginRefusal::Full => {
+                        self.auth_log(refusal.as_str());
+                        self.io.reply(454, "4.7.0", TOO_MANY_SESSIONS);
+                        Flow::Continue
+                    }
                 }
             }
         }
@@ -207,7 +212,8 @@ impl SmtpSession {
     }
 
     /// Store au nom de l'utilisateur (jeton renouvelé au besoin). Sans utilisateur : `530` ;
-    /// session révoquée ou expirée : `421 4.7.0` et fermeture ; panne : `451 4.3.0`.
+    /// session révoquée ou expirée : `421 4.7.0` et fermeture ; panne : `451 4.3.0` ; nœud plein :
+    /// `451 4.3.2`.
     async fn user_store(&mut self) -> Result<MailStore, Flow> {
         let Some(user) = self.user.as_mut() else {
             self.io.reply(530, "5.7.0", "Authentication required");
@@ -220,6 +226,14 @@ impl SmtpSession {
                 self.io
                     .reply(451, "4.3.0", "Temporary failure, try again later");
                 self.shared.metrics.refused(RefusedReason::Temporary);
+                Err(Flow::Continue)
+            }
+            Err(LoginRefusal::Full) => {
+                self.io.reply(451, "4.3.2", TOO_MANY_SESSIONS);
+                self.shared.metrics.refused(RefusedReason::Temporary);
+                if let Some(metrics) = self.submission_metrics() {
+                    metrics.auth_refused(LoginRefusal::Full);
+                }
                 Err(Flow::Continue)
             }
             Err(refusal) => {

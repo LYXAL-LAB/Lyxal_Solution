@@ -29,7 +29,7 @@ use super::selected::SelectedMailbox;
 use super::Shared;
 use crate::changes::ChangeSubscription;
 use crate::error::MailError;
-use crate::login::{LoginAttempt, LoginRefusal, MailUser};
+use crate::login::{LoginAttempt, LoginRefusal, MailUser, TOO_MANY_SESSIONS};
 use crate::models::{AccountGetParams, SettingsGetParams};
 use crate::net::{AccountGuard, MailProtocol, MemoryReservation, NetError, Session, SessionEnd};
 use crate::smtp::Network;
@@ -840,7 +840,7 @@ impl ImapSession {
 
     /// Échec d'authentification : `NO [AUTHENTICATIONFAILED]`, `* BYE` au dernier échec permis ;
     /// adresse bloquée par `lyxal_auth` : `NO [UNAVAILABLE]` et `* BYE` ; panne :
-    /// `NO [UNAVAILABLE]`. Aucun bannissement réseau (décision E14).
+    /// `NO [UNAVAILABLE]` ; nœud plein : `NO [LIMIT]`. Aucun bannissement réseau (décision E14).
     fn login_failed(&mut self, tag: &str, refusal: LoginRefusal) -> Flow {
         self.shared.metrics.auth_refused(refusal);
         match refusal {
@@ -883,6 +883,14 @@ impl ImapSession {
                 );
                 Flow::Continue
             }
+            LoginRefusal::Full => {
+                self.auth_log(refusal.as_str());
+                self.finish(
+                    tag,
+                    StatusResponse::no(TOO_MANY_SESSIONS).with_code(ResponseCode::Limit),
+                );
+                Flow::Continue
+            }
         }
     }
 
@@ -915,6 +923,7 @@ impl ImapSession {
                 );
                 Err(Flow::Continue)
             }
+            Err(refusal @ LoginRefusal::Full) => Err(self.login_failed(tag, refusal)),
             Err(refusal) => {
                 self.auth_log(refusal.as_str());
                 self.user = None;

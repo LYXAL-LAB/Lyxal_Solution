@@ -4,6 +4,7 @@
 
 use crate::{config::AppConfig, error::ServerError, modules};
 use lyxal_host::database::Database;
+use lyxal_host::persons::PersonSessionsWorker;
 use lyxal_runtime::lock::SurrealInstallationLeaseManager;
 use lyxal_runtime::{
     EventEngineConfig, LyxalRuntime, ModuleId, ModulePackage, RuntimeConfig, SurrealRuntimeStore,
@@ -94,6 +95,11 @@ pub async fn start_with(
     ))?;
 
     let services = modules::register_services(&runtime, database, config).await?;
+    // Connexions des sessions des personnes, sondées avec les modules
+    runtime.register_worker(Arc::new(PersonSessionsWorker::new(
+        ModuleId::new(lyxal_auth::MODULE_ID),
+        database.persons().clone(),
+    )?))?;
 
     let mut packages = modules::packages(client, &config.connect)?;
     packages.extend(additional);

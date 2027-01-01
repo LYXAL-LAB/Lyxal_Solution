@@ -23,6 +23,7 @@ pub struct ManageSieveMetrics {
     auth_forbidden: AtomicU64,
     auth_locked: AtomicU64,
     auth_unavailable: AtomicU64,
+    auth_full: AtomicU64,
     auth_malformed: AtomicU64,
     auth_encrypt_needed: AtomicU64,
     account_limit: AtomicU64,
@@ -74,6 +75,7 @@ impl ManageSieveMetrics {
                 LoginRefusal::Forbidden => &self.auth_forbidden,
                 LoginRefusal::Locked => &self.auth_locked,
                 LoginRefusal::Unavailable => &self.auth_unavailable,
+                LoginRefusal::Full => &self.auth_full,
             },
             1,
         );
@@ -165,6 +167,7 @@ impl ManageSieveMetrics {
             ("auth.forbidden", load(&self.auth_forbidden)),
             ("auth.locked", load(&self.auth_locked)),
             ("auth.unavailable", load(&self.auth_unavailable)),
+            ("auth.full", load(&self.auth_full)),
             ("auth.malformed", load(&self.auth_malformed)),
             ("auth.encrypt_needed", load(&self.auth_encrypt_needed)),
             ("auth.account_limit", load(&self.account_limit)),

@@ -384,6 +384,14 @@ impl Desk {
         let mut record = Record::new(self.site.metrics.clone(), &Method::POST);
         record.route = "websocket";
         record.received = text.len() as u64;
+        // Tout message compte dans la cadence de la personne, même illisible. Au-delà, il n'est pas
+        // lu : son identifiant reste inconnu.
+        let guard = match self.site.door.place(&self.identity) {
+            Ok(guard) => guard,
+            Err(refusal) => {
+                return Received::Done(Done::Answer(refused(None, refusal.into(), record)))
+            }
+        };
         let parsed = self
             .site
             .parse(text, memory, |server, text| Ok(server.parse_message(text)));
@@ -394,37 +402,22 @@ impl Desk {
             }
             Err(error) => return Received::Done(Done::Answer(refused(None, error, record))),
         };
-        // Toute demande compte dans la cadence de la personne
-        let guard = self.site.door.place(&self.identity);
-        let (id, request) = match (message, &guard) {
-            (ClientMessage::Request { id, request }, _) => (id, request),
-            (_, Err(refusal)) => {
-                return Received::Done(Done::Answer(refused(None, (*refusal).into(), record)))
-            }
-            (other, Ok(_)) => {
-                record.status = StatusCode::OK.as_u16();
-                return Received::Done(match other {
-                    ClientMessage::PushEnable { types, push_state } => {
-                        Done::Enable(types, push_state)
-                    }
-                    _ => Done::Disable,
+        let done = match message {
+            ClientMessage::Request { id, request } => {
+                return Received::Asked(Asked {
+                    request,
+                    id,
+                    meter,
+                    guard,
+                    record,
+                    again: false,
                 });
             }
+            ClientMessage::PushEnable { types, push_state } => Done::Enable(types, push_state),
+            _ => Done::Disable,
         };
-        let guard = match guard {
-            Ok(guard) => guard,
-            Err(refusal) => {
-                return Received::Done(Done::Answer(refused(id, refusal.into(), record)))
-            }
-        };
-        Received::Asked(Asked {
-            request,
-            id,
-            meter,
-            guard,
-            record,
-            again: false,
-        })
+        record.status = StatusCode::OK.as_u16();
+        Received::Done(done)
     }
 
     /// Répond au nom de la personne, dont les droits sont relus par la requête elle-même.
@@ -434,6 +427,10 @@ impl Desk {
             Ok(user) => user,
             Err(LoginRefusal::Unavailable) => {
                 return Done::Answer(refused(asked.id, JmapError::Unavailable, asked.record));
+            }
+            Err(LoginRefusal::Full) => {
+                let error = self.site.door.full().into();
+                return Done::Answer(refused(asked.id, error, asked.record));
             }
             Err(_) => return Done::Rights(Box::new(asked)),
         };

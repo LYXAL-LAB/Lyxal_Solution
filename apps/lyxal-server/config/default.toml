@@ -24,6 +24,12 @@ connect_timeout_seconds = 15
 # Sans effet sur une base embarquée (mem://). Un serveur SurrealDB ne répartit pas sur ses cœurs les
 # requêtes d'une même connexion : le débit suit le nombre de connexions, jusqu'au nombre de cœurs de la base.
 # connections = 8
+# Sessions des personnes : connexions à part, sans compte, ouvertes au besoin. SurrealDB accepte 256
+# sessions par connexion : person_sessions par connexion (255 au plus), person_connections connexions
+# au plus. Toutes les places prises : refus « réessayer plus tard », /health « dégradé » dès 80 %.
+# Sans effet sur une base embarquée.
+# person_connections = 32
+# person_sessions = 200
 
 [runtime]
 module_install_timeout_seconds = 120

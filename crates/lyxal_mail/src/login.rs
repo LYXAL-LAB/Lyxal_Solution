@@ -56,6 +56,10 @@ pub struct LoginAttempt {
     pub client_name: Option<String>,
 }
 
+/// Texte rendu quand le nœud n'a plus de place ([`LoginRefusal::Full`]).
+pub(crate) const TOO_MANY_SESSIONS: &str =
+    "Too many open sessions on this server, try again later.";
+
 /// Refus d'une authentification. Aucune donnée du client n'y figure.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum LoginRefusal {
@@ -69,6 +73,8 @@ pub enum LoginRefusal {
     Locked,
     /// Base ou service de clés indisponible (à réessayer).
     Unavailable,
+    /// Le nœud n'a plus de place pour la session d'une personne (à réessayer).
+    Full,
 }
 
 impl LoginRefusal {
@@ -79,6 +85,7 @@ impl LoginRefusal {
             Self::Forbidden => "forbidden",
             Self::Locked => "locked",
             Self::Unavailable => "unavailable",
+            Self::Full => "full",
         }
     }
 }
