@@ -21,7 +21,7 @@ use lyxal_runtime::{ModuleId, RuntimeError};
 use lyxal_surreal::ToSql;
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
-use tokio::time::{sleep, sleep_until, timeout, Instant};
+use tokio::time::{sleep_until, timeout, Instant};
 
 use super::sender::{Answer, Letter};
 use super::vapid::VapidKey;
@@ -318,6 +318,8 @@ impl PushWorker {
     async fn work(&self, cancelled: &CancellationToken, pending: &mut Pending) {
         let mut letters = self.push.0.waiting.lock().await;
         let mut sweep_at = Instant::now();
+        // Changements groupés un instant, sans retenir le reste
+        let mut group_at = None;
         loop {
             // Une base bloquée ne retarde jamais l'arrêt : les baux pris expirent
             tokio::select! {
@@ -332,16 +334,24 @@ impl PushWorker {
                 }
                 Some(_) = pending.codes.join_next() => {}
                 Some(done) = pending.sends.join_next() => {
-                    if let Ok(account) = done {
-                        pending.ended(account);
+                    // Tous ceux qui sont finis : une réservation attend plusieurs places
+                    let mut next = Some(done);
+                    while let Some(done) = next {
+                        if let Ok(account) = done {
+                            pending.ended(account);
+                        }
+                        next = pending.sends.try_join_next();
                     }
                     // Une tâche perdue ne retient pas son compte
                     if pending.sends.is_empty() {
                         pending.sending.clear();
                     }
                 }
-                () = self.push.0.hub.push_due() => {
-                    sleep(self.push.0.settings.grouping).await;
+                () = self.push.0.hub.push_due(), if group_at.is_none() => {
+                    group_at = Some(Instant::now() + self.push.0.settings.grouping);
+                }
+                () = sleep_until(group_at.unwrap_or(sweep_at)), if group_at.is_some() => {
+                    group_at = None;
                     pending.queue(self.push.0.hub.take_pushes());
                 }
                 () = sleep_until(timer.unwrap_or(sweep_at)), if timer.is_some() => {
@@ -544,9 +554,9 @@ mod tests {
         timers.add(id("c"), seconds(61));
         assert_eq!(timers.order.len(), 2);
         assert!(timers.take_due().is_empty());
-        sleep(seconds(6)).await;
+        tokio::time::sleep(seconds(6)).await;
         assert_eq!(timers.take_due(), [id("b")]);
-        sleep(seconds(5)).await;
+        tokio::time::sleep(seconds(5)).await;
         assert_eq!(timers.take_due(), [id("a")]);
         assert_eq!((timers.next(), timers.due.len()), (None, 0));
     }
