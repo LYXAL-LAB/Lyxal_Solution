@@ -31,6 +31,11 @@ impl ContactsStore {
         Self { db: db.into() }
     }
 
+    /// `fn::auth_context` (contrat public de `lyxal_auth`) : personne de la session.
+    pub(crate) async fn caller_context(&self) -> Call<CallerContext> {
+        self.call_fn("auth_context", CallerContextParams {}).await
+    }
+
     /// `fn::contacts_home_open` : carnets de la personne, un premier créé si elle n'en a aucun.
     pub async fn home_open(&self, params: ContactsHomeParams) -> Call<Vec<Book>> {
         self.call_fn_replayed(REPLAY, "contacts_home_open", params)

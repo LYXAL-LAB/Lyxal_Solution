@@ -6,7 +6,11 @@ use super::{
     filter::{exact, texts, Dates, EventCondition},
     EventSearch, Hit,
 };
-use crate::{models::EventRow, view::Reader};
+use crate::{
+    event::{seen, Personal, Target},
+    models::EventRow,
+    view::Reader,
+};
 use jiff::Timestamp;
 use lyxal_dav::{
     ical::{parse_calendar, Calendar},
@@ -30,6 +34,8 @@ pub(super) enum Unjudged {
 pub(super) struct Opened {
     pub(super) row: EventRow,
     pub(super) text: Vec<u8>,
+    /// Ce que la personne a posé sur l'événement d'un autre.
+    pub(super) personal: Option<Vec<u8>>,
     pub(super) reader: Arc<Reader>,
 }
 
@@ -53,7 +59,12 @@ fn found(opened: &Opened, search: &EventSearch, budget: &mut Budget) -> Result<V
     let zones = ZoneResolver::for_calendar(&calendar, &search.zone);
     let view = EventView::read(&calendar, &zones, budget, &ReadOptions::default());
     let view = view?.value;
+    let personal = match opened.personal.as_deref() {
+        Some(own) => Personal::parse(own).ok_or(Unjudged::Unreadable)?,
+        None => Personal::default(),
+    };
     let event = Event {
+        personal,
         opened,
         search,
         calendar: &calendar,
@@ -76,6 +87,7 @@ impl From<ConvertError> for Unjudged {
 }
 
 struct Event<'e, 'c> {
+    personal: Personal,
     opened: &'e Opened,
     search: &'e EventSearch,
     calendar: &'c Calendar,
@@ -90,8 +102,8 @@ impl Event<'_, '_> {
         let exact = exact(row);
         let mut objects = Vec::new();
         if self.search.reads_words() {
-            for object in self.view.objects() {
-                objects.extend(self.variants(object, budget)?);
+            for rank in 0..self.view.objects().len() {
+                objects.extend(self.variants(rank, budget)?);
             }
         }
         let filter = &self.search.filter;
@@ -131,7 +143,7 @@ impl Event<'_, '_> {
         for (rank, object) in self.view.objects().iter().enumerate() {
             let dates = dates.get(&rank).copied();
             let objects = match self.search.reads_words() {
-                true => self.variants(object, budget)?,
+                true => self.variants(rank, budget)?,
                 false => Vec::new(),
             };
             let answer = self.search.filter.judge(&mut |condition| {
@@ -210,35 +222,44 @@ impl Event<'_, '_> {
         if !self.search.reads_words() || dates.is_empty() {
             return Ok(Vec::new());
         }
-        let varies =
-            object.fixed_dates().is_some() || object.object().contains_key("recurrenceOverrides");
+        let varies = object.fixed_dates().is_some()
+            || object.object().contains_key("recurrenceOverrides")
+            || (object.instance().is_none() && !self.personal.dates.is_empty());
         let keys: Vec<_> = dates.iter().filter_map(|(key, _)| *key).collect();
         if !varies || keys.len() != dates.len() {
-            let mut one = object.object().clone();
-            self.opened.reader.reduce(&mut one);
-            return Ok(vec![one]);
+            return Ok(vec![self.seen(
+                Target::Whole(rank),
+                object.object(),
+                budget,
+            )?]);
         }
         let found = self.view.occurrences_at(rank, &keys, self.zones, budget)?;
-        let found = found.into_iter().map(|one| {
-            let mut one = one.unwrap_or_default();
-            self.opened.reader.reduce(&mut one);
-            one
+        let found = found.into_iter().zip(keys).map(|(one, key)| match one {
+            Some(one) => self.seen(Target::Date(rank, key), &one, budget),
+            None => Ok(Object::new()),
         });
-        Ok(found.collect())
+        found.collect()
     }
 
     /// L'objet et chacune de ses exceptions, tels que la personne les voit.
-    fn variants(&self, object: &EventObject, budget: &mut Budget) -> Result<Vec<Object>, Unjudged> {
-        let object = object.object();
-        let reader = &self.opened.reader;
-        let mut all = vec![object.clone()];
+    fn variants(&self, rank: usize, budget: &mut Budget) -> Result<Vec<Object>, Unjudged> {
+        let object = self.view.objects().get(rank).ok_or(Unjudged::Unreadable)?;
+        let object = self.seen(Target::Whole(rank), object.object(), budget)?;
+        let mut all = Vec::new();
         let limits = JsonLimits::default();
-        exceptions(object, &limits, budget, |_, one, _| {
+        exceptions(&object, &limits, budget, |_, one, _| {
             all.push(one);
             Ok(())
         })?;
-        all.iter_mut().for_each(|one| reader.reduce(one));
+        all.push(object);
         Ok(all)
+    }
+
+    /// Un événement secret a déjà été écarté par la base.
+    fn seen(&self, target: Target, full: &Object, budget: &mut Budget) -> Result<Object, Unjudged> {
+        let person = (self.opened.reader.as_ref(), &self.personal);
+        let seen = seen(self.view, self.zones, (target, full), person, budget)?;
+        seen.ok_or(Unjudged::Unreadable)
     }
 
     fn says(&self, condition: &EventCondition, objects: &[Object]) -> Option<bool> {

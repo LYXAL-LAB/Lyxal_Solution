@@ -6,15 +6,15 @@
 
 use std::cmp::Ordering;
 
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, SetError};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::filter::Filter;
-use lyxal_mail_proto::jmap::core::method::{
+use lyxal_jmap::error::{MethodError, MethodErrorKind, SetError};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::filter::Filter;
+use lyxal_jmap::method::{
     read_sort, select_properties, GetArguments, QueryArguments, QueryResponse, SetArguments,
     SetResponse,
 };
-use lyxal_mail_proto::jmap::core::patch::PatchObject;
-use lyxal_mail_proto::jmap::core::types::{Id, IdRef};
+use lyxal_jmap::patch::PatchObject;
+use lyxal_jmap::types::{Id, IdRef};
 use lyxal_mail_proto::jmap::mail::blob::{BlobRef, BlobSource};
 use lyxal_mail_proto::jmap::mail::sieve::{
     validate_arguments, SieveActivation, SieveCondition, SieveScript, SieveScriptChange, SieveSort,
@@ -25,7 +25,6 @@ use lyxal_surreal::ToSql;
 use serde_json::{json, Value};
 use unicode_normalization::UnicodeNormalization;
 
-use super::service::{Call, Meter};
 use super::set::{self, try_later, Failure, Writer, Written};
 use super::{id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{
@@ -34,6 +33,7 @@ use crate::models::{
     SieveSummary, SyncPoint,
 };
 use crate::sieve::check_script;
+use lyxal_jmap::service::{Call, Meter};
 
 /// Script tel que `/get` le rend.
 fn script(row: JmapSieveRow) -> Result<SieveScript, MethodError> {

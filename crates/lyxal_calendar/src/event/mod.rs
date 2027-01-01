@@ -7,6 +7,7 @@
 
 mod personal;
 mod prepare;
+mod seen;
 
 use crate::{
     models::*,
@@ -27,8 +28,9 @@ use lyxal_dav::{
 };
 use lyxal_secrets::SealedTexts;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError, ToSql};
-use personal::Personal;
+pub(crate) use personal::Personal;
 use prepare::{Applied, Kept, Made, Setting};
+pub(crate) use seen::{seen, Target};
 use std::fmt;
 use uuid::Uuid;
 
@@ -359,13 +361,13 @@ impl EventWriter {
             let open = self.open(person, object).await?;
             let personal = match made.instance() {
                 // D'autres dates de cet objet ont déjà les leurs
-                Some(key) if open.own.is_some() => {
+                Some(key) => {
                     let mut personal = open.kept.personal.clone();
                     personal.set_at(key, &made.personal.base);
                     personal.updated.clone_from(&made.personal.updated);
                     personal
                 }
-                _ => made.personal.clone(),
+                None => made.personal.clone(),
             };
             let values = self.values(person, &open, &personal).await?;
             self.set_values(person, object, values).await

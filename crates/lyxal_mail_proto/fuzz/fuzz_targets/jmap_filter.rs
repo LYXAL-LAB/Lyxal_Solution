@@ -6,10 +6,10 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use lyxal_mail_proto::jmap::core::fields::FromJson;
-use lyxal_mail_proto::jmap::core::filter::Filter;
-use lyxal_mail_proto::jmap::core::json::{parse_json, JsonLimits};
-use lyxal_mail_proto::jmap::core::method::{read_sort, Comparator};
+use lyxal_jmap::fields::FromJson;
+use lyxal_jmap::filter::Filter;
+use lyxal_jmap::json::{parse_json, JsonLimits};
+use lyxal_jmap::method::{read_sort, Comparator};
 use lyxal_mail_proto::jmap::mail::search::{EmailSort, SearchProgram, SearchStep, MAX_STEPS};
 use serde_json::Value;
 

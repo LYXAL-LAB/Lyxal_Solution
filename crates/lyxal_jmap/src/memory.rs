@@ -7,19 +7,23 @@
  * `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL-3.0-only retenue). Modifié pour Lyxal OS :
  * plafond global porté par le budget (et non par chaque réservation) ; plafond propre à chaque
  * réservation ; une réservation seule ne peut plus dépasser le budget (la somme réservée ne le
- * dépasse jamais) ; erreurs `NetError` au lieu du journal de Stalwart ; seuil « souple » de
+ * dépasse jamais) ; erreur [`MemoryExhausted`] au lieu du journal de Stalwart ; seuil « souple » de
  * Stalwart (`is_accepting`) non repris.
  */
 
-//! Budget mémoire du processus, partagé par les connexions.
+//! Budget mémoire du processus, partagé par les connexions de tous les protocoles.
 //!
 //! Le budget est découpé en deux classes (messages reçus, lecture) : chacune garde un plancher
 //! d'un quart du budget, que l'autre ne peut pas lui prendre. Les réservations se font par pas
 //! de 64 Kio ([`MEMORY_GRANULE`]) et sont rendues à leur libération.
 
-use crate::net::session::NetError;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+
+/// La réservation ou le budget ne permet pas cette mémoire.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+#[error("budget mémoire épuisé")]
+pub struct MemoryExhausted;
 
 /// Pas des réservations (64 Kio).
 pub const MEMORY_GRANULE: u64 = 64 * 1024;
@@ -141,11 +145,11 @@ impl MemoryReservation {
     }
 
     /// Porte la réservation à `bytes` octets, dans la limite de la réservation et du budget.
-    pub fn try_reserve_within_limit(&mut self, bytes: u64) -> Result<(), NetError> {
+    pub fn try_reserve_within_limit(&mut self, bytes: u64) -> Result<(), MemoryExhausted> {
         if bytes <= self.limit && self.reserve_to(bytes) {
             Ok(())
         } else {
-            Err(NetError::MemoryBudget)
+            Err(MemoryExhausted)
         }
     }
 
@@ -215,7 +219,7 @@ pub struct ReservationScope<'x> {
 
 impl ReservationScope<'_> {
     /// Ajoute `extra` octets à la réservation de départ de la portée.
-    pub fn try_reserve_extra(&mut self, extra: u64) -> Result<(), NetError> {
+    pub fn try_reserve_extra(&mut self, extra: u64) -> Result<(), MemoryExhausted> {
         self.reservation
             .try_reserve_within_limit(self.start.saturating_add(extra))
     }
@@ -263,7 +267,7 @@ mod tests {
         let mut small = budget.reservation(MemoryClass::Read, MEMORY_GRANULE);
         assert!(matches!(
             small.try_reserve_within_limit(2 * MEMORY_GRANULE),
-            Err(NetError::MemoryBudget)
+            Err(MemoryExhausted)
         ));
         assert_eq!(small.reserved(), 0);
         let mut big = budget.reservation(MemoryClass::Read, 2 * MIB);

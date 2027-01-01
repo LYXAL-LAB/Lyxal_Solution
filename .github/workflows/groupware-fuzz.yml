@@ -1,4 +1,4 @@
-# Fuzzing des lecteurs de formats du courrier et des agendas (lyxal_mail_proto, lyxal_dav) : ils
+# Fuzzing des lecteurs de formats du courrier et des agendas (lyxal_mail_proto, lyxal_jmap, lyxal_dav) : ils
 # lisent des octets venus d'Internet ou d'un téléphone. Campagne courte sur toute PR qui modifie un
 # de ces crates, campagne longue chaque semaine ou à la demande. Outillage épinglé dans
 # scripts/ci/groupware_fuzz.sh.
@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "crates/lyxal_dav/**"
+      - "crates/lyxal_jmap/**"
       - "crates/lyxal_mail_proto/**"
       - "scripts/ci/groupware_fuzz.sh"
       - ".github/workflows/groupware-fuzz.yml"
@@ -39,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        crate: [lyxal_dav, lyxal_mail_proto]
+        crate: [lyxal_dav, lyxal_jmap, lyxal_mail_proto]
     steps:
       - uses: actions/checkout@v5
       - name: Installer Rust (version de rust-toolchain.toml)

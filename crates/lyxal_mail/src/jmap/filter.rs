@@ -6,9 +6,9 @@
 //! le dossier exigé de tous les résultats devient la source de la recherche, dont le
 //! parcours par date est bien plus court que celui du compte.
 
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::types::{Id, UtcDate};
 use lyxal_mail_proto::imap::Flag;
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};
-use lyxal_mail_proto::jmap::core::types::{Id, UtcDate};
 use lyxal_mail_proto::jmap::mail::search::{SearchStep, TextScope};
 use lyxal_mail_proto::text::{words, Criterion, CriterionKind, Field, Language};
 

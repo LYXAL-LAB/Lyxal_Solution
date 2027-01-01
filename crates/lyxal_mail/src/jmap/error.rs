@@ -2,7 +2,7 @@
 
 //! Erreurs de `lyxal_mail` rendues en erreurs de méthode JMAP : la seule table.
 
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
 
 use crate::error::MailError;
 

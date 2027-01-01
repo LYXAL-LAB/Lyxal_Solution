@@ -678,8 +678,7 @@ raison : liste jetable figée plus récente que celle de Stalwart (`domain.com` 
 
 ## 17. Syntaxe JMAP : écrite pour Lyxal (sous-lots 12b et 12c)
 
-`src/jmap/` est écrit pour Lyxal OS d'après les RFC 8620, 8621, 8887, 9425, 9661, 9749, 6901 et
-4865. Aucun fichier de Stalwart `jmap-proto` n'a été ouvert ni porté, les fichiers
+`src/jmap/` est écrit pour Lyxal OS d'après les RFC 8621, 9425, 9661 et 4865 (cœur : `lyxal_jmap`). Aucun fichier de Stalwart `jmap-proto` n'a été ouvert ni porté, les fichiers
 `LicenseRef-SEL` (§2) pas davantage, et la bibliothèque `jmap-tools` de Stalwart n'est pas reprise.
 Les essais rejouent les exemples de ces RFC ; l'algorithme de la RFC 8621 §4.1.4, un extrait de
 code de la RFC, n'est transposé que dans les essais.

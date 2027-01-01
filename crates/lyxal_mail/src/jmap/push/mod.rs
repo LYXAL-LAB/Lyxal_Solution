@@ -18,11 +18,9 @@ use std::sync::{Arc, PoisonError, Weak};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use lyxal_mail_proto::jmap::core::error::MethodError;
-pub use lyxal_mail_proto::jmap::core::push::{
-    ping_event, state_event, EventSourceParameters, PushTypes, StateChange,
-};
-use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_jmap::error::MethodError;
+use lyxal_jmap::push::{PushTypes, StateChange};
+use lyxal_jmap::types::Id;
 use lyxal_surreal::{SurrealPool, ToSql};
 use tokio::sync::{Mutex, Semaphore};
 use tokio::task::{JoinError, JoinSet};

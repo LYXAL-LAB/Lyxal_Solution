@@ -26,10 +26,11 @@ use futures::future::BoxFuture;
 use futures::stream::{FuturesOrdered, FuturesUnordered};
 use futures::StreamExt;
 use hyper_util::rt::TokioIo;
-use lyxal_mail::jmap::push::{Follower, Person, PushEvent, PushTypes, StateChange};
-use lyxal_mail::jmap::service::{
-    ClientMessage, MessageError, Meter, Request as JmapRequest, SUBPROTOCOL,
-};
+use lyxal_jmap::push::{PushTypes, StateChange};
+use lyxal_jmap::request::Request as JmapRequest;
+use lyxal_jmap::service::Meter;
+use lyxal_jmap::websocket::{ClientMessage, MessageError, SUBPROTOCOL};
+use lyxal_mail::jmap::push::{Follower, Person, PushEvent};
 use lyxal_mail::login::LoginRefusal;
 use lyxal_mail::net::{AccountGuard, MemoryClass, MemoryReservation};
 use std::collections::VecDeque;

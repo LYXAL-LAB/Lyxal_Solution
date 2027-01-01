@@ -16,15 +16,15 @@ use std::{
 };
 use surrealdb::types::{RecordId, SurrealValue, Value};
 
-const BOOKS: [&str; 4] = ["contacts", "b", "c", "d"];
+pub const BOOKS: [&str; 4] = ["contacts", "b", "c", "d"];
 const NAMES: u64 = 5;
 const STEPS: usize = 220;
 
 /// Suite tirée d'une graine (xorshift).
-struct Dice(u64);
+pub struct Dice(pub u64);
 
 impl Dice {
-    fn below(&mut self, bound: u64) -> u64 {
+    pub fn below(&mut self, bound: u64) -> u64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
@@ -177,7 +177,13 @@ impl Client {
 }
 
 /// Écriture au hasard ; vrai si elle a eu lieu.
-async fn write(bench: &Bench, jean: &Person, dice: &mut Dice, books: usize, rank: usize) -> bool {
+pub async fn write(
+    bench: &Bench,
+    jean: &Person,
+    dice: &mut Dice,
+    books: usize,
+    rank: usize,
+) -> bool {
     let (book, name) = dice.place(books);
     let address = format!("{book}/{name}");
     let reply = match dice.below(10) {
@@ -268,7 +274,7 @@ async fn run(seed: u64) {
     println!("graine {seed} : {written} écritures, relectures {reloads:?}");
 }
 
-const BOOK: &str = r#"<D:mkcol xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav"><D:set><D:prop><D:resourcetype><D:collection/><C:addressbook/></D:resourcetype><D:displayname>Autre</D:displayname></D:prop></D:set></D:mkcol>"#;
+pub const BOOK: &str = r#"<D:mkcol xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav"><D:set><D:prop><D:resourcetype><D:collection/><C:addressbook/></D:resourcetype><D:displayname>Autre</D:displayname></D:prop></D:set></D:mkcol>"#;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn clients_that_only_apply_the_answers_end_with_everything() {

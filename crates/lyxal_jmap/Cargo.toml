@@ -1,0 +1,45 @@
+[package]
+name = "lyxal_jmap"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# Crate du programme courrier, agendas et contacts : syntaxe et registre écrits d'après les RFC,
+# réserve de mémoire portée de Stalwart (AGPL-3.0-only OR LicenseRef-SEL, option AGPL retenue) ;
+# voir SOURCES.md.
+license = "AGPL-3.0-only"
+publish = false
+description = "Cœur de JMAP de Lyxal OS, commun au courrier, aux agendas et aux contacts (RFC 8620, 8887, 9749)"
+
+[features]
+# Registre des services et exécution des requêtes. La syntaxe seule ne tire ni base ni moteur
+# asynchrone : `lyxal_mail_proto` et les cibles de fuzzing s'en servent ainsi.
+server = [
+    "dep:async-trait",
+    "dep:bytes",
+    "dep:futures",
+    "dep:lyxal_crypto",
+    "dep:lyxal_surreal",
+    "dep:tokio",
+    "dep:tracing",
+]
+
+[dependencies]
+base64 = "0.22"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time = { version = "0.3", default-features = false, features = ["std"] }
+# Fonctionnalité `server`
+lyxal_crypto = { workspace = true, optional = true }
+lyxal_surreal = { workspace = true, optional = true }
+async-trait = { workspace = true, optional = true }
+bytes = { version = "1", optional = true }
+futures = { version = "0.3", default-features = false, features = ["std"], optional = true }
+tokio = { workspace = true, optional = true }
+tracing = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest = "1.5"
+surrealdb.workspace = true
+time = { version = "0.3", default-features = false, features = ["std", "macros"] }
+tokio = { workspace = true, features = ["test-util"] }

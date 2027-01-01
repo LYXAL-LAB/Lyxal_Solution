@@ -6,9 +6,9 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use lyxal_mail_proto::jmap::core::fields::{Fields, FromJson};
-use lyxal_mail_proto::jmap::core::json::{parse_json, JsonLimits};
-use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_jmap::fields::{Fields, FromJson};
+use lyxal_jmap::json::{parse_json, JsonLimits};
+use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::blob::BlobRef;
 use lyxal_mail_proto::jmap::mail::body::{body_value, BodyStructure, RawPart};
 use lyxal_mail_proto::jmap::mail::build::BuildOptions;

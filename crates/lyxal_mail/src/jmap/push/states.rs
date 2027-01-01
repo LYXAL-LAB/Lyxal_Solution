@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use lyxal_mail_proto::jmap::core::push::PushTypes;
+use lyxal_jmap::push::PushTypes;
 
 use super::super::state::{self, QuotaState};
 use crate::changes::AccountState;

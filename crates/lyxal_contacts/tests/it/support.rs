@@ -16,13 +16,13 @@ use lyxal_dav::webdav::{
 };
 use lyxal_runtime::{manifest::ManifestParser, resource::ResourceProvider, RuntimeError};
 use lyxal_secrets::{FileKeys, MasterKeys, SealedTexts, SecretsStore};
-use lyxal_surreal::SurrealValue;
+use lyxal_surreal::{SurrealPool, SurrealValue};
 use std::{
     path::PathBuf,
     sync::Arc,
     time::{SystemTime, UNIX_EPOCH},
 };
-use surrealdb::{engine::any::Any, types::RecordId, Surreal};
+use surrealdb::{engine::any::Any, opt::auth::Root, types::RecordId, Surreal};
 
 const NS: &str = "contacts";
 const DB: &str = "test";
@@ -52,7 +52,16 @@ pub struct Bench {
 }
 
 pub async fn bench() -> Bench {
-    let client = surrealdb::engine::any::connect("mem://").await.unwrap();
+    bench_on("mem://").await
+}
+
+/// Sur un serveur vide, pour une mesure : `surreal start --user root --pass root rocksdb:…`.
+pub async fn bench_on(url: &str) -> Bench {
+    let client = surrealdb::engine::any::connect(url).await.unwrap();
+    if url.starts_with("ws://") {
+        let (username, password) = ("root".to_string(), "root".to_string());
+        client.signin(Root { username, password }).await.unwrap();
+    }
     client.use_ns(NS).use_db(DB).await.unwrap();
     let crates = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let load = |name: &str| {
@@ -159,6 +168,7 @@ impl Bench {
             person.clone(),
         );
         Person {
+            pool: user.clone().into(),
             books: ContactsStore::new(user),
             store: Arc::new(store),
             principal: person.principal,
@@ -196,6 +206,7 @@ impl DavMemory for Unlimited {
 }
 
 pub struct Person {
+    pub pool: SurrealPool,
     pub store: Arc<dyn DavStore>,
     pub books: ContactsStore,
     principal: ResourcePath,

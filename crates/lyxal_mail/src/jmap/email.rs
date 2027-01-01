@@ -10,11 +10,11 @@ use std::collections::BTreeMap;
 use std::ops::Range;
 
 use futures::{StreamExt, TryStreamExt};
+use lyxal_jmap::error::{MethodError, MethodErrorKind};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::method::{GetArguments, GetResponse};
+use lyxal_jmap::types::{Id, UtcDate};
 use lyxal_mail_proto::imap::{Flag, Keyword};
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::{GetArguments, GetResponse};
-use lyxal_mail_proto::jmap::core::types::{Id, UtcDate};
 use lyxal_mail_proto::jmap::mail::blob::{BlobRef, BlobSource};
 use lyxal_mail_proto::jmap::mail::body::{BodyStructure, RawPart};
 use lyxal_mail_proto::jmap::mail::email::{
@@ -29,12 +29,12 @@ use time::OffsetDateTime;
 
 use super::objects::{ids, texts};
 use super::read::{length, merge, Pieces};
-use super::service::Meter;
 use super::state;
 use super::{id, json_of, key, method_error, unreadable, MailScope};
 use crate::error::MailError;
 use crate::imap::structure;
 use crate::models::{EmailGetParams, EmailPart, EmailRow, EmailRows, SyncPoint};
+use lyxal_jmap::service::Meter;
 
 /// Messages lus et rendus ensemble.
 pub(super) const BATCH: usize = 50;

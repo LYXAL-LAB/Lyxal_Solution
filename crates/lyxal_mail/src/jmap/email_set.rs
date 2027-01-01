@@ -6,22 +6,22 @@
 
 use std::collections::{HashMap, HashSet};
 
+use lyxal_jmap::error::{MethodError, SetError};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::method::{SetArguments, SetResponse};
+use lyxal_jmap::patch::PatchObject;
+use lyxal_jmap::types::{Id, IdRef};
 use lyxal_mail_proto::imap::Flag;
-use lyxal_mail_proto::jmap::core::error::{MethodError, SetError};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::{SetArguments, SetResponse};
-use lyxal_mail_proto::jmap::core::patch::PatchObject;
-use lyxal_mail_proto::jmap::core::types::{Id, IdRef};
 use lyxal_mail_proto::jmap::mail::email::{keyword_of, EmailUpdate, SetChange};
 use lyxal_surreal::ToSql;
 use serde_json::Value;
 
 use super::email::{is_unchanged, BATCH};
 use super::query::mailbox_record;
-use super::service::Call;
 use super::set::{self, try_later, Failure, Writer, Written};
 use super::{json_of, key, unreadable, MailScope};
 use crate::models::{EmailDestroyParams, EmailRow, EmailUpdateParams};
+use lyxal_jmap::service::Call;
 
 /// Changement à appliquer, le même pour plusieurs messages.
 #[derive(Default, PartialEq, Eq, Hash)]

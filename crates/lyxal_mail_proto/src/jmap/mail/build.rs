@@ -22,8 +22,8 @@ use super::address::{EmailAddress, EmailAddressGroup};
 use super::draft::{Draft, DraftContent, DraftHeader, DraftPart, MAX_PARTS};
 use super::email::BLOB_NOT_FOUND;
 use super::header::HeaderValue;
-use crate::jmap::core::error::SetError;
-use crate::jmap::core::types::Id;
+use lyxal_jmap::error::SetError;
+use lyxal_jmap::types::Id;
 
 /// Longueur d'une ligne au plus, en octets (RFC 5322 §2.1.1).
 const MAX_LINE_BYTES: usize = 998;
@@ -352,8 +352,8 @@ mod tests {
     use super::super::email::{BodyArguments, EmailProperty};
     use super::super::header::{HeaderFields, HeaderProperty};
     use super::*;
-    use crate::jmap::core::fields::{Fields, FromJson};
     use crate::mime::{self, MimeLimits, ParsedMessage};
+    use lyxal_jmap::fields::{Fields, FromJson};
     use serde_json::json;
     use time::macros::datetime;
 

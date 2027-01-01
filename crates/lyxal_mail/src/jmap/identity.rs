@@ -3,25 +3,23 @@
 //! `Identity/get`, `/set` (RFC 8621 §6). Les identités automatiques sont tenues par la base : lire
 //! n'écrit jamais.
 
-use lyxal_mail_proto::jmap::core::error::{MethodError, SetError};
-use lyxal_mail_proto::jmap::core::fields::Fields;
-use lyxal_mail_proto::jmap::core::method::{
-    select_properties, GetArguments, SetArguments, SetResponse,
-};
-use lyxal_mail_proto::jmap::core::patch::PatchObject;
-use lyxal_mail_proto::jmap::core::types::{Id, IdRef};
+use lyxal_jmap::error::{MethodError, SetError};
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::method::{select_properties, GetArguments, SetArguments, SetResponse};
+use lyxal_jmap::patch::PatchObject;
+use lyxal_jmap::types::{Id, IdRef};
 use lyxal_mail_proto::jmap::mail::address::EmailAddress;
 use lyxal_mail_proto::jmap::mail::identity::{Identity, IdentityCreate, IdentityUpdate};
 use lyxal_surreal::ToSql;
 use serde_json::Value;
 
-use super::service::Call;
 use super::set::{self, try_later, Failure, Writer, Written};
 use super::{id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{
     IdentityAddress, IdentityCreateParams, IdentityDeleteParams, IdentityListParams, IdentityRow,
     IdentityUpdateParams, SyncPoint,
 };
+use lyxal_jmap::service::Call;
 
 fn shown(addresses: Vec<IdentityAddress>) -> Option<Vec<EmailAddress>> {
     let shown = addresses.into_iter().map(|address| EmailAddress {

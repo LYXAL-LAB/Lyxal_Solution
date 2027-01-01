@@ -6,6 +6,7 @@
 mod access;
 mod account;
 mod book;
+mod caller;
 mod card;
 mod import;
 mod settings;
@@ -24,6 +25,7 @@ pub use book::{
     BookSummary, BookTransferParams, BookTransferred, BookUpdateParams, ContactsHomeParams,
     ExpectedEntry, HomePropertyParams, HomePropertySet, StoredProperty,
 };
+pub(crate) use caller::{CallerContext, CallerContextParams};
 pub use card::{
     BookChange, BookChanges, Card, CardDeleteParams, CardDeleted, CardGetParams, CardListParams,
     CardMoveParams, CardPage, CardWritten, ChangesParams, CompleteParams, PersonRef,
@@ -31,7 +33,7 @@ pub use card::{
 };
 pub(crate) use card::{
     CardFindParams, CardPutParams, CardScan, CardScanParams, CardTexts, FoundCard, FoundCards,
-    LightCard,
+    LightCard, PlacedCard,
 };
 pub use import::{
     Import, ImportCounts, ImportGetParams, ImportIssue, ImportOpenParams, ImportOpened,

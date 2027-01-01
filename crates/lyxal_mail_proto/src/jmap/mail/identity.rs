@@ -7,9 +7,9 @@ use std::fmt;
 use serde::Serialize;
 
 use super::address::{is_one_line, EmailAddress};
-use crate::jmap::core::error::SetError;
-use crate::jmap::core::fields::Fields;
-use crate::jmap::core::types::Id;
+use lyxal_jmap::error::SetError;
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::types::Id;
 
 /// Refus propre à `Identity/set` et à `EmailSubmission/set` : adresse d'expéditeur non permise.
 pub const FORBIDDEN_FROM: &str = "forbiddenFrom";
@@ -48,7 +48,7 @@ impl Identity {
         "htmlSignature",
         "mayDelete",
     ];
-    /// Propriétés fixes, pour [`crate::jmap::core::patch::PatchObject::changes`].
+    /// Propriétés fixes, pour [`lyxal_jmap::patch::PatchObject::changes`].
     pub const FIXED: [&'static str; 3] = ["id", "email", "mayDelete"];
 }
 
@@ -125,7 +125,7 @@ impl IdentityCreate {
 
 impl IdentityUpdate {
     /// Lit les propriétés changées, rendues par
-    /// [`crate::jmap::core::patch::PatchObject::changes`].
+    /// [`lyxal_jmap::patch::PatchObject::changes`].
     ///
     /// # Errors
     ///
@@ -158,7 +158,7 @@ impl IdentityUpdate {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::FromJson;
+    use lyxal_jmap::fields::FromJson;
     use serde_json::{json, Value};
 
     fn fields(value: Value) -> Fields {

@@ -538,7 +538,7 @@ Le chiffrement des notifications push JMAP (Web Push) relève du 12i, déjà cou
 | **20a** | adresse `.ics` : table, fonctions, rendu, route, jeton de session sur l'hôte | rien du lot 12 | M |
 | **20b** | import `.ics` et `.vcf` : lots, doublons, suivi, routes | rien du lot 12 | M |
 | **20c** | rappels : échéances, worker, `calendar.alarm.due`, consommateur et parcours dans `lyxal_notification` | rien du lot 12 | L |
-| **20d** | crate `lyxal_jmap` : déplacement, plusieurs comptes par service, porte par permission | une pause du lot 12 | S |
+| **20d** | **fait** : crate `lyxal_jmap` : déplacement, plusieurs comptes par service, porte par permission | une pause du lot 12 | S |
 | **20e** | conversions JSContact dans `lyxal_dav` | rien | M |
 | **20f** | conversions JSCalendar 2.0 dans `lyxal_dav`, corpus, fuzz | rien (brouillons figés -25, -33) | L |
 | **20g** | socle de synchronisation (tombales, `create_seq`, état) et contacts JMAP | 20d, 20e ; photos : 12e | L |
@@ -580,7 +580,7 @@ Référence du dépôt : enregistrer 68 ms, lire 19 ms, mois de 280 objets 0,27 
 | `ContactCard/get` de 500 fiches | ≤ 700 ms p95 |
 | `CalendarEvent/query` et `get` d'un mois (280 objets) | ≤ 400 ms p95 |
 | `changes` sans changement, 50 carnets ou agendas, RocksDB | ≤ 25 ms p95 (objectif révisé, §16.8) |
-| `CalendarEvent/set` d'un titre | ≤ 100 ms p95 |
+| `CalendarEvent/set` d'un titre | ≤ 1,5 fois l'écriture CalDAV mesurée au même moment (objectif révisé, §17.9) |
 
 Ces objectifs sont des cibles proposées, non des mesures.
 
@@ -1280,7 +1280,7 @@ Aucun code d'erreur, événement, fonction `lyxal_core` ni primitive de `lyxal_c
 la validation de forme du JSON est celle d'un protocole, comme celle du XML de WebDAV ; les modules traduisent
 `ConvertError` en leurs codes au 20g et au 20i.
 
-## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation) ; 20g-1 fait et validé, 20g-2a fait**
+## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation) ; 20g-1 fait et validé, 20g-2a et 20g-2 faits**
 
 Contacts : RFC 9610, relue pour ce plan. Agendas : ce sous-lot prépare leur synchronisation en base ; leurs méthodes
 restent au 20h et au 20i (§17). Partage (`shareWith`, RFC 9670) et push : 20j.
@@ -1294,11 +1294,11 @@ CardDAV : mêmes numéros, mêmes quotas, mêmes droits.
 | :--- | :--- | :--- | :--- |
 | **20g-1** | socle en base des deux modules : suppressions par identifiant, numéro d'arrivée, états de compte, changements, lectures par identifiant | rien | M |
 | **20g-2a** | ce que les deux étapes suivantes ont sans `lyxal_jmap` : fonctions du §16.4, `public_edits`, photos, recherche | 20g-1 | M |
-| **20d** | crate `lyxal_jmap` (§2.2), déjà validé | une pause du lot 12, qui en est au 12h | S |
+| **20d** | **fait** : crate `lyxal_jmap` (§2.2) | une pause du lot 12 | S |
 | **20g-2** | contacts en lecture : `AddressBook/get`, `/changes`, `ContactCard/get`, `/changes`, `/query`, `/queryChanges`, photos à télécharger | 20g-1, 20d | M |
 | **20g-3** | contacts en écriture : `AddressBook/set`, `ContactCard/set`, `/copy`, photos téléversées | 20g-2 | M |
 
-**20g-1 et 20g-2a sont faits** ; les suivants attendent le 20d. Une étiquette et un rapport par étape.
+**20g-1, 20g-2a, 20d et 20g-2 sont faits** (20g-2 : réalisation et mesures au §16.11). Une étiquette et un rapport par étape.
 
 ### 16.2 Le défaut à corriger d'abord : suppressions perdues
 
@@ -1551,13 +1551,42 @@ passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 
 * **Validé le 2026-12-31 (délégation), à faire au 20g-3** : en JMAP, écrire par identifiant dans un carnet partagé masqué ou
   jamais ouvert est permis si le niveau le permet ; `fn::contacts_book_open` crée la vue. CardDAV ne change pas.
-* Reportées au 20d, avec leur premier appelant : les méthodes Rust de `_book_default_set`, `to_book`, `unique_uid`, `if_empty` et `_object_find`.
+* Reportées à leur premier appelant (20g-2 et suivants ; aucun au 20d) : les méthodes Rust de `_book_default_set`, `to_book`, `unique_uid`, `if_empty` et `_object_find`.
 * Un carnet neuf dont la première page s'arrête sous `floor` fait tout relire une fois (`_SYNC_TOKEN_EXPIRED`) ; un identifiant
   arrivé puis parti pendant une suite de pages peut être dit supprimé sans avoir été dit créé (RFC 8620 §5.2 : permis).
 
-Points incertains : la date du 20d dépend du lot 12 ; aucun logiciel tiers de contacts JMAP n'est encore choisi
+Points incertains : aucun logiciel tiers de contacts JMAP n'est encore choisi
 pour les essais réels ; un UID écrit au même instant dans deux carnets du compte peut passer deux fois, cas déjà toléré
 depuis CardDAV (D12).
+
+### 16.11 Réalisation du 20g-2 (lecture)
+
+`lyxal_contacts::jmap`, inscrit par l'hôte derrière `[jmap] contacts`, éteint par défaut. Choix faits en l'écrivant :
+
+* condition de filtre inconnue : `invalidArguments`, comme le courrier ; `unsupportedFilter` reste pour les bornes ;
+* compte en lecture seule jusqu'au 20g-3 (`isReadOnly`), alors que `myRights.mayWrite` dit déjà le droit sur le carnet ;
+* `shareWith` n'est jamais rendue, faute de RFC 9670 (§5.4) ;
+* une personne qui n'a jamais ouvert ses contacts a un compte vide : lire par JMAP ne crée pas de carnet ;
+* push : `EventSource` et WebSocket ne suivent que le courrier, sans lui ils répondent `404`. Suivre les contacts demande une
+  source à part, pas une extension de celle du 12h : au 20j, avec `LIVE SELECT`.
+
+Mesures en version optimisée, `surreal` 3.3.4 sur RocksDB, 10 000 fiches, 50 carnets, machine partagée peu chargée :
+
+| Mesure | Médiane | p95 | Objectif |
+| :--- | :--- | :--- | :--- |
+| `ContactCard/get`, 500 fiches | 185 ms | 198 ms | ≤ 700 ms, tenu |
+| `ContactCard/changes`, rien de neuf | 32 ms | 40 ms | ≤ 25 ms, **non tenu** |
+| `ContactCard/changes`, page neuve de 500 | 68 ms | 73 ms | — |
+| `AddressBook/get`, 50 carnets | 34 ms | 39 ms | — |
+| `ContactCard/query`, toutes, triées | 397 ms | 431 ms | ≤ 400 ms, **non tenu de peu** |
+| `ContactCard/query`, par nom | 371 ms | 394 ms | ≤ 400 ms, tenu de peu |
+| `ContactCard/query`, 1 030 textes ouverts | 1,0 s | 1,0 s | — |
+
+* Quand d'autres programmes occupent les quatre cœurs, ces temps doublent environ (recherche : 0,8 s au p95).
+* L'objectif de 25 ms venait de la seule fonction des changements. Par JMAP s'y ajoute l'ouverture des comptes, 33 ms en médiane à
+  elle seule, refaite à chaque requête pour relire les droits.
+* Recherche : deux pages de 5 000 fiches, environ 165 ms chacune. `fn::contacts_card_scan` lit désormais hors d'une fermeture le plus
+  gros carnet qui tient dans la page, et projette en lisant : 15 à 35 % de moins par page, mesuré sur la même base.
 
 ## 17. Sous-lot 20h : agendas en JMAP — **plan validé par le CTO le 2026-12-31 (délégation)**, décisions au §17.10
 
@@ -1889,9 +1918,9 @@ L'index des fins sert le cas courant ; un mois ancien reste sous 60 ms, loin des
 | :--- | :--- |
 | `query` développé et `get` d'un mois (280 objets, 14 séries) | ≤ 400 ms p95 (§9.3) |
 | `query` d'une année développée, 3 400 objets | ≤ 800 ms p95 |
-| recherche d'un mot sur 5 000 événements | ≤ 3 s p95 |
+| recherche d'un mot sur 5 000 événements | ≤ 3 s p95 — non tenu, limite connue acceptée, à reprendre au lot 21 |
 | `changes` sans changement, 50 agendas | ≤ 25 ms p95 sur RocksDB (objectif révisé, §16.8) |
-| `set` d'un titre, d'une occurrence | ≤ 100 ms p95 |
+| `set` d'un titre, d'une occurrence | ≤ 1,5 fois l'écriture CalDAV mesurée au même moment (objectif révisé, ci-dessous) |
 | Enregistrement CalDAV | + 4 ms au plus |
 
 **Enregistrement, objectif révisé par le CTO le 2026-12-31 (délégation).** L'objectif était + 2 ms. Mesuré en base en mémoire, temps
@@ -1909,12 +1938,15 @@ base : ce que rend l'écriture vient du texte rangé, deux appels de moins (envi
 | événement neuf | 81 / 97 ms | base : agenda et adresses 26, ranger 47 ; clé 7 |
 | CalDAV seul, au même moment | 85 / 102 ms | base : ranger 54 ; clé 6 ; le reste est celui du moteur de WebDAV |
 
-L'objectif de 100 ms p95 d'un `set` n'est **pas tenu** ; un objectif d'une fois et demie l'écriture CalDAV relevée au même moment le serait.
+L'objectif de 100 ms p95 d'un `set` n'était pas tenu. **Décidé le 2027-01-01 (délégation)** : l'objectif d'une écriture est une fois et
+demie l'écriture CalDAV mesurée au même moment ; il est tenu (1,25 fois, médiane et p95).
 L'ancien relevé d'une date (112 / 208 ms) était faux : l'essai lui donnait le titre de la série, rien n'était écrit.
 
 Recherche dans 3 400 événements, sur une machine chargée : mois développé 209 / 219 ms et année développée 480 / 504 ms, tenus ; un mot
 1 829 / 2 280 ms, soit 3,4 s p95 pour 5 000, **non tenu**. La base prend 95 % de ce mot : 1 466 ms pour rendre les textes par sept pages de
 500, 278 ms pour le parcours en clair ; déchiffrer prend 19 ms, lire et comparer 53 ms.
+**Décidé le 2027-01-01 (délégation)** : limite connue, acceptée ; à reprendre au lot 21, où le temps à gagner est dans la remise des
+textes par la base.
 
 ### 17.10 Décisions — validées par le CTO le 2026-12-31 (délégation), les dix selon la recommandation
 

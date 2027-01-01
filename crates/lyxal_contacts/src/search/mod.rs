@@ -156,8 +156,21 @@ pub struct ContactsSearch {
     counters: Arc<Counters>,
 }
 
-/// Par identifiant, fiches que ce qui est en clair n'écarte pas ; faux : au texte de trancher.
-type Kept = HashMap<String, (LightCard, bool)>;
+/// Par identifiant, fiches que ce qui est en clair n'écarte pas.
+type Kept = HashMap<String, Judged>;
+
+enum Judged {
+    /// Trouvée : seules ses clés de tri sont gardées.
+    Found(Found),
+    /// Au texte de trancher.
+    Unsure(Box<LightCard>),
+}
+
+/// Fiche trouvée et ce que les tris en comparent.
+struct Found {
+    id: ContactsRecordId,
+    keys: Vec<Key>,
+}
 
 /// Texte à juger.
 struct Opened {
@@ -212,11 +225,10 @@ impl ContactsSearch {
         let search = Arc::new(search);
         let kept = self.scan(&search).await?;
         let (mut found, mut unsure) = (Vec::new(), Vec::new());
-        for (card, is_found) in kept.into_values() {
-            if is_found {
-                found.push(card);
-            } else {
-                unsure.push(card);
+        for card in kept.into_values() {
+            match card {
+                Judged::Found(card) => found.push(card),
+                Judged::Unsure(card) => unsure.push(*card),
             }
         }
         let bytes = unsure.iter().map(|card| card.size);
@@ -271,13 +283,17 @@ impl ContactsSearch {
                     let id = card.id.to_sql();
                     match search.filter.judge(&mut |one| one.judge(&card, None)) {
                         Some(false) => kept.remove(&id),
-                        answer => kept.insert(id, (card, answer.is_some())),
+                        Some(true) => {
+                            kept.insert(id, Judged::Found(Found::new(card, &search.sort)))
+                        }
+                        None => kept.insert(id, Judged::Unsure(Box::new(card))),
                     };
                 }
                 kept
             })
             .await?;
-            if kept.values().filter(|(_, found)| !found).count() > self.limits.opened {
+            let unsure = kept.values().filter(|one| matches!(one, Judged::Unsure(_)));
+            if unsure.count() > self.limits.opened {
                 return Err(SearchLimit::Opened.into());
             }
             params.after = page.next;
@@ -292,7 +308,7 @@ impl ContactsSearch {
         &self,
         search: &Arc<CardSearch>,
         mut rest: Vec<LightCard>,
-    ) -> Result<Vec<LightCard>, ContactsError> {
+    ) -> Result<Vec<Found>, ContactsError> {
         let mut found = Vec::new();
         while !rest.is_empty() {
             let asked = rest.iter().take(TEXTS).map(|card| card.id.clone());
@@ -326,7 +342,7 @@ impl ContactsSearch {
                 .opened
                 .fetch_add(u64::try_from(opened.len()).unwrap_or(u64::MAX), Relaxed);
             let search = search.clone();
-            let judged = blocking(move || judge(opened, &search.filter));
+            let judged = blocking(move || judge(opened, &search));
             let (cards, unreadable) = judged.await?;
             self.counters.unreadable.fetch_add(unreadable, Relaxed);
             found.extend(cards);
@@ -336,7 +352,7 @@ impl ContactsSearch {
 }
 
 /// Travail hors de la boucle asynchrone.
-async fn blocking<T: Send + 'static>(
+pub(crate) async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, ContactsError> {
     let done = tokio::task::spawn_blocking(work).await;
@@ -344,14 +360,14 @@ async fn blocking<T: Send + 'static>(
 }
 
 /// Fiches trouvées, et combien ne se lisent pas.
-fn judge(opened: Vec<Opened>, filter: &CardFilter) -> (Vec<LightCard>, u64) {
+fn judge(opened: Vec<Opened>, search: &CardSearch) -> (Vec<Found>, u64) {
     let (mut found, mut unreadable) = (Vec::new(), 0);
     for Opened { card, text } in opened {
         match object(&text) {
             Some(object) => {
-                let answer = filter.judge(&mut |one| one.judge(&card, Some(&object)));
-                if answer == Some(true) {
-                    found.push(card);
+                let judge = &mut |one: &CardCondition| one.judge(&card, Some(&object));
+                if search.filter.judge(judge) == Some(true) {
+                    found.push(Found::new(card, &search.sort));
                 }
             }
             None => unreadable += 1,
@@ -373,22 +389,29 @@ enum Key {
     Name(Option<String>),
 }
 
-fn sorted(found: Vec<LightCard>, sort: &[CardSort]) -> Vec<ContactsRecordId> {
-    let key = |card: &LightCard, by: CardOrder| match by {
-        CardOrder::Created => Key::Date(card.created),
-        CardOrder::Updated => Key::Date(card.updated),
-        CardOrder::Given => Key::Name(card.given.as_deref().map(fold)),
-        CardOrder::Surname => Key::Name(card.surname.as_deref().map(fold)),
-    };
-    let mut rows: Vec<(Vec<Key>, String, ContactsRecordId)> = found
+impl Found {
+    fn new(card: LightCard, sort: &[CardSort]) -> Self {
+        let name = |name: Option<String>| Key::Name(name.as_deref().map(fold));
+        let keys = sort.iter().map(|sort| match sort.by {
+            CardOrder::Created => Key::Date(card.created),
+            CardOrder::Updated => Key::Date(card.updated),
+            CardOrder::Given => name(card.given.clone()),
+            CardOrder::Surname => name(card.surname.clone()),
+        });
+        Self {
+            keys: keys.collect(),
+            id: card.id,
+        }
+    }
+}
+
+fn sorted(found: Vec<Found>, sort: &[CardSort]) -> Vec<ContactsRecordId> {
+    let mut rows: Vec<(String, Found)> = found
         .into_iter()
-        .map(|card| {
-            let keys = sort.iter().map(|one| key(&card, one.by)).collect();
-            (keys, card.id.to_sql(), card.id)
-        })
+        .map(|found| (found.id.to_sql(), found))
         .collect();
-    rows.sort_unstable_by(|(one, one_id, _), (other, other_id, _)| {
-        let keys = one.iter().zip(other).zip(sort);
+    rows.sort_unstable_by(|(one_id, one), (other_id, other)| {
+        let keys = one.keys.iter().zip(&other.keys).zip(sort);
         let mut orders = keys.map(|((one, other), sort)| match sort.descending {
             true => other.cmp(one),
             false => one.cmp(other),
@@ -396,5 +419,5 @@ fn sorted(found: Vec<LightCard>, sort: &[CardSort]) -> Vec<ContactsRecordId> {
         let first = orders.find(|order| *order != Ordering::Equal);
         first.unwrap_or_else(|| one_id.cmp(other_id))
     });
-    rows.into_iter().map(|(.., id)| id).collect()
+    rows.into_iter().map(|(_, found)| found.id).collect()
 }

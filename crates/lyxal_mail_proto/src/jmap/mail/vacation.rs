@@ -7,9 +7,9 @@ use std::fmt;
 use serde::Serialize;
 
 use super::address::is_one_line;
-use crate::jmap::core::error::SetError;
-use crate::jmap::core::fields::Fields;
-use crate::jmap::core::types::UtcDate;
+use lyxal_jmap::error::SetError;
+use lyxal_jmap::fields::Fields;
+use lyxal_jmap::types::UtcDate;
 
 /// Identifiant du seul objet.
 pub const SINGLETON_ID: &str = "singleton";
@@ -19,7 +19,7 @@ pub const MAX_TEXT_BYTES: usize = 32 * 1024;
 pub const MAX_HTML_BYTES: usize = 64 * 1024;
 
 /// Réponse d'absence. Pour la modifier, appliquer
-/// [`crate::jmap::core::patch::PatchObject::changes`] avec [`VacationResponse::FIXED`], puis
+/// [`lyxal_jmap::patch::PatchObject::changes`] avec [`VacationResponse::FIXED`], puis
 /// [`VacationResponse::apply`].
 #[derive(Clone, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -112,7 +112,7 @@ impl VacationResponse {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use crate::jmap::core::fields::FromJson;
+    use lyxal_jmap::fields::FromJson;
     use serde_json::{json, Value};
 
     fn apply(current: &VacationResponse, changes: Value) -> Result<VacationResponse, SetError> {

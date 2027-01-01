@@ -15,20 +15,20 @@ use lyxal_calendar::{
 use lyxal_dav::{jscalendar::RecurrenceKey, json::Object};
 use serde_json::{json, Value};
 
-type Answer = Result<Vec<EventSeen>, EventError>;
+pub type Answer = Result<Vec<EventSeen>, EventError>;
 
 /// Une personne et l'agenda où elle écrit.
-struct Hand {
+pub struct Hand {
     writer: EventWriter,
     person: EventPerson,
-    calendar: CalendarRecordId,
+    pub calendar: CalendarRecordId,
 }
 
-fn object(value: Value) -> Object {
+pub fn object(value: Value) -> Object {
     value.as_object().cloned().unwrap()
 }
 
-fn key(text: &str) -> Option<RecurrenceKey> {
+pub fn key(text: &str) -> Option<RecurrenceKey> {
     Some(RecurrenceKey::from_local(text).unwrap())
 }
 
@@ -39,7 +39,7 @@ fn listed_changes(changes: Vec<(Option<RecurrenceKey>, Change)>) -> Vec<EventCha
 }
 
 /// Agenda de `owner`, écrit par `name`.
-async fn hand(bench: &Bench, name: &str, owner: &str) -> Hand {
+pub async fn hand(bench: &Bench, name: &str, owner: &str) -> Hand {
     let query = format!("SELECT VALUE id FROM calendar_collection WHERE owner = auth_identity:{owner} ORDER BY id LIMIT 1");
     let store = CalendarStore::new(bench.client.clone());
     Hand {
@@ -53,7 +53,7 @@ async fn hand(bench: &Bench, name: &str, owner: &str) -> Hand {
 }
 
 impl Hand {
-    async fn create(&self, event: Value, notify: bool) -> Result<EventSeen, EventError> {
+    pub async fn create(&self, event: Value, notify: bool) -> Result<EventSeen, EventError> {
         let event = object(event);
         let made = self
             .writer
@@ -82,7 +82,7 @@ impl Hand {
         }
     }
 
-    async fn change(
+    pub async fn change(
         &self,
         id: &CalendarRecordId,
         changes: Vec<(Option<RecurrenceKey>, Change)>,
@@ -100,7 +100,7 @@ impl Hand {
     }
 
     /// Événement entier après ce patch.
-    async fn patch(
+    pub async fn patch(
         &self,
         id: &CalendarRecordId,
         patch: Value,
@@ -125,7 +125,7 @@ fn refused<T>(answer: Result<T, EventError>) -> String {
 }
 
 /// Jean et son agenda.
-async fn jean() -> (Bench, Person, Hand) {
+pub async fn jean() -> (Bench, Person, Hand) {
     let bench = bench().await;
     let jean = bench.colleague("jean").await;
     jean.send("PROPFIND", "", &[("depth", "1")], "").await;
@@ -133,14 +133,14 @@ async fn jean() -> (Bench, Person, Hand) {
     (bench, jean, hand)
 }
 
-fn visit(uid: &str) -> Value {
+pub fn visit(uid: &str) -> Value {
     json!({
         "@type": "Event", "uid": uid, "title": "Visite", "start": "2027-01-11T09:00:00",
         "timeZone": "Europe/Paris", "duration": "PT1H"
     })
 }
 
-fn series(uid: &str) -> Value {
+pub fn series(uid: &str) -> Value {
     let mut event = visit(uid);
     event["recurrenceRule"] = json!({"frequency": "weekly", "count": 5});
     event
@@ -609,6 +609,86 @@ async fn dates_without_their_series_share_an_object() {
         .values::<CalendarRecordId>("SELECT VALUE id FROM calendar_object")
         .await
         .is_empty());
+}
+
+/// Marie écrit dans l'agenda de Jean : sur chaque date reçue sans sa série, ses valeurs à elle.
+#[tokio::test]
+async fn dates_without_their_series_keep_their_own_values() {
+    let (bench, owner, jean) = jean().await;
+    bench.person("marie").await;
+    share(&owner, AccessLevel::Write).await;
+    let marie = hand(&bench, "marie", "jean").await;
+    let days = [
+        "2027-01-11T09:00:00",
+        "2027-01-18T09:00:00",
+        "2027-01-25T09:00:00",
+    ];
+    let date = |at: &str, color: Option<&str>| {
+        let mut event = visit("seule");
+        event["start"] = json!(at);
+        event["recurrenceId"] = json!(at);
+        event["recurrenceIdTimeZone"] = json!("Europe/Paris");
+        if let Some(color) = color {
+            event["color"] = json!(color);
+        }
+        event
+    };
+    let patch = |day: &str, patch: Value| (key(day), Change::Patch(object(patch)));
+    let colors = async |hand: &Hand, id: &CalendarRecordId| {
+        let changes = days.map(|day| patch(day, json!({}))).to_vec();
+        let seen = hand.change(id, changes, false).await.unwrap();
+        let color = |one: EventSeen| one.event.unwrap().get("color").cloned();
+        seen.into_iter().map(color).collect::<Vec<_>>()
+    };
+    // La première, neuve avec sa couleur à elle, ne la donne pas aux suivantes
+    let made = marie.create(date(days[0], Some("blue")), false).await;
+    let id = made.unwrap().object;
+    jean.create(date(days[1], Some("red")), false)
+        .await
+        .unwrap();
+    jean.create(date(days[2], None), false).await.unwrap();
+    assert_eq!(colors(&marie, &id).await, [Some(json!("blue")), None, None]);
+
+    let changes = vec![
+        patch(days[1], json!({"color": "green"})),
+        patch(days[2], json!({"keywords": {"toit": true}})),
+    ];
+    marie.change(&id, changes, false).await.unwrap();
+    let green = vec![patch(days[2], json!({"color": "pink"}))];
+    marie.change(&id, green, false).await.unwrap();
+    let expected = ["blue", "green", "pink"].map(|color| Some(json!(color)));
+    assert_eq!(colors(&marie, &id).await, expected);
+    assert_eq!(colors(&jean, &id).await, [None, Some(json!("red")), None]);
+
+    // Une date supprimée emporte ses valeurs, et elles seules
+    let gone = vec![(key(days[1]), Change::Destroy)];
+    marie.change(&id, gone, false).await.unwrap();
+    jean.create(date(days[1], None), false).await.unwrap();
+    let expected = [Some(json!("blue")), None, Some(json!("pink"))];
+    assert_eq!(colors(&marie, &id).await, expected);
+
+    // La série arrive, avec l'une de ces dates en exception
+    let name: Vec<String> = bench.values("SELECT VALUE name FROM calendar_object").await;
+    let series = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Essai//FR\r\n\
+        BEGIN:VEVENT\r\nUID:seule\r\nDTSTAMP:20270101T000000Z\r\nDTSTART;TZID=Europe/Paris:20270111T090000\r\n\
+        DURATION:PT1H\r\nRRULE:FREQ=WEEKLY;COUNT=5\r\nSUMMARY:Visite\r\nEND:VEVENT\r\n\
+        BEGIN:VEVENT\r\nUID:seule\r\nDTSTAMP:20270101T000000Z\r\nRECURRENCE-ID;TZID=Europe/Paris:20270125T090000\r\n\
+        DTSTART;TZID=Europe/Paris:20270125T140000\r\nDURATION:PT1H\r\nSUMMARY:Plus tard\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    let put = owner.put(&format!("agenda/{}", name[0]), series).await;
+    assert_eq!(put.status, 204, "{}", put.body);
+    assert_eq!(colors(&marie, &id).await, expected);
+    let whole = marie.look(&id).await;
+    assert!(!whole.contains_key("color"), "{whole:?}");
+    assert_eq!(whole["recurrenceOverrides"][days[2]]["title"], "Plus tard");
+    assert!(!jean.look(&id).await["recurrenceOverrides"]
+        .to_string()
+        .contains("color"));
+    marie
+        .patch(&id, json!({"color": "black"}), false)
+        .await
+        .unwrap();
+    let expected = ["blue", "black", "pink"].map(|color| Some(json!(color)));
+    assert_eq!(colors(&marie, &id).await, expected);
 }
 
 #[tokio::test]

@@ -43,7 +43,7 @@ Un crate créé est retiré de ce document : son état est alors décrit par son
 
 ## Crates à créer : programme courrier, agendas et contacts
 
-Cinq crates, inscrits dans `.agents/AGENTS.md` §6 après `lyxal_notification` ; l'hôte dédié
+Six crates, inscrits dans `.agents/AGENTS.md` §6 après `lyxal_notification` ; l'hôte dédié
 `apps/lyxal-groupware` est créé (lot 3, son état est décrit par son `README.md` ; lot 7a réalisé : rapports reçus, section `[reports]` ; sous-lot 7b réalisé : écoute `[mta_sts]`, `[outbound] mta_sts`, collecte TLS par `[reports] enabled` ; sous-lot 7c réalisé : `[reports] organization`, `contact`, `from`, tâche `mail.report_send`). Le programme (architecture, sources, 23 lots, décisions F1 à F5 et P1 à
 P15 du CTO) est décrit par `implementation_plan.md` à la racine du dépôt ; chaque lot a son
 propre plan, validé avant tout code. L'ordre de création est celui des lots :
@@ -54,12 +54,13 @@ propre plan, validé avant tout code. L'ordre de création est celui des lots :
 | 3 | `lyxal_mail_proto` (créé au lot 4 : lecture MIME par `mail-parser` ; lot 5 réalisé : syntaxe SMTP côté serveur ; lot 6 réalisé : client SMTP, `AUTH`, avis de non-remise écrits et lus ; lot 8 réalisé : syntaxe IMAP portée de Stalwart, SASL commun, texte d'un message pour la recherche ; lot 7a réalisé : lecture des rapports DMARC et TLS reçus, portée de Stalwart `smtp-report` ; sous-lot 7b réalisé : syntaxe des politiques MTA-STS ; sous-lot 7c réalisé : écriture des rapports DMARC et TLS émis, gzip, découverte TLS-RPT ; lot 11 réalisé : moteur d'analyse anti-spam et classifieur FTRL) | 4 — socle courrier | 7, 9, 10, 12 (syntaxes portées) | [`crates/lyxal_mail_proto`](../../crates/lyxal_mail_proto/README.md) |
 | 4 | `lyxal_dav` (lot 14 réalisé : texte reçu gardé à l'octet près et modifié ligne par ligne, iCalendar lu et écrit, fuseaux, récurrences par fenêtre, vCard lu, converti et projeté, XML borné, conformité et fuzzing ; lot 15 réalisé : grammaire et moteur de WebDAV, écoute HTTPS et connexion dans `lyxal-groupware`, découverte par DNS) | 14 — formats agenda et contact | 16 (CalDAV) | [`crates/lyxal_dav`](../../crates/lyxal_dav/README.md) |
 | 5 | `lyxal_calendar` (lots 16 et 17 réalisés : agendas et tâches en CalDAV, partage, temps occupé) | 18 — invitations | 20 (JMAP) | [`crates/lyxal_calendar`](../../crates/lyxal_calendar/README.md) |
+| 7 | `lyxal_jmap` (cœur de JMAP commun : syntaxe, registre des services, réserve de mémoire) | 20d — déplacé de `lyxal_mail_proto` et de `lyxal_mail` | 20 (contacts et agendas) | [`crates/lyxal_jmap`](../../crates/lyxal_jmap/README.md) |
 
 Avant eux : le lot 0 (cadre : sources figées, tri du code propriétaire de Stalwart, contrôle
 des licences, mesures de SurrealDB, essai de deux hôtes sur une base) ; le lot 1 (mots de passe
 d'application, dans `lyxal_auth`) ; le lot 2 (extensions de `lyxal_crypto`). Les lots 14 à 17 et
 19 ne dépendent pas du courrier : le CTO peut les avancer après le lot 3 (décision P9). Les
-lots 21 et 22 (durcissement, essais réels, clôture) portent sur les cinq crates.
+lots 21 et 22 (durcissement, essais réels, clôture) portent sur les six crates.
 
 **Ordre retenu le 2026-12-25** (échange avec le CTO : agendas et contacts obligatoires) : fin de
 l'anti-spam (lot 11, réalisé), puis lots 14 à 19 (formats, WebDAV, agendas, partage,
@@ -75,7 +76,7 @@ membre du workspace depuis le lot 3 (squelette Rust, licence `AGPL-3.0-only`), `
 depuis le lot 4 (lecture MIME, licence `AGPL-3.0-only`) ; `lyxal_dav`
 l'est depuis le sous-lot 14a (même licence) ; `lyxal_calendar` l'est
 depuis le sous-lot 16b (même licence) ; `lyxal_contacts`
-l'est depuis le lot 19 (même licence).
+l'est depuis le lot 19 (même licence) ; `lyxal_jmap` l'est depuis le sous-lot 20d (même licence).
 
 Règles propres à ce programme (décisions F4, F5, P2, P3) :
 

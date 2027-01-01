@@ -229,10 +229,13 @@ fn::calendar_object_scan({ calendars: [passe:x.a] }).error.code == "CALENDAR_NOT
     LET $twin = fn::essai_note("ouvert", "marie2", $marie);
     LET $read = fn::calendar_object_find({ objects: [calendar_object:ouvert], content: true, person: $marie.person }).data.items[0];
     LET $owner = fn::calendar_object_find({ objects: [calendar_object:ouvert], content: true, person: fn::essai_qui("jean", "alpha") }).data.items[0];
+    -- Ses 70 octets comptent avec ceux du texte
+    LET $bounded = |$who: object, $bytes: int| fn::calendar_object_find({ objects: [calendar_object:ouvert], content: true, max_bytes: calendar_object:ouvert.size + $bytes, person: $who }).data.items[0].too_long;
+    LET $cut = [$bounded($marie.person, 69), $bounded($marie.person, 70), $bounded(fn::essai_qui("jean", "alpha"), 0)];
     RETURN $first.data == { personal: calendar_personal:marie1, seq: 1 } AND $same.data.seq == 2 AND $late.error.code == "CALENDAR_CHANGED" AND $twin.error.code == "CALENDAR_CHANGED"
         AND fn::essai_volume("marie") == { personal_seq: 2, personal_size: 70 } AND $read.personal == { id: calendar_personal:marie1, seq: 2, content: <bytes> "couleur", sealed_key: "enc:v2:cle-a:QUJD" } AND $owner.personal IS NONE
         -- L'événement n'a pas bougé, ni le volume de son propriétaire
-        AND passe:x.a.seq == $start AND fn::calendar_volume(auth_organization:alpha, auth_identity:marie) == 70;
+        AND passe:x.a.seq == $start AND fn::calendar_volume(auth_organization:alpha, auth_identity:marie) == 70 AND $cut == [true, NONE, NONE];
 };
 
 -- test: refusées : au propriétaire, sur un événement privé ou secret, dans une autre organisation, à un étranger
