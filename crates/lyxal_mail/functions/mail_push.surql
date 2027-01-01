@@ -198,12 +198,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_push_sweep($params: object) {
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
-    LET $after = $p.after ?? "";
+    LET $start = $p.after ?? "";
     -- Numéros lus avec chaque abonnement : une fermeture qui porterait ceux de toute la page les recopierait à chaque ligne
     LET $rows = (SELECT id, account, types, sent, verified_at, kept_until, due_at, claimed_until,
         account.tenant AS tenant, account.states AS states, account.used_bytes AS used_bytes, account.quota_bytes AS quota_bytes,
         fn::mail_object_state_key(account).{ identity, submission, vacation, sieve } AS objects
-        FROM type::record("mail_push_subscription", $after>..) LIMIT $p.limit);
+        FROM type::record("mail_push_subscription", $start>..) LIMIT $p.limit);
     LET $live = $rows.filter(|$one| $one.verified_at IS NOT NONE AND $one.kept_until > $now AND $one.tenant IS NOT NONE);
     LET $accounts = array::distinct($live.account);
     LET $limits = fn::mail_push_limits($live.tenant);

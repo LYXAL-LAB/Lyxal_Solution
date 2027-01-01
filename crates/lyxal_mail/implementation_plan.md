@@ -1762,7 +1762,7 @@ Purge des expirés et des non vérifiés par `mail.maintenance`. **Erreurs** (`e
 
 **Core** : `fn::validation_fields_execute`, `_record`, `_datetime`, `_enum`, `_integer_range`, `_array_of_strings`. Aucun manque.
 
-## I6. Autres modules (à valider ici)
+## I6. Autres modules
 
 | Module | Changement |
 | :--- | :--- |
