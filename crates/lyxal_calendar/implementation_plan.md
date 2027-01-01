@@ -1899,10 +1899,22 @@ le plus court de 150 appels : créer 16,8 → 19,9 ms, modifier 16,7 → 19,6 ms
 texte (`facts`) par `fn::validation_fields_execute` ; `fn::validation_checks_report` coûterait moins, mais reste réservé aux
 fonctions du worker appelées par lots. Un lot de 100 éléments importés coûte de même environ 3 ms de plus par élément (0,9 → 1,2 s).
 
-**Relevés du 31 décembre 2026** (version optimisée, base embarquée en mémoire, machine chargée ; p95) : mois développé (604 réponses)
-186 ms, année développée (7 765 réponses) 649 ms, tenus ; un mot dans 3 400 événements 2,6 s, soit environ 3,8 s pour 5 000 : **non
-tenu** ; titre d'une série 287 ms (médiane 175), une date 208 ms (médiane 112) : **non tenus**. Une écriture relit l'événement, le
-convertit, le chiffre et passe par le même chemin que CalDAV, qui prend à lui seul 80 ms dans ces conditions.
+**Relevés du 31 décembre 2026** (version optimisée, base embarquée en mémoire ; médiane / p95). L'événement écrit n'est plus relu de la
+base : ce que rend l'écriture vient du texte rangé, deux appels de moins (environ 55 ms).
+
+| Écriture | Relevé | Où part le temps (médiane) |
+| :--- | :--- | :--- |
+| titre d'une série | 106 / 127 ms | base : lire l'événement 29, agenda et adresses 26, ranger 43 ; clé de l'organisation 6 ; déchiffrer, lire, convertir et relire le texte : 1 en tout |
+| une date | 107 / 126 ms | les mêmes |
+| événement neuf | 81 / 97 ms | base : agenda et adresses 26, ranger 47 ; clé 7 |
+| CalDAV seul, au même moment | 85 / 102 ms | base : ranger 54 ; clé 6 ; le reste est celui du moteur de WebDAV |
+
+L'objectif de 100 ms p95 d'un `set` n'est **pas tenu** ; un objectif d'une fois et demie l'écriture CalDAV relevée au même moment le serait.
+L'ancien relevé d'une date (112 / 208 ms) était faux : l'essai lui donnait le titre de la série, rien n'était écrit.
+
+Recherche dans 3 400 événements, sur une machine chargée : mois développé 209 / 219 ms et année développée 480 / 504 ms, tenus ; un mot
+1 829 / 2 280 ms, soit 3,4 s p95 pour 5 000, **non tenu**. La base prend 95 % de ce mot : 1 466 ms pour rendre les textes par sept pages de
+500, 278 ms pour le parcours en clair ; déchiffrer prend 19 ms, lire et comparer 53 ms.
 
 ### 17.10 Décisions — validées par le CTO le 2026-12-31 (délégation), les dix selon la recommandation
 

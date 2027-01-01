@@ -267,6 +267,12 @@ struct Judged {
     text: Option<CalendarText>,
 }
 
+/// Événement tel qu'il vient d'être rangé : il n'est pas relu.
+struct Written {
+    kept: Kept,
+    setting: Setting,
+}
+
 type Result<T> = std::result::Result<T, EventError>;
 
 impl EventWriter {
@@ -315,19 +321,34 @@ impl EventWriter {
         let place = CalendarPlace::Id(calendar.clone());
         let written = writer.put((&place, &name), &text, None, options).await;
         let instance = made.instance();
-        let object = match written.map_err(EventError::from) {
-            Ok(_) => object,
+        let (object, put) = match written.map_err(EventError::from) {
+            Ok(put) => (object, Some(put)),
             Err(EventError::Exists { object }) if instance.is_some() => {
                 self.join(&writer, person, (calendar, &object), &made, notify)
                     .await?;
-                object
+                (object, None)
             }
             Err(error) => return Err(error),
         };
-        if made.personal != Personal::default() && !setting.reader.is_owner() {
+        let is_personal = made.personal != Personal::default() && !setting.reader.is_owner();
+        if is_personal {
             self.pose(person, &object, &made).await;
         }
-        let seen = self.seen(person, &object, vec![instance]).await?;
+        let written = put.filter(|_| !is_personal).map(|put| Written {
+            kept: Kept {
+                calendar: put.edited.unwrap_or(text).calendar,
+                personal: Personal::default(),
+            },
+            setting: Setting {
+                draft: made.draft,
+                ..setting
+            },
+        });
+        let keys = vec![instance];
+        let seen = match written {
+            Some(written) => look(object, written, keys).await?,
+            None => self.seen(person, &object, keys).await?,
+        };
         seen.into_iter().next().ok_or(EventError::Changed)
     }
 
@@ -396,9 +417,9 @@ impl EventWriter {
                 strict: true,
                 ..PutOptions::default()
             };
-            match self.put(writer, &open, &text, options).await {
+            match self.put(writer, &open, text, options).await {
                 Err(EventError::Changed) if round < ROUNDS => {}
-                other => return other,
+                other => return other.map(|_| ()),
             }
         }
         Err(EventError::Changed)
@@ -411,23 +432,25 @@ impl EventWriter {
         update: EventUpdate,
     ) -> Result<Vec<EventSeen>> {
         let writer = self.writer(person);
+        let keys = update.changes.iter().map(|one| one.instance).collect();
         for round in 1..=ROUNDS {
             match self.try_update(&writer, person, &update).await {
                 Err(EventError::Changed) if round < ROUNDS => {}
                 Err(error) => return Err(error),
-                Ok(()) => break,
+                Ok(Some(written)) => return look(update.object, written, keys).await,
+                Ok(None) => return self.seen(person, &update.object, keys).await,
             }
         }
-        let keys = update.changes.iter().map(|one| one.instance).collect();
-        self.seen(person, &update.object, keys).await
+        Err(EventError::Changed)
     }
 
+    /// Une tentative. `None` : supprimé, ou dans un autre agenda, à relire.
     async fn try_update(
         &self,
         writer: &ObjectWriter,
         person: &EventPerson,
         update: &EventUpdate,
-    ) -> Result<()> {
+    ) -> Result<Option<Written>> {
         let open = self.open(person, &update.object).await?;
         if !self.is_open_to(&open) {
             return Err(EventError::Forbidden);
@@ -449,7 +472,8 @@ impl EventWriter {
             let (place, name) = (open.place(), open.object.name.clone());
             let expected = vec![compared(&place, &name, Some(&there))];
             let deleted = writer.delete((&place, &name), Some(&there), expected, (notify, true));
-            return Ok(deleted.await?);
+            deleted.await?;
+            return Ok(None);
         }
         let values = match applied.personal {
             true => Some(self.values(person, &open, &applied.kept.personal).await?),
@@ -457,11 +481,18 @@ impl EventWriter {
         };
         let to_calendar = update.calendar.as_ref();
         let to_calendar = to_calendar.filter(|one| **one != open.collection);
+        let mut written = Written {
+            kept: applied.kept,
+            setting: Setting {
+                draft: is_draft,
+                ..open.setting.clone()
+            },
+        };
         if text.is_none() && to_calendar.is_none() && !applied.published {
-            return match values {
-                Some(values) => self.set_values(person, &update.object, values).await,
-                None => Ok(()),
-            };
+            if let Some(values) = values {
+                self.set_values(person, &update.object, values).await?;
+            }
+            return Ok(Some(written));
         }
         let text = match text {
             Some(text) => text,
@@ -479,24 +510,24 @@ impl EventWriter {
             values,
             ..PutOptions::default()
         };
-        self.put(writer, &open, &text, options).await
+        let is_moved = options.to_calendar.is_some();
+        written.kept.calendar = self.put(writer, &open, text, options).await?;
+        Ok(Some(written).filter(|_| !is_moved))
     }
 
-    /// Range un texte à la place de celui qui a été lu, et de lui seul.
+    /// Range un texte à la place de celui qui a été lu, et de lui seul ; rend ce qui est rangé.
     async fn put(
         &self,
         writer: &ObjectWriter,
         open: &Open,
-        text: &CalendarText,
+        text: CalendarText,
         mut options: PutOptions,
-    ) -> Result<()> {
+    ) -> Result<Calendar> {
         let there = self.there(writer, open).await?;
         let (place, name) = (open.place(), open.object.name.as_str());
         options.expected.push(compared(&place, name, Some(&there)));
-        writer
-            .put((&place, name), text, Some(&there), options)
-            .await?;
-        Ok(())
+        let put = writer.put((&place, name), &text, Some(&there), options);
+        Ok(put.await?.edited.unwrap_or(text).calendar)
     }
 
     async fn there(&self, writer: &ObjectWriter, open: &Open) -> Result<There> {
@@ -673,21 +704,34 @@ impl EventWriter {
             Err(EventError::NotFound) => return Ok(keys.iter().map(gone).collect()),
             other => other?,
         };
-        let id = object.clone();
-        blocking(move || {
-            let budget = &mut Budget::default();
-            let seen = keys.into_iter().map(|instance| {
-                Ok(EventSeen {
-                    object: id.clone(),
-                    instance,
-                    event: prepare::look(&open.kept, instance, &open.setting, budget)?,
-                    draft: open.setting.draft,
-                })
-            });
-            seen.collect()
-        })
-        .await
+        let written = Written {
+            kept: open.kept,
+            setting: open.setting,
+        };
+        look(object.clone(), written, keys).await
     }
+}
+
+/// Ce que la personne voit de cet événement, et de ces dates.
+async fn look(
+    object: CalendarRecordId,
+    written: Written,
+    keys: Vec<Option<RecurrenceKey>>,
+) -> Result<Vec<EventSeen>> {
+    blocking(move || {
+        let Written { kept, setting } = written;
+        let budget = &mut Budget::default();
+        let seen = keys.into_iter().map(|instance| {
+            Ok(EventSeen {
+                object: object.clone(),
+                instance,
+                event: prepare::look(&kept, instance, &setting, budget)?,
+                draft: setting.draft,
+            })
+        });
+        seen.collect()
+    })
+    .await
 }
 
 fn new_personal() -> CalendarRecordId {

@@ -58,7 +58,28 @@ impl Hand {
         let made = self
             .writer
             .create(&self.person, &self.calendar, event, notify);
-        made.await
+        let made = made.await?;
+        self.is_stored(std::slice::from_ref(&made)).await;
+        Ok(made)
+    }
+
+    /// Ce qu'une écriture rend, sans relire la base, est ce que la base relue rend.
+    async fn is_stored(&self, seen: &[EventSeen]) {
+        for one in seen {
+            let update = EventUpdate {
+                object: one.object.clone(),
+                calendar: None,
+                changes: listed_changes(vec![(one.instance, Change::Patch(Object::new()))]),
+                notify: false,
+            };
+            let stored = self.writer.update(&self.person, update).await;
+            let Some(event) = &one.event else {
+                assert!(matches!(stored, Err(EventError::NotFound)));
+                continue;
+            };
+            let stored = stored.unwrap().remove(0);
+            assert_eq!((event, one.draft), (&stored.event.unwrap(), stored.draft));
+        }
     }
 
     async fn change(
@@ -73,7 +94,9 @@ impl Hand {
             changes: listed_changes(changes),
             notify,
         };
-        self.writer.update(&self.person, update).await
+        let seen = self.writer.update(&self.person, update).await?;
+        self.is_stored(&seen).await;
+        Ok(seen)
     }
 
     /// Événement entier après ce patch.
@@ -636,7 +659,16 @@ async fn mesure_event() {
     let day = key("2027-01-18T09:00:00");
     let mut times = [const { Vec::new() }; 4];
     for rank in 0..50 {
-        let title = || Change::Patch(object(json!({"title": format!("Titre {rank}")})));
+        let title = |what: &str| {
+            let title = json!({"title": format!("{what} {rank}")});
+            Change::Patch(object(title))
+        };
+        let write = |changes| EventUpdate {
+            object: id.clone(),
+            calendar: None,
+            changes: listed_changes(changes),
+            notify: true,
+        };
         let mut cpu = cpu_ms();
         let mut clock = std::time::Instant::now();
         let mut lap = |times: &mut Vec<(u128, u64)>| {
@@ -644,13 +676,16 @@ async fn mesure_event() {
             cpu = cpu_ms();
             clock = std::time::Instant::now();
         };
-        jean.create(visit(&format!("neuf{rank}")), true)
-            .await
-            .unwrap();
+        let new = object(visit(&format!("neuf{rank}")));
+        let made = jean.writer.create(&jean.person, &jean.calendar, new, true);
+        made.await.unwrap();
         lap(&mut times[0]);
-        jean.change(&id, vec![(None, title())], true).await.unwrap();
+        let update = write(vec![(None, title("Titre"))]);
+        jean.writer.update(&jean.person, update).await.unwrap();
         lap(&mut times[1]);
-        jean.change(&id, vec![(day, title())], true).await.unwrap();
+        // Un autre titre que celui de la série : sinon, rien n'est écrit
+        let update = write(vec![(day, title("Date"))]);
+        jean.writer.update(&jean.person, update).await.unwrap();
         lap(&mut times[2]);
         let text = event("n1", &format!("Titre {rank}"));
         let made = owner.put("agenda/n1.ics", &text);
