@@ -145,7 +145,8 @@ RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("
     LET $read = fn::mail_change_states({ accounts: [$jean, mail_account:absent] });
     LET $row = $read.data.accounts[0];
     LET $objects = $read.data.objects[0];
-    RETURN $read.ok AND array::len($read.data.accounts) == 1 AND object::keys($row) == ["id", "modseq", "quota_bytes", "states", "used_bytes"]
+    RETURN $read.ok AND array::len($read.data.accounts) == 1 AND object::keys($row) == ["id", "modseq", "quota_bytes", "states", "tenant", "used_bytes"]
+        AND $read.data.limits == [{ tenant: $jean.tenant, quota_bytes: fn::mail_account_scope({ account: <string> $jean }).data.default_quota_bytes }]
         AND $row.id == $jean AND $row.used_bytes == $quota.used_bytes AND $row.modseq == $jean.modseq
         AND $row.states.{ mailbox, email, thread, delivery } == $states.{ mailbox, email, thread, delivery }
         AND ($quota.quota_bytes ?? 0) == ($row.quota_bytes ?? fn::mail_account_scope({ account: <string> $jean }).data.default_quota_bytes ?? 0)
@@ -158,7 +159,7 @@ RETURN fn::mail_change_states({ accounts: [] }).error.code == "MAIL_INVALID_PARA
     AND fn::mail_change_states({ accounts: ["mail_account:jean"] }).error.code == "MAIL_INVALID_PARAMETERS"
     AND fn::mail_change_states({ accounts: [auth_identity:jean] }).error.code == "MAIL_INVALID_PARAMETERS"
     AND fn::mail_change_states({ accounts: array::range(0..501).map(|$n| type::record("mail_account", $n)) }).error.code == "MAIL_INVALID_PARAMETERS"
-    AND fn::mail_change_states({ accounts: array::range(0..500).map(|$n| type::record("mail_account", $n)) }).data == { accounts: [], objects: [] };
+    AND fn::mail_change_states({ accounts: array::range(0..500).map(|$n| type::record("mail_account", $n)) }).data == { accounts: [], limits: [], objects: [] };
 
 -- test: relecture des notifications refusée à une personne, titulaire et administrateur compris
 -- en tant que: jean

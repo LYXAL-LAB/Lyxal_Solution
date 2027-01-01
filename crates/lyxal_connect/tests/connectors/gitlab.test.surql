@@ -58,11 +58,11 @@
         AND ($read([{ id: 1, updated_at: "hier" }])).error.code = "CONNECT_RESPONSE_INVALID";
 };
 
--- test: merge_request_changes : borne au curseur, type selon la création, page pleine suivie, dix au plus
+-- test: merge_request_changes : borne au curseur, type selon la création, page pleine suivie depuis la dernière date rendue, dix au plus
 -- en tant que: runner
 {
     LET $given = { project_id: "4", cursor: "2026-01-15T10:00:00.000Z" };
-    LET $request = fn::connect_op_gitlab_v0_merge_request_changes_request({ input: $given, page: { top: $given.cursor, count: 1 }, config: {}, account: {}, language: "fr" });
+    LET $request = fn::connect_op_gitlab_v0_merge_request_changes_request({ input: $given, page: { top: $given.cursor, count: 1, since: $given.cursor, page: 2 }, config: {}, account: {}, language: "fr" });
     LET $old = { id: 1, iid: 1, title: "Toiture", state: "opened", created_at: "2026-01-10T09:00:00.000Z", updated_at: "2026-01-15T10:00:00.250Z" };
     LET $new = { id: 2, iid: 2, title: "Isolation", state: "opened", created_at: "2026-01-15T11:00:00.000Z", updated_at: "2026-01-15T11:00:00.000Z" };
     LET $read = |$list: array, $count: int| (fn::connect_op_gitlab_v0_merge_request_changes_response({ response: { status: 200, headers: {}, body: $list }, input: $given, page: { top: $given.cursor, count: $count }, language: "fr" })).data;
@@ -72,8 +72,34 @@
         AND $short.output.items.key == ["1|2026-01-15T10:00:00.250Z", "2|2026-01-15T11:00:00.000Z"]
         AND $short.output.items.type == ["merge_request.updated", "merge_request.created"]
         AND $short.output.cursor = "2026-01-15T11:00:00.000Z" AND $short.next IS NONE
-        AND ($read($full, 1)).next == { top: "2026-01-15T11:00:00.000Z", count: 2 } AND ($read($full, 1)).output.cursor IS NONE
+        AND ($read($full, 1)).next == { top: "2026-01-15T11:00:00.000Z", count: 2, since: "2026-01-15T11:00:00.000Z", page: 1 } AND ($read($full, 1)).output.cursor IS NONE
         AND ($read($full, 9)).next IS NONE AND ($read($full, 9)).output.cursor = "2026-01-15T11:00:00.000Z";
+};
+
+-- test: issue_changes : page suivante lue dans les en-têtes : une page courte n'est pas la dernière, une page pleine peut l'être
+-- en tant que: runner
+{
+    LET $row = { id: 2, iid: 2, title: "Isolation", state: "opened", created_at: "2026-01-15T11:00:00.000Z", updated_at: "2026-01-15T11:00:00.000Z" };
+    LET $read = |$size: int, $headers: object| (fn::connect_op_gitlab_v0_issue_changes_response({ response: { status: 200, headers: $headers, body: array::repeat($row, $size) }, input: { project_id: "4", cursor: "2026-01-15T10:00:00.000Z" }, language: "fr" })).data;
+    LET $first = "<https://gitlab.example/api/v4/projects/4/issues?page=1>; rel=\"first\"";
+    RETURN ($read(97, { link: $first + ", <https://gitlab.example/api/v4/projects/4/issues?page=2>; rel=\"next\"" })).next == { top: "2026-01-15T11:00:00.000Z", count: 1, since: "2026-01-15T11:00:00.000Z", page: 1 }
+        AND ($read(97, { "x-next-page": "2" })).next == { top: "2026-01-15T11:00:00.000Z", count: 1, since: "2026-01-15T11:00:00.000Z", page: 1 }
+        AND ($read(100, { link: $first })).next IS NONE AND ($read(100, { "x-next-page": "" })).next IS NONE
+        AND ($read(100, { link: $first })).output.cursor = "2026-01-15T11:00:00.000Z";
+};
+
+-- test: issue_changes : liste qui bouge pendant la lecture : page suivante relue depuis la dernière date, numéro avancé seulement quand toute la page porte cette date
+-- en tant que: runner
+{
+    LET $given = { project_id: "4", cursor: "2026-01-15T10:00:00.000Z" };
+    LET $row = |$id: int, $changed: string| { id: $id, iid: $id, title: "T", state: "opened", created_at: "2026-01-10T09:00:00.000Z", updated_at: $changed };
+    LET $read = |$list: array, $page: any| (fn::connect_op_gitlab_v0_issue_changes_response({ response: { status: 200, headers: { "x-next-page": "2" }, body: $list }, input: $given, page: $page, language: "fr" })).data.next;
+    LET $moved = $read([$row(1, "2026-01-15T10:00:00.000Z"), $row(2, "2026-01-15T10:30:00.000Z")], NONE);
+    LET $same = $read([$row(3, "2026-01-15T10:30:00.000Z"), $row(4, "2026-01-15T10:30:00.000Z")], $moved);
+    LET $asked = (fn::connect_op_gitlab_v0_issue_changes_request({ input: $given, page: $moved, config: {}, account: {}, language: "fr" })).query;
+    RETURN $moved == { top: "2026-01-15T10:30:00.000Z", count: 1, since: "2026-01-15T10:30:00.000Z", page: 1 }
+        AND $asked.updated_after = "2026-01-15T10:30:00.000Z" AND $asked.page = "1"
+        AND $same == { top: "2026-01-15T10:30:00.000Z", count: 2, since: "2026-01-15T10:30:00.000Z", page: 2 };
 };
 
 -- test: date et aides de l'interrogation : même requête et même lecture pour les deux listes
@@ -103,4 +129,30 @@
     LET $types = object::from_entries(array::map($read.data.output.items, |$i| [string::split($i.key, "|")[0], array::last(string::split($i.type, "."))]));
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
+};
+
+-- test: issue_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_gitlab_v0_issue_changes_response({
+        response: { status: 200, headers: {}, body: [{ id: 76, iid: 3, project_id: 4, title: "Fuite sous la verrière", state: "opened", author: { id: 12, username: "camille.exemple" }, web_url: "https://gitlab.example/atelier/site/-/issues/3", created_at: "2026-01-10T09:00:00.000Z", updated_at: $date }] },
+        input: { project_id: "atelier/site", cursor: "2026-01-15T10:00:00.000Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-15T10:00:00.250Z")).ok
+        AND ($read("2026-13-15T10:00:00.250Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-15T10:00:00.250Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-15T10:00:00.250Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: merge_request_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_gitlab_v0_merge_request_changes_response({
+        response: { status: 200, headers: {}, body: [{ id: 76, iid: 3, project_id: 4, title: "Ajoute le devis en ligne", state: "opened", author: { id: 12, username: "camille.exemple" }, web_url: "https://gitlab.example/atelier/site/-/merge_requests/3", created_at: "2026-01-10T09:00:00.000Z", updated_at: $date }] },
+        input: { project_id: "atelier/site", cursor: "2026-01-15T10:00:00.000Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-15T10:00:00.250Z")).ok
+        AND ($read("2026-13-15T10:00:00.250Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-15T10:00:00.250Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-15T10:00:00.250Z ")).error.code = "CONNECT_RESPONSE_INVALID";
 };

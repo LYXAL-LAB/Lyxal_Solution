@@ -140,7 +140,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `inbox` | `conversation_message_send` | `POST /communication/conversations/{conversationId}/send-message` | write | — | json_pointer |
 | `inbox` | `conversation_post_create` | `POST /communication/conversations/{conversationId}/posts` | write | — | json_pointer |
 | `inbox` | `conversation_post_list` | `GET /communication/conversations/{conversationId}/posts` | read | — | json_pointer |
-| `inbox` | `listing_saved_reply_list` | `GET /saved-replies/listing/{listingId}` | read | — | json_pointer |
+| `inbox` | `listing_saved_reply_list` | `GET /saved-replies/listing/{listingId}` | read | offset_limit | json_pointer |
 | `inbox` | `saved_reply_create` | `POST /saved-replies` | write | — | json_pointer |
 | `inbox` | `saved_reply_delete` | `DELETE /saved-replies/{replyId}` | write | — | json_pointer |
 | `inbox` | `saved_reply_get` | `GET /saved-replies/{replyId}` | read | — | json_pointer |
@@ -259,9 +259,9 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `payments` | `payment_provider_stats_get` | `GET /payment-providers/stats` | read | — | json_pointer |
 | `payments` | `payment_provider_summary_get` | `GET /payment-providers/summary` | read | — | json_pointer |
 | `payments` | `payment_refund` | `POST /payments/{paymentId}/refund` | write | — | json_pointer |
-| `payments` | `payment_transaction_list` | `GET /payment-transactions/reports` | read | — | json_pointer |
+| `payments` | `payment_transaction_list` | `GET /payment-transactions/reports` | read | offset_limit | json_pointer |
 | `payments` | `payment_update` | `PATCH /payments/{paymentId}` | write | — | json_pointer |
-| `payments` | `payout_reconciliation_list` | `GET /payment-transactions/reports/payouts-reconciliation` | read | — | json_pointer |
+| `payments` | `payout_reconciliation_list` | `GET /payment-transactions/reports/payouts-reconciliation` | read | offset_limit | json_pointer |
 | `payments` | `recorded_payment_create` | `POST /payments/record` | write | — | json_pointer |
 | `payments` | `recorded_payment_update` | `PATCH /payments/{paymentId}/record` | write | — | json_pointer |
 | `payments` | `recorded_refund_create` | `POST /payments/{paymentId}/record/refund` | write | — | json_pointer |
@@ -325,7 +325,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `reservations` | `reservation_guest_unassign` | `PUT /reservations-v3/{reservationId}/guests/unassign` | write | — | json_pointer |
 | `reservations` | `reservation_listing_lock` | `POST /reservations-v3/{reservationId}/property-lock` | write | — | json_pointer |
 | `reservations` | `reservation_listing_unlock` | `DELETE /reservations-v3/{reservationId}/property-lock` | write | — | json_pointer |
-| `reservations` | `reservation_log_list` | `GET /reservation-logs/{reservationId}` | read | — | json_pointer |
+| `reservations` | `reservation_log_list` | `GET /reservation-logs/{reservationId}` | read | cursor_param | json_pointer |
 | `reservations` | `reservation_note_update` | `PUT /reservations-v3/{reservationId}/notes` | write | — | json_pointer |
 | `reservations` | `reservation_pre_approve` | `POST /reservations-v3/{reservationId}/pre-approve` | write | — | json_pointer |
 | `reservations` | `reservation_relocate` | `PUT /reservations-v3/{reservationId}/relocate` | write | — | json_pointer |
@@ -345,7 +345,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `tasks` | `task_create` | `POST /tasks-open-api/create-single-task` | write | — | json_pointer |
 | `tasks` | `task_delete` | `DELETE /tasks-open-api/{taskId}` | write | — | json_pointer |
 | `tasks` | `task_get` | `GET /tasks-open-api/{taskId}` | read | — | json_pointer |
-| `tasks` | `task_list` | `GET /tasks-open-api/tasks` | read | — | json_pointer |
+| `tasks` | `task_list` | `GET /tasks-open-api/tasks` | read | offset_limit | json_pointer |
 | `tasks` | `task_update` | `PUT /tasks-open-api/{taskId}` | write | — | json_pointer |
 
 Écrites à la main et gardées : `account_whoami`, `reservation_changes`.

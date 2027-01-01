@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "name": "The campaign name",
+    "state": "RUNNING",
+    "send_rate": 100000,
+    "when": {
+      "local_time": false,
+      "start_time": "now"
+    },
+    "targeting": {
+      "languages": [
+        "fr"
+      ],
+      "regions": [
+        "FR"
+      ],
+      "query": {
+        "firstname": {
+          "$eq": "Jane"
+        }
+      }
+    },
+    "labels": [
+      "promo",
+      "holiday"
+    ],
+    "messages": [
+      {
+        "channel_type": "email",
+        "subject": "The campaign subject",
+        "sender_identity_id": "4012",
+        "reply_to": {
+          "email_address": "client@exemple.test"
+        },
+        "html": "The campaign HTML content"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.14/campaigns/create",
+    "query": {},
+    "body_json": {
+      "name": "The campaign name",
+      "state": "RUNNING",
+      "send_rate": 100000,
+      "when": {
+        "local_time": false,
+        "start_time": "now"
+      },
+      "targeting": {
+        "languages": [
+          "fr"
+        ],
+        "regions": [
+          "FR"
+        ],
+        "query": {
+          "firstname": {
+            "$eq": "Jane"
+          }
+        }
+      },
+      "labels": [
+        "promo",
+        "holiday"
+      ],
+      "messages": [
+        {
+          "channel_type": "email",
+          "subject": "The campaign subject",
+          "sender_identity_id": "4012",
+          "reply_to": {
+            "email_address": "client@exemple.test"
+          },
+          "html": "The campaign HTML content"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "orchestration_0664hyh918hr1gnzka9py5t62nrc0e1q"
+    }
+  },
+  "output": {
+    "id": "orchestration_0664hyh918hr1gnzka9py5t62nrc0e1q"
+  }
+}

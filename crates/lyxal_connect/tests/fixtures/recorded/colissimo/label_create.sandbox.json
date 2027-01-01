@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "output_format": {
+      "x": 0,
+      "y": 0,
+      "outputPrintingType": "PDF_10x15_300dpi"
+    },
+    "letter": {
+      "service": {
+        "productCode": "DOM",
+        "depositDate": "2026-01-02",
+        "orderNumber": "CMD-1001",
+        "commercialName": "Boutique Exemple"
+      },
+      "parcel": {
+        "weight": 1.5
+      },
+      "sender": {
+        "address": {
+          "companyName": "Boutique Exemple",
+          "line2": "1 place des Essais",
+          "countryCode": "FR",
+          "city": "Lyon",
+          "zipCode": "69001"
+        }
+      },
+      "addressee": {
+        "address": {
+          "lastName": "Exemple",
+          "firstName": "Camille",
+          "line2": "12 rue des Exemples",
+          "countryCode": "FR",
+          "city": "Paris",
+          "zipCode": "75007"
+        }
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sandbox/sls-ws/SlsServiceWSRest/3.1/generateLabel",
+    "headers": {
+      "apikey": "cle-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "outputFormat": {
+        "x": 0,
+        "y": 0,
+        "outputPrintingType": "PDF_10x15_300dpi"
+      },
+      "letter": {
+        "service": {
+          "productCode": "DOM",
+          "depositDate": "2026-01-02",
+          "orderNumber": "CMD-1001",
+          "commercialName": "Boutique Exemple"
+        },
+        "parcel": {
+          "weight": 1.5
+        },
+        "sender": {
+          "address": {
+            "companyName": "Boutique Exemple",
+            "line2": "1 place des Essais",
+            "countryCode": "FR",
+            "city": "Lyon",
+            "zipCode": "69001"
+          }
+        },
+        "addressee": {
+          "address": {
+            "lastName": "Exemple",
+            "firstName": "Camille",
+            "line2": "12 rue des Exemples",
+            "countryCode": "FR",
+            "city": "Paris",
+            "zipCode": "75007"
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "multipart/mixed; boundary=\"uuid:Essai-1\"; type=\"application/json\""
+    },
+    "text": "--uuid:Essai-1\r\nContent-Type: application/json;charset=UTF-8\r\nContent-Transfer-Encoding: binary\r\nContent-ID: <jsonInfos>\r\n\r\n{\"messages\": [{\"id\": \"0\", \"type\": \"INFOS\", \"messageContent\": \"La requête a été traitée avec succès\", \"replacementValues\": []}], \"parcelNumber\": \"6A999999999\"}\r\n--uuid:Essai-1\r\nContent-Type: application/octet-stream\r\nContent-Transfer-Encoding: binary\r\nContent-ID: <label>\r\n\r\n%PDF-DEMO\r\n--uuid:Essai-1--"
+  },
+  "output": {
+    "parcel_number": "6A999999999",
+    "documents": {
+      "label": {
+        "size": 9,
+        "content_type": "application/octet-stream",
+        "content_base64": "JVBERi1ERU1P"
+      }
+    },
+    "warnings": [],
+    "partner_parcel_number": null
+  },
+  "config": {
+    "environment": "sandbox"
+  }
+}

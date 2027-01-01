@@ -1,0 +1,1009 @@
+{
+  "operations": [
+    {
+      "id": "conversation_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des conversations",
+        "en": "Search Conversations"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "identity_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "audience_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_message_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_message_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_message_at_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "last_message_at_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "call_completed_at_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "call_completed_at_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "lead_replied": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unsubscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "favourite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "read": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "perseverance": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PERSEVERED",
+                    "TO_PERSEVERE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "search_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lastMessageAt",
+                    "callCompletedAt",
+                    "snoozeUntil"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    -1
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "search"
+        ],
+        "query": {
+          "q": "input.q",
+          "identityIds": "input.identity_ids",
+          "leadIds": "input.lead_ids",
+          "audienceIds": "input.audience_ids",
+          "campaignIds": "input.campaign_ids",
+          "status": "input.status",
+          "lastMessageStatus": "input.last_message_status",
+          "lastMessageType": "input.last_message_type",
+          "lastMessageAtFrom": "input.last_message_at_from",
+          "lastMessageAtTo": "input.last_message_at_to",
+          "callCompletedAtFrom": "input.call_completed_at_from",
+          "callCompletedAtTo": "input.call_completed_at_to",
+          "leadReplied": "input.lead_replied",
+          "unsubscribed": "input.unsubscribed",
+          "favourite": "input.favourite",
+          "read": "input.read",
+          "perseverance": "input.perseverance",
+          "limit": "input.limit",
+          "searchAfter": "input.search_after",
+          "sortField": "input.sort_field",
+          "sortDirection": "input.sort_direction"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "searchAfter",
+        "next": "/nextToken",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "search"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conversation_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages récents d'une conversation",
+        "en": "Get Conversation Messages"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "input.conversation_id",
+          "messages"
+        ],
+        "query": {
+          "page": "input.page"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conversation_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver une conversation",
+        "en": "Archive conversation"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "identity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "conversations",
+          "archive"
+        ],
+        "body": {
+          "json": {
+            "conversationId": "input.conversation_id",
+            "leadId": "input.lead_id",
+            "email": "input.email",
+            "linkedinUrl": "input.linkedin_url",
+            "identityId": "input.identity_id",
+            "campaignId": "input.campaign_id",
+            "campaignName": "input.campaign_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conversation_note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la note d'une conversation",
+        "en": "Edit Inbox Conversation Note"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "identity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1500
+                }
+              }
+            ],
+            "required": true
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "replace",
+                    "append"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "conversations",
+          "note"
+        ],
+        "body": {
+          "json": {
+            "conversationId": "input.conversation_id",
+            "leadId": "input.lead_id",
+            "email": "input.email",
+            "linkedinUrl": "input.linkedin_url",
+            "identityId": "input.identity_id",
+            "campaignId": "input.campaign_id",
+            "campaignName": "input.campaign_name",
+            "note": "input.note",
+            "mode": "input.mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conversation_snooze",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre une conversation en attente",
+        "en": "Snooze conversation"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "identity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "snooze_until": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "conversations",
+          "snooze"
+        ],
+        "body": {
+          "json": {
+            "conversationId": "input.conversation_id",
+            "leadId": "input.lead_id",
+            "email": "input.email",
+            "linkedinUrl": "input.linkedin_url",
+            "identityId": "input.identity_id",
+            "campaignId": "input.campaign_id",
+            "campaignName": "input.campaign_name",
+            "snoozeUntil": "input.snooze_until"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conversation_unarchive",
+      "effect": "write",
+      "labels": {
+        "fr": "Désarchiver une conversation",
+        "en": "Unarchive conversation"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "identity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "conversations",
+          "unarchive"
+        ],
+        "body": {
+          "json": {
+            "conversationId": "input.conversation_id",
+            "leadId": "input.lead_id",
+            "email": "input.email",
+            "linkedinUrl": "input.linkedin_url",
+            "identityId": "input.identity_id",
+            "campaignId": "input.campaign_id",
+            "campaignName": "input.campaign_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conversation_unsnooze",
+      "effect": "write",
+      "labels": {
+        "fr": "Reprendre une conversation mise en attente",
+        "en": "Unsnooze conversation"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "identity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "inbox",
+          "conversations",
+          "unsnooze"
+        ],
+        "body": {
+          "json": {
+            "conversationId": "input.conversation_id",
+            "leadId": "input.lead_id",
+            "email": "input.email",
+            "linkedinUrl": "input.linkedin_url",
+            "identityId": "input.identity_id",
+            "campaignId": "input.campaign_id",
+            "campaignName": "input.campaign_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conversation_changes",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réponses des contacts",
+        "en": "List new lead replies"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,15}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 20
+    }
+  ]
+}

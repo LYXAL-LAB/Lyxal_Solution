@@ -1,0 +1,107 @@
+{
+  "operations": [
+    {
+      "id": "document_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un document de commande",
+        "en": "Get Invoice/Delivery Document"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3.0",
+          "document",
+          "input.doc_id"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "feed_document_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les documents d'un flux",
+        "en": "Zalando fulfillment Solution stock reports"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "doc_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3.0",
+          "document",
+          "input.feed_id",
+          "input.doc_type",
+          "list"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

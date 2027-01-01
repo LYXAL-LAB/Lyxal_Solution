@@ -1,0 +1,101 @@
+{
+  "id": "lengow",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.lengow.name",
+    "description": "connect.lengow.description"
+  },
+  "categories": [
+    "ecommerce"
+  ],
+  "stability": "beta",
+  "documentation": "https://api.lengow.io/docs/",
+  "hosts": {
+    "exact": [
+      "api.lengow.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.lengow.io",
+  "auth": [
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "token_template": "{token}",
+      "parts": [
+        "access_token",
+        "secret"
+      ],
+      "login": {
+        "url": "https://api.lengow.io/access/get_token",
+        "body": {
+          "form": {
+            "access_token": "secret.access_token",
+            "secret": "secret.secret"
+          }
+        },
+        "token": "/token",
+        "ttl_seconds": 3300
+      }
+    }
+  ],
+  "test": {
+    "operation": "session_get"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte et limites",
+        "en": "Account and limits"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "marketplaces",
+      "labels": {
+        "fr": "Places de marché",
+        "en": "Marketplaces"
+      }
+    },
+    {
+      "id": "catalogues",
+      "labels": {
+        "fr": "Catalogues et produits",
+        "en": "Catalogues and products"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents",
+        "en": "Documents"
+      }
+    },
+    {
+      "id": "logistics",
+      "labels": {
+        "fr": "Logistique Zalando",
+        "en": "Zalando logistics"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "orders_polled",
+      "kind": "polling",
+      "operation": "order_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.lengow.orders_polled"
+      }
+    }
+  ]
+}

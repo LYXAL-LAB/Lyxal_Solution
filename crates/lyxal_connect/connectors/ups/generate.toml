@@ -1,0 +1,187 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur ups (lot P11 ; plan §17.59).
+# UPS : étiquettes, tarifs, délais, suivi, enlèvements, documents douaniers, points de retrait,
+# contrôle d'adresse, interception d'un colis, marchandises dangereuses.
+#
+# Descriptions OpenAPI du dépôt public UPS-API/api-documentation (une par API), sous licence MIT,
+# réunies en une seule : version courante de chaque API écrite dans son chemin, longueurs maximales
+# tirées des descriptions des champs.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/ups --spec <fichier>
+
+[connector]
+id = "ups"
+version = "0.1.0"
+stability = "beta"
+categories = ["logistics"]
+documentation = "https://developer.ups.com/api/reference"
+base_url = "https://{environment.api}/api"
+
+[source]
+path = "../../specs/ups/openapi.json.gz"
+url = "https://github.com/UPS-API/api-documentation (lue le 2026-12-31 ; treize descriptions réunies, recopiées compressées, sans carte bancaire ni jeton de remise protégée dans les entrées)"
+license = "MIT, recopiée avec le texte de la licence dans crates/lyxal_connect/specs/ups/LICENSE"
+
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://{environment.api}/security/v1/oauth/token", client_auth = "client_secret_basic" },
+]
+
+[cases]
+auth = "oauth2_client_credentials"
+
+[errors]
+style = "json_pointer"
+code = "/response/errors/0/code"
+
+[inputs]
+headers_fixed = ["transactionSrc", "platformType", "inquiryType"]
+# Contenu d'un document douanier, en Base64
+base64_content = ["UserCreatedFormFile"]
+
+# Appels en POST qui ne font que lire. Quantum View reste une écriture : les événements lus y sont
+# marqués comme lus.
+[effects]
+"POST /rating/v2409/{requestoption}" = "read"
+"POST /shipments/v1/transittimes" = "read"
+"POST /landedcost/v1/quotes" = "read"
+"POST /addressvalidation/v2/{requestoption}" = "read"
+"POST /locations/v3/search/availabilities/{reqOption}" = "read"
+"POST /shipments/v2409/pickup/{pickuptype}" = "read"
+"POST /pickup/v2409/servicecenterlocations" = "read"
+"POST /labels/v1/recovery" = "read"
+"POST /deliveryintercept/v2/charges/{tracking_number}" = "read"
+"POST /dangerousgoods/v2409/chemicalreferencedata" = "read"
+"POST /dangerousgoods/v3/acceptanceauditprecheck" = "read"
+
+# Écritures qui engagent une dépense ou changent une livraison en cours
+[writes]
+sensitive = ["shipment_create", "pickup_create", "intercept_redirect", "intercept_return", "intercept_reschedule", "intercept_will_call", "intercept_cancel"]
+
+[secrets.exceptions]
+"addrToken" = "rang de l'adresse dans le carnet UPS (« 2 » dans l'exemple) : un identifiant, pas un secret"
+
+# Colis d'un envoi : liste rangée sous l'envoi, page demandée par l'appelant (offset, count)
+[pagination.operations]
+shipment_packages_tracking_get = { style = "none" }
+
+[services.map]
+"Shipping" = "shipments"
+"Rating" = "rates"
+"TimeInTransit" = "rates"
+"LandedCost" = "rates"
+"Tracking" = "tracking"
+"QuantumView" = "tracking"
+"Pickup" = "pickups"
+"Paperless" = "documents"
+"Locator" = "locations"
+"AddressValidation" = "locations"
+"DeliveryIntercept" = "intercepts"
+"DangerousGoods" = "dangerous_goods"
+"PreNotification" = "dangerous_goods"
+
+[services.labels.shipments]
+fr = "Expéditions et étiquettes"
+en = "Shipments and labels"
+
+[services.labels.rates]
+fr = "Tarifs, délais et droits de douane"
+en = "Rates, transit times and duties"
+
+[services.labels.tracking]
+fr = "Suivi"
+en = "Tracking"
+
+[services.labels.pickups]
+fr = "Enlèvements"
+en = "Pickups"
+
+[services.labels.documents]
+fr = "Documents douaniers"
+en = "Customs documents"
+
+[services.labels.locations]
+fr = "Points de retrait et adresses"
+en = "Access points and addresses"
+
+[services.labels.intercepts]
+fr = "Interception d'un colis"
+en = "Delivery intercept"
+
+[services.labels.dangerous_goods]
+fr = "Marchandises dangereuses"
+en = "Dangerous goods"
+
+[labels_fr]
+address_validate = "Contrôler une adresse"
+chemical_reference_get = "Lire les données d'une matière dangereuse"
+dangerous_goods_precheck = "Vérifier l'acceptation d'une marchandise dangereuse"
+dangerous_goods_prenotify = "Prévenir UPS d'un envoi de marchandises dangereuses"
+document_attach = "Joindre un document douanier à un envoi"
+document_delete = "Supprimer un document douanier"
+document_upload = "Déposer un document douanier"
+intercept_cancel = "Annuler une interception"
+intercept_charges_get = "Calculer le coût d'une interception"
+intercept_eligibility_get = "Lire les interceptions possibles d'un colis"
+intercept_redirect = "Livrer un colis à une autre adresse"
+intercept_reschedule = "Reporter la livraison d'un colis"
+intercept_return = "Faire revenir un colis à l'expéditeur"
+intercept_will_call = "Garder un colis en agence"
+label_recover = "Récupérer une étiquette"
+landed_cost_quote = "Estimer les droits et taxes d'un envoi"
+location_search = "Chercher un point de retrait ou de dépôt"
+pickup_cancel = "Annuler un enlèvement"
+pickup_create = "Commander un enlèvement"
+pickup_rate_get = "Calculer le tarif d'un enlèvement"
+pickup_status_get = "Lire les enlèvements en attente"
+political_division_list = "Lister les régions d'un pays"
+quantum_view_events_read = "Lire les événements Quantum View non lus"
+rate_get = "Calculer les tarifs d'un envoi"
+service_center_search = "Chercher une agence de dépôt"
+shipment_create = "Créer un envoi et ses étiquettes"
+shipment_packages_tracking_get = "Suivre chaque colis d'un envoi"
+shipment_void = "Annuler un envoi"
+tracking_by_reference_get = "Suivre un envoi par sa référence"
+tracking_get = "Suivre un colis"
+transit_time_get = "Calculer les délais de livraison"
+
+[cases.input.intercept_cancel]
+special_instructions = "Laisser au gardien"
+
+[cases.input.intercept_reschedule]
+special_instructions = "Laisser au gardien"
+
+[cases.replace]
+"aups@ups.com" = "contact@exemple.test"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /paperlessdocuments/v2/DocumentId/ShipperNumber" = "document_delete"
+"DELETE /shipments/v2409/pickup/{CancelBy}" = "pickup_cancel"
+"DELETE /shipments/v2409/void/cancel/{shipmentidentificationnumber}" = "shipment_void"
+"GET /deliveryintercept/v2/eligibility/intercept/{tracking_number}" = "intercept_eligibility_get"
+"GET /pickup/v2409/countries/{countrycode}" = "political_division_list"
+"GET /shipments/v2409/pickup/{pickuptype}" = "pickup_status_get"
+"GET /track/v1/details/{inquiryNumber}" = "tracking_get"
+"GET /track/v1/reference/details/{referenceNumber}" = "tracking_by_reference_get"
+"GET /track/v1/shipment/details/{inquiryNumber}" = "shipment_packages_tracking_get"
+"POST /addressvalidation/v2/{requestoption}" = "address_validate"
+"POST /dangerousgoods/v2/prenotification" = "dangerous_goods_prenotify"
+"POST /dangerousgoods/v2409/chemicalreferencedata" = "chemical_reference_get"
+"POST /dangerousgoods/v3/acceptanceauditprecheck" = "dangerous_goods_precheck"
+"POST /deliveryintercept/v2/cancel/{tracking_number}" = "intercept_cancel"
+"POST /deliveryintercept/v2/charges/{tracking_number}" = "intercept_charges_get"
+"POST /deliveryintercept/v2/redirect/address/{tracking_number}" = "intercept_redirect"
+"POST /deliveryintercept/v2/reschedule/{tracking_number}" = "intercept_reschedule"
+"POST /deliveryintercept/v2/return/{tracking_number}" = "intercept_return"
+"POST /deliveryintercept/v2/willcall/{tracking_number}" = "intercept_will_call"
+"POST /labels/v1/recovery" = "label_recover"
+"POST /landedcost/v1/quotes" = "landed_cost_quote"
+"POST /locations/v3/search/availabilities/{reqOption}" = "location_search"
+"POST /paperlessdocuments/v2/image" = "document_attach"
+"POST /paperlessdocuments/v2/upload" = "document_upload"
+"POST /pickup/v2409/servicecenterlocations" = "service_center_search"
+"POST /pickupcreation/v2409/pickup" = "pickup_create"
+"POST /quantumview/v3/events" = "quantum_view_events_read"
+"POST /rating/v2409/{requestoption}" = "rate_get"
+"POST /shipments/v1/transittimes" = "transit_time_get"
+"POST /shipments/v2409/pickup/{pickuptype}" = "pickup_rate_get"
+"POST /shipments/v2409/ship" = "shipment_create"

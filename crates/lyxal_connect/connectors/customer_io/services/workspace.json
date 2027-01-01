@@ -1,0 +1,1088 @@
+{
+  "operations": [
+    {
+      "id": "audit_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister le journal de l'espace de travail",
+        "en": "List workspace audit logs"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "service_account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ip_addr": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "updated",
+                    "deleted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "attribute_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "campaign_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "triggered_broadcast",
+                    "exclude_triggered_broadcast"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "audit_logs"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "sort_order": "input.sort_order",
+          "cursor": "input.cursor",
+          "start_time": "input.start_time",
+          "end_time": "input.end_time",
+          "user_id": "input.user_id",
+          "service_account_id": "input.service_account_id",
+          "ip_addr": "input.ip_addr",
+          "object_type": "input.object_type",
+          "object_id": "input.object_id",
+          "action": "input.action",
+          "attribute_name": "input.attribute_name",
+          "campaign_id": "input.campaign_id",
+          "campaign_type": "input.campaign_type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "audit_log_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entrée du journal",
+        "en": "Get a workspace audit log entry"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "audit_logs",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "data_index_attribute_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Décrire des attributs dans l'index des données",
+        "en": "Add or update attributes"
+      },
+      "input": {
+        "fields": {
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ]
+                            },
+                            "privacy_level": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "data_index",
+          "attributes"
+        ],
+        "body": {
+          "json": {
+            "attributes": "input.attributes"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "data_index_event_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Décrire des événements dans l'index des données",
+        "en": "Add or update events"
+      },
+      "input": {
+        "fields": {
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "data_index",
+          "events"
+        ],
+        "body": {
+          "json": {
+            "events": "input.events"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "export_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les exports",
+        "en": "List exports"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "exports"
+        ]
+      },
+      "output": {
+        "pointer": "/exports",
+        "key": "exports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "export_person_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander un export de personnes",
+        "en": "Export customer data"
+      },
+      "input": {
+        "fields": {
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "exports",
+          "customers"
+        ],
+        "body": {
+          "json": {
+            "filters": "input.filters",
+            "attributes": "input.attributes"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "export_delivery_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander un export d'envois",
+        "en": "Export information about deliveries"
+      },
+      "input": {
+        "fields": {
+          "newsletter_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "metric": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "attempted",
+                    "sent",
+                    "delivered",
+                    "opened",
+                    "clicked",
+                    "converted",
+                    "bounced",
+                    "spammed",
+                    "unsubscribed",
+                    "dropped",
+                    "failed",
+                    "undeliverable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "drafts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "transactional_message_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "exports",
+          "deliveries"
+        ],
+        "body": {
+          "json": {
+            "newsletter_id": "input.newsletter_id",
+            "start": "input.start",
+            "end": "input.end",
+            "attributes": "input.attributes",
+            "metric": "input.metric",
+            "drafts": "input.drafts",
+            "template_id": "input.template_id",
+            "campaign_id": "input.campaign_id",
+            "transactional_message_id": "input.transactional_message_id",
+            "action_id": "input.action_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "export_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un export",
+        "en": "Get an export"
+      },
+      "input": {
+        "fields": {
+          "export_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "exports",
+          "input.export_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "import_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un import",
+        "en": "Retrieve a bulk import"
+      },
+      "input": {
+        "fields": {
+          "import_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "imports",
+          "input.import_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "error_download_url",
+          "warning_download_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "ip_address_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses IP du service",
+        "en": "List IP addresses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "info",
+          "ip_addresses"
+        ],
+        "auth": "none"
+      },
+      "output": {
+        "pointer": "/ip_addresses",
+        "key": "ip_addresses"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "sender_identity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les expéditeurs",
+        "en": "List sender identities"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "sender_identities"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit",
+          "sort": "input.sort",
+          "hidden": "input.hidden"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/sender_identities"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sender_identities",
+        "key": "sender_identities"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "sender_identity_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un expéditeur",
+        "en": "Get a sender"
+      },
+      "input": {
+        "fields": {
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "sender_identities",
+          "input.sender_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "sender_identity_usage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire où sert un expéditeur",
+        "en": "Get sender usage data"
+      },
+      "input": {
+        "fields": {
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "sender_identities",
+          "input.sender_id",
+          "used_by"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "snippet_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les extraits de texte",
+        "en": "List snippets"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "snippets"
+        ]
+      },
+      "output": {
+        "pointer": "/snippets",
+        "key": "snippets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "snippet_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un extrait de texte",
+        "en": "Create a snippet"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "snippets"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "snippet_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer un extrait de texte",
+        "en": "Update snippets"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "snippets"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "snippet_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un extrait de texte",
+        "en": "Delete a snippet"
+      },
+      "input": {
+        "fields": {
+          "snippet_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "snippets",
+          "input.snippet_name"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "workspace_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les espaces de travail",
+        "en": "List workspaces"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "workspaces"
+        ]
+      },
+      "output": {
+        "pointer": "/workspaces",
+        "key": "workspaces"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "operations": [
+    {
+      "id": "segment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les segments",
+        "en": "List segments"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "segments"
+        ]
+      },
+      "output": {
+        "pointer": "/segments",
+        "key": "segments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "segment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un segment manuel",
+        "en": "Create a manual segment"
+      },
+      "input": {
+        "fields": {
+          "segment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "segments"
+        ],
+        "body": {
+          "json": {
+            "segment": "input.segment"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "segment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un segment",
+        "en": "Get a segment"
+      },
+      "input": {
+        "fields": {
+          "segment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "segments",
+          "input.segment_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "segment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un segment manuel",
+        "en": "Delete a segment"
+      },
+      "input": {
+        "fields": {
+          "segment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "segments",
+          "input.segment_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "segment_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les personnes d'un segment",
+        "en": "Get a segment customer count"
+      },
+      "input": {
+        "fields": {
+          "segment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "segments",
+          "input.segment_id",
+          "customer_count"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "segment_person_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes d'un segment",
+        "en": "List customers in a segment"
+      },
+      "input": {
+        "fields": {
+          "segment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 30000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "segments",
+          "input.segment_id",
+          "membership"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/identifiers"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "segment_usage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire où sert un segment",
+        "en": "Get a segment's dependencies"
+      },
+      "input": {
+        "fields": {
+          "segment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "segments",
+          "input.segment_id",
+          "used_by"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

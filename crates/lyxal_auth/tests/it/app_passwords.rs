@@ -5,7 +5,7 @@
 //! propre à chaque protocole), renouvellement après retrait d'un droit, révocation effective sur
 //! la même connexion et mémoire oubliée.
 
-use lyxal_auth::models::{ClientInfo, SessionCaller};
+use lyxal_auth::models::{AppPasswordPermittedParams, ClientInfo, SessionCaller};
 use lyxal_auth::{
     AccessConfig, AccessService, AppPasswordAttempt, AppPasswordRequest, AppPasswordTarget,
     AppProtocol, AuthStore, SigningKeyService,
@@ -188,6 +188,26 @@ async fn app_password_opens_a_limited_session_until_revocation() {
     assert!(allowed(&connection, "mail.mailbox.access").await);
     assert!(!allowed(&connection, "mail.admin").await);
     assert!(!allowed(&connection, "auth.self.manage").await);
+
+    // Contrôle par lots de l'hôte : ce qui n'est pas permis est tu
+    let ask = |permission: &str| {
+        store.app_password_permitted(AppPasswordPermittedParams {
+            app_passwords: vec![
+                login.app_password.clone(),
+                RecordId::new("auth_app_password", "inconnu"),
+            ],
+            sessions: vec![login.session.session.clone(), caller.session.clone()],
+            permission: permission.to_string(),
+            protocol: AppProtocol::Imap.as_str().to_string(),
+        })
+    };
+    let permitted = ask("mail.mailbox.access").await.expect("contrôle");
+    assert_eq!(permitted.app_passwords.len(), 1);
+    assert_eq!(permitted.app_passwords[0].app_password, login.app_password);
+    assert!(permitted.app_passwords[0].expires_at.is_none());
+    assert_eq!(permitted.sessions, vec![login.session.session.clone()]);
+    let refused = ask("calendar.access").await.expect("contrôle");
+    assert!(refused.app_passwords.is_empty() && refused.sessions.is_empty());
 
     // Mémoire courte : seconde vérification sans passage par la base (journal inchangé)
     let again = access

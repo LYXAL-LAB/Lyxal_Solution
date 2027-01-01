@@ -82,3 +82,16 @@
         AND !string::contains(<string> $refused(404), "phrase")
         AND fn::connect_op_beds24_v0_booking_changes_start({ input: { cursor: "2026-01-01T10:00:00" } }) = "2026-01-01T09:50:00";
 };
+
+-- test: booking_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_beds24_v0_booking_changes_response({
+        response: { status: 200, headers: {}, body: { success: true, type: "booking", count: 1, pages: { nextPageExists: false }, data: [{ id: 7000001, propertyId: 1001, roomId: 2001, unitId: 1, masterId: NULL, status: "cancelled", subStatus: "cancelledByGuest", channel: "airbnb", arrival: "2026-02-01", departure: "2026-02-03", bookingTime: "2026-01-01T09:00:00", modifiedTime: $date, cancelTime: "2026-01-02T16:00:00", firstName: "Camille" }] } },
+        input: { cursor: "2026-01-01T00:10:00" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-02T16:00:00")).ok
+        AND ($read("2026-13-02T16:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-02T16:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-02T16:00:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

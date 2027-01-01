@@ -239,6 +239,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
 } COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif et la lecture rejection facultative du membre rendu d'une union ({ pointer : résultat de la mutation, success : noms des types de succès } ; __typename hors des succès : refus, CONNECT_REMOTE_REJECTED avec le nom du type, jamais le libellé du rejet), json_pointer avec le pointeur code, github, meta (Graph API de Meta : error.code), hubspot (category), success_code avec le pointeur code et la valeur de réussite success (code rendu dans une réponse 2xx : toute autre valeur est un refus, CONNECT_REMOTE_REJECTED avec ce code de 128 caractères au plus, jamais le libellé) ; pointeur partial de tout style (liste non vide d'éléments refusés dans une réponse 2xx : refus, CONNECT_REMOTE_REJECTED avec leur nombre refused_items et la raison du premier, jamais leur contenu)) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors, userErrors ni type de rejet pour graphql_errors ; code égal à success ou absent pour success_code), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés (Meta : code 190), portée manquante (Meta : codes 10 et 200 à 299 ; HubSpot : MISSING_SCOPES ; GraphQL : ACCESS_DENIED de Shopify), débit de Meta (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056) et de HubSpot (RATE_LIMITS), paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param, refused_items }) }";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_declared_advances (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_declared_advances($cursor: any, $reached: any) -> bool {
+    LET $whole = |$v: any| fn::validation_regex($v, "^[0-9]{1,18}$").valid;
+    IF !type::is_string($cursor) OR !$whole($cursor) { RETURN false; };
+    LET $floor = IF type::is_string($reached) AND $whole($reached) { <int> $reached } ELSE { 0 };
+    RETURN <int> $cursor > $floor;
+} COMMENT "Interne (opérations déclarées) : vrai si le curseur lu ($cursor, texte) est un entier plus grand que celui de la page demandée ($reached, texte ; zéro s'il est absent ou n'est pas un entier positif)";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_declared_next (interne)
 -- ----------------------------------------------------------------------------
 
@@ -257,6 +268,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
         -- Curseur d'un en-tête (next_header) : déjà contrôlé par fn::connect_declared_response
         LET $cursor = IF $pagination.next_header IS NOT NONE { $p.response.headers[$pagination.next_header] } ELSE { fn::connect_declared_text(fn::connect_declared_pointer($body, $pagination.next)) };
         IF !type::is_string($cursor) OR string::len($cursor) = 0 { RETURN NONE; };
+        -- Borne entière qui n'avance pas (zéro compris) : aucune suite (increasing)
+        IF $pagination.increasing = true AND !fn::connect_declared_advances($cursor, $pagination.reached) { RETURN NONE; };
         LET $key = IF $style IN ["body_cursor", "graphql_cursor"] { $pagination.field } ELSE IF $style = "continue_operation" { "cursor" } ELSE { $pagination.param };
         RETURN object::from_entries([[$key, $cursor]]);
     };
@@ -301,7 +314,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
         RETURN object::from_entries([[$pagination.param, $next]]);
     };
     RETURN NONE;
-} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token ; next_header de cursor_param : lu dans cet en-tête de la réponse), { <field> : curseur } (body_cursor, graphql_cursor : variable), { cursor } (continue_operation), stop_on_empty (cursor_param, page_token, next_url) : aucune suite après une page sans élément ; { url } (next_url, link_header : adresse complète, ou chemin absolu « /… » que Rust rend complet sur l'adresse de base ; un texte au pointeur de next_url qui n'est ni l'un ni l'autre n'annonce aucune suite ; jamais l'adresse de la page lue), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement, ou toute page non vide sans size (service qui rend moins que demandé) ; avec le pointeur total : tant que les éléments lus, décalage plus éléments ou rang de la page fois sa taille, restent sous le total) ; NONE sur la dernière page (has_more faux, valeur absente ou vide, total atteint ou illisible)";
+} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token ; next_header de cursor_param : lu dans cet en-tête de la réponse), { <field> : curseur } (body_cursor, graphql_cursor : variable), { cursor } (continue_operation), stop_on_empty (cursor_param, page_token, next_url) : aucune suite après une page sans élément, increasing (cursor_param) : aucune suite si le curseur entier ne dépasse pas celui de la page demandée ($pagination.reached) ; { url } (next_url, link_header : adresse complète, ou chemin absolu « /… » que Rust rend complet sur l'adresse de base ; un texte au pointeur de next_url qui n'est ni l'un ni l'autre n'annonce aucune suite ; jamais l'adresse de la page lue), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement, ou toute page non vide sans size (service qui rend moins que demandé) ; avec le pointeur total : tant que les éléments lus, décalage plus éléments ou rang de la page fois sa taille, restent sous le total) ; NONE sur la dernière page (has_more faux, valeur absente ou vide, total atteint ou illisible)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_beyond (interne)
@@ -399,6 +412,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
     LET $language = $p.language ?? "fr";
     LET $failure = fn::connect_declared_failure($op.errors ?? { style: "http_status" }, $p.response);
     IF $failure IS NOT NONE { RETURN fn::error_result($failure.code, $language, $failure.details); };
+    -- Plusieurs parties attendues : un document JSON seul n'est lu que pour son refus
+    IF $op.output.format = "multipart" AND $p.response.status != 204 AND !string::starts_with(string::lowercase($p.response.headers["content-type"] ?? ""), "multipart/") {
+        RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status });
+    };
     LET $pointer = $op.output.pointer ?? "";
     LET $found = fn::connect_declared_pointer($p.response.body, $pointer);
     -- Liste vide que le service omet de sa réponse (empty : forme JSON de protobuf, Google)
@@ -422,6 +439,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
     IF $given IS NOT NONE AND $given != "" AND (!fn::validation_regex($given, "^[\\x21-\\x7E]{1,2048}$").valid OR $given = $p.page[$pagination.param]) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status });
     };
+    -- Curseur qui doit avancer (increasing) : comparé à celui de la page demandée, ou à l'entrée de l'appelant sur
+    -- la première ; une page qui porte des éléments sans avancer est incomplète, une page vide finit la liste
+    LET $reached = IF $pagination.increasing = true { fn::connect_declared_text($p.page[$pagination.param] ?? fn::connect_declared_bind($op.http.query[$pagination.param], $p)) } ELSE { NONE };
+    LET $pagination = IF $pagination.increasing = true { object::extend($pagination, { reached: $reached }) } ELSE { $pagination };
+    IF $pagination.increasing = true {
+        LET $bound = fn::connect_declared_text(fn::connect_declared_pointer($p.response.body, $pagination.next));
+        LET $listed = IF $pagination.items IS NONE { $data } ELSE { fn::connect_declared_pointer($p.response.body, $pagination.items) };
+        IF $bound IS NOT NONE AND $bound != "" AND type::is_array($listed) AND array::len($listed) > 0 AND !fn::connect_declared_advances($bound, $reached) {
+            RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status });
+        };
+    };
     LET $next = fn::connect_declared_next($pagination, $p, $data);
     -- Curseur du corps égal à celui de la page lue : la suite n'avancerait plus. Page vide : fin de la liste (le
     -- curseur désigne le dernier élément déjà rendu) ; page qui porte des éléments : erreur, la liste est incomplète
@@ -433,4 +461,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
         RETURN fn::result_ok({ output: $output, truncated: true });
     };
     RETURN fn::result_ok(IF $next IS NONE { { output: $output } } ELSE { { output: $output, next: $next } });
-} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : lit la réponse d'une opération déclarée ($op : errors, output, pagination) avec les paramètres ($p : response, input, page, language) : échec selon le style d'erreur (code de la liste fermée), sinon fn::result_ok({ output (valeur au pointeur, sous la clé déclarée ; corps entier par défaut ; pointeur sans valeur : liste vide si output.empty la déclare et que le corps est un objet, sinon CONNECT_RESPONSE_INVALID ; à côté de la clé, champs de output.keep lus dans le corps et en-têtes de output.headers, omis quand ils manquent), next (page suivante déclarée ; curseur d'un en-tête next_header mal formé ou égal à celui de la page lue : CONNECT_RESPONSE_INVALID ; curseur du corps de cursor_param ou page_token égal à celui de la page lue : même erreur, ou fin de la liste si la page est vide), truncated (vrai : la suite dépasserait le rang max_rank que le service refuse, liste incomplète) }). Les propriétés de output.redact sont déjà retirées de la réponse par Rust, avant tout appel";
+} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : lit la réponse d'une opération déclarée ($op : errors, output, pagination) avec les paramètres ($p : response, input, page, language) : échec selon le style d'erreur (code de la liste fermée), sinon fn::result_ok({ output (valeur au pointeur, sous la clé déclarée ; corps entier par défaut ; pointeur sans valeur : liste vide si output.empty la déclare et que le corps est un objet, sinon CONNECT_RESPONSE_INVALID ; à côté de la clé, champs de output.keep lus dans le corps et en-têtes de output.headers, omis quand ils manquent), next (page suivante déclarée ; curseur d'un en-tête next_header mal formé ou égal à celui de la page lue : CONNECT_RESPONSE_INVALID ; curseur du corps de cursor_param ou page_token égal à celui de la page lue : même erreur, ou fin de la liste si la page est vide ; de même pour un curseur increasing qui ne dépasse pas celui de la page demandée), truncated (vrai : la suite dépasserait le rang max_rank que le service refuse, liste incomplète) }). Les propriétés de output.redact sont déjà retirées de la réponse par Rust, avant tout appel";

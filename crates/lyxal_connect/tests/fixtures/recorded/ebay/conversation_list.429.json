@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {
+    "conversation_type": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/commerce/message/v1/conversation",
+    "query": {
+      "conversation_type": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "errorId": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

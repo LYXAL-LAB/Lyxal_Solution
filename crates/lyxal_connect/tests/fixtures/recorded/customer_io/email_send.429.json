@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "transactional_message_id": 44,
+    "subject": "Order receipt",
+    "from": "override-templated-address@example.com",
+    "identifiers": {
+      "email": "cool.person@example.com"
+    },
+    "message_data": {
+      "password_reset_token": "abcde-12345-fghij-d888",
+      "account_id": "123dj"
+    },
+    "disable_message_retention": false,
+    "send_to_unsubscribed": true,
+    "queue_draft": false,
+    "to": "cool.person@example.com",
+    "bcc": "bcc@example.com",
+    "attachments": {
+      "file1.csv": "base64encodedcontent",
+      "file2.pdf": "base64encodedcontent"
+    },
+    "headers": {
+      "X-Mailgun-Tag": "my-cool-tag"
+    },
+    "disable_css_preprocessing": true,
+    "tracked": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/send/email",
+    "query": {},
+    "body_json": {
+      "transactional_message_id": 44,
+      "subject": "Order receipt",
+      "from": "override-templated-address@example.com",
+      "identifiers": {
+        "email": "cool.person@example.com"
+      },
+      "message_data": {
+        "password_reset_token": "abcde-12345-fghij-d888",
+        "account_id": "123dj"
+      },
+      "disable_message_retention": false,
+      "send_to_unsubscribed": true,
+      "queue_draft": false,
+      "to": "cool.person@example.com",
+      "bcc": "bcc@example.com",
+      "attachments": {
+        "file1.csv": "base64encodedcontent",
+        "file2.pdf": "base64encodedcontent"
+      },
+      "headers": {
+        "X-Mailgun-Tag": "my-cool-tag"
+      },
+      "disable_css_preprocessing": true,
+      "tracked": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

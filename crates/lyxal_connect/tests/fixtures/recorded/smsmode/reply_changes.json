@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "cursor": "2026-12-30T09:00:00"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/sms/v1/messages",
+    "query": {
+      "page": "1",
+      "pageSize": "100",
+      "searchBy[direction]": "MO",
+      "sortBy[sentDate]": "ASC",
+      "startDate": "2026-12-30T08:00:00"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "startDate": "2026-12-30T08:00:00",
+      "endDate": "2026-12-31T08:00:00",
+      "page": 1,
+      "pageSize": 100,
+      "count": 1,
+      "totalCount": 1,
+      "items": [
+        {
+          "messageId": "67c15045-1067-4588-ba3c-737cc5051468",
+          "originMessageId": "15a7fb8f-795c-49b6-9dd4-3fef0d25711b",
+          "sentDate": "2026-12-30T10:00:00",
+          "channel": {
+            "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+            "name": "marketing_channel",
+            "type": "SMS",
+            "flow": "MARKETING"
+          },
+          "type": "SMS",
+          "direction": "MO",
+          "recipient": {
+            "to": "36034"
+          },
+          "from": "33600000003",
+          "body": {
+            "text": "Oui",
+            "encoding": "GSM7",
+            "messagePartCount": 1,
+            "length": 3
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "67c15045-1067-4588-ba3c-737cc5051468",
+        "type": "message.received",
+        "data": {
+          "message_id": "67c15045-1067-4588-ba3c-737cc5051468",
+          "origin_message_id": "15a7fb8f-795c-49b6-9dd4-3fef0d25711b",
+          "received_at": "2026-12-30T10:00:00",
+          "from": "33600000003",
+          "to": "36034",
+          "text": "Oui",
+          "channel_id": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+          "ref_client": null
+        }
+      }
+    ],
+    "cursor": "2026-12-30T10:00:00"
+  }
+}

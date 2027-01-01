@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "last_id": 123,
+    "state": 9,
+    "orderline": 456,
+    "last_modification_date": "1970-01-01-00-00",
+    "last_message_date": "1970-01-01-00-00",
+    "page": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ws/sav",
+    "query": {
+      "last_id": "123",
+      "state": "9",
+      "orderline": "456",
+      "last_modification_date": "1970-01-01-00-00",
+      "last_message_date": "1970-01-01-00-00",
+      "page": "2"
+    },
+    "headers": {
+      "authorization": "Basic jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 3,
+      "next": "https://backmarket.fr/ws/sav/?page=2",
+      "previous": "null",
+      "results": [
+        {
+          "id": 123,
+          "client": 456,
+          "merchant": 789,
+          "orderline": 321,
+          "date_creation": "1970-01-01T00:00:00+00:00",
+          "date_modification": "1970-01-01T00:00:00+00:00",
+          "date_last_message": "1970-01-01T00:00:00+00:00",
+          "date_closed": "1970-01-01T00:00:00+00:00",
+          "state": 9,
+          "lines": [
+            731,
+            1252,
+            57189
+          ],
+          "country_code": "fr-fr",
+          "backcare": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "sav": [
+      {
+        "id": 123,
+        "client": 456,
+        "merchant": 789,
+        "orderline": 321,
+        "date_creation": "1970-01-01T00:00:00+00:00",
+        "date_modification": "1970-01-01T00:00:00+00:00",
+        "date_last_message": "1970-01-01T00:00:00+00:00",
+        "date_closed": "1970-01-01T00:00:00+00:00",
+        "state": 9,
+        "lines": [
+          731,
+          1252,
+          57189
+        ],
+        "country_code": "fr-fr",
+        "backcare": true
+      }
+    ]
+  },
+  "next": {
+    "url": "https://backmarket.fr/ws/sav/?page=2"
+  }
+}

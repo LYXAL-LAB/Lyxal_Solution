@@ -1,0 +1,325 @@
+{
+  "operations": [
+    {
+      "id": "conversation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une conversation",
+        "en": "Create a new multichannel conversation"
+      },
+      "input": {
+        "fields": {
+          "contact_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".*(^\\+\\d+|@).*"
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sms",
+                    "rcs",
+                    "email"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "public",
+          "conversation",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "contact_identifier": "input.contact_identifier",
+            "channel": "input.channel"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conversation_agent_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Affecter un agent à une conversation",
+        "en": "Set conversation agent"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "agent_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "public",
+          "conversation",
+          "set-agent"
+        ],
+        "body": {
+          "json": {
+            "conversation_id": "input.conversation_id",
+            "agent_email": "input.agent_email"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conversation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations",
+        "en": "Retrieve the conversations list"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "public",
+          "conversations",
+          "list"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": ""
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "conversation_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages des conversations",
+        "en": "Retrieve the conversation messages list"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\+\\d+.*"
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "cid_[a-z0-9-]+.*"
+                }
+              }
+            ]
+          },
+          "facebook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "fid_[a-z0-9]+.*"
+                }
+              }
+            ]
+          },
+          "contact": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".*(^\\+\\d+|@|^cid_[a-z0-9-]+|^fid_[a-z0-9]+).*"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "public",
+          "conversations",
+          "messages",
+          "list"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "phone_number": "input.phone_number",
+          "email": "input.email",
+          "conversation_id": "input.conversation_id",
+          "facebook_id": "input.facebook_id",
+          "contact": "input.contact"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": ""
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

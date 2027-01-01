@@ -1085,6 +1085,13 @@
               }
             ]
           },
+          "should_include_vat_and_dates": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "search": {
             "pipeline": [
               {
@@ -1129,6 +1136,7 @@
         ],
         "query": {
           "fields": "input.fields",
+          "should_include_vat_and_dates": "input.should_include_vat_and_dates",
           "search": "input.search",
           "step_exclusion": "input.step_exclusion",
           "limit": "input.limit",

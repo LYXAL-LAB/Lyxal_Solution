@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "from": "+33612345678",
+    "start": "MTox"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/optouts",
+    "query": {
+      "from": "+33612345678",
+      "start": "MTox"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "optouts": [
+        {
+          "customer_id": "abc123",
+          "cio_id": "cio_03000001",
+          "optouts": [
+            {
+              "channel": "sms",
+              "from": "+33612345678"
+            },
+            {
+              "channel": "whatsapp",
+              "from": "+33612345679"
+            }
+          ]
+        }
+      ],
+      "next": "MTox"
+    }
+  },
+  "output": {
+    "optouts": [
+      {
+        "customer_id": "abc123",
+        "cio_id": "cio_03000001",
+        "optouts": [
+          {
+            "channel": "sms",
+            "from": "+33612345678"
+          },
+          {
+            "channel": "whatsapp",
+            "from": "+33612345679"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "start": "MTox"
+  }
+}

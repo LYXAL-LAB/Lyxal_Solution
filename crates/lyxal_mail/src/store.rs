@@ -73,6 +73,12 @@ use crate::models::{
     SubscriptionListParams, SubscriptionPage, SubscriptionSetParams, SubscriptionState,
 };
 use crate::models::{
+    PushClaim, PushClaimParams, PushPurged, PushRecordParams, PushRecorded, PushRevokeParams,
+    PushRevoked, PushSubscriptionCreateParams, PushSubscriptionCreated, PushSubscriptionListParams,
+    PushSubscriptionRefParams, PushSubscriptionRows, PushSubscriptionUpdateParams,
+    PushSubscriptionUpdated, PushSweepPage, PushSweepParams,
+};
+use crate::models::{
     QuarantineDeleteParams, QuarantineDeleted, QuarantineListParams, QuarantinePage,
     QuarantineReleaseParams, QuarantineReleased, QuarantineSummary, QuarantineSummaryParams,
 };
@@ -984,6 +990,64 @@ impl MailStore {
     /// `fn::mail_upload_purge` : fichiers téléversés échus retirés.
     pub async fn upload_purge(&self, params: MaintenanceParams) -> Call<UploadsPurged> {
         self.call_fn("mail_upload_purge", params).await
+    }
+
+    /// `fn::mail_push_subscription_list` : abonnements aux notifications d'une connexion.
+    pub async fn push_subscription_list(
+        &self,
+        params: PushSubscriptionListParams,
+    ) -> Call<PushSubscriptionRows> {
+        self.call_fn("mail_push_subscription_list", params).await
+    }
+
+    /// `fn::mail_push_subscription_create` : range un abonnement.
+    pub async fn push_subscription_create(
+        &self,
+        params: PushSubscriptionCreateParams,
+    ) -> Call<PushSubscriptionCreated> {
+        self.call_fn("mail_push_subscription_create", params).await
+    }
+
+    /// `fn::mail_push_subscription_update` : preuve, expiration et types.
+    pub async fn push_subscription_update(
+        &self,
+        params: PushSubscriptionUpdateParams,
+    ) -> Call<PushSubscriptionUpdated> {
+        self.call_fn("mail_push_subscription_update", params.into_params())
+            .await
+    }
+
+    /// `fn::mail_push_subscription_delete` : détruit un abonnement.
+    pub async fn push_subscription_delete(
+        &self,
+        params: PushSubscriptionRefParams,
+    ) -> Call<Deleted> {
+        self.call_fn("mail_push_subscription_delete", params).await
+    }
+
+    /// `fn::mail_push_sweep` : page d'abonnements et envois à faire.
+    pub async fn push_sweep(&self, params: PushSweepParams) -> Call<PushSweepPage> {
+        self.call_fn("mail_push_sweep", params).await
+    }
+
+    /// `fn::mail_push_claim` : réserve des envois.
+    pub async fn push_claim(&self, params: PushClaimParams) -> Call<PushClaim> {
+        self.call_fn("mail_push_claim", params).await
+    }
+
+    /// `fn::mail_push_record` : issue d'un envoi réservé.
+    pub async fn push_record(&self, params: PushRecordParams) -> Call<PushRecorded> {
+        self.call_fn("mail_push_record", params).await
+    }
+
+    /// `fn::mail_push_revoke` : abonnements d'un mot de passe d'application révoqué.
+    pub async fn push_revoke(&self, params: PushRevokeParams) -> Call<PushRevoked> {
+        self.call_fn("mail_push_revoke", params).await
+    }
+
+    /// `fn::mail_push_purge` : abonnements finis retirés.
+    pub async fn push_purge(&self, params: MaintenanceParams) -> Call<PushPurged> {
+        self.call_fn("mail_push_purge", params).await
     }
 
     /// `fn::mail_email_create` : inscrit un message dans un compte.

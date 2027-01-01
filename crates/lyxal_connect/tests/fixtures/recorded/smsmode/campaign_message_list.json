@@ -1,0 +1,225 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "campaign_id": "4c9f9589-1ffd-48da-82d2-65aa9e5f5f70",
+    "start_date": "2021-03-01T00:00:00",
+    "end_date": "2021-05-01T00:00:00",
+    "page": 1,
+    "page_size": 1,
+    "search_by_ref_client": "MyRefClient",
+    "search_by_to": "33610203040",
+    "search_by_origin_message_id": "da0e501d-4449-40b1-b1f9-3cd1e94031bd",
+    "sort_by_sent_date": "DESC",
+    "sort_by_ref_client": "DESC"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/sms/v1/campaigns/4c9f9589-1ffd-48da-82d2-65aa9e5f5f70/messages",
+    "query": {
+      "startDate": "2021-03-01T00:00:00",
+      "endDate": "2021-05-01T00:00:00",
+      "page": "1",
+      "pageSize": "1",
+      "searchBy[refClient]": "MyRefClient",
+      "searchBy[to]": "33610203040",
+      "searchBy[originMessageId]": "da0e501d-4449-40b1-b1f9-3cd1e94031bd",
+      "sortBy[sentDate]": "DESC",
+      "sortBy[refClient]": "DESC"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "startDate": "2021-01-01T12:00:00",
+      "endDate": "2021-01-10T12:00:00",
+      "page": 1,
+      "pageSize": 10,
+      "count": 2,
+      "totalCount": 1000,
+      "links": {
+        "first": "https://rest.smsmode.com/sms/v1/messages?page=1",
+        "last": "https://rest.smsmode.com/sms/v1/messages?page=1",
+        "previous": null,
+        "next": null
+      },
+      "items": [
+        {
+          "messageId": "67c15045-1067-4588-ba3c-737cc5051438",
+          "acceptedAt": "2021-01-02T12:00:00",
+          "sentDate": "2021-01-02T12:00:00",
+          "channel": {
+            "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+            "name": "marketing_channel",
+            "type": "SMS",
+            "flow": "MARKETING"
+          },
+          "type": "SMS",
+          "direction": "MT",
+          "recipient": {
+            "to": "33600000001"
+          },
+          "from": "36034",
+          "body": {
+            "text": "message",
+            "encoding": "GSM7",
+            "messagePartCount": 1,
+            "length": 7
+          },
+          "price": {
+            "amount": 0.136,
+            "currency": "EUR"
+          },
+          "status": {
+            "deliveryDate": "2021-01-02T12:00:00",
+            "value": "DELIVERED",
+            "lookup": {
+              "mccMnc": "20820",
+              "mcc": "208",
+              "mnc": "20",
+              "country": "France",
+              "countryPrefix": "33",
+              "isoCountryCode": "FR",
+              "network": "Bouygues"
+            }
+          },
+          "href": "https://rest.smsmode.com/sms/v1/messages/67c15045-1067-4588-ba3c-737cc5051438"
+        },
+        {
+          "messageId": "67c15045-1067-4588-ba3c-737cc5051458",
+          "acceptedAt": "2021-01-03T12:00:00",
+          "channel": {
+            "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+            "name": "marketing_channel",
+            "type": "SMS",
+            "flow": "MARKETING"
+          },
+          "type": "SMS",
+          "direction": "MT",
+          "recipient": {
+            "to": "33600000002"
+          },
+          "from": "36034",
+          "body": {
+            "text": "message\\nSTOP 36034",
+            "encoding": "UNICODE",
+            "messagePartCount": 1,
+            "length": 7
+          },
+          "price": {
+            "amount": 0.136,
+            "currency": "EUR"
+          },
+          "status": {
+            "deliveryDate": "2021-01-03T12:00:00",
+            "value": "UNDELIVERED",
+            "lookup": {
+              "mccMnc": "20810",
+              "mcc": "208",
+              "mnc": "10",
+              "country": "France",
+              "countryPrefix": "33",
+              "isoCountryCode": "FR",
+              "network": "Sfr"
+            }
+          },
+          "href": "https://rest.smsmode.com/sms/v1/messages/67c15045-1067-4588-ba3c-737cc5051458"
+        }
+      ]
+    }
+  },
+  "output": {
+    "messages": [
+      {
+        "messageId": "67c15045-1067-4588-ba3c-737cc5051438",
+        "acceptedAt": "2021-01-02T12:00:00",
+        "sentDate": "2021-01-02T12:00:00",
+        "channel": {
+          "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+          "name": "marketing_channel",
+          "type": "SMS",
+          "flow": "MARKETING"
+        },
+        "type": "SMS",
+        "direction": "MT",
+        "recipient": {
+          "to": "33600000001"
+        },
+        "from": "36034",
+        "body": {
+          "text": "message",
+          "encoding": "GSM7",
+          "messagePartCount": 1,
+          "length": 7
+        },
+        "price": {
+          "amount": 0.136,
+          "currency": "EUR"
+        },
+        "status": {
+          "deliveryDate": "2021-01-02T12:00:00",
+          "value": "DELIVERED",
+          "lookup": {
+            "mccMnc": "20820",
+            "mcc": "208",
+            "mnc": "20",
+            "country": "France",
+            "countryPrefix": "33",
+            "isoCountryCode": "FR",
+            "network": "Bouygues"
+          }
+        },
+        "href": "https://rest.smsmode.com/sms/v1/messages/67c15045-1067-4588-ba3c-737cc5051438"
+      },
+      {
+        "messageId": "67c15045-1067-4588-ba3c-737cc5051458",
+        "acceptedAt": "2021-01-03T12:00:00",
+        "channel": {
+          "channelId": "cbc76dcd-72a8-43ee-a39f-acba2157e81c",
+          "name": "marketing_channel",
+          "type": "SMS",
+          "flow": "MARKETING"
+        },
+        "type": "SMS",
+        "direction": "MT",
+        "recipient": {
+          "to": "33600000002"
+        },
+        "from": "36034",
+        "body": {
+          "text": "message\\nSTOP 36034",
+          "encoding": "UNICODE",
+          "messagePartCount": 1,
+          "length": 7
+        },
+        "price": {
+          "amount": 0.136,
+          "currency": "EUR"
+        },
+        "status": {
+          "deliveryDate": "2021-01-03T12:00:00",
+          "value": "UNDELIVERED",
+          "lookup": {
+            "mccMnc": "20810",
+            "mcc": "208",
+            "mnc": "10",
+            "country": "France",
+            "countryPrefix": "33",
+            "isoCountryCode": "FR",
+            "network": "Sfr"
+          }
+        },
+        "href": "https://rest.smsmode.com/sms/v1/messages/67c15045-1067-4588-ba3c-737cc5051458"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

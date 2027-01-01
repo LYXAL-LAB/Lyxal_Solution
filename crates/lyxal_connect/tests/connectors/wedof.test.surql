@@ -80,3 +80,29 @@
         AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($err(403)).code = "CONNECT_REMOTE_REJECTED" AND ($err(403)).details == { status: 403 };
 };
+
+-- test: registration_folder_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_wedof_v0_registration_folder_changes_response({
+        response: { status: 200, headers: {}, body: [{ externalId: "DOSSIER-2", state: "accepted", type: "cpf", lastUpdate: $date }] },
+        input: { cursor: "2026-11-30T00:00:00Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T10:00:00+01:00")).ok
+        AND ($read("2026-13-01T10:00:00+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T10:00:00+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T10:00:00+01:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: certification_folder_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_wedof_v0_certification_folder_changes_response({
+        response: { status: 200, headers: {}, body: [{ externalId: "DOSSIER-2", state: "success", type: "OF", stateLastUpdate: $date }] },
+        input: { cursor: "2026-11-30T00:00:00Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T10:00:00+01:00")).ok
+        AND ($read("2026-13-01T10:00:00+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T10:00:00+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T10:00:00+01:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

@@ -94,7 +94,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_pennylane_v0_changelog_changes_response
     IF $p.response.status != 200 { RETURN fn::connect_op_pennylane_v0_error($p); };
     LET $body = $p.response.body;
     LET $rows = $body.items;
-    IF !type::is_array($rows) OR !array::all($rows, |$c| type::is_int($c.id) AND type::is_string($c.operation) AND string::len($c.operation) <= 16 AND type::is_string($c.processed_at) AND fn::validation_iso8601($c.processed_at, true).valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$c| type::is_int($c.id) AND type::is_string($c.operation) AND string::len($c.operation) <= 16 AND type::is_string($c.processed_at) AND fn::validation_iso8601($c.processed_at, true).valid AND string::trim($c.processed_at) = $c.processed_at) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: 200 });
     };
     LET $resource = $p.input.resource;

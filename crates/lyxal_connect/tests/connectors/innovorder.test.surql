@@ -89,3 +89,16 @@
         AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(404)).error.code = "CONNECT_REMOTE_REJECTED"
         AND !string::contains(<string> $refused(404), "phrase");
 };
+
+-- test: order_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_innovorder_v0_order_changes_response({
+        response: { status: 200, headers: {}, body: { status: 200, code: "omnichannel_orders_succeed", data: { count: 1, omnichannelOrders: [{ omnichannelOrderId: "12345678", orderUuid: "a1b2c3d4-e5f6-4890-abcd-ef1234567890", brandId: 100, restaurantId: 200, status: "PAID", channelId: "2", consumptionModeId: 1, ticketNumber: "A042", currency: "EUR", startDate: "2026-01-02T10:30:00.000Z", lastUpdateDate: $date, totalPriceWithTaxIncluded: 1850, customer: { firstName: "Camille", lastName: "Exemple" } }] } } },
+        input: { restaurant_id: "200", cursor: "2026-01-02T00:00:00.000Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-02T10:32:00.000Z")).ok
+        AND ($read("2026-13-02T10:32:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-02T10:32:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-02T10:32:00.000Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

@@ -102,6 +102,7 @@ size_max = 50
 
 # Listes par curseur (cursor absent sur la dernière page) ou par décalage (total)
 [pagination.operations]
+board_group_item_list = { style = "cursor_param", param = "cursor", next = "/cursor" }
 board_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total" }
 board_member_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total" }
 board_tag_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total" }
@@ -344,6 +345,8 @@ group_id = "3458764584681774600"
 
 [cases.input.board_group_update]
 group_id = "3458764584681774600"
+
+# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

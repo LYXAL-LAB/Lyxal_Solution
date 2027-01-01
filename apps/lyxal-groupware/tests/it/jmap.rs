@@ -18,7 +18,7 @@ use lyxal_auth::AppProtocol;
 use lyxal_groupware::net::bind::bind_listeners;
 use lyxal_groupware::net::certificates::Certificates;
 use lyxal_groupware::net::https::HttpsSockets;
-use lyxal_groupware::runtime::Started;
+use lyxal_groupware::runtime::{self, Started};
 use lyxal_host::database::Database;
 use lyxal_mail::models::{
     AccountCreateParams, DomainCreateParams, ExpungeParams, FlagsSetParams, MailboxListParams,
@@ -52,6 +52,7 @@ pub(crate) struct Host {
     pub(crate) config: lyxal_groupware::config::GroupwareConfig,
     pub(crate) https: SocketAddr,
     root: tempfile::TempDir,
+    _certificates: TestCertificates,
     /// Compte de jean : `mail_account:<clé>`.
     pub(crate) account: String,
 }
@@ -62,6 +63,16 @@ impl Host {
     }
 
     pub(crate) async fn start_on(database: Database, name: &str, extra: &str) -> Self {
+        Self::start_sending(database, name, extra, None).await
+    }
+
+    /// Comme [`Self::start_on`], notifications application fermée envoyées par `push`.
+    pub(crate) async fn start_sending(
+        database: Database,
+        name: &str,
+        extra: &str,
+        push: Option<lyxal_mail::PushTransport>,
+    ) -> Self {
         let client = database.fixed().clone();
         let root = tempfile::tempdir().expect("support");
         let certificates = TestCertificates::new();
@@ -75,15 +86,17 @@ impl Host {
         );
         let sockets = HttpsSockets::bind(&config).expect("liaison");
         let https = sockets.jmap_addrs()[0];
-        let started = lyxal_groupware::runtime::start(
-            &config,
-            &database,
-            bind_listeners(&config).expect("écoutes"),
-            sockets,
-            Certificates::load(&config.tls).expect("certificats"),
-        )
-        .await
-        .expect("démarrage");
+        let listeners = bind_listeners(&config).expect("écoutes");
+        let loaded = Certificates::load(&config.tls).expect("certificats");
+        let started = match push {
+            None => runtime::start(&config, &database, listeners, sockets, loaded).await,
+            Some(push) => {
+                let started =
+                    runtime::start_with_push(&config, &database, listeners, sockets, loaded, push);
+                started.await
+            }
+        };
+        let started = started.expect("démarrage");
         let passwords = people(&client, &started, &config).await;
         let account: String = value(
             &client,
@@ -97,6 +110,7 @@ impl Host {
             config,
             https,
             root,
+            _certificates: certificates,
             account,
         }
     }
@@ -199,6 +213,14 @@ impl Host {
         Client {
             host: self,
             headers: basic(JEAN_LOGIN, &self.passwords.jmap),
+        }
+    }
+
+    /// Logiciel connecté avec ces en-têtes.
+    pub(crate) fn client_of(&self, headers: &str) -> Client<'_> {
+        Client {
+            host: self,
+            headers: headers.to_owned(),
         }
     }
 
@@ -376,6 +398,15 @@ fn the_jmap_section_is_validated_and_published() {
         (
             "jmap.max_response_bytes",
             format!("{tls}{JMAP}max_response_bytes = 1000\n"),
+        ),
+        ("jmap.push_contact", format!("{tls}{JMAP}push = true\n")),
+        (
+            "jmap.push_contact",
+            format!("{tls}{JMAP}push = true\npush_contact = \"http://exemple.fr\"\n"),
+        ),
+        (
+            "jmap.push_hosts",
+            format!("{tls}{JMAP}push = true\npush_contact = \"mailto:a@exemple.fr\"\npush_hosts = [\"127.0.0.1\"]\n"),
         ),
     ] {
         let error = try_config(&toml("jmap_bad", &extra)).expect_err(field);

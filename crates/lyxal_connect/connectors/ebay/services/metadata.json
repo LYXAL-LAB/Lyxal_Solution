@@ -1,0 +1,2609 @@
+{
+  "operations": [
+    {
+      "id": "compatibility_search",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Chercher les véhicules compatibles avec une pièce",
+        "en": "Get compatibilities by specification"
+      },
+      "input": {
+        "fields": {
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "compatibility_property_filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "propertyName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "propertyValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "unitOfMeasurement": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "dataset": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "dataset_property_name": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "exact_match": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "pagination_input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "limit": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "offset": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "sort_orders": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "sortOrder": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "propertyName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "sortPriority": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "specifications": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "propertyName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "propertyValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "unitOfMeasurement": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "compatibilities",
+          "get_compatibilities_by_specification"
+        ],
+        "headers": {
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        },
+        "body": {
+          "json": {
+            "categoryId": "input.category_id",
+            "compatibilityPropertyFilters": "input.compatibility_property_filters",
+            "dataset": "input.dataset",
+            "datasetPropertyName": "input.dataset_property_name",
+            "exactMatch": "input.exact_match",
+            "paginationInput": "input.pagination_input",
+            "sortOrders": "input.sort_orders",
+            "specifications": "input.specifications"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/compatibilityDetails",
+        "key": "get_compatibilities_by_specification"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "compatibility_property_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les critères de compatibilité",
+        "en": "Get compatibility property names"
+      },
+      "input": {
+        "fields": {
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "dataset": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "compatibilities",
+          "get_compatibility_property_names"
+        ],
+        "headers": {
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        },
+        "body": {
+          "json": {
+            "categoryId": "input.category_id",
+            "dataset": "input.dataset"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "compatibility_value_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs d'un critère de compatibilité d'un véhicule",
+        "en": "Get compatibility property values"
+      },
+      "input": {
+        "fields": {
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "propertyName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "propertyValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "unitOfMeasurement": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "property_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "compatibilities",
+          "get_compatibility_property_values"
+        ],
+        "headers": {
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        },
+        "body": {
+          "json": {
+            "categoryId": "input.category_id",
+            "propertyFilters": "input.property_filters",
+            "propertyName": "input.property_name",
+            "sortOrder": "input.sort_order"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "compatibility_multi_value_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs de plusieurs critères de compatibilité",
+        "en": "Get multi compatibility property values"
+      },
+      "input": {
+        "fields": {
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "property_filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "propertyName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "propertyValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "unitOfMeasurement": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "property_names": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "compatibilities",
+          "get_multi_compatibility_property_values"
+        ],
+        "headers": {
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        },
+        "body": {
+          "json": {
+            "categoryId": "input.category_id",
+            "propertyFilters": "input.property_filters",
+            "propertyNames": "input.property_names"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "product_compatibility_search",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les véhicules compatibles avec un produit",
+        "en": "Get product compatibilities"
+      },
+      "input": {
+        "fields": {
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "application_property_filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "propertyName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "propertyValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "unitOfMeasurement": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "dataset": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "dataset_property_name": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "disabled_product_filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "excludeForEbayReviews": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "excludeForEbaySelling": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "pagination_input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "limit": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "offset": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "product_identifier": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "ean": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "epid": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "isbn": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "productId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "upc": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "sort_orders": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "sortOrder": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "propertyName": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "sortPriority": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "compatibilities",
+          "get_product_compatibilities"
+        ],
+        "headers": {
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        },
+        "body": {
+          "json": {
+            "applicationPropertyFilters": "input.application_property_filters",
+            "dataset": "input.dataset",
+            "datasetPropertyName": "input.dataset_property_name",
+            "disabledProductFilter": "input.disabled_product_filter",
+            "paginationInput": "input.pagination_input",
+            "productIdentifier": "input.product_identifier",
+            "sortOrders": "input.sort_orders"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/compatibilityDetails",
+        "key": "get_product_compatibilities"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "sales_tax_jurisdiction_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les territoires fiscaux d'un pays",
+        "en": "Get sales tax jurisdictions"
+      },
+      "input": {
+        "fields": {
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "country",
+          "input.country_code",
+          "sales_tax_jurisdiction"
+        ]
+      },
+      "output": {
+        "pointer": "/salesTaxJurisdictions",
+        "key": "sales_tax_jurisdiction"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "automotive_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles des pièces automobiles",
+        "en": "Get automotive parts compatibility policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_automotive_parts_compatibility_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "category_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles des catégories",
+        "en": "Get category policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_category_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "classified_ad_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles des petites annonces",
+        "en": "Get classified ad policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_classified_ad_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "marketplace_currency_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire la devise d'une place de marché",
+        "en": "Get currencies"
+      },
+      "input": {
+        "fields": {
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_currencies"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "producer_responsibility_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles de responsabilité du producteur",
+        "en": "Get extended producer responsibility policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_extended_producer_responsibility_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "hazardous_label_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les étiquettes des matières dangereuses",
+        "en": "Get hazardous materials labels"
+      },
+      "input": {
+        "fields": {
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_hazardous_materials_labels"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "item_condition_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "scopes_any": [
+        [
+          "https://api.ebay.com/oauth/api_scope"
+        ],
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.inventory"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire les états permis d'un article",
+        "en": "Get item condition policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_item_condition_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "listing_structure_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles des annonces à variantes",
+        "en": "Get listing structure policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_listing_structure_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "listing_type_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les types d'annonce permis",
+        "en": "Get listing type policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_listing_type_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "motors_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles des annonces de véhicules",
+        "en": "Get motors listing policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_motors_listing_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "negotiated_price_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles des prix négociés",
+        "en": "Get negotiated price policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_negotiated_price_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "safety_label_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les étiquettes de sécurité des produits",
+        "en": "Get product safety labels"
+      },
+      "input": {
+        "fields": {
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_product_safety_labels"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "regulatory_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles réglementaires des catégories",
+        "en": "Get regulatory policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_regulatory_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "marketplace_return_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles de retour d'une place de marché",
+        "en": "Get return policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_return_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "marketplace_shipping_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles d'expédition d'une place de marché",
+        "en": "Get shipping policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_shipping_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "site_visibility_policy_get",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lire les règles de visibilité internationale",
+        "en": "Get site visibility policies"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "marketplace",
+          "input.marketplace_id",
+          "get_site_visibility_policies"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "excluded_shipping_location_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les destinations qui peuvent être exclues",
+        "en": "Get exclude shipping locations"
+      },
+      "input": {
+        "fields": {
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "shipping",
+          "marketplace",
+          "input.marketplace_id",
+          "get_exclude_shipping_locations"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "output": {
+        "pointer": "/excludeShippingLocations",
+        "key": "locations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "handling_time_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les délais de préparation",
+        "en": "Get handling times"
+      },
+      "input": {
+        "fields": {
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "shipping",
+          "marketplace",
+          "input.marketplace_id",
+          "get_handling_times"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "output": {
+        "pointer": "/handlingTimes",
+        "key": "handling_times"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "shipping_carrier_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les transporteurs",
+        "en": "Get shipping carriers"
+      },
+      "input": {
+        "fields": {
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "shipping",
+          "marketplace",
+          "input.marketplace_id",
+          "get_shipping_carriers"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "output": {
+        "pointer": "/shippingCarriers",
+        "key": "carriers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "shipping_location_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les destinations d'expédition",
+        "en": "Get shipping locations"
+      },
+      "input": {
+        "fields": {
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "shipping",
+          "marketplace",
+          "input.marketplace_id",
+          "get_shipping_locations"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "output": {
+        "pointer": "/shippingLocations",
+        "key": "locations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "shipping_service_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "labels": {
+        "fr": "Lister les services d'expédition",
+        "en": "Get shipping services"
+      },
+      "input": {
+        "fields": {
+          "accept_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "metadata",
+          "v1",
+          "shipping",
+          "marketplace",
+          "input.marketplace_id",
+          "get_shipping_services"
+        ],
+        "headers": {
+          "accept-language": "input.accept_language"
+        }
+      },
+      "output": {
+        "pointer": "/shippingServices",
+        "key": "services"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    }
+  ]
+}

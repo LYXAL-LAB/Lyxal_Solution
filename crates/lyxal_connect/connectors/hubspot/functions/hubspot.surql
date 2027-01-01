@@ -108,7 +108,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_hubspot_v0_crm_object_changes_request($
 DEFINE FUNCTION OVERWRITE fn::connect_op_hubspot_v0_crm_object_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_hubspot_v0_error($p); };
     LET $results = $p.response.body.results;
-    IF !type::is_array($results) OR !array::all($results, |$r| type::is_string($r.id) AND string::len($r.id) <= 64 AND type::is_string($r.updatedAt) AND fn::validation_iso8601($r.updatedAt, true).valid) {
+    IF !type::is_array($results) OR !array::all($results, |$r| type::is_string($r.id) AND string::len($r.id) <= 64 AND type::is_string($r.updatedAt) AND fn::validation_iso8601($r.updatedAt, true).valid AND string::trim($r.updatedAt) = $r.updatedAt) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $type = $p.input.object_type;

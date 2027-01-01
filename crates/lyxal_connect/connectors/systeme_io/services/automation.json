@@ -1,0 +1,410 @@
+{
+  "operations": [
+    {
+      "id": "automation_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles d'automatisation",
+        "en": "List automation rules"
+      },
+      "input": {
+        "fields": {
+          "trigger_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "tag_added",
+                    "tag_removed",
+                    "form_subscribed",
+                    "booking_created",
+                    "campaign_completed",
+                    "enrolled_in_course",
+                    "course_completed",
+                    "module_completed",
+                    "lecture_completed",
+                    "new_sale",
+                    "sale_canceled",
+                    "subscription_payment_failed",
+                    "page_visited"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "trigger_tag_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "trigger_funnel_step_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "action_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "add_tag",
+                    "remove_tag",
+                    "unsubscribe_from_campaign",
+                    "send_sms",
+                    "send_webhook",
+                    "enroll_in_course",
+                    "revoke_access_to_course"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "action_tag_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "automation",
+          "rules"
+        ],
+        "query": {
+          "triggerType": "input.trigger_type",
+          "triggerTagId": "input.trigger_tag_id",
+          "triggerFunnelStepId": "input.trigger_funnel_step_id",
+          "actionType": "input.action_type",
+          "actionTagId": "input.action_tag_id",
+          "active": "input.active",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "rules"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "automation_rule_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une règle d'automatisation",
+        "en": "Create a automation rule"
+      },
+      "input": {
+        "fields": {
+          "triggers": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "automation",
+          "rules"
+        ],
+        "body": {
+          "json": {
+            "triggers": "input.triggers",
+            "actions": "input.actions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "automation_rule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle d'automatisation",
+        "en": "Get the automation rule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "automation",
+          "rules",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "automation_rule_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une règle d'automatisation",
+        "en": "Update the automation rule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "triggers": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "automation",
+          "rules",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "triggers": "input.triggers",
+            "actions": "input.actions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "automation_rule_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une règle d'automatisation",
+        "en": "Delete the automation rule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "automation",
+          "rules",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

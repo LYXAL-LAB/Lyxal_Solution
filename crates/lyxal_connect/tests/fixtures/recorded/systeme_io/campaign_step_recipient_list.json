@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/mailing/campaign-steps/1/statistics/recipients",
+    "query": {},
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "cursor": "exemple",
+          "contactId": 1,
+          "sentAt": "2026-01-15T10:00:00Z",
+          "openedAt": "2026-01-15T10:00:00Z",
+          "isClicked": false,
+          "isBounced": false,
+          "isSpamReported": false,
+          "id": "c2"
+        }
+      ],
+      "hasMore": true
+    }
+  },
+  "output": {
+    "recipients": [
+      {
+        "cursor": "exemple",
+        "contactId": 1,
+        "sentAt": "2026-01-15T10:00:00Z",
+        "openedAt": "2026-01-15T10:00:00Z",
+        "isClicked": false,
+        "isBounced": false,
+        "isSpamReported": false,
+        "id": "c2"
+      }
+    ]
+  },
+  "next": {
+    "startingAfter": "c2"
+  }
+}

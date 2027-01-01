@@ -7,14 +7,13 @@
 //! * Une remise change plusieurs types : les changements sont attendus [`GROUPING`], puis envoyés
 //!   ensemble, un message par [`SPACING`] au plus. Seul le dernier état compte, il n'y a pas de
 //!   file.
-//! * Les droits sont contrôlés au nom de la personne à intervalle régulier. Refusés, ils le sont une
-//!   seconde fois avec un jeton renouvelé : des droits changés mais encore suffisants ne ferment
-//!   rien. Les connexions d'une même session partagent un seul contrôle.
+//! * Les droits de toutes les sessions du nœud sont contrôlés ensemble, à intervalle régulier, par
+//!   le worker du hub : une connexion n'attend que l'issue.
 
 mod states;
 
-use std::collections::{BTreeMap, HashMap};
-use std::sync::{Arc, PoisonError, Weak};
+use std::collections::BTreeMap;
+use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
@@ -22,27 +21,22 @@ use lyxal_jmap::error::MethodError;
 use lyxal_jmap::push::{PushTypes, StateChange};
 use lyxal_jmap::types::Id;
 use lyxal_surreal::{SurrealPool, ToSql};
-use tokio::sync::{Mutex, Semaphore};
-use tokio::task::{JoinError, JoinSet};
 use tokio::time::Instant;
 
 use super::error::method_error;
 use super::MailJmap;
-use crate::changes::{ChangeHub, StateSubscription};
+use crate::changes::{ChangeHub, Rights, RightsSubscription, StateSubscription};
 use crate::login::LoginRefusal;
 use crate::models::{ChangeStatesParams, MailRecordId};
 use states::States;
+pub(crate) use states::{served, since};
 
 /// Attente qui regroupe les changements d'une même remise.
 const GROUPING: Duration = Duration::from_millis(100);
 /// Temps entre deux messages d'une connexion au moins.
 const SPACING: Duration = Duration::from_secs(1);
-/// Réponse de la base à un contrôle ; au-delà, elle est injoignable.
-const CHECK_TIMEOUT: Duration = Duration::from_secs(10);
-
-/// Contrôles en même temps sur le nœud : une base lente ne reçoit pas ceux de toutes les connexions à
-/// la fois, qui prendraient les sessions des autres protocoles.
-const CHECKS_AT_ONCE: usize = 16;
+/// Réponse à un doute au plus : au-delà, les droits sont invérifiables.
+const DOUBT_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// Personne connectée. Une connexion attend presque tout le temps : elle ne garde pas de session de
 /// base, elle en demande une à chaque usage.
@@ -54,7 +48,9 @@ pub trait Person: Send + Sync {
     /// Session de la connexion (`auth_session:<clé>`), la même après un renouvellement. Deux
     /// connexions de la même ont les mêmes droits ; deux sessions d'un même mot de passe, non :
     /// l'une peut être révoquée ou expirer sans l'autre.
-    fn session(&self) -> String;
+    fn session(&self) -> MailRecordId;
+    /// Mot de passe d'application de la connexion.
+    fn credential(&self) -> MailRecordId;
 }
 
 /// Ce qui arrive à une connexion.
@@ -87,60 +83,13 @@ pub enum PushEnd {
     Unreachable,
 }
 
-/// Issue d'un contrôle des droits.
-enum Check {
-    Allowed(Confirmation),
-    Denied,
-    Unavailable,
-}
-
-/// Droits confirmés.
-#[derive(Clone, Copy)]
-struct Confirmation {
-    at: Instant,
-    /// Limite de l'organisation.
-    default_quota: Option<i64>,
-}
-
-/// Dernière confirmation, commune aux connexions d'une même session sur un même compte.
-type SharedCheck = Mutex<Option<Confirmation>>;
-
-/// Contrôles du nœud.
-pub(super) struct Checks {
-    /// Par session et compte, tant qu'une connexion les suit.
-    shared: std::sync::Mutex<HashMap<(String, String), Weak<SharedCheck>>>,
-    turns: Semaphore,
-}
-
-impl Default for Checks {
-    fn default() -> Self {
-        Self {
-            shared: std::sync::Mutex::default(),
-            turns: Semaphore::new(CHECKS_AT_ONCE),
-        }
-    }
-}
-
-impl Checks {
-    fn of(&self, session: String, account: String) -> Arc<SharedCheck> {
-        let mut all = self.shared.lock().unwrap_or_else(PoisonError::into_inner);
-        all.retain(|_, shared| shared.strong_count() > 0);
-        let shared = all.entry((session, account)).or_default();
-        shared.upgrade().unwrap_or_else(|| {
-            let new = Arc::new(SharedCheck::default());
-            *shared = Arc::downgrade(&new);
-            new
-        })
-    }
-}
-
 /// Notifications d'une connexion, pour un compte dont le titulaire a été contrôlé.
 pub struct Follower {
     mail: MailJmap,
     account: Id,
     record: MailRecordId,
     subscription: StateSubscription,
-    default_quota: Option<i64>,
+    rights: RightsSubscription,
     /// Types voulus ; `None` : notifications coupées.
     types: Option<PushTypes>,
     /// États que le client connaît ; `None` s'il n'en connaît aucun.
@@ -149,15 +98,8 @@ pub struct Follower {
     due: Option<(Instant, Instant)>,
     last_sent: Option<Instant>,
     person: Arc<dyn Person>,
-    /// Contrôle partagé avec les autres connexions de la même session.
-    shared: Arc<SharedCheck>,
-    /// Contrôle en cours, un au plus. Il avance seul : gardé par une connexion que son client ne lit
-    /// plus, il retiendrait ceux de la même session et sa place parmi [`CHECKS_AT_ONCE`]. Abandonné
-    /// avec la connexion.
-    checking: JoinSet<Check>,
-    next_check: Instant,
-    /// Une confirmation partagée d'avant cet instant ne suffit pas.
-    since: Instant,
+    /// Depuis quand les droits sont en doute : un contrôle commencé avant ne suffit pas.
+    doubted: Option<Instant>,
     /// Dernière confirmation des droits.
     confirmed: Instant,
 }
@@ -177,6 +119,7 @@ impl MailJmap {
         let Some((account, grant)) = self.grant(user).await? else {
             return Ok(None);
         };
+        let rights = hub.watch(&person.session());
         // Suivi d'abord, lecture ensuite : un changement entre les deux n'est pas perdu
         let record = grant.account().clone();
         let subscription = hub.follow(&record);
@@ -187,27 +130,20 @@ impl MailJmap {
         let read = self.0.store.change_states(params).await;
         let read = read.map_err(method_error)?.by_account();
         let name = record.to_sql();
-        let found = read.get(&name);
-        hub.observe(&name, found.map(|(c, o)| (c, o.as_ref())), mark);
-        // Contrôles des connexions ouvertes ensemble étalés sur tout l'intervalle
-        let now = Instant::now();
-        let interval = hub.settings().fallback_interval;
+        hub.observe(&name, read.get(&name), mark);
         Ok(Some(Follower {
             mail: self.clone(),
             account,
             record,
             subscription,
-            default_quota: grant.default_quota_bytes(),
+            rights,
             types: None,
             known: None,
             due: None,
             last_sent: None,
-            shared: self.0.checks.of(person.session(), name),
             person,
-            checking: JoinSet::new(),
-            next_check: now + interval.mul_f64(fastrand::f64()),
-            since: now,
-            confirmed: now,
+            doubted: None,
+            confirmed: Instant::now(),
         }))
     }
 }
@@ -251,12 +187,12 @@ impl Follower {
 
     /// Contrôle les droits sans attendre l'intervalle.
     pub fn check_now(&mut self) {
-        self.next_check = Instant::now();
-        self.since = self.next_check;
+        self.doubted = Some(Instant::now());
+        self.rights.doubt();
     }
 
     fn states(&mut self) -> States {
-        States::of(&self.subscription.state(), self.default_quota)
+        States::of(&self.subscription.state())
     }
 
     /// Changements voulus et pas encore envoyés.
@@ -275,7 +211,7 @@ impl Follower {
             if state.gone {
                 return PushEvent::End(PushEnd::Denied);
             }
-            let states = States::of(&state, self.default_quota);
+            let states = States::of(&state);
             let changed = self.pending(&states);
             if changed.is_empty() {
                 // Rien, ou un volume revenu à ce que le client connaît
@@ -301,21 +237,20 @@ impl Follower {
                     };
                 }
             }
+            let limit = self.hub().settings().give_up_after;
+            let doubt = self.doubted.map(|since| since + DOUBT_TIMEOUT);
             tokio::select! {
-                Some(check) = self.checking.join_next() => {
-                    if let Some(event) = self.checked(ended(check)) {
+                (at, rights) = self.rights.next() => {
+                    if let Some(event) = self.judged(at, rights) {
                         return event;
                     }
                 }
-                () = tokio::time::sleep_until(self.next_check), if self.checking.is_empty() => {
-                    self.next_check = Instant::now() + self.interval();
-                    self.checking.spawn(check(
-                        self.mail.clone(),
-                        self.person(),
-                        self.record.clone(),
-                        self.shared.clone(),
-                        self.since,
-                    ));
+                () = until(doubt) => {
+                    self.doubted = None;
+                    return PushEvent::Unconfirmed;
+                }
+                () = tokio::time::sleep_until(self.confirmed + limit) => {
+                    return PushEvent::End(PushEnd::Unreachable);
                 }
                 () = until(self.due.map(|(_, at)| at)) => {}
                 () = self.subscription.changed() => {}
@@ -323,85 +258,32 @@ impl Follower {
         }
     }
 
-    fn interval(&self) -> Duration {
-        self.subscription.hub().settings().fallback_interval
+    fn hub(&self) -> &ChangeHub {
+        self.subscription.hub()
     }
 
-    fn checked(&mut self, check: Check) -> Option<PushEvent> {
-        let hub = self.subscription.hub();
-        let limit = hub.settings().give_up_after;
-        let missed = hub.stale_for().is_some_and(|stale| stale > limit);
-        match check {
-            Check::Denied => Some(PushEvent::End(PushEnd::Denied)),
+    /// Issue d'un contrôle commencé à `at`.
+    fn judged(&mut self, at: Instant, rights: Rights) -> Option<PushEvent> {
+        let limit = self.hub().settings().give_up_after;
+        let missed = self.hub().stale_for().is_some_and(|stale| stale > limit);
+        match rights {
+            Rights::Denied => Some(PushEvent::End(PushEnd::Denied)),
             _ if missed => Some(PushEvent::End(PushEnd::Unreachable)),
-            Check::Unavailable => {
-                if self.confirmed.elapsed() > limit {
-                    return Some(PushEvent::End(PushEnd::Unreachable));
-                }
+            Rights::Unknown => {
+                self.doubted = None;
                 Some(PushEvent::Unconfirmed)
             }
-            Check::Allowed(Confirmation { at, default_quota }) => {
-                self.default_quota = default_quota;
+            Rights::Allowed => {
                 self.confirmed = at;
-                if at < self.since {
-                    // Un doute est né depuis : un autre contrôle suit aussitôt
+                if self.doubted.is_some_and(|since| at < since) {
+                    // Un doute est né depuis : un autre contrôle suit
                     return None;
                 }
-                self.since = at;
-                // Confirmation d'une autre connexion : l'intervalle part d'elle
-                self.next_check = self.next_check.min(at + self.interval());
+                self.doubted = None;
                 Some(PushEvent::Confirmed)
             }
         }
     }
-}
-
-/// Contrôle les droits de `person` sur le compte `record`, sans jamais durer. Une confirmation
-/// obtenue après `since` par une autre connexion de la même session suffit ; un refus, jamais :
-/// chaque connexion s'assure du sien.
-async fn check(
-    mail: MailJmap,
-    person: Arc<dyn Person>,
-    record: MailRecordId,
-    shared: Arc<SharedCheck>,
-    since: Instant,
-) -> Check {
-    let work = async {
-        let mut shared = shared.lock().await;
-        if let Some(confirmation) = shared.filter(|last| last.at > since) {
-            return Check::Allowed(confirmation);
-        }
-        let _turn = mail.0.checks.turns.acquire().await;
-        // Instant d'avant la lecture : jamais plus récent que ce qu'elle a vu
-        let at = Instant::now();
-        for renew in [false, true] {
-            let user = match person.client(renew).await {
-                Ok(user) => user,
-                Err(LoginRefusal::Unavailable | LoginRefusal::Full) => return Check::Unavailable,
-                Err(_) => return Check::Denied,
-            };
-            match mail.grant(user).await {
-                Ok(Some((_, grant))) if *grant.account() == record => {
-                    let default_quota = grant.default_quota_bytes();
-                    return Check::Allowed(*shared.insert(Confirmation { at, default_quota }));
-                }
-                // Peut-être des droits changés : second essai avec un jeton neuf
-                Ok(_) => {}
-                Err(_) => return Check::Unavailable,
-            }
-        }
-        Check::Denied
-    };
-    let check = tokio::time::timeout(CHECK_TIMEOUT, work).await;
-    check.unwrap_or(Check::Unavailable)
-}
-
-/// Issue d'un contrôle fini. Interrompu, il n'a rien confirmé.
-fn ended(check: Result<Check, JoinError>) -> Check {
-    check.unwrap_or_else(|error| {
-        tracing::error!(%error, "JMAP : contrôle des droits interrompu");
-        Check::Unavailable
-    })
 }
 
 /// Attend `at` ; toujours sans instant.

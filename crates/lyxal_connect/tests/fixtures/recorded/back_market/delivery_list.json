@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "page": 2,
+    "order_id": 42,
+    "start_date": "2021-05-05T06:58:31",
+    "end_date": "2021-05-05T06:58:31",
+    "pickup_start_date": "2021-05-05T06:58:31",
+    "pickup_end_date": "2021-05-05T06:58:31",
+    "order_state": 3,
+    "hub_scanned": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ws/shipping/v1/deliveries",
+    "query": {
+      "page": "2",
+      "order_id": "42",
+      "start_date": "2021-05-05T06:58:31",
+      "end_date": "2021-05-05T06:58:31",
+      "pickup_start_date": "2021-05-05T06:58:31",
+      "pickup_end_date": "2021-05-05T06:58:31",
+      "order_state": "3",
+      "hub_scanned": "true"
+    },
+    "headers": {
+      "authorization": "Basic jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 42,
+      "next": "https://preprod.backmarket.fr/ws/shipping/v1/deliveries?page=2",
+      "previous": "https://preprod.backmarket.fr/ws/shipping/v1/deliveries?page=1",
+      "results": [
+        {
+          "order": 42,
+          "shipmentId": 42,
+          "carrierId": 42,
+          "orderlines": [
+            42
+          ],
+          "referenceNumber": "1",
+          "trackingNumber": "Jc2rnTAc4L",
+          "trackingUrl": "https://carrier.com/tracking/Jc2rnTAc4L",
+          "carrierName": "Chronopost",
+          "hubScanned": false,
+          "invoicedCurrency": "EUR",
+          "invoicedPrice": 30,
+          "datePickup": "2021-05-05T06:58:31+02:00",
+          "dateCreation": "2021-05-05T06:58:31+02:00",
+          "dateDelivery": "2021-05-05T06:58:31+02:00",
+          "labelUrl": "/static/shipment_labels/eu-9075b45c-d736-4e51-83ec-3f2ae2888e3e-1.pdf",
+          "type": "DELIVERY",
+          "pickupInfo": {
+            "confirmationNumber": "1231NB",
+            "datePickupActual": "2021-05-05T06:58:31+02:00",
+            "datePickupRangeStart": "2021-05-05T06:58:31+02:00",
+            "datePickupRangeEnd": "2021-05-05T06:58:31+02:00",
+            "datePickupRequested": "2021-05-05",
+            "isCanceled": false,
+            "pickupId": 42
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "deliveries": [
+      {
+        "order": 42,
+        "shipmentId": 42,
+        "carrierId": 42,
+        "orderlines": [
+          42
+        ],
+        "referenceNumber": "1",
+        "trackingNumber": "Jc2rnTAc4L",
+        "trackingUrl": "https://carrier.com/tracking/Jc2rnTAc4L",
+        "carrierName": "Chronopost",
+        "hubScanned": false,
+        "invoicedCurrency": "EUR",
+        "invoicedPrice": 30,
+        "datePickup": "2021-05-05T06:58:31+02:00",
+        "dateCreation": "2021-05-05T06:58:31+02:00",
+        "dateDelivery": "2021-05-05T06:58:31+02:00",
+        "labelUrl": "/static/shipment_labels/eu-9075b45c-d736-4e51-83ec-3f2ae2888e3e-1.pdf",
+        "type": "DELIVERY",
+        "pickupInfo": {
+          "confirmationNumber": "1231NB",
+          "datePickupActual": "2021-05-05T06:58:31+02:00",
+          "datePickupRangeStart": "2021-05-05T06:58:31+02:00",
+          "datePickupRangeEnd": "2021-05-05T06:58:31+02:00",
+          "datePickupRequested": "2021-05-05",
+          "isCanceled": false,
+          "pickupId": 42
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://preprod.backmarket.fr/ws/shipping/v1/deliveries?page=2"
+  }
+}

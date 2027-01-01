@@ -1,0 +1,188 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {
+    "feedback_type": "exemple",
+    "user_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/commerce/feedback/v1/feedback",
+    "query": {
+      "feedback_type": "exemple",
+      "user_id": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "feedbackEntries": [
+        {
+          "automatedFeedback": false,
+          "commentType": "exemple",
+          "eligibleForRevision": false,
+          "feedbackComment": {
+            "commentPeriod": {},
+            "commentText": "exemple",
+            "commentTextRemovedPerPolicy": false,
+            "state": "exemple"
+          },
+          "feedbackEnteredDate": "exemple",
+          "feedbackEnteredPeriod": {
+            "unit": "exemple",
+            "value": 1
+          },
+          "feedbackId": "exemple",
+          "feedbackRatings": [
+            {}
+          ],
+          "feedbackScore": 1,
+          "feedbackState": "exemple",
+          "followupComment": {
+            "commentPeriod": {},
+            "commentText": "exemple",
+            "commentTextRemovedPerPolicy": false,
+            "state": "exemple"
+          },
+          "hasImages": false,
+          "images": [
+            {}
+          ],
+          "orderLineItemSummary": {
+            "listingId": "exemple",
+            "listingPrice": {},
+            "listingTitle": "exemple",
+            "orderLineItemAttributes": [],
+            "orderLineItemId": "exemple",
+            "transactionPeriod": {}
+          },
+          "providerUserDetail": {
+            "feedbackScore": 1,
+            "feedbackStar": "exemple",
+            "role": "exemple",
+            "userAttributes": [],
+            "userId": "exemple"
+          },
+          "repliedBeforeFollowup": false,
+          "replyComment": {
+            "commentPeriod": {},
+            "commentText": "exemple",
+            "commentTextRemovedPerPolicy": false,
+            "state": "exemple"
+          },
+          "topics": [
+            {}
+          ]
+        }
+      ],
+      "pagination": {
+        "count": 1,
+        "limit": 1,
+        "next": "exemple",
+        "offset": 1,
+        "prev": "exemple",
+        "total": 1
+      }
+    }
+  },
+  "output": {
+    "feedback": [
+      {
+        "automatedFeedback": false,
+        "commentType": "exemple",
+        "eligibleForRevision": false,
+        "feedbackComment": {
+          "commentPeriod": {},
+          "commentText": "exemple",
+          "commentTextRemovedPerPolicy": false,
+          "state": "exemple"
+        },
+        "feedbackEnteredDate": "exemple",
+        "feedbackEnteredPeriod": {
+          "unit": "exemple",
+          "value": 1
+        },
+        "feedbackId": "exemple",
+        "feedbackRatings": [
+          {}
+        ],
+        "feedbackScore": 1,
+        "feedbackState": "exemple",
+        "followupComment": {
+          "commentPeriod": {},
+          "commentText": "exemple",
+          "commentTextRemovedPerPolicy": false,
+          "state": "exemple"
+        },
+        "hasImages": false,
+        "images": [
+          {}
+        ],
+        "orderLineItemSummary": {
+          "listingId": "exemple",
+          "listingPrice": {},
+          "listingTitle": "exemple",
+          "orderLineItemAttributes": [],
+          "orderLineItemId": "exemple",
+          "transactionPeriod": {}
+        },
+        "providerUserDetail": {
+          "feedbackScore": 1,
+          "feedbackStar": "exemple",
+          "role": "exemple",
+          "userAttributes": [],
+          "userId": "exemple"
+        },
+        "repliedBeforeFollowup": false,
+        "replyComment": {
+          "commentPeriod": {},
+          "commentText": "exemple",
+          "commentTextRemovedPerPolicy": false,
+          "state": "exemple"
+        },
+        "topics": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

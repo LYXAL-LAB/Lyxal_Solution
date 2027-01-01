@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "campaign_id": 3,
+    "action_id": 1,
+    "from_id": 1,
+    "reply_to_id": 38,
+    "recipient": "{{customer.email}}",
+    "subject": "Did you get that thing I sent you?",
+    "method": "post"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1/campaigns/3/actions/1",
+    "query": {},
+    "body_json": {
+      "from_id": 1,
+      "reply_to_id": 38,
+      "recipient": "{{customer.email}}",
+      "subject": "Did you get that thing I sent you?",
+      "method": "post"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "action": {
+        "id": 96,
+        "broadcast_id": 2,
+        "deduplicate_id": "15:1492548073",
+        "name": "Opening Message",
+        "layout": "exemple",
+        "created": 1552341937,
+        "updated": 1552341937,
+        "body": "exemple",
+        "type": "email",
+        "sending_state": "automatic",
+        "language": "fr",
+        "from": "sentFrom@example.com",
+        "from_id": 1,
+        "reply_to": "replyto@example.com",
+        "reply_to_id": 38,
+        "preprocessor": "premailer",
+        "recipient": "{{customer.email}}",
+        "subject": "Did you get that thing I sent you?",
+        "cc": "exemple",
+        "bcc": "exemple",
+        "fake_bcc": false,
+        "preheader_text": "exemple",
+        "body_amp": "exemple",
+        "campaign_id": 5,
+        "parent_action_id": 1,
+        "multi_language_branch_action_id": 23,
+        "headers": "[{\"name\":\"X-Mailgun-Tag\",\"value\":\"my-cool-tag\"},{\"name\":\"X-Custom-Header\",\"value\":\"custom-value\"}]",
+        "image_url": "exemple",
+        "body_json": "exemple",
+        "sender_identity_id": 1,
+        "send_to_unsubscribed": false,
+        "tracked": false,
+        "url": "https://my.example.com/webhook",
+        "method": "post"
+      }
+    }
+  },
+  "output": {
+    "action": {
+      "id": 96,
+      "broadcast_id": 2,
+      "deduplicate_id": "15:1492548073",
+      "name": "Opening Message",
+      "layout": "exemple",
+      "created": 1552341937,
+      "updated": 1552341937,
+      "body": "exemple",
+      "type": "email",
+      "sending_state": "automatic",
+      "language": "fr",
+      "from": "sentFrom@example.com",
+      "from_id": 1,
+      "reply_to": "replyto@example.com",
+      "reply_to_id": 38,
+      "preprocessor": "premailer",
+      "recipient": "{{customer.email}}",
+      "subject": "Did you get that thing I sent you?",
+      "cc": "exemple",
+      "bcc": "exemple",
+      "fake_bcc": false,
+      "preheader_text": "exemple",
+      "body_amp": "exemple",
+      "campaign_id": 5,
+      "parent_action_id": 1,
+      "multi_language_branch_action_id": 23,
+      "headers": "[{\"name\":\"X-Mailgun-Tag\",\"value\":\"my-cool-tag\"},{\"name\":\"X-Custom-Header\",\"value\":\"custom-value\"}]",
+      "image_url": "exemple",
+      "body_json": "exemple",
+      "sender_identity_id": 1,
+      "send_to_unsubscribed": false,
+      "tracked": false,
+      "url": "https://my.example.com/webhook",
+      "method": "post"
+    }
+  }
+}

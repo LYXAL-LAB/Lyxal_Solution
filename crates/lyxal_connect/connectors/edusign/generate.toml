@@ -110,10 +110,10 @@ user_permission_update = { style = "success_code", code = "/status", success = "
 [pagination]
 default = { style = "page_number", param = "page", has_more = "/pagination/hasNextPage" }
 
-# Versions 1 et 2 : { status, result }, sans nombre de pages. « offset » des documents est, selon la
+# Versions 1 et 2 : { status, result } ; les événements sont dans result.data, à côté de leur total. « offset » des documents est, selon la
 # documentation, un numéro de page compté depuis 0 (à confirmer aux essais réels)
 [pagination.operations]
-event_list = { style = "page_number", param = "page", items = "/result" }
+event_list = { style = "page_number", param = "page", items = "/result/data" }
 document_list = { style = "page_number", param = "offset", start = 0, items = "/result/documents" }
 
 # Lectures en POST

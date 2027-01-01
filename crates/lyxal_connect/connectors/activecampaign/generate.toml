@@ -309,6 +309,10 @@ en = "Custom objects"
 # Listes { <ressource>, meta.total } par décalage : 100 éléments au plus par page, demandés par
 # défaut ; réponse entière rendue (les objets liés sont à côté de la liste). Sous-listes d'un
 # contact, d'une automatisation ou d'une campagne : rendues entières, sans page documentée
+# Liste absente de l'exemple enregistré, relue dans la documentation (contrôle de la CI)
+[pagination.exceptions]
+deal_activity_list = "exemple du service mal formé (accolades absentes) ; il nomme bien la liste dealActivities"
+
 [pagination.operations]
 account_contact_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/accountContacts" }
 account_field_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "/accountCustomFieldMeta" }

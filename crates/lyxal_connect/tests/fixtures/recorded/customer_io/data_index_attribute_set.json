@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "attributes": [
+      {
+        "name": "last_active",
+        "description": "The last time the user clicked something on our app after logging in.",
+        "privacy_level": 0
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/data_index/attributes",
+    "query": {},
+    "body_json": {
+      "attributes": [
+        {
+          "name": "last_active",
+          "description": "The last time the user clicked something on our app after logging in.",
+          "privacy_level": 0
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

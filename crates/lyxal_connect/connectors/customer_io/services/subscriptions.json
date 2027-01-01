@@ -1,0 +1,130 @@
+{
+  "operations": [
+    {
+      "id": "optout_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les refus de SMS et WhatsApp",
+        "en": "List opt-outs in the workspace"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "optouts"
+        ],
+        "query": {
+          "from": "input.from",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/optouts"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/optouts",
+        "key": "optouts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "subscription_channel_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les canaux d'abonnement",
+        "en": "List subscription channels"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "subscription_channels"
+        ]
+      },
+      "output": {
+        "pointer": "/channels",
+        "key": "subscription_channels"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "subscription_topic_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sujets d'abonnement",
+        "en": "List subscription topics"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "subscription_topics"
+        ]
+      },
+      "output": {
+        "pointer": "/topics",
+        "key": "subscription_topics"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "operations": [
+    {
+      "id": "audience_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les audiences",
+        "en": "List audiences"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "audiences"
+        ]
+      },
+      "output": {
+        "pointer": "/audiences",
+        "key": "audiences"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "audience_import",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer une audience depuis une adresse LinkedIn",
+        "en": "Create audience from linkedin url"
+      },
+      "input": {
+        "fields": {
+          "audience": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "identity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "linkedin_post_category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "like",
+                    "comment"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "exclude_contacted_leads": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_import": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "audiences"
+        ],
+        "body": {
+          "json": {
+            "audience": "input.audience",
+            "linkedinUrl": "input.linkedin_url",
+            "identityId": "input.identity_id",
+            "linkedinPostCategory": "input.linkedin_post_category",
+            "excludeContactedLeads": "input.exclude_contacted_leads",
+            "autoImport": "input.auto_import"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "audience_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une audience",
+        "en": "Create Audience"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "audiences",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "audience_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une audience",
+        "en": "Get Audience Detail"
+      },
+      "input": {
+        "fields": {
+          "audience_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "audiences",
+          "input.audience_id",
+          "detail"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "audience_lead_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts d'une audience",
+        "en": "Get Audience Leads"
+      },
+      "input": {
+        "fields": {
+          "audience_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "audiences",
+          "input.audience_id",
+          "leads"
+        ],
+        "query": {
+          "skip": "input.skip",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.limit",
+        "items": "/data",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "leads"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

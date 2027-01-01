@@ -22,6 +22,14 @@
     RETURN ($read("error")).error.code = "CONNECT_REMOTE_REJECTED" AND ($read("error")).error.details == { status: 200, provider_code: "error" };
 };
 
+-- test: event_list : événements lus dans result.data, page suivante jusqu'à une page vide
+-- en tant que: runner
+{
+    LET $op = array::find(fn::test_connector_edusign().operations, |$o| $o.id = "event_list");
+    LET $read = |$events: array| fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: { status: "success", result: { data: $events, total: 150, page: 1, limit: 1000 } } }, input: { page: 1 }, language: "fr" });
+    RETURN ($read([{ id: "e1" }])).data.next.page = 2 AND ($read([])).data.next IS NONE;
+};
+
 -- test: school_whoami : identifiant et nom de l'établissement seulement
 -- en tant que: runner
 {

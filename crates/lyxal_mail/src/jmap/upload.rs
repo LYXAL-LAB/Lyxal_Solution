@@ -12,7 +12,7 @@ use lyxal_jmap::fields::Fields;
 use lyxal_jmap::method::{BlobCopyArguments, BlobCopyResponse, UploadResponse};
 use lyxal_jmap::types::Id;
 use lyxal_mail_proto::jmap::mail::blob::{BlobRef, BlobSource};
-use lyxal_surreal::{SurrealPool, ToSql};
+use lyxal_surreal::ToSql;
 use serde_json::Value;
 use tokio::time::Instant;
 
@@ -22,7 +22,7 @@ use super::{id, json_of, method_error, unreadable, MailJmap, MailScope};
 use crate::ingest::UPLOAD_MEMORY;
 use crate::models::{UploadBeginParams, UploadStored};
 use crate::net::MemoryClass;
-use lyxal_jmap::service::{Meter, TIME_TO_START};
+use lyxal_jmap::service::{Login, Meter, TIME_TO_START};
 
 /// Téléversement refusé.
 #[derive(Debug, PartialEq, Eq)]
@@ -51,7 +51,7 @@ fn blob_of(stored: &UploadStored) -> Result<Id, MethodError> {
 }
 
 impl MailJmap {
-    /// Range un fichier du compte `account`, au nom de la personne (`user` : sa session).
+    /// Range un fichier du compte `account`, au nom de la personne (`login`).
     /// `media_type` : type annoncé, sans paramètre ; `size` : taille annoncée.
     ///
     /// # Errors
@@ -59,7 +59,7 @@ impl MailJmap {
     /// Refus, ou échec sans rien garder. Un flux en erreur est un échec.
     pub async fn upload<S, E>(
         &self,
-        user: SurrealPool,
+        login: Login,
         account: &str,
         media_type: Option<String>,
         size: Option<u64>,
@@ -69,11 +69,11 @@ impl MailJmap {
         S: Stream<Item = Result<Bytes, E>> + Send,
         E: std::fmt::Display + Send,
     {
-        let granted = self.grant(user.clone()).await?;
+        let granted = self.grant(login.client.clone()).await?;
         let Some((id, grant)) = granted.filter(|(id, _)| id.as_str() == account) else {
             return Err(UploadError::NotFound);
         };
-        let scope = self.scope(user, id, grant);
+        let scope = self.scope(login, id, grant);
         let mut meter = scope.upload_meter();
         meter.take(UPLOAD_MEMORY)?;
         let params = scope.upload_params(media_type, size);

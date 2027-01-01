@@ -16,7 +16,7 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 179 services extérieurs (les « connecteurs »). Pour
+**Ce qu'il y a à faire.** Lyxal sait parler à 191 services extérieurs (les « connecteurs »). Pour
 vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 25 n'en demandent pas.
 
 **L'ordre.**
@@ -66,12 +66,12 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | Vague | Pour qui | Connecteurs |
 | :--- | :--- | :-: |
 | A — rien à créer | Claude seul | 25 |
-| B — compte gratuit, simple clé | apprenti | 36 |
+| B — compte gratuit, simple clé | apprenti | 40 |
 | C — compte gratuit, application à déclarer | apprenti | 26 |
-| D — bac à sable ou compte développeur | apprenti | 23 |
-| E — essai limité ⏳ | apprenti, sur ordre | 39 |
-| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 30 |
-| **Total** | | **179** |
+| D — bac à sable ou compte développeur | apprenti | 26 |
+| E — essai limité ⏳ | apprenti, sur ordre | 40 |
+| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 34 |
+| **Total** | | **191** |
 
 En plus : **84 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
@@ -407,7 +407,7 @@ dans le projet le 25/12/2026.
 | A24 | **Toute instance Data Fair** `data_fair` | l'adresse d'un portail public : jeux de données, lignes, page suivante |
 | A25 | **Mews (gestion d'hôtel)** `mews` | l'[environnement de démonstration public](https://docs.mews.com/connector-api/guidelines/environments) (✔ 30/12/2026), avec les jetons que Mews y publie : l'hôtel, les chambres, les réservations modifiées, puis une réservation créée et annulée. **Tout le monde voit ces données** : prénoms et noms inventés (§3.5) seulement |
 
-### 7.B Compte gratuit et simple clé (36)
+### 7.B Compte gratuit et simple clé (40)
 
 S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 
@@ -449,6 +449,10 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 | B34 | **Crisp** `crisp` | Un compte [Crisp](https://app.crisp.chat/initiate/signup/), offre gratuite. Puis Settings → Workspace Settings → Advanced configuration → « API Token » → « Generate Token ». La clé ne s'affiche **qu'une fois** ([aide](https://docs.crisp.chat/guides/rest-api/authentication/website-token/)) | `Identifier`, `Key`, **et** `Website ID` (l'identifiant de l'espace : Settings → Workspace Settings → Setup Instructions) | aucun choix à faire | 1 conversation avec la boîte 0.2, 2 contacts | non | gratuit (2 personnes) | 26/12/2026 ; à vérifier : libellés des écrans |
 | B35 | **VosFactures** `vosfactures` | Un compte [VosFactures](https://app.vosfactures.fr/signup) : 30 jours d'essai, puis l'offre gratuite toute seule. Pas à pas ci-dessous | `Code d'autorisation API` ; nom du compte : si l'adresse est `https://atelier.vosfactures.fr`, c'est `atelier` | aucun choix à faire | 2 clients, 2 produits, 1 facture marquée « test » | non : Lyxal relit la liste | gratuit : 3 documents par mois après l'essai | ✔ 30/12/2026 ; à vérifier : API ouverte dans l'offre gratuite |
 | B36 | **Moodle** `moodle` | **Claude installe Moodle 4.5** sur le serveur d'essai, active les services web et range l'adresse, l'identifiant et le mot de passe. Pas à pas ci-dessous | `Jeton` du service web, adresse du site | les fonctions que Claude ajoute au service `lyxal-essais` | 2 cours, 3 apprenants, 1 devoir, 1 test | non : Lyxal relit la liste des devoirs | gratuit | ✔ 30/12/2026 ; à vérifier : libellés des écrans, que notre outil n'a pas pu ouvrir |
+| B37 | **systeme.io (tunnels de vente)** `systeme_io` | Un compte [systeme.io](https://systeme.io/pricing), offre gratuite sans carte. Pas à pas ci-dessous | clé d'API publique ; secret du webhook | aucun choix à faire | 3 contacts, 2 étiquettes, 1 formation | oui : adresse à coller chez le service | gratuit : 2 000 contacts | ✔ 31/12/2026 ; à vérifier : API ouverte dans l'offre gratuite |
+| B38 | **Customer.io (messages automatisés)** `customer_io` | Un compte [Customer.io](https://fly.customer.io/signup), offre **Flex** (« Free to start »), données en **Europe**. Pas à pas ci-dessous | clé privée de l'espace de travail ; clé de signature du webhook ; « Région : `eu` » | tous les droits proposés pour la clé | 3 personnes avec la boîte 0.2, 1 segment, 1 message transactionnel | oui : adresse à coller chez le service | gratuit au départ, payé à l'usage ensuite 💶 : **ne pas donner de carte** | ✔ 31/12/2026 ; à vérifier : ce qui est offert, choix de l'Europe |
+| B39 | **smsmode (SMS)** `smsmode` | Un compte [smsmode](https://ui.smsmode.com/register), « Essai gratuit ». Pas à pas ci-dessous | clé d'API | aucun choix à faire | 1 SMS vers le téléphone de l'entreprise, 1 réponse | non : Lyxal relit les réponses | SMS offerts à l'inscription : nombre non affiché ; ensuite 💶 | ✔ 31/12/2026 ; à vérifier : SMS offerts |
+| B40 | **Octopush (SMS)** `octopush` | Un compte [Octopush](https://client.octopush.com/fr/registration/). Pas à pas ci-dessous | identifiant (`api-login`), clé d'API (`api-key`) ; secret choisi pour l'alerte | aucun choix à faire | 1 SMS vers le téléphone de l'entreprise, 2 contacts | oui, si un en-tête peut être ajouté | crédit offert non affiché ; ensuite 💶 | ◐ 31/12/2026 |
 
 #### VosFactures, pas à pas (B35)
 
@@ -475,6 +479,43 @@ heures et tout le monde y voit tout.
 5. Un apprenant fictif remet un devoir : se connecter avec son compte dans une fenêtre privée, ouvrir le devoir, écrire une
    ligne, enregistrer.
 6. Vérifier : le coffre contient le jeton et l'adresse du site.
+
+#### systeme.io, Customer.io, smsmode et Octopush, pas à pas (B37 à B40)
+
+Ces services envoient de vrais messages. **N'écrire qu'à la boîte 0.2 et au téléphone de l'entreprise.** Aucune carte bancaire : si elle
+est exigée, s'arrêter et le noter. Les noms des boutons peuvent différer : noter ceux de l'écran.
+
+**B37 — systeme.io**
+
+1. S'inscrire avec l'adresse d'essai, offre gratuite.
+2. Créer 3 contacts inventés et 2 étiquettes (`essai-a`, `essai-b`).
+3. Dans les réglages du profil, chercher la partie des clés d'API publiques. Créer la clé `lyxal-essais`, la copier dans le coffre.
+4. Dans la partie des webhooks, attendre Claude : il donne l'adresse. Inventer un long secret, le mettre dans le coffre et dans la page.
+5. Vérifier : une clé et un secret dans le coffre, 3 contacts visibles.
+
+**B38 — Customer.io**
+
+1. S'inscrire avec l'adresse d'essai. Si l'écran demande où garder les données, choisir **Europe**.
+2. Créer un espace de travail nommé `lyxal-essais`. N'y mettre que des personnes inventées, à l'adresse de la boîte 0.2.
+3. Dans les réglages du compte, ouvrir les clés d'API et créer une clé **privée** pour cet espace. Elle peut n'être montrée qu'une fois.
+4. Ne prendre ni clé « Track » ni clé de source : le connecteur attend la clé privée.
+5. Le webhook se règle avec Claude. Copier alors sa clé de signature dans le coffre.
+6. Vérifier : deux valeurs dans le coffre et la note « Région : `eu` ».
+
+**B39 — smsmode**
+
+1. S'inscrire. Noter le nombre de SMS offerts.
+2. Dans l'espace client, créer une clé d'API nommée `lyxal-essais`, la copier dans le coffre.
+3. Ne rien envoyer soi-même : Claude envoie **un** SMS au téléphone de l'entreprise, puis on y répond « Oui ».
+4. Vérifier : la réponse est visible dans smsmode.
+
+**B40 — Octopush**
+
+1. S'inscrire. Noter le crédit offert.
+2. Dans l'espace client, partie API, copier l'identifiant et la clé dans le coffre.
+3. Chercher où régler l'adresse des alertes (réponses, états). **Noter si un en-tête peut y être ajouté** : c'est la question à résoudre.
+4. Ne rien envoyer soi-même. Ne pas lancer de recherche de numéro : elle est facturée.
+5. Vérifier : deux valeurs dans le coffre, la réponse à la question du point 3 notée.
 
 ### 7.C Compte gratuit et application à déclarer (26)
 
@@ -596,7 +637,7 @@ Les trois appartiennent à Atlassian : **un seul compte**, avec l'adresse d'essa
 8. Choisir ensuite l'établissement et le catalogue d'essai, puis « Allow ».
 9. Les 2 commandes se créent **avec Claude**. Vérifier : deux valeurs dans le coffre, 3 produits visibles.
 
-### 7.D Bac à sable ou compte développeur (23)
+### 7.D Bac à sable ou compte développeur (26)
 
 Un « bac à sable » est une copie du service avec de fausses données. Vérifier à chaque connexion que
 l'écran affiche bien « Test », « Sandbox » ou « Développement ».
@@ -626,6 +667,9 @@ l'écran affiche bien « Test », « Sandbox » ou « Développement ».
 | D21 | **Stancer** `stancer` | Un compte dans l'[espace client](https://manage.stancer.com). Pas à pas ci-dessous | la clé secrète **de test**, qui commence par `stest_` | aucun choix à faire | 1 client, 1 paiement de 10 € | non : Lyxal relit la liste | gratuit en test (à confirmer) | ✔ 30/12/2026 ; à vérifier : informations demandées sur l'entreprise |
 | D22 | **Square** `square` | Un compte [Square](https://app.squareup.com/signup), puis une application dans la [console](https://developer.squareup.com/apps), en mode **Sandbox**. Pas à pas ci-dessous | `Sandbox Access Token` ; clé de signature du webhook ; pour l'écran d'accord : `Sandbox Application ID`, `Sandbox Application Secret` ; « Environnement : `sandbox` » | aucun choix à faire ; adresse de retour | 2 articles, 1 client, 1 paiement noté « espèces » | oui : adresse à coller chez le service | gratuit | ✔ 30/12/2026 ; à vérifier : libellés des écrans |
 | D23 | **Xero** `xero` | Une [connexion Xero gratuite](https://www.xero.com/signup/developers/), puis la société de démonstration, puis une application dans [My Apps](https://developer.xero.com/app/manage). Pas à pas après ceux des services de paiement | `Client id`, `Client secret` ; clé de signature du webhook (« Webhooks key ») | choisis par Claude à la connexion ; adresse de retour | celles de la société de démonstration | oui : adresse à coller chez le service | gratuit : 5 sociétés reliées, 1 000 appels par jour | ✔ 30/12/2026 ; à vérifier : libellés des écrans |
+| D24 | **Shippo (étiquettes de plusieurs transporteurs)** `shippo` | Un compte [Shippo](https://apps.goshippo.com/join), puis un jeton **de test**. Pas à pas après Xero | `Test Token`, qui commence par `shippo_test_` | aucun choix à faire | 2 adresses inventées, 1 colis, 1 étiquette de test | non : Lyxal relit la liste | gratuit en test | ✔ 31/12/2026 ; à vérifier : informations demandées à l'inscription |
+| D25 | **UPS** `ups` | Un compte [UPS](https://www.ups.com/), puis une application sur le [portail des développeurs](https://developer.ups.com/). Pas à pas après Xero | `Client ID`, `Client Secret` ; numéro de compte expéditeur s'il est remis ; « Environnement : `test` » | tous les produits d'API proposés sans contrat | 2 adresses inventées, 1 colis | non : rien n'est relu | gratuit en test ; à vérifier : un compte expéditeur peut demander une facturation, **ne pas donner de carte** | ◐ 31/12/2026 |
+| D26 | **eBay (vendeur)** `ebay` | Un compte [développeur eBay](https://developer.ebay.com/join), ses clés **Sandbox**, puis un vendeur de test. Pas à pas après Xero | `App ID (Client ID)`, `Cert ID (Client Secret)` **Sandbox** ; nom et mot de passe du vendeur de test ; « Environnement : `sandbox` » | choisis avec Claude | 3 annonces, 1 commande de test | non : Lyxal relit la liste | gratuit | ✔ 31/12/2026 ; à vérifier : délai d'ouverture du compte développeur |
 
 #### Les six services de paiement, pas à pas (D17 à D22)
 
@@ -742,7 +786,38 @@ Xero est un logiciel de comptabilité néo-zélandais, en anglais. Tout se fait 
    enregistrer, copier « Webhooks key ». Xero contrôle l'adresse : l'état doit devenir « OK ».
 8. À l'écran d'accord, choisir **Demo Company** seulement.
 
-### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (39)
+#### Shippo, UPS et eBay, pas à pas (D24 à D26)
+
+Ces services créent de vraies étiquettes ou de vraies annonces hors du mode de test. **Aucune carte bancaire**, même fausse. Si elle est
+exigée, s'arrêter et le noter.
+
+**D24 — Shippo**
+
+1. S'inscrire avec l'adresse d'essai, entreprise `Lyxal essais`.
+2. Dans les réglages, ouvrir la partie **API**. Dans « Test Token », cliquer « Generate Token ».
+3. Copier le jeton tout de suite : il n'est montré qu'une fois. Il commence par `shippo_test_`.
+4. **Ne pas** créer de jeton « Live » : il achèterait de vraies étiquettes.
+5. Vérifier : un jeton `shippo_test_` dans le coffre.
+
+**D25 — UPS**
+
+1. Créer un compte UPS avec l'adresse d'essai, puis ouvrir le portail des développeurs et s'y connecter.
+2. Menu du compte → **Apps** → ajouter une application. Nom `lyxal-essais`.
+3. Si un numéro de compte expéditeur est exigé et demande une carte ou un contrat, s'arrêter et prévenir le CTO.
+4. Cocher les produits proposés sans contrat : suivi, tarifs, expédition, adresses, enlèvement.
+5. Ouvrir « Credentials » et copier `Client ID` et `Client Secret` dans le coffre.
+6. Dans Lyxal, choisir l'environnement `test`. **Jamais** de demande d'enlèvement en production : un camion viendrait.
+
+**D26 — eBay**
+
+1. S'inscrire au programme des développeurs avec l'adresse d'essai. L'ouverture peut prendre un jour ouvré.
+2. Ouvrir « Application Keys », créer un jeu de clés **Sandbox** nommé `lyxal-essais`. Copier `App ID` et `Cert ID` dans le coffre.
+3. Créer un vendeur de test avec l'outil « Sandbox User Registration ». Pays France, nom inventé.
+4. Mettre son nom et son mot de passe dans le coffre. Il ne marche que dans le bac à sable.
+5. Le jeton du vendeur (« refresh token ») s'obtient **avec Claude** : l'écran d'accord d'eBay n'est pas encore pris en charge par Lyxal.
+6. Vérifier : quatre valeurs dans le coffre, toutes marquées « Sandbox ».
+
+### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (40)
 
 **Ne rien ouvrir maintenant.** Au signal du CTO, ouvrir les comptes **par petits groupes** (3 à 5 à la
 fois), le jour même où Claude est prêt. Noter dans le suivi la date de fin. **Ne pas donner de carte
@@ -789,6 +864,7 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 | E37 | **Beds24 (locations et petits hôtels)** `beds24` | Un [essai de 14 jours](https://beds24.com/join.html) sans carte. Pas à pas ci-dessous | jeton de renouvellement (`refresh token`) | tous les droits de lecture et d'écriture proposés | 1 logement, 2 réservations | non : Lyxal relit la liste | ⏳ 14 jours, puis payant 💶 ; le compte et ses données sont effacés sans paiement | ✔ 30/12/2026 |
 | E38 | **Guesty (locations saisonnières)** `guesty` | Un [essai de 14 jours de Guesty Lite](https://www.guesty.com/packages/guesty-lite/) sans carte. Pas à pas ci-dessous | `Client ID`, `Client Secret` ; plus tard le secret du webhook | aucun choix : la clé ouvre l'API entière | 1 logement **non publié**, 2 réservations | oui : réglé avec Claude | ⏳ 14 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : API ouverte pendant l'essai |
 | E39 | **Lightspeed Retail (caisse de magasin, X-Series)** `lightspeed_retail` | Un [essai de 14 jours](https://www.lightspeedhq.com/trial/) sans carte **et** un [compte développeur](https://developers.retail.lightspeed.app/register), séparé du premier. Pas à pas ci-dessous | nom de la boutique (`….retail.lightspeed.app`) ; `Client ID`, `Client Secret` | toutes celles proposées par Lyxal ; adresse de retour | 3 produits, 2 clients fictifs, 2 ventes | non : Lyxal relit la liste | ⏳ 14 jours, puis payant 💶 | ✔ 31/12/2026 ; à vérifier : champs de l'inscription |
+| E40 | **La Growth Machine (prospection)** `la_growth_machine` | Un [essai de 14 jours](https://app.lagrowthmachine.com/register/). Pas à pas après Lightspeed Retail | clé d'API | aucun choix à faire | 1 audience, 2 contacts à l'adresse de la boîte 0.2, 1 campagne **non lancée** | non : Lyxal relit les conversations | ⏳ 14 jours, puis payant 💶 | ✔ 31/12/2026 ; à vérifier : API ouverte pendant l'essai |
 
 #### Sage Accounting, pas à pas (E25)
 
@@ -974,14 +1050,23 @@ Attendre le signal du CTO, noter la date de fin de l'essai. **Aucune carte banca
    pour 30 boutiques. **Ne pas demander l'approbation.**
 8. Vérifier : trois valeurs dans le coffre, 2 ventes visibles.
 
-### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (30)
+#### La Growth Machine, pas à pas (E40)
+
+1. S'inscrire avec l'adresse d'essai, sans carte. Noter le jour de fin.
+2. **Ne relier aucun vrai compte LinkedIn** : le service écrirait à de vraies personnes. Relier seulement la boîte 0.2.
+3. Dans les réglages, partie API, copier la clé dans le coffre.
+4. Créer une audience `lyxal-essais` et deux contacts à l'adresse de la boîte 0.2.
+5. Créer une campagne et **ne pas la lancer** : Claude le fait.
+6. Vérifier : une clé dans le coffre, 2 contacts visibles.
+
+### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (34)
 
 **Le premier jour**, depuis l'adresse de l'entreprise (accord du CTO du 25 décembre 2026) :
 
 * **s'inscrire seul** : F2 Qonto, F7 HelloAsso, F8 QuickBooks, F9 Procore, F11 Fintecture, F12 Alma ;
 * **envoyer un message** ✉️ : F10 Inqom, F13 Ankorstore, F14 Weezevent, F15 Taleez, F16 iAdvize, F17 Chift,
   F18 MyUnisoft, F19 Sage Active, F20 Dashdoc, F21 Samsara, F22 Wedof, F23 Welcome to the Jungle, F24 Teamtailor, F25 Hibob, F26 Cloudbeds, F27 Hostaway, F28 Lightspeed Restaurant, F29 TheFork,
-  F30 Innovorder, et E1 Pennylane ;
+  F30 Innovorder, F31 Back Market, F32 Lengow, F33 Colissimo, et E1 Pennylane ;
 * **ne rien envoyer** : F1 PayFit (fermé), F3 Urssaf (dossier avec le CTO), F4 Lucca, F5 Factorial et
   F6 Spendesk (décision du CTO).
 
@@ -1062,11 +1147,15 @@ La ligne 🛑 toucherait de vraies personnes : on ne branche rien sans l'accord 
 | F27 | **Hostaway (locations saisonnières)** `hostaway` | La [page des prix](https://www.hostaway.com/pricing/), qui mène à une demande de démonstration. Objet : « Software company: test account for the public API ». Pas à pas ci-dessous | `Account ID`, `API key` | aucun choix : la clé ouvre tout le compte | 1 logement **non publié**, 2 réservations | non : Lyxal relit la liste | ✉️ 💶 prix non affiché | ✔ 30/12/2026 ; à vérifier : champs du formulaire |
 | F28 | **Lightspeed Restaurant (caisse de restaurant, K-Series)** `lightspeed_restaurant` | 🧪 Le [formulaire des partenaires](https://www.lightspeedhq.com/partners/partner-application/) : nom, courriel, entreprise, téléphone. Puis le [portail des développeurs](https://developer-portal.lsk-demo.app), ouvert aux partenaires acceptés. Pas à pas ci-dessous | `Client ID`, `Client Secret` de l'environnement d'**essai** | toutes celles que le portail propose ; adresse de retour | 1 établissement de démonstration, 2 ventes | non : Lyxal relit la liste | ✉️ premier contact sous 24 heures ouvrées ; coût non affiché | ✔ 31/12/2026 |
 | F29 | **TheFork (réservation de restaurant)** `thefork` | La [documentation](https://docs.thefork.io/B2B-API/introduction) ne donne pas de contact. Pas à pas ci-dessous. Objet : « B2B API access for a software editor » | `client_id`, `client_secret` ; numéro du restaurant d'essai | aucun choix : TheFork fixe l'accès | 1 restaurant d'essai, 2 réservations | non : Lyxal relit la liste | ✉️ contrat ; prix et délai non affichés | ◐ 31/12/2026 ; à vérifier : l'adresse de contact |
-| F30 | **Innovorder (caisse et commande en ligne)** `innovorder` | 🧪 Écrire à **support@innovorder.fr**. Objet : « Éditeur de logiciel : compte d'intégration de préproduction ». Pas à pas ci-dessous | identifiant et mot de passe d'intégration, **préproduction** | lecture et écriture : commandes, cartes, stocks, clients | 1 restaurant d'essai, 5 produits, 2 commandes | non : Lyxal relit la liste | ✉️ prix et délai non affichés | ◐ 31/12/2026 ; adresse trouvée chez [Chift](https://docs.chift.eu/help/connectors/pos/innovorder), à confirmer |
+| F30 | **Innovorder (caisse et commande en ligne)** `innovorder` | 🧪 Écrire à **support@innovorder.fr**. Objet : « Éditeur de logiciel : compte d'intégration de préproduction ». Pas à pas ci-dessous | identifiant et mot de passe d'intégration, **préproduction** | lecture et écriture : commandes, cartes, stocks, clients, réservations ; e-reporting en lecture | 1 restaurant d'essai, 5 produits, 2 commandes, 1 créneau de réservation | non : Lyxal relit la liste | ✉️ prix et délai non affichés | ◐ 31/12/2026 ; adresse trouvée chez [Chift](https://docs.chift.eu/help/connectors/pos/innovorder), à confirmer |
+| F31 | **Back Market (vente de produits reconditionnés)** `back_market` | 🧪 Écrire à l'éditeur par le [site](https://www.backmarket.fr/). Objet : « Éditeur de logiciel : compte vendeur de préproduction ». Pas à pas ci-dessous | jeton d'API de la **préproduction** ; plateforme | aucun choix à faire | 3 annonces, 2 commandes de test | non : Lyxal relit la liste | ✉️ prix et délai non affichés | ◐ 31/12/2026 ; à vérifier : l'adresse de contact |
+| F32 | **Lengow (toutes les places de marché)** `lengow` | Écrire par le [site](https://www.lengow.com/fr/). Objet : « Éditeur de logiciel : compte de démonstration avec accès API ». Pas à pas ci-dessous | `Access token`, `Secret` ; numéro du compte | aucun choix à faire | 1 catalogue de 3 produits, 2 commandes | non : Lyxal relit la liste | ✉️ abonnement ; prix non affiché | ◐ 31/12/2026 |
+| F33 | **Colissimo (La Poste)** `colissimo` | Une offre [Colissimo Entreprise](https://www.colissimo.entreprise.laposte.fr/). Pas de compte de test : 🛑 **contrat à décider par le CTO**. Pas à pas ci-dessous | clé de connexion aux Web Services ; « Environnement : `sandbox` » | aucun choix à faire | 2 adresses inventées, 1 étiquette « DEMO » | non : rien n'est relu | ✉️ 💶 contrat ; une étiquette d'essai n'est pas facturée | ✔ 31/12/2026 |
+| F34 | **Batch (messages et profils clients)** `batch` | Écrire par la page [Contact](https://batch.com/contact). Objet : « Éditeur de logiciel : projet d'essai avec accès API ». Pas à pas ci-dessous | clé d'API (« REST API key »), clé du **projet** ; secret choisi pour l'alerte | aucun choix à faire | 2 profils inventés, 1 audience, 1 campagne non lancée | oui : adresse à coller chez le service | ✉️ abonnement ; prix non affiché | ✔ 31/12/2026 |
 
-#### Chift, MyUnisoft, Sage Active, Dashdoc, Samsara, Wedof, les trois logiciels de RH, Cloudbeds, Hostaway, Lightspeed Restaurant, TheFork et Innovorder, pas à pas (F17 à F30)
+#### Chift, MyUnisoft, Sage Active, Dashdoc, Samsara, Wedof, les trois logiciels de RH, Cloudbeds, Hostaway, Lightspeed Restaurant, TheFork, Innovorder, Back Market, Lengow et Colissimo, pas à pas (F17 à F33 ; Batch, F34, à la fin)
 
-**Dans les quatorze cas** : utiliser l'adresse de l'entreprise et le modèle de demande plus bas ; noter la date dans le suivi ;
+**Dans les dix-sept cas** : utiliser l'adresse de l'entreprise et le modèle de demande plus bas ; noter la date dans le suivi ;
 relancer une seule fois après 7 jours ; ne signer aucun contrat et n'accepter aucun prix : tout va au CTO.
 
 **Chift (F17)** — un service qui relie un logiciel à beaucoup de logiciels de comptabilité et de caisse.
@@ -1223,6 +1312,29 @@ publiée**.
 4. Dans Lyxal, choisir l'environnement `preproduction`.
 5. Vérifier : deux valeurs dans le coffre.
 
+**Back Market (F31)** — la vente d'appareils reconditionnés.
+
+1. Demander un compte vendeur de **préproduction**. S'ils ne proposent qu'un compte réel, s'arrêter : ses annonces seraient visibles.
+2. Une fois le compte ouvert, aller dans **Options** → **Integrations** et valider la création du jeton.
+3. Copier le jeton dans le coffre. Changer le mot de passe du compte **annule** ce jeton : ne plus y toucher ensuite.
+4. Dans Lyxal, choisir la plateforme de préproduction d'Europe.
+5. Vérifier : un jeton dans le coffre, 3 annonces d'essai visibles.
+
+**Lengow (F32)** — un seul outil pour toutes les places de marché.
+
+1. Demander un compte de démonstration **sans vraie place de marché reliée**. Un compte relié enverrait de vraies actions.
+2. À l'ouverture, cliquer son avatar, puis les réglages de l'entreprise, puis **API**.
+3. Copier `Access token`, `Secret` et le numéro du compte. **Ne pas** cliquer « renew » : l'ancien accès cesserait.
+4. Vérifier : trois valeurs dans le coffre.
+
+**Colissimo (F33)** — les colis de La Poste.
+
+1. Attendre l'accord écrit du CTO : il faut un contrat. Ne rien signer.
+2. Une fois le contrat ouvert, prévenir le commercial de La Poste que l'on va faire des essais : c'est leur demande.
+3. Se connecter à la Colissimo Box, ouvrir l'édition du profil, puis générer la **clé de connexion aux Web Services**.
+4. Mettre la clé dans le coffre. Dans Lyxal, écrire l'environnement `sandbox`, **sans faute** : laissé vide, c'est la production.
+5. L'étiquette créée doit porter la mention **DEMO**. Sinon, s'arrêter et prévenir le CTO. Ne jamais coller une étiquette sur un colis.
+
 **Modèle de demande ✉️** — à copier ; ce qui est entre crochets se remplace. Sans document joint ; une
 seule relance après 7 jours sans réponse.
 
@@ -1243,6 +1355,13 @@ seule relance après 7 jours sans réponse.
 > Contact : [NOM], [ADRESSE ÉLECTRONIQUE], [TÉLÉPHONE].
 > Merci d'avance,
 > [NOM]
+
+**F34 — Batch**
+
+1. Envoyer le message du §7.F avec l'objet de la fiche. Prix ou contrat proposé : au CTO.
+2. À la réponse, ouvrir le projet d'essai. Copier la clé d'API et la clé du **projet**, pas celle d'une application.
+3. Créer 2 profils inventés. Ne lancer aucune campagne.
+4. L'alerte se règle avec Claude, avec un secret inventé rangé dans le coffre.
 
 ### 7.G Ce que cela peut coûter
 
@@ -1456,7 +1575,7 @@ s'ajoutent au parcours commun)
 | WordPress | liens de la page suivante ; suppression à la corbeille ou définitive |
 | Magento | option « standalone Bearer tokens », à activer par Claude ; écriture dans une vue ou dans toutes ; annulation refusée |
 | OVHcloud | connexion par compte de service ; politique IAM nécessaire ; durée de la connexion |
-| Infomaniak | limite de 60 appels par minute ; fin des listes ; forme de trois listes ; droits du jeton |
+| Infomaniak | limite de 60 appels par minute ; fin des listes ; forme de trois listes ; droits du jeton ; adresses de courrier : curseur de la page suivante |
 | Mailgun | formulaires simples acceptés |
 | Mailjet | tri et pages ; fin des listes ; erreurs ; région États-Unis |
 | MailerLite | bornes des tailles de page |
@@ -1465,7 +1584,7 @@ s'ajoutent au parcours commun)
 | Jotform | forme des réponses ; débit |
 | Typeform | l'adresse européenne `api.typeform.eu` n'est pas proposée : à noter si le compte en dépend |
 | Grist | refus de certaines opérations par OAuth ; tables internes |
-| Trello | clé et jeton créés à la main, envoyés dans l'en-tête |
+| Trello | clé et jeton créés à la main, envoyés dans l'en-tête ; membres et espaces d'une entreprise : suite des trois listes |
 | Algolia | identifiant en minuscules ; serveurs de secours |
 | PostHog | listes de personnes et de groupes ; droits de la clé |
 | Hunter | toute la description, et le refus quand on va trop vite |
@@ -1474,7 +1593,7 @@ s'ajoutent au parcours commun)
 | Attio | attente demandée quand on va trop vite ; dix opérations sans droit documenté |
 | Bitly | connexion par application ; liens contenant une barre oblique |
 | Tally, Baserow, Dropcontact | rien de particulier : parcours commun |
-| Google | **en premier** : une liste vide (Gmail, Contacts, Drive), une connexion limitée à Sheets, le partage d'un fichier Drive ; puis droits du compte de service et suivi de l'agenda |
+| Google | **en premier** : une liste vide (Gmail, Contacts, Drive), une connexion limitée à Sheets, le partage d'un fichier Drive ; puis droits du compte de service et suivi de l'agenda ; calques d'un livre : jeton de la page suivante |
 | Slack | page suivante des listes |
 | Légifrance | bac à sable d'abord (adresse de l'API à confirmer), puis adresse et point de connexion de production |
 | Judilibre | rien de particulier : parcours commun |
@@ -1485,7 +1604,7 @@ s'ajoutent au parcours commun)
 | ClickUp | jeton OAuth ; tailles de page ; vues ; couleurs d'étiquettes |
 | Todoist | droits accordés |
 | Linear | coût des grandes requêtes ; débit |
-| Discord | débit |
+| Discord | débit ; exceptions d'un événement et demandes d'adhésion : ordre et taille des pages |
 | Webflow | droits sur les offres d'emploi et les redirections |
 | Zoho CRM | coupure de l'accès ; écran d'accord redemandé ; droit sur les étiquettes |
 | Mailchimp | signature du webhook ; première réponse du compte |
@@ -1497,7 +1616,7 @@ s'ajoutent au parcours commun)
 | Swan | refus rendus par la banque ; signature et contenu du webhook ; jeton de projet ou d'utilisateur ; fin des listes ; débit |
 | Bridge | connexion d'un utilisateur ; dernière page ; durée de la connexion |
 | SumUp | nom du compte marchand de la connexion ; fin de la liste des ventes ; droits ; erreurs ; débit |
-| HubSpot | opérations refusées par OAuth |
+| HubSpot | opérations refusées par OAuth ; auteurs, articles et étiquettes du blog : place du curseur |
 | GoCardless | nom du créancier de la connexion ; alerte de test reçue, une fausse refusée ; mandat puis prélèvement ; écriture répétée sans doublon |
 | Mollie | clé de test ; paiement payé puis remboursé ; forme et signature des alertes ; dernière page |
 | PayPal | connexion ; paiement vu par la relecture (**trois heures plus tard au moins**) ; date de fin rendue ; remboursement ; droits ouverts au compte |
@@ -1506,7 +1625,7 @@ s'ajoutent au parcours commun)
 | Square | échange du code de connexion ; renouvellement ; signature des alertes ; paiement noté « espèces », remboursement ; dernière page |
 | Shopify | le webhook se crée tout seul |
 | Pipedrive | droits ; nom obligatoire du webhook |
-| monday.com | échange du code de connexion ; coût des requêtes ; pages |
+| monday.com | échange du code de connexion ; coût des requêtes ; pages ; notifications : sens du curseur |
 | Intercom | listes séparées par des virgules ; suite d'une recherche |
 | Box | droits sur les hubs et les métadonnées ; listes répétées ; rang maximal |
 | Chargebee | regroupement des résultats |
@@ -1519,7 +1638,7 @@ s'ajoutent au parcours commun)
 | Abby | dernière page ; débit |
 | Twilio | réponses de vérification et de recherche de numéro |
 | SendGrid | pages suivantes en région Europe ; statistiques par catégorie ; clé restreinte |
-| Zendesk | droits fins |
+| Zendesk | droits fins ; journal d'audit : nom du paramètre de la page suivante |
 | Freshdesk | champs selon l'offre ; 50 appels par minute pendant l'essai |
 | Freshservice | toute la description ; taille des pages ; groupes avec approbation ; lieux |
 | Ringover | clé envoyée seule ; région États-Unis ; fin des listes ; grands numéros |
@@ -1539,7 +1658,7 @@ s'ajoutent au parcours commun)
 | noCRM.io | **toute la description** ; retrait d'un membre d'équipe ; 2 000 demandes par jour au plus |
 | VosFactures | **toute la description** ; code API en en-tête ; liste triée par date de modification ; documents « test » rangés à part ; débit |
 | Xero | société choisie à chaque appel ; contrôle de l'adresse du webhook ; dépôt d'un fichier ; fin des listes ; 60 appels par minute |
-| Sage Accounting | pays proposés à l'écran d'accord ; renouvellement toutes les 5 minutes ; date de modification des listes |
+| Sage Accounting | pays proposés à l'écran d'accord ; renouvellement toutes les 5 minutes ; date de modification des listes ; ordre de la liste et document modifié pendant la lecture, retrouvé une seule fois |
 | PandaDoc | adresse de la région européenne ; débit ; une clé Sandbox suffit |
 | PayFit | signature et forme des alertes |
 | Qonto | le « Staging token » est accepté à la connexion et à chaque appel ; le webhook se crée tout seul |
@@ -1560,10 +1679,10 @@ s'ajoutent au parcours commun)
 | Chift | signature des alertes ; débit ; création répétée sans doublon ; client et connexion fictifs |
 | MyUnisoft | **toute la description** ; clé refusée sans la clé de partenaire ; écriture retrouvée par son identifiant d'origine ; signature des alertes ; unité des dates |
 | Sage Active | **toute la description** ; clé d'abonnement ; tri et filtre par date de modification ; refus rendu dans une réponse réussie ; reconnexion mensuelle |
-| Jira | jeton à portées accepté ; jeton échu ; signature du webhook ; textes riches ; interrogation à la minute près |
+| Jira | jeton à portées accepté ; jeton échu ; signature du webhook ; textes riches ; interrogation à la minute près ; champs et transitions modifiables en lot : curseur de la page suivante |
 | Confluence | portées anciennes et nouvelles ensemble ; suite des listes ; téléchargement d'une pièce jointe |
 | Bitbucket | droits du jeton ; envoi d'un fichier ; signature du webhook |
-| GitLab | connexion par les adresses saisies ; signature et jeton du webhook ; fichiers dans des dossiers ; artefacts ; débit |
+| GitLab | connexion par les adresses saisies ; signature et jeton du webhook ; fichiers dans des dossiers ; artefacts ; débit ; ticket modifié pendant la lecture, retrouvé une seule fois |
 | Miro | ordre de la liste des tableaux ; envoi d'un fichier ; renouvellement |
 | Smartsheet | API ouverte pendant l'essai ; région ; lignes modifiées ; renouvellement |
 | Kizeo Forms | **toute la description** ; heure des modifications ; forme des listes |
@@ -1584,15 +1703,27 @@ s'ajoutent au parcours commun)
 | Teamtailor | page suivante ; droits de la clé |
 | Hibob | heure des congés ; champs absents faute de droit |
 | Mews | page suivante ; réservations modifiées jusqu'à la fin du jour |
-| Cloudbeds | heure et ordre des modifications ; réservations manquées par la relecture ; alerte reçue et son secret ; débit |
-| Guesty | API ouverte pendant l'essai ; liste des logements ; cinq connexions par jour ; signature des alertes |
+| Cloudbeds | heure et ordre des modifications ; réservations manquées par la relecture ; alerte reçue et son secret ; débit ; notes d'un groupe : forme et suite de la liste ; chambres bloquées : total rendu |
+| Guesty | API ouverte pendant l'essai ; liste des logements ; cinq connexions par jour ; signature des alertes ; vues, voyageurs et avis : forme et suite des listes |
 | Hostaway | **toute la description** ; heure des modifications ; première requête juste après la connexion |
 | Beds24 | crédits par lecture ; jeton renouvelé ; écriture d'une réservation |
-| Lightspeed Retail | ventes modifiées ; premier passage sans rien signaler ; jeton renouvelé ; débit |
+| Lightspeed Retail | ventes modifiées ; premier passage sans rien signaler ; jeton renouvelé ; débit ; moyens de paiement filtrés : une page vidée par le filtre, avec une borne nulle ou à zéro, alors que d'autres éléments restent (la liste s'arrêterait là) |
 | Lightspeed Restaurant | échange du code ; ventes fermées en retard ; pages de chaque famille |
 | TheFork | essai par une réservation inconnue ; heure des modifications ; débit du contrat |
-| Innovorder | **toute la description** ; durée d'une session ; ordre et heure des commandes modifiées |
+| Innovorder | **toute la description** ; durée d'une session ; ordre et heure des commandes modifiées ; réservations et notes des plats : forme et total des listes ; e-reporting |
 | HubRise | portée unique acceptée ; pages par en-tête ; ordre des commandes ; accès retiré |
+| Shippo | étiquette de test achetée puis relue ; achat refusé lu comme un refus ; ordre des étiquettes |
+| UPS | débit ; avertissements d'un succès ; étiquette de test ; compte expéditeur exigé ou non |
+| eBay | jeton du vendeur échangé ; ordre des commandes ; prix modifié ; refus dans un succès |
+| Back Market | **`User-Agent` accepté** ; débit ; date de modification ; adresse de la page suivante |
+| Lengow | session renouvelée ; ordre et bornes de la date ; taille de la liste des places de marché |
+| Colissimo | **étiquette « DEMO » en plusieurs parties** ; noms des fichiers ; place du numéro ; refus lu avec son numéro |
+| systeme.io | signature de l'alerte ; modification d'un contact ; débit |
+| Customer.io | **une seule clé pour les deux API** ; région `eu` ; alerte signée ; message transactionnel reçu |
+| smsmode | réponse relue ; fuseau des dates ; débit |
+| Octopush | **en-tête ajouté à l'alerte ou non** ; forme d'une réponse reçue ; débit |
+| La Growth Machine | ordre des conversations ; réponse relue ; débit |
+| Batch | secret de l'alerte ; lot d'événements ; profil refusé lu comme un refus |
 
 ---
 
@@ -1699,6 +1830,10 @@ Déjà suivis plus haut avec leur compte commun : B1 Brevo (ligne 2.1), B4 Scale
 | B34 Crisp `crisp` | ☐ | | ☐ | ☐ | ☐ | identifiant de l'espace noté : ☐ |
 | B35 VosFactures `vosfactures` | ☐ | | ☐ | — | ☐ | nom du compte noté : ☐ |
 | B36 Moodle `moodle` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
+| B37 systeme.io `systeme_io` | ☐ | | ☐ | ☐ | ☐ | secret du webhook choisi : ☐ |
+| B38 Customer.io `customer_io` | ☐ | | ☐ | ☐ | ☐ | « Région : `eu` » noté : ☐ ; carte demandée : ☐ |
+| B39 smsmode `smsmode` | ☐ | | ☐ | ☐ | ☐ | SMS offerts : … |
+| B40 Octopush `octopush` | ☐ | | ☐ | ☐ | ☐ | crédit offert : … ; en-tête possible : ☐ |
 
 ### Vague C — application à déclarer
 
@@ -1757,6 +1892,9 @@ Déjà suivis plus haut avec leur compte commun : C2 Slack (ligne 2.7), C13 Disc
 | D21 Stancer `stancer` | ☐ | | ☐ | ☐ | ☐ | clé en `stest_` : ☐ |
 | D22 Square `square` | ☐ | | ☐ | ☐ | ☐ | « Environnement : `sandbox` » noté : ☐ |
 | D23 Xero `xero` | ☐ | | ☐ | ☐ | ☐ | « Demo Company » ouverte : ☐ |
+| D24 Shippo `shippo` | ☐ | | ☐ | ☐ | ☐ | jeton en `shippo_test_` : ☐ |
+| D25 UPS `ups` | ☐ | | ☐ | ☐ | ☐ | « Environnement : `test` » noté : ☐ ; carte demandée : ☐ |
+| D26 eBay `ebay` | ☐ | | ☐ | ☐ | ☐ | vendeur de test créé : ☐ ; jeton obtenu avec Claude : ☐ |
 
 ### Vague E — ⏳ sur ordre
 
@@ -1802,6 +1940,7 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | E37 Beds24 `beds24` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; code échangé le jour même : ☐ |
 | E38 Guesty `guesty` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
 | E39 Lightspeed Retail `lightspeed_retail` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; nom de la boutique noté : ☐ |
+| E40 La Growth Machine `la_growth_machine` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; aucun LinkedIn relié : ☐ |
 
 ### Vague F — 💶 ✉️ demandes à envoyer
 
@@ -1837,6 +1976,10 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | F28 Lightspeed Restaurant `lightspeed_restaurant` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; environnement d'essai : ☐ |
 | F29 TheFork `thefork` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; adresse de contact trouvée : ☐ |
 | F30 Innovorder `innovorder` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; préproduction : ☐ |
+| F31 Back Market `back_market` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; préproduction : ☐ |
+| F32 Lengow `lengow` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; aucune vraie place de marché reliée : ☐ |
+| F33 Colissimo `colissimo` | ☐ | | ☐ | ☐ | — | accord du CTO pour le contrat : ☐ ; environnement `sandbox` : ☐ |
+| F34 Batch `batch` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; clé du projet notée : ☐ |
 
 ### Vague H — accès pour les prochains connecteurs
 

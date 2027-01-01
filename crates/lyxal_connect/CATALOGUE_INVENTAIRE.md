@@ -418,7 +418,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 89 | API RNB (Référentiel national des bâtiments) | BTP, chantier, terrain | aucune (lecture) / jeton (écriture) | [OpenAPI 3.1](https://rnb-api.beta.gouv.fr/api/alpha/schema/) ✓ (29 op.) | — | 0 : — |  | très fort | C2 (rnb, lectures) |
 | 90 | API Gels des avoirs (DG Trésor) | Administration, données publiques, entreprises | aucune | non vérifié (hôte non joignable) | — | 0 : — |  | très fort | C2 reporté |
 | 91 | Sitadel (permis de construire, SDES) | BTP, chantier, terrain | aucune | non vérifié (aucune description trouvée) | — | 0 : — |  | très fort | C2 reporté |
-| 92 | La Poste (Colissimo, suivi, adresses) | Transport, expédition, flotte | clé | catalogue Okapi (non vérifié) | — | 0 : — |  | très fort | C3 reporté (descriptions servies à un compte) |
+| 92 | La Poste (Colissimo, suivi, adresses) | Transport, expédition, flotte | clé | catalogue Okapi (non vérifié) | — | 0 : — |  | très fort | lot P11 livré pour les étiquettes (colissimo : 9 opérations) ; suivi et adresses reportés (Okapi) |
 | 93 | France Travail (ex-Pôle emploi) | Paie, RH, temps, recrutement | OAuth2 client_credentials | documentation par API (non vérifié) | — | 0 : — |  | très fort | C3 reporté (descriptions servies à un compte) |
 | 94 | Météo-France | Administration, données publiques, entreprises | clé (portail) | Swagger par API ✓ (20 API publiques) | — | 0 : — |  | très fort | C3 reporté (descriptions incomplètes, clé non documentée) |
 | 95 | Légifrance (DILA, PISTE) | Juridique | OAuth2 client_credentials (compte PISTE) | [Swagger 2.0](https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-legifrance-v2.json) ✓ (61 op., Licence ouverte 2.0) | — | 0 : — |  | très fort | C3 (legifrance) |
@@ -581,7 +581,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 252 | Mailgun | Marketing, e-mailing, SMS | Basic / clé/jeton / personnalisée | [OpenAPI 3.1](https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun) ✓ (sans licence) | HMAC-SHA256 (horodatage + jeton dans le corps) | 6 : AP MK N8 NG PD ZP | 261 | fort | lot C10 b livré (mailgun : 118 opérations) |
 | 253 | Chargebee | Comptabilité, trésorerie, dépenses | Basic / clé/jeton / personnalisée | [chargebee/openapi](https://github.com/chargebee/openapi) ✓ (MIT, recopiée) | aucune signature (`Basic` dans l'adresse) | 6 : AP MK N8 NG PD ZP | 223 | fort | lot C10 b livré (chargebee : 377 opérations) |
 | 254 | Bitly | Réseaux sociaux, publicité | OAuth2 / clé/jeton / personnalisée | [OpenAPI](https://dev.bitly.com/v4/v4.json) ✓ (Apache 2.0, recopiée) | aucune signature | 6 : AP MK N8 NG PD ZP | 234 | fort | lot C12 a a livré (bitly : 135 opérations) |
-| 255 | Customer.io | Marketing, e-mailing, SMS | Basic / clé/jeton / personnalisée | — | décl. N8, AP 1 | 6 : AP MK N8 NG PD ZP | 250 | fort | C10 |
+| 255 | Customer.io | Marketing, e-mailing, SMS | Basic / clé/jeton / personnalisée | — | décl. N8, AP 1 | 6 : AP MK N8 NG PD ZP | 250 | fort | lot P12 livré (customer_io : 230 opérations) |
 | 256 | Lemlist | CRM, ventes, prospection | Basic (identifiant vide, clé en mot de passe) | OpenAPI 3.0 (279 opérations, sans licence) | décl. N8, AP 2, PD 2 | 6 : AP MK N8 NG PD ZP | 318 | fort | lot C7 sexies livré (lemlist : 205 opérations ; webhooks, comptes d'envoi, exports et opérations à résultat par élément reportés) |
 | 257 | Copper | CRM, ventes, prospection | OAuth2 / clé/jeton / personnalisée | — | décl. N8, AP 11, PD 3 | 6 : AP MK N8 NG PD ZP | 277 | fort | C10 |
 | 258 | Mailjet | Marketing, e-mailing, SMS | Basic (clé d'API et clé secrète) | OpenAPI 3.1 (sans licence) | décl. N8, PD 1 | 6 : AP MK N8 NG PD ZP | 276 | fort | lot C7 quinquies livré (mailjet : 101 opérations ; webhooks, Parse API, Content API et SMS reportés) |
@@ -715,7 +715,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 386 | Instantly | Messagerie, chat, visio | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 208 | fort | C18 |
 | 387 | Kommo | CRM, ventes, prospection | personnalisée | — | décl. AP 4 | 4 : AP MK PD ZP | 198 | fort | C18 |
 | 388 | Paperform | Formulaires, sondages | clé/jeton | — | décl. AP 2, PD 3 | 4 : AP MK PD ZP | 232 | fort | C18 |
-| 389 | eBay | Commerce en ligne, caisse, places de marché | OAuth2 | [APIs.guru : api.ebay.com:sell-account](https://api.apis.guru/v2/specs/api.ebay.com/sell-account/v1.9.0/openapi.json) | — | 4 : MK NG PD ZP | 233 | fort | C18 |
+| 389 | eBay | Commerce en ligne, caisse, places de marché | OAuth2 | [APIs.guru : api.ebay.com:sell-account](https://api.apis.guru/v2/specs/api.ebay.com/sell-account/v1.9.0/openapi.json) | — | 4 : MK NG PD ZP | 233 | fort | lot P11 livré (ebay : 151 opérations) |
 | 390 | Trustpilot | Formulaires, sondages | OAuth2 / OAuth2 client_credentials | — | décl. PD 8 | 4 : MK NG PD ZP | 287 | fort | C18 |
 | 391 | Dialpad | Téléphonie, SMS, centre d'appels | OAuth2 | — | décl. PD 4 | 4 : MK NG PD ZP | 247 | fort | C18 |
 | 392 | Amazon S3 | Fichiers, documents, GED | OIDC / clé/jeton / personnalisée | Smithy (aws/api-models-aws) | décl. AP 1 | 4 : AP MK N8 ZP | 262 | fort | C18 (aws) |
@@ -748,7 +748,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 419 | Formsite | CRM, ventes, prospection | — | — | décl. AP 1 | 4 : AP MK PD ZP | 390 | fort | C19 |
 | 420 | Uscreen | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 5 | 4 : AP MK PD ZP | 423 | fort | C20 |
 | 421 | Heartbeat | Messagerie, chat, visio | clé/jeton | — | décl. AP 5, PD 3 | 4 : AP MK PD ZP | 451 | fort | C20 |
-| 422 | Shippo | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 2 | 4 : AP MK NG ZP | 406 | fort | C20 |
+| 422 | Shippo | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 2 | 4 : AP MK NG ZP | 406 | fort | lot P11 livré (shippo : 58 opérations) |
 | 423 | Better Proposals | Facturation, devis, facturation électronique | clé/jeton | — | — | 4 : MK NG PD ZP | 416 | fort | C20 |
 | 424 | Judge.me | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 437 | fort | C20 |
 | 425 | SendFox | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : AP MK PD ZP | 443 | fort | C20 |
@@ -800,7 +800,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 471 | Acumbamail | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 3 | 4 : AP MK PD ZP | 974 | fort | C23 |
 | 472 | VBOUT | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 4 | 4 : AP MK PD ZP | 1041 | fort | C23 |
 | 473 | Outseta | CRM, ventes, prospection | personnalisée | — | décl. AP 6, PD 3 | 4 : AP MK PD ZP | 942 | fort | C23 |
-| 474 | La Growth Machine | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 926 | fort | C23 |
+| 474 | La Growth Machine | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 926 | fort | lot P12 livré (la_growth_machine : 63 opérations) |
 | 475 | Pylon | Support client | clé/jeton | — | — | 4 : AP MK NG ZP | 933 | fort | C23 |
 | 476 | Zulip | Messagerie, chat, visio | clé/jeton | — | — | 4 : MK N8 PD ZP | 976 | fort | C23 |
 | 477 | Egnyte | Fichiers, documents, GED | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 1025 | fort | C23 |
@@ -932,7 +932,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 603 | Strava | Réseaux sociaux, publicité | OAuth2 | — | décl. N8 | 4 : MK N8 NG ZP | 86 | moyen | C32 |
 | 604 | Buffer | Réseaux sociaux, publicité | OAuth2 / clé/jeton | — | décl. AP 3 | 4 : AP MK NG ZP | 88 | moyen | C32 |
 | 605 | ThriveCart | Paiement, encaissement | OAuth2 / clé/jeton | — | — | 4 : MK NG PD ZP | 93 | moyen | C32 |
-| 606 | Systeme.io | Sites web, CMS | clé/jeton | — | décl. AP 6 | 4 : AP MK PD ZP | 124 | moyen | C32 |
+| 606 | Systeme.io | Sites web, CMS | clé/jeton | — | décl. AP 6 | 4 : AP MK PD ZP | 124 | moyen | lot P12 livré (systeme_io : 172 opérations) |
 | 607 | Granola | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 2 ; webhooks (NG) | 4 : AP NG PD ZP | 131 | moyen | C32 |
 | 608 | Airtop | Développement, hébergement, supervision | clé/jeton | — | décl. PD 1 | 5 : AP MK N8 NG PD |  | moyen | C32 |
 | 609 | Housecall Pro | CRM, ventes, prospection | clé/jeton | — | — | 4 : AP MK PD ZP | 134 | moyen | C32 |
@@ -1285,7 +1285,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 956 | TimeCamp | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 2554 | moyen | C55 |
 | 957 | Taiga | Projets, tâches, temps | clé/jeton | — | décl. N8, PD 8 | 3 : N8 PD ZP | 2905 | moyen | C55 |
 | 958 | LeadConnector | Marketing, e-mailing, SMS | OAuth2 | — | décl. AP 4 | 2 : AP ZP | 22 | moyen | C55 |
-| 959 | Octopush SMS | Téléphonie, SMS, centre d'appels | personnalisée | — | — | 3 : AP PD ZP | 2563 | moyen | C55 |
+| 959 | Octopush SMS | Téléphonie, SMS, centre d'appels | personnalisée | — | — | 3 : AP PD ZP | 2563 | moyen | lot P12 livré (octopush : 47 opérations) |
 | 960 | SMS Everyone | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 2588 | moyen | C56 |
 | 961 | Celoxis | Projets, tâches, temps | — | — | — | 3 : MK PD ZP | 2494 | moyen | C56 |
 | 962 | Myphoner | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 2510 | moyen | C56 |
@@ -1897,7 +1897,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 1568 | Prospero | Facturation, devis, facturation électronique | — | — | — | 2 : MK ZP | 2838 | moyen | C96 |
 | 1569 | Pulseem | Marketing, e-mailing, SMS | — | — | — | 2 : MK ZP | 2822 | moyen | C96 |
 | 1570 | SMS.dk | Téléphonie, SMS, centre d'appels | — | — | — | 2 : MK ZP | 2890 | moyen | C96 |
-| 1571 | smsmode | Téléphonie, SMS, centre d'appels | clé/jeton | — | — | 2 : AP ZP | 2884 | moyen | C96 |
+| 1571 | smsmode | Téléphonie, SMS, centre d'appels | clé/jeton | — | — | 2 : AP ZP | 2884 | moyen | lot P12 livré (smsmode : 29 opérations) |
 | 1572 | Truss | Fichiers, documents, GED | — | — | — | 2 : PD ZP | 2901 | moyen | C96 |
 | 1573 | Fullstory | Analytique, BI | — | — | décl. PD 5 | 2 : PD ZP | 2919 | moyen | C96 |
 | 1574 | Vida | Téléphonie, SMS, centre d'appels | — | — | décl. PD 2 | 2 : PD ZP | 2932 | moyen | C96 |

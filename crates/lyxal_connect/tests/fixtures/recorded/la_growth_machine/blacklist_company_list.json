@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "search": "acme",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/flow/company-blacklist",
+    "query": {
+      "search": "acme",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusCode": 200,
+      "total": 1000,
+      "data": [
+        {
+          "id": "6750c0ffee0000000000abcd",
+          "value": "acme.fr",
+          "originalValue": "@Acme.fr",
+          "createdAt": 1764849600000,
+          "createdBy": {
+            "memberId": "6750c0ffee0000000000beef",
+            "name": "John Doe"
+          },
+          "channel": "API"
+        },
+        {
+          "id": "6750c0ffee0000000000abcc",
+          "value": "acme.com",
+          "originalValue": "https://www.Acme.com/fr",
+          "createdAt": 1764763200000,
+          "createdBy": {
+            "memberId": "6750c0ffee0000000000beef",
+            "name": "John Doe"
+          },
+          "channel": "APP"
+        },
+        {
+          "id": "6750c0ffee0000000000abcb",
+          "value": "globex.com",
+          "originalValue": "globex.com",
+          "createdAt": 1764676800000,
+          "createdBy": {
+            "memberId": "6750c0ffee0000000000bee0",
+            "name": "Jane Smith"
+          },
+          "channel": "API"
+        },
+        {
+          "id": "6750c0ffee0000000000abca",
+          "value": "initech.com",
+          "originalValue": "@initech.com",
+          "createdAt": 1764590400000,
+          "createdBy": null,
+          "channel": "API"
+        }
+      ]
+    }
+  },
+  "output": {
+    "company_blacklist": [
+      {
+        "id": "6750c0ffee0000000000abcd",
+        "value": "acme.fr",
+        "originalValue": "@Acme.fr",
+        "createdAt": 1764849600000,
+        "createdBy": {
+          "memberId": "6750c0ffee0000000000beef",
+          "name": "John Doe"
+        },
+        "channel": "API"
+      },
+      {
+        "id": "6750c0ffee0000000000abcc",
+        "value": "acme.com",
+        "originalValue": "https://www.Acme.com/fr",
+        "createdAt": 1764763200000,
+        "createdBy": {
+          "memberId": "6750c0ffee0000000000beef",
+          "name": "John Doe"
+        },
+        "channel": "APP"
+      },
+      {
+        "id": "6750c0ffee0000000000abcb",
+        "value": "globex.com",
+        "originalValue": "globex.com",
+        "createdAt": 1764676800000,
+        "createdBy": {
+          "memberId": "6750c0ffee0000000000bee0",
+          "name": "Jane Smith"
+        },
+        "channel": "API"
+      },
+      {
+        "id": "6750c0ffee0000000000abca",
+        "value": "initech.com",
+        "originalValue": "@initech.com",
+        "createdAt": 1764590400000,
+        "createdBy": null,
+        "channel": "API"
+      }
+    ]
+  },
+  "next": {
+    "skip": 4
+  }
+}

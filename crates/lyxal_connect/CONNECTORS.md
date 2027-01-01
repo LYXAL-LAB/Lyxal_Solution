@@ -259,7 +259,7 @@ remise telle quelle à la requête suivante (`page`) :
 | Style | Déclaration | Requête de la page suivante | Page suivante rendue |
 | :--- | :--- | :--- | :--- |
 | `none` | — | — | — |
-| `cursor_param` | `param`, `next` (pointeur) ou `next_header` (en-tête), `has_more` (pointeur, facultatif), `stop_on_empty`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
+| `cursor_param` | `param`, `next` (pointeur) ou `next_header` (en-tête), `has_more` (pointeur, facultatif), `stop_on_empty`, `increasing`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
 | `page_token` | `param`, `next`, `has_more`, `stop_on_empty`, `items` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
 | `next_url` | `next` (pointeur de l'adresse), `stop_on_empty`, `items`, `resume` | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
 | `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
@@ -291,6 +291,20 @@ Options de la pagination (lot F1) :
   choisir dès que le maximum du service n'est pas connu, ou s'il rend moins que demandé (BDNB : 10
   lignes) : une page plus courte que demandé ne prouve pas la fin. Avec `size`, l'entrée de taille
   porte ce maximum.
+* **Liste contrôlée** (lot P12) : `items`, sinon `output.pointer`, doit désigner une liste dans la réponse enregistrée de
+  l'opération. Une opération `*_list` qui a une entrée de page (`after`, `before`, `cursor`, `offset`, `page`…) déclare
+  sa suite. La CI refuse les deux cas sinon, sauf raison écrite dans `[pagination.exceptions]` des réglages :
+  `{ <opération> = "<raison>" }`.
+* **Déclencheur lu par date de modification** (lot F7) : un élément modifié pendant la lecture passe en fin de liste et décale
+  les numéros de page. La page suivante se relit depuis la dernière date rendue (borne comprise, doublons écartés par la clé) ; le
+  numéro n'avance que si la page entière porte cette date (`gitlab`, `sage_accounting`).
+* **Cas enregistré d'une interrogation bornée par l'âge du curseur** (`lightspeed_restaurant`, 364 jours ; `hibob`, 180 jours) : le curseur est
+  daté de 2099, sinon le cas échoue quand sa date dépasse la limite. Aucun résultat attendu ne dépend de la date du jour.
+* **Date reçue d'un service** (lot F7) : `fn::validation_iso8601(valeur, true).valid AND string::trim(valeur) = valeur`, jamais une
+  expression régulière seule. « 2026-13-01T00:00:00Z » a la bonne forme, mais `<datetime>` lève une erreur et arrête la passe sans
+  code ; gardée comme curseur, elle bloquerait les suivantes. Une date sans fuseau est contrôlée une fois complétée par « Z ». Le
+  Core accepte des espaces autour, `<datetime>` non : d'où la seconde condition. L'essai du connecteur envoie un mois 13 ;
+  `check_connectors.py` refuse une fonction qui contrôle une date par une expression régulière seule.
 * **`max_rank`** (`page_number`, `offset_limit` avec `size`, lot F5) : rang au-delà duquel le service
   refuse de lire (10 000 pour Opendatasoft). La page qui le dépasserait n'est pas demandée ; si elle
   pouvait exister, la sortie de l'appel porte `truncated: true`.
@@ -306,6 +320,11 @@ Options de la pagination (lot F1) :
   encore un jeton ou une adresse sur la dernière page (HelloAsso `continuationToken`, Mailgun
   `paging.next`). Aucune suite après une page
   sans élément (les éléments sont ceux du pointeur `items`, sinon la sortie).
+* **`increasing: true`** (`cursor_param` avec `next`, sans `stop_on_empty`, lot P12) : pour un service dont un filtre
+  peut vider une page avant la fin de la liste (`payment_type_list` de Lightspeed Retail). Le curseur est un entier et
+  doit dépasser celui de la page demandée (zéro, ou l'entrée de l'appelant, sur la première). Zéro, valeur absente ou
+  borne qui n'avance pas : fin de la liste si la page est vide, `CONNECT_RESPONSE_INVALID` si elle porte des éléments
+  (valeur absente : fin dans les deux cas).
 * **Corps d'une lecture en POST** (`next_url`, `link_header`) : le corps déclaré, filtres compris, repart
   avec chaque page suivante ; les paramètres de requête sont ceux de l'adresse rendue.
 * **`resume`** (`next_url`, lot F6) : liaison d'une entrée facultative qui porte l'adresse gardée
@@ -426,10 +445,27 @@ par opération :
 | `text` | texte (CSV, XML), jamais une page HTML entière | texte ; hors UTF-8 : comme `binary` |
 | `binary` | tout contenu | `{ size, content_type, content_base64 }` (§9) |
 | `any` | JSON, texte ou fichier selon le type annoncé, jamais une page HTML ; pour un succès que le service ne décrit pas | selon le type |
+| `multipart` (lot P11) | plusieurs parties (`multipart/*`) : un document JSON et des fichiers, 8 au plus | objet dont chaque clé est le nom d'une partie : sa valeur pour une partie JSON, `{ size, content_type, content_base64 }` pour toute autre |
 | `raw` | tout, page HTML comprise ; connecteur `destination: "user_chosen"` seulement | selon le type |
 
-`format` ne va pas avec `redact` : un secret ne se retire que d'un JSON lu. Hors `2xx`, le corps est
-remis tel qu'il se lit.
+`format` ne va pas avec `redact` (sauf `multipart`) : un secret ne se retire que d'un JSON lu. Hors
+`2xx`, le corps est remis tel qu'il se lit.
+
+**Plusieurs parties** (`multipart`, `src/multipart.rs`) : étiquette de transport et documents
+douaniers rendus avec leur numéro. Le nom d'une partie vient de `Content-Disposition` (`name`), sinon
+de `Content-ID` sans ses chevrons, sinon de son rang (`part_2`) ; mêmes règles que les noms d'un
+formulaire envoyé. Bornes : séparation de 1 à 70 caractères de la RFC 2046, 16 en-têtes et 8 Kio
+d'en-têtes par partie, 4 Mio de fichiers décodés **et** 4 Mio une fois en Base64 (soit 3 Mio de
+fichiers en tout), `content-transfer-encoding` absent, `7bit`, `8bit` ou `binary` (contenu tel
+quel) ou `base64`, tout autre refusé (`quoted-printable` compris). Séparateur
+final absent (réponse tronquée), nom répété, partie JSON illisible, type ni `multipart/*` ni JSON ou
+succès sans corps : `CONNECT_RESPONSE_INVALID`, sans citer ni nom ni type reçu ; pour une écriture, l'issue
+est inconnue et l'appel n'est pas rejoué. La lecture est la même à tous les statuts : le code d'un
+refus rendu dans une partie JSON se lit par `errors.code` (`/infos/messages/0/id`) ; un refus en JSON
+simple aussi, même dans un `2xx` (Colissimo) : le document est remis à l'opération, qui lit son refus ;
+sans refus, une opération déclarée répond `CONNECT_RESPONSE_INVALID` et une fonction propre exige
+elle-même ses fichiers. Un refus illisible garde son statut. `redact` s'applique aux parties, avant toute
+fonction SurrealQL.
 
 **Secrets retirés** (`output.redact`, lot F4) : un secret (mot de passe, clé, jeton d'accès, code
 d'accès, adresse signée) ne passe jamais par une opération. Quand il est accessoire dans une
@@ -897,7 +933,7 @@ le premier point :
 aux portées `scopes`, jeton `jeton-essai`) ; `request` : méthode, chemin reçu par le fournisseur,
 `host` (facultatif : hôte appelé, admis aussi dans `token.request` et `login.request`),
 `query`, `headers`, `headers_present`, `body_json`, `body_form` ou `body_contains` ; `output` (et
-`next`) ou `error` (avec `provider_code`, facultatif : code du fournisseur attendu dans le
+`next`), la réponse portant `body` (JSON) ou `text` (corps servi tel quel : plusieurs parties) ; ou `error` (avec `provider_code`, facultatif : code du fournisseur attendu dans le
 détail de l'erreur, type d'un rejet GraphQL) ; `requests` (facultatif, 1 par défaut) : nombre de requêtes attendues, la
 réponse étant servie autant de fois (un `429` est repris trois fois par le transport avant
 `CONNECT_REMOTE_RATE_LIMITED`) ; moyen `session` : `credentials.parts` (parties saisies du
@@ -989,6 +1025,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   exclues, écarts, points à relire). `generate.toml` et `coverage.md` restent dans `connectors/<id>/` mais **hors du
   paquet** : ni la liasse embarquée, ni l'empreinte, ni `lyxal-connect-check` ne les lisent, et
   une publication à chaud qui les envoie est refusée (`layout`).
+* **Merge-patch** (lot P12, systeme.io ; automatique, aucun réglage) : un corps décrit sous le seul type
+  `application/merge-patch+json` déclare ce type dans `http.headers` ; décrit aussi en `application/json`, il part en JSON simple.
 * **JSON:API** (lot C7 septies ; automatique, aucun réglage) : un corps
   `application/vnd.api+json` d'une seule ressource, `{ data: { type, id, attributes,
   relationships } }`, donne une entrée par attribut et par relation ; le gabarit du corps écrit
@@ -1718,6 +1756,18 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`thefork`](connectors/thefork/) | 4 services (généré ; non recopiée) | `oauth2_client_credentials`, `token_params` `audience` | 17 : 15 générées et 2 écrites à la main ; 6 exclues | Essai par une réservation inconnue (404 attendu) ; déclencheur `reservations_polled` |
 | [`innovorder`](connectors/innovorder/) | 6 services (généré ; non recopiée) | `session` en formulaire ; étiquette `environment` | 120 : 118 générées et 2 écrites à la main ; 267 exclues | Déclencheur `orders_polled` |
 | [`hubrise`](connectors/hubrise/) | 6 services (généré ; non recopiée) | `oauth2_code`, jeton en `x-access-token`, révocation | 62 : 60 générées et 2 écrites à la main ; 2 exclues | Suite des listes par `next_header` ; déclencheur `orders_polled` |
+| [`shippo`](connectors/shippo/) | 8 services (généré ; non recopiée) | `bearer` sous gabarit `ShippoToken` | 58 : 53 générées et 5 écrites à la main ; 15 exclues | Statut `ERROR` d'un 201 lu comme un refus ; déclencheur `labels_polled` |
+| [`back_market`](connectors/back_market/) | 5 services (généré ; non recopiée) | `bearer` sous gabarit `Basic` ; étiquette `platform` | 37 : 36 générées et 1 écrite à la main ; 6 exclues | Déclencheur `orders_polled` |
+| [`lengow`](connectors/lengow/) | 6 services (généré ; non recopiée) | `session` | 21 : 19 générées et 2 écrites à la main ; 4 exclues | Déclencheur `orders_polled` |
+| [`ups`](connectors/ups/) | 8 services (généré ; recopiée dans `specs/ups/`) | `oauth2_client_credentials` ; étiquette `environment` | 31 générées | Aucun déclencheur |
+| [`ebay`](connectors/ebay/) | 11 services (généré ; non recopiée) | `session` sur un jeton de renouvellement, `oauth2_client_credentials` ; étiquette `environment` | 151 : 146 générées et 5 écrites à la main ; 9 exclues | Déclencheur `orders_polled` |
+| [`colissimo`](connectors/colissimo/) | 2 services (fonctions propres ; non recopiée) | `api_key_header` ; `config.environment` | 9 ; 8 exclues | Fichiers en plusieurs parties (`multipart`) ; aucun déclencheur |
+| [`smsmode`](connectors/smsmode/) | 3 services (généré ; non recopiée) | `api_key_header` | 29 : 28 générées et 1 écrite à la main | Déclencheur `replies_polled` |
+| [`la_growth_machine`](connectors/la_growth_machine/) | 13 services (généré ; non recopiée) | `bearer` | 63 : 58 générées et 5 écrites à la main ; 12 exclues | Déclencheur `replies_polled` |
+| [`systeme_io`](connectors/systeme_io/) | 16 services (généré ; non recopiée) | `api_key_header` | 172 générées ; 23 exclues | Modifications en merge-patch ; déclencheur `events` |
+| [`octopush`](connectors/octopush/) | 13 services (généré ; non recopiée) | `composite_key` | 47 générées ; 8 exclues | Déclencheur `events` à secret partagé |
+| [`batch`](connectors/batch/) | 8 services (généré ; non recopiée) | `composite_key` | 28 générées ; 2 exclues | Déclencheurs `events` et `event_batches` à secret partagé |
+| [`customer_io`](connectors/customer_io/) | 18 services (généré ; non recopiée) | `bearer` ; étiquette `region` | 230 générées ; 50 exclues | Deux hôtes par région ; déclencheur `events` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1818,7 +1868,9 @@ veille du curseur, 180 jours au plus) ; `cloudbeds` → `events` (`shared_token`
 `reservations_polled` ; `guesty` → `events` (Svix) et `reservations_polled` ; `hostaway` → `reservations_polled` ; `mews` →
 `reservations_polled` et `beds24` → `bookings_polled` (relecture depuis dix minutes avant le curseur) ; `lightspeed_retail` et
 `lightspeed_restaurant` → `sales_polled` ; `thefork` → `reservations_polled` ; `innovorder` → `orders_polled` ; `hubrise` →
-`orders_polled` (commandes nouvelles seulement).
+`orders_polled` (commandes nouvelles seulement) ; `shippo` →
+`labels_polled` (étiquettes nouvelles) ; `back_market`, `lengow` et `ebay` → `orders_polled` ;
+`smsmode` et `la_growth_machine` → `replies_polled` (réponses reçues).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).

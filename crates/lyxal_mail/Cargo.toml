@@ -10,9 +10,13 @@ publish = false
 description = "Serveur de courrier de Lyxal OS : modèle de données SurrealQL, dépôt et lecture des messages chiffrés au repos, maintenance, contrat réseau des sessions, DNS et authenticité du courrier"
 
 [dependencies]
+# Contrôle par lots des mots de passe d'application (fn::auth_app_password_permitted).
+lyxal_auth.workspace = true
 # DKIM (octets signés, vérification) : toute la cryptographie passe par lyxal_crypto (règle 13
 # du §11.3 ; mail-auth n'est jamais une dépendance, décision S1).
 lyxal_crypto.workspace = true
+# Consommateur de auth.app_password.revoked (abonnements aux notifications).
+lyxal_event.workspace = true
 lyxal_jmap = { workspace = true, features = ["server"] }
 lyxal_mail_proto.workspace = true
 # Lecture HTTPS des politiques MTA-STS (sous-lot 7b) : client sortant commun (§11.6 des

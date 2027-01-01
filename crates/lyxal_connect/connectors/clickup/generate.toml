@@ -147,6 +147,7 @@ code = "/ECODE"
 
 # Tâches d'une liste, d'un espace de travail ou d'une vue : pages de 100, comptées depuis 0
 [pagination.operations]
+workspace_task_template_list = { style = "page_number", param = "page", start = 0 }
 list_task_list = { style = "page_number", param = "page", size = 100, start = 0 }
 team_task_list = { style = "page_number", param = "page", size = 100, start = 0 }
 view_task_list = { style = "page_number", param = "page", size = 100, start = 0 }
@@ -412,6 +413,12 @@ workspace_task_template_list = "Lister les modèles de tâche"
 workspace_task_type_list = "Lister les types de tâche d'un espace de travail"
 workspace_view_create = "Créer une vue d'un espace de travail"
 workspace_view_list = "Lister les vues d'un espace de travail"
+
+# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
+[pagination.exceptions]
+list_comment_list = "la suite demande start (date) et start_id (identifiant) du dernier commentaire ensemble, et la suite déclarée ne porte qu'un paramètre : l'appelant les donne"
+task_comment_list = "la suite demande start (date) et start_id (identifiant) du dernier commentaire ensemble, et la suite déclarée ne porte qu'un paramètre : l'appelant les donne"
+view_comment_list = "la suite demande start (date) et start_id (identifiant) du dernier commentaire ensemble, et la suite déclarée ne porte qu'un paramètre : l'appelant les donne"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

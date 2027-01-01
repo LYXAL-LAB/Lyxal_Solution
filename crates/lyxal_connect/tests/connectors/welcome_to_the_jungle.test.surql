@@ -67,3 +67,16 @@
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };
+
+-- test: candidate_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_welcome_to_the_jungle_v0_candidate_changes_response({
+        response: { status: 200, headers: {}, body: [{ reference: "wttj-exemple-1", job_reference: "WTTJ_KmqkD1Y", created_at: "2026-12-01T10:00:00+01:00", updated_at: $date, stage_id: 14600, origin: "external", archived: false, cover_letter: "", profile: { firstname: "Camille", lastname: "Exemple", email: "camille@exemple.test" } }] },
+        input: { job_reference: "WTTJ_KmqkD1Y", cursor: "2026-12-01T09:30:00Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-02T09:00:00+01:00")).ok
+        AND ($read("2026-13-02T09:00:00+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-02T09:00:00+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-02T09:00:00+01:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

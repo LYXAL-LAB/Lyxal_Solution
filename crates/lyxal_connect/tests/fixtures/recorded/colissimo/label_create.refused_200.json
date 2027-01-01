@@ -1,0 +1,104 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "output_format": {
+      "x": 0,
+      "y": 0,
+      "outputPrintingType": "PDF_10x15_300dpi"
+    },
+    "letter": {
+      "service": {
+        "productCode": "DOM",
+        "depositDate": "2026-01-02",
+        "orderNumber": "CMD-1001",
+        "commercialName": "Boutique Exemple"
+      },
+      "parcel": {
+        "weight": 1.5
+      },
+      "sender": {
+        "address": {
+          "companyName": "Boutique Exemple",
+          "line2": "1 place des Essais",
+          "countryCode": "FR",
+          "city": "Lyon",
+          "zipCode": "69001"
+        }
+      },
+      "addressee": {
+        "address": {
+          "lastName": "Exemple",
+          "firstName": "Camille",
+          "line2": "12 rue des Exemples",
+          "countryCode": "FR",
+          "city": "Paris",
+          "zipCode": "75007"
+        }
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sls-ws/SlsServiceWSRest/3.1/generateLabel",
+    "headers": {
+      "apikey": "cle-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "outputFormat": {
+        "x": 0,
+        "y": 0,
+        "outputPrintingType": "PDF_10x15_300dpi"
+      },
+      "letter": {
+        "service": {
+          "productCode": "DOM",
+          "depositDate": "2026-01-02",
+          "orderNumber": "CMD-1001",
+          "commercialName": "Boutique Exemple"
+        },
+        "parcel": {
+          "weight": 1.5
+        },
+        "sender": {
+          "address": {
+            "companyName": "Boutique Exemple",
+            "line2": "1 place des Essais",
+            "countryCode": "FR",
+            "city": "Lyon",
+            "zipCode": "69001"
+          }
+        },
+        "addressee": {
+          "address": {
+            "lastName": "Exemple",
+            "firstName": "Camille",
+            "line2": "12 rue des Exemples",
+            "countryCode": "FR",
+            "city": "Paris",
+            "zipCode": "75007"
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": {
+      "messages": [
+        {
+          "id": "30204",
+          "type": "ERROR",
+          "messageContent": "phrase du service",
+          "replacementValues": []
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED",
+  "provider_code": "30204"
+}

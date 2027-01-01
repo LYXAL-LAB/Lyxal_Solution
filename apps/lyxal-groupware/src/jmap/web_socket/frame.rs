@@ -602,8 +602,10 @@ mod tests {
     /// Suites de trames tirées au hasard, justes et fausses : même lecture que `tungstenite`.
     #[tokio::test]
     async fn random_frames_are_read_as_tungstenite_does() {
-        for _ in 0..3_000 {
-            let seed = fastrand::u64(..);
+        // Fermeture demandée, puis une suite fausse
+        let known = std::iter::once(5_790_533_647_162_178_878);
+        let drawn = std::iter::repeat_with(|| fastrand::u64(..)).take(3_000);
+        for seed in known.chain(drawn) {
             let mut rng = fastrand::Rng::with_seed(seed);
             let mut bytes = Vec::new();
             for _ in 0..rng.usize(1..8) {
@@ -673,7 +675,12 @@ mod tests {
             match end {
                 Broken::Gone if !refused => assert!(found.len() >= expected.len(), "graine {seed}"),
                 Broken::Gone => panic!("faute non vue, graine {seed}"),
-                Broken::Close(_) => assert!(found.len() <= expected.len(), "graine {seed}"),
+                // `tungstenite` s'arrête à une demande de fermeture ; ici, l'appelant
+                Broken::Close(_) => assert!(
+                    found.len() <= expected.len()
+                        || expected.last().is_some_and(|last| last == "close"),
+                    "graine {seed}"
+                ),
             }
         }
     }

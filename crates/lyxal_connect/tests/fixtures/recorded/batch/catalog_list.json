@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "limit": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.14/catalogs/list",
+    "query": {
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "catalogs": [
+        {
+          "name": "products",
+          "fields": [
+            {
+              "name": "price",
+              "type": "float"
+            }
+          ],
+          "items": 42,
+          "size": 4882372,
+          "created": "2026-01-15T10:00:00Z",
+          "updated": "2026-01-15T10:00:00Z",
+          "indexing_state": "APPLIED",
+          "pending_replace": {
+            "replace_token": "eqRqTF7xFznYoG0MLs1sIqM1JhmhGLTZ7I5NtM5f",
+            "indexing_state": "IN_PROGRESS",
+            "items": 128,
+            "size": 1048576
+          }
+        }
+      ],
+      "count": 5,
+      "has_more": true,
+      "next_from": "exemple"
+    }
+  },
+  "output": {
+    "list": [
+      {
+        "name": "products",
+        "fields": [
+          {
+            "name": "price",
+            "type": "float"
+          }
+        ],
+        "items": 42,
+        "size": 4882372,
+        "created": "2026-01-15T10:00:00Z",
+        "updated": "2026-01-15T10:00:00Z",
+        "indexing_state": "APPLIED",
+        "pending_replace": {
+          "replace_token": "eqRqTF7xFznYoG0MLs1sIqM1JhmhGLTZ7I5NtM5f",
+          "indexing_state": "IN_PROGRESS",
+          "items": 128,
+          "size": 1048576
+        }
+      }
+    ]
+  },
+  "next": {
+    "from": "exemple"
+  }
+}

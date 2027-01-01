@@ -61,7 +61,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_samsara_v0_route_changes_response($p: o
     IF $p.response.status != 200 { RETURN fn::connect_op_samsara_v0_error($p); };
     LET $rows = $p.response.body.data;
     LET $end = $p.response.body.pagination.endCursor;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.route.id, 1, 64).valid AND fn::validation_required_string($r.operation, 1, 64).valid AND fn::validation_iso8601($r.time, true).valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.route.id, 1, 64).valid AND fn::validation_required_string($r.operation, 1, 64).valid AND fn::validation_iso8601($r.time, true).valid AND string::trim($r.time) = $r.time) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $items = array::map($rows, |$r| {
@@ -102,7 +102,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_samsara_v0_form_submission_changes_requ
 DEFINE FUNCTION OVERWRITE fn::connect_op_samsara_v0_form_submission_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_samsara_v0_error($p); };
     LET $rows = $p.response.body.data;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.id, 1, 64).valid AND fn::validation_iso8601($r.updatedAtTime, true).valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.id, 1, 64).valid AND fn::validation_iso8601($r.updatedAtTime, true).valid AND string::trim($r.updatedAtTime) = $r.updatedAtTime) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $since = <datetime> ($p.page.top ?? $p.input.cursor ?? time::now());

@@ -1,0 +1,128 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "segment_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/segments/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "segment": {
+        "id": 7,
+        "deduplicate_id": "15:1492548073",
+        "name": "Manual Segment 1",
+        "description": "My first manual segment",
+        "state": "finished",
+        "progress": 2,
+        "type": "manual",
+        "tags": [
+          "exemple"
+        ],
+        "conditions": {
+          "and": [
+            {
+              "event": {
+                "filters": {
+                  "and": [
+                    {
+                      "field": "to",
+                      "inverse": false,
+                      "operator": "eq",
+                      "value": "premium"
+                    },
+                    {
+                      "field": "from",
+                      "inverse": true,
+                      "operator": "eq",
+                      "value": "premium"
+                    }
+                  ]
+                },
+                "id": 12,
+                "name": "plan",
+                "type": "attribute_change"
+              },
+              "inverse": false,
+              "times": 1,
+              "within": 0
+            },
+            {
+              "segment": {
+                "id": 7,
+                "inverse": false
+              }
+            }
+          ]
+        },
+        "created_at": 1552341937,
+        "updated_at": 1552341937
+      }
+    }
+  },
+  "output": {
+    "segment": {
+      "id": 7,
+      "deduplicate_id": "15:1492548073",
+      "name": "Manual Segment 1",
+      "description": "My first manual segment",
+      "state": "finished",
+      "progress": 2,
+      "type": "manual",
+      "tags": [
+        "exemple"
+      ],
+      "conditions": {
+        "and": [
+          {
+            "event": {
+              "filters": {
+                "and": [
+                  {
+                    "field": "to",
+                    "inverse": false,
+                    "operator": "eq",
+                    "value": "premium"
+                  },
+                  {
+                    "field": "from",
+                    "inverse": true,
+                    "operator": "eq",
+                    "value": "premium"
+                  }
+                ]
+              },
+              "id": 12,
+              "name": "plan",
+              "type": "attribute_change"
+            },
+            "inverse": false,
+            "times": 1,
+            "within": 0
+          },
+          {
+            "segment": {
+              "id": 7,
+              "inverse": false
+            }
+          }
+        ]
+      },
+      "created_at": 1552341937,
+      "updated_at": 1552341937
+    }
+  }
+}

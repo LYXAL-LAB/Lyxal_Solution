@@ -1,0 +1,445 @@
+{
+  "operations": [
+    {
+      "id": "orderline_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Renseigner le numéro de l'appareil d'une ligne de commande",
+        "en": "Update a specific orderline"
+      },
+      "input": {
+        "fields": {
+          "orderline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "imei": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 15
+                }
+              }
+            ]
+          },
+          "serial_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "ws",
+          "orderlines",
+          "input.orderline_id"
+        ],
+        "body": {
+          "json": {
+            "imei": "input.imei",
+            "serial_number": "input.serial_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commandes",
+        "en": "Get the orders"
+      },
+      "input": {
+        "fields": {
+          "date_creation": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "date_modification": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "country_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr-fr",
+                    "fr-be",
+                    "es-es",
+                    "de-de",
+                    "de-at",
+                    "it-it",
+                    "ja-jp",
+                    "en-au",
+                    "en-gb",
+                    "en-us",
+                    "nl-nl",
+                    "pt-pt",
+                    "en-ie",
+                    "el-gr",
+                    "sk-sk",
+                    "sv-se"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    10,
+                    1,
+                    3,
+                    8,
+                    9
+                  ]
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "orders"
+        ],
+        "query": {
+          "date_creation": "input.date_creation",
+          "date_modification": "input.date_modification",
+          "country_code": "input.country_code",
+          "state": "input.state",
+          "page": "input.page",
+          "page-size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "orders"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une commande",
+        "en": "Get a specific order"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ws",
+          "orders",
+          "input.order_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer l'état d'une commande",
+        "en": "Update a specific order"
+      },
+      "input": {
+        "fields": {
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_order_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "new_state": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    9,
+                    8,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "imei": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 15
+                }
+              }
+            ]
+          },
+          "serial_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "tracking_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 300
+                }
+              }
+            ]
+          },
+          "vat_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "REGULAR",
+                    "MARGINAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date_shipping": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "shipper": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "return_reason": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    11,
+                    12,
+                    13,
+                    21,
+                    22,
+                    23,
+                    24,
+                    25
+                  ]
+                }
+              }
+            ]
+          },
+          "return_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "ws",
+          "orders",
+          "input.order_id"
+        ],
+        "body": {
+          "json": {
+            "order_id": "input.body_order_id",
+            "new_state": "input.new_state",
+            "sku": "input.sku",
+            "imei": "input.imei",
+            "serial_number": "input.serial_number",
+            "tracking_number": "input.tracking_number",
+            "tracking_url": "input.tracking_url",
+            "vat_type": "input.vat_type",
+            "date_shipping": "input.date_shipping",
+            "shipper": "input.shipper",
+            "return_reason": "input.return_reason",
+            "return_message": "input.return_message"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_changes",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les commandes modifiées depuis un repère",
+        "en": "Read orders changed since a cursor"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 20
+    }
+  ]
+}

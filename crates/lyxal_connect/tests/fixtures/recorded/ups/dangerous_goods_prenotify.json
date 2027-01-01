@@ -1,0 +1,194 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "pre_notification_request": {
+      "Request": {
+        "TransactionReference": {}
+      },
+      "Shipment": {
+        "ShipperNumber": "A1B2C3",
+        "ShipmentIdentificationNumber": "1Z2398YY81288",
+        "ShipToAddress": {
+          "AddressLine": [
+            "MY STREET 12"
+          ],
+          "City": "BOGOTA",
+          "StateProvinceCode": "NJ",
+          "PostalCode": "K1A0B1",
+          "CountryCode": "CA"
+        },
+        "ShipFromAddress": {
+          "AddressLine": [
+            "MY STREET 12"
+          ],
+          "City": "BOGOTA",
+          "StateProvinceCode": "NJ",
+          "PostalCode": "K1A0B1",
+          "CountryCode": "CA"
+        },
+        "PickupDate": "20171101",
+        "Service": {
+          "Code": "GND",
+          "Description": "Ground"
+        },
+        "RegulationSet": "TDG",
+        "Package": [
+          {
+            "TrackingNumber": "1Z33445567001",
+            "PackageWeight": {
+              "UnitOfMeasurement": {
+                "Code": "KGS",
+                "Description": "Kilo"
+              },
+              "Weight": "12"
+            },
+            "TransportationMode": "GND",
+            "PackagePoints": "12",
+            "ChemicalRecord": [
+              {
+                "ReportableQuantity": "1",
+                "ClassDivisionNumber": "I",
+                "SubRiskClass": "1234",
+                "IDNumber": "UN2761",
+                "PackagingGroupType": "0",
+                "Quantity": "1",
+                "UOM": "LBS",
+                "PackagingInstructionCode": "TEST",
+                "ProperShippingName": "TEST SHIPPING",
+                "HazardLabelRequired": "LABEL",
+                "PackagingTypeQuantity": "1",
+                "CommodityRegulatedLevelCode": "LR",
+                "TransportCategory": "0",
+                "TunnelRestrictionCode": "1",
+                "QValue": "0.1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/dangerousgoods/v2/prenotification",
+    "query": {},
+    "body_json": {
+      "PreNotificationRequest": {
+        "Request": {
+          "TransactionReference": {}
+        },
+        "Shipment": {
+          "ShipperNumber": "A1B2C3",
+          "ShipmentIdentificationNumber": "1Z2398YY81288",
+          "ShipToAddress": {
+            "AddressLine": [
+              "MY STREET 12"
+            ],
+            "City": "BOGOTA",
+            "StateProvinceCode": "NJ",
+            "PostalCode": "K1A0B1",
+            "CountryCode": "CA"
+          },
+          "ShipFromAddress": {
+            "AddressLine": [
+              "MY STREET 12"
+            ],
+            "City": "BOGOTA",
+            "StateProvinceCode": "NJ",
+            "PostalCode": "K1A0B1",
+            "CountryCode": "CA"
+          },
+          "PickupDate": "20171101",
+          "Service": {
+            "Code": "GND",
+            "Description": "Ground"
+          },
+          "RegulationSet": "TDG",
+          "Package": [
+            {
+              "TrackingNumber": "1Z33445567001",
+              "PackageWeight": {
+                "UnitOfMeasurement": {
+                  "Code": "KGS",
+                  "Description": "Kilo"
+                },
+                "Weight": "12"
+              },
+              "TransportationMode": "GND",
+              "PackagePoints": "12",
+              "ChemicalRecord": [
+                {
+                  "ReportableQuantity": "1",
+                  "ClassDivisionNumber": "I",
+                  "SubRiskClass": "1234",
+                  "IDNumber": "UN2761",
+                  "PackagingGroupType": "0",
+                  "Quantity": "1",
+                  "UOM": "LBS",
+                  "PackagingInstructionCode": "TEST",
+                  "ProperShippingName": "TEST SHIPPING",
+                  "HazardLabelRequired": "LABEL",
+                  "PackagingTypeQuantity": "1",
+                  "CommodityRegulatedLevelCode": "LR",
+                  "TransportCategory": "0",
+                  "TunnelRestrictionCode": "1",
+                  "QValue": "0.1"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "PreNotificationResponse": {
+        "Response": {
+          "ResponseStatus": {
+            "Code": "exemple",
+            "Description": "exemple"
+          },
+          "Alert": [
+            {
+              "Code": "exemple",
+              "Description": "exemple"
+            }
+          ],
+          "TransactionReference": {
+            "CustomerContext": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "PreNotificationResponse": {
+      "Response": {
+        "ResponseStatus": {
+          "Code": "exemple",
+          "Description": "exemple"
+        },
+        "Alert": [
+          {
+            "Code": "exemple",
+            "Description": "exemple"
+          }
+        ],
+        "TransactionReference": {
+          "CustomerContext": "exemple"
+        }
+      }
+    }
+  }
+}

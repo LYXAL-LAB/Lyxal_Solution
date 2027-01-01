@@ -1,0 +1,101 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {
+    "cursor": "2026-01-02T00:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/sell/fulfillment/v1/order",
+    "query": {
+      "filter": "lastmodifieddate:[2026-01-01T23:50:00.000Z..]",
+      "limit": "200",
+      "offset": "0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "href": "https://api.ebay.com/sell/fulfillment/v1/order",
+      "total": 1,
+      "limit": 200,
+      "offset": 0,
+      "orders": [
+        {
+          "orderId": "10-00000-00001",
+          "creationDate": "2026-01-01T18:00:00.000Z",
+          "lastModifiedDate": "2026-01-02T09:35:24.123Z",
+          "orderFulfillmentStatus": "NOT_STARTED",
+          "orderPaymentStatus": "PAID",
+          "cancelStatus": {
+            "cancelState": "NONE_REQUESTED"
+          },
+          "pricingSummary": {
+            "total": {
+              "value": "59.90",
+              "currency": "EUR"
+            }
+          },
+          "buyer": {
+            "username": "acheteur-exemple"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "10-00000-00001|2026-01-02T09:35:24.123Z",
+        "type": "order.changed",
+        "data": {
+          "order_id": "10-00000-00001",
+          "fulfillment_status": "NOT_STARTED",
+          "payment_status": "PAID",
+          "cancel_state": "NONE_REQUESTED",
+          "total": "59.90",
+          "currency": "EUR",
+          "created_at": "2026-01-01T18:00:00.000Z",
+          "updated_at": "2026-01-02T09:35:24.123Z"
+        }
+      }
+    ],
+    "cursor": "2026-01-02T09:35:24.123Z"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "email": "client@exemple.test"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers",
+    "query": {
+      "email": "client@exemple.test"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "email": "client@exemple.test",
+          "id": 2,
+          "cio_id": "a3000001"
+        }
+      ]
+    }
+  },
+  "output": {
+    "customers": [
+      {
+        "email": "client@exemple.test",
+        "id": 2,
+        "cio_id": "a3000001"
+      }
+    ]
+  }
+}

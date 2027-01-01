@@ -97,3 +97,29 @@
         AND ($read("02:50:00", 7, "02:10:00", "02:20:00")).items[0].type = "participant.updated"
         AND ($read("02:50:00", 8, "02:10:00", "02:20:00")).items[0].type = "participant.updated";
 };
+
+-- test: action_de_formation_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_dendreo_v0_action_de_formation_changes_response({
+        response: { status: 200, headers: {}, body: { data: [{ id: 7, id_externe: "EXT-7", id_entreprise: 3, created_at: "2026-11-02 08:00:00", updated_at: $date, numero_complet: "ADF_2026007", intitule: "Formation exemple", id_etape_process: 2, date_debut: "2026-12-10 09:00:00", date_fin: "2026-12-11 17:00:00" }], links: { first: NULL, last: NULL, prev: NULL, next: NULL } } },
+        input: { cursor: "2026-12-01 09:30:00" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01 10:00:00")).ok
+        AND ($read("2026-13-01 10:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01 10:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01 10:00:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: participant_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_dendreo_v0_participant_changes_response({
+        response: { status: 200, headers: {}, body: { data: [{ id: 7, id_externe: "EXT-7", id_entreprise: 3, created_at: "2026-11-02 08:00:00", updated_at: $date, statut_bpf: "salarie", nom: "Exemple" }], links: { first: NULL, last: NULL, prev: NULL, next: NULL } } },
+        input: { cursor: "2026-12-01 09:30:00" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01 10:00:00")).ok
+        AND ($read("2026-13-01 10:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01 10:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01 10:00:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

@@ -56,7 +56,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_lightspeed_restaurant_v0_sale_changes_r
 DEFINE FUNCTION OVERWRITE fn::connect_op_lightspeed_restaurant_v0_sale_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_lightspeed_restaurant_v0_error($p); };
     LET $rows = $p.response.body.sales;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_string($r.accountFiscId) AND fn::validation_regex($r.timeClosed, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$").valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_string($r.accountFiscId) AND fn::validation_iso8601($r.timeClosed, true).valid AND string::trim($r.timeClosed) = $r.timeClosed AND string::ends_with($r.timeClosed, "Z")) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $known = $p.page.top ?? $p.input.cursor;

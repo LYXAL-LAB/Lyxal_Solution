@@ -1,0 +1,178 @@
+{
+  "operations": [
+    {
+      "id": "ereporting_closure_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clôtures de caisse d'une journée",
+        "en": "List the cash register closures of a day"
+      },
+      "input": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "ereporting",
+          "closures"
+        ],
+        "query": {
+          "restaurantId": "input.restaurant_id",
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ereporting_closure_order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commandes d'une clôture de caisse",
+        "en": "List the orders of a cash register closure"
+      },
+      "input": {
+        "fields": {
+          "closure_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "ereporting",
+          "closures",
+          "input.closure_id",
+          "orders"
+        ],
+        "query": {
+          "restaurantId": "input.restaurant_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/nextCursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/orders",
+        "key": "orders"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ereporting_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport e-reporting d'une journée",
+        "en": "Get the e-reporting report of a day"
+      },
+      "input": {
+        "fields": {
+          "restaurant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "ereporting",
+          "reports"
+        ],
+        "query": {
+          "restaurantId": "input.restaurant_id",
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

@@ -57,7 +57,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_hubrise_v0_order_changes_request($p: ob
 DEFINE FUNCTION OVERWRITE fn::connect_op_hubrise_v0_order_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_hubrise_v0_error($p); };
     LET $rows = $p.response.body;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_string($r.id) AND fn::validation_iso8601($r.created_at, true).valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_string($r.id) AND fn::validation_iso8601($r.created_at, true).valid AND string::trim($r.created_at) = $r.created_at) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $known = $p.page.top ?? $p.input.cursor;

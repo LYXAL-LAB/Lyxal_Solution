@@ -1,0 +1,166 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "start_date": "2021-03-01",
+    "end_date": "2021-05-01",
+    "search_by_channel_type": "SMS",
+    "search_by_channel_flow": "MARKETING",
+    "sort_by_start_date": "DESC",
+    "sort_by_quantity": "DESC",
+    "sort_by_price_amount": "DESC",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/commons/v1/consumptions",
+    "query": {
+      "startDate": "2021-03-01",
+      "endDate": "2021-05-01",
+      "pageSize": "1",
+      "searchBy[channel.type]": "SMS",
+      "searchBy[channel.flow]": "MARKETING",
+      "sortBy[startDate]": "DESC",
+      "sortBy[quantity]": "DESC",
+      "sortBy[price.amount]": "DESC"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "startDate": "2021-03-01",
+      "endDate": "2021-06-01",
+      "page": 1,
+      "pageSize": 10,
+      "count": 3,
+      "totalCount": 1000,
+      "links": {
+        "first": "https://rest.smsmode.com/commons/v1/consumptions?page=1",
+        "last": "https://rest.smsmode.com/commons/v1/consumptions?page=1",
+        "previous": null,
+        "next": null
+      },
+      "items": [
+        {
+          "consumptionId": "67c15045-1067-4588-ba3c-737cc5051430",
+          "channel": {
+            "channelId": "e009f0b5-f1fc-4bb3-a6f3-e75bb3d42496",
+            "name": "transactional_channel",
+            "type": "SMS",
+            "flow": "TRANSACTIONAL"
+          },
+          "type": "SMS_MONTH",
+          "periodType": "MONTH",
+          "startDate": "2021-03-01",
+          "quantity": 5000,
+          "price": {
+            "amount": 168.7,
+            "currency": "EUR"
+          },
+          "href": "https://rest.smsmode.com/commons/v1/consumptions/67c15045-1067-4588-ba3c-737cc5051430"
+        },
+        {
+          "consumptionId": "67c15045-1067-4588-ba3c-737cc5051431",
+          "channel": {
+            "channelId": "a97211a3-79e6-4ca4-b371-67db5f78b1fe",
+            "name": "marketing_channel",
+            "type": "SMS",
+            "flow": "MARKETING"
+          },
+          "type": "SMS_MONTH",
+          "periodType": "MONTH",
+          "startDate": "2021-03-01",
+          "quantity": 5500,
+          "price": {
+            "amount": 166.1,
+            "currency": "EUR"
+          },
+          "href": "https://rest.smsmode.com/commons/v1/consumptions/67c15045-1067-4588-ba3c-737cc5051431"
+        },
+        {
+          "consumptionId": "67c15045-1067-4588-ba3c-737cc5051432",
+          "channel": {
+            "channelId": "a50ed1e6-857d-4299-9e04-42f3fb4b0383",
+            "name": "otp_channel",
+            "type": "SMS",
+            "flow": "OTP"
+          },
+          "type": "SMS_MONTH",
+          "startDate": "2021-03-01",
+          "quantity": 5000,
+          "price": {
+            "amount": 151.0,
+            "currency": "EUR"
+          },
+          "href": "https://rest.smsmode.com/commons/v1/consumptions/67c15045-1067-4588-ba3c-737cc5051432"
+        }
+      ]
+    }
+  },
+  "output": {
+    "consumptions": [
+      {
+        "consumptionId": "67c15045-1067-4588-ba3c-737cc5051430",
+        "channel": {
+          "channelId": "e009f0b5-f1fc-4bb3-a6f3-e75bb3d42496",
+          "name": "transactional_channel",
+          "type": "SMS",
+          "flow": "TRANSACTIONAL"
+        },
+        "type": "SMS_MONTH",
+        "periodType": "MONTH",
+        "startDate": "2021-03-01",
+        "quantity": 5000,
+        "price": {
+          "amount": 168.7,
+          "currency": "EUR"
+        },
+        "href": "https://rest.smsmode.com/commons/v1/consumptions/67c15045-1067-4588-ba3c-737cc5051430"
+      },
+      {
+        "consumptionId": "67c15045-1067-4588-ba3c-737cc5051431",
+        "channel": {
+          "channelId": "a97211a3-79e6-4ca4-b371-67db5f78b1fe",
+          "name": "marketing_channel",
+          "type": "SMS",
+          "flow": "MARKETING"
+        },
+        "type": "SMS_MONTH",
+        "periodType": "MONTH",
+        "startDate": "2021-03-01",
+        "quantity": 5500,
+        "price": {
+          "amount": 166.1,
+          "currency": "EUR"
+        },
+        "href": "https://rest.smsmode.com/commons/v1/consumptions/67c15045-1067-4588-ba3c-737cc5051431"
+      },
+      {
+        "consumptionId": "67c15045-1067-4588-ba3c-737cc5051432",
+        "channel": {
+          "channelId": "a50ed1e6-857d-4299-9e04-42f3fb4b0383",
+          "name": "otp_channel",
+          "type": "SMS",
+          "flow": "OTP"
+        },
+        "type": "SMS_MONTH",
+        "startDate": "2021-03-01",
+        "quantity": 5000,
+        "price": {
+          "amount": 151.0,
+          "currency": "EUR"
+        },
+        "href": "https://rest.smsmode.com/commons/v1/consumptions/67c15045-1067-4588-ba3c-737cc5051432"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

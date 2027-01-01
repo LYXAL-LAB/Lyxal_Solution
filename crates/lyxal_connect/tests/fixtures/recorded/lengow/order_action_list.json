@@ -1,0 +1,101 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "access_token": "access-token-essai",
+      "secret": "secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/access/get_token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "access_token": "access-token-essai",
+        "secret": "secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "account_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3.0/orders/actions/",
+    "query": {
+      "account_id": "1"
+    },
+    "headers": {
+      "authorization": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 123,
+      "next": "http://api.example.org/accounts/?page=4",
+      "previous": "http://api.example.org/accounts/?page=2",
+      "results": [
+        {
+          "account_id": 1,
+          "action_type": "ship",
+          "carrier": "DHL",
+          "carrier_name": "DHL",
+          "created_at": "2024-06-03T07:25:36.690773Z",
+          "errors": "The marketplace rejected the carrier.",
+          "id": 117874285,
+          "line": "1234-ABC-LINE",
+          "marketplace": "amazon_de",
+          "marketplace_order_id": "1234-ABC",
+          "processed": false,
+          "queued": false,
+          "shipping_date": "2024-06-03T09:25:36+00:00",
+          "shipping_method": "DHL",
+          "tracking_number": "123456",
+          "updated_at": "2024-06-03T07:25:36.690798Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "actions": [
+      {
+        "account_id": 1,
+        "action_type": "ship",
+        "carrier": "DHL",
+        "carrier_name": "DHL",
+        "created_at": "2024-06-03T07:25:36.690773Z",
+        "errors": "The marketplace rejected the carrier.",
+        "id": 117874285,
+        "line": "1234-ABC-LINE",
+        "marketplace": "amazon_de",
+        "marketplace_order_id": "1234-ABC",
+        "processed": false,
+        "queued": false,
+        "shipping_date": "2024-06-03T09:25:36+00:00",
+        "shipping_method": "DHL",
+        "tracking_number": "123456",
+        "updated_at": "2024-06-03T07:25:36.690798Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "http://api.example.org/accounts/?page=4"
+  }
+}

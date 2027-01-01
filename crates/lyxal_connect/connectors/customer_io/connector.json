@@ -1,0 +1,197 @@
+{
+  "id": "customer_io",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.customer_io.name",
+    "description": "connect.customer_io.description"
+  },
+  "categories": [
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.customer.io/integrations/api/",
+  "hosts": {
+    "exact": [
+      "api-eu.customer.io",
+      "api.customer.io",
+      "track-eu.customer.io",
+      "track.customer.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{region.api}",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "hosts": {
+        "us": {
+          "api": "api.customer.io",
+          "track": "track.customer.io"
+        },
+        "eu": {
+          "api": "api-eu.customer.io",
+          "track": "track-eu.customer.io"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "workspace_list"
+  },
+  "services": [
+    {
+      "id": "tracking",
+      "labels": {
+        "fr": "Personnes et événements (API Track)",
+        "en": "People and events (Track API)"
+      }
+    },
+    {
+      "id": "transactional",
+      "labels": {
+        "fr": "Messages transactionnels",
+        "en": "Transactional messages"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Automatisations",
+        "en": "Automations"
+      }
+    },
+    {
+      "id": "broadcasts",
+      "labels": {
+        "fr": "Diffusions déclenchées par API",
+        "en": "API-triggered broadcasts"
+      }
+    },
+    {
+      "id": "newsletters",
+      "labels": {
+        "fr": "Envois",
+        "en": "One-time and repeatable sends"
+      }
+    },
+    {
+      "id": "live_notifications",
+      "labels": {
+        "fr": "Notifications en direct",
+        "en": "Live notifications"
+      }
+    },
+    {
+      "id": "people",
+      "labels": {
+        "fr": "Personnes",
+        "en": "People"
+      }
+    },
+    {
+      "id": "objects",
+      "labels": {
+        "fr": "Objets",
+        "en": "Objects"
+      }
+    },
+    {
+      "id": "segments",
+      "labels": {
+        "fr": "Segments",
+        "en": "Segments"
+      }
+    },
+    {
+      "id": "subscriptions",
+      "labels": {
+        "fr": "Abonnements et refus",
+        "en": "Subscriptions and opt-outs"
+      }
+    },
+    {
+      "id": "suppressions",
+      "labels": {
+        "fr": "Adresses écartées",
+        "en": "Suppressed addresses"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages envoyés",
+        "en": "Sent messages"
+      }
+    },
+    {
+      "id": "collections",
+      "labels": {
+        "fr": "Collections",
+        "en": "Collections of data"
+      }
+    },
+    {
+      "id": "studio_emails",
+      "labels": {
+        "fr": "Studio : courriels",
+        "en": "Design Studio: emails"
+      }
+    },
+    {
+      "id": "studio_messages",
+      "labels": {
+        "fr": "Studio : SMS, WhatsApp et application",
+        "en": "Design Studio: SMS, WhatsApp and in-app"
+      }
+    },
+    {
+      "id": "studio_library",
+      "labels": {
+        "fr": "Studio : composants et dossiers",
+        "en": "Design Studio: components and folders"
+      }
+    },
+    {
+      "id": "assets",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "File assets"
+      }
+    },
+    {
+      "id": "workspace",
+      "labels": {
+        "fr": "Espace de travail : expéditeurs, extraits, exports, journal",
+        "en": "Workspace: senders, snippets, exports, audit log"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-cio-signature",
+        "timestamp_header": "x-cio-timestamp",
+        "content": "v0:timestamp:body"
+      },
+      "secret": "supplied",
+      "event_id": "/event_id",
+      "event_type": "/metric",
+      "labels": {
+        "name": "connect.customer_io.events"
+      }
+    }
+  ]
+}

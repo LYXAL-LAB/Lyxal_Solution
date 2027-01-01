@@ -1,0 +1,136 @@
+{
+  "id": "batch",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.batch.name",
+    "description": "connect.batch.description"
+  },
+  "categories": [
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://doc.batch.com/developer/api/cep",
+  "hosts": {
+    "exact": [
+      "api.batch.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.batch.com/2.14",
+  "auth": [
+    {
+      "kind": "composite_key",
+      "apply": "composite_key",
+      "parts": [
+        "api_key",
+        "project_key"
+      ],
+      "headers": [
+        {
+          "name": "authorization",
+          "template": "Bearer {api_key}"
+        },
+        {
+          "name": "x-batch-project",
+          "template": "{project_key}"
+        }
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "segment_list"
+  },
+  "services": [
+    {
+      "id": "audiences",
+      "labels": {
+        "fr": "Audiences",
+        "en": "Audiences"
+      }
+    },
+    {
+      "id": "business_events",
+      "labels": {
+        "fr": "Événements métier",
+        "en": "Business events"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes",
+        "en": "Campaigns"
+      }
+    },
+    {
+      "id": "catalogs",
+      "labels": {
+        "fr": "Catalogues",
+        "en": "Catalogs"
+      }
+    },
+    {
+      "id": "exports",
+      "labels": {
+        "fr": "Exports",
+        "en": "Exports"
+      }
+    },
+    {
+      "id": "orchestrations",
+      "labels": {
+        "fr": "Orchestrations",
+        "en": "Orchestrations"
+      }
+    },
+    {
+      "id": "profiles",
+      "labels": {
+        "fr": "Profils",
+        "en": "Profiles"
+      }
+    },
+    {
+      "id": "segments",
+      "labels": {
+        "fr": "Segments",
+        "en": "Segments"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "shared_token",
+      "signature": {
+        "header": "x-authorization"
+      },
+      "secret": "supplied",
+      "event_id": "/event_id",
+      "event_type": "/event_type",
+      "labels": {
+        "name": "connect.batch.events"
+      }
+    },
+    {
+      "id": "event_batches",
+      "kind": "webhook_manual",
+      "verification": "shared_token",
+      "signature": {
+        "header": "x-authorization"
+      },
+      "secret": "supplied",
+      "items": "/events",
+      "event_id": "/event_id",
+      "event_type": "/event_type",
+      "labels": {
+        "name": "connect.batch.event_batches"
+      }
+    }
+  ]
+}

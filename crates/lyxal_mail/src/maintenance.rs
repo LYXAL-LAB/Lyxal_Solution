@@ -18,7 +18,9 @@
 //!    comptes des rapports à émettre sept jours après leur jour et lots de comptes après deux
 //!    jours (sous-lot 7b) ;
 //! 7. fichiers téléversés par un logiciel JMAP et jamais utilisés, avec leur fichier
-//!    (`fn::mail_upload_purge` : 24 h, ou écriture jamais finie après une heure).
+//!    (`fn::mail_upload_purge` : 24 h, ou écriture jamais finie après une heure) ;
+//! 8. abonnements aux notifications expirés, ou que le logiciel n'a pas prouvés en 24 h
+//!    (`fn::mail_push_purge`).
 //!
 //! Chaque appel est une transaction ; l'arrêt du serveur interrompt la maintenance entre deux
 //! appels (le reste est fait au passage suivant). Un passage s'arrête aussi après un nombre
@@ -79,6 +81,8 @@ pub struct MaintenanceReport {
     pub report_tallies: u64,
     /// Fichiers téléversés échus retirés.
     pub uploads: u64,
+    /// Abonnements aux notifications finis retirés.
+    pub push_subscriptions: u64,
     /// Clés de recherche et clés de hachage rescellées après une rotation de la clé « fichiers ».
     pub keys_resealed: u64,
     /// Clés « fichiers » retirées que le courrier n'utilise plus, libérées.
@@ -237,6 +241,18 @@ impl MailMaintenance {
                 .run(|| self.store.upload_purge(params))
                 .await?;
             report.uploads += count(done.purged);
+            if done.purged < self.batch {
+                break;
+            }
+        }
+        for _ in 0..MAX_ROUNDS {
+            if cancellation.is_cancelled() {
+                return Ok(report);
+            }
+            let done = CONFLICT_REPLAY
+                .run(|| self.store.push_purge(params))
+                .await?;
+            report.push_subscriptions += count(done.purged);
             if done.purged < self.batch {
                 break;
             }

@@ -1,0 +1,254 @@
+{
+  "operations": [
+    {
+      "id": "shipping_notice_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis d'expédition Zalando",
+        "en": "Get shipping notices"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "lengow_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marketplace_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3.0",
+          "logistics",
+          "feed",
+          "input.feed_id",
+          "shipping_notices"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "account_id": "input.account_id",
+          "lengow_status": "input.lengow_status",
+          "marketplace_status": "input.marketplace_status",
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "shipping_notices"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "shipping_notice_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un avis d'expédition Zalando",
+        "en": "Send shipping notices"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "feed_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "carrier_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "colli_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "contact_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "earliest_delivery_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "hanging_goods_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "merchant_b2b_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "pallets_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "requested_zalando_location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3.0",
+          "logistics",
+          "feed",
+          "input.feed_id",
+          "shipping_notices"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "account_id": "input.account_id"
+        },
+        "body": {
+          "json": {
+            "carrier_name": "input.carrier_name",
+            "colli_count": "input.colli_count",
+            "comments": "input.comments",
+            "contact_email": "input.contact_email",
+            "earliest_delivery_date": "input.earliest_delivery_date",
+            "hanging_goods_count": "input.hanging_goods_count",
+            "merchant_b2b_reference": "input.merchant_b2b_reference",
+            "pallets_count": "input.pallets_count",
+            "requested_zalando_location_id": "input.requested_zalando_location_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

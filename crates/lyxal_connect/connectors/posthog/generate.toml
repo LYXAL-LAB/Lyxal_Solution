@@ -733,6 +733,7 @@ en = "Error tracking"
 
 # Page suivante en adresse complète (next) ; enregistrements : curseur next_cursor rendu dans after
 [pagination.operations]
+group_list = { style = "next_url", next = "/next" }
 annotation_list = { style = "next_url", next = "/next" }
 cohort_list = { style = "next_url", next = "/next" }
 cohort_person_list = { style = "next_url", next = "/next" }
@@ -1110,6 +1111,10 @@ survey_update = "Modifier une enquête"
 
 [secrets.inputs]
 "breakdown_colors.colorToken" = "nom d'une couleur du thème"
+
+# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
+[pagination.exceptions]
+error_issue_event_list = "le décalage suivant (nextOffset, un nombre) se donne dans le corps, où la suite déclarée écrit un texte : l'appelant le donne tant que hasMore est vrai"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

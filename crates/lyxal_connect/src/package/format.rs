@@ -587,6 +587,11 @@ pub struct Pagination {
     /// jeton (`cursor_param`, `page_token` ; HelloAsso).
     #[serde(default)]
     pub stop_on_empty: bool,
+    /// Curseur entier qui doit dépasser celui de la page lue (`cursor_param` avec `next`, sans
+    /// `stop_on_empty`) : une page vidée par un filtre ne finit pas la liste, une borne à zéro ou
+    /// qui n'avance pas ne la fait jamais repartir du début (Lightspeed Retail).
+    #[serde(default)]
+    pub increasing: bool,
     /// Rang au-delà duquel le service refuse de lire (`offset_limit`, `page_number` : décalage
     /// plus taille, ou numéro de page fois taille) : la page qui le dépasserait n'est jamais
     /// demandée et la liste est rendue `truncated` (lot F5).

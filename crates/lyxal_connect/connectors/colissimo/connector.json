@@ -1,0 +1,46 @@
+{
+  "id": "colissimo",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.colissimo.name",
+    "description": "connect.colissimo.description"
+  },
+  "categories": [
+    "logistics"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.colissimo.fr/doc-colissimo/redoc-sls/fr",
+  "hosts": {
+    "exact": [
+      "ws.colissimo.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://ws.colissimo.fr",
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "apikey"
+    }
+  ],
+  "test": {
+    "operation": "service_check"
+  },
+  "services": [
+    {
+      "id": "labels",
+      "labels": {
+        "fr": "Étiquettes et documents",
+        "en": "Labels and documents"
+      }
+    },
+    {
+      "id": "returns",
+      "labels": {
+        "fr": "Retours en boîte aux lettres",
+        "en": "Mailbox returns"
+      }
+    }
+  ]
+}

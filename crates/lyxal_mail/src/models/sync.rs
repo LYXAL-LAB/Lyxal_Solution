@@ -108,7 +108,7 @@ pub struct ObjectChange {
     pub sieve: Option<i64>,
 }
 
-/// Compte reçu d'une requête `LIVE` ou relu par `fn::mail_change_states`.
+/// Compte reçu d'une requête `LIVE`.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct AccountChangeRow {
     /// Compte.
@@ -139,22 +139,66 @@ impl ObjectChangeRow {
 #[derive(Debug, Clone, SurrealValue)]
 pub struct ChangeStates {
     /// Comptes trouvés.
-    pub accounts: Vec<AccountChangeRow>,
+    pub accounts: Vec<AccountStatesRow>,
     /// Leurs autres objets, pour ceux qui en ont.
     pub objects: Vec<ObjectChangeRow>,
+    /// Limites de leurs organisations.
+    pub limits: Vec<TenantLimit>,
+}
+
+/// Compte relu par `fn::mail_change_states`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct AccountStatesRow {
+    /// Compte.
+    pub id: MailRecordId,
+    /// Organisation.
+    pub tenant: MailRecordId,
+    /// Ses numéros.
+    #[surreal(flatten)]
+    pub change: AccountChange,
+}
+
+/// Limite de volume d'une organisation, pour ses comptes sans limite propre.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct TenantLimit {
+    /// Organisation.
+    pub tenant: MailRecordId,
+    /// Octets ; `None` : aucune limite.
+    pub quota_bytes: Option<i64>,
+}
+
+/// États d'un compte relu.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct AccountRead {
+    pub change: AccountChange,
+    pub objects: Option<ObjectChange>,
+    /// Limite de son organisation.
+    pub default_quota: Option<i64>,
 }
 
 impl ChangeStates {
-    /// Numéros de chaque compte trouvé, par `mail_account:<clé>`.
-    pub(crate) fn by_account(self) -> HashMap<String, (AccountChange, Option<ObjectChange>)> {
+    /// États de chaque compte trouvé, par `mail_account:<clé>`.
+    pub(crate) fn by_account(self) -> HashMap<String, AccountRead> {
+        let limits: HashMap<_, _> = self
+            .limits
+            .into_iter()
+            .map(|limit| (limit.tenant.to_sql(), limit.quota_bytes))
+            .collect();
         let mut found: HashMap<_, _> = self
             .accounts
             .into_iter()
-            .map(|row| (row.id.to_sql(), (row.change, None)))
+            .map(|row| {
+                let read = AccountRead {
+                    change: row.change,
+                    objects: None,
+                    default_quota: limits.get(&row.tenant.to_sql()).copied().flatten(),
+                };
+                (row.id.to_sql(), read)
+            })
             .collect();
         for row in self.objects {
-            if let Some((_, objects)) = found.get_mut(&row.account().to_sql()) {
-                *objects = Some(row.change);
+            if let Some(read) = found.get_mut(&row.account().to_sql()) {
+                read.objects = Some(row.change);
             }
         }
         found

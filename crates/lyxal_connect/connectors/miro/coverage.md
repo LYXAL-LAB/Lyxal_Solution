@@ -59,7 +59,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `groups` | `board_frame_update` | `PATCH /v2/boards/{board_id}/frames/{item_id}` | write | — | json_pointer |
 | `groups` | `board_group_create` | `POST /v2/boards/{board_id}/groups` | write | — | json_pointer |
 | `groups` | `board_group_get` | `GET /v2/boards/{board_id}/groups/{group_id}` | read | — | json_pointer |
-| `groups` | `board_group_item_list` | `GET /v2/boards/{board_id}/groups/items` | read | — | json_pointer |
+| `groups` | `board_group_item_list` | `GET /v2/boards/{board_id}/groups/items` | read | cursor_param | json_pointer |
 | `groups` | `board_group_list` | `GET /v2/boards/{board_id}/groups` | read | cursor_param | json_pointer |
 | `groups` | `board_group_ungroup` | `DELETE /v2/boards/{board_id}/groups/{group_id}` | write | — | json_pointer |
 | `groups` | `board_group_update` | `PUT /v2/boards/{board_id}/groups/{group_id}` | write | — | json_pointer |

@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "is_active": false,
+    "amount_to_order": 1,
+    "monthly_budget": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/public/billing/settings/edit",
+    "query": {},
+    "body_json": {
+      "is_active": false,
+      "amount_to_order": 1,
+      "monthly_budget": 1
+    },
+    "headers": {
+      "api-login": "login-essai",
+      "api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "is_active": false,
+      "quantity": 1,
+      "country_code": "FR",
+      "product_name": "exemple",
+      "amount_to_order": 1,
+      "monthly_budget": 1
+    }
+  },
+  "output": {
+    "is_active": false,
+    "quantity": 1,
+    "country_code": "FR",
+    "product_name": "exemple",
+    "amount_to_order": 1,
+    "monthly_budget": 1
+  }
+}
