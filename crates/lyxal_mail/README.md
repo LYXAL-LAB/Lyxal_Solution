@@ -3941,7 +3941,7 @@ recommandés réussis.
 
 | Échecs | La suite attend | Nous |
 | :--- | :--- | :--- |
-| 14 fichiers `AddressBook/…` et `ContactCard/…` | l'écriture des contacts | pas encore servie : `unknownMethod` (lot 20) |
+| `Mailbox/queryChanges/basic` | des changements | `cannotCalculateChanges`, annoncé par `canCalculateChanges: false` (RFC 8620 §5.6) |
 | `Email/import/good-imports`, `Mailbox/set/destroy/…mail-in-other-boxes` | un message dans deux dossiers | un seul (J1) |
 | `Email/query/filtering` | des réponses aux sujets différents dans un même fil | un autre fil : RFC 8621 §3 conseille de comparer le sujet |
 | `Email/queryChanges/simple` | filtre `text` et tri par sujet | `cannotCalculateChanges`, à dessein (Z-1) |
