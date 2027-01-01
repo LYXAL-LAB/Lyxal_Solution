@@ -298,6 +298,8 @@ Options de la pagination (lot F1) :
 * **Déclencheur lu par date de modification** (lot F7) : un élément modifié pendant la lecture passe en fin de liste et décale
   les numéros de page. La page suivante se relit depuis la dernière date rendue (borne comprise, doublons écartés par la clé) ; le
   numéro n'avance que si la page entière porte cette date (`gitlab`, `sage_accounting`).
+* **Cas enregistré d'une interrogation bornée par l'âge du curseur** (`lightspeed_restaurant`, 364 jours ; `hibob`, 180 jours) : le curseur est
+  daté de 2036, sinon le cas échoue quand sa date dépasse la limite.
 * **`max_rank`** (`page_number`, `offset_limit` avec `size`, lot F5) : rang au-delà duquel le service
   refuse de lire (10 000 pour Opendatasoft). La page qui le dépasserait n'est pas demandée ; si elle
   pouvait exister, la sortie de l'appel porte `truncated: true`.
