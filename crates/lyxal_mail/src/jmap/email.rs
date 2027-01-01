@@ -50,7 +50,7 @@ pub(super) const ROW_BYTES: u64 = 4 * 1024;
 const TEXT_FACTOR: u64 = 32;
 /// Texte lu sans en connaître d'abord la taille : par fiche, puis par lecture.
 const FIRST_ROW_TEXT: u64 = 4 * 1024;
-const FIRST_TEXT: u64 = 128 * 1024;
+const FIRST_TEXT: u64 = 256 * 1024;
 /// Place d'un message lu dans ses octets, en plus d'eux : parties, adresses et champs.
 const PARSED_BYTES: u64 = BUILD_OVERHEAD;
 
