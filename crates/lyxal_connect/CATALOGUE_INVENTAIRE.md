@@ -237,11 +237,11 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Societe.com | Administration, données publiques, entreprises | clé | https://api.societe.com/apisite/documentations/v1/documentation-api.html | doc | référence en une page HTML, aucune description lisible par machine | — | données des entreprises ; reporté au lot C7 ter |
 | Infogreffe | Administration, données publiques, entreprises | — | https://www.infogreffe.fr/ | priv | — | — | API sur contrat |
 | Yousign | Signature électronique | clé (Bearer) | https://developers.yousign.com/ | doc | OpenAPI v3 ✓ (connecteur `yousign`, lot C1) | webhooks signés (HMAC-SHA256) | signature électronique française |
-| Universign | Signature électronique | Basic / jeton | https://apps.universign.com/docs/api | doc | référence en pages HTML, aucune description lisible par machine | webhooks | signature et horodatage qualifiés ; reporté au lot C7 ter |
+| Universign | Signature électronique | Basic / jeton | https://apps.universign.com/docs/api | doc | référence en pages HTML, aucune description lisible par machine | webhooks | signature et horodatage qualifiés ; lot P14 livré |
 | Docage | Signature électronique | Basic (adresse électronique et clé) | https://api.docage.com/ | doc | OpenAPI 3.1.1 publique (`api.docage.com/openapi/v2-fr.json`, sans licence) | webhooks | signature électronique française ; reporté au lot C7 ter (listes en `GET` à corps de requête, dépôts de documents en multipart) |
 | Contralia (Docapost) | Signature électronique | Basic | https://www.contralia.fr/ | nj | aucune description publique trouvée (2026-12-23) | à vérifier | signature électronique ; reporté au lot C7 ter |
 | Oodrive Sign | Signature électronique | à vérifier | https://www.oodrive.com/ | nj | aucune description publique trouvée (2026-12-23) | — | signature électronique ; reporté au lot C7 ter |
-| Lex Persona | Signature électronique | à vérifier | https://www.lex-persona.com/ | nj | aucune description publique trouvée (Goodflag ; 2026-12-23) | — | signature électronique ; reporté au lot C7 ter |
+| Lex Persona | Signature électronique | à vérifier | https://www.lex-persona.com/ | nj | devenu Goodflag : description OpenAPI publique (`docs.goodflag.com`) | — | signature électronique ; lot P14 livré (goodflag : 51 opérations) |
 | Batappli | BTP, chantier, terrain | — | https://www.batappli.fr/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
 | Obat | BTP, chantier, terrain | — | https://www.obat.fr/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
 | Tolteck | BTP, chantier, terrain | — | https://www.tolteck.com/ | priv | — | — | vérifié le 2026-12-21 : aucune documentation d'API sur le site de l'éditeur ni par recherche ; partenariat à demander |
@@ -514,7 +514,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 185 | iAdvize | Support client | session (adresse électronique et mot de passe) | schéma GraphQL (sans licence) | webhooks | 0 : — |  | très fort | C7 ter (iadvize : 55 opérations ; mutations à userErrors reportées) |
 | 186 | Lex Persona | Signature électronique | à vérifier | aucune description publique trouvée | — | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
 | 187 | Oodrive Sign | Signature électronique | à vérifier | aucune description publique trouvée | — | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
-| 188 | Universign | Signature électronique | Basic / jeton | référence en pages HTML | webhooks | 0 : — |  | très fort | C7 ter reporté (aucune description lisible par machine) |
+| 188 | Universign | Signature électronique | Basic / jeton | référence en pages HTML | webhooks | 0 : — |  | très fort | lot P14 livré (universign : 40 opérations) |
 | 189 | Axeptio | Marketing, e-mailing, SMS | à vérifier | aucune description publique trouvée | webhooks | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
 | 190 | Contralia (Docapost) | Signature électronique | Basic | aucune description publique trouvée | à vérifier | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
 | 191 | Kaspr | CRM, ventes, prospection | clé | aucune description publique trouvée | — | 0 : — |  | très fort | C7 ter reporté (aucune description publique) |
@@ -604,7 +604,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 275 | Smartsheet | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 4, PD 4 | 5 : AP MK NG PD ZP | 129 | fort | lot P5 livré (smartsheet : 169 opérations) |
 | 276 | PandaDoc | Fichiers, documents, GED | OAuth2 / clé/jeton | [OpenAPI](https://github.com/PandaDoc/pandadoc-openapi-specification) ✓ (MIT, recopiée) | HMAC-SHA256 dans l'adresse, non offert | 5 : AP MK NG PD ZP | 103 | fort | lot C12 a a livré (pandadoc : 100 opérations) |
 | 277 | Xero | Comptabilité, trésorerie, dépenses | OAuth2 / OAuth2 client_credentials | [Xero-OpenAPI](https://github.com/XeroAPI/Xero-OpenAPI) | x-xero-signature + « intent to receive » | 5 : AP MK N8 NG ZP | 78 | fort | lot P4 livré (xero : 256 opérations) |
-| 278 | Docusign | Signature électronique | OAuth2 / personnalisée | [OpenAPI-Specifications](https://github.com/docusign/OpenAPI-Specifications) | X-DocuSign-Signature-1 (HMAC-SHA256 Base64) | 5 : AP MK NG PD ZP | 104 | fort | C12 |
+| 278 | Docusign | Signature électronique | OAuth2 / personnalisée | [OpenAPI-Specifications](https://github.com/docusign/OpenAPI-Specifications) | X-DocuSign-Signature-1 (HMAC-SHA256 Base64) | 5 : AP MK NG PD ZP | 104 | fort | lot P14 livré (docusign : 56 opérations) |
 | 279 | Constant Contact | Marketing, e-mailing, SMS | OAuth2 | — | décl. PD 2 | 5 : AP MK NG PD ZP | 98 | fort | C12 |
 | 280 | WordPress | Sites web, CMS | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1 | 5 : AP MK N8 NG ZP | 111 | fort | P1 (livré) |
 | 281 | Netlify | Sites web, CMS | OAuth2 / clé/jeton | [APIs.guru : netlify.com](https://api.apis.guru/v2/specs/netlify.com/2.15.0/swagger.json) | décl. N8, AP 4, PD 4 | 5 : AP MK N8 PD ZP | 95 | fort | C12 |
@@ -636,7 +636,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 307 | BigCommerce | Commerce en ligne, caisse, places de marché | OAuth2 / personnalisée | — | décl. AP 11, PD 3 | 5 : AP MK NG PD ZP | 383 | fort | C14 |
 | 308 | YouCanBookMe | CRM, ventes, prospection | Basic / aucune / clé/jeton | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 334 | fort | C14 |
 | 309 | Resend | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 384 | fort | C14 |
-| 310 | PDFMonkey | Fichiers, documents, GED | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 367 | fort | C14 |
+| 310 | PDFMonkey | Fichiers, documents, GED | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 367 | fort | lot P14 livré (pdfmonkey : 24 opérations) |
 | 311 | Demio | Événements, webinaires, billetterie | Basic / clé/jeton | — | décl. PD 1 | 5 : MK N8 NG PD ZP | 375 | fort | C14 |
 | 312 | Aircall | Téléphonie, SMS, centre d'appels | Basic / OAuth2 | — | décl. AP 5, PD 5 | 5 : AP MK NG PD ZP | 402 | fort | lot P2 livré (aircall : 131 opérations) |
 | 313 | Wrike | Projets, tâches, temps | OAuth2 | — | décl. AP 3, PD 3 | 5 : AP MK NG PD ZP | 453 | fort | C14 |
@@ -777,7 +777,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 448 | Deputy | Paie, RH, temps, recrutement | OAuth2 | — | décl. PD 3 | 4 : MK NG PD ZP | 696 | fort | C21 |
 | 449 | BoldSign | Signature électronique | OAuth2 | — | décl. PD 3 | 4 : MK NG PD ZP | 698 | fort | C21 |
 | 450 | Recruit CRM | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 678 | fort | C22 |
-| 451 | Dropbox Sign | Signature électronique | OAuth2 | — | — | 4 : MK NG PD ZP | 691 | fort | C22 |
+| 451 | Dropbox Sign | Signature électronique | OAuth2 | — | — | 4 : MK NG PD ZP | 691 | fort | lot P14 livré (dropbox_sign : 46 opérations) |
 | 452 | Splitwise | Comptabilité, trésorerie, dépenses | OAuth2 / clé/jeton | — | décl. AP 1 | 4 : AP MK NG ZP | 670 | fort | C22 |
 | 453 | Fortnox | Comptabilité, trésorerie, dépenses | OAuth2 | — | — | 4 : MK NG PD ZP | 996 | fort | C22 |
 | 454 | Attentive | Messagerie, chat, visio | OAuth2 / clé/jeton | — | — | 4 : MK NG PD ZP | 697 | fort | C22 |
@@ -786,7 +786,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 457 | Quentn | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 798 | fort | C22 |
 | 458 | Recurly | Paiement, encaissement | clé/jeton | — | décl. PD 4 | 4 : AP MK PD ZP | 748 | fort | C22 |
 | 459 | Docupilot | Fichiers, documents, GED | Basic | — | — | 4 : MK NG PD ZP | 772 | fort | C22 |
-| 460 | DocuSeal | Signature électronique | clé/jeton | — | — | 4 : MK NG PD ZP | 756 | fort | C22 |
+| 460 | DocuSeal | Signature électronique | clé/jeton | — | — | 4 : MK NG PD ZP | 756 | fort | lot P14 livré (docuseal : 23 opérations) |
 | 461 | Moosend | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 803 | fort | C22 |
 | 462 | Quaderno | Comptabilité, trésorerie, dépenses | personnalisée | — | décl. PD 2 | 4 : AP MK PD ZP | 845 | fort | C22 |
 | 463 | PDF4me | Fichiers, documents, GED | clé/jeton | — | — | 4 : AP MK PD ZP | 846 | fort | C22 |

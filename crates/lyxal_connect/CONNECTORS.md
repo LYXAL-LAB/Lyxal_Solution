@@ -1787,6 +1787,12 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`mention`](connectors/mention/) | 3 services (généré ; non recopiée) | `bearer`, `oauth2_code` | 35 : 33 générées et 2 écrites à la main | Déclencheur `mentions_polled` |
 | [`buffer`](connectors/buffer/) | 6 services (GraphQL, généré ; non recopiée) | `bearer`, `oauth2_code` (PKCE) | 74 : 72 générées et 2 écrites à la main ; 2 exclues | Commentaires avec la clé d'API seulement ; déclencheur `posts_polled` |
 | [`pinterest`](connectors/pinterest/) | 6 services (généré ; non recopiée) | `oauth2_code` ; étiquette `environment` | 96 : 95 générées et 1 écrite à la main ; 229 exclues | Publicité en lecture ; aucun déclencheur |
+| [`docusign`](connectors/docusign/) | 7 services (généré sur un périmètre écrit ; non recopiée) | `oauth2_code` (PKCE) ; étiquettes `environment`, `server`, `account_id` | 56 : 54 générées et 2 écrites à la main | Déclencheurs `events` (HMAC) et `envelopes_polled` |
+| [`dropbox_sign`](connectors/dropbox_sign/) | 5 services (généré ; non recopiée) | `basic` (clé d'API) | 46 : 44 générées et 2 écrites à la main ; 39 exclues | En-tête `idempotency-key` ; aucun déclencheur |
+| [`goodflag`](connectors/goodflag/) | 7 services (généré ; non recopiée) | `bearer` ; adresse de la plateforme saisie | 51 : 49 générées et 2 écrites à la main ; 24 exclues | Déclencheur `events` (secret partagé) |
+| [`universign`](connectors/universign/) | 7 services (généré sur une description écrite ; non recopiée) | `bearer` ; étiquette `environment` | 40 : 37 générées et 3 écrites à la main ; 33 exclues | Déclencheur `transactions_closed` |
+| [`docuseal`](connectors/docuseal/) | 3 services (généré ; non recopiée) | `api_key_header` ; région `us` ou `eu` | 23 : 20 générées et 3 écrites à la main ; 3 exclues | Déclencheur `submitters_completed` |
+| [`pdfmonkey`](connectors/pdfmonkey/) | 4 services (généré sur une description écrite ; non recopiée) | `bearer` | 24 : 22 générées et 2 écrites à la main | Déclencheur `documents_generated` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1891,7 +1897,9 @@ veille du curseur, 180 jours au plus) ; `cloudbeds` → `events` (`shared_token`
 `labels_polled` (étiquettes nouvelles) ; `back_market`, `lengow` et `ebay` → `orders_polled` ;
 `smsmode` et `la_growth_machine` → `replies_polled` (réponses reçues) ; `avis_verifies` → `product_reviews_polled` et
 `brand_reviews_polled` ; `partoo` → `events` (Ed25519, `x-partoo-signature-v1`) et `reviews_polled` ; `trustpilot` →
-`reviews_polled` ; `mention` → `mentions_polled` ; `buffer` → `posts_polled` (publications créées).
+`reviews_polled` ; `mention` → `mentions_polled` ; `buffer` → `posts_polled` (publications créées) ; `docusign` → `events`
+(HMAC, `x-docusign-signature-1`) et `envelopes_polled` ; `goodflag` → `events` (`shared_token` sur `x-webhook-secret`) ;
+`universign` → `transactions_closed` ; `docuseal` → `submitters_completed` ; `pdfmonkey` → `documents_generated`.
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).

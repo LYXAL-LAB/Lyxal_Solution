@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 à P13 sont réalisés (README,
-« Connecteurs du lot P1 » à « du lot P13 »), Digiforma et Smoobu exceptés.
+lots C ci-dessous y sont repris. P1 à P14 sont réalisés (README,
+« Connecteurs du lot P1 » à « du lot P14 »), Digiforma et Smoobu exceptés.
 
 Compléments du lot P1 :
 
@@ -255,6 +255,15 @@ Compléments du lot P7 :
   signature sera publié.
 * **Wedof** : webhooks, même condition.
 * **360Learning** : envoi d'un cours SCORM (au-delà des 4 Mio d'une requête).
+
+Compléments du lot P14 :
+
+* **DocuSeal, PDFMonkey** : télécharger le fichier final à l'adresse signée rendue dans la réponse, sans jamais la rendre à l'appelant
+  (format à décider) ; webhooks ensuite.
+* **Universign** : webhooks, quand `lyxal_crypto` vérifiera PS256 (décision du CTO) ; cachets ; mentions de consentement en formulaire.
+* **Dropbox Sign** : accord par code (champ `state` à l'échange, autre adresse de renouvellement) ; plusieurs fichiers par envoi.
+* **Docusign** : seconde clé HMAC ; formulaires et espaces de travail.
+* **NAF 2025** : valeur de `nomenclatureActivitePrincipale…` à relever après le 5 janvier 2027 ; API Sirene 4, avant mi-2028.
 
 Compléments du lot P13 :
 
@@ -943,10 +952,10 @@ Compléments du lot C7 ter :
   dépôt des documents d'un parcours de signature est en `multipart/form-data` de fichiers
   (`POST /TransactionFiles`, création complète d'une transaction) : formats à décider avant le
   connecteur (corps d'un `GET` ; envoi de fichiers).
-* Diabolocom (collection Postman seulement), Universign, Sarbacane et Societe.com (références
+* Diabolocom (collection Postman seulement), Sarbacane et Societe.com (références
   en pages HTML), Pappers (documentation refusée depuis l'environnement, `403`, aucune
   description servie sans clé), Plezi (portail des développeurs injoignable, description de
-  l'application en `500`), Kaspr, Axeptio, Lex Persona (Goodflag), Oodrive Sign et Contralia
+  l'application en `500`), Kaspr, Axeptio, Oodrive Sign et Contralia
   (aucune description publique trouvée le 2026-12-23) : reportés, aucune description publique
   lisible par machine.
 
@@ -1062,7 +1071,7 @@ d'instruction non publiés sauf mention contraire).
 7. **C7 ter — signature, téléphonie, marketing, données d'entreprises** : réalisé en partie
    (README, « Connecteurs du lot C7 ter » : Ringover, iAdvize). Reste, listé ci-dessus
    (« Compléments du lot C7 ter ») : Didomi (description à corriger à la main), Docage (`GET` à
-   corps de requête et dépôts multipart d'abord), Universign, Lex Persona, Oodrive Sign,
+   corps de requête et dépôts multipart d'abord), Oodrive Sign,
    Contralia, Diabolocom, Sarbacane, Plezi, Axeptio, Pappers, Societe.com, Kaspr. À demander :
    comptes et clés des éditeurs (Ringover, iAdvize, Didomi, Docage) et, pour ceux qui n'en
    publient pas, une description lisible par machine de leur API.

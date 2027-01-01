@@ -63,8 +63,9 @@ Wedof, Dendreo et Moodle), le **lot P8** (connecteurs Welcome to the Jungle, Tea
 Hibob, Recruitee et Workable), le **lot P9** (connecteurs Mews, Cloudbeds, Guesty, Hostaway et
 Beds24), le **lot P10** (connecteurs Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et
 HubRise), le **lot P11** (connecteurs Shippo, Back Market, Lengow, UPS, eBay et Colissimo), le
-**lot P12** (connecteurs smsmode, La Growth Machine, systeme.io, Octopush, Batch et Customer.io) et le **lot P13**
-(connecteurs Avis Vérifiés, Partoo, Trustpilot, Mention, Buffer et Pinterest) ; la suite est dans
+**lot P12** (connecteurs smsmode, La Growth Machine, systeme.io, Octopush, Batch et Customer.io), le **lot P13**
+(connecteurs Avis Vérifiés, Partoo, Trustpilot, Mention, Buffer et Pinterest) et le **lot P14** (connecteurs Docusign, Dropbox
+Sign, Goodflag, Universign, DocuSeal et PDFMonkey) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -3008,6 +3009,116 @@ de page ou par rang) et aux avis de marque d'`avis_verifies` (pas d'arrêt au pr
 | 6 | Partoo, signature | Clé publique Ed25519 saisie par le client et vérifiée par le schéma existant ; aucune cryptographie nouvelle |
 | 7 | Buffer, commentaires | Réservés à la clé d'API, comme la documentation |
 
+## Connecteurs du lot P14 : signature et documents
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, essais SurrealQL dans `tests/connectors/`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale. Aucune description n'est recopiée :
+adresse et empreinte sont dans chaque `coverage.md`.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `docusign` | description de l'éditeur (eSignature v2.1), réduite à un périmètre écrit | OAuth 2.0 par code avec PKCE ; environnement `production` ou `sandbox`, serveur et numéro du compte | 56, dont 36 lectures |
+| `dropbox_sign` | OpenAPI de l'éditeur | clé d'API en Basic | 46, dont 23 lectures ; 39 exclues |
+| `goodflag` | OpenAPI de l'éditeur (Workflow Manager 1.22) | jeton en Bearer ; adresse de la plateforme saisie | 51, dont 32 lectures ; 24 exclues |
+| `universign` | pages de la référence | clé d'API ; environnement `production` ou `test` | 40, dont 17 lectures ; 33 exclues |
+| `docuseal` | OpenAPI de l'éditeur | clé d'API ; région `us` ou `eu` | 23, dont 7 lectures ; 3 exclues |
+| `pdfmonkey` | pages de la référence | clé d'API | 24, dont 12 lectures |
+
+**Personne ne signe par Lyxal.** Aucune opération ne signe, ne refuse ni n'approuve à la place d'une personne. Aucun lien de signature,
+code d'accès ou jeton de signataire n'est demandé ni rendu : l'éditeur écrit lui-même au signataire. La signature dans une page de
+Lyxal (« embarquée ») n'est donc pas offerte.
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `docusign` : le serveur et le numéro du compte se lisent dans Docusign (« Apps and Keys »). Lyxal ne les devine pas. 3 000 appels par
+  heure et par compte, et une seule lecture de l'état d'une enveloppe toutes les 15 minutes : préférer le déclencheur. Mettre une
+  application en production demande une revue de Docusign.
+* `dropbox_sign` : l'API est payante ; le mode d'essai est gratuit et sans valeur légale. Un seul fichier par envoi direct, sinon donner
+  l'adresse publique des fichiers.
+* `goodflag` : chaque client a son adresse, à faire permettre par l'installation (`http_allowed_hosts`).
+* `universign` : mentions de consentement, copies et rappels ne se règlent qu'à la création complète (`transaction_create_full`).
+* `docuseal` : le fichier signé se télécharge dans DocuSeal. L'API n'en donne qu'une adresse qui vaut accès : elle est retirée. Les
+  instances hébergées par le client ne sont pas offertes.
+* `pdfmonkey` : même limite pour le PDF créé. Chaque document compte dans le quota de l'offre.
+
+**Écritures sensibles.** Tout envoi, toute modification d'un envoi, toute relance, toute annulation ; l'envoi en nombre ; l'ajout ou le
+retrait d'un signataire ; le fax et l'équipe de Dropbox Sign ; les suppressions. La liste est dans chaque `generate.toml`. S'y ajoutent,
+écrites à la main : `signature_request_send_file` (Dropbox Sign) et `transaction_create_from_template` (Universign). **Seul Dropbox Sign
+a une clé d'idempotence.** Ailleurs, une écriture d'issue inconnue n'est jamais rejouée : relire avant de recommencer, sinon une personne
+reçoit deux demandes.
+
+**Données personnelles.** Une demande de signature porte le nom, l'adresse électronique et parfois le téléphone du signataire. Les
+déclencheurs d'interrogation ne rendent que l'identifiant, l'état, les dates et le titre.
+
+**Déclencheurs.** Les interrogations repartent du curseur et ne signalent rien au premier passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `docusign` | `events` | webhook saisi, HMAC-SHA256 (`x-docusign-signature-1`) ; seule la clé n° 1 est lue |
+| `docusign` | `envelopes_polled` | changements d'état, toutes les 15 minutes, relus depuis une minute avant le curseur |
+| `goodflag` | `events` | webhook saisi, secret partagé dans `x-webhook-secret` |
+| `universign` | `transactions_closed` | transactions terminées, relues depuis une heure avant le curseur |
+| `docuseal` | `submitters_completed` | documents signés par une personne |
+| `pdfmonkey` | `documents_generated` | documents créés |
+
+**Régler le webhook de Docusign** : format JSON (SIM), HMAC activé, **aucune donnée en plus** (ni destinataires ni documents). Sinon le
+contenu des contrats entrerait dans la boîte d'arrivée.
+
+Webhooks non offerts : Dropbox Sign (sa signature ne couvre pas le contenu reçu), Universign (signature PS256, que `lyxal_crypto` n'a
+pas), DocuSeal et PDFMonkey (le contenu porte des adresses qui valent accès).
+
+**Non confirmé sans compte réel** :
+
+* Docusign : refus de débit rendu en 400 sur d'anciens comptes (nous ne lisons que le 429) ; date d'un événement inchangée quand Docusign
+  le renvoie ; nombre total rendu en texte, donc non utilisé ;
+* Dropbox Sign : remise à zéro du débit ; page au-delà de la dernière ;
+* Goodflag : débit ; en-tête `If-Match` facultatif ; adresse des plateformes d'essai ;
+* Universign : débit ; taille d'un fichier ; ordre de la liste ;
+* DocuSeal et PDFMonkey : débit ; ordre de la liste.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p14_docusign_docuseal`, `_dropbox_sign_pdfmonkey`, `_goodflag_universign`), un fichier
+SurrealQL par connecteur.
+
+## Décisions prises au lot P14 (à valider par le CTO)
+
+La liste des six connecteurs vient du plan par secteur, validé. Les points suivants n'y étaient pas.
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Signature embarquée | Jamais offerte : elle rendrait un lien qui signe à la place de la personne |
+| 2 | Docusign, périmètre | 56 opérations sur 414 : enveloppes, destinataires, documents, modèles, envoi en nombre. Administration, facturation, vues et verrous laissés de côté |
+| 3 | Docusign, compte | Serveur et numéro du compte saisis à la connexion, sans second appel automatique |
+| 4 | Docusign, webhook | Consigne de ne rien ajouter au message ; rien ne l'impose de notre côté |
+| 5 | Dropbox Sign | Clé d'API seulement : l'accord par code exige un champ et une adresse de renouvellement que le format n'a pas |
+| 6 | DocuSeal et PDFMonkey, fichiers | Adresses signées retirées, donc pas de téléchargement du fichier final par Lyxal (besoin signalé) |
+| 7 | PDFMonkey, métadonnées | Seules les clés documentées sont acceptées ; mot de passe du PDF et clés libres refusés |
+| 8 | Universign | Cachets, pièces d'identité et contrôles d'accès omis |
+| 9 | Goodflag | Administration, réglages et journaux de la plateforme laissés de côté |
+
+**Besoins signalés, rien n'est commencé** : télécharger un fichier à une adresse signée lue dans une réponse, sans la rendre (DocuSeal,
+PDFMonkey) ; vérifier une signature PS256 (Universign, `lyxal_crypto`) ; envoyer `state` à l'échange du code et renouveler à une autre
+adresse (Dropbox Sign).
+
+## NAF 2025 : ce qui change en janvier 2027
+
+L'Insee change de nomenclature d'activités. Rien n'est à corriger dans Lyxal : les deux connecteurs rendent ce que le service envoie, et
+`fn::validation_ape_naf_code` accepte les deux formes de code. **Ce qui change est la réponse.**
+
+`insee_sirene` (API Sirene 3.11), bascule le **5 janvier 2027** ; données gelées les 2, 3 et 4 janvier :
+
+| Avant | Après |
+| :--- | :--- |
+| `activitePrincipaleUniteLegale` et `activitePrincipaleEtablissement` : code NAF rév. 2 | code **NAF 2025** pour les unités actives |
+| `activitePrincipaleNAF25UniteLegale` et `activitePrincipaleNAF25Etablissement` : code NAF 2025 annoncé | **champs supprimés** ; une recherche `q` ou `champs` qui les cite ne les trouve plus |
+| `nomenclatureActivitePrincipale…` : `NAFRev2` | valeur du NAF 2025 non publiée : à relever à l'essai réel |
+
+Les périodes passées gardent leur ancien code. **Toujours lire `nomenclatureActivitePrincipale…` avec le code** : la même suite de
+chiffres peut désigner deux activités. Une recherche par code NAF enregistrée avant la bascule est à revoir. L'API Sirene 3.11 est
+maintenue jusqu'à mi-2028 ; la version 4, en essai depuis le 13 octobre 2026, n'est pas reprise.
+
+`recherche_entreprises` : le champ `activite_principale_naf25` est temporaire et supprimé à compter du **1er janvier 2027**. Lire
+`activite_principale`.
+
 ## Connecteurs du lot P9 : hôtellerie et location saisonnière
 
 Cinq connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie nouvelle `hospitality`. Aucun
@@ -5242,12 +5353,11 @@ raison :
 | Didomi | Description OpenAPI 3.0.2 publique (`api.didomi.io/docs`, sans licence) et moyen `session` suffisant (`POST /v1/sessions`, clé d'API contre un jeton d'une heure), mais description trop inexacte pour générer : listes décrites en tableaux quand le service rend `{ total, limit, skip, data }`, `$limit` et `$skip` absents de la plupart des listes, schémas référencés manquants, paramètre de chemin non déclaré ; à reprendre avec des corrections écrites à la main |
 | Docage | Description OpenAPI 3.1.1 publique (`api.docage.com/openapi/v2-fr.json`, sans licence, Basic adresse électronique et clé) : toutes les listes sont des `GET` à corps de requête (que le transport déclaré n'envoie pas) et le dépôt des documents d'un parcours de signature est en `multipart/form-data` de fichiers : formats manquants, connecteur réduit à des lectures unitaires sans intérêt |
 | Diabolocom | Collection Postman seulement, aucune description OpenAPI publique |
-| Universign | Référence en pages HTML (`apps.universign.com/docs/api`), aucune description lisible par machine |
 | Sarbacane | Référence en pages HTML (`developers.sarbacane.com`), aucune description lisible par machine |
 | Societe.com | Référence en une page HTML (`api.societe.com`), aucune description lisible par machine |
 | Pappers | Documentation refusée depuis l'environnement (`403`) ; aucune description servie sans clé trouvée |
 | Plezi | Portail des développeurs injoignable le 2026-12-23 ; description de l'application en erreur (`500`) |
-| Kaspr, Axeptio, Lex Persona (Goodflag), Oodrive Sign, Contralia | Aucune description publique trouvée (hôtes de documentation injoignables, `404` ou `401`) |
+| Kaspr, Axeptio, Oodrive Sign, Contralia | Aucune description publique trouvée (hôtes de documentation injoignables, `404` ou `401`) |
 | Ringover, compléments | Webhooks (18 événements décrits : abonnement à tenir en Rust, clés de signature rendues à la création) ; création d'un contact (`POST /contacts`, à écrire à la main) ; envoi d'un enregistrement à Empower (multipart) ; import CSV de prospects ; SCIM |
 | iAdvize, compléments | Mutations à `userErrors` et anonymisations (style d'erreur lisant une liste de refus dans un `200`, ou fonctions propres) ; création d'utilisateurs (mot de passe en entrée : chemin Rust) ; indicateurs `metrics` et réponses aux enquêtes ; webhooks et API REST historique |
 

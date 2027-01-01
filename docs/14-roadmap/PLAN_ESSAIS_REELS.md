@@ -16,7 +16,7 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 197 services extérieurs (les « connecteurs »). Pour
+**Ce qu'il y a à faire.** Lyxal sait parler à 203 services extérieurs (les « connecteurs »). Pour
 vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 25 n'en demandent pas.
 
 **L'ordre.**
@@ -66,12 +66,12 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | Vague | Pour qui | Connecteurs |
 | :--- | :--- | :-: |
 | A — rien à créer | Claude seul | 25 |
-| B — compte gratuit, simple clé | apprenti | 40 |
+| B — compte gratuit, simple clé | apprenti | 43 |
 | C — compte gratuit, application à déclarer | apprenti | 28 |
-| D — bac à sable ou compte développeur | apprenti | 26 |
+| D — bac à sable ou compte développeur | apprenti | 27 |
 | E — essai limité ⏳ | apprenti, sur ordre | 40 |
-| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 38 |
-| **Total** | | **197** |
+| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 40 |
+| **Total** | | **203** |
 
 En plus : **84 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
@@ -407,14 +407,14 @@ dans le projet le 25/12/2026.
 | A24 | **Toute instance Data Fair** `data_fair` | l'adresse d'un portail public : jeux de données, lignes, page suivante |
 | A25 | **Mews (gestion d'hôtel)** `mews` | l'[environnement de démonstration public](https://docs.mews.com/connector-api/guidelines/environments) (✔ 30/12/2026), avec les jetons que Mews y publie : l'hôtel, les chambres, les réservations modifiées, puis une réservation créée et annulée. **Tout le monde voit ces données** : prénoms et noms inventés (§3.5) seulement |
 
-### 7.B Compte gratuit et simple clé (40)
+### 7.B Compte gratuit et simple clé (43)
 
 S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 
 | N° | Service | Quoi créer, et où | À ranger dans le gestionnaire | Droits à cocher | Données fictives | Webhook testé ? | Coût | Vérifié |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | B1 | **Brevo** `brevo` | **Rien de nouveau** : le compte 2.1 ([inscription](https://onboarding.brevo.com/account/register)) | `Clé d'API` | aucun choix à faire | 3 contacts, 1 liste, 1 modèle de courriel | oui : créé tout seul par Lyxal | gratuit ; SMS 💶 (quelques €) | ✔ 25/12/2026 |
-| B2 | **INSEE — Sirene** `insee_sirene` | Un compte sur le [portail des API de l'INSEE](https://portail-api.insee.fr/), puis une « application » abonnée à l'API Sirene en accès public | `Clé d'API` de l'application | abonnement à **API Sirene** seulement | aucune : données publiques | non | gratuit | ✔ 25/12/2026 ; à vérifier : libellés exacts du portail |
+| B2 | **INSEE — Sirene** `insee_sirene` | Un compte sur le [portail des API de l'INSEE](https://portail-api.insee.fr/), puis une « application » abonnée à l'API Sirene en accès public | `Clé d'API` de l'application | abonnement à **API Sirene** seulement | aucune : données publiques | non | gratuit | ✔ 25/12/2026 ; à vérifier : libellés exacts du portail. **Essayer après le 5 janvier 2027** : les codes d'activité changent ce jour-là (§8) |
 | B3 | **INPI — Registre national des entreprises** `inpi_rne` | Un compte sur [data.inpi.fr](https://data.inpi.fr/register), puis l'accès aux API demandé depuis ce compte ([explications](https://www.inpi.fr/ressources/propriete-intellectuelle/acces-aux-api-et-ftp)) | `Adresse électronique` et `Mot de passe` du compte | accès **API RNE** (et comptes annuels si proposé) | aucune : données publiques, en lecture. L'INPI a aussi un site de test, que notre connecteur sait utiliser (§7.F) : inutile ici | non | gratuit | ◐ 25/12/2026 ; à vérifier : étapes et délai de l'accès à l'API |
 | B4 | **Scaleway** `scaleway` | **Rien de nouveau** : le compte 0.3 ([inscription](https://account.scaleway.com/register)). Créer une 2ᵉ clé d'API, distincte de celle de 0.7 | `Secret Key` (la clé secrète suffit) et l'`Organization ID` | lecture seule, **dont la lecture d'IAM** ; aucun droit d'achat | le serveur et le stockage de la vague 0 | non | gratuit (compris dans la vague 0) | ✔ 25/12/2026 |
 | B5 | **WooCommerce** `woocommerce` | **Claude installe la boutique** sur le serveur d'essai (WordPress + WooCommerce). Ensuite, dans WooCommerce → Réglages → Avancé → API REST : « Ajouter une clé » ([aide](https://woocommerce.com/document/woocommerce-rest-api/)) | `Clé client`, `Secret client`, adresse de la boutique | **Lecture/écriture** | 3 produits, 2 clients, 2 commandes | oui : adresse à coller chez le service | gratuit | ✔ 25/12/2026 |
@@ -453,6 +453,9 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 | B38 | **Customer.io (messages automatisés)** `customer_io` | Un compte [Customer.io](https://fly.customer.io/signup), offre **Flex** (« Free to start »), données en **Europe**. Pas à pas ci-dessous | clé privée de l'espace de travail ; clé de signature du webhook ; « Région : `eu` » | tous les droits proposés pour la clé | 3 personnes avec la boîte 0.2, 1 segment, 1 message transactionnel | oui : adresse à coller chez le service | gratuit au départ, payé à l'usage ensuite 💶 : **ne pas donner de carte** | ✔ 31/12/2026 ; à vérifier : ce qui est offert, choix de l'Europe |
 | B39 | **smsmode (SMS)** `smsmode` | Un compte [smsmode](https://ui.smsmode.com/register), « Essai gratuit ». Pas à pas ci-dessous | clé d'API | aucun choix à faire | 1 SMS vers le téléphone de l'entreprise, 1 réponse | non : Lyxal relit les réponses | SMS offerts à l'inscription : nombre non affiché ; ensuite 💶 | ✔ 31/12/2026 ; à vérifier : SMS offerts |
 | B40 | **Octopush (SMS)** `octopush` | Un compte [Octopush](https://client.octopush.com/fr/registration/). Pas à pas ci-dessous | identifiant (`api-login`), clé d'API (`api-key`) ; secret choisi pour l'alerte | aucun choix à faire | 1 SMS vers le téléphone de l'entreprise, 2 contacts | oui, si un en-tête peut être ajouté | crédit offert non affiché ; ensuite 💶 | ◐ 31/12/2026 |
+| B41 | **PDFMonkey (création de PDF)** `pdfmonkey` | Un compte [PDFMonkey](https://dashboard.pdfmonkey.io/register). Pas à pas ci-dessous | clé d'API (`API key`) | aucun choix à faire | 1 modèle, 2 documents créés | non : Lyxal relit la liste | gratuit : 20 documents par mois, après 30 jours d'essai ([prix](https://pdfmonkey.io/pricing)) | ✔ 01/01/2027 ; à vérifier : libellés des écrans |
+| B42 | **DocuSeal (signature)** `docuseal` | 🧪 Un compte [DocuSeal](https://docuseal.com/sign_up), région Europe, en **mode test**. Pas à pas ci-dessous | clé d'API du mode test ; « Région : `eu` » | aucun choix à faire | 1 modèle, 1 document d'essai à signer par la boîte 0.2 | non : Lyxal relit la liste | gratuit en mode test ; en réel, 0,20 $ par document 💶 | ✔ 01/01/2027 ; à vérifier : libellés des écrans |
+| B43 | **Dropbox Sign (signature)** `dropbox_sign` | 🧪 Un compte [Dropbox Sign](https://app.hellosign.com/account/signUp), pour le **mode d'essai** de l'API ([prix](https://sign.dropbox.com/products/dropbox-sign-api/pricing)). Pas à pas ci-dessous | clé d'API (`API key`) | aucun choix à faire | 1 modèle, 1 document d'essai à signer par la boîte 0.2 | non | mode d'essai gratuit, sans valeur légale ; en réel 💶 | ✔ 01/01/2027 ; à vérifier : libellés des écrans |
 
 #### VosFactures, pas à pas (B35)
 
@@ -516,6 +519,34 @@ est exigée, s'arrêter et le noter. Les noms des boutons peuvent différer : no
 3. Chercher où régler l'adresse des alertes (réponses, états). **Noter si un en-tête peut y être ajouté** : c'est la question à résoudre.
 4. Ne rien envoyer soi-même. Ne pas lancer de recherche de numéro : elle est facturée.
 5. Vérifier : deux valeurs dans le coffre, la réponse à la question du point 3 notée.
+
+#### PDFMonkey, DocuSeal et Dropbox Sign, pas à pas (B41 à B43)
+
+Une demande de signature part par courriel. **N'écrire qu'à la boîte 0.2.** Le document est un PDF inventé, intitulé « ESSAI, sans
+valeur ». Ne jamais y mettre un vrai contrat ni un vrai nom. Les noms des boutons peuvent différer : noter ceux de l'écran.
+
+**B41 — PDFMonkey**
+
+1. S'inscrire avec l'adresse d'essai. Aucune carte n'est demandée ; sinon, s'arrêter.
+2. Créer un modèle nommé `lyxal-essais`, avec une phrase et une variable pour un nom inventé.
+3. Ouvrir les réglages du compte, trouver la clé d'API (« API key ») et la copier dans le coffre.
+4. Vérifier : la clé est dans le coffre, le modèle est visible. Ne pas créer de série de documents : l'offre gratuite en compte 20 par mois.
+
+**B42 — DocuSeal**
+
+1. S'inscrire. Choisir la région **Europe** (« EU Cloud ») et écrire « Région : `eu` » dans le coffre.
+2. Passer en **mode test** (« Test mode »). C'est lui qui est gratuit : un envoi en mode réel est payant.
+3. Créer un modèle avec le PDF d'essai et un champ de signature.
+4. Ouvrir la partie API de la console, vérifier que le mode test est actif, puis copier la clé dans le coffre.
+5. Vérifier : la clé et la région sont notées. Ne rien envoyer soi-même.
+
+**B43 — Dropbox Sign**
+
+1. S'inscrire avec l'adresse d'essai. Ne choisir aucune offre payante, ne donner aucune carte.
+2. Créer un modèle avec le PDF d'essai et un signataire.
+3. Dans les réglages, ouvrir la partie **API** et créer une clé nommée `lyxal-essais`. La copier dans le coffre.
+4. Écrire à côté : « mode d'essai seulement (`test_mode`) ». Claude l'active à chaque envoi.
+5. Vérifier : la clé est dans le coffre, le modèle est visible.
 
 ### 7.C Compte gratuit et application à déclarer (28)
 
@@ -667,7 +698,7 @@ boutons peuvent différer : noter ceux de l'écran.
 7. Noter « Environnement : `sandbox` ». Les épingles y sont invisibles des autres : c'est voulu.
 8. Le tableau et les 2 épingles se créent **avec Claude**. Vérifier : deux valeurs dans le coffre.
 
-### 7.D Bac à sable ou compte développeur (26)
+### 7.D Bac à sable ou compte développeur (27)
 
 Un « bac à sable » est une copie du service avec de fausses données. Vérifier à chaque connexion que
 l'écran affiche bien « Test », « Sandbox » ou « Développement ».
@@ -700,6 +731,7 @@ l'écran affiche bien « Test », « Sandbox » ou « Développement ».
 | D24 | **Shippo (étiquettes de plusieurs transporteurs)** `shippo` | Un compte [Shippo](https://apps.goshippo.com/join), puis un jeton **de test**. Pas à pas après Xero | `Test Token`, qui commence par `shippo_test_` | aucun choix à faire | 2 adresses inventées, 1 colis, 1 étiquette de test | non : Lyxal relit la liste | gratuit en test | ✔ 31/12/2026 ; à vérifier : informations demandées à l'inscription |
 | D25 | **UPS** `ups` | Un compte [UPS](https://www.ups.com/), puis une application sur le [portail des développeurs](https://developer.ups.com/). Pas à pas après Xero | `Client ID`, `Client Secret` ; numéro de compte expéditeur s'il est remis ; « Environnement : `test` » | tous les produits d'API proposés sans contrat | 2 adresses inventées, 1 colis | non : rien n'est relu | gratuit en test ; à vérifier : un compte expéditeur peut demander une facturation, **ne pas donner de carte** | ◐ 31/12/2026 |
 | D26 | **eBay (vendeur)** `ebay` | Un compte [développeur eBay](https://developer.ebay.com/join), ses clés **Sandbox**, puis un vendeur de test. Pas à pas après Xero | `App ID (Client ID)`, `Cert ID (Client Secret)` **Sandbox** ; nom et mot de passe du vendeur de test ; « Environnement : `sandbox` » | choisis avec Claude | 3 annonces, 1 commande de test | non : Lyxal relit la liste | gratuit | ✔ 31/12/2026 ; à vérifier : délai d'ouverture du compte développeur |
+| D27 | **Docusign (signature)** `docusign` | 🧪 Un [compte développeur gratuit](https://www.docusign.com/developers/sandbox), puis une application. Pas à pas après eBay | `Integration Key`, `Secret Key` ; numéro du compte ; « Environnement : `sandbox`, serveur : `demo` » ; clé HMAC du webhook | accords proposés par Lyxal (`signature`) ; adresse de retour | 1 modèle, 1 document d'essai à signer par la boîte 0.2 | oui : adresse à coller chez le service | gratuit | ✔ 01/01/2027 ; à vérifier : libellés des écrans |
 
 #### Les six services de paiement, pas à pas (D17 à D22)
 
@@ -846,6 +878,20 @@ exigée, s'arrêter et le noter.
 4. Mettre son nom et son mot de passe dans le coffre. Il ne marche que dans le bac à sable.
 5. Le jeton du vendeur (« refresh token ») s'obtient **avec Claude** : l'écran d'accord d'eBay n'est pas encore pris en charge par Lyxal.
 6. Vérifier : quatre valeurs dans le coffre, toutes marquées « Sandbox ».
+
+**D27 — Docusign**
+
+1. Demander le compte développeur gratuit avec l'adresse d'essai. Il est séparé du vrai Docusign ; ses documents n'ont aucune valeur.
+2. Ouvrir les réglages (« Settings »), puis **Apps and Keys**.
+3. Noter dans le coffre le numéro du compte (« API Account ID ») et l'adresse du compte (« Account Base URI »). Dans
+   `https://demo.docusign.net`, le serveur est `demo`.
+4. Créer une application (« Add App and Integration Key »), nom `lyxal-essais`. Copier l'« Integration Key », puis créer une clé secrète
+   (« Secret Key ») : elle n'est montrée qu'**une fois**.
+5. Cocher l'accord par code (« Authorization Code Grant »), activer PKCE s'il est proposé, coller l'adresse de retour (§4).
+6. Créer un modèle avec le PDF d'essai, titré « ESSAI, sans valeur ».
+7. Le webhook (« Connect ») se règle avec Claude : il donne l'adresse. Activer la signature HMAC, copier sa clé dans le coffre et **ne
+   cocher aucune donnée à joindre**.
+8. Vérifier : quatre valeurs dans le coffre et la note « Environnement : `sandbox`, serveur : `demo` ».
 
 ### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (40)
 
@@ -1089,14 +1135,14 @@ Attendre le signal du CTO, noter la date de fin de l'essai. **Aucune carte banca
 5. Créer une campagne et **ne pas la lancer** : Claude le fait.
 6. Vérifier : une clé dans le coffre, 2 contacts visibles.
 
-### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (38)
+### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (40)
 
 **Le premier jour**, depuis l'adresse de l'entreprise (accord du CTO du 25 décembre 2026) :
 
 * **s'inscrire seul** : F2 Qonto, F7 HelloAsso, F8 QuickBooks, F9 Procore, F11 Fintecture, F12 Alma ;
 * **envoyer un message** ✉️ : F10 Inqom, F13 Ankorstore, F14 Weezevent, F15 Taleez, F16 iAdvize, F17 Chift,
   F18 MyUnisoft, F19 Sage Active, F20 Dashdoc, F21 Samsara, F22 Wedof, F23 Welcome to the Jungle, F24 Teamtailor, F25 Hibob, F26 Cloudbeds, F27 Hostaway, F28 Lightspeed Restaurant, F29 TheFork,
-  F30 Innovorder, F31 Back Market, F32 Lengow, F33 Colissimo, F34 Batch, F35 Partoo, F36 Avis Vérifiés, F37 Trustpilot, F38 Mention, et E1 Pennylane ;
+  F30 Innovorder, F31 Back Market, F32 Lengow, F33 Colissimo, F34 Batch, F35 Partoo, F36 Avis Vérifiés, F37 Trustpilot, F38 Mention, F39 Goodflag, F40 Universign, et E1 Pennylane ;
 * **ne rien envoyer** : F1 PayFit (fermé), F3 Urssaf (dossier avec le CTO), F4 Lucca, F5 Factorial et
   F6 Spendesk (décision du CTO).
 
@@ -1186,6 +1232,8 @@ La ligne 🛑 toucherait de vraies personnes : on ne branche rien sans l'accord 
 | F36 | **Avis Vérifiés (avis clients, Skeepers)** `avis_verifies` | Écrire par le [site](https://skeepers.io/fr/). Objet : « Éditeur de logiciel : compte d'essai avec accès à l'API Verified Reviews ». Pas à pas ci-dessous | `client_id`, `client_secret` ; numéro du site (`website_id`) | lecture des avis, envoi d'une demande d'avis | 2 produits, 2 avis de test | non : Lyxal relit la liste | ✉️ 💶 prix non confirmé | ◐ 01/01/2027 |
 | F37 | **Trustpilot (avis clients)** `trustpilot` | La [demande de démonstration](https://business.trustpilot.com/request-demo) : nom, courriel, téléphone, entreprise, site. Objet : « Software company: test account with the API module ». Pas à pas ci-dessous | `API key`, `API secret` ; numéro de l'entreprise (`business unit ID`) | aucun choix à faire | 1 entreprise d'essai ; **aucun faux avis** | non : Lyxal relit la liste | ✉️ 💶 option payante, prix non affiché | ✔ 01/01/2027 |
 | F38 | **Mention (veille sur le web)** `mention` | L'[essai](https://mention.com/en/pricing/), puis demander au vendeur l'option API. Objet : « Software company: trial with API access ». Pas à pas ci-dessous | jeton de l'application (`access token`) ; `client_id`, `client_secret` | aucun choix à faire ; adresse de retour si elle est demandée | 1 alerte sur un mot courant, comme « Lyon » | non : Lyxal relit la liste | ⏳ ✉️ 💶 API en option payante, prix et durée de l'essai non affichés | ✔ 01/01/2027 |
+| F39 | **Goodflag (signature, français)** `goodflag` | La [page de contact](https://goodflag.com/contact). Objet : « Éditeur de logiciel : plateforme de test et jeton d'API ». Pas à pas ci-dessous | adresse de la plateforme ; jeton d'API ; secret du webhook | droits d'un utilisateur ordinaire, pas d'administration | 2 contacts, 1 parapheur d'essai signé par la boîte 0.2 | oui : adresse à coller chez le service | ✉️ 💶 prix sur devis ; essai de 14 jours annoncé | ✔ 01/01/2027 ; à vérifier : API comprise dans l'essai |
+| F40 | **Universign (signature, français)** `universign` | 🧪 La [page de contact](https://universign.com/fr/contactez-nous). Objet : « Éditeur de logiciel : accès à l'environnement de test de l'API ». Pas à pas ci-dessous | clé d'API de **test** ; « Environnement : `test` » | aucun choix à faire | 1 modèle, 1 transaction d'essai signée par la boîte 0.2 | non : Lyxal relit la liste | ✉️ 💶 prix non affiché | ✔ 01/01/2027 |
 
 #### Chift, MyUnisoft, Sage Active, Dashdoc, Samsara, Wedof, les trois logiciels de RH, Cloudbeds, Hostaway, Lightspeed Restaurant, TheFork, Innovorder, Back Market, Lengow et Colissimo, pas à pas (F17 à F33 ; Batch, Partoo, Avis Vérifiés, Trustpilot et Mention, F34 à F38, à la fin)
 
@@ -1430,6 +1478,24 @@ seule relance après 7 jours sans réponse.
    `client_id` et `client_secret` s'ils apparaissent ([liste des applications](https://dev.mention.com/apps)).
 5. Vérifier : le jeton est dans le coffre, l'alerte a trouvé quelques mentions.
 
+**F39 — Goodflag**
+
+1. Envoyer le message du §7.F avec l'objet de la fiche. Demander une plateforme de **test**, son adresse et un jeton d'API. Prix ou
+   contrat : au CTO.
+2. Le site propose aussi un essai de 14 jours. Ne pas l'ouvrir avant la réponse : demander d'abord si l'API y est comprise.
+3. À la réponse, noter l'adresse de la plateforme et copier le jeton dans le coffre.
+4. Créer 2 contacts inventés avec la boîte 0.2. Ne lancer aucun parapheur : Claude s'en charge.
+5. L'alerte se règle avec Claude. Copier alors son secret dans le coffre.
+6. Vérifier : l'adresse et le jeton sont dans le coffre.
+
+**F40 — Universign**
+
+1. Envoyer le message du §7.F avec l'objet de la fiche. Demander un accès à l'environnement de **test**. Prix ou contrat : au CTO.
+2. À la réponse, ouvrir l'espace de test et créer une clé d'API nommée `lyxal-essais`. La copier dans le coffre.
+3. Noter « Environnement : `test` ». Une clé du vrai service ne sert pas ici.
+4. Créer un modèle avec un PDF inventé, titré « ESSAI, sans valeur ». Signataire : la boîte 0.2 seulement.
+5. Vérifier : la clé et l'environnement sont notés.
+
 ### 7.G Ce que cela peut coûter
 
 | Dépense | Montant relevé | Nécessaire ? |
@@ -1632,7 +1698,9 @@ s'ajoutent au parcours commun)
 | :--- | :--- |
 | Vague A | rien de particulier : parcours commun |
 | Brevo | le webhook se crée et se supprime tout seul |
-| INSEE — Sirene, La bonne alternance, Webstat | rien de particulier : parcours commun |
+| Recherche d'entreprises (État) | le champ `activite_principale_naf25`, supprimé au 1er janvier 2027, n'est plus rendu ; `activite_principale` porte le nouveau code ou l'ancien : le noter |
+| INSEE — Sirene | **après le 5 janvier 2027** : lire une entreprise active et une fermée. Noter la valeur exacte de `nomenclatureActivitePrincipaleUniteLegale` pour chacune ; les champs `activitePrincipaleNAF25…` ont disparu ; une recherche sur l'un d'eux est refusée ou ne trouve rien ; le code d'une période passée garde son ancienne nomenclature |
+| La bonne alternance, Webstat | rien de particulier : parcours commun |
 | INPI | durée de la connexion ; ce qui se passe à la deuxième connexion ; noms des filtres de date |
 | Scaleway | le droit de lire IAM suffit ; forme des erreurs ; taille des pages |
 | WooCommerce | la requête de contrôle envoyée à la création du webhook ; effets des extensions |
@@ -1795,6 +1863,12 @@ s'ajoutent au parcours commun)
 | Partoo | **alerte signée, avec la clé publique saisie** ; listes annoncées sans page ; fuseau des dates ; réponse à un avis de test |
 | Trustpilot | champs exigés ; taille de page ; fuseau des dates ; **aucune réponse publique sans accord du CTO** |
 | Mention | ordre des mentions ; alerte créée et supprimée ; débit ; durée du jeton |
+| PDFMonkey | ordre de la liste ; débit ; aucune adresse de téléchargement dans la réponse |
+| DocuSeal | région européenne ; débit ; **aucun lien de signature dans une réponse** ; document signé signalé une fois |
+| Dropbox Sign | envoi en mode d'essai ; envoi répété avec la même clé d'idempotence : un seul courriel ; attente après un refus de débit |
+| Docusign | **alerte signée, sans destinataires ni documents** ; même alerte renvoyée : signalée une fois ; code du refus de débit ; changement d'état vu par l'interrogation ; annulation |
+| Goodflag | adresse de la plateforme ; alerte avec son secret ; modification sans en-tête `If-Match` ; débit |
+| Universign | transaction envoyée, relancée, annulée ; fin signalée une fois ; ordre de la liste ; débit |
 | Buffer | portées des étiquettes et modèles ; publication programmée puis supprimée **avant** sa date ; refus de débit |
 | Pinterest | bac à sable ; épingle et tableau créés puis supprimés ; statistiques ; attente demandée par le service |
 
@@ -1907,6 +1981,9 @@ Déjà suivis plus haut avec leur compte commun : B1 Brevo (ligne 2.1), B4 Scale
 | B38 Customer.io `customer_io` | ☐ | | ☐ | ☐ | ☐ | « Région : `eu` » noté : ☐ ; carte demandée : ☐ |
 | B39 smsmode `smsmode` | ☐ | | ☐ | ☐ | ☐ | SMS offerts : … |
 | B40 Octopush `octopush` | ☐ | | ☐ | ☐ | ☐ | crédit offert : … ; en-tête possible : ☐ |
+| B41 PDFMonkey `pdfmonkey` | ☐ | | ☐ | ☐ | ☐ |  |
+| B42 DocuSeal `docuseal` | ☐ | | ☐ | ☐ | ☐ | mode test actif : ☐ ; « Région : `eu` » noté : ☐ |
+| B43 Dropbox Sign `dropbox_sign` | ☐ | | ☐ | ☐ | ☐ | aucune carte donnée : ☐ |
 
 ### Vague C — application à déclarer
 
@@ -1970,6 +2047,7 @@ Déjà suivis plus haut avec leur compte commun : C2 Slack (ligne 2.7), C13 Disc
 | D24 Shippo `shippo` | ☐ | | ☐ | ☐ | ☐ | jeton en `shippo_test_` : ☐ |
 | D25 UPS `ups` | ☐ | | ☐ | ☐ | ☐ | « Environnement : `test` » noté : ☐ ; carte demandée : ☐ |
 | D26 eBay `ebay` | ☐ | | ☐ | ☐ | ☐ | vendeur de test créé : ☐ ; jeton obtenu avec Claude : ☐ |
+| D27 Docusign `docusign` | ☐ | | ☐ | ☐ | ☐ | numéro du compte noté : ☐ ; « Environnement : `sandbox` » noté : ☐ |
 
 ### Vague E — ⏳ sur ordre
 
@@ -2059,6 +2137,8 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | F36 Avis Vérifiés `avis_verifies` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; numéro du site noté : ☐ |
 | F37 Trustpilot `trustpilot` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; numéro de l'entreprise noté : ☐ |
 | F38 Mention `mention` | ☐ | | ☐ | ☐ | ☐ | essai ouvert le … / fin le … ; option API ouverte : ☐ |
+| F39 Goodflag `goodflag` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; adresse de la plateforme notée : ☐ |
+| F40 Universign `universign` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; « Environnement : `test` » noté : ☐ |
 
 ### Vague H — accès pour les prochains connecteurs
 

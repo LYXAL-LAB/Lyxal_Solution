@@ -6490,6 +6490,74 @@ lancer `generate.py`. Une page modifiée depuis donne des écarts à relire dans
 
 Points non confirmés et décisions, validées par le CTO le 2027-01-01 (délégation) : `README.md`, « Connecteurs du lot P13 ».
 
+### 17.64. Lot P14 : Docusign, Dropbox Sign, Goodflag, Universign, DocuSeal et PDFMonkey
+
+Liste des connecteurs validée par le CTO avec le plan par secteur (délégation). Décisions hors plan : **à valider par le CTO**, `README.md`,
+« Décisions prises au lot P14 ».
+
+**But.** Cinq services de signature électronique, dont deux français, et un service français de création de PDF. Aucune table, aucun code
+d'erreur, aucune dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto`, ni le code Rust d'exécution ne changent. Aucun compte créé,
+aucune API appelée avec des identifiants.
+
+**Règle du lot.** Aucune opération ne signe, ne refuse ni n'approuve à la place d'une personne. Aucun lien de signature, code d'accès ou jeton
+de signataire n'est rendu : `output.redact`, ou opération exclue. Envoi, modification, relance et annulation sont des écritures sensibles.
+
+| Connecteur | Source | Authentification | Repris | Laissé de côté |
+| :--- | :--- | :--- | :--- | :--- |
+| `docusign` | Swagger eSignature v2.1 de l'éditeur | code avec PKCE ; environnement, serveur et compte en étiquettes | enveloppes, destinataires, documents, modèles, envoi en nombre, dossiers, groupes | vues et signature embarquée, verrous, administration, facturation, PowerForms, cachets |
+| `dropbox_sign` | OpenAPI de l'éditeur | clé en Basic | demandes, modèles, envoi en nombre, fax, équipe, rapports | clés d'API, applications, OAuth, embarqué, brouillons par adresse, fichiers par adresse |
+| `goodflag` | OpenAPI de l'éditeur, v1.22 | jeton en Bearer, adresse saisie | parapheurs, documents, contacts, organisations, modèles | liens d'invitation et de face à face, refus, visionneuse, jetons, réglages, journaux |
+| `universign` | référence en pages | clé en Bearer, environnement choisi | transactions, documents, champs, participants, modèles, archives | cachets, pièces d'identité, contrôle d'accès, webhooks |
+| `docuseal` | OpenAPI de l'éditeur | clé `x-auth-token`, région choisie | demandes, signataires, modèles | documents signés (adresses signées), instances du client |
+| `pdfmonkey` | référence en pages | clé en Bearer | documents, modèles, dossiers, extraits, compte | création synchrone, partage public, mot de passe du PDF |
+
+**Déclencheurs.** Webhooks saisis : `docusign` (HMAC-SHA256) et `goodflag` (secret partagé), par les schémas existants. Interrogation :
+`docusign`, `universign`, `docuseal`, `pdfmonkey`. La relecture part du curseur, le premier passage ne signale rien. Pour `docusign`, chaque
+page reprend les dix dernières lignes de la précédente : une enveloppe qui change d'état pendant la lecture ne fait sauter personne.
+
+**Projets ouverts lus** (faits et comportements seulement ; code écrit par nous).
+
+| Projet | Ce qu'il montre | Chez nous |
+| :--- | :--- | :--- |
+| Nango, `docusign` | compte par défaut lu dans `/oauth/userinfo` ; toutes les signatures `x-docusign-signature-<n>` essayées | compte saisi, pour ne pas choisir à la place du client ; clé n° 1 seulement |
+| Nango, `dropbox-sign` | renouvellement à `…/oauth/token?refresh` ; attente lue dans `x-ratelimit-reset` | accord par code non offert ; attente déclarée (`rate_limit.wait`) |
+| Nango, `docuseal` | région choisie | même choix fermé d'hôtes |
+| Airbyte, `source-dropbox-sign` et `source-docuseal` | clé en Basic, pages de 20 ; toutes les listes relues puis filtrées par date | pages de 100 ; relecture complète non reprise |
+| Pipedream, `docusign` | suite des enveloppes par rang ; comptes lus à la connexion | même rang, avec recouvrement |
+| DocuSeal, envoi des webhooks | secret recopié dans un en-tête, contenu avec adresses signées | webhook non offert |
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_iso8601` et
+`fn::validation_required_string` dans les fonctions propres. Aucune fonction manquante connue.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Bilan.** 240 opérations : `docusign` 56, `dropbox_sign` 46, `goodflag` 51, `universign` 40, `docuseal` 23, `pdfmonkey` 24. Chacune a son cas
+enregistré. Six fiches d'essais réels ajoutées (B41 à B43, D27, F39, F40).
+
+**Descriptions tierces.** Aucune n'est versée au dépôt. Pour les reconstruire, relire les pages publiques, préparer comme ci-dessous, puis
+lancer `generate.py`. Une page modifiée depuis donne des écarts à relire dans `coverage.md`.
+
+| Connecteur | Pages publiques | Préparation avant `generate.py` |
+| :--- | :--- | :--- |
+| `docusign` | `docusign/OpenAPI-Specifications`, `esignature.rest.swagger-v2.1.json` | 54 opérations réécrites, chaque adresse, paramètre et champ vérifié contre le fichier ; signataire embarqué et code d'accès absents des entrées |
+| `dropbox_sign` | `hellosign/hellosign-openapi`, `openapi.yaml` et `examples/json/` | exemples remis en place, personnes remplacées ; champs de document réunis en une forme ; `pin` et `client_id` des envois retirés |
+| `goodflag` | `docs.goodflag.com/wm`, description publiée | `If-Match` facultatif ; état écrit limité à brouillon, lancé, arrêté ; filtres `data1` à `data16` et administration écartés |
+| `universign` | `apps.universign.com/docs/api` | description écrite page à page |
+| `docuseal` | `console.docuseal.com/openapi.yml` | état « terminé » et lien partagé absents des entrées |
+| `pdfmonkey` | `pdfmonkey.io/docs/api` | description écrite page à page |
+
+**NAF 2025.** Bascule de l'API Sirene le 5 janvier 2027 et retrait du champ temporaire de `recherche_entreprises` : `README.md`, « NAF 2025 : ce
+qui change en janvier 2027 ». Aucun code modifié, aucune option ajoutée.
+
+Points non confirmés et besoins signalés : `README.md`, « Connecteurs du lot P14 ».
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique
