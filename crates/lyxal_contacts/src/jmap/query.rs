@@ -2,7 +2,7 @@
 
 //! `ContactCard/query` et `/queryChanges` (RFC 9610 §3.3 et §3.4).
 
-use super::{error::search_error, json_of, key, ContactsScope};
+use super::{error::search_error, json_of, key, AccountView};
 use crate::{
     models::ContactsRecordId,
     search::{CardCondition, CardField, CardFilter, CardOrder, CardSearch, CardSort, Words},
@@ -25,7 +25,7 @@ use serde_json::{Map, Value};
 const MAX_TEXTS: usize = 32;
 const MAX_TEXT_BYTES: usize = 1_024;
 
-impl ContactsScope {
+impl AccountView {
     pub(super) async fn card_query(
         &self,
         mut fields: Fields,

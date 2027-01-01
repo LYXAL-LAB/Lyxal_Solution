@@ -46,12 +46,14 @@ les références et compte tout dans un même `Meter`. Une méthode dispose de 3
 
 * **Comptes.** Un service ouvre le compte de la personne, un au plus, et ceux qui lui sont partagés.
   Le compte personnel est **un seul** pour le client : chaque service y ajoute ses capacités, sous
-  l'identifiant du premier service inscrit qui en ouvre un. Le registre traduit `accountId` ; un
+  l'identifiant du premier service inscrit qui en ouvre un. Le registre traduit `accountId` et `fromAccountId` ; un
   service ne connaît que le sien. Seul le compte personnel est proposé par défaut (`primaryAccounts`).
 * **Isolation.** Un compte que la personne ne voit pas dans ce service répond `accountNotFound` sans
   interroger la base.
 * **Capacités.** Un service où la personne n'a aucun compte n'apparaît pas dans son objet session.
 * **Méthodes du cœur.** `Core/echo` est au registre. `Blob/copy` va au premier service qui la sert.
+* **Écritures.** `Call::write` attend une écriture et en classe l'issue : conflit ou refus (rien n'est écrit), ou inconnue, qui
+  arrête la méthode en échec partiel. `Call::blob` lit un contenu du même compte, chez n'importe quel service.
 * **Contenus.** `JmapServer::download` demande le contenu, tour à tour, aux services de ce compte.
   La mémoire est rendue entre deux services, puis gardée jusqu'à la fin du flux.
 * **Porte.** `JmapServer::permissions` donne à l'hôte les permissions des services : une au moins

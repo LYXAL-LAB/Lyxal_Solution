@@ -13,7 +13,7 @@ use lyxal_mail_proto::jmap::mail::identity::{Identity, IdentityCreate, IdentityU
 use lyxal_surreal::ToSql;
 use serde_json::Value;
 
-use super::set::{self, try_later, Failure, Writer, Written};
+use super::set::{self, Failure, Writer, Written};
 use super::{id, json_of, method_error, state, unreadable, MailScope};
 use crate::models::{
     IdentityAddress, IdentityCreateParams, IdentityDeleteParams, IdentityListParams, IdentityRow,
@@ -140,7 +140,7 @@ impl MailScope {
     ) -> Result<Identity, Failure> {
         let asked = IdentityCreate::read(fields)?;
         if writer.is_late() {
-            return Err(try_later().into());
+            return Err(SetError::try_later().into());
         }
         let settings = asked.settings;
         let params = IdentityCreateParams {
@@ -184,7 +184,7 @@ impl MailScope {
             return Ok(current.id.clone());
         }
         if writer.is_late() {
-            return Err(try_later().into());
+            return Err(SetError::try_later().into());
         }
         let params = IdentityUpdateParams {
             account: self.grant.account().to_sql(),
@@ -212,7 +212,7 @@ impl MailScope {
         let unknown = || SetError::new(SetError::NOT_FOUND);
         let id = call.created.resolve(reference).ok_or_else(unknown)?;
         if writer.is_late() {
-            return Err(try_later().into());
+            return Err(SetError::try_later().into());
         }
         let params = IdentityDeleteParams {
             account: self.grant.account().to_sql(),

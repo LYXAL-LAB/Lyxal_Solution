@@ -28,7 +28,7 @@ use time::OffsetDateTime;
 use super::blob::Stored;
 use super::objects::count;
 use super::query::mailbox_record;
-use super::set::{self, try_later, Failure, Writer, Written};
+use super::set::{self, Failure, Writer, Written};
 use super::{id, json_of, method_error, unreadable, MailScope};
 use crate::mime::{datetime, message_params, DeliveryFlags};
 use crate::models::{EmailCreateParams, EmailPart, EmailRow, MailDatetime};
@@ -122,7 +122,7 @@ impl MailScope {
     pub(super) fn not_ready(&self, error: MethodError) -> Failure {
         match error.kind {
             MethodErrorKind::RequestTooLarge => self.too_large().into(),
-            MethodErrorKind::ServerUnavailable => try_later().into(),
+            MethodErrorKind::ServerUnavailable => SetError::try_later().into(),
             _ => error.into(),
         }
     }
@@ -303,7 +303,7 @@ impl MailScope {
         let mut done = Creations::default();
         for (creation, email) in import.emails {
             let made = match email {
-                _ if writer.is_late() => Err(try_later().into()),
+                _ if writer.is_late() => Err(SetError::try_later().into()),
                 Err(error) => Err(error.into()),
                 Ok(email) => {
                     let one = self.import_one(email, &mailboxes, &mut writer, call);
@@ -356,7 +356,7 @@ impl MailScope {
         let mut originals = Vec::new();
         for (creation, fields) in copy.create {
             let made = match EmailCopy::read(fields) {
-                _ if writer.is_late() => Err(try_later().into()),
+                _ if writer.is_late() => Err(SetError::try_later().into()),
                 Err(error) => Err(error.into()),
                 Ok(email) => {
                     let original = email.id.clone();

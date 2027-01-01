@@ -177,7 +177,7 @@ pub struct JmapSection {
     /// Réseaux des répartiteurs, depuis lesquels l'en-tête PROXY est exigé (décision G9).
     pub proxy_networks: Vec<IpNetwork>,
     pub requests_per_minute_per_account: u32,
-    /// Contacts servis en JMAP, en lecture (faux par défaut).
+    /// Contacts servis en JMAP (faux par défaut).
     pub contacts: bool,
     /// Annoncées aux clients (`maxConcurrentRequests`).
     pub concurrent_requests_per_account: u32,

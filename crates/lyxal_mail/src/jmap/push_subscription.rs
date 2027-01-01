@@ -13,7 +13,7 @@ use lyxal_jmap::types::{Id, UtcDate};
 use lyxal_surreal::ToSql;
 
 use super::filter::date;
-use super::set::{self, try_later, Failure};
+use super::set::{self, Failure};
 use super::vacation::instant;
 use super::{id, method_error, MailScope};
 use crate::models::{
@@ -56,7 +56,7 @@ impl PushSubscriptions for MailScope {
     ) -> Written<(Id, UtcDate)> {
         let refuse = |name| Ok(Err(SetError::invalid_properties([name])));
         let Some(push) = &self.mail.push else {
-            return Ok(Err(try_later()));
+            return Ok(Err(SetError::try_later()));
         };
         // Rien n'est envoyé en clair, même à un service push connu
         let Some(keys) = asked.keys else {
@@ -69,7 +69,7 @@ impl PushSubscriptions for MailScope {
             Ok(draft) => draft,
             Err(DraftError::Url) => return refuse("url"),
             Err(DraftError::Keys) => return refuse("keys"),
-            Err(DraftError::Busy) => return Ok(Err(try_later())),
+            Err(DraftError::Busy) => return Ok(Err(SetError::try_later())),
         };
         let params = PushSubscriptionCreateParams {
             account: self.grant.account().to_sql(),

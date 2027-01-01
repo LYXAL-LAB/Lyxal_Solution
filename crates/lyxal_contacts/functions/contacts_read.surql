@@ -10,7 +10,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_cards_project($rows: array) -> array {
 } COMMENT "Interne : fiches de contacts rendues à l'appelant, dans l'ordre de $rows";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_cards_light($rows: array) -> array {
-    RETURN (SELECT id, book, uid, kind, display_name, given, surname, organization, emails, members, card_created AS created, card_updated AS updated, size, seq FROM $rows);
+    RETURN (SELECT id, book, uid, kind, display_name, given, surname, organization, emails, members, card_created AS created, card_updated AS updated, size, clear_bytes, seq FROM $rows);
 } COMMENT "Interne : ce qui se lit en clair de fiches ($rows), pour les filtrer et les trier";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_card_get_many($params: object) {

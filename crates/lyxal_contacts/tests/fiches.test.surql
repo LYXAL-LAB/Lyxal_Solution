@@ -58,8 +58,8 @@
     -- Une valeur absente d'une nouvelle écriture disparaît
     LET $again = fn::essai_put("a", "c1", {}).ok;
     RETURN $done == [true, true] AND $read.next IS NONE AND $read.items == [
-            { id: contacts_card:c1, book: passe:x.a, uid: "c1", kind: "org", display_name: "Élodie", given: "Élodie", surname: "Martin", organization: "Alpha", emails: ["e@exemple.test"], members: [], created: d"2020-01-02T03:04:05Z", updated: d"2021-01-02T03:04:05Z", size: 10, seq: 1 },
-            { id: contacts_card:g1, book: passe:x.a, uid: "g1", kind: "group", display_name: "Élodie", given: NONE, surname: NONE, organization: NONE, emails: [], members: ["c1", "ailleurs"], created: NONE, updated: NONE, size: 10, seq: 2 }]
+            { id: contacts_card:c1, book: passe:x.a, uid: "c1", kind: "org", display_name: "Élodie", given: "Élodie", surname: "Martin", organization: "Alpha", emails: ["e@exemple.test"], members: [], created: d"2020-01-02T03:04:05Z", updated: d"2021-01-02T03:04:05Z", size: 10, clear_bytes: 105, seq: 1 },
+            { id: contacts_card:g1, book: passe:x.a, uid: "g1", kind: "group", display_name: "Élodie", given: NONE, surname: NONE, organization: NONE, emails: [], members: ["c1", "ailleurs"], created: NONE, updated: NONE, size: 10, clear_bytes: 147, seq: 2 }]
         AND $again AND contacts_card:c1.{ given, surname, card_created, card_updated } == { given: NONE, surname: NONE, card_created: NONE, card_updated: NONE }
         AND $kinds.all(|$kind| fn::essai_put("prive", string::concat("k", $kind), { kind: $kind }).ok);
 };
@@ -97,7 +97,7 @@
     fn::essai_put("b", "e2", { uid: "double" });
     fn::essai_put("a", "e1", { uid: "double" });
     RETURN fn::essai_put("a", "neuf", { to_book: "b" }).error.code == "CONTACTS_CARD_NOT_FOUND" AND fn::essai_put("a", "e1", { uid: "double", to_book: "zz" }).error.code == "CONTACTS_NOT_FOUND"
-        AND fn::essai_put("a", "e1", { uid: "double", to_book: "b" }).error == fn::error_result("CONTACTS_UID_CONFLICT", "fr", { name: "e2.vcf" }).error
+        AND fn::essai_put("a", "e1", { uid: "double", to_book: "b" }).error == fn::error_result("CONTACTS_UID_CONFLICT", "fr", { name: "e2.vcf", card: "contacts_card:e2" }).error
         AND fn::essai_put("a", "e1", { uid: "double", to_book: "prive", expected: [{ book: "a", name: "e1.vcf", seq: 1 }] }).error.code == "CONTACTS_CHANGED"
         AND contacts_card:e1.book == passe:x.a;
 };
@@ -183,7 +183,7 @@ RETURN fn::essai_put("a", "z1", { uid: "g1", unique_uid: true }).ok AND contacts
     LET $read = |$asked: object| array::fold(<array> 0..60, { got: [], after: NONE, open: true, fits: true }, |$acc, $n| {
         IF !$acc.open { RETURN $acc; };
         LET $page = fn::contacts_card_scan(IF $acc.after IS NONE { $asked } ELSE { object::extend($asked, { after: $acc.after }) }).data;
-        LET $fits = array::len($page.items) <= 1 OR $weigh($page.items) <= $asked.max_bytes;
+        LET $fits = math::sum($page.items.clear_bytes) == $weigh($page.items) AND (array::len($page.items) <= 1 OR $weigh($page.items) <= $asked.max_bytes);
         RETURN { got: array::concat($acc.got, $page.items.id), after: $page.next, open: $page.next IS NOT NONE, fits: $acc.fits AND $fits };
     });
     LET $pages = [1, 20, 60, 200].map(|$bytes| $read({ books: $books, limit: 5, max_bytes: $bytes }));
@@ -196,11 +196,23 @@ RETURN fn::essai_put("a", "z1", { uid: "g1", unique_uid: true }).ok AND contacts
 -- test: page coupée : dans l'ordre des carnets puis des numéros, une fiche au moins, suite de la dernière rendue
 -- en tant que: jean
 {
-    LET $one = |$id: string, $book: string, $seq: int| { id: $id, book: $book, seq: $seq, uid: $id, display_name: "1234", emails: ["a@b.c"], members: [] };
+    LET $one = |$id: string, $book: string, $seq: int| { id: $id, book: $book, seq: $seq, uid: $id, display_name: "1234", emails: ["a@b.c"], members: [], clear_bytes: 74 };
     LET $rows = [$one("c", "deux", 1), $one("b", "un", 7), $one("a", "un", 3)];
     -- 74 octets chacune : 1 d'UID, 4 de nom, 5 d'adresse et 64 pour cette adresse
     LET $cut = |$most: int| { LET $page = fn::contacts_cards_page(["un", "deux"], $rows, { book: "deux", seq: 9 }, $most); RETURN [$page.items.id, $page.next]; };
     RETURN $cut(222) == [["c", "b", "a"], { book: "deux", seq: 9 }] AND $cut(221) == [["a", "b"], { book: "un", seq: 7 }] AND $cut(1) == [["a"], { book: "un", seq: 3 }];
+};
+
+-- test: le poids d'une fiche vient de ce qu'elle a en clair, jamais de qui l'écrit
+{
+    LET $one = (SELECT VALUE id FROM contacts_card WHERE string::len(display_name) > 0 LIMIT 1)[0];
+    LET $held = $one.clear_bytes;
+    UPDATE $one SET seq = book.seq + 1, clear_bytes = 0;
+    LET $same = $one.clear_bytes;
+    UPDATE $one SET seq = book.seq + 1, display_name += "é";
+    LET $more = $one.clear_bytes;
+    UPDATE $one SET seq = book.seq + 1, display_name = string::slice(display_name, 0, string::len(display_name) - 1);
+    RETURN $held > 0 AND $same == $held AND $more == $held + 2 AND $one.clear_bytes == $held;
 };
 
 -- test: fiches légères par UID, dans chaque carnet ; entrées refusées
@@ -229,7 +241,7 @@ RETURN [[passe:x.a], [passe:x.b, passe:x.prive], [passe:x.x], [passe:x.beta]].al
 -- test: refusé sans le droit d'avoir des carnets
 -- en tant que: membre
 RETURN [fn::contacts_card_scan({ books: [passe:x.a] }), fn::contacts_card_scan({ books: [passe:x.a], person: { identity: "auth_identity:jean", tenant: "auth_organization:alpha" } }),
-    fn::contacts_book_default_set({ book: "a" }), fn::contacts_book_update({ id: <string> passe:x.a })].all(|$one| $one.error.code == "CONTACTS_PERMISSION_DENIED");
+    fn::contacts_book_default_set({ book: "a" }), fn::contacts_book_update({ book: passe:x.a })].all(|$one| $one.error.code == "CONTACTS_PERMISSION_DENIED");
 
 -- test: rang d'un carnet : à la création, puis changé ; bornes
 -- en tant que: jean
@@ -280,29 +292,28 @@ RETURN fn::contacts_book_delete({ book: "prive", if_empty: true }).error.code ==
 -- en tant que: paul
 {
     LET $b = passe:x.b;
-    LET $id = <string> $b;
     LET $subscribed = || fn::contacts_account_list({}).data[1].books.find(|$one| $one.id = $b).subscribed;
     LET $first = $subscribed();
-    LET $off = fn::contacts_book_update({ id: $id, subscribed: false, sort_order: 4, name: "Chez Jean" });
+    LET $off = fn::contacts_book_update({ book: $b, subscribed: false, sort_order: 4, name: "Chez Jean" });
     LET $hidden = $subscribed();
     LET $unseen = fn::contacts_book_get({ book: $off.data.book }).error.code;
-    LET $kept = fn::contacts_book_update({ id: $id, sort_order: 5 }).ok AND $subscribed() == false;
-    LET $on = fn::contacts_book_update({ id: $id, subscribed: true });
+    LET $kept = fn::contacts_book_update({ book: $b, sort_order: 5 }).ok AND $subscribed() == false;
+    LET $on = fn::contacts_book_update({ book: $b, subscribed: true });
     RETURN $first AND $off.data.name == "Chez Jean" AND $hidden == false AND $unseen == "CONTACTS_NOT_FOUND" AND $kept AND $on.data.book == $off.data.book AND $subscribed()
         AND fn::contacts_book_get({ book: $on.data.book }).ok AND array::len(SELECT VALUE id FROM contacts_view WHERE book = $b AND identity = auth_identity:paul) == 1;
 };
 
--- test: son propre carnet reste chez soi ; adresse ou identifiant, pas les deux
+-- test: son propre carnet reste chez soi
 -- en tant que: jean
 RETURN fn::contacts_book_update({ book: "a", subscribed: false }).error.code == "CONTACTS_INVALID_PARAMETERS" AND fn::contacts_book_update({ book: "a", subscribed: true }).ok
-    AND fn::contacts_book_update({ id: <string> passe:x.a, name: "A ter" }).data.name == "A ter"
-    AND [{}, { book: "a", id: <string> passe:x.a }].all(|$bad| fn::contacts_book_update($bad).error.code == "CONTACTS_INVALID_PARAMETERS");
+    AND fn::contacts_book_update({ book: passe:x.a, name: "A ter" }).data.name == "A ter"
+    AND [{}, { book: NONE }, { book: auth_identity:jean }].all(|$bad| fn::contacts_book_update($bad).error.code == "CONTACTS_INVALID_PARAMETERS");
 
 -- test: par identifiant : carnet non partagé, d'une autre organisation ou supprimé : introuvable, sans vue créée
 -- en tant que: marie
 {
     LET $count = array::len(SELECT VALUE id FROM contacts_view WHERE identity = auth_identity:marie);
-    RETURN [passe:x.a, passe:x.x, passe:x.beta, passe:x.prive].all(|$id| fn::contacts_book_update({ id: <string> $id, sort_order: 1 }).error.code == "CONTACTS_NOT_FOUND")
+    RETURN [passe:x.a, passe:x.x, passe:x.beta, passe:x.prive].all(|$id| fn::contacts_book_update({ book: $id, sort_order: 1 }).error.code == "CONTACTS_NOT_FOUND")
         AND array::len(SELECT VALUE id FROM contacts_view WHERE identity = auth_identity:marie) == $count;
 };
 
