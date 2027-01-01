@@ -107,6 +107,12 @@ impl Reader<'_> {
         DavFormatError::malformed(reason, self.source.number(line))
     }
 
+    fn begin_of(&self, id: ComponentId) -> LineId {
+        let component = usize::try_from(id.0).ok();
+        let component = component.and_then(|index| self.components.get(index));
+        component.map_or(LineId(0), |component| component.begin)
+    }
+
     fn component(&mut self, id: ComponentId) -> Option<&mut Component> {
         self.components.get_mut(usize::try_from(id.0).ok()?)
     }
@@ -137,6 +143,15 @@ impl Reader<'_> {
         }
         if self.open.len() >= self.limits.max_component_depth {
             return Err(DavFormatError::too_large(Limit::ComponentDepth));
+        }
+        // Celui qui le contiendrait n'a pas de fin (RFC 5545 §3.4 et §3.6)
+        let misplaced = match kind {
+            ComponentKind::VCalendar => true,
+            _ => self.open.len() > 1 && kind.starts_an_object(),
+        };
+        if let Some(open) = self.open.last().filter(|_| misplaced) {
+            let begin = self.begin_of(open.id);
+            return Err(self.malformed(MalformedReason::UnterminatedComponent, begin));
         }
         let id = u32::try_from(self.components.len())
             .map(ComponentId)
@@ -301,20 +316,15 @@ impl Reader<'_> {
     }
 
     fn finish(self) -> Result<Finished, DavFormatError> {
-        let begin_of = |id: ComponentId| {
-            self.components
-                .get(usize::try_from(id.0).unwrap_or(usize::MAX))
-                .map_or(LineId(0), |component| component.begin)
-        };
         if let Some(open) = self.open.last() {
-            let line = begin_of(open.id);
+            let line = self.begin_of(open.id);
             return Err(self.malformed(MalformedReason::UnterminatedComponent, line));
         }
         let Some(&root) = self.roots.first() else {
             return Err(DavFormatError::NotCalendar);
         };
         if self.components.len() == self.roots.len() {
-            return Err(self.malformed(MalformedReason::NoComponent, begin_of(root)));
+            return Err(self.malformed(MalformedReason::NoComponent, self.begin_of(root)));
         }
         Ok((self.components, self.roots, self.diagnostics))
     }

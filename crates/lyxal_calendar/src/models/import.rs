@@ -2,7 +2,7 @@
 
 //! Import d'un fichier.
 
-use super::{CalendarBytes, CalendarDatetime, CalendarRecordId, PersonRef};
+use super::{CalendarBytes, CalendarDatetime, CalendarRecordId, ObjectFacts, PersonRef};
 use lyxal_surreal::SurrealValue;
 
 /// Élément dont l'`UID` est déjà dans l'agenda.
@@ -112,6 +112,7 @@ pub(crate) struct ImportItem {
     pub(crate) ends_at: CalendarDatetime,
     pub(crate) recurring: bool,
     pub(crate) alarm: bool,
+    pub(crate) facts: ObjectFacts,
     pub(crate) meeting: bool,
     pub(crate) size: i64,
     pub(crate) content: CalendarBytes,

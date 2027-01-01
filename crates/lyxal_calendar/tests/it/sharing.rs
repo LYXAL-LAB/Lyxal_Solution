@@ -26,7 +26,7 @@ fn private(uid: &str) -> String {
     event(uid, "x").replace("SUMMARY:x\r\n", lines)
 }
 
-async fn share(jean: &Person, level: AccessLevel) {
+pub async fn share(jean: &Person, level: AccessLevel) {
     let params = AccessGrantParams {
         calendar: "agenda".into(),
         grantee: "auth_identity:marie".into(),

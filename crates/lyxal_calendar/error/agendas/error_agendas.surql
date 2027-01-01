@@ -111,3 +111,30 @@ IF !record::exists(error_definition:CALENDAR_OWNER_PRESENT) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CALENDAR_NOT_EMPTY) THEN (
+    CREATE error_definition:CALENDAR_NOT_EMPTY CONTENT {
+        code: "CALENDAR_NOT_EMPTY",
+        module: "calendar",
+        domain: "agendas",
+        category: "conflict",
+        severity: "error",
+        message: "Calendar not empty",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Agenda non vide",
+                description: "Cet agenda contient encore des événements, des tâches ou des notes.",
+                resolution: "Videz-le, ou confirmez la suppression de son contenu."
+            },
+            en: {
+                label: "Calendar not empty",
+                description: "This calendar still contains events, tasks or notes.",
+                resolution: "Empty it, or confirm the deletion of its content."
+            }
+        }
+    }
+) END;

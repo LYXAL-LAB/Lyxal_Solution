@@ -29,6 +29,7 @@ pub(crate) use merge::PRODID;
 pub use model::{Calendar, Component, ComponentId, Entry};
 pub use names::{Classification, ComponentKind, Property, Status, ValueType};
 pub use parse::{parse_calendar, parse_calendar_import};
+pub(crate) use projection::classification;
 pub use projection::CalendarProjection;
 pub use resource::{check_resource, ResourceError, ResourceKind};
 pub use split::{split_by_uid, UidGroup};

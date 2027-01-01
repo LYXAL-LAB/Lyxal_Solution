@@ -19,6 +19,7 @@
 //!   les règles communes de ces objets JSON (bornes, erreurs, patchs, contenus joints) ;
 //! * [`jscalendar`] : un événement vu en JSCalendar, série et exceptions comprises ;
 //! * [`itip`] : invitations (messages à envoyer, message reçu), sans réseau ni base ;
+//! * [`query`] : mots cherchés et conditions jugées avec ou sans le texte ;
 //! * [`xml`] : lecteur et écrivain XML bornés ;
 //! * [`webdav`] : requêtes, en-têtes et réponses de WebDAV, lus et écrits sans rien exécuter.
 //!
@@ -62,6 +63,7 @@ pub mod json;
 mod limits;
 mod names;
 mod percent;
+pub mod query;
 pub mod recur;
 pub mod text;
 pub mod tz;

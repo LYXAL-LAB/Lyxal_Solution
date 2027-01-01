@@ -5,11 +5,10 @@
 //! la recherche est refusée : jamais une liste incomplète.
 
 mod filter;
-mod words;
 
 use crate::{models::*, ContactsError, ContactsStore};
 use filter::Object;
-use lyxal_dav::{jscontact::CardView, json::ReadOptions, vcard::parse_vcards, Limits};
+use lyxal_dav::{jscontact::CardView, json::ReadOptions, query::fold, vcard::parse_vcards, Limits};
 use lyxal_secrets::SealedTexts;
 use lyxal_surreal::ToSql;
 use std::{
@@ -20,10 +19,9 @@ use std::{
         Arc,
     },
 };
-use words::fold;
 
 pub use filter::{CardCondition, CardField, CardFilter};
-pub use words::Words;
+pub use lyxal_dav::query::Words;
 
 /// Bornes d'une recherche.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -271,7 +269,7 @@ impl ContactsSearch {
                 for card in page.items {
                     // Modifiée entre deux pages, une fiche revient : la dernière lue vaut
                     let id = card.id.to_sql();
-                    match search.filter.judge(&card, None) {
+                    match search.filter.judge(&mut |one| one.judge(&card, None)) {
                         Some(false) => kept.remove(&id),
                         answer => kept.insert(id, (card, answer.is_some())),
                     };
@@ -350,8 +348,12 @@ fn judge(opened: Vec<Opened>, filter: &CardFilter) -> (Vec<LightCard>, u64) {
     let (mut found, mut unreadable) = (Vec::new(), 0);
     for Opened { card, text } in opened {
         match object(&text) {
-            Some(object) if filter.judge(&card, Some(&object)) == Some(true) => found.push(card),
-            Some(_) => {}
+            Some(object) => {
+                let answer = filter.judge(&mut |one| one.judge(&card, Some(&object)));
+                if answer == Some(true) {
+                    found.push(card);
+                }
+            }
             None => unreadable += 1,
         }
     }

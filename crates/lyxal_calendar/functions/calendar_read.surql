@@ -6,7 +6,7 @@
 
 DEFINE FUNCTION OVERWRITE fn::calendar_objects_project($rows: array) -> array {
     -- Un seul SELECT pour la page : une fonction ou une fermeture par ligne coûte cinq fois plus
-    RETURN (SELECT id AS object, name, uid, component, seq, schedule_seq, size, starts_at, ends_at, recurring, created_at, updated_at AS modified_at FROM $rows);
+    RETURN (SELECT id AS object, name, uid, component, seq, schedule_seq, size, starts_at, ends_at, recurring, privacy, exact, instances.key AS instances, event_created, event_updated, announced, draft, created_at, updated_at AS modified_at FROM $rows);
 } COMMENT "Interne : fiches d'objets rendues à l'appelant, dans l'ordre de $rows";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
@@ -33,20 +33,22 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
     -- Tailles relues avec les textes : au-delà de max_bytes, l'objet suivant est rendu sans le sien et clôt la réponse
     LET $kept = IF $p.max_bytes != NONE {
         array::fold($rows, { count: 0, bytes: 0 }, |$acc, $one| {
-            LET $bytes = $acc.bytes + ($one.size ?? 0);
+            LET $bytes = $acc.bytes + ($one.size ?? 0) + ($one.announced ?? 0);
             RETURN IF $bytes > $p.max_bytes { { count: $acc.count, bytes: $bytes } } ELSE { { count: $acc.count + 1, bytes: $bytes } };
         }).count
     } ELSE { array::len($rows) };
-    LET $read = (SELECT name, IF object != NONE { $this } AS object, IF object != NONE { type::record("calendar_body", record::id(object)).{ content, sealed_key } } AS body FROM array::slice($rows, 0, $kept));
+    LET $writes = fn::calendar_level_allows($found.level, "write");
+    LET $read = (SELECT name, IF object != NONE { $this } AS object, IF object != NONE { type::record("calendar_body", record::id(object)).{ content, sealed_key } } AS body,
+        IF $writes AND announced > 0 { type::record("calendar_announced", record::id(object)).{ content, sealed_key } } AS told FROM array::slice($rows, 0, $kept));
     LET $items = array::concat(
-        (SELECT name, object, body.content AS content, body.sealed_key AS sealed_key FROM $read),
+        (SELECT name, object, body.content AS content, body.sealed_key AS sealed_key, told AS announced FROM $read),
         (SELECT name, $this AS object, true AS too_long FROM array::slice($rows, $kept, $kept + 1))
     );
     -- L'hôte masque ce que lit quelqu'un qui n'écrit pas : une date refusée par le propriétaire doit rester libre
     LET $owner = $found.collection.owner;
-    LET $addresses = IF $owner IS NONE OR fn::calendar_level_allows($found.level, "write") { [] } ELSE { fn::calendar_addresses({ identity: $owner, tenant: $found.collection.tenant }) };
+    LET $addresses = IF $owner IS NONE OR $writes { [] } ELSE { fn::calendar_addresses({ identity: $owner, tenant: $found.collection.tenant }) };
     RETURN fn::result_ok({ epoch: $found.collection.epoch, level: $found.level, addresses: $addresses, items: $items });
-} COMMENT "Lit des objets par leur nom ({ calendar, names (1 à 1 000), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { epoch, level, addresses (celles du propriétaire, avec le contenu lu au nom de quelqu'un qui n'écrit pas ; sinon []), items : { name, object (absent : introuvable), content, sealed_key, too_long } }, dans l'ordre demandé ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Une égalité par nom : IN parcourrait tout l'agenda. Droit : écrire dans l'agenda, ou session système au nom de person ({ identity, tenant })";
+} COMMENT "Lit des objets par leur nom ({ calendar, names (1 à 1 000), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { epoch, level, addresses (celles du propriétaire, avec le contenu lu au nom de quelqu'un qui n'écrit pas ; sinon []), items : { name, object (absent : introuvable), content, sealed_key, announced (version que les invités ont, si elle diffère et si la personne écrit dans l'agenda : { content, sealed_key }), too_long } }, dans l'ordre demandé ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Une égalité par nom : IN parcourrait tout l'agenda. Droit : écrire dans l'agenda, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {

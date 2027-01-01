@@ -10,12 +10,16 @@ use std::fmt;
 #[derive(Clone, PartialEq, Eq)]
 pub struct Rejected(Box<str>);
 
+/// Taille d'un nom reçu que l'erreur répète.
+const MAX_NAME_CHARS: usize = 128;
+
 impl Rejected {
     pub(crate) fn new(property: &str) -> Self {
-        Self(Box::from(property))
+        let name: String = property.chars().take(MAX_NAME_CHARS).collect();
+        Self(name.into())
     }
 
-    /// Nom de premier niveau (`phones`), pour `invalidProperties` de JMAP.
+    /// Nom de premier niveau (`phones`), pour `invalidProperties` de JMAP ; 128 caractères au plus.
     pub fn property(&self) -> &str {
         &self.0
     }

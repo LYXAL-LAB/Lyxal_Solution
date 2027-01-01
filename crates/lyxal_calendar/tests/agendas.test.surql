@@ -29,7 +29,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_put($calendar: string, $name: string, $extra: object) -> object {
         RETURN fn::calendar_object_put(object::extend({
             calendar: $calendar, name: $name, object: string::concat("calendar_object:", rand::string(20)), uid: $name, component: "VEVENT", size: 100,
-            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
+            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
         }, $extra));
     };
     DEFINE FUNCTION OVERWRITE fn::essai_objet($calendar: string, $name: string) -> object {
@@ -53,7 +53,7 @@
 {
     LET $first = fn::calendar_home_open({}).data;
     LET $again = fn::calendar_home_open({}).data;
-    RETURN array::len($first) == 1 AND $first[0].{ calendar, name, components, seq, object_count, transparent } == { calendar: "agenda", name: "Agenda", components: ["VEVENT", "VTODO", "VJOURNAL"], seq: 0, object_count: 0, transparent: false }
+    RETURN array::len($first) == 1 AND $first[0].{ calendar, name, components, seq, object_count, availability, visible } == { calendar: "agenda", name: "Agenda", components: ["VEVENT", "VTODO", "VJOURNAL"], seq: 0, object_count: 0, availability: "all", visible: true }
         AND $again.collection == $first.collection AND string::len($first[0].epoch) == 12;
 };
 
@@ -67,11 +67,11 @@ RETURN fn::calendar_home_open({}).error.code == "CALENDAR_PERMISSION_DENIED"
 -- en tant que: jean
 {
     LET $made = fn::calendar_collection_create({
-        calendar: "Équipe chantier", name: "Chantiers\n", components: ["VEVENT"], color: "#ff8800", sort_order: 3, timezone: "Europe/Paris", description: "Suivi", transparent: true,
+        calendar: "Équipe chantier", name: "Chantiers\n", components: ["VEVENT"], color: "#ff8800", sort_order: 3, timezone: "Europe/Paris", description: "Suivi", availability: "none", visible: false,
         properties: [{ name: "{urn:x}alarme", value: "<a/>" }], expected: [{ calendar: "Équipe chantier", absent: true }]
     });
-    RETURN $made.ok AND $made.data.{ calendar, name, color, sort_order, timezone, description, transparent, components } ==
-        { calendar: "Équipe chantier", name: "Chantiers", color: "#FF8800", sort_order: 3, timezone: "Europe/Paris", description: "Suivi", transparent: true, components: ["VEVENT"] }
+    RETURN $made.ok AND $made.data.{ calendar, name, color, sort_order, timezone, description, availability, visible, components } ==
+        { calendar: "Équipe chantier", name: "Chantiers", color: "#FF8800", sort_order: 3, timezone: "Europe/Paris", description: "Suivi", availability: "none", visible: false, components: ["VEVENT"] }
         AND $made.data.properties == [{ name: "{urn:x}alarme", value: "<a/>" }]
         AND fn::calendar_collection_get({ calendar: "Équipe chantier" }).data == $made.data
         AND fn::calendar_collection_create({ calendar: "sans-nom" }).data.name == "sans-nom";
@@ -89,7 +89,7 @@ RETURN fn::calendar_collection_create({ calendar: "agenda" }).error.code == "CAL
 {
     LET $before_change = fn::calendar_collection_get({ calendar: "Équipe chantier" }).data;
     LET $changed = fn::calendar_collection_update({ calendar: "Équipe chantier", color: "#00FF0080", clear: ["description", "name", "timezone"], expected: [{ calendar: "Équipe chantier", modified_at: $before_change.modified_at, seq: 0, epoch: $before_change.epoch }] }).data;
-    RETURN $changed.{ name, color, description, timezone, sort_order, transparent } == { name: "Équipe chantier", color: "#00FF0080", description: NONE, timezone: NONE, sort_order: 3, transparent: true }
+    RETURN $changed.{ name, color, description, timezone, sort_order, availability, visible } == { name: "Équipe chantier", color: "#00FF0080", description: NONE, timezone: NONE, sort_order: 3, availability: "none", visible: false }
         AND fn::calendar_collection_update({ calendar: "Équipe chantier", name: "X", expected: [{ calendar: "Équipe chantier", modified_at: $before_change.modified_at }] }).error.code == "CALENDAR_CHANGED"
         AND fn::calendar_collection_update({ calendar: "absent", name: "X" }).error.code == "CALENDAR_NOT_FOUND";
 };
@@ -196,7 +196,7 @@ UPDATE calendar_collection SET state = "deleting" WHERE owner = auth_identity:ma
 -- préparation: marie quitte l'organisation après avoir écrit
 {
     LET $m = (SELECT VALUE id FROM ONLY calendar_collection WHERE owner = auth_identity:marie AND state = "active" LIMIT 1);
-    CREATE calendar_object:demarie CONTENT { tenant: auth_organization:alpha, collection: $m, name: "m.ics", uid: "m", component: "VEVENT", seq: 1, size: 10, starts_at: time::now(), ends_at: time::now() + 1h, recurring: false };
+    CREATE calendar_object:demarie CONTENT { tenant: auth_organization:alpha, collection: $m, name: "m.ics", uid: "m", component: "VEVENT", seq: 1, size: 10, starts_at: time::now(), ends_at: time::now() + 1h, recurring: false, privacy: "public" };
     CREATE calendar_body:demarie CONTENT { tenant: auth_organization:alpha, object: calendar_object:demarie, collection: $m, content: <bytes> "x", sealed_key: "enc:v2:essai:QUJD" };
     DELETE auth_member_of WHERE in = auth_identity:marie;
     UPSERT passe:m SET id_agenda = <string> $m;

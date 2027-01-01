@@ -476,3 +476,41 @@ async fn an_hmac_key_is_sealed_opened_and_resealed_like_a_file_key() {
         .expect_err("sans clé maîtresse");
     assert_eq!(error.code(), "SECRETS_CRYPTO_UNAVAILABLE");
 }
+
+/// La première clé et une autre écriture de l'organisation se heurtent sur son journal : la
+/// transaction annulée n'a rien écrit, et la clé est créée quand même.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_first_key_is_created_beside_other_writes() {
+    let bench = bench().await;
+    for round in 0..40 {
+        let organization = format!("o{round}");
+        bench
+            .run(&format!("CREATE auth_organization:{organization} CONTENT {{ slug: '{organization}', name: 'Essai' }}"))
+            .await;
+        let tenant = RecordId::parse_simple(&format!("auth_organization:{organization}"));
+        let tenant = tenant.expect("organisation");
+        let mut writes = tokio::task::JoinSet::new();
+        for one in 0..6 {
+            let (bench_store, tenant) = (bench.store.clone(), tenant.clone());
+            // Deux modules du coffre-fort et leurs premières clés, chacune au même journal
+            let keys = FileKeys::new(bench_store, Some(bench.master.clone()), "lyxal_storage");
+            let (client, name) = (bench.client.clone(), organization.clone());
+            writes.spawn(async move {
+                if one % 2 == 0 {
+                    let key = StreamKey::generate().expect("clé");
+                    let sealed = keys.seal(Some(&tenant), &key, &context(&name)).await;
+                    return sealed.map(|_| ()).map_err(|error| error.to_string());
+                }
+                // Huit rejeux au plus : moins d'écritures concurrentes que d'essais
+                for number in 0..2 {
+                    let query = format!("fn::secrets_audit_write({{ tenant: auth_organization:{name}, scope_key: '{name}', action: 'essai', number: {number} }})");
+                    let _ = client.query(query).await;
+                }
+                Ok(())
+            });
+        }
+        while let Some(done) = writes.join_next().await {
+            assert_eq!(done.expect("tâche"), Ok(()), "organisation {round}");
+        }
+    }
+}

@@ -36,11 +36,11 @@
         RETURN fn::essai_ecrit($home, $name, $object, "VEVENT");
     };
     DEFINE FUNCTION OVERWRITE fn::essai_ecrit($home: string, $name: string, $object: record, $component: string) -> any {
-        RETURN fn::calendar_object_put({ calendar: $home, name: $name, object: <string> $object, uid: <string> $object, component: $component, size: 10, starts_at: d"2026-06-01T08:00:00Z", ends_at: d"2026-06-01T09:00:00Z", recurring: false, alarm: false, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD" }).ok;
+        RETURN fn::calendar_object_put({ calendar: $home, name: $name, object: <string> $object, uid: <string> $object, component: $component, size: 10, starts_at: d"2026-06-01T08:00:00Z", ends_at: d"2026-06-01T09:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, alarm: false, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD" }).ok;
     };
     -- Client à jour de ses deux agendas, puis ce qui a changé depuis (session système, au nom de quelqu'un)
     DEFINE FUNCTION OVERWRITE fn::essai_marques() -> array { RETURN (SELECT id, seq AS since, seq AS base FROM [passe:x.a, passe:x.b]); };
-    DEFINE FUNCTION OVERWRITE fn::essai_depuis($marks: array) -> any { RETURN fn::calendar_account_changes({ calendars: $marks }).data.{ created, updated, destroyed, more }; };
+    DEFINE FUNCTION OVERWRITE fn::essai_depuis($marks: array) -> any { LET $all = fn::calendar_account_changes({ calendars: $marks }).data; RETURN { created: $all.created.id, updated: $all.updated.id, destroyed: $all.destroyed.id, more: $all.more }; };
 };
 
 -- test: compte du propriétaire : ses agendas, le premier créé par défaut
@@ -49,7 +49,7 @@
     LET $all = fn::calendar_account_list({});
     LET $list = $all.data[0].calendars;
     RETURN $all.ok AND array::len($all.data) == 1 AND $all.data[0].owner == auth_identity:jean AND $all.data[0].name IS NONE AND $list.calendar == ["a", "b"]
-        AND $list[0].{ name, description, subscribed, default, level, seq, floor, object_count } == { name: "A", description: "Chantiers", subscribed: true, default: true, level: "owner", seq: 0, floor: 0, object_count: 0 }
+        AND $list[0].{ name, description, subscribed, default, level, seq, floor, visible, availability, object_count } == { name: "A", description: "Chantiers", subscribed: true, default: true, level: "owner", seq: 0, floor: 0, visible: true, availability: "all", object_count: NONE }
         AND $list[0].sort_order == 3 AND $list[0].id == passe:x.a AND string::len($list[0].epoch) == 12 AND !$list[1].default;
 };
 
@@ -160,8 +160,8 @@ UPSERT passe:marques SET zero = fn::essai_marques();
     LET $only = fn::calendar_account_changes({ calendars: [$marks[0]] }).data;
     LET $new = fn::calendar_account_changes({ calendars: [$marks[0]], initial: [$marks[1].id] }).data;
     LET $fresh = fn::calendar_account_changes({ initial: $marks.id }).data;
-    RETURN $only.destroyed == [calendar_object:c5] AND $new.updated == [calendar_object:c5] AND $new.destroyed == [] AND $new.created == []
-        AND array::sort($fresh.created) == [calendar_object:c4, calendar_object:c5] AND $fresh.updated == [] AND $fresh.destroyed == [] AND $fresh.reached.id == $marks.id;
+    RETURN $only.destroyed.id == [calendar_object:c5] AND $new.updated.id == [calendar_object:c5] AND $new.destroyed.id == [] AND $new.created.id == []
+        AND array::sort($fresh.created.id) == [calendar_object:c4, calendar_object:c5] AND $fresh.updated.id == [] AND $fresh.destroyed.id == [] AND $fresh.reached.id == $marks.id;
 };
 
 -- test: pages : chaque agenda avance à son tour ; déplacé puis supprimé entre deux pages, un objet reste dit supprimé
@@ -176,9 +176,9 @@ UPSERT passe:marques SET zero = fn::essai_marques();
     fn::calendar_object_delete({ calendar: "b", name: "deux.ics" });
     LET $two = fn::calendar_account_changes({ calendars: $next, limit: 4 }).data;
     LET $first = fn::calendar_account_changes({ calendars: $marks, limit: 1 }).data;
-    RETURN array::len($one.created) == 3 AND $one.destroyed == [] AND $one.more AND array::len($one.reached) == 1
-        AND $two.created == [] AND $two.destroyed == [calendar_object:c4] AND !$two.more AND $two.reached.id == [$marks[1].id]
-        AND $first.created == [calendar_object:c6] AND $first.reached == [{ id: $marks[0].id, seq: $marks[0].since + 1 }];
+    RETURN array::len($one.created) == 3 AND $one.destroyed.id == [] AND $one.more AND array::len($one.reached) == 1
+        AND $two.created.id == [] AND $two.destroyed.id == [calendar_object:c4] AND !$two.more AND $two.reached.id == [$marks[1].id]
+        AND $first.created.id == [calendar_object:c6] AND $first.reached == [{ id: $marks[0].id, seq: $marks[0].since + 1 }];
 };
 
 -- test: tâche : ni créée ni modifiée ; un événement devenu tâche est supprimé pour JMAP, puis modifié ou créé s'il redevient événement
@@ -218,7 +218,7 @@ UPSERT passe:marques SET zero = fn::essai_marques();
 -- test: un lecteur ne reçoit rien par sa session, que l'hôte masque ; par l'hôte : le texte et les adresses du propriétaire
 -- en tant que: marie
 RETURN fn::calendar_account_changes({ initial: [passe:x.a, passe:x.b] }).error.code == "CALENDAR_NOT_FOUND"
-    AND fn::calendar_object_find({ objects: [calendar_object:c5], content: true }).data == { calendars: [], items: [{ id: calendar_object:c5, collection: NONE, object: NONE, content: NONE, sealed_key: NONE }] };
+    AND fn::calendar_object_find({ objects: [calendar_object:c5], content: true }).data == { calendars: [], items: [{ id: calendar_object:c5, collection: NONE, object: NONE, content: NONE, sealed_key: NONE, announced: NONE, personal: NONE }] };
 
 -- test: même lecteur, au nom de qui l'hôte lit
 {
@@ -244,7 +244,7 @@ RETURN fn::calendar_account_changes({ initial: [passe:x.a, passe:x.b] }).error.c
 -- test: étranger de la même organisation
 -- en tant que: lise
 RETURN fn::calendar_account_list({}).data.owner == [auth_identity:lise] AND fn::calendar_account_changes({ initial: [passe:x.a] }).error.code == "CALENDAR_NOT_FOUND"
-    AND fn::calendar_object_find({ objects: [calendar_object:c6], content: true }).data == { calendars: [], items: [{ id: calendar_object:c6, collection: NONE, object: NONE, content: NONE, sealed_key: NONE }] };
+    AND fn::calendar_object_find({ objects: [calendar_object:c6], content: true }).data == { calendars: [], items: [{ id: calendar_object:c6, collection: NONE, object: NONE, content: NONE, sealed_key: NONE, announced: NONE, personal: NONE }] };
 
 -- test: autre organisation, par sa session
 -- en tant que: autre

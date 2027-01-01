@@ -23,6 +23,8 @@ pub struct MaintenanceReport {
     pub departed: u64,
     /// Réglages d'invitation de personnes parties : datés, rendus ou effacés.
     pub settings: u64,
+    /// Personnes dont les valeurs sur un agenda qu'elles ne lisent plus ont été effacées.
+    pub personal: u64,
     /// Imports : interrompus, ou suivis de plus de 30 jours effacés.
     pub imports: u64,
     /// Comptes de rappels de plus de deux jours effacés.
@@ -64,6 +66,7 @@ impl CalendarMaintenance {
         for (step, count) in [
             ("departed", &mut report.departed),
             ("settings", &mut report.settings),
+            ("personal", &mut report.personal),
             ("deleting", &mut report.deleting),
             ("tombstones", &mut report.tombstones),
             ("messages", &mut report.messages),
