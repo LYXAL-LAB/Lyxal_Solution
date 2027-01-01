@@ -90,10 +90,21 @@ publisher_state_list = { style = "none" }
 
 [pagination.exceptions]
 publisher_state_list = "Partoo rend un objet par établissement, sans liste ni nombre de pages : page demandée par l'appelant"
+review_invitation_list = "after est une date de départ (horodatage), pas une page : Partoo n'en documente aucune"
 
 # Première page des avis : cursor=1 ; sans curseur, Partoo sert l'ancienne pagination (retirée le 2027-07-15)
 [inputs.defaults]
 review_list = { cursor = "1", per_page = 100 }
+# Taille envoyée à chaque appel : elle dit, avec le total rendu, quelle page est la dernière (100 : maximum documenté)
+business_list = { per_page = 100 }
+category_list = { per_page = 100 }
+custom_role_list = { per_page = 100 }
+org_list = { per_page = 100 }
+post_list = { per_page = 100 }
+user_list = { per_page = 100 }
+user_business_list = { per_page = 100 }
+messaging_setting_list = { per_page = 100 }
+feedback_email_template_list = { per_page = 100 }
 presence_metric_list = { per_page = 500 }
 presence_keyword_list = { per_page = 500 }
 
