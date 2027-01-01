@@ -1581,6 +1581,8 @@ async fn jmap_measures() {
         host.deliver(&store, &inbox, raw).await;
     }
     fill(&host.client, &inbox, &inbox, messages - real).await;
+    // Session neuve : la première expire pendant un long chargement
+    let store = host.store().await;
     let emails: Vec<Delivered> = values::<(String, String)>(
         &host.client,
         &format!("RETURN (SELECT VALUE [<string> id, email_id] FROM mail_message WHERE mailbox = {inbox} ORDER BY uid);"),
