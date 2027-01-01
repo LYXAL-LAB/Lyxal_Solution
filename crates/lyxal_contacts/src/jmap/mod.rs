@@ -84,6 +84,7 @@ impl ContactsJmap {
             ("search.refused.scanned", counts.refused_scanned),
             ("search.refused.opened", counts.refused_opened),
             ("search.refused.bytes", counts.refused_bytes),
+            ("search.refused.memory", counts.refused_memory),
         ]
         .into_iter()
         .map(|(name, count)| (format!("contacts.{name}"), count))

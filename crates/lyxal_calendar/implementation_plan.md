@@ -1615,7 +1615,7 @@ numéros, mêmes quotas, mêmes invitations.
 
 | Étape | Contenu | Attend | Taille |
 | :--- | :--- | :--- | :--- |
-| **20h-5** | lecture : `Calendar/get`, `/changes`, `CalendarEvent/get`, `/changes`, `/query`, `/queryChanges` | 20d, 20g-2 (états, comptes), 20h-3 | M |
+| **20h-5** | lecture : `Calendar/get`, `/changes`, `CalendarEvent/get`, `/changes`, `/query`, `/queryChanges` ; avant de servir `/query`, `CalendarSearch` réserve ce qu'elle garde (fiches légères entières aujourd'hui) et `fn::calendar_object_scan` borne sa page en octets, comme les contacts (`Room`, `max_bytes`) | 20d, 20g-2 (états, comptes), 20h-3 | M |
 | **20i** | écriture : `Calendar/set`, `CalendarEvent/set`, `/copy` | 20h-4, 20h-5, 20g-3 | M |
 
 Une étiquette et un rapport par étape. 20h-1 et 20h-2 peuvent partir dans un ordre quelconque.

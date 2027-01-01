@@ -542,3 +542,21 @@ UPDATE calendar_access SET level = "write" WHERE in = auth_identity:paul;
     UPDATE passe:x.c SET state = "deleting";
     RETURN $put == [true, true] AND $one == [false, 50] AND !record::exists(calendar_personal:lise2) AND fn::essai_volume("lise").personal_size == 0;
 };
+
+-- test: page coupée : les valeurs des objets qu'elle ne rend pas ne sont pas lues
+{
+    CREATE auth_identity:nina CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "nina@lyxal.test", name: { first: "Nina", last: "Martin" } } };
+    RELATE auth_identity:nina->auth_member_of->auth_organization:alpha;
+    RELATE auth_identity:nina->calendar_access->(passe:x.b) CONTENT { tenant: auth_organization:alpha, level: "read", name: "B de Jean" };
+    LET $nina = { person: fn::essai_qui("nina", "alpha") };
+    LET $jean = { person: fn::essai_qui("jean", "alpha") };
+    LET $put = [fn::essai_put("b", "lu", {}, $jean).ok, fn::essai_put("b", "coupe", {}, $jean).ok, fn::essai_put("b", "loin", {}, $jean).ok,
+        fn::essai_note("lu", "lu", $nina).ok, fn::essai_note("coupe", "coupe", $nina).ok, fn::essai_note("loin", "loin", $nina).ok];
+    LET $read = |$bytes: int| fn::calendar_object_find({ objects: [calendar_object:lu, calendar_object:coupe, calendar_object:loin], content: true, max_bytes: $bytes, person: $nina.person }).data.items;
+    LET $whole = $read(450);
+    -- Lire la dernière valeur est désormais une panne
+    DEFINE FIELD OVERWRITE content ON TABLE calendar_personal TYPE any COMPUTED { IF object = calendar_object:loin { THROW "valeur lue" }; RETURN <bytes> "couleur"; };
+    LET $cut = $read(299);
+    RETURN $put.all(|$one| $one) AND array::len($whole) == 3 AND $whole.all(|$one| $one.personal.content == <bytes> "couleur")
+        AND array::len($cut) == 2 AND $cut[0].personal.id == calendar_personal:lu AND $cut[1].too_long;
+};

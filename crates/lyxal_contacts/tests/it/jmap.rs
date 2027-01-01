@@ -465,3 +465,46 @@ async fn a_request_is_bounded_by_its_memory() {
     let read = jmap.call(&jean, "ContactCard/get", many).await;
     assert_eq!(kind(&read), "requestTooLarge");
 }
+
+/// Une recherche réserve ce qu'elle garde de chaque fiche, à sa taille réelle, avant de le garder.
+#[tokio::test]
+async fn a_search_reserves_what_it_keeps() {
+    let bench = bench().await;
+    let mut jmap = Jmap::new(&bench);
+    let jean = jean(&bench).await;
+    jean.put("contacts/n1.vcf", &card("n1", "Long")).await;
+    // Sans les gardes, qui comptent une fiche à la fois
+    bench
+        .run(
+            "REMOVE EVENT contacts_card_guard ON TABLE contacts_card;
+             REMOVE EVENT contacts_card_changed_event ON TABLE contacts_card;
+             LET $one = (SELECT * FROM ONLY contacts_card WHERE uid = 'n1' LIMIT 1);
+             LET $book = $one.book;
+             INSERT INTO contacts_card (<array> 10..1010).map(|$n| object::extend($one, {
+                 id: type::record('contacts_card', 'n' + <string> $n), uid: 'n' + <string> $n, seq: $n,
+                 name: 'n' + <string> $n + '.vcf', given: string::repeat('é', 255), surname: string::repeat('é', 255) })) RETURN NONE;
+             UPDATE $book SET seq = 1010, card_count += 1000;",
+        )
+        .await;
+    let search = |filter: Value, sort: Value| json!({ "accountId": "jean", "filter": filter, "sort": sort, "calculateTotal": true });
+    let note = search(json!({ "note": "absent" }), json!([]));
+    let found = jmap.call(&jean, "ContactCard/query", note.clone()).await;
+    assert_eq!(found["total"], 0, "{found}");
+    // Au texte de trancher : 1 000 fiches gardées avec leurs noms, de 1 020 octets
+    jmap.memory = 13 * MIB;
+    let refused = jmap.call(&jean, "ContactCard/query", note).await;
+    assert_eq!(kind(&refused), "requestTooLarge");
+    // Deux noms repliés par fiche, de 510 octets : même répétés, ils tiennent
+    let by = |rank: usize| json!({ "property": (["name/given", "name/surname"][rank % 2]) });
+    let sorted = search(Value::Null, (0..16).map(by).collect());
+    let found = jmap.call(&jean, "ContactCard/query", sorted.clone()).await;
+    assert_eq!(found["total"], 1_001, "{found}");
+    // Mais pas quand ils ne tiennent plus
+    jmap.memory = 25 * MIB / 2;
+    let refused = jmap.call(&jean, "ContactCard/query", sorted).await;
+    assert_eq!(kind(&refused), "requestTooLarge");
+    assert_eq!(
+        jmap.contacts.snapshot()["contacts.search.refused.memory"],
+        2
+    );
+}

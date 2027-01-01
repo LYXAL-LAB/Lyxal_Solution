@@ -112,7 +112,10 @@ ce qui est en clair ; son texte n'est ouvert que si lui seul peut répondre.
 * **Mots** : tous exigés, sans casse ni accents, même au milieu d'un mot ; `"…"` ou `'…'` cherche une expression.
 * **Nom** : ni second prénom, ni titre, s'ils ne sont pas dans le nom affiché.
 * **Bornes** : 50 000 fiches parcourues, 5 000 textes et 32 Mio ouverts. Au-delà, refus nommé (`SearchLimit`) : jamais une
-  liste incomplète. `ContactsSearch::counts` compte recherches, textes ouverts et refus par borne, sans rien de ce qui est
+  liste incomplète. Chaque page de la base s'arrête à
+  2 Mio en clair ; ce qui en est gardé est réservé à sa taille réelle avant de l'être (`Room`, refus `NoRoom`, `requestTooLarge`
+  en JMAP). Un critère de tri répété ne compte qu'une fois. 50 000 fiches ordinaires triées par nom et prénom réservent
+  22 Mo. `ContactsSearch::counts` compte recherches, textes ouverts et refus par borne, sans rien de ce qui est
   cherché.
 * **Droits** : jugés par la base à chaque page, sous la session de l'hôte, par organisation et par personne.
 

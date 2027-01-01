@@ -174,6 +174,35 @@ RETURN fn::essai_put("a", "z1", { uid: "g1", unique_uid: true }).ok AND contacts
     RETURN array::len($all) > 12 AND $sizes == [true, true, true, true, true, true];
 };
 
+-- test: fiches légères par pages d'octets : toutes, une fois ; chaque page tient ou n'a qu'une fiche
+-- en tant que: jean
+{
+    LET $books = [passe:x.b, passe:x.a, passe:x.prive];
+    LET $all = (SELECT VALUE id FROM contacts_card WHERE book IN $books ORDER BY id);
+    LET $weigh = |$items: array| math::sum(SELECT VALUE bytes::len(<bytes> string::concat(uid, display_name, given ?? "", surname ?? "", organization ?? "", array::join(emails, ""), array::join(members, ""))) + 64 * (array::len(emails) + array::len(members)) FROM $items);
+    LET $read = |$asked: object| array::fold(<array> 0..60, { got: [], after: NONE, open: true, fits: true }, |$acc, $n| {
+        IF !$acc.open { RETURN $acc; };
+        LET $page = fn::contacts_card_scan(IF $acc.after IS NONE { $asked } ELSE { object::extend($asked, { after: $acc.after }) }).data;
+        LET $fits = array::len($page.items) <= 1 OR $weigh($page.items) <= $asked.max_bytes;
+        RETURN { got: array::concat($acc.got, $page.items.id), after: $page.next, open: $page.next IS NOT NONE, fits: $acc.fits AND $fits };
+    });
+    LET $pages = [1, 20, 60, 200].map(|$bytes| $read({ books: $books, limit: 5, max_bytes: $bytes }));
+    LET $double = $read({ books: $books, uid: "double", max_bytes: 1 });
+    RETURN $pages.all(|$one| !$one.open AND $one.fits AND array::sort($one.got) == $all)
+        AND !$double.open AND array::sort($double.got) == [contacts_card:e1, contacts_card:e2]
+        AND fn::contacts_card_scan({ books: $books, max_bytes: 2097153 }).error.code == "CONTACTS_INVALID_PARAMETERS";
+};
+
+-- test: page coupée : dans l'ordre des carnets puis des numéros, une fiche au moins, suite de la dernière rendue
+-- en tant que: jean
+{
+    LET $one = |$id: string, $book: string, $seq: int| { id: $id, book: $book, seq: $seq, uid: $id, display_name: "1234", emails: ["a@b.c"], members: [] };
+    LET $rows = [$one("c", "deux", 1), $one("b", "un", 7), $one("a", "un", 3)];
+    -- 74 octets chacune : 1 d'UID, 4 de nom, 5 d'adresse et 64 pour cette adresse
+    LET $cut = |$most: int| { LET $page = fn::contacts_cards_page(["un", "deux"], $rows, { book: "deux", seq: 9 }, $most); RETURN [$page.items.id, $page.next]; };
+    RETURN $cut(222) == [["c", "b", "a"], { book: "deux", seq: 9 }] AND $cut(221) == [["a", "b"], { book: "un", seq: 7 }] AND $cut(1) == [["a"], { book: "un", seq: 3 }];
+};
+
 -- test: fiches légères par UID, dans chaque carnet ; entrées refusées
 -- en tant que: jean
 {

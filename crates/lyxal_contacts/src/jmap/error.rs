@@ -35,6 +35,7 @@ pub(super) fn search_error(error: SearchError) -> MethodError {
     let limits = SearchLimits::default();
     let text = match error {
         SearchError::Failed(error) => return method_error(error),
+        SearchError::NoRoom => return MethodErrorKind::RequestTooLarge.into(),
         SearchError::TooWide(SearchLimit::Scanned) => format!(
             "This account has more than {} contacts. Search one address book at a time.",
             limits.scanned

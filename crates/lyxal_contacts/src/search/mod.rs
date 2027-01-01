@@ -5,23 +5,26 @@
 //! la recherche est refusée : jamais une liste incomplète.
 
 mod filter;
+mod memory;
 
 use crate::{models::*, ContactsError, ContactsStore};
 use filter::Object;
-use lyxal_dav::{jscontact::CardView, json::ReadOptions, query::fold, vcard::parse_vcards, Limits};
+use lyxal_dav::{jscontact::CardView, json::ReadOptions, vcard::parse_vcards, Limits};
 use lyxal_secrets::SealedTexts;
 use lyxal_surreal::ToSql;
 use std::{
-    cmp::Ordering,
-    collections::HashMap,
+    collections::BTreeMap,
     sync::{
         atomic::{AtomicU64, Ordering::Relaxed},
         Arc,
     },
 };
+use surrealdb::types::RecordIdKey;
 
 pub use filter::{CardCondition, CardField, CardFilter};
 pub use lyxal_dav::query::Words;
+use memory::{sort_key, weight, FOUND_BYTES};
+pub use memory::{Room, FIXED_BYTES};
 
 /// Bornes d'une recherche.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,6 +49,10 @@ impl Default for SearchLimits {
 
 /// Fiches et octets de texte d'un appel à la base.
 const PAGE: i64 = 5_000;
+/// Octets en clair d'un appel, borne de la base.
+const PAGE_BYTES: i64 = 2 * 1024 * 1024;
+/// Fiches jugées ensemble : ce qui en est gardé est réservé avant les suivantes.
+const JUDGED: usize = 500;
 const TEXTS: usize = 500;
 const TEXT_BYTES: i64 = 4 * 1024 * 1024;
 
@@ -60,7 +67,8 @@ pub struct CardSearch {
     pub books: Vec<ContactsRecordId>,
     /// Filtre.
     pub filter: CardFilter,
-    /// Tris, du premier au dernier ; à égalité, par identifiant.
+    /// Tris, du premier au dernier ; à égalité, par identifiant. Ce qui est déjà trié ne l'est plus :
+    /// seul le premier de chaque sorte compte.
     pub sort: Vec<CardSort>,
 }
 
@@ -115,6 +123,9 @@ pub enum SearchError {
     /// Trop large : à dire au client.
     #[error(transparent)]
     TooWide(#[from] SearchLimit),
+    /// [`Room`] n'a pas donné la place demandée.
+    #[error("plus de place en mémoire pour ce qui est trouvé")]
+    NoRoom,
     /// Refus de la base ou panne.
     #[error(transparent)]
     Failed(#[from] ContactsError),
@@ -135,6 +146,8 @@ pub struct SearchCounts {
     pub refused_opened: u64,
     /// Refus par [`SearchLimit::Bytes`].
     pub refused_bytes: u64,
+    /// Refus faute de place en mémoire.
+    pub refused_memory: u64,
 }
 
 #[derive(Default)]
@@ -145,6 +158,7 @@ struct Counters {
     scanned: AtomicU64,
     texts: AtomicU64,
     bytes: AtomicU64,
+    memory: AtomicU64,
 }
 
 /// Recherche, sur la session système : la base juge le droit de la personne sur chaque carnet.
@@ -156,21 +170,29 @@ pub struct ContactsSearch {
     counters: Arc<Counters>,
 }
 
-/// Par identifiant, fiches que ce qui est en clair n'écarte pas.
-type Kept = HashMap<String, Judged>;
+/// Par identifiant, sans sa table, fiches que ce qui est en clair n'écarte pas.
+type Kept = BTreeMap<String, Judged>;
 
 enum Judged {
-    /// Trouvée : seules ses clés de tri sont gardées.
-    Found(Found),
+    /// Trouvée : seule sa clé de tri est gardée.
+    Found(Box<[u8]>),
     /// Au texte de trancher.
     Unsure(Box<LightCard>),
 }
 
-/// Fiche trouvée et ce que les tris en comparent.
-struct Found {
-    id: ContactsRecordId,
-    keys: Vec<Key>,
+impl Judged {
+    /// Octets à réserver pour la garder.
+    fn bytes(&self) -> u64 {
+        FOUND_BYTES
+            + match self {
+                Self::Found(key) => key.len() as u64,
+                Self::Unsure(card) => weight(card),
+            }
+    }
 }
+
+/// Clé de tri d'une fiche trouvée et son identifiant.
+type Found = (Box<[u8]>, String);
 
 /// Texte à juger.
 struct Opened {
@@ -204,30 +226,50 @@ impl ContactsSearch {
             refused_scanned: counters.scanned.load(Relaxed),
             refused_opened: counters.texts.load(Relaxed),
             refused_bytes: counters.bytes.load(Relaxed),
+            refused_memory: counters.memory.load(Relaxed),
         }
     }
 
     /// Fiches trouvées, triées. `CONTACTS_NOT_FOUND` : la personne ne lit pas l'un des carnets.
-    pub async fn run(&self, search: CardSearch) -> Result<Vec<ContactsRecordId>, SearchError> {
-        let found = self.find(search).await;
+    ///
+    /// Toute la mémoire employée est demandée à `room` avant d'être prise : [`FIXED_BYTES`], puis ce
+    /// qui est gardé de chaque page. L'appelant la rend quand il a fini du résultat.
+    pub async fn run(
+        &self,
+        mut search: CardSearch,
+        room: Room<'_>,
+    ) -> Result<Vec<ContactsRecordId>, SearchError> {
+        let mut seen = Vec::new();
+        search.sort.retain(|sort| {
+            let is_new = !seen.contains(&sort.by);
+            seen.push(sort.by);
+            is_new
+        });
+        let found = self.find(search, room).await;
         let counter = match &found {
             Ok(_) => &self.counters.done,
             Err(SearchError::TooWide(SearchLimit::Scanned)) => &self.counters.scanned,
             Err(SearchError::TooWide(SearchLimit::Opened)) => &self.counters.texts,
             Err(SearchError::TooWide(SearchLimit::Bytes)) => &self.counters.bytes,
+            Err(SearchError::NoRoom) => &self.counters.memory,
             Err(SearchError::Failed(_)) => return found,
         };
         counter.fetch_add(1, Relaxed);
         found
     }
 
-    async fn find(&self, search: CardSearch) -> Result<Vec<ContactsRecordId>, SearchError> {
+    async fn find(
+        &self,
+        search: CardSearch,
+        room: Room<'_>,
+    ) -> Result<Vec<ContactsRecordId>, SearchError> {
+        take(room, FIXED_BYTES)?;
         let search = Arc::new(search);
-        let kept = self.scan(&search).await?;
-        let (mut found, mut unsure) = (Vec::new(), Vec::new());
-        for card in kept.into_values() {
+        let kept = self.scan(&search, room).await?;
+        let (mut found, mut unsure) = (Vec::with_capacity(kept.len()), Vec::new());
+        for (id, card) in kept {
             match card {
-                Judged::Found(card) => found.push(card),
+                Judged::Found(key) => found.push((key, id)),
                 Judged::Unsure(card) => unsure.push(*card),
             }
         }
@@ -235,13 +277,18 @@ impl ContactsSearch {
         if bytes.fold(0, i64::saturating_add) > self.limits.bytes {
             return Err(SearchLimit::Bytes.into());
         }
-        found.extend(self.open(&search, unsure).await?);
-        let sort = search.sort.clone();
-        Ok(blocking(move || sorted(found, &sort)).await?)
+        found.extend(self.open(&search, unsure, room).await?);
+        Ok(blocking(move || {
+            found.sort_unstable();
+            let ids = found.into_iter().map(|(_, id)| id);
+            ids.map(|id| ContactsRecordId::new("contacts_card", id))
+                .collect()
+        })
+        .await?)
     }
 
     /// Fiches des carnets que ce qui est en clair n'écarte pas.
-    async fn scan(&self, search: &Arc<CardSearch>) -> Result<Kept, SearchError> {
+    async fn scan(&self, search: &Arc<CardSearch>, room: Room<'_>) -> Result<Kept, SearchError> {
         let filter = &search.filter;
         let mut books = search.books.clone();
         let one = filter.required(&|condition| match condition {
@@ -266,9 +313,10 @@ impl ContactsSearch {
             uid,
             after: None,
             limit: Some(PAGE),
+            max_bytes: Some(PAGE_BYTES),
             person: Some(search.person()),
         };
-        let mut scanned = 0;
+        let (mut scanned, mut unsure) = (0, 0);
         loop {
             let page = self.store.card_scan(params.clone()).await;
             let page = page.map_err(ContactsError::from)?;
@@ -276,25 +324,39 @@ impl ContactsSearch {
             if scanned > self.limits.scanned {
                 return Err(SearchLimit::Scanned.into());
             }
-            let search = search.clone();
-            kept = blocking(move || {
-                for card in page.items {
+            let mut rest = page.items;
+            while !rest.is_empty() {
+                let next = rest.split_off(rest.len().min(JUDGED));
+                let cards = std::mem::replace(&mut rest, next);
+                let search = search.clone();
+                let judged = blocking(move || {
+                    let judged = cards.into_iter().map(|card| {
+                        let answer = search.filter.judge(&mut |one| one.judge(&card, None));
+                        let id = name(&card)?;
+                        let kept = match answer {
+                            Some(false) => None,
+                            Some(true) => Some(Judged::Found(sort_key(&card, &search.sort))),
+                            None => Some(Judged::Unsure(Box::new(card))),
+                        };
+                        Ok((id, kept))
+                    });
+                    judged.collect::<Result<Vec<_>, ContactsError>>()
+                });
+                let judged = judged.await??;
+                let held = judged.iter().filter_map(|(_, one)| one.as_ref());
+                take(room, held.map(Judged::bytes).sum())?;
+                for (id, one) in judged {
                     // Modifiée entre deux pages, une fiche revient : la dernière lue vaut
-                    let id = card.id.to_sql();
-                    match search.filter.judge(&mut |one| one.judge(&card, None)) {
-                        Some(false) => kept.remove(&id),
-                        Some(true) => {
-                            kept.insert(id, Judged::Found(Found::new(card, &search.sort)))
-                        }
-                        None => kept.insert(id, Judged::Unsure(Box::new(card))),
+                    unsure += usize::from(matches!(one, Some(Judged::Unsure(_))));
+                    let before = match one {
+                        Some(one) => kept.insert(id, one),
+                        None => kept.remove(&id),
                     };
+                    unsure -= usize::from(matches!(before, Some(Judged::Unsure(_))));
                 }
-                kept
-            })
-            .await?;
-            let unsure = kept.values().filter(|one| matches!(one, Judged::Unsure(_)));
-            if unsure.count() > self.limits.opened {
-                return Err(SearchLimit::Opened.into());
+                if unsure > self.limits.opened {
+                    return Err(SearchLimit::Opened.into());
+                }
             }
             params.after = page.next;
             if params.after.is_none() {
@@ -308,7 +370,8 @@ impl ContactsSearch {
         &self,
         search: &Arc<CardSearch>,
         mut rest: Vec<LightCard>,
-    ) -> Result<Vec<Found>, ContactsError> {
+        room: Room<'_>,
+    ) -> Result<Vec<Found>, SearchError> {
         let mut found = Vec::new();
         while !rest.is_empty() {
             let asked = rest.iter().take(TEXTS).map(|card| card.id.clone());
@@ -318,12 +381,13 @@ impl ContactsSearch {
                 max_bytes: Some(TEXT_BYTES),
                 person: Some(search.person()),
             };
-            let page = self.store.card_find(params).await?;
+            let page = self.store.card_find(params).await;
+            let page = page.map_err(ContactsError::from)?;
             let read = page.items.into_iter().filter(|one| one.too_long.is_none());
             let read: Vec<_> = read.collect();
             // Une fiche tient dans un appel : ne rien lire est une panne, pas une fin
             if read.is_empty() {
-                return Err(ContactsError::Interrupted);
+                return Err(ContactsError::Interrupted.into());
             }
             let next = rest.split_off(read.len().min(rest.len()));
             let mut opened = Vec::with_capacity(read.len());
@@ -335,7 +399,8 @@ impl ContactsSearch {
                 let text = self
                     .bodies
                     .open(&search.tenant, &card.id, &content, &key)
-                    .await?;
+                    .await
+                    .map_err(ContactsError::from)?;
                 opened.push(Opened { card, text });
             }
             self.counters
@@ -343,12 +408,18 @@ impl ContactsSearch {
                 .fetch_add(u64::try_from(opened.len()).unwrap_or(u64::MAX), Relaxed);
             let search = search.clone();
             let judged = blocking(move || judge(opened, &search));
-            let (cards, unreadable) = judged.await?;
+            let (cards, unreadable) = judged.await??;
             self.counters.unreadable.fetch_add(unreadable, Relaxed);
+            let bytes = cards.iter().map(|(key, _)| FOUND_BYTES + key.len() as u64);
+            take(room, bytes.sum())?;
             found.extend(cards);
         }
         Ok(found)
     }
+}
+
+fn take(room: Room<'_>, bytes: u64) -> Result<(), SearchError> {
+    room(bytes).then_some(()).ok_or(SearchError::NoRoom)
 }
 
 /// Travail hors de la boucle asynchrone.
@@ -360,64 +431,32 @@ pub(crate) async fn blocking<T: Send + 'static>(
 }
 
 /// Fiches trouvées, et combien ne se lisent pas.
-fn judge(opened: Vec<Opened>, search: &CardSearch) -> (Vec<Found>, u64) {
+fn judge(opened: Vec<Opened>, search: &CardSearch) -> Result<(Vec<Found>, u64), ContactsError> {
     let (mut found, mut unreadable) = (Vec::new(), 0);
     for Opened { card, text } in opened {
         match object(&text) {
             Some(object) => {
                 let judge = &mut |one: &CardCondition| one.judge(&card, Some(&object));
                 if search.filter.judge(judge) == Some(true) {
-                    found.push(Found::new(card, &search.sort));
+                    found.push((sort_key(&card, &search.sort), name(&card)?));
                 }
             }
             None => unreadable += 1,
         }
     }
-    (found, unreadable)
+    Ok((found, unreadable))
+}
+
+/// Identifiant d'une fiche, sans sa table : toujours un texte.
+fn name(card: &LightCard) -> Result<String, ContactsError> {
+    match &card.id.key {
+        RecordIdKey::String(name) => Ok(name.clone()),
+        _ => Err(ContactsError::Interrupted),
+    }
 }
 
 fn object(text: &[u8]) -> Option<Object> {
     let cards = parse_vcards(text, &Limits::default()).ok()?.value;
     let view = CardView::read(cards.first()?, &ReadOptions::default()).ok()?;
     Some(view.value.public_object())
-}
-
-/// Valeur comparée par un tri.
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
-enum Key {
-    Date(Option<ContactsDatetime>),
-    Name(Option<String>),
-}
-
-impl Found {
-    fn new(card: LightCard, sort: &[CardSort]) -> Self {
-        let name = |name: Option<String>| Key::Name(name.as_deref().map(fold));
-        let keys = sort.iter().map(|sort| match sort.by {
-            CardOrder::Created => Key::Date(card.created),
-            CardOrder::Updated => Key::Date(card.updated),
-            CardOrder::Given => name(card.given.clone()),
-            CardOrder::Surname => name(card.surname.clone()),
-        });
-        Self {
-            keys: keys.collect(),
-            id: card.id,
-        }
-    }
-}
-
-fn sorted(found: Vec<Found>, sort: &[CardSort]) -> Vec<ContactsRecordId> {
-    let mut rows: Vec<(String, Found)> = found
-        .into_iter()
-        .map(|found| (found.id.to_sql(), found))
-        .collect();
-    rows.sort_unstable_by(|(one_id, one), (other_id, other)| {
-        let keys = one.keys.iter().zip(&other.keys).zip(sort);
-        let mut orders = keys.map(|((one, other), sort)| match sort.descending {
-            true => other.cmp(one),
-            false => one.cmp(other),
-        });
-        let first = orders.find(|order| *order != Ordering::Equal);
-        first.unwrap_or_else(|| one_id.cmp(other_id))
-    });
-    rows.into_iter().map(|(_, found)| found.id).collect()
 }
