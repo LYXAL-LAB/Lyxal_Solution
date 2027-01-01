@@ -12,6 +12,7 @@ use surrealdb::types::RecordId;
 use crate::dav::{basic, DAV};
 use crate::jmap::{key, short, Client, Host, CORE, JSON, MAIL};
 use crate::submission::{issue_password, run, value};
+use crate::support::eventually;
 
 const CONTACTS: &str = "urn:ietf:params:jmap:contacts";
 /// Une image qui n'en a que la signature.
@@ -318,6 +319,6 @@ async fn mail_and_contacts_share_a_session() {
 
     assert!(host.metric("contacts.search.done") > 0);
     assert_eq!(host.metric("contacts.unreadable"), 0);
-    assert_eq!(host.memory(), 0);
+    eventually("mémoire rendue", || host.memory() == 0).await;
     host.stop().await;
 }
