@@ -19,18 +19,22 @@ use crate::models::{
     CopyResult, Deleted, DeliveriesPurged, DeliveryBeginParams, DeliveryCommitParams,
     DeliveryCommitResult, DeliveryReservation, Domain, DomainCreateParams, DomainList,
     DomainListParams, DomainRefParams, DomainUpdateParams, ExpungeParams, ExpungeResult,
-    FlagsSetParams, FlagsSetResult, Mailbox, MailboxCreateParams, MailboxDeleteParams,
+    FlagsSetParams, FlagsSetResult, JmapSieveActivateParams, JmapSieveActivated,
+    JmapSieveCreateParams, JmapSieveDeleteParams, JmapSieveListParams, JmapSieveRows,
+    JmapSieveUpdateParams, JmapSieveWritten, Mailbox, MailboxCreateParams, MailboxDeleteParams,
     MailboxDeleted, MailboxListParams, MailboxRefParams, MailboxScope, MailboxScopeParams,
     MailboxUpdateParams, MaintenanceParams, Message, MessageChanges, MessageChangesParams,
     MessageCreateParams, MessageListParams, MessagePage, MessageRefParams, MessageSizePage,
     MessageSortPage, MessageThreadPage, MoveResult, NetworkBlock, Quota, RecipientResolveParams,
-    ResolvedRecipient, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,
-    ThreadGetParams, Threads, TombstonesPurged, TransferParams,
+    ResolvedRecipient, SettingsGetParams, SettingsSetParams, SettingsView, StateChange,
+    StoredSettings, ThreadGetParams, Threads, TombstonesPurged, TransferParams, VacationGetParams,
+    VacationPrepareParams, VacationPrepared, VacationRead, VacationSetParams,
 };
 use crate::models::{
-    AccountResolution, AccountScope, AccountScopeParams, EmailGetParams, EmailQueryChanges,
-    EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, EmailRows, JmapChanges,
-    JmapChangesParams, JmapMailboxes, JmapStates, MailboxChanges, SearchAccountResolveParams,
+    AccountResolution, AccountScope, AccountScopeParams, ChangeStates, ChangeStatesParams,
+    EmailGetParams, EmailQueryChanges, EmailQueryChangesParams, EmailQueryPage, EmailQueryParams,
+    EmailRows, JmapChanges, JmapChangesParams, JmapMailboxes, JmapStates, MailboxChanges,
+    SearchAccountResolveParams,
 };
 use crate::models::{
     DkimKey, DkimKeyActivateParams, DkimKeyCreateParams, DkimKeyListParams, DkimKeyPage,
@@ -40,8 +44,8 @@ use crate::models::{
     QueuePrepareParams, QueuePrepared, QueuePurgeParams, QueuePurged, QueueReleaseParams,
     QueueReleased, QueueRenewParams, QueueRenewed, QueueStats, QueueStatsParams,
     ReturnRecordParams, ReturnRecorded, SenderCheck, SenderCheckParams, Submission,
-    SubmissionBeginParams, SubmissionCanceled, SubmissionCommitParams, SubmissionQueued,
-    SubmissionRefParams, SubmissionReleased, SubmissionReservation,
+    SubmissionBeginParams, SubmissionCancelParams, SubmissionCanceled, SubmissionCommitParams,
+    SubmissionQueued, SubmissionRefParams, SubmissionReleased, SubmissionReservation,
 };
 use crate::models::{
     DmarcRowsParams, DmarcTallyFlushParams, EmittedRows, ReportCloseParams, ReportClosed,
@@ -56,6 +60,12 @@ use crate::models::{
     JmapMailboxDestroyed, JmapMailboxUpdateParams, JmapMailboxUpdated, UploadBeginParams,
     UploadCommitParams, UploadOpenParams, UploadReleaseParams, UploadReleased, UploadReservation,
     UploadRows, UploadStored, UploadsPurged,
+};
+use crate::models::{
+    IdentityCreateParams, IdentityDeleteParams, IdentityListParams, IdentityRows,
+    IdentityUpdateParams, IdentityWritten, JmapRecipientsPage, JmapRecipientsParams,
+    JmapSubmissionDeleteParams, JmapSubmissionListParams, JmapSubmissionQuery, JmapSubmissions,
+    SendingDestroyed,
 };
 use crate::models::{KeyResealList, KeyResealListParams, KeyResealParams, KeyResealed};
 use crate::models::{
@@ -281,6 +291,11 @@ impl MailStore {
         self.call_fn("mail_sieve_prepare", params).await
     }
 
+    /// `fn::mail_vacation_prepare` : absence en cours d'un compte, avec ses adresses (remise).
+    pub async fn vacation_prepare(&self, params: VacationPrepareParams) -> Call<VacationPrepared> {
+        self.call_fn("mail_vacation_prepare", params).await
+    }
+
     /// `fn::mail_sieve_seen_claim` : identifiant déjà vu d'un compte, ou réservé pour la remise
     /// (lecture et écriture dans une transaction ; un conflit est à rejouer par l'appelant).
     pub async fn sieve_seen_claim(&self, params: SieveSeenClaimParams) -> Call<SieveSeenClaim> {
@@ -465,6 +480,11 @@ impl MailStore {
         self.call_fn("mail_account_scope", params).await
     }
 
+    /// `fn::mail_change_states` : états de comptes relus pour les notifications (session système).
+    pub async fn change_states(&self, params: ChangeStatesParams) -> Call<ChangeStates> {
+        self.call_fn("mail_change_states", params).await
+    }
+
     /// `fn::mail_jmap_states` : états JMAP courants d'un compte.
     pub async fn jmap_states(&self, params: AccountScopeParams) -> Call<JmapStates> {
         self.call_fn("mail_jmap_states", params).await
@@ -613,7 +633,10 @@ impl MailStore {
     }
 
     /// `fn::mail_submission_cancel` : destinataires en attente annulés.
-    pub async fn submission_cancel(&self, params: SubmissionRefParams) -> Call<SubmissionCanceled> {
+    pub async fn submission_cancel(
+        &self,
+        params: SubmissionCancelParams,
+    ) -> Call<SubmissionCanceled> {
         self.call_fn("mail_submission_cancel", params).await
     }
 
@@ -1000,5 +1023,106 @@ impl MailStore {
         params: JmapMailboxDestroyParams,
     ) -> Call<JmapMailboxDestroyed> {
         self.call_fn("mail_jmap_mailbox_destroy", params).await
+    }
+
+    /// `fn::mail_vacation_get` : réponse d'absence d'un compte.
+    pub async fn vacation_get(&self, params: VacationGetParams) -> Call<VacationRead> {
+        self.call_fn("mail_vacation_get", params).await
+    }
+
+    /// `fn::mail_vacation_set` : écrit la réponse d'absence entière d'un compte.
+    pub async fn vacation_set(&self, params: VacationSetParams) -> Call<StateChange> {
+        self.call_fn("mail_vacation_set", params).await
+    }
+
+    /// `fn::mail_jmap_sieve_list` : scripts d'un compte, sans leur texte.
+    pub async fn jmap_sieve_list(&self, params: JmapSieveListParams) -> Call<JmapSieveRows> {
+        self.call_fn("mail_jmap_sieve_list", params).await
+    }
+
+    /// `fn::mail_jmap_sieve_create` : crée un script inactif.
+    pub async fn jmap_sieve_create(&self, params: JmapSieveCreateParams) -> Call<JmapSieveWritten> {
+        self.call_fn("mail_jmap_sieve_create", params).await
+    }
+
+    /// `fn::mail_jmap_sieve_update` : change le nom ou le texte d'un script.
+    pub async fn jmap_sieve_update(&self, params: JmapSieveUpdateParams) -> Call<JmapSieveWritten> {
+        self.call_fn("mail_jmap_sieve_update", params).await
+    }
+
+    /// `fn::mail_jmap_sieve_delete` : supprime un script inactif.
+    pub async fn jmap_sieve_delete(&self, params: JmapSieveDeleteParams) -> Call<StateChange> {
+        self.call_fn("mail_jmap_sieve_delete", params).await
+    }
+
+    /// `fn::mail_jmap_sieve_activate` : arrête le script actif, puis en active un.
+    pub async fn jmap_sieve_activate(
+        &self,
+        params: JmapSieveActivateParams,
+    ) -> Call<JmapSieveActivated> {
+        self.call_fn("mail_jmap_sieve_activate", params).await
+    }
+
+    /// `fn::mail_identity_list` : identités d'envoi d'un compte.
+    pub async fn identity_list(&self, params: IdentityListParams) -> Call<IdentityRows> {
+        self.call_fn("mail_identity_list", params).await
+    }
+
+    /// `fn::mail_identity_changes` : identités changées depuis un état.
+    pub async fn identity_changes(&self, params: JmapChangesParams) -> Call<JmapChanges> {
+        self.call_fn("mail_identity_changes", params).await
+    }
+
+    /// `fn::mail_identity_create` : crée une identité.
+    pub async fn identity_create(&self, params: IdentityCreateParams) -> Call<IdentityWritten> {
+        self.call_fn("mail_identity_create", params).await
+    }
+
+    /// `fn::mail_identity_update` : modifie une identité.
+    pub async fn identity_update(&self, params: IdentityUpdateParams) -> Call<IdentityWritten> {
+        self.call_fn("mail_identity_update", params).await
+    }
+
+    /// `fn::mail_identity_delete` : détruit une identité.
+    pub async fn identity_delete(&self, params: IdentityDeleteParams) -> Call<SendingDestroyed> {
+        self.call_fn("mail_identity_delete", params).await
+    }
+
+    /// `fn::mail_jmap_submission_list` : envois JMAP d'un compte, sans leurs destinataires.
+    pub async fn jmap_submissions(
+        &self,
+        params: JmapSubmissionListParams,
+    ) -> Call<JmapSubmissions> {
+        self.call_fn("mail_jmap_submission_list", params).await
+    }
+
+    /// `fn::mail_jmap_submission_recipients` : destinataires d'envois JMAP.
+    pub async fn jmap_submission_recipients(
+        &self,
+        params: JmapRecipientsParams,
+    ) -> Call<JmapRecipientsPage> {
+        self.call_fn("mail_jmap_submission_recipients", params)
+            .await
+    }
+
+    /// `fn::mail_jmap_submission_changes` : envois changés depuis un état.
+    pub async fn jmap_submission_changes(&self, params: JmapChangesParams) -> Call<JmapChanges> {
+        self.call_fn("mail_jmap_submission_changes", params).await
+    }
+
+    /// `fn::mail_jmap_submission_query` : critères et clés de tri des envois d'un compte.
+    pub async fn jmap_submission_query(
+        &self,
+        params: AccountScopeParams,
+    ) -> Call<JmapSubmissionQuery> {
+        self.call_fn("mail_jmap_submission_query", params).await
+    }
+
+    /// `fn::mail_jmap_submission_delete` : retire un envoi de l'historique.
+    pub async fn jmap_submission_delete(
+        &self,
+        params: JmapSubmissionDeleteParams,
+    ) -> Call<SendingDestroyed> {
+        self.call_fn("mail_jmap_submission_delete", params).await
     }
 }

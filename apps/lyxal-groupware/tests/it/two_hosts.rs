@@ -535,6 +535,8 @@ pub(crate) async fn remote(namespace: &str, database: &str) -> Database {
         password: Some(SecretPassword::new(password).expect("mot de passe")),
         connect_timeout_seconds: 15,
         connections: std::num::NonZeroUsize::new(3).expect("connexions"),
+        person_connections: lyxal_host::config::default_person_connections(),
+        person_sessions: lyxal_host::config::default_person_sessions(),
     })
     .await
     .expect("connexions ws://")

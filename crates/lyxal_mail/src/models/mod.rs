@@ -18,6 +18,7 @@ mod queue;
 mod reception;
 mod report;
 mod search;
+mod sending;
 mod settings;
 mod sieve;
 mod spam;
@@ -27,6 +28,7 @@ mod subscription;
 mod sync;
 mod types;
 mod upload;
+mod vacation;
 mod write;
 
 pub use account::{
@@ -108,10 +110,19 @@ pub use search::{
     SearchKeySetParams, SearchLeaf, SearchPending, SearchPendingParams, SearchReindexParams,
     SearchReindexResult, SearchSkipped, SearchTextResolveParams, SearchTexts,
 };
+pub use sending::{
+    IdentityAddress, IdentityCreateParams, IdentityDeleteParams, IdentityListParams, IdentityRow,
+    IdentityRows, IdentityUpdateParams, IdentityWritten, JmapRecipient, JmapRecipients,
+    JmapRecipientsPage, JmapRecipientsParams, JmapSubmission, JmapSubmissionDeleteParams,
+    JmapSubmissionKeys, JmapSubmissionListParams, JmapSubmissionQuery, JmapSubmissions,
+    SendingDestroyed, SubmissionUndo,
+};
 pub use settings::{
     EffectiveSettings, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,
 };
 pub use sieve::{
+    JmapSieveActivateParams, JmapSieveActivated, JmapSieveCreateParams, JmapSieveDeleteParams,
+    JmapSieveListParams, JmapSieveRow, JmapSieveRows, JmapSieveUpdateParams, JmapSieveWritten,
     SieveActivateParams, SieveActivated, SieveBrokenMarked, SieveBrokenParams, SieveMailbox,
     SievePrepareParams, SievePrepared, SieveRedirect, SieveRedirectListParams, SieveRedirectPage,
     SieveRenameParams, SieveRenamed, SieveScript, SieveScriptDeleted, SieveScriptGetParams,
@@ -141,25 +152,30 @@ pub use sts::{
 };
 pub use submission::{
     AttemptResult, AttemptStage, DsnNotify, DsnRequest, DsnReturn, DsnSettings, ForwardReception,
-    QueuedRecipient, RecipientState, SenderCheck, SenderCheckParams, Submission,
-    SubmissionBeginParams, SubmissionCanceled, SubmissionCommitParams, SubmissionOrigin,
-    SubmissionQueued, SubmissionRecipient, SubmissionRefParams, SubmissionReleased,
-    SubmissionReservation, SubmissionState, TlsInfo,
+    JmapDeposit, QueuedRecipient, RecipientState, SenderCheck, SenderCheckParams, Submission,
+    SubmissionBeginParams, SubmissionCancelParams, SubmissionCanceled, SubmissionCommitParams,
+    SubmissionHold, SubmissionOrigin, SubmissionQueued, SubmissionRecipient, SubmissionRefParams,
+    SubmissionReleased, SubmissionReservation, SubmissionState, TlsInfo,
 };
 pub use subscription::{
     Subscription, SubscriptionListParams, SubscriptionPage, SubscriptionSetParams,
     SubscriptionState,
 };
 pub use sync::{
-    AccountScope, AccountScopeParams, EmailGetParams, EmailPart, EmailQueryChanges,
-    EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, EmailRow, EmailRows, EmailSortKeys,
-    FoundEmail, JmapChanges, JmapChangesParams, JmapMailbox, JmapMailboxes, JmapStates,
-    MailboxChanges, RankedEmail, SyncPoint,
+    AccountChange, AccountChangeRow, AccountScope, AccountScopeParams, ChangeStates,
+    ChangeStatesParams, EmailGetParams, EmailPart, EmailQueryChanges, EmailQueryChangesParams,
+    EmailQueryPage, EmailQueryParams, EmailRow, EmailRows, EmailSortKeys, FoundEmail, JmapChanges,
+    JmapChangesParams, JmapMailbox, JmapMailboxes, JmapStates, MailStates, MailboxChanges,
+    ObjectChange, ObjectChangeRow, RankedEmail, SieveBounds, SyncPoint,
 };
 pub use types::{MailBytes, MailDatetime, MailRecordId, MailValue};
 pub use upload::{
     UploadBeginParams, UploadCommitParams, UploadOpenParams, UploadReleaseParams, UploadReleased,
     UploadReservation, UploadRow, UploadRows, UploadStored, UploadsPurged,
+};
+pub use vacation::{
+    StateChange, Vacation, VacationGetParams, VacationPrepareParams, VacationPrepared,
+    VacationRead, VacationReply, VacationSetParams,
 };
 pub use write::{
     EmailCreateParams, EmailCreatedRow, EmailDestroyParams, EmailDestroyed, EmailUpdateParams,

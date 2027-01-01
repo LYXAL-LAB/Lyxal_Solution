@@ -12,6 +12,7 @@ mod dav;
 #[allow(dead_code)]
 #[path = "../../../../crates/lyxal_dav/tests/support/memory_store.rs"]
 mod dav_store;
+mod feeds;
 mod http_port;
 mod imap;
 mod imaptest;
@@ -20,7 +21,11 @@ mod imip_received;
 mod imip_software;
 mod imports;
 mod jmap;
+mod jmap_push;
+mod jmap_push_load;
 mod jmap_search;
+mod jmap_sieve;
+mod jmap_submission;
 mod jmap_write;
 mod limits;
 mod listeners;
@@ -28,6 +33,7 @@ mod mail_service;
 mod managesieve;
 mod mta_sts;
 mod outbound;
+mod person_sessions;
 mod pop3;
 mod pop3test;
 mod proposals;

@@ -281,9 +281,10 @@ dire n'est donc jamais réécrite, même si le client l'ignore.
 | :--- | :--- |
 | `X-…`, `VALARM` inhabituels, sous-composants inconnus | propriété `iCalendar` (`properties`, `components`, format jCal), rendue **seulement si demandée** (brouillon -36 §5.7) |
 | paramètres inconnus d'une ligne convertie | `iCalendar.convertedProperties` |
-| `VTIMEZONE` de nom non IANA (Outlook) | zone résolue par `ZoneResolver` ; bloc d'origine gardé dans le texte |
-| `RDATE` de type `PERIOD`, plusieurs `RRULE` | occurrences rendues dans `recurrenceOverrides` ; bornées ; `RRULE` multiples : lecture seule (à vérifier sur corpus) |
-| `RANGE=THISANDFUTURE` | développé à la lecture ; modification refusée proprement en V1 |
+| `VTIMEZONE` de nom non IANA (Outlook) | zone résolue par `ZoneResolver` ; bloc d'origine gardé dans le texte ; sans nom IANA trouvé : dates en `Etc/UTC`, figées si l'événement se répète (§15.3) |
+| `RDATE` de type `PERIOD` | occurrence rendue dans `recurrenceOverrides`, avec sa durée |
+| plusieurs `RRULE`, `EXRULE` | première règle dans `recurrenceRule`, les autres dans `iCalendar.properties` ; dates figées, le reste modifiable (§15.3) |
+| `RANGE=THISANDFUTURE` | exception rendue pour sa seule date ; dates figées, le reste modifiable (§15.3) |
 | `VTODO`, `VJOURNAL` | absents de `CalendarEvent`, comptés nulle part ; toujours servis par CalDAV |
 | texte illisible | l'événement est rendu avec ses seules dates connues de la base, en lecture seule |
 
@@ -444,6 +445,7 @@ queryChanges, set, copy`, `ParticipantIdentity/get, changes, set`, `CalendarEven
 | réponse à une invitation | REPLY par le même chemin ; Stalwart a corrigé un oubli ici (CHANGELOG l. 74) : cas d'essai |
 | supprimer un agenda | aucun message aux invités, comme le brouillon l'exige ; refus `calendarHasEvent` si non vide sans `onDestroyRemoveEvents` |
 | `privacy: "secret"` | invisible aux autres : aujourd'hui toute classe autre que `PUBLIC`, `CONFIDENTIAL` comprise, donne « Occupé » (`cal/src/privacy.rs:73`) ; faire de même en JMAP serait un écart : à trancher au 20h |
+| événement masqué (`Occupé`) | même règle que `privacy::show_free` (CalDAV, adresses `.ics`) : une date que le propriétaire a refusée est rendue `freeBusyStatus: "free"`, puisque sa réponse n'est plus montrée |
 | niveau `freebusy` | agenda absent de JMAP en V1 ; `getAvailability` au 20j |
 | `hideAttendees` | refusé en écriture en V1 (`invalidProperties`) ; le filtrage touche les requêtes, les avis et les invitations |
 | alertes `email` | le serveur DOIT écrire à la personne : allumer les rappels de l'agenda lors de l'écriture JMAP d'une telle alerte, ou la refuser (§10, D11) |
@@ -568,7 +570,7 @@ Référence du dépôt : enregistrer 68 ms, lire 19 ms, mois de 280 objets 0,27 
 
 | Mesure | Objectif |
 | :--- | :--- |
-| Adresse `.ics`, rien de changé (`304`) | ≤ 10 ms p95 |
+| Adresse `.ics`, rien de changé (`304`) | ≤ 10 ms p95 — **non prouvé** (16 à 24 ms relevées sans optimisation, machine chargée), à remesurer au 20j en version optimisée |
 | Adresse `.ics`, 500 objets dans la fenêtre | ≤ 800 ms p95 |
 | Import de 1 000 événements | ≤ 20 s |
 | Import de 10 000 fiches | ≤ 3 min, mémoire ≤ 100 Mio |
@@ -915,8 +917,627 @@ n'est gardé que le nom des fuseaux, compté aussi.
 | Nom de l'agenda rendu au niveau `details` seulement, « Occupé » sinon | un nom d'agenda peut en dire long |
 | Niveau `busy`, série : si elle occupe, ses exceptions annulées ou libres restent, marquées comme telles ; sinon seules les exceptions qui occupent restent | sans elles, la date annulée réapparaîtrait à son heure d'origine |
 | Niveau `busy` : une invitation refusée par le propriétaire n'occupe pas | même règle que ses disponibilités (`lyxal_dav`) |
+| Une date refusée d'une série qui occupe est écrite `TRANSP:TRANSPARENT`, aux deux niveaux | la réponse de la personne n'est pas montrée : sans cela, la date paraîtrait occupée |
+| État de l'organisation lu par `fn::auth_organization_get`, dont les entrées passent par `fn::validation_fields_execute` | contrat public (§5.1) ; appelée à chaque page |
 | Réponse écrite entière en mémoire avant le premier octet | une panne rend `503` : un fichier coupé effacerait des événements chez l'abonné |
 | Adresse d'un nœud à l'autre : débits comptés par nœud, en mémoire | §5.1 ; aucune écriture en base par lecture |
 | `HEAD` sans `Content-Length` | la longueur demanderait d'écrire tout le fichier |
-| Dix adresses : simple compte ; deux créations simultanées peuvent dépasser d'une | aucun effet sur la sécurité |
+| Dix adresses, 200 partages, agendas d'une personne : comptés après avoir pris le tour (`calendar_turn`) | des créations simultanées écrivent la même ligne : une seule est validée, les autres sont rejouées et recomptent |
 | Aucune route HTTP pour lister et révoquer : fonctions SurrealQL sous la session de la personne | le plan n'en prévoit pas ; l'interface les appelle comme les autres fonctions |
+
+## 14. Sous-lot 20e : JSContact ↔ vCard, validé par le CTO le 2026-12-30 (délégation)
+
+Précise le §4 pour les contacts, et pose les règles communes que le 20f
+reprend. Normes : RFC 9553 (JSContact 1.0), 9554 (ajouts à vCard), 9555 (conversion). Tout est dans `lyxal_dav` :
+Rust pur, sans base, sans réseau, sans horloge. Aucun appelant avant le 20g ; `lyxal_contacts` ne change pas.
+
+### 14.1 Déroulement
+
+```text
+Lecture    texte rangé ─► parse_vcards ─► CardView : objet JSContact complet
+                                           + pour chaque élément, la ligne d'où il vient
+Écriture   objet complet, où l'appelant a posé le patch du client = objet voulu
+           ─► comparaison avec l'objet lu, élément par élément
+           ─► éditions des seules lignes touchées ─► texte nouveau
+           ─► relecture : même objet que celui voulu ? sinon refus, rien n'est rendu
+Création   objet voulu ─► carte 4.0 neuve ─► même relecture
+```
+
+* **La relecture est la garantie** : une écriture réussit seulement si le texte produit redit exactement l'objet
+  voulu. Une valeur que le texte ne sait pas porter est donc refusée avec le nom de sa propriété, jamais perdue en
+  silence. Coût : une lecture de plus par écriture.
+* Le patch du client s'applique à l'objet **complet**, même si le client n'a reçu qu'une vue réduite : ce qu'il n'a
+  pas vu ne peut pas être effacé par mégarde.
+* **La relecture compare à l'objet lu, pas à un idéal** : une bizarrerie déjà présente (valeur illisible, `JSPROP`
+  cassé, doublon) se relit comme avant et ne bloque pas l'écriture d'une autre propriété.
+* **Traduction orpheline** : quand la modification retire ou remplace ce qu'une traduction déjà présente
+  traduisait, cette traduction part avec lui (décision du 2026-12-30). Écrite par le client sans son objet, elle est
+  refusée.
+* Rien de changé : aucune édition, texte identique à l'octet.
+
+### 14.2 Interface Rust
+
+```rust
+// lyxal_dav::json : commun aux deux formats
+pub struct JsonLimits { /* §14.6 */ }
+pub trait Blobs {                      // photos et pièces jointes ; NoBlobs garde des adresses data:
+    fn id(&self, content: &[u8], media_type: Option<&str>) -> Option<String>;
+    fn content(&self, id: &str) -> Option<Blob>;
+}
+pub enum ConvertError {                // Debug et Display sans nom de propriété ni valeur
+    Format(DavFormatError),
+    TooLarge { limit: JsonLimit },
+    Invalid(Rejected),                 // type, valeur ou identifiant contraire à la norme
+    Unwritable(Rejected),              // juste, mais que le texte ne sait pas porter
+    UnknownBlob(Rejected),
+}
+impl Rejected { pub fn property(&self) -> &str }   // nom de premier niveau, pour invalidProperties de JMAP
+
+// lyxal_dav::jscontact
+pub struct ReadOptions<'a> { pub fallback_uid: Option<&'a str>, pub blobs: &'a dyn Blobs, pub limits: &'a JsonLimits }
+impl CardView {
+    pub fn read(card: &Vcard, options: &ReadOptions) -> Result<Parsed<Self>, ConvertError>;
+    pub fn object(&self) -> &Map<String, Value>;                          // complet
+    pub fn public_object(&self) -> Map<String, Value>;                    // sans vCardProps, vCardParams, vCardName
+    pub fn edits(&self, wanted: &Map<String, Value>) -> Result<Vec<Edit>, ConvertError>;
+}
+pub fn write_card(wanted: &Map<String, Value>, options: &WriteOptions) -> Result<String, ConvertError>;
+pub fn apply_patch(object: &mut Map<String, Value>, patch: &Map<String, Value>) -> Result<(), ConvertError>;
+```
+
+* `apply_patch` suit le `PatchObject` des deux normes : tout ou rien, deux chemins dont l'un contient l'autre
+  refusés, parents exigés, pas d'ajout dans un tableau.
+* Une carte 2.1 passe d'abord par `Vcard::render` en 4.0, comme aujourd'hui (§4.1) : sa première modification réécrit
+  tout le texte. C'est la seule exception à l'édition ciblée.
+* Une carte 3.0 reste en 3.0 : les lignes neuves passent par les équivalences de `vcard::convert` (`RELATED` ↔
+  `X-ABRELATEDNAMES`, `ANNIVERSARY` ↔ `X-ABDATE`…), réutilisées et non recopiées. Une carte créée en JSON est en 4.0.
+
+### 14.3 Correspondances
+
+| JSContact | vCard |
+| :--- | :--- |
+| `uid`, `kind`, `created`, `updated`, `prodId`, `language` | `UID`, `KIND`, `CREATED`, `REV`, `PRODID`, `LANGUAGE` |
+| `name` : `full`, `components`, `isOrdered`, `defaultSeparator`, `sortAs`, `phonetic*` | `FN`, `N` (sept places de la RFC 9554), paramètres `JSCOMPS`, `SORT-AS`, `PHONETIC`, `SCRIPT` |
+| `nicknames`, `organizations`, `titles` | `NICKNAME`, `ORG`, `TITLE` et `ROLE` |
+| `speakToAs` | `GRAMGENDER`, `PRONOUNS` |
+| `emails`, `phones`, `onlineServices` | `EMAIL`, `TEL`, `SOCIALPROFILE` et `IMPP` |
+| `preferredLanguages` | `LANG` |
+| `calendars`, `schedulingAddresses` | `CALURI` et `FBURL`, `CALADRURI` |
+| `addresses` (composants, `full`, `coordinates`, `timeZone`, `countryCode`) | `ADR` (18 places), `LABEL`, `GEO`, `TZ`, `CC` ; `GEO` et `TZ` rattachés par le groupe |
+| `cryptoKeys`, `directories`, `links`, `media` | `KEY`, `SOURCE` et `ORG-DIRECTORY`, `URL` et `CONTACT-URI`, `PHOTO`, `LOGO` et `SOUND` |
+| `anniversaries`, `personalInfo` | `BDAY`, `DEATHDATE`, `ANNIVERSARY` et leurs lieux ; `EXPERTISE`, `HOBBY`, `INTEREST` |
+| `notes`, `keywords`, `members`, `relatedTo` | `NOTE`, `CATEGORIES`, `MEMBER`, `RELATED` |
+| `localizations` | la même propriété, avec `ALTID` et `LANGUAGE` |
+| `label`, `contexts`, `pref` | `X-ABLABEL` du même groupe, `TYPE`, `PREF` |
+
+`FN` sans `full` : calculé des composants et marqué `DERIVED=TRUE` ; recalculé quand les composants changent, tant que
+cette marque est là. Un `FN` écrit par une personne n'est jamais recalculé.
+
+### 14.4 Ce qui se perd, et comment c'est gardé
+
+**vCard → JSContact.** Le texte garde tout ; il s'agit de ce que le JSON ne dit pas en clair.
+
+| Élément | Dans le JSON |
+| :--- | :--- |
+| Propriété sans équivalent (`X-…`, `XML`, `GENDER`, `CLIENTPIDMAP`, `FN` en trop), valeur illisible | `vCardProps`, forme jCard |
+| Heure seule, date d'un seul mois ou d'un seul jour, fuseau en décalage avec minutes, lieu en adresse autre que `geo:` | `vCardProps` ; jamais une date devinée |
+| Paramètre sans équivalent (`ALTID`, `PID`, `TYPE` inconnu, `PREF` d'une catégorie), nom de groupe utile | `vCardParams` de l'élément |
+| `IMPP` lu comme service en ligne | `vCardName: "impp"` |
+| `VERSION`, ordre des lignes, casse, replis, encodage | non dit, le texte seul le sait |
+| Paramètre ou groupe contraire à la norme, `PROP-ID` invalide, paramètres d'un `FN` | non dit ; gardé tant que sa ligne n'est pas réécrite |
+| Seconde ligne de même langue, traduction identique à l'original | `vCardProps` |
+| Étiquette d'Apple `_$!<Mobile>!$_` | `label: "Mobile"` ; la ligne garde sa forme |
+
+**JSContact → vCard.**
+
+| Élément | Dans le texte |
+| :--- | :--- |
+| Propriété inconnue ou d'un éditeur, sur la carte ou sur un élément | `JSPROP;JSPTR="…"`, JSON compact |
+| Clé d'un élément | `PROP-ID` |
+| Traduction (`localizations`) que `LANGUAGE` ne sait pas dire | `JSPROP` pour ce patch entier |
+| Propriété inconnue **dans un tableau** (composant d'un nom, unité d'une organisation) | **refusée** : la RFC 9555 interdit à `JSPTR` d'entrer dans un tableau |
+| Ordre des clés, valeur par défaut écrite, objet vide au lieu d'absent, `@type` facultatif | non gardé, sans effet sur le sens : l'égalité de la relecture en fait abstraction |
+| Ligne ajoutée à `vCardProps` alors que son nom a un équivalent JSON (`TEL`…) | **refusée** : une seule façon de dire une chose |
+
+**Hors de notre portée** : un téléphone qui renvoie une carte par CardDAV peut effacer `PROP-ID`, `JSPROP` ou une
+ligne inconnue de lui. Lyxal garde ce qu'il renvoie ; l'effet est une clé qui change, ou une propriété JSON perdue.
+
+### 14.5 Clés des éléments
+
+1. `PROP-ID` s'il est un identifiant valide et unique dans la carte pour cette propriété ;
+2. sinon 16 caractères tirés de `lyxal_crypto::blake3` sur le nom et la valeur, avec un rang en cas d'égalité ;
+3. **une propriété qui ne vient qu'une fois** prend une clé tirée de son seul nom : elle ne change pas quand un
+   téléphone corrige la valeur. Ce sont `BDAY`, `DEATHDATE` et `ANNIVERSARY`.
+
+La clé est écrite en `PROP-ID` dès que l'élément est créé ou modifié en JSON, et reste ensuite. Tant qu'elle ne l'est
+pas, corriger un numéro sur un téléphone change sa clé : un client JMAP y voit un élément retiré et un autre ajouté.
+Jamais un simple rang : après une insertion, un patch viserait le mauvais numéro. `lyxal_dav` prend pour cela une
+dépendance vers `lyxal_crypto` (couche inférieure, licence permissive, primitive existante) et vers `serde_json`.
+
+`UID` absent du texte : `fallback_uid` donné par l'appelant ; sinon une valeur stable tirée du texte. Il est écrit à
+la première modification.
+
+### 14.6 Bornes
+
+| Borne | Valeur | Effet |
+| :--- | :--- | :--- |
+| Texte lu ou produit | `Limits` : 1 Mio, 5 000 propriétés, 200 000 valeurs | `TooLarge` |
+| Imbrication du JSON reçu | 32 niveaux, contrôlée **avant** toute fonction récursive | `TooLarge` |
+| Nœuds du JSON reçu ou rendu | 200 000 | `TooLarge` |
+| Texte et clés du JSON reçu ; rendu | 1 Mio ; 8 Mio | `TooLarge` |
+| Chemins d'un patch ; longueur d'un chemin | 5 000 ; 1 Kio | `TooLarge`, `Invalid` |
+| Lignes `JSPROP` | 1 000 par carte ; toutes les autres erreurs de `JSPROP` : ensemble non appliqué, diagnostic | lecture jamais bloquée |
+| Contenus remis par `Blobs` | comptés dans le texte produit | `TooLarge` |
+
+Comparaison par table de clés, jamais tableau contre tableau : travail proportionnel à la taille.
+
+### 14.7 Possibilités SurrealDB évaluées pour le 20e et le 20f
+
+Ces deux sous-lots n'ajoutent ni table, ni champ, ni requête : rien n'a donc été mesuré sur SurrealDB. Les questions
+de rangement et de recherche sont celles du 20g et du 20h.
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Ranger le JSON (objet imbriqué, `FLEXIBLE`) à côté du texte | non retenu : deux vérités à tenir ensemble, et le texte est chiffré au repos, un JSON en base ne le serait pas |
+| Champ `COMPUTED` ou fonction SurrealQL qui convertit | non retenu : la base ne voit que des octets chiffrés ; analyse d'un format, donc Rust (§10 des standards) |
+| `UPDATE … PATCH` de SurrealDB | non retenu : c'est JSON Patch (RFC 6902), pas le `PatchObject` ; et l'écriture vise des lignes de texte |
+| Plein texte, similarité, index | non retenus ici : la projection actuelle sert déjà la recherche |
+| Relations, références | sans objet : `relatedTo` et `members` nomment des UID qui peuvent ne pas exister |
+| `CHANGEFEED`, `LIVE SELECT`, séquences, vues, événements, permissions, transactions | sans objet : aucune donnée écrite |
+
+### 14.8 Essais demandés
+
+| Essai | Preuve |
+| :--- | :--- |
+| Corpus (`tests/fixtures`, corpus de fuzz des cartes, CalDAVTester s'il est présent) | texte → JSON → édition vide : **même texte à l'octet** ; texte → JSON → carte neuve → JSON : même objet ; tout écart est un échec, pas une exception à noter |
+| Modèle aléatoire, texte | mêmes deux propriétés sur des cartes 2.1, 3.0 et 4.0 tirées au sort |
+| Modèle aléatoire, JSON | objets JSContact valides tirés au sort : JSON → texte → JSON égal ; patch au sort : seules les lignes des éléments visés changent |
+| Exemples de la RFC 9555, un par un | valeurs de la norme, dans les deux sens ; écarts voulus listés |
+| **Changer le seul nom** | sur tout le corpus et le modèle aléatoire, réussit toujours, quelles que soient les bizarreries du reste de la carte |
+| Refus | chaque borne, chaque cas « refusée » du §14.4, patchs invalides : rien d'appliqué |
+| Comparaison avec Stalwart `jscontact` | comportements relus ; écarts expliqués dans `SOURCES.md` |
+| Fuzz `jscontact_read` (texte) et `jscontact_write` (JSON et patch sur un texte) | aucun arrêt, relecture tenue, `-timeout=5` ; graines du corpus |
+| `panic` | mêmes interdictions Clippy que le reste du crate ; fuzz avec contrôles d'arithmétique |
+| Mesures | carte ordinaire ≤ 100 µs ; pire carte de 1 Mio ≤ 250 ms, en version optimisée ; « non prouvé » si la machine ne permet pas de le dire |
+
+### 14.9 Porter ou écrire
+
+**Écrire**, comme au §4.3. Stalwart (`calcard/src/jscontact`) reconstruit la carte entière à chaque écriture, donne
+à chaque élément son rang pour clé, et ne relit pas ce qu'il produit : trois choix contraires aux nôtres. Ses tableaux de
+correspondance servent de contrôle. Taille estimée : 700 lignes communes et 1 900 pour les contacts, hors essais.
+
+### 14.10 Décisions validées par le CTO le 2026-12-30 (délégation)
+
+| Décision | Raison |
+| :--- | :--- |
+| Relecture obligatoire de tout texte produit, refus si l'objet diffère | aucune perte silencieuse, même par une erreur de notre code |
+| Clé tirée du seul nom pour une propriété unique ; `PROP-ID` écrit seulement sur un élément créé ou modifié | clés stables sans réécrire les cartes à la lecture |
+| Dépendance de `lyxal_dav` vers `lyxal_crypto` et `serde_json` | §4.2 déjà validé pour BLAKE3 ; aucune primitive nouvelle ; compilation du crate et de son fuzz plus longue |
+| Propriété inconnue dans un tableau refusée | la norme n'offre aucune place |
+| `vCardProps` rendu par `object()`, absent de `public_object()` ; le 20g choisira ce que voit le client | une conversion ne décide pas d'une politique de JMAP |
+| Étiquettes d'Apple rendues sans leur habillage | un écran montre « Mobile », pas `_$!<Mobile>!$_` |
+
+## 15. Sous-lot 20f : JSCalendar 2.0 ↔ iCalendar, validé par le CTO le 2026-12-30 (délégation)
+
+Même déroulement, même relecture, mêmes erreurs, mêmes `Blobs` qu'au §14.
+Normes : `draft-ietf-calext-jscalendarbis-25` et `draft-ietf-calext-jscalendar-icalendar-33`, figées. Ce sont des
+brouillons : un écart de la version publiée sera un changement de ce module, pas des données, puisque le texte
+iCalendar reste seul rangé.
+
+### 15.1 Interface Rust
+
+```rust
+// lyxal_dav::jscalendar
+pub struct EventView;                  // un UID : la série et ses exceptions
+impl EventView {
+    pub fn read(calendar: &Calendar, zones: &ZoneResolver, budget: &mut Budget, options: &ReadOptions)
+        -> Result<Parsed<Self>, ConvertError>;
+    pub fn objects(&self) -> &[EventObject];          // un seul, sauf exceptions reçues sans leur série
+    pub fn edits(&self, object: usize, wanted: &Map<String, Value>, budget: &mut Budget)
+        -> Result<Vec<Edit>, ConvertError>;
+}
+impl EventObject {
+    pub fn object(&self) -> &Map<String, Value>;      // complet, propriété iCalendar comprise
+    pub fn public_object(&self) -> Map<String, Value>;
+    pub fn fixed_dates(&self) -> Option<FixedDates>;  // ExtraRules, ThisAndFuture, UnknownZone (§15.3)
+}
+pub fn write_event(wanted: &Map<String, Value>, options: &WriteOptions, budget: &mut Budget)
+    -> Result<String, ConvertError>;
+```
+
+* `Event` seulement : ni `Group` rendu (JMAP rend des événements), ni `Task` (type seulement réservé par la version 2.0).
+  `prodId` et `method` du `VCALENDAR` sont lus sur l'événement.
+* Une valeur de `version` autre que `"2.0"` est refusée : la 1.0 n'est pas compatible.
+* **Pas d'horloge ni de règle d'invitation** : `updated`, `sequence`, `utcStart`, `utcEnd` et la portée d'une écriture
+  par un invité sont l'affaire du 20i, qui les pose dans l'objet voulu avant d'appeler `edits`.
+* Les dates d'une série restent calculées par `recur` sur le **texte**, jamais sur le JSON.
+
+### 15.2 Correspondances
+
+| JSCalendar | iCalendar |
+| :--- | :--- |
+| `uid`, `sequence`, `created`, `updated`, `title` et `locale` | `UID`, `SEQUENCE`, `CREATED`, `DTSTAMP` et `LAST-MODIFIED`, `SUMMARY` et `LANGUAGE` |
+| `start`, `timeZone`, `duration`, `endTimeZone`, `showWithoutTime` | `DTSTART`, `TZID`, `DURATION` ou `DTEND`, `VALUE=DATE` ou `SHOW-WITHOUT-TIME` |
+| `description`, `descriptionContentType` | `DESCRIPTION`, `STYLED-DESCRIPTION` |
+| `recurrenceRule` | `RRULE` (une seule) |
+| `recurrenceOverrides` | `EXDATE`, `RDATE`, `VEVENT` à `RECURRENCE-ID` |
+| `recurrenceId`, `recurrenceIdTimeZone` | `RECURRENCE-ID` d'une exception reçue sans sa série |
+| `status`, `freeBusyStatus`, `priority`, `privacy`, `color`, `keywords`, `categories` | `STATUS`, `TRANSP`, `PRIORITY`, `CLASS`, `COLOR`, `CATEGORIES`, `CONCEPT` |
+| `locations`, `mainLocationId`, `virtualLocations` | `LOCATION`, `GEO`, `VLOCATION`, `CONFERENCE` |
+| `links` | `ATTACH`, `IMAGE`, `URL`, `LINK`, choisis dans l'ordre du brouillon (§3.4) |
+| `organizerCalendarAddress`, `sentBy`, `participants` | `ORGANIZER`, `SENT-BY`, `ATTENDEE`, composant `PARTICIPANT`, un seul participant par adresse |
+| `alerts` | `VALARM` `DISPLAY` ou `EMAIL`, `TRIGGER`, `ACKNOWLEDGED`, `RELATED-TO` |
+| `relatedTo` | `RELATED-TO` |
+
+**Écrire une date.** Forme choisie une fois pour tout l'événement : jour entier si `showWithoutTime` est vrai, sans
+fuseau et sans aucune heure ; sinon heure locale avec `TZID`, `Etc/UTC` en `Z`, ou heure flottante. Une forme encore
+juste est gardée : un titre changé ne fait pas passer `DTEND` à `DURATION`. Un `TZID` nouveau ajoute son `VTIMEZONE`
+par `tz::time_zone_component`.
+
+**Exceptions d'une série.** C'est le point délicat ; règle unique : on compare des **occurrences entières**.
+
+1. l'occurrence voulue = série voulue, décalée à sa date, plus son patch ;
+2. l'occurrence actuelle = ce que dit aujourd'hui son `VEVENT` ;
+3. les différences deviennent des éditions de ce `VEVENT`.
+
+Changer le titre de la série change donc aussi le `VEVENT` d'une exception qui en hérite, et pas celui qui a son
+propre titre : c'est le sens d'un patch. Une exception nouvelle part d'une **copie** du `VEVENT` de la série (lignes
+`X-…` et alarmes comprises), sans ses règles de répétition. `excluded` retire le `VEVENT` et écrit `EXDATE` ; une date
+hors de la règle demande un `RDATE`, ce que `recur` vérifie dans son budget.
+
+### 15.3 Ce qui se perd, et comment c'est gardé
+
+**iCalendar → JSCalendar.** Le texte garde tout.
+
+| Élément | Dans le JSON |
+| :--- | :--- |
+| Propriété sans équivalent (`X-…`, `COMMENT`, `CONTACT`, `RESOURCES`, `REQUEST-STATUS`, `STRUCTURED-DATA`…) | `iCalendar.properties`, forme jCal |
+| Sous-composant sans équivalent (`VSTATUS`, `VRESOURCE`, inconnus) | `iCalendar.components` |
+| Paramètre inconnu, `DTEND` au lieu de `DURATION`, `RDATE` de type période | `iCalendar.convertedProperties` |
+| `ATTACH`, `REPEAT`, `DESCRIPTION`, `UID` d'une alarme, `ACTION:AUDIO` | `iCalendar` de l'alarme |
+| `VTODO`, `VJOURNAL`, `VFREEBUSY`, `VAVAILABILITY` du même fichier | non dits ; toujours servis par CalDAV |
+| `CLASS`, `ORGANIZER`, adresse d'un participant qui diffèrent d'une exception à l'autre | interdits de patch par la norme : `privacy` de toute la série prend le plus restrictif, les autres viennent de la série ; textes gardés |
+| Plusieurs `RRULE`, `EXRULE` | la première règle dans `recurrenceRule`, les autres dans `iCalendar.properties` ; **dates figées** |
+| `RANGE=THISANDFUTURE` | exception rendue pour sa seule date, paramètre gardé ; **dates figées** |
+| Fuseau sans nom IANA ni équivalent trouvé | dates en `Etc/UTC`, `TZID` gardé dans `convertedProperties` ; **dates figées si l'événement se répète** |
+| Date ajoutée en UTC à une série sans fuseau ; date sans heure (`EXDATE`, `RECURRENCE-ID`) d'un jour à plusieurs occurrences ; règle ou date illisible | ligne gardée dans `iCalendar.properties` ; **dates figées** |
+| Date ajoutée dans un autre fuseau, ou durée en jours d'un fuseau inconnu, à cheval sur un changement d'heure | `duration` en heures écoulées (`PT25H`) |
+| `VTIMEZONE` | non converti ; gardé dans le texte |
+
+**Dates figées** : `fixed_dates()` le dit. Titre, lieu, participants et alarmes restent modifiables ; une écriture qui
+touche `start`, `duration`, un fuseau ou la répétition est refusée, car le JSON ne montre pas toute la série. Dérouler ces séries dans `recurrenceOverrides` demanderait de couper une série
+sans fin, et une coupe non dite serait une erreur. Les occurrences exactes viendront des requêtes du 20h.
+
+**Fuseau inconnu, événement sans répétition** : ses instants sont exacts en `Etc/UTC`, donc rien n'est figé. Une
+écriture qui pose `start` avec un `timeZone` IANA ou `Etc/UTC` est acceptée et remplace le `TZID` ; le `VTIMEZONE` que
+plus rien ne nomme est retiré. C'est le cas courant des invitations d'Outlook à fuseau « personnalisé ».
+
+**Un fuseau est reconnu avant d'être dit inconnu**, dans l'ordre de `tz::ZoneResolver` : nom IANA ; nom IANA dans un
+préfixe (`/mozilla.org/…/Europe/Berlin`), `TZID-ALIAS-OF` ou `X-LIC-LOCATION` ; nom Windows (table CLDR), précédé ou
+non de son décalage ; numéro d'Exchange. Aucune comparaison des règles du `VTIMEZONE` à celles des fuseaux IANA
+n'existe dans `tz` : un bloc aux règles justes sous un nom privé reste sans nom IANA, et suit les règles ci-dessus.
+
+**JSCalendar → iCalendar.**
+
+| Élément | Dans le texte |
+| :--- | :--- |
+| Propriété inconnue ou d'un éditeur, sur l'événement ou un élément | `JSPROP;JSPTR="…"` dans le composant concerné |
+| Clé d'un lien, lieu, participant, alarme | paramètre ou propriété `JSID` |
+| Propriétés de `Participant` ou `Location` au-delà d'une ligne | composants `PARTICIPANT`, `VLOCATION` |
+| Alarme sans action connue, déclencheur inconnu | `JSPROP`, si l'alarme reste écrivable ; sinon refusée |
+| Propriété inconnue dans un tableau, patch interdit d'une exception, `privacy` propre à une exception | **refusés** |
+| `JSPROP` qui viserait une propriété déjà écrite | ignoré à la lecture, comme le veut le brouillon ; jamais produit |
+| `METHOD`, `ATTENDEE`, `RRULE`… glissés dans `iCalendar.properties` | **refusés** : ces lignes ont leur propriété JSON, et contourneraient les contrôles d'invitation |
+
+Clés : `JSID`, sinon l'`UID` d'une alarme ou d'un composant s'il est un identifiant valide, sinon une valeur tirée de
+l'adresse seule pour un participant, du nom seul pour une propriété unique (`LOCATION`), du nom et de la valeur sinon.
+Un participant garde ainsi la même clé dans la série et dans ses exceptions, ce dont les patchs ont besoin.
+
+### 15.4 Bornes propres aux agendas
+
+| Borne | Valeur |
+| :--- | :--- |
+| Texte lu ou produit | `Limits` : 1 Mio, 2 000 composants, profondeur 8 |
+| JSON reçu, rendu | 32 niveaux, 200 000 nœuds, 1 Mio ; rendu 8 Mio |
+| Exceptions rendues ou écrites | 2 000, sous la borne des composants |
+| Patch d'une exception | le plus court des deux : ligne par ligne, ou la collection entière ; 1 000 exceptions sans invités ne répètent donc pas 1 000 fois la liste |
+| Travail (comparaisons, dates, fuseaux) | `Budget` de la requête ; épuisé : lecture `TooLarge`, écriture refusée, jamais un résultat partiel |
+
+### 15.5 Essais demandés
+
+Ceux du §14.8, sur les agendas : `tests/fixtures/ical`, corpus de fuzz existants (`ical_*`, `itip`, `recur_expand`,
+`tz_custom`), CalDAVTester s'il est présent, exemples du brouillon -33. En plus :
+
+| Essai | Preuve |
+| :--- | :--- |
+| **Changer le seul titre** | sur tout le corpus et le modèle aléatoire, réussit toujours, quelles que soient les bizarreries du reste du texte |
+| Modifier un titre | seules `SUMMARY` et les lignes que l'appelant a voulues (`SEQUENCE`, `DTSTAMP`, `LAST-MODIFIED`) changent |
+| Séries | titre de la série avec exceptions qui en héritent ou non ; exception créée, modifiée, exclue, rendue ; `RDATE` et `EXDATE` à plusieurs valeurs ; heure d'été |
+| **Mêmes dates** | sur le corpus et le modèle aléatoire, `recur` donne les mêmes occurrences avant et après texte → JSON → événement neuf, hors dates figées |
+| Dates figées | chaque cause : titre accepté, date refusée |
+| Fuseau inconnu sans répétition | `start` déplacé en fuseau IANA et en `Etc/UTC` : `TZID` et `VTIMEZONE` inutile remplacés, instants justes |
+| Invitations | une ligne d'invitation glissée dans `iCalendar` ou `JSPROP` est refusée |
+| Fuzz `jscalendar_read` et `jscalendar_write` | mêmes exigences, `-timeout=5` ; budget réduit pour atteindre ses bords |
+| Mesures | événement ordinaire ≤ 100 µs, série de 500 exceptions ≤ 20 ms (§9.3), en version optimisée |
+
+### 15.6 Livraison et décisions validées par le CTO les 2026-12-30 et 2026-12-31 (délégation)
+
+Taille estimée : 3 200 lignes hors essais. **En deux étapes poussées et relisibles** : 20f-1, lecture (texte → JSON),
+écrite ; 20f-2, écriture (éditions, création, exceptions), écrite. `README.md`, `ROADMAP.md` et `SOURCES.md` de `lyxal_dav` suivent.
+
+| Décision | Raison |
+| :--- | :--- |
+| Séries à plusieurs règles, `THISANDFUTURE` et fuseaux sans nom IANA : « dates figées » plutôt que déroulées ; un événement sans répétition n'est jamais figé | §15.3, reporté au §4.1 |
+| Exceptions comparées par occurrence entière, copie du `VEVENT` de la série pour en créer une | seule façon de garder les lignes inconnues et le sens d'un patch |
+| Lignes ayant un équivalent refusées dans `iCalendar.properties` | sécurité des invitations |
+| `Task` et `Group` hors du lot | `Task` n'est que réservé par le brouillon -25, et JMAP rend des événements ; les tâches restent servies par CalDAV |
+| **À la réalisation du 20f-2** (validé le 2026-12-31) : une exception neuve est rendue depuis l'objet complet de son occurrence, lignes inconnues et alarmes comprises, au lieu d'une copie du `VEVENT` | même texte utile, un seul chemin de rendu |
+| **Idem** (validé le 2026-12-31) : `iCalendar` absent de l'objet voulu est repris de l'objet lu | le client ne le voit pas : son absence ne dit pas « effacer » |
+| **Idem** (validé le 2026-12-31) : jour entier sans `duration` écrit `DURATION:P0D` ; `until` dans une heure sautée refusé s'il change la dernière date | l'iCalendar dirait une autre durée, ou une autre fin |
+| UUID version 5 des brouillons non produits ; ceux reçus en `JSID` gardés | §4.2 : facultatifs, et SHA-1 absent de `lyxal_crypto` |
+
+Aucun code d'erreur, événement, fonction `lyxal_core` ni primitive de `lyxal_crypto` nouveau dans ces deux sous-lots :
+la validation de forme du JSON est celle d'un protocole, comme celle du XML de WebDAV ; les modules traduisent
+`ConvertError` en leurs codes au 20g et au 20i.
+
+## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation) ; 20g-1 fait et validé, 20g-2a fait**
+
+Contacts : RFC 9610, relue pour ce plan. Agendas : ce sous-lot prépare leur synchronisation en base ; leurs méthodes
+restent au 20h (lecture) et au 20i (écriture). Partage (`shareWith`, RFC 9670) et push : 20j.
+
+### 16.1 Ce que cela apporte, et dans quel ordre
+
+Le webmail et tout logiciel JMAP lisent, cherchent, créent et modifient les contacts, sur les mêmes fiches que
+CardDAV : mêmes numéros, mêmes quotas, mêmes droits.
+
+| Étape | Contenu | Attend | Taille |
+| :--- | :--- | :--- | :--- |
+| **20g-1** | socle en base des deux modules : suppressions par identifiant, numéro d'arrivée, états de compte, changements, lectures par identifiant | rien | M |
+| **20g-2a** | ce que les deux étapes suivantes ont sans `lyxal_jmap` : fonctions du §16.4, `public_edits`, photos, recherche | 20g-1 | M |
+| **20d** | crate `lyxal_jmap` (§2.2), déjà validé | une pause du lot 12, qui en est au 12h | S |
+| **20g-2** | contacts en lecture : `AddressBook/get`, `/changes`, `ContactCard/get`, `/changes`, `/query`, `/queryChanges`, photos à télécharger | 20g-1, 20d | M |
+| **20g-3** | contacts en écriture : `AddressBook/set`, `ContactCard/set`, `/copy`, photos téléversées | 20g-2 | M |
+
+**20g-1 et 20g-2a sont faits** ; les suivants attendent le 20d. Une étiquette et un rapport par étape.
+
+### 16.2 Le défaut à corriger d'abord : suppressions perdues
+
+Une pierre tombale est rangée par **nom** et retirée quand le nom renaît. Pour CardDAV et CalDAV, c'est juste. Pour
+JMAP, supprimer la fiche `a.vcf` puis en créer une autre sous `a.vcf` ferait disparaître la suppression : le client
+garderait pour toujours une fiche qui n'existe plus. Le champ `object` / `card` prévu au §3.2 ne suffit donc pas.
+
+| Table | Changement |
+| :--- | :--- |
+| `contacts_tombstone`, `calendar_tombstone` | `name` devient facultatif : effacé, et non la ligne, quand le nom renaît ; `card` / `object` : ce qui a quitté le carnet ou l'agenda, absent pour un simple renommage ; `create_seq` : numéro qu'il y avait à son arrivée. Une ligne sans nom ni objet est retirée |
+| `contacts_card`, `calendar_object` | `create_seq` : numéro d'arrivée dans le carnet ou l'agenda **actuel**, posé par la garde |
+| Index | `(book, name)` reste unique : essayé sur 3.3.4, plusieurs lignes sans nom y tiennent et deux mêmes noms sont refusés ; `(card)` nouveau |
+
+Un objet qui part et revient laisse ses pierres tombales : c'est elles qui disent si le client le connaissait.
+`fn::contacts_changes` et `fn::calendar_changes` ne rendent que les lignes qui ont un nom : **rien ne change pour DAV**.
+
+Mesuré avant le changement (`surreal` 3.3.4, vrai schéma, carnet et agenda de 10 000, 30 écritures, médiane) : une
+suppression 45 à 49 ms et la reprise d'un nom 38 à 46 ms sur RocksDB, contre 27 à 32 ms pour une autre écriture ;
+18 à 26 ms sur SurrealKV. Après, avant et après rejoués en alternance sur la même machine chargée (contacts, RocksDB,
+deux passages au plus calme) : reprise d'un nom 26 ms contre 32 à 35 ; suppression 27 contre 29 à 31 ; création,
+modification, renommage et déplacement à 2 ms près. SurrealKV : aucun écart visible au-delà du bruit. La purge coûte comme
+avant 7 ms par ligne sur RocksDB, 2 à 3 sur SurrealKV. La garde ne cherche plus de ligne à effacer là d'où part l'objet : un nom porté n'en a pas.
+
+**Précision du CTO** : ces lignes sans nom suivent la même purge et la même borne `floor` que les autres ; une fiche reprise
+dix fois sous le même nom ne laisse donc que des lignes bornées par la purge.
+
+### 16.3 État et changements
+
+**Contacts et événements.** L'état est composé (§3.6), sans aucune écriture de plus. Pour chaque carnet visible :
+12 caractères tirés de `lyxal_crypto::blake3` sur son identifiant et son époque, puis son numéro. Un carnet dont
+l'époque change devient donc inconnu, sans règle à part. En cours de pages, l'état garde aussi le numéro de départ
+(`base`, comme au 12a), sans quoi un objet créé avant une coupure et modifié après serait dit « modifié » à un client
+qui ne l'a jamais reçu. Environ 20 caractères par carnet, 1 Kio pour 50.
+
+| Constat depuis l'état | Réponse |
+| :--- | :--- |
+| carnet connu du client, plus visible, d'une autre époque, ou état sous `floor` (sauf si rien n'en a été reçu) | `cannotCalculateChanges` |
+| carnet absent de l'état | ses fiches sont « créées » |
+| fiche présente, `create_seq` au plus égal à `base` | « modifiée » |
+| fiche présente, arrivée depuis, avec une pierre tombale `create_seq` ≤ `base` < `seq` dans un carnet connu du compte | « modifiée » : elle a seulement changé de place. Sans `base` < `seq`, une fiche sortie du compte avant l'état du client puis revenue serait dite « modifiée » à qui ne l'a plus |
+| fiche présente, sinon | « créée » |
+| pierre tombale d'une fiche encore présente dans un carnet visible du compte | rien : la fiche est dite de l'autre côté |
+| objet qui n'est pas, ou plus, un événement (agendas) | jamais dit ; un événement qui devient une tâche ou une note laisse une pierre tombale sans nom, et repart d'un numéro d'arrivée neuf : « supprimé », puis « modifié » ou « créé » s'il redevient un événement |
+| pierre tombale, sinon | « supprimée » si l'une des pierres tombales de la fiche dans le compte dit que le client l'avait (`create_seq` ≤ numéro reçu, `seq` > `base`), rien sinon. Toutes, et non la seule de cette page : une fiche déplacée entre deux pages puis supprimée serait oubliée |
+
+**Carnets et agendas.** Leur état est la liste de leurs identifiants avec 8 caractères tirés de ce que la personne en
+voit (nom, description, rang, abonnement, droits). `AddressBook/changes` compare deux listes : exact même quand un partage
+est donné, retiré ou change de niveau, ce qu'aucun numéro ne dirait. 50 carnets : 1,5 Kio.
+
+### 16.4 Fonctions SurrealQL
+
+20g-1, dans les deux modules (mêmes formes, `calendar` et `object` au lieu de `book` et `card`), pour la session
+système au nom de `person`, ou la personne elle-même :
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::contacts_account_list`, `fn::calendar_account_list` | `{ person? }` → `[{ owner (NONE : carnet de l'organisation, propriétaire parti), name (son nom affiché, session système seule), books: [{ id, book, name, description, sort_order, subscribed, default, level, epoch, seq, floor, card_count }] }]`, partages jamais ouverts et ôtés de chez soi compris ; le compte de la personne d'abord, même vide. `<MODULE>_NAMES_UNAVAILABLE` si `lyxal_auth` ne rend pas les noms. Seul appel de contrôle d'une requête |
+| `fn::contacts_account_changes`, `fn::calendar_account_changes` | `{ books: [{ id, since, base }] (1 000 au plus), initial: [id], limit (500, au plus 5 000), person? }` → `{ created, updated, destroyed, reached: [{ id, seq }], more }`. Le droit de lire chaque carnet est relu. `reached` : carnets qui ont avancé. `<MODULE>_NOT_FOUND` : un carnet n'est plus lisible ; `<MODULE>_SYNC_TOKEN_EXPIRED` : sous `floor` ou numéro inconnu |
+| `fn::contacts_card_find`, `fn::calendar_object_find` | `{ cards (1 à 500), content, max_bytes, person? }` → `{ books: [{ id, level, epoch }], items: [{ id, book, card, content, sealed_key, too_long }] }` ; introuvable et interdit : même réponse, `id` seul. Agendas : `addresses` du propriétaire dans `books`, pour le masquage de l'hôte. Tient lieu de `_contact_get_many` du §3.6 |
+
+**Fonction nouvelle de `lyxal_auth`** (décision 6, contrat fixé avant de coder). Aucune ne convient :
+`fn::auth_organization_directory` cherche par mots et rend aussi l'adresse, `fn::auth_identity_get` rend tout.
+
+`fn::auth_member_names({ organization, identities (1 à 200) })` → `[{ identity, name }]`, dans l'ordre demandé.
+Session système seulement (`AUTH_PERMISSION_DENIED` sinon). `name` : prénom et nom, comme l'annuaire ; vide si la personne
+n'en a pas. Une personne inconnue, partie, suspendue ou d'une autre organisation est simplement absente : rien ne les distingue.
+
+20g-2 et 20g-3, `lyxal_contacts` seulement :
+
+| Fonction | Contrat |
+| :--- | :--- |
+| **N** `fn::contacts_card_scan` | `{ books, uid?, after?, limit (5 000), person? }` → fiches légères pour filtrer et trier : identifiant, carnet, UID, sorte, noms, organisation, adresses, membres, dates, taille |
+| **M** `fn::contacts_card_put` | `to_book` facultatif : écrit et déplace dans la même transaction ; `unique_uid` : `CONTACTS_UID_EXISTS` `{ card }` si un autre carnet du même propriétaire a cet UID (D12) |
+| **M** `fn::contacts_book_create`, `_update` | `sort_order`, `subscribed` (carnet partagé seulement : c'est `hidden` à l'envers) ; un partage jamais ouvert reçoit sa vue |
+| **M** `fn::contacts_book_delete` | `if_empty` : `CONTACTS_BOOK_NOT_EMPTY` |
+| **N** `fn::contacts_book_default_set` | `{ book }` : date `default_at` de sa vue ; le carnet par défaut est celui de la date la plus récente, sinon le plus ancien. Une seule ligne écrite, donc aucun moment avec deux carnets par défaut |
+
+Champs nouveaux : `contacts_view.sort_order`, `default_at` ; `contacts_card.given`, `surname`, `card_created`,
+`card_updated` (dates de la fiche, demandées par les tris obligatoires de la norme) ; `contacts_card.kind` prend les six
+sortes de JSContact. **En clair, rien de plus sensible que le nom affiché, qui l'est déjà.**
+
+Core : `fn::validation_fields_execute` et les primitives déjà employées par ces modules. Aucun besoin de Core ni de
+cryptographie. Codes nouveaux, avec leurs définitions : `CONTACTS_UID_EXISTS`, `CONTACTS_BOOK_NOT_EMPTY`. Événements : aucun
+nouveau, les écritures publient ceux d'aujourd'hui.
+
+### 16.5 Rust
+
+| Où | Quoi |
+| :--- | :--- |
+| `lyxal_contacts::jmap` | `ContactsJmap` : `JmapService` ; comptes, états, lecture, recherche, écriture, photos ; une table d'erreurs |
+| `lyxal_dav::jscontact` | `CardView::public_edits` (fait ; remplace le `restore` prévu) : écrit l'objet d'un client en gardant ce qu'il n'a pas pu voir (`vCardProps`, et `vCardParams` d'un élément de même clé). Remettre puis écrire en deux appels ne suffisait pas : des paramètres remis peuvent rendre l'écriture impossible, et il faut alors réessayer avec moins ; aujourd'hui, renvoyer `emails` en entier effacerait ces paramètres |
+| `lyxal_jmap` (20d) | un service ouvre plusieurs comptes ; un contenu (`blobId`) est demandé au service qui le connaît |
+| hôte | inscrit le service ; la porte accepte `mail.mailbox.access` ou `contacts.access` |
+
+Paramètres et résultats nommés pour chaque fonction ; lectures par la session système au nom de la personne,
+**écritures par la session de la personne**, comme CardDAV.
+
+**Comptes.** Le compte personnel est commun aux services (§5.4) : identifiant du compte de courrier s'il existe, sinon
+celui de l'identité, choisi par le registre et non par les contacts, qui ne connaissent pas le courrier. Recevoir
+une boîte plus tard change donc cet identifiant : le client recharge tout, une fois. Un compte de plus par personne qui
+partage un carnet, nommé par son nom affiché, lu par une fonction publique de `lyxal_auth` à trouver ou à
+demander (§16.10, point 6).
+
+**Écrire une fiche.** Lire le texte, `CardView::read`, appliquer le patch, `public_edits`, relire, sceller,
+`fn::contacts_card_put` avec l'état lu. Si la fiche a changé entre-temps, reprendre depuis la lecture, trois fois au
+plus : le patch d'un client ne vise que ce qu'il change. Nom de ressource d'une fiche neuve : son UUID et `.vcf`.
+`updated` est posé par le serveur si le client ne le donne pas, et rendu.
+
+**Photos.** Une photo du texte est rendue par un `blobId` qui porte la fiche et l'empreinte BLAKE3 de l'image, sans `uri` ;
+rien n'est rangé en double. Le téléchargement relit la fiche avec les droits du moment ; photo remplacée : `404`. À
+l'écriture, `blobId` désigne une photo du même compte ou un fichier téléversé. Type reconnu par les premiers octets
+(JPEG, PNG, GIF, WebP, HEIC, AVIF) ; tout autre est refusé, comme la norme l'exige.
+
+### 16.6 Méthodes
+
+| Méthode | Traitement |
+| :--- | :--- |
+| `AddressBook/set` | création dans son propre compte ; `mayDelete` au seul propriétaire ; `isSubscribed: false` refusé (`forbidden`) sur son propre carnet ; `shareWith` refusé (`invalidProperties`) ; `addressBookHasContents` |
+| `ContactCard/get` | `public_object()` avec `id` et `addressBookIds` (un seul, `maxAddressBooksPerCard: 1`) ; jamais `vCardProps` |
+| `ContactCard/query` | tris `created`, `updated` (exigés), `name/given`, `name/surname` ; `name/surname2` : `unsupportedSort` |
+| `ContactCard/queryChanges` | `cannotCalculateChanges`, sauf état inchangé ; `canCalculateChanges: false` |
+| `ContactCard/set` | patch, déplacement, photo ; UID déjà pris dans le compte : `alreadyExists` avec `existingId` |
+| `ContactCard/copy` | entre deux comptes, `onSuccessDestroyOriginal` compris |
+
+**Recherche.** `inAddressBook`, `uid`, `kind`, `hasMember`, dates, et ce qui est en clair, sont jugés sans ouvrir de
+texte. `phone`, `address`, `note`, `nickname`, `onlineService`, `name/surname2`, `organization` au-delà de la première,
+`email` (son étiquette) et `text` demandent le texte. Il n'est ouvert que pour les fiches que le reste du filtre laisse
+passer et dont la partie en clair ne répond pas déjà oui. Au-delà de la borne : `unsupportedFilter`, jamais une liste
+incomplète présentée comme complète.
+
+| Borne | Valeur | Au-delà |
+| :--- | :--- | :--- |
+| Objets par `/get`, `/set` | 500 | `requestTooLarge` |
+| Fiches parcourues par `/query` | 50 000 | `unsupportedFilter` |
+| Textes ouverts par `/query` | 5 000 et 32 Mio | `unsupportedFilter` |
+| Fiche écrite | 1 Mio, photo comprise | `tooLarge` |
+| Mémoire, durée | `Meter` et 30 s du lot 12 | `requestTooLarge`, `serverUnavailable` |
+
+### 16.7 Isolement et vie privée
+
+* Compte et droits relus à chaque requête ; un identifiant d'autrui répond comme un inconnu ; chaque fonction filtre
+  par organisation **et** par personne, la session système ignorant les permissions des tables.
+* Ni nom, ni adresse, ni UID, ni terme cherché dans un journal, une mesure ou une erreur.
+* Un mot de passe d'application sans `contacts.access` ne voit pas la capacité ; sans `mail.mailbox.access`, pas le courrier.
+
+### 16.8 Possibilités SurrealDB évaluées
+
+**Refait sur le vrai schéma** (20g-1 ; 50 carnets, deux de 10 000 ; médianes en ms, machine chargée ; contacts puis agendas) :
+
+| Lecture | RocksDB | SurrealKV |
+| :--- | :--- | :--- |
+| comptes de la personne | 14 à 19 ; 28 | 11 à 22 ; 13 |
+| changements, rien de neuf, 50 carnets | 20 à 23 ; 29 | 17 à 27 ; 20 |
+| le même, 2 carnets | 7 à 8 | non mesuré |
+| page de 500, client en retard | 168 à 172 ; 215 | 108 ; 83 |
+| page de 5 000, compte neuf | 206 à 238 ; 286 | 252 ; 182 |
+| 500 suppressions | 210 à 240 ; 237 | 98 ; 84 |
+| 500 par identifiant, sans texte puis avec | 57 et 70 ; 87 et 104 | 66 et 101 ; 61 et 75 |
+
+Dans une fermeture, `LIMIT` ne borne pas la lecture d'un index sur 3.3.4 : 135 ms pour 501 lignes d'un carnet de 10 000, contre 8 hors
+fermeture, même par une fonction appelée. La page lit donc entiers les carnets qui y tiennent à coup sûr, et hors
+fermeture le premier qui déborde.
+
+**Constat du 20g-2a** : `ORDER BY … LIMIT` relit tout l'index, même hors d'une fermeture ; sans `ORDER BY` et avec
+`WITH INDEX` sur `(book, seq)`, la lecture est bornée et les numéros sortent dans l'ordre (mémoire, RocksDB,
+SurrealKV). RocksDB, médianes en ms : page de 500 en retard 140 au lieu de 168 à 172, première page de 500 d'un compte
+neuf 33 au lieu de 108. `fn::contacts_card_scan`, carnet de 10 000, session système : page de 500 en 21, de 5 000 en
+120 ; 20 060 fiches en 650 ; un `UID` en 11. Par la session de la personne, 20 000 fiches prennent 10 s (permissions
+jugées ligne à ligne) : la recherche lit par la session système. 5 000 textes d'1 Kio lus en JSContact : 0,45 s.
+
+**Changements sans rien de neuf, 50 carnets** : 20 à 22 ms contre 15 visés, 7 à 8 pour 2 carnets. Le temps est
+dans l'interprète, pas dans les lectures : contrôle des 50 marques par `lyxal_core` 7 à 10, droits et carnets 5, session
+2, comparaison des états le reste. Rien n'est changé : seul l'abandon du contrôle des marques gagnerait assez, et §5.7.8 l'exclut.
+
+Premiers essais, sur `surreal` 3.3.4, RocksDB, tables réduites à ces champs, un carnet de 10 000 fiches parmi 20 000, quatre
+passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
+
+| Possibilité | Décision proposée |
+| :--- | :--- |
+| Index `COUNT` pour `total` (question du §7) | non retenu : `card_count` existe déjà, tenu par la garde ; compter 10 000 fiches par l'index `(book, seq)` prend de toute façon 4 à 8 ms |
+| Index composé `(book, seq)` | **utilisé** : 5 000 fiches légères en 38 à 57 ms ; filtrer 10 000 fiches sur un champ sans index, 50 à 78 ms. Pas d'index sur les noms |
+| Lecture par identifiant | **utilisée** : 500 fiches en 9 à 13 ms, une par une |
+| Index unique `(book, uid)` | **utilisé** : un UID cherché dans 50 carnets, 2 à 6 ms. Un index unique par personne refuserait un `COPY` CardDAV permis (§7) |
+| Lien `card.book` depuis la pierre tombale | **utilisé** : 500 suppressions et leur place actuelle en 3 à 7 ms, contre 7 à 15 ms par sous-requête |
+| États des carnets | lus à la demande : 50 carnets en 0,3 ms ; aucun compteur par personne |
+| Relations | **utilisées**, inchangées (`contacts_access`, `calendar_access`) |
+| Plein texte | gardé pour la complétion ; non retenu pour `/query` : les fiches sans adresse n'y sont pas, et les textes sont chiffrés |
+| Vecteurs `HNSW` | sans objet : recherche de mots |
+| `LIVE SELECT` | au 20j, avec le push |
+| `CHANGEFEED`, `SHOW CHANGES` | non retenu : commande de premier niveau, aucun filtre par personne (essais du 12a) |
+| Séquences, vues, `COMPUTED` | non retenues : §7, et un champ `COMPUTED` ne s'indexe pas (essai du 12a) |
+| `DEFINE EVENT`, permissions, transactions | **utilisés** : la garde pose `create_seq` et les pierres tombales dans l'écriture ; champs nouveaux sous les permissions de leur table |
+| `DEFINE ACCESS`, `FLEXIBLE`, objets imbriqués | sans objet : aucune donnée libre nouvelle |
+
+### 16.9 Essais et mesures
+
+| Domaine | Essais |
+| :--- | :--- |
+| SurrealQL | chaque fonction, chaque code, propriétaire, lecteur, écrivain, étranger, autre organisation ; **nom supprimé puis repris**, aller et retour entre carnets, purge des pierres tombales ; essais DAV existants inchangés. Nouveaux fichiers répétés 30 fois |
+| Modèle aléatoire | écritures CardDAV et JMAP mêlées, clients à plusieurs tailles de page qui n'appliquent que les réponses, état final comparé à une lecture entière ; graine affichée |
+| Conversion | `public_edits` sur le corpus et le modèle du 20e : renvoyer tel quel l'objet public, entier ou élément par élément, ne change pas le texte |
+| JMAP en HTTPS | chaque méthode, bornes, photo, fiche modifiée pendant l'écriture, partage retiré entre deux requêtes, personne sans boîte de courrier |
+
+| Mesure, version optimisée | Objectif |
+| :--- | :--- |
+| `ContactCard/get` de 500 fiches | ≤ 700 ms p95 (§9.3) |
+| `ContactCard/changes` sans changement | ≤ 15 ms p95 (§9.3) |
+| `ContactCard/query` sur 10 000 fiches, sans texte à ouvrir | ≤ 400 ms p95 |
+| `ContactCard/set` d'un nom | ≤ 100 ms p95 |
+| Enregistrement CardDAV | + 2 ms au plus (`create_seq`, pierre tombale) |
+
+### 16.10 Décisions à prendre
+
+| N° | Question | Recommandation | Autre voie |
+| :--- | :--- | :--- | :--- |
+| **1** | Pierre tombale sans nom quand le nom renaît (§16.2) | oui | table de suppressions à part pour JMAP : deux vérités à tenir |
+| **2** | Ce que voit un client de ce que JSContact ne sait pas dire | rien ; c'est gardé, et remis à l'écriture | montrer `vCardProps` : le client peut l'effacer sans le vouloir |
+| **3** | Prénom, nom de famille et dates de fiche en clair | oui : trier sans ouvrir 10 000 textes | laissés chiffrés ; tri par nom refusé |
+| **4** | Recherche au-delà de 5 000 textes à ouvrir | refusée (`unsupportedFilter`) ; index à jetons opaques, comme le courrier, si le besoin se montre | cet index dès maintenant : un sous-lot de plus |
+| **5** | Photo pour une personne sans boîte de courrier | `data:` dans la fiche seulement : le téléversement appartient à `lyxal_mail` | téléversement neutre, hors de `lyxal_mail` : à voir au webmail |
+| **6** | Nom d'une personne qui partage un carnet | fonction publique de `lyxal_auth` limitée au nom, pour l'hôte, si aucune ne convient | `fn::auth_identity_get`, qui rend aussi identifiants et adresses : plus que nécessaire |
+| **7** | `ContactCard/queryChanges` | jamais calculé : le client refait sa recherche | calcul pour les seuls filtres par carnet |
+
+**Les sept recommandations sont validées (2026-12-31), avec ces précisions :**
+
+* **1** : purge et `floor` communs (§16.2), coût mesuré avant et après.
+* **4** (20g-2) : le refus se dit au client dans un texte clair, et une mesure compte ces refus, sans le terme cherché : elle
+  dira si l'index à jetons devient utile.
+* **6** : `fn::auth_member_names`, contrat au §16.4.
+* Chaque fonction nouvelle filtre par organisation **et** par personne, avec un essai « autre organisation ».
+* `_account_changes` : pages coupées pendant création, modification, suppression, reprise du nom et déplacement, toujours
+  comparées à une lecture entière.
+* Une écriture qui compte puis crée prend le tour (`contacts_turn`, `calendar_turn`). Le 20g-1 n'en ajoute aucune.
+* Les essais CardDAV et CalDAV existants ne changent pas.
+
+* Reportées au 20d, avec leur premier appelant : les méthodes Rust de `_book_default_set`, `to_book`, `unique_uid`, `if_empty` et `_object_find`.
+* Un carnet neuf dont la première page s'arrête sous `floor` fait tout relire une fois (`_SYNC_TOKEN_EXPIRED`) ; un identifiant
+  arrivé puis parti pendant une suite de pages peut être dit supprimé sans avoir été dit créé (RFC 8620 §5.2 : permis).
+
+Points incertains : la date du 20d dépend du lot 12 ; aucun logiciel tiers de contacts JMAP n'est encore choisi
+pour les essais réels ; un UID écrit au même instant dans deux carnets du compte peut passer deux fois, cas déjà toléré
+depuis CardDAV (D12).

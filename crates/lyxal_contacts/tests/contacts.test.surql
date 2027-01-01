@@ -103,7 +103,7 @@
 -- test: refus : taille, entrées
 -- en tant que: jean
 RETURN fn::essai_put("a", "gros.vcf", { size: 1048577 }).error.code == "CONTACTS_CARD_TOO_LARGE"
-    AND [{ sealed_key: "en clair" }, { kind: "org" }, { size: 0 }, { emails: [1] }, { emails: "a@b.test" }, { display_name: NONE }, { content: "texte" }, { name: "a/b" }]
+    AND [{ sealed_key: "en clair" }, { kind: "robot" }, { size: 0 }, { emails: [1] }, { emails: "a@b.test" }, { display_name: NONE }, { content: "texte" }, { name: "a/b" }]
         .all(|$bad| fn::essai_put("a", "x.vcf", $bad).error.code == "CONTACTS_INVALID_PARAMETERS");
 
 -- test: autre personne : introuvable, aucune fiche ni texte visibles
@@ -336,4 +336,22 @@ RETURN array::len(SELECT * FROM contacts_view WHERE identity = auth_identity:mar
     fn::contacts_card_apply(NONE, NONE);
     RETURN fn::contacts_resolve($p, "a").view.name == "A" AND fn::contacts_resolve($p, "zz") == NONE AND fn::contacts_cards_project([{ id: 1, name: "n" }])[0].name == "n"
         AND fn::contacts_expected_holds($p, [{ book: "zz", absent: true }]) AND !fn::contacts_expected_holds($p, [{ book: "a", absent: true }]);
+};
+
+-- test: ordre des pages, sans ORDER BY : noms de toute sorte, changements et suppressions mêlés
+-- en tant que: jean
+{
+    fn::contacts_book_create({ book: "ordre" });
+    LET $names = ["z", "é", "a b", "a", "Z", "ab", "0", "~", "a-", "ÿ", "00", "😀"];
+    FOR $name IN $names { fn::essai_put("ordre", $name, {}); };
+    LET $list = array::fold([1, 2, 3, 4, 5], [], |$all, $page| array::concat($all, fn::contacts_card_list(object::extend({ book: "ordre", limit: 3 }, IF $all == [] { {} } ELSE { { after: array::last($all) } })).data.items.name));
+    LET $start = fn::contacts_changes({ book: "ordre", initial: true }).data;
+    FOR $name IN ["Z", "a b", "~"] { fn::contacts_card_delete({ book: "ordre", name: $name }); };
+    fn::essai_put("ordre", "neuf", {});
+    fn::contacts_card_delete({ book: "ordre", name: "é" });
+    LET $pages = array::fold([1, 2, 3], { seq: $start.seq, names: [] }, |$done, $page| {
+        LET $next = fn::contacts_changes({ book: "ordre", epoch: $start.epoch, since: $done.seq, limit: 2 }).data;
+        RETURN { seq: $next.seq, names: array::concat($done.names, $next.changes.name) };
+    });
+    RETURN $list == array::sort($names) AND $start.changes.name == $names AND $pages.names == ["Z", "a b", "~", "neuf", "é"] AND $pages.seq == $start.seq + 5;
 };

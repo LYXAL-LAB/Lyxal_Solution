@@ -8,14 +8,21 @@ use std::sync::Arc;
 use bytes::Bytes;
 use lyxal_mail::content::MailContent;
 use lyxal_mail::jmap::service::{CoreLimits, JmapServer, JmapSession, JmapUrls, Meter};
-use lyxal_mail::jmap::{MailJmap, UploadError};
+use lyxal_mail::jmap::{MailJmap, MailParts, UploadError};
 use lyxal_mail::net::{MemoryBudget, MemoryClass};
 use lyxal_surreal::SurrealPool;
 use serde_json::{json, Value};
 
 use crate::support::{bench, Bench, Person};
 
-const USING: [&str; 2] = ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:mail"];
+const USING: [&str; 6] = [
+    "urn:ietf:params:jmap:core",
+    "urn:ietf:params:jmap:mail",
+    "urn:ietf:params:jmap:submission",
+    "urn:ietf:params:jmap:vacationresponse",
+    "urn:ietf:params:jmap:sieve",
+    "urn:ietf:params:jmap:quota",
+];
 /// Budget du nœud des essais.
 const BUDGET: u64 = 256 << 20;
 
@@ -36,14 +43,24 @@ pub struct Jmap {
 
 impl Jmap {
     pub async fn open(bench: &Bench, person: &Person) -> Self {
+        Self::open_with(bench, person, true).await
+    }
+
+    /// `filters` : le nœud exécute les filtres.
+    pub async fn open_with(bench: &Bench, person: &Person, filters: bool) -> Self {
         let budget = MemoryBudget::new(BUDGET);
         let limits = CoreLimits::default();
         let mail = MailJmap::new(
-            bench.system.clone(),
-            MailContent::new(bench.storage.clone()),
-            bench.ingest.clone(),
+            MailParts {
+                store: bench.system.clone(),
+                content: MailContent::new(bench.storage.clone()),
+                ingest: bench.ingest.clone(),
+                search: None,
+                scanner: None,
+                hostname: "mail.example.test".into(),
+                filters,
+            },
             budget.clone(),
-            None,
             limits,
         );
         let url = String::new;
@@ -52,6 +69,7 @@ impl Jmap {
             download: url(),
             upload: url(),
             event_source: url(),
+            web_socket: url(),
         };
         let server = JmapServer::new(vec![Arc::new(mail.clone())], limits, urls);
         let user = SurrealPool::from(person.client.clone());
@@ -63,6 +81,10 @@ impl Jmap {
             budget,
             account: key(&person.account),
         }
+    }
+
+    pub fn mail(&self) -> &MailJmap {
+        &self.mail
     }
 
     /// Réponses `[nom, arguments]` d'une suite d'appels.
@@ -91,7 +113,7 @@ impl Jmap {
         responses.remove(0)[1].take()
     }
 
-    async fn upload(&self, media_type: &str, content: &'static [u8]) -> Result<Value, UploadError> {
+    pub async fn upload(&self, media_type: &str, content: &[u8]) -> Result<Value, UploadError> {
         self.upload_to(&self.account, media_type, content).await
     }
 
@@ -99,11 +121,11 @@ impl Jmap {
         &self,
         account: &str,
         media_type: &str,
-        content: &'static [u8],
+        content: &[u8],
     ) -> Result<Value, UploadError> {
         let chunks = content
             .chunks(1_000)
-            .map(|c| Ok::<_, String>(Bytes::from_static(c)));
+            .map(|c| Ok::<_, String>(Bytes::copy_from_slice(c)));
         let stored = self.mail.upload(
             self.user.clone(),
             account,
@@ -120,13 +142,38 @@ impl Jmap {
         self.call("Email/get", arguments).await["list"][0].take()
     }
 
-    async fn state(&self, kind: &str) -> Value {
+    pub async fn state(&self, kind: &str) -> Value {
         self.call(&format!("{kind}/get"), json!({ "ids": [] }))
             .await["state"]
             .take()
     }
 
-    fn assert_no_memory(&self) {
+    /// Objet session.
+    pub fn session(&self) -> Value {
+        serde_json::to_value(self.session.session()).unwrap()
+    }
+
+    /// Texte d'un `blobId` du compte, par la voie du téléchargement.
+    pub async fn text(&self, blob: &Value) -> Option<String> {
+        let meter = Meter::new(self.budget.reservation(MemoryClass::Read, 32 << 20));
+        let blob = blob.as_str().unwrap();
+        let download = self
+            .mail
+            .download(self.user.clone(), &self.account, blob, meter)
+            .await
+            .expect("téléchargement")?;
+        let chunks: Vec<_> = futures::TryStreamExt::try_collect(download.content)
+            .await
+            .expect("contenu");
+        let bytes: Vec<u8> = chunks
+            .iter()
+            .flat_map(|chunk: &Bytes| chunk.to_vec())
+            .collect();
+        assert_eq!(bytes.len() as u64, download.size);
+        Some(String::from_utf8(bytes).unwrap())
+    }
+
+    pub fn assert_no_memory(&self) {
         assert_eq!(self.budget.used(), 0, "mémoire non rendue");
     }
 }
@@ -713,6 +760,120 @@ async fn the_quota_and_the_message_size_hold() {
     );
     let left: i64 = bench.value("RETURN (SELECT VALUE id FROM mail_upload).len() + (SELECT VALUE id FROM mail_message).len()").await;
     assert_eq!(left, 1);
+    jmap.assert_no_memory();
+}
+
+/// Un message qui tient dans la limite est accepté, quelle que soit cette limite : la mémoire de sa
+/// préparation est bornée par elle, non par une estimation de l'encodage.
+#[tokio::test]
+async fn a_message_that_fits_is_never_too_large() {
+    let bench = bench().await;
+    let person = jean(&bench).await;
+    let inbox = key(&person.inbox);
+    let attachment = {
+        let jmap = Jmap::open(&bench, &person).await;
+        jmap.upload("image/png", &[0xff; 45_000]).await.unwrap()["blobId"].take()
+    };
+    let draft = |text: String, blob: Option<&Value>| {
+        let attachments: Vec<Value> = blob
+            .map(|blob| json!({ "blobId": blob, "type": "image/png" }))
+            .into_iter()
+            .collect();
+        json!({ "create": { "k": {
+            "mailboxIds": { &inbox: true },
+            "bodyValues": { "t": { "value": text } },
+            "textBody": [{ "partId": "t", "type": "text/plain" }],
+            "attachments": attachments,
+        } } })
+    };
+    // Lignes courtes : 6 octets donnés, 7 écrits
+    let lines = |bytes: usize| "ligne\n".repeat(bytes / 6);
+    let blob = Some(&attachment);
+    for (max, fits, too_large) in [
+        (1_024, draft(lines(300), None), draft(lines(1_000), None)),
+        (
+            65_536,
+            draft(lines(50_000), None),
+            draft(lines(60_000), None),
+        ),
+        (65_536, draft(lines(100), blob), draft(lines(4_000), blob)),
+        (52_428_800, draft(lines(6_000_000), None), Value::Null),
+    ] {
+        bench
+            .run(&format!(
+                "fn::mail_settings_set({{ max_message_bytes: {max} }})"
+            ))
+            .await;
+        let jmap = Jmap::open(&bench, &person).await;
+        let reply = jmap.call("Email/set", fits).await;
+        assert!(
+            reply["created"]["k"].is_object(),
+            "{max} : {}",
+            reply["notCreated"]
+        );
+        assert!(reply["created"]["k"]["size"].as_u64() <= Some(max));
+        if !too_large.is_null() {
+            let reply = jmap.call("Email/set", too_large).await;
+            let expected = json!({ "type": "tooLarge", "maxSize": max });
+            assert_eq!(reply["notCreated"]["k"], expected, "{reply}");
+        }
+        jmap.assert_no_memory();
+    }
+}
+
+/// Deux téléversements simultanés pour la dernière place : un seul passe. Autant qu'une personne
+/// peut en lancer à la fois : tous passent s'il y a la place.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn simultaneous_uploads_keep_the_limits() {
+    let bench = bench().await;
+    let person = jean(&bench).await;
+    let jmap = Arc::new(Jmap::open(&bench, &person).await);
+    let together = |count: u64| {
+        let uploads: Vec<_> = (0..count)
+            .map(|_| {
+                let jmap = jmap.clone();
+                tokio::spawn(async move {
+                    let content =
+                        futures::stream::iter([Ok::<_, String>(Bytes::from_static(b"piece"))]);
+                    let (user, account) = (jmap.user.clone(), &jmap.account);
+                    jmap.mail
+                        .upload(user, account, None, Some(5), content)
+                        .await
+                })
+            })
+            .collect();
+        async move {
+            let mut done = Vec::new();
+            for upload in uploads {
+                done.push(upload.await.expect("téléversement"));
+            }
+            done
+        }
+    };
+    let several = CoreLimits::default().max_concurrent_upload;
+    for result in together(several).await {
+        assert!(result.is_ok(), "{result:?}");
+    }
+    for limit in ["999 fiches", "volume"] {
+        let (count, size) = if limit == "volume" {
+            (1, 1_073_741_824 - 9)
+        } else {
+            (999, 1)
+        };
+        bench
+            .run(&format!(
+                "{{ DELETE mail_upload; FOR $i IN 0..{count} {{ CREATE mail_upload CONTENT {{ tenant: auth_organization:alpha, account: {}, key: string::concat('plein/', <string> $i), size: {size}, media_type: 'a/b', kept_until: time::now() + 1h, expires_at: time::now() + 1h }}; }}; RETURN true; }}",
+                person.account
+            ))
+            .await;
+        let done = together(2).await;
+        let made = done.iter().filter(|result| result.is_ok()).count();
+        assert_eq!(made, 1, "{limit} : {done:?}");
+        let rows: i64 = bench
+            .value("RETURN (SELECT VALUE id FROM mail_upload).len()")
+            .await;
+        assert_eq!(rows, count + 1, "{limit}");
+    }
     jmap.assert_no_memory();
 }
 

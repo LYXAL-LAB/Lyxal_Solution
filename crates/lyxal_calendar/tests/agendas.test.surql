@@ -156,6 +156,14 @@ RETURN fn::calendar_settings_get({ tenant: "auth_organization:alpha" }).data.eff
     AND fn::calendar_collection_create({ calendar: "de-trop" }).error.code == "CALENDAR_COLLECTION_LIMIT"
     AND fn::calendar_settings_effective({ tenant: auth_organization:alpha }).max_calendars == 3;
 
+-- test: un tour pris par création
+{
+    LET $tour = type::record("calendar_turn", [auth_organization:alpha, auth_identity:jean]);
+    LET $first = (SELECT VALUE taken FROM ONLY $tour);
+    fn::calendar_turn_take(auth_organization:alpha, auth_identity:jean);
+    RETURN $first >= 1 AND (SELECT VALUE taken FROM ONLY $tour) == $first + 1;
+};
+
 -- test: l'administrateur voit propriétaires et compteurs, jamais un nom ni une vue
 -- en tant que: admin
 {

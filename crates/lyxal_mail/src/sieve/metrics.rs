@@ -3,13 +3,15 @@
 //! Mesures des filtres Sieve d'un nœud (plan du lot 10, §4.5 et §12) : exécutions et leur
 //! durée, erreurs par motif (garde implicite), scripts cassés, cache des scripts compilés,
 //! demandes servies par la base, redirections et réponses d'absence faites ou sautées par motif,
-//! copies `:fcc`, messages modifiés, abandons et refus. Aucun nom de script, aucune adresse,
+//! réponses d'absence des comptes (hors script), copies `:fcc`, messages modifiés, abandons et refus. Aucun nom de script, aucune adresse,
 //! aucun compte.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use lyxal_mail_proto::sieve::RunError;
+
+use super::AbsenceSkip;
 
 /// Motif d'une redirection ou d'une réponse d'absence non faite.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -114,6 +116,8 @@ pub struct SieveMetrics {
     redirects_skipped: [AtomicU64; 5],
     vacations: AtomicU64,
     vacations_skipped: [AtomicU64; 5],
+    absences: AtomicU64,
+    absences_skipped: [AtomicU64; 10],
     fcc: AtomicU64,
     edited: AtomicU64,
     discarded: AtomicU64,
@@ -187,6 +191,16 @@ impl SieveMetrics {
         };
     }
 
+    /// Réponse d'absence d'un compte (`VacationResponse`) mise en file, ou non faite.
+    pub(crate) fn absence(&self, skipped: Option<AbsenceSkip>) {
+        let position = |reason| AbsenceSkip::ALL.iter().position(|known| *known == reason);
+        let counter = skipped
+            .and_then(position)
+            .and_then(|index| self.absences_skipped.get(index))
+            .unwrap_or(&self.absences);
+        counter.fetch_add(1, Ordering::Relaxed);
+    }
+
     /// Copie `:fcc` d'une réponse d'absence inscrite.
     pub(crate) fn fcc(&self) {
         self.fcc.fetch_add(1, Ordering::Relaxed);
@@ -249,6 +263,13 @@ impl SieveMetrics {
                 load(&self.vacations_skipped[reason.index()]),
             );
         }
+        values.insert("sieve_absences".to_string(), load(&self.absences));
+        for (reason, counter) in AbsenceSkip::ALL.iter().zip(&self.absences_skipped) {
+            values.insert(
+                format!("sieve_absences_skipped_{}", reason.as_str()),
+                load(counter),
+            );
+        }
         values.insert("sieve_fcc".to_string(), load(&self.fcc));
         values.insert("sieve_edited".to_string(), load(&self.edited));
         values.insert("sieve_discarded".to_string(), load(&self.discarded));
@@ -275,6 +296,8 @@ mod tests {
         metrics.redirect(Some(SkipReason::Forbidden));
         metrics.vacation(None);
         metrics.vacation(Some(SkipReason::Period));
+        metrics.absence(None);
+        metrics.absence(Some(AbsenceSkip::Failed));
         metrics.rejected(RejectOutcome::Suppressed);
         let values = metrics.snapshot();
         assert_eq!(values["sieve_executions"], 2);
@@ -284,6 +307,8 @@ mod tests {
         assert_eq!(values["sieve_redirects_skipped_forbidden"], 1);
         assert_eq!(values["sieve_vacations"], 1);
         assert_eq!(values["sieve_vacations_skipped_period"], 1);
+        assert_eq!(values["sieve_absences"], 1);
+        assert_eq!(values["sieve_absences_skipped_failed"], 1);
         assert_eq!(values["sieve_rejected_suppressed"], 1);
         assert_eq!(values["sieve_rejected_smtp"], 0);
     }

@@ -259,6 +259,7 @@ impl LocalRoute {
                                 .map(|a| TargetAccount {
                                     account: a.account,
                                     sieve: a.sieve,
+                                    vacation: a.vacation,
                                 })
                                 .collect(),
                         },

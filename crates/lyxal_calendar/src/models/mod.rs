@@ -4,7 +4,9 @@
 //! texte ne les écrit pas dans `Debug`.
 
 mod access;
+mod account;
 mod collection;
+mod feed;
 mod import;
 mod object;
 mod reminder;
@@ -16,10 +18,22 @@ pub use access::{
     Access, AccessGrantParams, AccessGranted, AccessLevel, AccessListParams, AccessRevokeParams,
     AccessRevoked, SharedCalendar, SharedListParams, SharedSet, SharedSetParams,
 };
+pub use account::{
+    Account, AccountCalendar, AccountChanges, AccountChangesParams, AccountListParams,
+    CalendarMark, CalendarReached,
+};
 pub use collection::{
     Calendar, CalendarCreateParams, CalendarDeleteParams, CalendarDeleted, CalendarGetParams,
     CalendarHomeParams, CalendarListParams, CalendarPage, CalendarSummary, CalendarTransferParams,
     CalendarTransferred, CalendarUpdateParams, ExpectedEntry, StoredProperty,
+};
+pub use feed::{
+    Feed, FeedAuditParams, FeedAudited, FeedCreated, FeedLevel, FeedListParams, FeedPage,
+    FeedRevokeParams, FeedRevoked, Feeds,
+};
+pub(crate) use feed::{
+    FeedCreateParams, FeedOpenParams, FeedOpened, FeedTexts, FeedTextsParams, FeedWindow,
+    FeedWindowParams,
 };
 pub use import::{
     Elsewhere, Import, ImportCounts, ImportGetParams, ImportIssue, ImportOpenParams, ImportOpened,
@@ -41,6 +55,7 @@ pub(crate) use reminder::{
     AlarmPageParams, ClaimedAlarm, ClaimedAlarms, FiredAlarm, RemindedPerson,
 };
 pub use reminder::{RemindersSet, RemindersSetParams};
+pub(crate) use schedule::BusyText;
 pub(crate) use schedule::{
     BusyAvailability, BusyAvailabilityParams, BusyPeople, BusyPeopleParams, BusyTexts,
     BusyTextsParams, ClaimedMessage, Colleague, FailedMeeting, FailedMessage, InboxGetParams,

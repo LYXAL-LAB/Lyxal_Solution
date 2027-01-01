@@ -175,6 +175,27 @@ impl Entry {
         }
     }
 
+    /// Propriété sans aucun paramètre, quel que soit le type de sa valeur.
+    pub(crate) fn raw(name: Property, value: Value) -> Self {
+        Self {
+            name,
+            params: Vec::new(),
+            values: vec![value],
+            line: None,
+        }
+    }
+
+    /// La même sans les valeurs de ces rangs ; `None` s'il n'en reste pas.
+    pub(crate) fn without_values(&self, ranks: &[usize]) -> Option<Self> {
+        let mut rest = self.clone().detached();
+        let mut rank = 0;
+        rest.values.retain(|_| {
+            rank += 1;
+            !ranks.contains(&(rank - 1))
+        });
+        (!rest.values.is_empty()).then_some(rest)
+    }
+
     /// Donne un paramètre ; remplace celui de même nom.
     pub fn with_param(mut self, param: Param) -> Self {
         self.params.retain(|other| !other.is(param.name()));

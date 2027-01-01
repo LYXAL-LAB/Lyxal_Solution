@@ -110,6 +110,16 @@ impl ContactsStore {
         self.call_fn("contacts_card_get_many", params).await
     }
 
+    /// `fn::contacts_card_find`.
+    pub(crate) async fn card_find(&self, params: CardFindParams) -> Call<CardTexts> {
+        self.call_fn("contacts_card_find", params).await
+    }
+
+    /// `fn::contacts_card_scan`.
+    pub(crate) async fn card_scan(&self, params: CardScanParams) -> Call<CardScan> {
+        self.call_fn("contacts_card_scan", params).await
+    }
+
     /// `fn::contacts_card_list`.
     pub async fn card_list(&self, params: CardListParams) -> Call<CardPage> {
         self.call_fn("contacts_card_list", params).await
@@ -123,6 +133,16 @@ impl ContactsStore {
     /// `fn::contacts_changes`.
     pub async fn changes(&self, params: ChangesParams) -> Call<BookChanges> {
         self.call_fn("contacts_changes", params).await
+    }
+
+    /// `fn::contacts_account_list`.
+    pub async fn account_list(&self, params: AccountListParams) -> Call<Vec<Account>> {
+        self.call_fn("contacts_account_list", params).await
+    }
+
+    /// `fn::contacts_account_changes`.
+    pub async fn account_changes(&self, params: AccountChangesParams) -> Call<AccountChanges> {
+        self.call_fn("contacts_account_changes", params).await
     }
 
     /// `fn::contacts_card_put`.

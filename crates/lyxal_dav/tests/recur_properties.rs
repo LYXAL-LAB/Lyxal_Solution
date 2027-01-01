@@ -85,6 +85,7 @@ fn rule() -> impl Strategy<Value = String> {
             ";INTERVAL=3",
             ";INTERVAL=7",
             ";INTERVAL=25",
+            ";INTERVAL=4294967295",
         ]),
         select(vec!["", ";WKST=SU", ";WKST=TH"]),
         part("BYSETPOS", position().boxed()),
@@ -93,6 +94,7 @@ fn rule() -> impl Strategy<Value = String> {
             "",
             ";COUNT=1",
             ";COUNT=40",
+            ";COUNT=4294967295",
             ";UNTIL=20050101",
             ";UNTIL=20080701T100000Z",
         ]),
@@ -138,6 +140,7 @@ fn series() -> impl Strategy<Value = String> {
         "DURATION:PT1H\n",
         "DURATION:P3D\n",
         "DURATION:P1DT12H\n",
+        "DURATION:P1DT4294967295H4294967295M\n",
     ]);
     let shift = (-40..40i64, any::<bool>());
     (

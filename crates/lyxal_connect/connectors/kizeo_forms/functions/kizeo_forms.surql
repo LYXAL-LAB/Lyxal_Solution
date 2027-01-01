@@ -46,8 +46,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_kizeo_forms_v0_user_whoami_response($p:
 -- ----------------------------------------------------------------------------
 -- Curseur : date de modification la plus récente déjà vue, telle que le service l'écrit (fuseau non
 -- documenté : jamais convertie). Premier passage : modifications depuis la veille, pour le curseur
--- seul ; aucune : la veille. La recherche n'a pas de pages : 500 saisies au plus par passe, les plus
--- anciennes d'abord, la suite à la passe suivante. Clé : saisie et date de modification.
+-- seul ; aucune : la veille. La recherche n'a pas de pages : toute la réponse est
+-- lue, les plus anciennes d'abord (une coupe bloquerait le curseur sur des saisies de même date).
+-- Clé : saisie et date de modification.
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_kizeo_forms_v0_form_data_changes_request($p: object) -> object {
     RETURN {
@@ -66,7 +67,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_kizeo_forms_v0_form_data_changes_respon
     IF !type::is_array($rows) OR !array::all($rows, |$r| $r._id != NONE AND fn::validation_regex($r._update_time, "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$").valid AND string::trim($r._update_time) = $r._update_time AND fn::validation_iso8601(string::replace($r._update_time, " ", "T") + "Z", false).valid) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
-    LET $sorted = array::map(array::slice(array::sort(array::map($rows, |$r| [$r._update_time, $r])), 0, 500), |$pair| $pair[1]);
+    LET $sorted = array::map(array::sort(array::map($rows, |$r| [$r._update_time, $r])), |$pair| $pair[1]);
     LET $since = $p.input.cursor ?? time::format(time::now() - 1d, "%Y-%m-%d %H:%M:%S");
     LET $items = array::map($sorted, |$r| {
         key: <string> $r._id + "|" + $r._update_time,

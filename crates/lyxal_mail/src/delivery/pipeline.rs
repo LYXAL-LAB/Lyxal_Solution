@@ -19,7 +19,7 @@
 //!    en-têtes `X-Spam-*` ; pour un compte qui a un script Sieve actif et un message reçu (port 25, route
 //!    locale entre organisations ; jamais un avis déposé par le serveur, question Q12), script
 //!    exécuté par le moteur du nœud ([`crate::sieve`], sous-lot 10c) : dossiers, abandon,
-//!    refus, redirections, réponse d'absence (module `filters`) ;
+//!    refus, redirections ; puis réponse d'absence du compte (module `filters`) ;
 //! 4. **index** : termes de l'index plein texte calculés une fois par message (lot 9, sous-lot
 //!    9b), remis au dépôt de chaque compte ; les jetons de chaque compte sont écrits après son
 //!    inscription, hors de sa transaction (un échec laisse le contenu au worker d'indexation) ;
@@ -71,13 +71,15 @@ pub struct RecipientTarget {
     pub accounts: Vec<TargetAccount>,
 }
 
-/// Compte d'un destinataire, avec son script Sieve actif.
+/// Compte d'un destinataire, avec son script Sieve actif et son absence.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TargetAccount {
     /// Compte.
     pub account: MailRecordId,
     /// Script actif qui compile (rendu par la résolution) ; absent : aucun filtre.
     pub sieve: Option<ActiveSieve>,
+    /// Réponse d'absence en cours (rendue par la résolution).
+    pub vacation: bool,
 }
 
 impl TargetAccount {
@@ -86,6 +88,7 @@ impl TargetAccount {
         Self {
             account,
             sieve: None,
+            vacation: false,
         }
     }
 }
@@ -596,6 +599,8 @@ impl DeliveryPipeline {
                                 label: SpamLabel::Ham,
                                 source: DeliveryLearnSource::Reply,
                             }),
+                        // Sans réception d'origine : avis déposé par le serveur
+                        notice: message.origin.is_none(),
                     },
                 ))
             })
@@ -606,11 +611,12 @@ impl DeliveryPipeline {
         } else {
             self.index.terms(ingest, message).await
         };
-        // Filtres : message reçu, moteur actif, au moins un compte qui a un script ; copie de
+        // Filtres : message reçu, moteur actif, au moins un compte qui a un script ou une
+        // réponse d'absence ; copie de
         // chaque résultat distinct lue une fois. Jamais pour un message retenu : un script
         // n'annule pas la quarantaine de l'organisation (plan §4.3)
         let filtered = |account: &TargetAccount, held: &Option<QuarantineReason>| {
-            account.sieve.is_some() && held.is_none()
+            (account.sieve.is_some() || account.vacation) && held.is_none()
         };
         let engine = match (&self.filters.sieve, &message.origin) {
             (Some(engine), Some(origin))
@@ -688,12 +694,10 @@ impl DeliveryPipeline {
                     let input = inputs
                         .get(index)
                         .and_then(Option::as_ref)
-                        .filter(|_| held.is_none());
-                    let result = match (input, &account.sieve) {
-                        (Some(input), Some(active)) => {
-                            filters::deliver(input, recipient, account, active, delivery).await
-                        }
-                        _ => ingest.receive(delivery).await,
+                        .filter(|_| filtered(account, &held));
+                    let result = match input {
+                        Some(input) => filters::deliver(input, recipient, account, delivery).await,
+                        None => ingest.receive(delivery).await,
                     };
                     (account.account.clone(), held, result)
                 }

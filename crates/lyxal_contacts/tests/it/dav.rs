@@ -389,6 +389,31 @@ async fn the_base_keeps_only_what_a_search_needs() {
         .all(|row| !row.contains("0102030405") && !row.contains("1980")));
 }
 
+/// Ce qui se trie et se cherche en clair, écrit par CardDAV comme par l'import d'un fichier.
+#[tokio::test]
+async fn names_dates_and_kinds_are_kept_in_clear() {
+    let bench = bench().await;
+    let jean = crate::import::jean(&bench).await;
+    let of = |uid: &str, lines: &str| {
+        card(uid, "Zoé Petit").replace("END:", &format!("{lines}\r\nEND:"))
+    };
+    let dated = "REV:2021-01-02T03:04:05Z\r\nCREATED:20200102T030405Z\r\nKIND:org";
+    let written = |uid: &str| of(uid, dated).replace("N:Zoé Petit;;;;", "N:Petit;Zoé;;;");
+    jean.put("contacts/z.vcf", &written("z")).await;
+    crate::import::import(&bench, &jean, crate::import::SKIP, written("i").as_bytes()).await;
+    let read = "SELECT VALUE [uid, kind, given ?? '-', surname ?? '-', card_created ?? '-', card_updated ?? '-'].join('|') FROM contacts_card ORDER BY uid";
+    let kept = "org|Zoé|Petit|2020-01-02T03:04:05Z|2021-01-02T03:04:05Z";
+    let found: Vec<String> = bench.values(read).await;
+    assert_eq!(found, [format!("i|{kept}"), format!("z|{kept}")]);
+    // Ce que la fiche ne dit plus disparaît
+    jean.put("contacts/z.vcf", &card("z", "Zoé")).await;
+    let found: Vec<String> = bench.values(read).await;
+    assert_eq!(
+        found.get(1).map(String::as_str),
+        Some("z|individual|-|Zoé|-|-")
+    );
+}
+
 #[tokio::test]
 async fn book_properties_are_kept() {
     let bench = bench().await;

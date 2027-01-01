@@ -194,7 +194,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
         LET $added = array::complement($next.keywords, $box.keywords);
         IF array::len($added) > 0 AND array::len($box.keywords) + array::len($added) > fn::mail_settings_effective({ tenant: $next.tenant }).max_keywords_per_mailbox { RETURN "MAIL_KEYWORD_LIMIT"; };
         IF $previous IS NONE {
-            IF $owner.state != "active" { RETURN IF $owner.state = "deleting" { "MAIL_ACCOUNT_DELETING" } ELSE { "MAIL_ACCOUNT_DISABLED" }; };
+            -- Compte désactivé : seule la remise du serveur y inscrit encore un avis (fn::mail_delivery_begin, notice)
+            IF $owner.state != "active" AND !($owner.state = "disabled" AND $next.origin = "delivery" AND fn::mail_can({ action: "worker" })) {
+                RETURN IF $owner.state = "deleting" { "MAIL_ACCOUNT_DELETING" } ELSE { "MAIL_ACCOUNT_DISABLED" };
+            };
             -- Identifiant ordonné : <clé du dossier>_<10^10 + UID> (décision P1)
             IF $next.id != fn::mail_message_key($next.mailbox, $next.uid) { RETURN "MAIL_WRITE_FORBIDDEN"; };
             -- Titulaire recopié du compte : clé du contrôle de lecture par fiche (décision P1)
@@ -277,6 +280,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_counters_apply($table: string, $previous: any
             UPDATE $row.domain SET address_count += $step;
             IF $row.account IS NOT NONE { UPDATE $row.account SET address_count += $step; };
         };
+        fn::mail_identity_sync($previous, $next);
         RETURN NONE;
     };
     IF $table = "mail_mailbox" {

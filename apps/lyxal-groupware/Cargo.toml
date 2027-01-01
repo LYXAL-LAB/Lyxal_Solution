@@ -64,7 +64,14 @@ tokio-rustls = { version = "0.26.4", default-features = false, features = ["tls1
 proxy-header = { version = "0.1.3", features = ["tokio"] }
 # Arrêt gracieux des connexions de l'écoute HTTPS servies par lyxal_host::http::serve_connection
 # (sous-lot 7b de lyxal_mail ; MIT, déjà dans l'arbre par lyxal_host).
-hyper-util = { version = "0.1", features = ["server-graceful"] }
+hyper-util = { version = "0.1", features = ["server-graceful", "tokio"] }
+# Connexion rendue par HTTP à un WebSocket (MIT, déjà dans l'arbre par axum)
+hyper = { version = "1", features = ["server", "http1"] }
+# En-tête de trame, codes de fermeture et réponse d'ouverture d'un WebSocket (MIT OR Apache-2.0,
+# déjà dans l'arbre) : aucun TLS, aucune compression ; lecture et écriture dans jmap::web_socket.
+tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+# Attentes tirées au hasard (déjà dans l'arbre)
+fastrand.workspace = true
 
 [build-dependencies]
 lyxal_host = { workspace = true, features = ["build"] }
@@ -84,6 +91,8 @@ mail-parser = { version = "=1.0.1", default-features = false, features = ["full_
 tempfile.workspace = true
 # Client TLS d'essai : `openssl s_client` lancé par les essais (outil, pas une bibliothèque)
 tokio = { workspace = true, features = ["process", "test-util"] }
+# Client WebSocket des essais (MIT, déjà dans l'arbre)
+tokio-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
 tower = { workspace = true, features = ["util"] }
 tracing-subscriber.workspace = true
 # Essais à deux hôtes (décision G16) : le vrai lyxal-server, dans ce sens seulement (code MIT

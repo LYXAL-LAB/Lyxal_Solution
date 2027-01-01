@@ -14,9 +14,9 @@ mod alarms;
 mod bounds;
 pub(crate) mod cursor;
 mod expand;
-mod moment;
+pub(crate) mod moment;
 pub(crate) mod rule;
-mod series;
+pub(crate) mod series;
 pub(crate) mod starts;
 
 pub use alarms::{expand_alarms, Alarm, AlarmExpansion};

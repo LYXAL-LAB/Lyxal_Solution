@@ -1,7 +1,7 @@
 -- lyxal-test: assertions
 -- Synchronisation JMAP (sous-lot 12a) : états du compte, changements de messages, de fils et de
--- dossiers, pages et point de départ, compteurs de JMAP et règle de la corbeille, vue par date de
--- tout le compte, fiches des fils, purge, gardes, isolement. Le modèle aléatoire est en Rust
+-- dossiers, pages et point de départ, compteurs de JMAP et règle de la corbeille, messages de
+-- tout le compte par date, fiches des fils, purge, gardes, isolement. Le modèle aléatoire est en Rust
 -- (tests/it/jmap_sync.rs).
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["mail.domain.manage", "mail.mailbox.access", "auth.member.read", "auth.organization.settings.manage"] }
@@ -93,8 +93,8 @@
     fn::essai_noter({ etats0: fn::essai_etats("jean"), modseq0: (SELECT VALUE modseq FROM ONLY type::record(fn::essai_id("jean"))) });
 };
 
--- test: compte neuf : ses dossiers seuls ont un état
-RETURN (SELECT VALUE etats0 FROM ONLY passe:ids) == { mailbox: (SELECT VALUE modseq0 FROM ONLY passe:ids), email: 0, thread: 0, delivery: 0 };
+-- test: compte neuf : ses dossiers et son identité automatique seuls ont un état
+RETURN (SELECT VALUE etats0 FROM ONLY passe:ids) == { mailbox: (SELECT VALUE modseq0 FROM ONLY passe:ids), email: 0, thread: 0, delivery: 0, identity: 1, submission: 0, vacation: 0, sieve: 0 };
 
 -- préparation: m1 et m2 (réponse) dans INBOX, m3 (réponse, lu) dans Archive, m4 seul
 {
@@ -110,7 +110,7 @@ RETURN (SELECT VALUE etats0 FROM ONLY passe:ids) == { mailbox: (SELECT VALUE mod
 {
     LET $modseq = (SELECT VALUE modseq FROM ONLY type::record(fn::essai_id("jean")));
     LET $p = (SELECT * FROM ONLY passe:ids);
-    RETURN $p.etats1 == { mailbox: $modseq, email: $modseq, thread: $modseq, delivery: 0 }
+    RETURN $p.etats1 == { mailbox: $modseq, email: $modseq, thread: $modseq, delivery: 0, identity: 1, submission: 0, vacation: 0, sieve: 0 }
         AND fn::essai_boite("jean_inbox") == { visible_total: 3, unread: 2, total_threads: 2, unread_threads: 1 }
         AND fn::essai_boite("jean_archive") == { visible_total: 1, unread: 0, total_threads: 1, unread_threads: 1 }
         AND (SELECT VALUE visible_modseq FROM ONLY type::record(fn::essai_id("m1"))) == $p.modseq0 + 1;
@@ -132,10 +132,41 @@ RETURN (SELECT VALUE etats0 FROM ONLY passe:ids) == { mailbox: (SELECT VALUE mod
 
 -- test: contrôle du titulaire : compte, organisation, adresse principale et taille d'un message rendus, compte absent : celui de la session
 -- en tant que: jean
-RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("jean")), tenant: auth_organization:alpha, name: "jean@alpha.test", max_message_bytes: 52428800 }
+RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("jean")), tenant: auth_organization:alpha, name: "jean@alpha.test", max_message_bytes: 52428800, may_send: false, default_quota_bytes: NONE, sieve: { max_scripts: 32, max_script_bytes: 65536, max_redirects: 3 } }
     AND fn::mail_account_scope({ account: fn::essai_id("jean") }).ok
     AND fn::mail_account_scope({ account: "auth_identity:jean" }).error.code == "MAIL_INVALID_PARAMETERS"
     AND fn::mail_jmap_states({ compte: 1 }).error.code == "MAIL_INVALID_PARAMETERS";
+
+-- test: relecture des notifications : colonnes des requêtes LIVE, mêmes numéros que ceux du titulaire, compte absent ou d'une autre organisation à sa place
+{
+    LET $jean = type::record(fn::essai_id("jean"));
+    LET $states = fn::mail_jmap_states({ account: <string> $jean }).data;
+    LET $quota = fn::mail_quota_get({ account: <string> $jean }).data;
+    LET $read = fn::mail_change_states({ accounts: [$jean, mail_account:absent] });
+    LET $row = $read.data.accounts[0];
+    LET $objects = $read.data.objects[0];
+    RETURN $read.ok AND array::len($read.data.accounts) == 1 AND object::keys($row) == ["id", "modseq", "quota_bytes", "states", "used_bytes"]
+        AND $row.id == $jean AND $row.used_bytes == $quota.used_bytes AND $row.modseq == $jean.modseq
+        AND $row.states.{ mailbox, email, thread, delivery } == $states.{ mailbox, email, thread, delivery }
+        AND ($quota.quota_bytes ?? 0) == ($row.quota_bytes ?? fn::mail_account_scope({ account: <string> $jean }).data.default_quota_bytes ?? 0)
+        AND ($objects == NONE OR ($objects.id == fn::mail_object_state_key($jean) AND $objects.{ identity, submission, vacation, sieve } == $states.{ identity, submission, vacation, sieve }));
+};
+
+-- test: relecture des notifications : limites et formes des paramètres
+RETURN fn::mail_change_states({ accounts: [] }).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_change_states({}).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_change_states({ accounts: ["mail_account:jean"] }).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_change_states({ accounts: [auth_identity:jean] }).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_change_states({ accounts: array::range(0..501).map(|$n| type::record("mail_account", $n)) }).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_change_states({ accounts: array::range(0..500).map(|$n| type::record("mail_account", $n)) }).data == { accounts: [], objects: [] };
+
+-- test: relecture des notifications refusée à une personne, titulaire et administrateur compris
+-- en tant que: jean
+RETURN fn::mail_change_states({ accounts: [type::record(fn::essai_id("jean"))] }).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: relecture des notifications refusée à l'administrateur
+-- en tant que: admin
+RETURN fn::mail_change_states({ accounts: [type::record(fn::essai_id("jean"))] }).error.code == "MAIL_PERMISSION_DENIED";
 
 -- test: dossiers lus : compteurs de JMAP, abonnement, état du compte
 -- en tant que: jean
@@ -183,24 +214,28 @@ RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("
         AND fn::mail_thread_get({ threads: "x" }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
--- test: vue par date de tout le compte : du plus récent au plus ancien, tous dossiers, pages par curseur ; à date égale, par email_id
+-- test: messages de tout le compte par date : du plus récent au plus ancien, tous dossiers, pages par curseur ; à date égale, par email_id
 {
     LET $p = (SELECT * FROM ONLY passe:ids);
     LET $jean = type::record($p.jean);
-    LET $all = fn::mail_account_date_page($jean, NONE, 10);
-    LET $first = fn::mail_account_date_page($jean, NONE, 2);
-    LET $rest = fn::mail_account_date_page($jean, $first[1].{ received_at, email_id }, 10);
+    LET $all = fn::mail_query_page($jean, NONE, NONE, 10, false).rows;
+    LET $first = fn::mail_query_page($jean, NONE, NONE, 2, false);
+    LET $rest = fn::mail_query_page($jean, NONE, $first.next, 10, false).rows;
     RETURN $all.email_id == array::concat([$p.e3], array::sort::asc([$p.e2, $p.e4]), [$p.e1])
-        AND $all[0] == { message: type::record($p.m3), received_at: d"2026-01-03T10:00:00Z", email_id: $p.e3 }
-        AND array::concat($first, $rest) == $all
-        AND fn::mail_account_date_page(type::record($p.marie), NONE, 10) == [];
+        AND $all[0].uid == <string> record::id(type::record($p.m3)) AND $all[0].received_at == d"2026-01-03T10:00:00Z"
+        AND array::concat($first.rows, $rest) == $all
+        AND fn::mail_query_page(type::record($p.marie), NONE, NONE, 10, false).rows == [];
 };
 
--- test: clés de la vue par date : même longueur et ordre inverse des dates, de l'an 0 à l'an 9999
+-- test: clés des lectures par date : même longueur et ordre inverse des dates, de l'an 0 à l'an 9999
 {
     LET $jean = type::record(fn::essai_id("jean"));
-    LET $keys = [d"9999-12-31T23:59:59Z", d"2026-01-01T00:00:00Z", d"1969-12-31T00:00:00Z", d"0000-01-01T00:00:00Z"].map(|$d| <string> record::id(fn::mail_account_date_key($jean, $d, "e")));
-    RETURN array::sort::asc($keys) == $keys AND array::len(array::distinct($keys.map(|$k| string::len($k)))) == 1;
+    LET $inbox = type::record(fn::essai_id("jean_inbox"));
+    LET $dates = [d"9999-12-31T23:59:59Z", d"2026-01-01T00:00:00Z", d"1969-12-31T00:00:00Z", d"0000-01-01T00:00:00Z"];
+    RETURN array::all([
+        $dates.map(|$d| fn::mail_account_date_key_text($jean, $d, "e")), $dates.map(|$d| fn::mail_message_date_key_text($inbox, $d, 7)),
+        [4294967295, 4294967294, 10, 9, 1].map(|$uid| fn::mail_message_date_key_text($inbox, $dates[1], $uid))
+    ], |$keys| array::sort::asc($keys) == $keys AND array::len(array::distinct($keys.map(|$k| string::len($k)))) == 1);
 };
 
 -- préparation: m1 déplacé dans Archive, m2 lu, m3 \Deleted, m4 effacé
@@ -260,13 +295,13 @@ RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("
     fn::mail_message_flags_set({ messages: [$p.m3], remove: ["$deleted"] });
 };
 
--- test: \Deleted retiré : le message réapparaît comme créé, dans la vue par date aussi
+-- test: \Deleted retiré : le message réapparaît comme créé, dans les lectures par date aussi
 {
     LET $p = (SELECT * FROM ONLY passe:ids);
     LET $changes = fn::mail_email_changes({ account: $p.jean, since: $p.etats3.email }).data;
     RETURN $changes.created == [$p.e3] AND $changes.updated == [] AND $changes.destroyed == []
         AND fn::mail_thread_changes({ account: $p.jean, since: $p.etats3.thread }).data.updated == [$p.fil]
-        AND fn::mail_account_date_page(type::record($p.jean), NONE, 10).email_id == [$p.e3, $p.e2, $p.e1];
+        AND fn::mail_query_page(type::record($p.jean), NONE, NONE, 10, false).rows.email_id == [$p.e3, $p.e2, $p.e1];
 };
 
 -- test: pages : un message créé avant la coupure puis modifié reste « créé » grâce à base ; sans base, il serait « modifié »
@@ -376,7 +411,7 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
             account: type::record($p.jean), since: $states.email, base: $states.email, limit: 500, top: $states.email, bounds: [], language: "fr"
         }
         AND fn::mail_changes_open({ account: "mail_account:absent", since: 0 }, "email").error.error.code == "MAIL_ACCOUNT_NOT_FOUND"
-        AND fn::mail_changes_account(type::record($p.jean)).account.states == $states
+        AND fn::mail_changes_account(type::record($p.jean)).account.states == object::remove($states, ["identity", "submission", "vacation", "sieve"])
         AND fn::mail_changes_account(NONE) == { code: "MAIL_ACCOUNT_NOT_FOUND" };
 };
 
@@ -411,8 +446,8 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
         AND fn::mail_email_get({ ids: [fn::essai_id("e1")] }).data.missing == [fn::essai_id("e1")]
         AND fn::mail_thread_get({ threads: [fn::essai_id("fil")] }).data.missing == [fn::essai_id("fil")]
         AND fn::mail_email_get({ account: fn::essai_id("marie"), ids: [fn::essai_id("e1")] }).data.emails == []
-        AND array::len(SELECT * FROM mail_thread) == 0 AND array::len(SELECT * FROM mail_message_date) == 0
-        AND fn::mail_account_date_page(type::record(fn::essai_id("jean")), NONE, 10) == [];
+        AND array::len(SELECT * FROM mail_thread) == 0
+        AND fn::mail_query_page(type::record(fn::essai_id("jean")), NONE, NONE, 10, false).rows == [];
 };
 
 -- test: une autre organisation ne voit pas le compte
@@ -425,7 +460,7 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
         AND fn::mail_account_scope($target).error.code == "MAIL_ACCOUNT_NOT_FOUND" AND fn::mail_jmap_states($target).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_email_changes($asked).error.code == "MAIL_ACCOUNT_NOT_FOUND" AND fn::mail_thread_changes($asked).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_mailbox_changes($asked).error.code == "MAIL_ACCOUNT_NOT_FOUND"
-        AND array::len(SELECT * FROM mail_thread) == 0 AND fn::mail_account_date_page(type::record(fn::essai_id("jean")), NONE, 10) == [];
+        AND array::len(SELECT * FROM mail_thread) == 0 AND fn::mail_query_page(type::record(fn::essai_id("jean")), NONE, NONE, 10, false).rows == [];
 };
 
 -- test: l'administrateur voit le compte, jamais son contenu (décision M11)
@@ -438,7 +473,7 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
         AND fn::mail_account_scope($target).error.code == "MAIL_PERMISSION_DENIED" AND fn::mail_jmap_states($target).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_email_changes($asked).error.code == "MAIL_PERMISSION_DENIED" AND fn::mail_thread_changes($asked).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_mailbox_changes($asked).error.code == "MAIL_PERMISSION_DENIED"
-        AND array::len(SELECT * FROM mail_thread) == 0 AND fn::mail_account_date_page(type::record(fn::essai_id("jean")), NONE, 10) == [];
+        AND array::len(SELECT * FROM mail_thread) == 0 AND fn::mail_query_page(type::record(fn::essai_id("jean")), NONE, NONE, 10, false).rows == [];
 };
 
 -- test: un membre sans la permission du courrier n'a rien
@@ -446,7 +481,7 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
 RETURN fn::mail_account_scope({}).error.code == "MAIL_ACCOUNT_NOT_FOUND" AND !fn::mail_jmap_states({ account: fn::essai_id("jean") }).ok
     AND !fn::mail_email_changes({ account: fn::essai_id("jean"), since: 0 }).ok;
 
--- test: les fiches des fils et de la vue par date ne s'écrivent pas, même par le titulaire
+-- test: les fiches des fils ne s'écrivent pas, même par le titulaire
 -- en tant que: jean
 {
     LET $row = (SELECT * FROM mail_thread LIMIT 1)[0];

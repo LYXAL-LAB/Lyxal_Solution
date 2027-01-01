@@ -127,13 +127,42 @@ impl Default for ImportQueue {
     }
 }
 
-/// Refus d'une demande.
-enum Refusal {
+/// Refus d'une demande de l'API.
+pub(super) enum Refusal {
     Request(DavError),
     /// La personne lit la collection, sans pouvoir y écrire.
     Forbidden,
     /// Refus d'une fonction du module.
     Business(Box<LyxalError>),
+}
+
+impl Refusal {
+    /// Réponse au contrat `{ ok, data, error }`.
+    pub(super) fn answer(self, record: &mut Record) -> Response {
+        let (error, mut response) = match self {
+            Self::Business(error) => {
+                let status = error.http_status.and_then(|s| StatusCode::from_u16(s).ok());
+                let status = status.unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+                (*error, status.into_response())
+            }
+            Self::Forbidden => described(API_FORBIDDEN),
+            Self::Request(error) => {
+                let info = error.info().unwrap_or(match error {
+                    DavError::MediaType => API_MEDIA_TYPE,
+                    DavError::Timeout => API_TIMEOUT,
+                    _ => API_NOT_FOUND,
+                });
+                record.code = Some(info.code);
+                // Statut et en-têtes de DAV : `Retry-After`, `WWW-Authenticate`
+                (info.to_lyxal_error(), error.into_response())
+            }
+        };
+        let body = Json(json!({ "ok": false, "data": null, "error": error })).into_response();
+        let (parts, body) = body.into_parts();
+        response.headers_mut().extend(parts.headers);
+        *response.body_mut() = body;
+        response
+    }
 }
 
 impl From<DavError> for Refusal {
@@ -149,7 +178,7 @@ impl From<LyxalSurrealError> for Refusal {
                 Self::Business(Box::new(error))
             }
             error => {
-                tracing::warn!(%error, "import : base indisponible");
+                tracing::warn!(%error, "base indisponible");
                 Self::Request(DavError::Unavailable)
             }
         }
@@ -164,29 +193,8 @@ impl DavSite {
         link: &Link,
         mut record: Record,
     ) -> Response {
-        let (error, mut response) = match self.answer_import(request, link, &mut record).await {
-            Ok(response) => return finish(response, record),
-            Err(Refusal::Business(error)) => {
-                let status = error.http_status.and_then(|s| StatusCode::from_u16(s).ok());
-                let status = status.unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
-                (*error, status.into_response())
-            }
-            Err(Refusal::Forbidden) => described(API_FORBIDDEN),
-            Err(Refusal::Request(error)) => {
-                let info = error.info().unwrap_or(match error {
-                    DavError::MediaType => API_MEDIA_TYPE,
-                    DavError::Timeout => API_TIMEOUT,
-                    _ => API_NOT_FOUND,
-                });
-                record.code = Some(info.code);
-                // Statut et en-têtes de DAV : `Retry-After`, `WWW-Authenticate`
-                (info.to_lyxal_error(), error.into_response())
-            }
-        };
-        let body = Json(json!({ "ok": false, "data": null, "error": error })).into_response();
-        let (parts, body) = body.into_parts();
-        response.headers_mut().extend(parts.headers);
-        *response.body_mut() = body;
+        let answered = self.answer_import(request, link, &mut record).await;
+        let response = answered.unwrap_or_else(|refusal| refusal.answer(&mut record));
         finish(response, record)
     }
 
@@ -319,13 +327,13 @@ fn described(info: GroupwareErrorInfo) -> (LyxalError, Response) {
     (info.to_lyxal_error(), status.into_response())
 }
 
-fn answered(status: StatusCode, data: Value) -> Response {
+pub(super) fn answered(status: StatusCode, data: Value) -> Response {
     let body = Json(json!({ "ok": true, "data": data, "error": null }));
     let private = HeaderValue::from_static("private, no-store");
     (status, [(header::CACHE_CONTROL, private)], body).into_response()
 }
 
-fn has_type(request: &Request, accepted: &[&str]) -> bool {
+pub(super) fn has_type(request: &Request, accepted: &[&str]) -> bool {
     let sent = request.headers().get(header::CONTENT_TYPE);
     let sent = sent.and_then(|value| value.to_str().ok());
     let sent = sent.map(|value| value.split(';').next().unwrap_or_default().trim());

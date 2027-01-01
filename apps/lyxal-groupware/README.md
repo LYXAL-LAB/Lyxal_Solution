@@ -121,7 +121,7 @@ arrête le démarrage, sans être écrite au journal).
 | :--- | :--- |
 | `application` | `name`, `environment` |
 | `http` | `bind` (port de santé, `127.0.0.1:8090` par défaut : les routes ne demandent aucun jeton), `graceful_shutdown_seconds`, `tls` (`false` par défaut ; `true` : TLS avec les certificats de `[tls]`, ALPN `h2` et `http/1.1`), `proxy_networks` (en-tête PROXY exigé depuis ces réseaux, §5.3) |
-| `database` | `endpoint`, `namespace`, `database`, `connect_timeout_seconds` (même base que `lyxal-server`), `connections` (connexions de la session système : par défaut le nombre de cœurs, 16 au plus ; `0` refusé) |
+| `database` | `endpoint`, `namespace`, `database`, `connect_timeout_seconds` (même base que `lyxal-server`), `connections` (connexions de la session système : par défaut le nombre de cœurs, 16 au plus ; `0` refusé), `person_connections` (32) et `person_sessions` (200, 255 au plus) : connexions des sessions des personnes, et sessions par connexion (§7) |
 | `runtime` | délais d'installation, de démarrage et d'arrêt d'un module |
 | `limits` | voir §6 |
 | `tls` | `default = { certificate, private_key }` (certificat par défaut), `[[tls.certificates]]` (`names`, `certificate`, `private_key`), `reload_interval_seconds` (60, de 5 à 86 400), `handshake_timeout_seconds` (30, de 1 à 300) ; voir §5 |
@@ -316,7 +316,7 @@ destinataires, délais, limites de session). L'hôte lui remet :
   (`AUTH_APP_PASSWORD_NO_PERMISSION`) sont traduits en `LoginRefusal::Forbidden`, comme une
   permission absente : même réponse qu'un mauvais mot de passe pour le client, mesure
   `forbidden` à part, pour tous les protocoles ;
-* pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : session de la
+* pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : session d'une
   connexion sans compte (`lyxal_host::persons`), rendue une fois le jeton d'accès accepté (accès
   `lyxal_auth_<emplacement>` défini par `lyxal-server`) ; `AppPasswordService::renew` en ouvre
   une neuve une minute avant l'expiration ; le pool reste à la session système ;
@@ -343,10 +343,10 @@ copiés, déplacés, effacés, conflits, veilles, relectures, et celles du hub d
 `changes.*` ; aucune adresse, aucun compte, aucun dossier).
 
 Veille et notifications (sous-lot 8d) : avec une écoute `imap`, l'hôte inscrit le worker
-`lyxal_mail:mail.imap_changes` (`ImapChangesWorker`, criticité `Optional`), qui tient **une**
-requête `LIVE SELECT id, modseq FROM mail_account` sur la connexion fixe de la session système et
-réveille en mémoire les seules sessions du compte changé (hub `ChangeHub` remis au handler) ;
-aucune donnée de la boîte ne passe par elle. Sans requête active, les sessions en veille relisent
+`lyxal_mail:mail.changes` (`ChangesWorker`, criticité `Optional`, commun avec JMAP), qui tient deux
+requêtes `LIVE SELECT` sur la connexion fixe de la session système et réveille en mémoire les seules
+sessions du compte changé (hub `ChangeHub` remis au handler) ; aucune donnée de la boîte ne passe
+par elles. Sans requête active, les sessions en veille relisent
 leur dossier toutes les 30 s et la sonde de `lyxal_mail` passe à « dégradé » au-delà d'une
 minute. Réglages de `[imap]` : `idle_timeout_seconds` (1 800, 300 à 7 200),
 `idle_keepalive_seconds` (120, 0 à 600 ; un répartiteur garde les connexions inactives plus
@@ -631,6 +631,28 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
 | 1 000 événements | 17,7 s | 2,0 s | 20 s | 6 Mio |
 | 10 000 fiches | 174 s | 20 s | 180 s | 12 Mio (15 remis) ; objectif : 100 |
 
+### Adresses `.ics` d'agenda (sous-lot 20a)
+
+| Demande | Réponse |
+| :--- | :--- |
+| `POST /api/v1/calendars/<agenda>/feeds`, `Authorization: Bearer <jeton de session>`, JSON `{ label, level, expires_at? }` (4 Kio) | `201 { feed, url, label, level, expires_at }` ; l'adresse n'est plus jamais rendue |
+| `GET`, `HEAD /feeds/<jeton>.ics` | `200` ou `304` (`ETag`), sans aucune connexion |
+
+* **Seule route qui lit un jeton de `lyxal_auth`** : session interactive d'une personne, dans son organisation. Un
+  mot de passe d'application n'y crée rien (`401`). Il faut `crypto.application_key`, la même que `lyxal-server`.
+* **Une seule réponse `404`** pour une adresse inconnue, mal formée, révoquée, échue ou dont un droit manque.
+* **Rien à moitié** : le fichier est écrit entier avant le premier octet ; une panne rend `503`.
+* **Débits par nœud** (`429`) : par adresse, 600 demandes et 30 lectures entières par heure, 2 à la fois ; par
+  réseau, 300, 900 et 2 700 échecs par heure (adresse, `/26`, `/21` ; IPv6 `/64`, `/48`, `/32`).
+* **L'adresse n'est écrite nulle part**, erreurs `5xx` comprises : le journal ne connaît que `/feeds/{feed}`. Un
+  répartiteur placé devant l'hôte journalise souvent le chemin : l'exclure de ses journaux.
+* **Événements manquants** (plus de 5 000 objets ou de 10 Mio, ou texte illisible) : avertissement au journal, avec
+  leur nombre seulement, et mesures `feeds.cut` et `feeds.unreadable`. Débits atteints : `limited.feeds`.
+* **Relevés** du 30 décembre 2026 (`feeds::measures` : client TLS, hôte non optimisé, serveur SurrealDB 3.3.4 sur la
+  même machine, très chargée ; 500 objets, 416 Kio) : fichier entier, médiane 384 ms, 95ᵉ centile 681 ms (objectif :
+  800 ms) ; `304`, médiane 8 ms, 95ᵉ centile 16 ms (objectif : 10 ms, **non prouvé** ; à
+  remesurer en version optimisée au sous-lot 20j).
+
 ### Conformité
 
 * **Conformité des agendas** : `scripts/conformance/caldav.sh`, résultats dans
@@ -645,11 +667,12 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
 Code : `src/net/https.rs`, `src/dav/`, `src/web/` (connexion, corps, réponses longues et mesures,
 communs avec JMAP), `src/login.rs` (connexion commune à tous les protocoles).
 
-## 4 terdecies. JMAP : courrier (sous-lots 12c à 12e de `lyxal_mail`)
+## 4 terdecies. JMAP : courrier (sous-lots 12c à 12h de `lyxal_mail`)
 
-Section `[jmap]`, désactivée par défaut. Lecture, synchronisation, recherche et écriture dans une
+Section `[jmap]`, désactivée par défaut. Lecture, synchronisation, recherche, écriture, envoi, réponse d'absence et filtres
+(ces deux derniers avec `[sieve]`) dans une
 boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP en lecture »,
-« recherche JMAP » et « JMAP en écriture ». La recherche dans le texte demande l'index du nœud (`[search]`).
+« recherche JMAP », « JMAP en écriture », « identités et envoi JMAP » et « absence et scripts par JMAP ». La recherche dans le texte demande l'index du nœud (`[search]`).
 
 | Adresse | Réponse |
 | :--- | :--- |
@@ -657,16 +680,17 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
 | `POST /jmap/api` | réponse aux méthodes |
 | `POST /jmap/upload/<compte>/` | contenu téléversé : identifiant, type et taille |
 | `GET /jmap/download/<compte>/<contenu>/<nom>?type=<type>` | contenu |
+| `GET /jmap/eventsource/?types=&closeafter=&ping=` | flux des changements (EventSource) |
+| `GET /jmap/ws/` | WebSocket, sous-protocole `jmap` : requêtes et changements |
 
 * **Écoute** : celle de DAV (§4 duodecies), même contrôle du nom à chaque requête. Le nom peut être
   commun : `/jmap/` et `/.well-known/jmap` vont à JMAP, le reste à DAV.
 * **Découverte** (RFC 8620 §2.2) : avec `[dns.publish]`, `lyxal_mail` déclare pour chaque domaine de
   courrier actif `_jmap._tcp.<domaine>` : `SRV 0 1 443 <host>`.
 * **Connexion** : HTTP Basic, mot de passe d'application au protocole `jmap` et permission
-  `mail.mailbox.access`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
+  `mail.mailbox.access` ; l'envoi demande aussi `mail.send`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
 * **Session** : le compte de courrier de la personne dans l'organisation du mot de passe ;
-  aucun compte si elle n'en a pas. L'adresse de notification, obligatoire dans une session, répond
-  `404` jusqu'au sous-lot 12h.
+  aucun compte si elle n'en a pas.
 * **Téléversement** : chiffré et rangé en flux, corps limité à 50 000 000 octets (et à la taille d'un
   message), contrôlé sur la longueur annoncée puis pendant la lecture (`413`) ; 4 à la fois par
   compte, à part des requêtes (`429`, `maxConcurrentUpload`) ; coupé après 30 s sans octet ou
@@ -680,7 +704,27 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
   600 requêtes par minute et 4 à la fois (`429`) ; requête et réponse d'un même appel dans
   `max_response_bytes`, réservés sur le budget du nœud (`503` s'il est épuisé). Une réponse de plus de
   64 Kio suit le client et est abandonnée comme celles de DAV.
-* **Journal et mesures** : comme DAV, sous `mail.https.jmap` ; jamais le compte, l'adresse demandée,
+* **Envoi** : même antivirus, même file et mêmes limites que les ports 587 et 465 ; il part quand un
+  nœud a `[outbound]`.
+* **Notifications** : règles et repli dans [`lyxal_mail`](../../crates/lyxal_mail/README.md), « temps
+  réel JMAP ». Une place par connexion, EventSource et WebSocket ensemble : `streams_per_account` (10) et
+  `streams_per_person` (20, toutes organisations) répondent `429`, `streams_per_node` (2 000) `503`.
+  64 Kio réservés par connexion. Places et mémoire sont rendues à toute fin, panique comprise.
+* **Retour de tous les clients** après un redémarrage : 16 ouvertures avancent à la fois ; une
+  ouverture qui attend 5 s, ou qui dure 20 s, reçoit `503`. `Retry-After` est tiré au hasard entre 5 et 60 s, et le
+  `retry:` d'EventSource entre 1 et 15 s.
+* **EventSource** : `id:` seul à l'ouverture, `Last-Event-ID` accepté, `ping` de 30 à 300 s ; avec
+  `ping=0`, une ligne de commentaire toutes les 60 s révèle un client parti.
+* **WebSocket** : HTTP/1.1 seulement (`426` sinon), sous-protocole exigé (`400`), `Origin` refusé (`403`),
+  aucune compression. Mêmes méthodes, mêmes bornes et même cadence que `POST`, comptées ensemble. 8
+  messages sans réponse au plus, puis la connexion n'est plus lue ; un message entier en 30 s. Refus d'une
+  requête : `RequestError`, sans fermer. Un message est compté sur le budget du nœud avant d'être reçu.
+  Tout message compte dans la cadence, même illisible. Au-delà, il est refusé sans être lu, donc avec
+  `requestId` nul : écart voulu à la RFC 8887 §4.3.4, qui demande de rendre l'identifiant donné.
+* **Fin d'un WebSocket** : `1008` droits perdus ou message inachevé, `1001` arrêt du nœud, `1002` trame
+  fautive, `1003` trame binaire, `1007` texte faux, `1009` message trop grand, `1013` mémoire épuisée ou
+  droits invérifiables. À l'arrêt, les requêtes en cours finissent d'abord.
+* **Journal et mesures** : comme DAV, sous `mail.https.jmap` (dont `submissions.*`, `push.*` : ouvertes, refus par borne, fins par cause, changements envoyés et leur retard ; `changes.*`) ; jamais le compte, l'adresse demandée,
   un identifiant ni un contenu.
 
 Code : `src/jmap/`, `src/web/`.
@@ -773,7 +817,7 @@ dans la section `[smtp]` (§3).
 ## 7. Santé, mesures, journal
 
 * Port HTTP (`127.0.0.1:8090` par défaut) : `/live` (`204`), `/ready` (`204` ; `503` au démarrage,
-  à l'arrêt, et quand aucune connexion de la session système ne répond à la sonde), `/health` (`host` : composants `groupware`, `database`, `http` ; `modules` :
+  à l'arrêt, et quand aucune connexion de la session système ne répond à la sonde), `/health` (`host` : composants `groupware`, `database`, `http`, `person_sessions` ; `modules` :
   sondes du runtime, sans message interne ; `503` si un module est en panne) — mêmes routes que
   `lyxal-server`, par `lyxal_host` ; `/metrics` (JSON) : par écoute, connexions servies,
   ouvertes, plafond, refus par raison (en-têtes PROXY refusés compris), connexions venues par
@@ -785,6 +829,13 @@ dans la section `[smtp]` (§3).
   registre des rapports à émettre) ; écoute HTTPS et DAV (`mail.https`, §4 duodecies) ; rapports
   émis (`mail.reports_sent`, §4 nonies). Aucune
   adresse IP, aucun domaine.
+* **Sessions des personnes** (`lyxal_host::persons`) : chaque connexion IMAP, POP3, ManageSieve et de
+  dépôt garde une session de la base, chaque requête DAV et JMAP en prend une. Toutes les places
+  prises, le client l'apprend tout de suite et garde sa connexion : `NO [LIMIT]` (IMAP),
+  `-ERR [SYS/TEMP]` (POP3), `NO (TRYLATER)` (ManageSieve), `454 4.7.0` (dépôt), `503` (DAV et JMAP).
+  Mesures `person_sessions` (connexions, places, refus, connexions remplacées), et `auth.full`,
+  `auth_refused.full` ou `logins.full` par protocole. `/health` : `person_sessions` « dégradé » à
+  80 % des places, puis 5 minutes après un refus.
 * Sonde de `lyxal_mail` (une seule par module : `MailListenersHealthCheck` composée avec
   `MailHealthCheck`) : d'abord le service du courrier (« malade » si ses réglages sont
   illisibles, « dégradé » sans support de stockage ou sans clé maîtresse, antivirus configuré
@@ -820,6 +871,7 @@ installées avec le socle (hors empreinte du socle), contrôlées contre `src/er
 | `GROUPWARE_DAV_RATE_LIMITED` | Trop de requêtes DAV pour ce compte (`429`) |
 | `GROUPWARE_DAV_TOO_LARGE` | Corps de plus de 1 Mio, ou de 20 Mio à importer (`413`), trop d'adresses (`403`) |
 | `GROUPWARE_DAV_UNAVAILABLE` | Mémoire, base ou clés indisponibles (`503`) |
+| `GROUPWARE_PERSON_SESSIONS_FULL` | Plus de place pour la session d'une personne, en DAV et en JMAP (`503`, `Retry-After: 30`) |
 | `GROUPWARE_API_FORBIDDEN` | Import dans un agenda ou un carnet que la personne lit seulement (`403`) |
 | `GROUPWARE_API_NOT_FOUND` | Adresse de `/api/v1/` inconnue, ou hors des droits du mot de passe (`404`) |
 | `GROUPWARE_API_MEDIA_TYPE` | Type du fichier à importer absent ou refusé (`415`) |
@@ -897,6 +949,8 @@ un protocole d'essai (mise à niveau, injection refusée, écoute sans STARTTLS,
 à l'adresse de l'en-tête) ; rechargement à chaud (nouveau certificat, connexion ouverte
 inchangée, fichier invalide écarté puis corrigé, worker de relecture, clé lisible par d'autres
 refusée, nom non couvert refusé) ;
+sessions des personnes sur un vrai serveur SurrealDB (`person_sessions` : 600 sessions IMAP à la fois,
+une connexion à la base coupée puis une autre muette, refus nommé de chaque protocole) ;
 cycle de vie complet (santé, mesures, arrêt avec drainage, session qui ignore l'arrêt abandonnée
 au délai, port déjà pris) ; services du courrier (`mail_service` : démarrage avec clé maîtresse
 et support disque, sonde saine, dépôt puis lecture d'un message chiffré sur le disque,

@@ -42,6 +42,7 @@ pub struct ImapMetrics {
     auth_forbidden: AtomicU64,
     auth_locked: AtomicU64,
     auth_unavailable: AtomicU64,
+    auth_full: AtomicU64,
     auth_malformed: AtomicU64,
     account_limit: AtomicU64,
     bytes_in: AtomicU64,
@@ -112,6 +113,7 @@ impl ImapMetrics {
                 LoginRefusal::Forbidden => &self.auth_forbidden,
                 LoginRefusal::Locked => &self.auth_locked,
                 LoginRefusal::Unavailable => &self.auth_unavailable,
+                LoginRefusal::Full => &self.auth_full,
             },
             1,
         );
@@ -249,6 +251,7 @@ impl ImapMetrics {
                 "auth.unavailable",
                 self.auth_unavailable.load(Ordering::Relaxed),
             ),
+            ("auth.full", self.auth_full.load(Ordering::Relaxed)),
             (
                 "auth.malformed",
                 self.auth_malformed.load(Ordering::Relaxed),

@@ -3,7 +3,8 @@
 -- EVENTS : lyxal_calendar — publications
 -- MODULE : lyxal_calendar
 -- RÔLE   : calendar.collection.created, .updated, .deleted ; calendar.object.changed ;
---          calendar.access.granted, .revoked ; calendar.schedule.received, .failed
+--          calendar.access.granted, .revoked ; calendar.schedule.received, .failed ;
+--          calendar.feed.created, .revoked
 -- ============================================================================
 -- Publiés par fn::event_publish dans la transaction de la mutation ; une publication refusée l'annule.
 -- Identifiants, organisation, sorte et numéro seulement : ni nom, ni UID, ni adresse. L'effacement par
@@ -130,6 +131,24 @@ THEN {
         producer: "lyxal_calendar",
         source: $after.id,
         payload: { import_id: <string> $after.id, identity: <string> $after.identity, tenant: <string> $after.tenant, state: $after.state, error: $after.error, total: $after.total, counts: $after.counts },
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};
+
+DEFINE EVENT OVERWRITE calendar_feed_event ON TABLE calendar_feed
+WHEN ($event = "CREATE" OR ($event = "UPDATE" AND $before.revoked_at IS NONE AND $after.revoked_at IS NOT NONE)) AND record::exists($after.tenant)
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: IF $event = "CREATE" { "calendar.feed.created" } ELSE { "calendar.feed.revoked" },
+        producer: "lyxal_calendar",
+        source: $after.id,
+        payload: {
+            feed_id: <string> $after.id, collection_id: <string> $after.collection, tenant: <string> $after.tenant, level: $after.level,
+            -- Coupée par la maintenance ou la fin de l'agenda : personne
+            actor: IF $event = "CREATE" { <string> $after.created_by } ELSE IF $auth.identity IS NOT NONE { <string> $auth.identity } ELSE { NONE }
+        },
         metadata: {}
     });
     IF !$published.ok { THROW $published.error.code; };

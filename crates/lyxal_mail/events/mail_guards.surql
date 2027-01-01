@@ -76,8 +76,8 @@ THEN {
     fn::mail_counters_apply("mail_message", $before, $after);
 };
 
--- Envoi (lot 6) : gardes des envois et des destinataires en file ; compteurs d'envoi, échéancier
--- ordonné et destinataires ouverts de l'envoi tenus dans la même transaction
+-- Envoi (lot 6) : gardes des envois et des destinataires en file ; compteurs d'envoi
+-- et destinataires ouverts de l'envoi tenus dans la même transaction
 DEFINE EVENT OVERWRITE mail_submission_guard ON TABLE mail_submission
 WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
 THEN {
@@ -101,6 +101,24 @@ WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
 THEN {
     LET $refusal = fn::mail_sieve_script_refusal($before, $after);
     IF $refusal IS NOT NONE { THROW $refusal; };
+};
+
+-- Scripts Sieve : numéro d'état JMAP, quel que soit l'auteur (ManageSieve compris). Un script noté
+-- cassé par la remise ne le change pas ; un compte ou une organisation supprimés n'en ont plus.
+DEFINE EVENT OVERWRITE mail_sieve_script_state ON TABLE mail_sieve_script
+WHEN $event IN ["CREATE", "DELETE"] OR ($event = "UPDATE" AND ($before.name != $after.name OR $before.version != $after.version OR $before.active != $after.active))
+THEN {
+    LET $row = $after ?? $before;
+    IF record::exists($row.tenant) AND (SELECT VALUE state FROM ONLY $row.account) IN ["active", "disabled"] { fn::mail_object_state_next($row.account, "sieve"); };
+};
+
+-- Réponse d'absence (sous-lot 12g) : compte actif, numéro d'état JMAP
+DEFINE EVENT OVERWRITE mail_vacation_guard ON TABLE mail_vacation
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    LET $refusal = fn::mail_vacation_refusal($before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+    fn::mail_object_state_next($after.account, "vacation");
 };
 
 -- Rapports reçus (sous-lot 7a) : écriture réservée, jamais rouverts, lignes immuables

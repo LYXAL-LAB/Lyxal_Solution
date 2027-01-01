@@ -108,9 +108,9 @@ impl BusyTimes {
             let start = one.start.timestamp.max(self.start);
             let end = one.end.timestamp.min(self.window.end);
             let component = calendar.component(one.component);
-            let times = match component.and_then(|one| certain(one, &self.person)) {
-                Some(true) => &mut self.sure,
-                Some(false) => &mut self.tentative,
+            let times = match component.and_then(|one| occupies(one, &self.person)) {
+                Some(Occupied::Surely) => &mut self.sure,
+                Some(Occupied::Maybe) => &mut self.tentative,
                 None => continue,
             };
             if start < end {
@@ -191,9 +191,18 @@ impl BusyTimes {
     }
 }
 
-/// Occupe sûrement (`true`) ou peut-être ; `None` : n'occupe pas. L'exception d'une série parle
-/// pour elle-même.
-fn certain(component: &Component, person: &[Address]) -> Option<bool> {
+/// Comment un événement prend le temps d'une personne.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Occupied {
+    /// Sûrement.
+    Surely,
+    /// Peut-être : événement provisoire, ou réponse provisoire ou attendue.
+    Maybe,
+}
+
+/// Temps que cet événement prend à `person` (ses adresses) ; `None` s'il est annulé, transparent ou
+/// refusé par elle. L'exception d'une série parle pour elle-même.
+pub fn occupies(component: &Component, person: &[Address]) -> Option<Occupied> {
     let is = |name: &Property, value: &str| {
         let text = component.text(name);
         text.is_some_and(|text| text.trim().eq_ignore_ascii_case(value))
@@ -227,8 +236,9 @@ fn certain(component: &Component, person: &[Address]) -> Option<bool> {
     let status = component.text(&Property::Status);
     match status.and_then(|text| Status::parse(text.trim())) {
         Some(Status::Cancelled) => None,
-        Some(Status::Tentative) => Some(false),
-        _ => Some(!unsure),
+        Some(Status::Tentative) => Some(Occupied::Maybe),
+        _ if unsure => Some(Occupied::Maybe),
+        _ => Some(Occupied::Surely),
     }
 }
 

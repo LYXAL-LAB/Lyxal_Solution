@@ -179,6 +179,13 @@ DEFINE FIELD OVERWRITE report_messages_per_day ON TABLE mail_settings
     ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 1 AND $value <= 1000000)
     COMMENT "Installation seulement : messages de rapport DMARC et TLS émis par jour UTC, au plus (1 à 1 000 000) ; au-delà, le rapport est repris l'heure suivante";
 
+-- Délai d'annulation d'un envoi JMAP (sous-lot 12f, décision F-8)
+
+DEFINE FIELD OVERWRITE send_undo_seconds ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 0 AND $value <= 120)
+    COMMENT "Attente avant le premier essai d'un envoi fait par JMAP, pendant laquelle la personne peut l'annuler (0 à 120 secondes ; 0 par défaut)";
+
 -- Dérogation DMARC par ARC (sous-lot 7d, §8, décision Q12) : domaines des scelleurs ARC de
 -- confiance, pour toute l'installation ; vide ou absent : aucune dérogation.
 

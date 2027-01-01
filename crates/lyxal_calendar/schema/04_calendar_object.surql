@@ -60,6 +60,12 @@ DEFINE FIELD OVERWRITE schedule_seq ON TABLE calendar_object
     ASSERT $value IS NONE OR ($value >= 1 AND $value <= $this.seq)
     COMMENT "Réunion de son propriétaire : seq de la dernière modification autre qu'une réponse d'invité (Schedule-Tag avec l'époque) ; absent : pas une réunion";
 
+DEFINE FIELD OVERWRITE create_seq ON TABLE calendar_object
+    TYPE int
+    DEFAULT $this.seq
+    ASSERT $value >= 1 AND $value <= $this.seq
+    COMMENT "Numéro de son arrivée dans l'agenda actuel, ou de son changement de composant : ce qu'un client JMAP n'a pas encore reçu ; vérifié par la garde";
+
 DEFINE FIELD OVERWRITE size ON TABLE calendar_object
     TYPE int
     ASSERT $value >= 1

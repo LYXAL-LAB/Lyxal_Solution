@@ -151,7 +151,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_list($params: object) {
         ELSE IF $p.limit > { uid: 50000, flags: 5000, summary: 1000, full: 1000 }[$p.fields] { { limit: ["too_large_for_fields"] } }
         ELSE { NONE };
     IF $refusal IS NOT NONE { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: $refusal }); };
-    LET $mailbox = (SELECT id, tenant, account, uid_next, total, received_min, received_max FROM ONLY $p.mailbox);
+    LET $mailbox = (SELECT id, tenant, account, uid_next, total FROM ONLY $p.mailbox);
     IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
     -- Contrôle complet une fois par appel (min_aal compris) : la lecture du dossier n'a passé que la règle allégée
     IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
@@ -163,7 +163,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_list($params: object) {
         fn::mail_message_uid_page($mailbox.id, $p.uid_min ?? 1, math::min([$p.uid_max ?? 4294967295, $mailbox.uid_next - 1]), $p.limit + 1, $p.fields)
     } ELSE {
         -- Date décroissante, UID pour départager deux messages de même date
-        fn::mail_message_date_page($mailbox, $p.before, $p.limit + 1)
+        fn::mail_message_date_page($mailbox.id, $p.before, $p.limit + 1)
     };
     LET $page = IF $p.uids IS NOT NONE { $rows } ELSE { array::slice($rows, 0, $p.limit) };
     LET $items = IF $by_uid OR $p.uids IS NOT NONE OR $p.fields = "full" { $page } ELSE { array::map($page, |$m| object::remove($m, ["envelope", "structure"])) };
@@ -723,29 +723,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_page_span($missing: int, $span: int, $got: in
     RETURN IF $got = 0 { $span * 8 } ELSE { math::max([1, <int> math::ceil(<float> $missing * <float> $span / <float> $got * 2.0)]) };
 } COMMENT "Interne : largeur de la fenêtre d'UID suivante d'une page ($missing fiches manquantes, fenêtre précédente de $span UID qui en a rendu $got) : huit fois plus large si elle était vide, sinon deux fois la largeur estimée sur la densité observée";
 
-DEFINE FUNCTION OVERWRITE fn::mail_message_date_page($mailbox: object, $cursor: any, $want: int) -> array {
-    IF $want < 1 OR $mailbox.total < 1 OR $mailbox.received_min IS NONE { RETURN []; };
-    LET $low = time::micros($mailbox.received_min);
-    LET $top = time::micros($mailbox.received_max) + 1;
-    -- Borne haute exclue : le curseur (date, UID tiré de l'identifiant), sinon après le plus récent
-    LET $start = IF $cursor IS NONE { { micros: $top, uid: 0 } } ELSE {
-        { micros: time::micros($cursor.received_at), uid: <int> array::last(string::split(<string> record::id($cursor.id), "_")) - 10000000000 }
+DEFINE FUNCTION OVERWRITE fn::mail_message_date_page($mailbox: record<mail_mailbox>, $cursor: any, $want: int) -> array {
+    LET $prefix = string::concat(<string> record::id($mailbox), "_");
+    -- Curseur : date et UID (tiré de l'identifiant) du dernier message rendu, exclu
+    LET $from = IF $cursor IS NONE { $prefix } ELSE {
+        fn::mail_message_date_key_text($mailbox, $cursor.received_at, <int> array::last(string::split(<string> record::id($cursor.id), "_")) - 10000000000)
     };
-    -- Première fenêtre : densité moyenne du dossier, un cinquième de plus que la taille voulue (chaque fiche lue de trop coûte sa permission)
-    LET $span0 = math::max([1, <int> math::ceil(<float> ($top - $low) * <float> $want * 1.2 / <float> $mailbox.total)]);
-    LET $state = array::fold(<array> (0..40), { keys: [], high: fn::mail_message_date_key_text($mailbox.id, $start.micros, $start.uid), at: $start.micros, span: $span0, done: $start.micros < $low }, |$acc, $step| {
-        IF $acc.done { RETURN $acc; };
-        LET $from = math::max([$low, $acc.at - $acc.span]);
-        LET $got = (SELECT id, message FROM type::record("mail_message_date", fn::mail_message_date_key_text($mailbox.id, $from, 0)..$acc.high)
-            WHERE mailbox = $mailbox.id ORDER BY id DESC);
-        LET $keys = array::concat($acc.keys, $got.message);
-        LET $missing = $want - array::len($keys);
-        LET $span = IF array::len($got) = 0 { $acc.span * 8 } ELSE { math::max([1, <int> math::ceil(<float> $missing * <float> $acc.span / <float> array::len($got) * 2.0)]) };
-        RETURN { keys: $keys, high: fn::mail_message_date_key_text($mailbox.id, $from, 0), at: $from, span: $span, done: $missing <= 0 OR $from <= $low };
-    });
-    LET $ids = array::slice($state.keys, 0, $want);
-    IF array::len($ids) = 0 { RETURN []; };
-    LET $rows = (SELECT * FROM $ids);
-    -- Ordre de la vue (date décroissante, puis UID décroissant)
-    RETURN array::filter(array::map($ids, |$id| array::find($rows, |$row| $row.id = $id)), |$row| $row IS NOT NONE);
-} COMMENT "Interne : jusqu'à $want messages du dossier ($mailbox : id, total, received_min, received_max) par date interne décroissante puis UID décroissant, avant le curseur $cursor ({ received_at, id } ; NONE : depuis le plus récent), protection du contenu comprise ; lus par plages bornées de la vue mail_message_date (fenêtres de dates dimensionnées sur la densité du dossier), puis par identifiants : seules les fiches lues sont parcourues, permissions des tables comprises";
+    LET $to = string::concat($prefix, "~");
+    RETURN (SELECT * FROM mail_message WITH INDEX mail_message_mailbox_order
+        WHERE mailbox_order > $from AND mailbox_order < $to AND mailbox = $mailbox LIMIT $want);
+} COMMENT "Interne : jusqu'à $want messages du dossier $mailbox par date interne décroissante puis UID décroissant, avant le curseur $cursor ({ received_at, id } ; NONE : depuis le plus récent), protection du contenu comprise ; plage bornée de l'index mailbox_order, arrêtée par LIMIT : seules les fiches rendues sont parcourues, permissions de la table comprises";

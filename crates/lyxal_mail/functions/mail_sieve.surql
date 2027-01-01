@@ -23,20 +23,18 @@
 DEFINE FUNCTION OVERWRITE fn::mail_sieve_name_check($name: any) -> object {
     LET $text = fn::validation_required_string($name, 1, 128);
     IF !$text.valid { RETURN $text; };
-    LET $plain = fn::validation_regex($text.value, "^[^\\p{Cc}]+$");
-    IF !$plain.valid { RETURN $plain; };
-    -- « vacation » réservé au script de la réponse d'absence gérée (lot 12), comme Stalwart
-    RETURN fn::validation_forbidden_values($text.value, ["vacation"], false, false);
-} COMMENT "Interne : contrôle d'un nom de script par lyxal_core : chaîne de 1 à 128 caractères (espaces de bord retirés), sans caractère de contrôle, autre que vacation quelle que soit sa casse ; résultat du premier validateur en échec, sinon du dernier ({ valid, value, code, details })";
+    -- Caractères de contrôle et séparateurs U+2028, U+2029 (RFC 5804 §1.6, RFC 9661 §2.1)
+    RETURN fn::validation_regex($text.value, "^[^\\p{Cc}\\x{2028}\\x{2029}]+$");
+} COMMENT "Interne : contrôle d'un nom de script par lyxal_core : chaîne de 1 à 128 caractères (espaces de bord retirés), sans caractère de contrôle ni séparateur U+2028 ou U+2029 ; résultat du premier validateur en échec, sinon du dernier ({ valid, value, code, details })";
 
 DEFINE FUNCTION OVERWRITE fn::mail_sieve_params_error($report: object, $language: any) -> object {
     LET $lang = IF type::is_string($language) { $language } ELSE { NONE };
     LET $codes = $report.by_field.name ?? [];
-    -- Nom présent mais refusé (vide, trop long, caractère de contrôle, vacation), seule erreur
+    -- Nom présent mais refusé (vide, trop long, caractère de contrôle), seule erreur
     LET $named = array::len(object::keys($report.by_field)) = 1 AND array::len($codes) > 0
-        AND array::all($codes, |$c| $c IN ["CORE_VALIDATION_BLANK", "CORE_VALIDATION_TOO_SHORT", "CORE_VALIDATION_TOO_LONG", "CORE_VALIDATION_FORMAT", "CORE_VALIDATION_FORBIDDEN"]);
+        AND array::all($codes, |$c| $c IN ["CORE_VALIDATION_BLANK", "CORE_VALIDATION_TOO_SHORT", "CORE_VALIDATION_TOO_LONG", "CORE_VALIDATION_FORMAT"]);
     RETURN IF $named { fn::error_result("MAIL_SIEVE_NAME_INVALID", $lang, { fields: { name: $codes } }) } ELSE { fn::error_result("MAIL_INVALID_PARAMETERS", $lang, { fields: $report.by_field }) };
-} COMMENT "Interne : erreur d'un rapport de paramètres invalide d'une écriture de script ($report, $language) : MAIL_SIEVE_NAME_INVALID si seul le nom est refusé (vide, trop long, caractère de contrôle, vacation), sinon MAIL_INVALID_PARAMETERS ; détail { fields }";
+} COMMENT "Interne : erreur d'un rapport de paramètres invalide d'une écriture de script ($report, $language) : MAIL_SIEVE_NAME_INVALID si seul le nom est refusé (vide, trop long, caractère de contrôle), sinon MAIL_INVALID_PARAMETERS ; détail { fields }";
 
 DEFINE FUNCTION OVERWRITE fn::mail_sieve_summary_check($summary: any) -> object {
     LET $flag = { checks: [|$v: any| fn::validation_boolean($v)], required: true };
@@ -72,6 +70,17 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_space_code($limits: object, $replaced: 
     IF $replaced IS NONE AND $limits.count >= $limits.max_scripts { RETURN "MAIL_SIEVE_SCRIPT_LIMIT"; };
     RETURN IF $limits.total - ($replaced ?? 0) + $size > $limits.max_total_bytes { "MAIL_SIEVE_SPACE_EXCEEDED" } ELSE { NONE };
 } COMMENT "Interne : place pour un script de $size octets ($limits : fn::mail_sieve_limits ; $replaced : taille du script remplacé du même nom, NONE pour un nouveau) : NONE, ou MAIL_SIEVE_SCRIPT_TOO_LARGE, MAIL_SIEVE_SCRIPT_LIMIT, MAIL_SIEVE_SPACE_EXCEEDED";
+
+DEFINE FUNCTION OVERWRITE fn::mail_account_addresses($account: record<mail_account>) -> object {
+    -- La première est l'adresse d'envoi du compte
+    LET $primary = (SELECT address, state, domain.subaddress_separator AS separator FROM ONLY (SELECT VALUE primary_address FROM ONLY $account));
+    LET $own = (SELECT VALUE address FROM mail_address WHERE account = $account AND state = "active" ORDER BY address);
+    LET $aliases = (SELECT VALUE address FROM mail_address WHERE targets CONTAINS $account AND state = "active" ORDER BY address);
+    RETURN {
+        addresses: array::distinct(array::concat(IF $primary.state = "active" { [$primary.address] } ELSE { [] }, $own, $aliases)),
+        separator: $primary.separator
+    };
+} COMMENT "Interne : adresses qui désignent le compte $account : { addresses (adresse principale, autres adresses actives, puis alias actifs qui le visent), separator (séparateur de sous-adresse du domaine de l'adresse principale, NONE sans) }";
 
 DEFINE FUNCTION OVERWRITE fn::mail_sieve_seen_key($account: record<mail_account>, $hash: string) -> record<mail_sieve_seen> {
     RETURN type::record("mail_sieve_seen", string::concat(<string> record::id($account), "_", $hash));
@@ -223,7 +232,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_script_put($params: object) {
     };
     IF $written == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_sieve_script" }); };
     RETURN fn::result_ok({ script: $written.id, created: $existing IS NONE, version: $written.version });
-} COMMENT "Écrit un script Sieve compilé par Rust ({ account (absent : celui de la session), name (1 à 128 caractères, sans caractère de contrôle, vacation réservé), content (texte), summary (résumé de la compilation), version (attendue : sinon MAIL_SIEVE_VERSION_CONFLICT) }) : crée le script (inactif), ou remplace le texte du script de même nom sans la casse (version + 1, script cassé effacé ; un script actif le reste et publie mail.sieve.activated) ; taille (MAIL_SIEVE_SCRIPT_TOO_LARGE), nombre (MAIL_SIEVE_SCRIPT_LIMIT) et volume (MAIL_SIEVE_SPACE_EXCEEDED) contrôlés ; nom refusé : MAIL_SIEVE_NAME_INVALID ; { script, created, version }. Droit : titulaire du compte";
+} COMMENT "Écrit un script Sieve compilé par Rust ({ account (absent : celui de la session), name (1 à 128 caractères, sans caractère de contrôle), content (texte), summary (résumé de la compilation), version (attendue : sinon MAIL_SIEVE_VERSION_CONFLICT) }) : crée le script (inactif), ou remplace le texte du script de même nom sans la casse (version + 1, script cassé effacé ; un script actif le reste et publie mail.sieve.activated) ; taille (MAIL_SIEVE_SCRIPT_TOO_LARGE), nombre (MAIL_SIEVE_SCRIPT_LIMIT) et volume (MAIL_SIEVE_SPACE_EXCEEDED) contrôlés ; nom refusé : MAIL_SIEVE_NAME_INVALID ; { script, created, version }. Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_sieve_script_space
@@ -306,11 +315,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_script_rename($params: object) {
     LET $owner = fn::mail_sieve_owner_check($row.account, true, false);
     IF $owner.code IS NOT NONE { RETURN fn::error_result($owner.code, $p.language, {}); };
     LET $taken = (SELECT VALUE id FROM ONLY mail_sieve_script WHERE account = $row.account AND name_key = fn::sanitize_lowercase($p.name) LIMIT 1);
-    IF $taken IS NOT NONE AND $taken != $row.id { RETURN fn::error_result("MAIL_SIEVE_SCRIPT_EXISTS", $p.language, {}); };
+    IF $taken IS NOT NONE AND $taken != $row.id { RETURN fn::error_result("MAIL_SIEVE_SCRIPT_EXISTS", $p.language, { script: <string> record::id($taken) }); };
     LET $renamed = (UPDATE ONLY $row.id SET name = $p.name);
     IF $renamed == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_sieve_script" }); };
     RETURN fn::result_ok({ script: $renamed.id, name: $renamed.name });
-} COMMENT "Renomme un script Sieve ({ script, name }) ; nom pris par un autre script du compte, sans la casse : MAIL_SIEVE_SCRIPT_EXISTS ; nom refusé : MAIL_SIEVE_NAME_INVALID ; texte et version inchangés ; { script, name }. Droit : titulaire du compte";
+} COMMENT "Renomme un script Sieve ({ script, name }) ; nom pris par un autre script du compte, sans la casse : MAIL_SIEVE_SCRIPT_EXISTS (détail script : sa clé) ; nom refusé : MAIL_SIEVE_NAME_INVALID ; texte et version inchangés ; { script, name }. Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_sieve_script_delete
@@ -355,19 +364,15 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_prepare($params: object) {
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $row = (SELECT id, account, content, version, broken FROM ONLY $p.script);
     IF $row == NONE OR $row.account != $p.account { RETURN fn::error_result("MAIL_SIEVE_SCRIPT_NOT_FOUND", $p.language, {}); };
-    LET $account = (SELECT id, primary_address FROM ONLY $p.account);
-    IF $account == NONE { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, {}); };
-    -- Adresses du compte, puis alias qui le désignent (tests address :is d'un script, vacation :addresses)
-    LET $own = (SELECT VALUE address FROM mail_address WHERE account = $account.id AND state = "active" ORDER BY address);
-    LET $aliases = (SELECT VALUE address FROM mail_address WHERE targets CONTAINS $account.id AND state = "active" ORDER BY address);
-    LET $separator = IF $account.primary_address IS NONE { NONE } ELSE { (SELECT VALUE domain.subaddress_separator FROM ONLY $account.primary_address) };
+    IF !record::exists($p.account) { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, {}); };
+    LET $known = fn::mail_account_addresses($p.account);
     RETURN fn::result_ok({
         script: $row.id, version: $row.version, broken: $row.broken IS NOT NONE,
         content: IF $p.content OR $row.version != $p.version { $row.content } ELSE { NONE },
-        addresses: array::concat($own, $aliases), separator: $separator,
-        mailboxes: IF $p.mailboxes { (SELECT id, path, role FROM mail_mailbox WHERE account = $account.id ORDER BY path) } ELSE { NONE }
+        addresses: $known.addresses, separator: $known.separator,
+        mailboxes: IF $p.mailboxes { (SELECT id, path, role FROM mail_mailbox WHERE account = $p.account ORDER BY path) } ELSE { NONE }
     });
-} COMMENT "Préparation de l'exécution d'un script par la remise ({ account, script, version (celle du cache du nœud), content (vrai par défaut ; faux si le nœud a le texte), mailboxes (faux par défaut) }) : { script, version (la plus récente), broken, content (texte, rendu aussi quand la version a changé), addresses (adresses actives du compte, puis alias actifs qui le désignent), separator (séparateur de sous-adresse du domaine de l'adresse principale, NONE sans), mailboxes ([{ id, path, role }] si demandés) } ; script d'un autre compte : MAIL_SIEVE_SCRIPT_NOT_FOUND. Droit : session système, compte de service";
+} COMMENT "Préparation de l'exécution d'un script par la remise ({ account, script, version (celle du cache du nœud), content (vrai par défaut ; faux si le nœud a le texte), mailboxes (faux par défaut) }) : { script, version (la plus récente), broken, content (texte, rendu aussi quand la version a changé), addresses (adresse principale, autres adresses actives, puis alias actifs qui le désignent), separator (séparateur de sous-adresse du domaine de l'adresse principale, NONE sans), mailboxes ([{ id, path, role }] si demandés) } ; script d'un autre compte : MAIL_SIEVE_SCRIPT_NOT_FOUND. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_sieve_seen_claim

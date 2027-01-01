@@ -6,8 +6,8 @@
 -- Appelées par les événements de events/mail_guards.surql, dans la transaction de chaque
 -- écriture des envois et des destinataires en file, quelle qu'en soit l'origine. Un événement
 -- s'exécute avec les droits de la base mais voit l'identité de l'appelant : la garde refuse ce
--- qui casserait un invariant (THROW du code rendu) ; les effets tiennent les compteurs d'envoi,
--- l'échéancier par seconde (mail_queue_due) et le compte des destinataires ouverts de l'envoi.
+-- qui casserait un invariant (THROW du code rendu) ; les effets tiennent les compteurs d'envoi
+-- et le compte des destinataires ouverts de l'envoi.
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_worker_writer (interne)
@@ -57,6 +57,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_refusal($previous: any, $next: any
             OR $next.recipient_count != array::len($next.pending_recipients)
             OR ($next.tls_required_no AND ($next.require_tls OR $next.origin != "submission"))
             OR ($next.require_tls AND $next.origin = "report") { RETURN "MAIL_WRITE_FORBIDDEN"; };
+        -- Envoi JMAP (sous-lot 12f) : dépôt authentifié, Email, identité et départ ensemble
+        LET $jmap = $next.email_id IS NOT NONE;
+        IF $jmap != ($next.sender_identity IS NOT NONE) OR $jmap != ($next.send_at IS NOT NONE) OR $jmap != ($next.thread IS NOT NONE) OR ($jmap AND $next.origin != "submission")
+            OR (!$jmap AND ($next.hold IS NOT NONE OR $next.parameters IS NOT NONE))
+            OR $next.canceled_at IS NOT NONE OR $next.destroyed_at IS NOT NONE OR $next.modseq IS NOT NONE OR $next.create_modseq IS NOT NONE { RETURN "MAIL_WRITE_FORBIDDEN"; };
         -- Préparation (jeton, préfixe, adresse de retour) : par le worker, sauf transfert et avis
         -- déposés par le compte de service
         LET $prepared = $next.prepared_at IS NOT NONE OR $next.return_token IS NOT NONE OR $next.prefix IS NOT NONE OR $next.envelope_from IS NOT NONE;
@@ -106,6 +111,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_refusal($previous: any, $next: any
     IF $previous.aborted_at IS NOT NONE AND $next.aborted_at != $previous.aborted_at { RETURN "MAIL_WRITE_FORBIDDEN"; };
     IF $next.aborted_at IS NOT NONE AND $previous.aborted_at IS NONE AND $previous.state != "pending" { RETURN "MAIL_SUBMISSION_STATE_INVALID"; };
     IF $previous.prepared_at IS NOT NONE AND $next.prepared_at != $previous.prepared_at { RETURN "MAIL_WRITE_FORBIDDEN"; };
+    -- Annulation : une fois, avant la préparation, qui ne se fait plus ensuite (fn::mail_submission_undo)
+    IF $next.canceled_at != $previous.canceled_at AND fn::mail_submission_undo($previous) != "pending" { RETURN "MAIL_SUBMISSION_NOT_CANCELABLE"; };
+    IF $previous.canceled_at IS NOT NONE AND $next.prepared_at != $previous.prepared_at { RETURN "MAIL_SUBMISSION_STATE_INVALID"; };
+    IF $previous.destroyed_at IS NOT NONE AND $next.destroyed_at != $previous.destroyed_at { RETURN "MAIL_WRITE_FORBIDDEN"; };
     IF $previous.content.object IS NOT NONE AND $next.content.object != $previous.content.object { RETURN "MAIL_WRITE_FORBIDDEN"; };
     RETURN IF $next.content.key != $previous.content.key OR $next.content.size != $previous.content.size OR $next.open_count < 0 { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
 } COMMENT "Interne : garde d'une écriture d'un envoi ($previous, $next) : à la création, état pending sans compteur ni fichier, clé du fichier queue/<clé de l'envoi>.eml, un destinataire annoncé par destinataire compté ; préparation (jeton, préfixe, adresse de retour) réservée au compte de service pour un transfert, un avis, une redirection ou une réponse d'absence ; clé d'idempotence exigée de ces envois et d'un rapport émis, facultative pour un module, refusée d'un dépôt authentifié ; rapport émis (sous-lot 7c) : compte de service, un destinataire, expéditeur et champs d'en-tête parmi les expéditeurs des modules de l'organisation (MAIL_REPORT_SENDER_INVALID), préparé par le worker ; redirection et réponse d'absence d'un script Sieve : compte actif de l'organisation, sans titulaire, expéditeur (redirection) ou champs d'en-tête (réponse d'absence, expéditeur vide) permis pour ce compte, redirection vers l'extérieur selon sieve_redirect_external (MAIL_SIEVE_REDIRECT_FORBIDDEN) ; dépôt authentifié : compte actif de l'organisation, titulaire recopié, toutes les adresses permises (fn::mail_sender_allowed, MAIL_SENDER_FORBIDDEN) ; module : expéditeur et champs d'en-tête parmi les expéditeurs des modules de l'organisation, ou adresses d'une personne au nom de qui il envoie (fn::mail_module_person, titulaire et compte recopiés) ; avis : expéditeur vide. Ensuite : états pending → queued (fichier lié, destinataires en file) → done (aucun destinataire ouvert) ; abandon une fois et avant la clôture ; préparation, fichier, clé et taille jamais changés";
@@ -127,8 +136,23 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_apply($previous: any, $next: any) 
     IF $abandoned OR $dropped {
         fn::mail_send_counter_release(fn::mail_send_counters($previous, fn::mail_settings_effective({ tenant: $previous.tenant })));
     };
+    IF $next IS NONE { RETURN NONE; };
+    -- Annulation : tous les destinataires ouverts, réservés compris ; le worker l'apprend à la préparation
+    LET $canceled = $next.canceled_at IS NOT NONE AND $previous.canceled_at IS NONE;
+    IF $canceled {
+        LET $now = $next.canceled_at;
+        UPDATE type::record("mail_queue_recipient", fn::mail_queue_recipient_key_text($next.id, 0)..fn::mail_queue_recipient_key_text($next.id, 1000))
+            SET state = "canceled", final_at = $now, claim = NONE, locked_until = NONE, claimed_by = NONE, last_result = { stage: "canceled", at: $now }
+            WHERE state IN ["scheduled", "running"] RETURN NONE;
+    };
+    -- Envoi JMAP (sous-lot 12f) : la clôture le rend visible ; ce que get montre a changé
+    LET $closed = $previous.state = "pending" AND $next.state = "queued";
+    IF $next.email_id IS NOT NONE AND ($closed OR $canceled OR $next.prepared_at != $previous.prepared_at OR $next.destroyed_at != $previous.destroyed_at) {
+        LET $modseq = fn::mail_object_state_next($next.account, "submission");
+        UPDATE $next.id SET modseq = $modseq, create_modseq = create_modseq ?? $modseq RETURN NONE;
+    };
     RETURN NONE;
-} COMMENT "Interne : effets d'une écriture d'un envoi admise ($previous, $next) : création → compteurs d'envoi pris (THROW MAIL_SEND_LIMIT_EXCEEDED au-delà de la limite : l'envoi n'est pas créé) ; abandon, ou retrait d'un dépôt jamais clos ni abandonné → compteurs rendus";
+} COMMENT "Interne : effets d'une écriture d'un envoi admise ($previous, $next) : création → compteurs d'envoi pris (THROW MAIL_SEND_LIMIT_EXCEEDED au-delà de la limite : l'envoi n'est pas créé) ; abandon, ou retrait d'un dépôt jamais clos ni abandonné → compteurs rendus ; annulation → tous les destinataires non finis à canceled ; envoi JMAP clos, préparé, annulé ou détruit → numéro de modification suivant du compte";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_recipient_refusal (interne)
@@ -144,17 +168,19 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_recipient_refusal($previous: any, $next
             OR $next.last_result IS NOT NONE OR $next.delayed_at IS NOT NONE OR $next.dsn_sent OR $next.delay_sent { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
     };
     LET $allowed = {
-        scheduled: ["scheduled", "running", "canceled", "failed"], running: ["running", "scheduled", "delivered", "relayed", "failed", "expired"],
+        scheduled: ["scheduled", "running", "canceled", "failed"], running: ["running", "scheduled", "delivered", "relayed", "failed", "expired", "canceled"],
         delivered: ["delivered", "bounced"], relayed: ["relayed", "bounced"], failed: ["failed"], expired: ["expired"], canceled: ["canceled"], bounced: ["bounced"]
     }[$previous.state];
     IF $next.state NOTINSIDE $allowed OR $next.attempts < $previous.attempts { RETURN "MAIL_WRITE_FORBIDDEN"; };
     IF $next.state = "running" AND ($next.claim IS NONE OR $next.locked_until IS NONE) { RETURN "MAIL_WRITE_FORBIDDEN"; };
     IF ($previous.dsn_sent AND !$next.dsn_sent) OR ($previous.delay_sent AND !$next.delay_sent) OR ($previous.delayed_at IS NOT NONE AND $next.delayed_at != $previous.delayed_at) { RETURN "MAIL_WRITE_FORBIDDEN"; };
-    IF fn::mail_queue_worker_writer() { RETURN NONE; };
-    -- Expéditeur (titulaire, mail.relay) : annulation d'un destinataire en attente seulement
-    RETURN IF $previous.state = "scheduled" AND $next.state = "canceled" AND $next.attempts = $previous.attempts AND $next.next_attempt_at = $previous.next_attempt_at
-        AND $next.claim IS NONE AND $next.dsn_sent = $previous.dsn_sent AND $next.delay_sent = $previous.delay_sent { NONE } ELSE { "MAIL_WRITE_FORBIDDEN" };
-} COMMENT "Interne : garde d'une écriture d'un destinataire en file ($previous, $next) : création par la clôture d'un envoi pending (même organisation, titulaire et origine, rang et identifiant ordonnés, état scheduled sans essai ni réservation) ; états scheduled → running → delivered, relayed, failed, expired (ou retour à scheduled), scheduled → canceled ou failed (message illisible), delivered et relayed → bounced ; réservation avec jeton et bail ; essais, retard et avis jamais remis en arrière ; hors compte de service, annulation d'un destinataire en attente seulement";
+    -- Annulation : celle de l'envoi entier, écrite par son événement (l'appelant est l'expéditeur) ;
+    -- toute autre écriture vient du compte de service
+    IF $next.state = "canceled" AND $previous.state != "canceled" {
+        RETURN IF (SELECT VALUE canceled_at FROM ONLY $next.submission) IS NOT NONE { NONE } ELSE { "MAIL_WRITE_FORBIDDEN" };
+    };
+    RETURN IF fn::mail_queue_worker_writer() { NONE } ELSE { "MAIL_WRITE_FORBIDDEN" };
+} COMMENT "Interne : garde d'une écriture d'un destinataire en file ($previous, $next) : création par la clôture d'un envoi pending (même organisation, titulaire et origine, rang et identifiant ordonnés, état scheduled sans essai ni réservation) ; états scheduled → running → delivered, relayed, failed, expired (ou retour à scheduled), scheduled ou running → canceled avec l'envoi entier (canceled_at), scheduled → failed (message illisible, départ refusé), delivered et relayed → bounced ; réservation avec jeton et bail ; essais, retard et avis jamais remis en arrière ";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_submission_event_payload (interne)
@@ -181,16 +207,19 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_event_payload($recipient: object) 
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_recipient_apply($previous: any, $next: any) -> none {
     LET $row = $next ?? $previous;
-    -- Échéancier : seconde de l'échéance posée si elle manque (jamais remise à jour ni retirée ici)
-    IF $next IS NOT NONE AND $next.state = "scheduled" AND ($previous IS NONE OR $previous.state != "scheduled" OR $previous.next_attempt_at != $next.next_attempt_at) {
-        LET $second = fn::mail_queue_due_key($next.next_attempt_at);
-        IF !record::exists($second) { CREATE $second CONTENT { at: fn::mail_queue_due_second($next.next_attempt_at) }; };
-    };
     -- Destinataires ouverts de l'envoi ; le dernier fini termine l'envoi (jeton de retour : 14 jours)
     LET $final = ["delivered", "relayed", "failed", "expired", "canceled", "bounced"];
     LET $was_open = $previous IS NOT NONE AND $previous.state NOTINSIDE $final;
     LET $is_open = $next IS NOT NONE AND $next.state NOTINSIDE $final;
-    IF $was_open != $is_open AND record::exists($row.submission) {
+    IF $row IS NONE OR !record::exists($row.submission) { RETURN NONE; };
+    -- Résultat visible d'un envoi JMAP (deliveryStatus) : numéro suivant ; annulation : celui de l'envoi
+    IF $previous IS NOT NONE AND $next IS NOT NONE AND $next.state != "canceled" AND $next.last_result != $previous.last_result {
+        LET $sent = (SELECT account, modseq, destroyed_at FROM ONLY $row.submission);
+        IF $sent.modseq IS NOT NONE AND $sent.destroyed_at IS NONE {
+            UPDATE $row.submission SET modseq = fn::mail_object_state_next($sent.account, "submission") RETURN NONE;
+        };
+    };
+    IF $was_open != $is_open {
         LET $updated = (UPDATE ONLY $row.submission SET open_count += IF $is_open { 1 } ELSE { -1 });
         IF $updated.open_count = 0 AND $updated.state = "queued" {
             LET $now = time::now();
@@ -198,4 +227,4 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_recipient_apply($previous: any, $next: 
         };
     };
     RETURN NONE;
-} COMMENT "Interne : effets d'une écriture d'un destinataire en file ($previous, $next) : seconde de l'échéance posée dans l'échéancier mail_queue_due quand un destinataire y est programmé et qu'elle manque (décision E5 ; aucun retrait ici : un DELETE coûte environ 1 ms) ; compte des destinataires ouverts de l'envoi ; au dernier destinataire fini d'un envoi en file : envoi done, adresse de retour valable 14 jours";
+} COMMENT "Interne : effets d'une écriture d'un destinataire en file ($previous, $next) : compte des destinataires ouverts de l'envoi ; au dernier destinataire fini d'un envoi en file : envoi done, adresse de retour valable 14 jours ; dernier résultat changé : numéro de modification d'un envoi JMAP";

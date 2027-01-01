@@ -73,9 +73,14 @@ impl CalendarMerge {
             head.push(text(Property::Other("X-WR-CALNAME".into()), name));
         }
         for entry in head {
-            push_line(&mut merge.out, &entry.to_line()?, &merge.limits)?;
+            merge.describe(&entry)?;
         }
         Ok(merge)
+    }
+
+    /// Propriété du fichier lui-même, avant le premier objet.
+    pub fn describe(&mut self, entry: &Entry) -> Result<(), DavFormatError> {
+        push_line(&mut self.out, &entry.to_line()?, &self.limits)
     }
 
     /// Ajoute un objet. Un texte illisible est une erreur : le fichier serait incomplet.

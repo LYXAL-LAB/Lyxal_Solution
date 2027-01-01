@@ -12,8 +12,7 @@
 //!    (`fn::mail_delivery_purge`) ;
 //! 4. comptes en suppression purgés par étapes (`fn::mail_account_purge_step`) ;
 //! 5. file d'envoi (`fn::mail_queue_purge`) : fichiers des envois finis, envois finis depuis
-//!    14 jours, dépôts abandonnés, jetons de retour et compteurs d'envoi échus, secondes vides de
-//!    l'échéancier ;
+//!    14 jours, dépôts abandonnés, jetons de retour et compteurs d'envoi échus ;
 //! 6. rapports reçus (sous-lot 7a, `fn::mail_report_purge`) : clos au-delà de la conservation de
 //!    l'installation, ou restés ouverts plus d'une heure (lecture interrompue), avec leurs lignes ;
 //!    comptes des rapports à émettre sept jours après leur jour et lots de comptes après deux
@@ -69,7 +68,7 @@ pub struct MaintenanceReport {
     pub submissions: u64,
     /// Fichiers d'envois supprimés.
     pub queue_contents: u64,
-    /// Jetons de retour effacés, compteurs d'envoi et secondes de l'échéancier retirés.
+    /// Jetons de retour effacés, compteurs d'envoi retirés.
     pub queue_records: u64,
     /// Rapports reçus retirés (échus ou abandonnés).
     pub reports: u64,
@@ -197,13 +196,12 @@ impl MailMaintenance {
                 .await?;
             report.submissions += count(done.submissions);
             report.queue_contents += count(done.contents);
-            report.queue_records += count(done.tokens + done.counters + done.seconds);
+            report.queue_records += count(done.tokens + done.counters);
             if done
                 .submissions
                 .max(done.contents)
                 .max(done.tokens)
                 .max(done.counters)
-                .max(done.seconds)
                 < self.batch
             {
                 break;

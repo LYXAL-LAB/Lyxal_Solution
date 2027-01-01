@@ -39,18 +39,21 @@
 //! Aucun nom de script, aucun texte, aucune adresse ni aucun sujet n'est écrit au journal ni
 //! dans les mesures.
 
+mod absence;
 mod metrics;
 mod notice;
 mod plan;
 
+pub(crate) use absence::AbsenceRun;
+pub use absence::AbsenceSkip;
 pub use metrics::{RejectOutcome, SieveMetrics, SkipReason};
 pub(crate) use notice::{notify, RejectNotice};
 pub(crate) use plan::{default_target, FilterPlan, SendKind};
 
 use lyxal_mail_proto::sieve::{
-    Action, Arena, CompileLimits, CompiledScript, Compiler, Execution, ExecutionParams, Input,
-    MailboxName, Message, MessageRef, Outcome, Profile, Request, RunError, RunLimits, Runtime,
-    SeenKind, SpamVerdict, Step, VirusVerdict,
+    Action, Arena, CompileError, CompileLimits, CompiledScript, Compiler, Execution,
+    ExecutionParams, Input, MailboxName, Message, MessageRef, Outcome, Profile, Request, RunError,
+    RunLimits, Runtime, SeenKind, SpamVerdict, Step, VirusVerdict,
 };
 use lyxal_surreal::{ConflictReplay, LyxalCallError, LyxalSurrealError, ToSql};
 use std::collections::{HashMap, VecDeque};
@@ -60,7 +63,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use crate::error::{MailError, MailResult};
 use crate::models::{
     ActiveSieve, MailDatetime, MailRecordId, SettingsGetParams, SieveBrokenParams, SieveMailbox,
-    SievePrepareParams, SieveScriptGetParams, SieveSeen, SieveSeenClaimParams,
+    SievePrepareParams, SieveScriptGetParams, SieveSeen, SieveSeenClaimParams, SieveSummary,
 };
 use crate::net::{MemoryBudget, MemoryClass};
 use crate::store::MailStore;
@@ -77,7 +80,7 @@ const CLAIM_REPLAY: ConflictReplay = ConflictReplay::new(6);
 /// Demandes servies par la base au plus par exécution.
 const MAX_REQUESTS: usize = 16;
 /// Identifiants vus notés au plus par message (`fn::mail_delivery_commit`).
-const MAX_SEEN: usize = 16;
+pub(crate) const MAX_SEEN: usize = 16;
 /// Durée au plus d'un identifiant vu (`fn::mail_delivery_commit` : 31 jours).
 const MAX_SEEN_SECONDS: u64 = 31 * 86_400;
 /// Adresses du compte et réglages de l'organisation relus après ce délai.
@@ -233,6 +236,8 @@ struct EngineInner {
     hostname: String,
     compiler: Compiler,
     runtime: Runtime,
+    /// Moteur des réponses d'absence (`[sieve]` borne les scripts des personnes, pas elles).
+    absences: Runtime,
     settings: SieveSettings,
     memory: Option<MemoryBudget>,
     scripts: Mutex<Bounded<Arc<CachedScript>>>,
@@ -275,6 +280,51 @@ pub(crate) struct AccountRun<'a> {
     pub spam: SpamVerdict,
 }
 
+/// Compile un script reçu d'une personne (UTF-8 exigé, `max` octets) ; rend son texte, sans copie,
+/// et ce que la base en garde. Calcul à faire hors de la boucle asynchrone.
+///
+/// # Errors
+///
+/// Première erreur, avec sa ligne ; elle peut reprendre une partie du script : jamais journalisée.
+pub(crate) fn check_script(
+    profile: &Profile,
+    script: Vec<u8>,
+    max: usize,
+) -> Result<(String, SieveSummary), ScriptError> {
+    let text = String::from_utf8(script).map_err(|_| ScriptError::NotUtf8)?;
+    let limits = CompileLimits {
+        max_script_bytes: max,
+        ..CompileLimits::default()
+    };
+    let compiled = Compiler::new(profile, limits)
+        .compile(text.as_bytes())
+        .map_err(ScriptError::Compile)?;
+    let summary = compiled.summary();
+    Ok((
+        text,
+        SieveSummary {
+            requires: summary.requires,
+            redirect: summary.redirect,
+            redirect_dynamic: summary.redirect_dynamic,
+            vacation: summary.vacation,
+            reject: summary.reject,
+            editheader: summary.editheader,
+            include: summary.include,
+        },
+    ))
+}
+
+/// Refus de [`check_script`], montré à la personne.
+#[derive(Debug, thiserror::Error)]
+pub(crate) enum ScriptError {
+    /// Texte qui n'est pas de l'UTF-8.
+    #[error("Script is not valid UTF-8.")]
+    NotUtf8,
+    /// Script faux.
+    #[error("{0}")]
+    Compile(CompileError),
+}
+
 /// Issue de l'exécution du script d'un compte.
 pub(crate) struct ScriptRun {
     /// Remise décidée.
@@ -284,6 +334,8 @@ pub(crate) struct ScriptRun {
     /// Identifiants vus à noter dans la transaction de l'inscription, avec leur nature (celui
     /// d'une réponse d'absence non envoyée est retiré).
     pub seen: Vec<(SeenKind, SieveSeen)>,
+    /// Le script a répondu à l'expéditeur, ou déjà dans la période : l'absence du compte se tait.
+    pub answered: bool,
     /// Adresses du compte (la première est son adresse d'envoi).
     pub addresses: Vec<String>,
     /// Réglages de l'organisation.
@@ -314,6 +366,7 @@ impl SieveEngine {
             inner: Arc::new(EngineInner {
                 compiler: Compiler::new(&profile, compile_limits),
                 runtime: Runtime::new(&profile, settings.run_limits(), hostname),
+                absences: absence::engine(RunLimits::default(), hostname),
                 scripts: Mutex::new(Bounded::new(settings.cache_scripts)),
                 includes: Mutex::new(Bounded::new(settings.cache_scripts)),
                 tenants: Mutex::new(HashMap::new()),
@@ -339,6 +392,7 @@ impl SieveEngine {
                 hostname: shared.hostname.clone(),
                 compiler: shared.compiler.clone(),
                 runtime: shared.runtime.clone(),
+                absences: shared.absences.clone(),
                 settings: shared.settings,
                 memory: Some(budget),
                 scripts: Mutex::new(Bounded::new(shared.settings.cache_scripts)),
@@ -427,7 +481,14 @@ impl SieveEngine {
         let mut answers: Vec<(Request, Input)> = Vec::new();
         let mut mailboxes: Option<Vec<SieveMailbox>> = None;
         let outcome = loop {
-            match self.drive(&script.compiled, message, &mut arena, &params, &answers) {
+            match self.drive(
+                &self.inner.runtime,
+                &script.compiled,
+                message,
+                &mut arena,
+                &params,
+                &answers,
+            ) {
                 Drive::Finished(outcome) => break outcome,
                 Drive::Pending(_) if answers.len() >= MAX_REQUESTS => {
                     break keep_only(RunError::AwaitingInput)
@@ -448,7 +509,18 @@ impl SieveEngine {
         } else {
             Vec::new()
         };
+        let answered = outcome.error.is_none()
+            && answers.iter().any(|(request, _)| {
+                matches!(
+                    request,
+                    Request::Seen {
+                        kind: SeenKind::Vacation,
+                        ..
+                    }
+                )
+            });
         Ok(Some(ScriptRun {
+            answered,
             plan: FilterPlan::from_outcome(&outcome, run.quarantine, run.junk),
             messages: outcome.messages,
             seen,
@@ -460,14 +532,14 @@ impl SieveEngine {
     /// Exécution depuis le début, réponses connues remises dans l'ordre des demandes.
     fn drive(
         &self,
+        runtime: &Runtime,
         script: &CompiledScript,
         message: &Message<'_>,
         arena: &mut Arena,
         params: &ExecutionParams<'_>,
         answers: &[(Request, Input)],
     ) -> Drive {
-        let mut execution =
-            Execution::new(&self.inner.runtime, script, message, arena, params.clone());
+        let mut execution = Execution::new(runtime, script, message, arena, params.clone());
         let mut used = 0;
         loop {
             match execution.step() {
@@ -522,24 +594,37 @@ impl SieveEngine {
                 expiry_seconds,
                 ..
             } => {
-                // Réservation pour cette remise : une remise simultanée voit l'identifiant déjà
-                // vu (décision « vu » et ses effets coordonnés entre remises et nœuds)
-                let params = SieveSeenClaimParams {
-                    account: run.account.to_sql(),
-                    delivery_key: run.delivery_key.to_string(),
+                let entry = SieveSeen {
                     hash: seen_hash(*kind, id),
                     expires_at: seen_expiry(*kind, *expiry_seconds, limits),
                 };
-                let claim = CLAIM_REPLAY
-                    .run(|| self.inner.store.sieve_seen_claim(params.clone()))
-                    .await?;
-                let seen = claim.seen;
+                let seen = self.claim(run.account, run.delivery_key, entry).await?;
                 if seen && *kind == SeenKind::Vacation {
                     self.inner.metrics.vacation(Some(SkipReason::Period));
                 }
                 Ok(Input::Bool(seen))
             }
         }
+    }
+
+    /// Réserve un identifiant vu pour cette remise ; vrai s'il l'était déjà. Une remise
+    /// simultanée, sur ce nœud ou un autre, le voit alors déjà vu.
+    async fn claim(
+        &self,
+        account: &MailRecordId,
+        delivery_key: &str,
+        entry: SieveSeen,
+    ) -> MailResult<bool> {
+        let params = SieveSeenClaimParams {
+            account: account.to_sql(),
+            delivery_key: delivery_key.to_string(),
+            hash: entry.hash,
+            expires_at: entry.expires_at,
+        };
+        let claim = CLAIM_REPLAY
+            .run(|| self.inner.store.sieve_seen_claim(params.clone()))
+            .await?;
+        Ok(claim.seen)
     }
 
     /// Script personnel inclus (`include :personal`), compilé et gardé par version ; absent,

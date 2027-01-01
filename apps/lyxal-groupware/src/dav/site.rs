@@ -17,7 +17,8 @@ use lyxal_dav::webdav::{
 };
 use lyxal_dav::xml::{XmlName, XmlNamespace};
 use lyxal_dav::Address;
-use std::sync::Arc;
+use lyxal_mail::login::LoginRefusal;
+use std::sync::{Arc, OnceLock};
 use surrealdb::types::{RecordId, RecordIdKey};
 use tokio::sync::Mutex;
 
@@ -35,6 +36,8 @@ pub(super) struct Site {
     services: Vec<(Arc<DavService>, DavOwner)>,
     organization: String,
     session: Mutex<UserSession>,
+    /// Pourquoi la session de la personne n'a pas été ouverte.
+    pub(super) refusal: Arc<OnceLock<LoginRefusal>>,
 }
 
 /// Ce que désigne une adresse.
@@ -73,6 +76,7 @@ impl Site {
             services: opened,
             organization,
             session: Mutex::new(session),
+            refusal: Arc::default(),
         })
     }
 
@@ -115,10 +119,12 @@ impl Site {
     ) -> Result<Arc<dyn DavStore>, DavFailure> {
         // Le refus est déjà au journal
         let client = self.session.lock().await.client().await;
-        Ok((service.store)(
-            client.map_err(|_| DavFailure::Store)?,
-            owner,
-        ))
+        let client = client.map_err(|refusal| {
+            // Un seul refus suffit : la requête s'arrête au premier
+            let _ = self.refusal.set(refusal);
+            DavFailure::Store
+        })?;
+        Ok((service.store)(client, owner))
     }
 
     async fn service(&self, path: &ResourcePath) -> Result<Option<Arc<dyn DavStore>>, DavFailure> {
@@ -286,6 +292,11 @@ impl DavStore for Site {
                 more: false,
             }),
         }
+    }
+
+    async fn calendar_owner(&self, calendar: &ResourcePath) -> Result<Vec<Address>, DavFailure> {
+        let store = self.service(calendar).await?.ok_or(DavFailure::Store)?;
+        store.calendar_owner(calendar).await
     }
 
     async fn busy_people(

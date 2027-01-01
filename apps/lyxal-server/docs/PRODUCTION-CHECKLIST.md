@@ -4,6 +4,20 @@
 - [ ] compte SurrealDB non-root, avec le droit de définir la base de son espace de noms : l'hôte
       passe la base en mode strict au démarrage (`DEFINE DATABASE … STRICT`, décision L31) ;
       `/health` : `lyxal_connect` sans « base hors mode strict » ;
+- [ ] **places des sessions des personnes** : une par requête en cours et par flux du fil de
+      notifications ;
+      `database.person_connections` × `database.person_sessions` (32 × 200 = 6 400 par défaut)
+      au moins un quart au-dessus du nombre attendu par nœud. L'hôte tient lui-même la limite de
+      SurrealDB : 256 sessions par connexion WebSocket (`SURREAL_WEBSOCKET_MAX_ATTACHED_SESSIONS`,
+      celle de la connexion comprise), à laisser à sa valeur ; si elle est abaissée, abaisser
+      `person_sessions` d'autant. Supervision : `/health`, composant `person_sessions` « dégradé »
+      à 80 % des places ou après un refus ; `/metrics`, `person_sessions` ;
+- [ ] serveur SurrealDB : descripteurs de fichiers ouverts (`ulimit -n`) au-dessus de la somme,
+      pour tous les nœuds, de `connections` + `person_connections` ; si `SURREAL_MEMORY_THRESHOLD`
+      est posé, la base ferme ses connexions quand sa mémoire le dépasse. Lu dans le code de
+      SurrealDB 3.3.4 : aucune limite au nombre de connexions WebSocket ; 1 048 576 requêtes à la
+      fois par serveur (`SURREAL_NET_MAX_CONCURRENT_REQUESTS`) ; les plafonds de 16 384 sessions ne
+      valent que pour HTTP et gRPC, que les hôtes n'emploient pas ;
 - [ ] TLS placé devant le serveur ou directement intégré ;
 - [ ] CORS limité aux origines réelles ;
 - [ ] `LYXAL_ENV=production` ;

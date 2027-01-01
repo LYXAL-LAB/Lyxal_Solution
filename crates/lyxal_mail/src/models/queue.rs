@@ -99,7 +99,7 @@ pub struct QueueClaim {
     pub claim: Option<String>,
     /// Fin du bail.
     pub locked_until: Option<MailDatetime>,
-    /// Destinataires réservés, dans l'ordre de l'échéancier.
+    /// Destinataires réservés, dans l'ordre de leur échéance.
     pub items: Vec<ClaimedRecipient>,
 }
 
@@ -170,9 +170,11 @@ pub struct DsnDue {
 pub struct QueuePrepared {
     /// Envoi préparé.
     pub prepared: bool,
+    /// Envoi arrêté : message illisible, ou droit d'envoi perdu avant le départ.
+    pub stopped: bool,
     /// Adresse d'enveloppe posée (adresse de retour).
     pub envelope_from: Option<String>,
-    /// Destinataires en échec (message illisible).
+    /// Destinataires en échec (envoi arrêté).
     pub failed: i64,
     /// Avis dus.
     pub dsn: Vec<DsnDue>,
@@ -392,8 +394,6 @@ pub struct QueuePurged {
     pub tokens: i64,
     /// Compteurs d'envoi retirés.
     pub counters: i64,
-    /// Secondes vides de l'échéancier retirées.
-    pub seconds: i64,
 }
 
 /// Action d'un destinataire dans un avis reçu (RFC 3464).

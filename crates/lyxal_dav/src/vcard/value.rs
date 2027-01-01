@@ -99,7 +99,7 @@ impl Value {
     }
 
     /// Écrit la valeur en forme de la 3.0 et de la 4.0, identiques pour tout sauf un fichier.
-    pub(super) fn write(&self, dialect: Dialect) -> String {
+    pub(crate) fn write(&self, dialect: Dialect) -> String {
         let mut out = String::new();
         let list = |items: &[String], out: &mut String| {
             for (index, item) in items.iter().enumerate() {
@@ -138,7 +138,7 @@ fn split_legacy(raw: &str) -> impl Iterator<Item = &str> {
 }
 
 /// Le texte commence par un nom de schéma (`http:`, `urn:`…, RFC 3986 §3.1).
-pub(super) fn is_uri(text: &str) -> bool {
+pub(crate) fn is_uri(text: &str) -> bool {
     text.split_once(':').is_some_and(|(scheme, _)| {
         scheme.starts_with(|c: char| c.is_ascii_alphabetic())
             && scheme
@@ -197,7 +197,7 @@ impl Binary {
     /// Lit une adresse `data:` en base64 (RFC 2397). Des barres obliques inverses devant le `;` et
     /// la `,` sont tolérées. Un type à paramètres (`;charset=…`) n'est pas lu : la carte 3.0 ne
     /// saurait pas les garder.
-    pub(super) fn from_data_uri(uri: &str) -> Option<Self> {
+    pub(crate) fn from_data_uri(uri: &str) -> Option<Self> {
         let (scheme, rest) = uri.split_at_checked(5)?;
         if !scheme.eq_ignore_ascii_case("data:") {
             return None;
@@ -209,7 +209,7 @@ impl Binary {
         plain.then(|| Self::new(media_type, data))?
     }
 
-    fn to_data_uri(&self) -> String {
+    pub(crate) fn to_data_uri(&self) -> String {
         let media_type = self.media_type.as_deref().unwrap_or(UNKNOWN_MEDIA);
         format!("data:{media_type};base64,{}", self.base64)
     }

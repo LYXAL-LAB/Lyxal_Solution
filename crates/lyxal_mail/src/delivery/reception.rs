@@ -454,6 +454,7 @@ impl Reception {
             // Transfert d'un message REQUIRETLS : le drapeau suit (RFC 8689 §4.1)
             require_tls: Some(message.require_tls),
             tls_required_no: None,
+            jmap: None,
         };
         match self
             .pipeline

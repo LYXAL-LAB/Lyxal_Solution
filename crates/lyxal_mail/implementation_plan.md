@@ -86,7 +86,7 @@ RFC 9425, 9661 et 9749 ne sont pas nommées dans le programme : seuls « quotas 
 
 1. **Rien ne dit si un message est « nouveau » depuis un état donné.** Un déplacement crée une fiche au même `email_id` (`create_modseq` neuf) : il paraîtrait créé.
 2. **Pas d'index sur `email_id`** (`07_…:302-309`) ; la pierre tombale ne porte ni `email_id` ni fil.
-3. **La vue par date est par dossier** (`mail_message_date`) ; décision déjà renvoyée au lot 12 (`lm/ROADMAP.md:243`).
+3. **La vue par date est par dossier** (`mail_message_date`, remplacée depuis par deux champs de `mail_message`, voir « Lot court ») ; décision déjà renvoyée au lot 12 (`lm/ROADMAP.md:243`).
 4. **`unseen` n'est pas `unreadEmails`** : il compte tout message sans `$seen` (`mail_guard.surql:323,347,357`), brouillons et `\Deleted` compris ; RFC 8621 §2 exclut les brouillons, §4.1.1 interdit de compter les `\Deleted`. **Aucun compteur de fils.**
 5. Pas de recherche sur tout un compte.
 6. Pas d'identité, de téléversement, d'abonnement push ni d'envoi différé. `mail_submission` n'a ni message source, ni fil, ni identité, ni date d'envoi, ni index par compte ; ses fiches sont purgées après 14 jours.
@@ -1019,3 +1019,802 @@ Une écriture dont l'issue est inconnue, ou une panne après une écriture, rép
 `tests/jmap_ecriture.test.surql` et `tests/televersements.test.surql` (chaque fonction, bornes, isolement, annulation) ; modèle aléatoire étendu aux écritures JMAP (`tests/it/jmap_sync.rs`), `oldState` et `newState` compris ; `apps/lyxal-groupware/tests/it/jmap_write.rs` en HTTPS réel, sous autre personne, administrateur et autre organisation, coupure pendant un téléversement comprise. Mesures : brouillon créé, 100 messages rangés, message importé, 25 Mio téléversés, messages supprimés.
 
 **Résultat** (30 décembre 2026, tableau dans le `README.md`) : créer, importer et téléverser sont rapides ; ranger ou supprimer 100 messages prend de 9 à 18 s dans la base complète de l'hôte. La cause n'est pas l'écriture JMAP : le coût de chaque `DELETE` dépend du nombre de tables et du moteur de disque, en IMAP aussi. Base de 166 tables : 20 à 28 ms sur RocksDB, en 3.3.4 comme en 3.3.5 ; environ 3 ms sur SurrealKV et en mémoire (`ROADMAP.md`, « Suppressions lentes de SurrealDB »).
+
+---
+
+# Lot court — un seul retrait par message déplacé ou effacé (validé par le CTO le 2026-12-30, délégation)
+
+> **Validé par le CTO le 2026-12-30 (délégation).** Trois conditions à prouver : isolement des lectures, pire cas de `fn::mail_query_ranks`, réservation et purges sans ralentissement. Résultats et écarts au plan proposé en M11.
+
+## M1. Constat
+
+Déplacer un message retire trois fiches : le message, sa fiche dans la vue par date du dossier, sa fiche dans la vue par date du compte. Chaque `DELETE` relit le catalogue de la base entière. Essais sur le binaire 3.3.4 : même coût en boucle, par liste, par plage ou un par un, avec ou sans cache agrandi (`SURREAL_TRANSACTION_CACHE_SIZE`) ; un `UPDATE` ou un `CREATE` ne le paie pas. **Il n'y a qu'un remède : retirer moins de fiches.**
+
+Mesure avant (`bench_mail_module.py --moves`, base complète de l'hôte `lyxal-groupware`, 145 tables, 2 000 messages, médiane de 3, machine chargée) :
+
+| 100 messages | RocksDB 3.3.4 | SurrealKV 3.3.4 |
+| :--- | ---: | ---: |
+| Déplacer | 8,1 s | 2,3 s |
+| Effacer (JMAP, sans `\Deleted`) | 9,7 s | 1,4 s |
+| Poser `\Deleted` (IMAP) | 1,1 s | 0,8 s |
+| Effacer les `\Deleted` (`EXPUNGE`) | 6,7 s | 1,3 s |
+| Un `DELETE` nu | 32 ms | 4 ms |
+
+Le module et ses dépendances comptent déjà 122 tables : même coût. Les bancs ne le montraient pas parce qu'ils tournent en mémoire.
+
+## M2. Proposition
+
+**La table `mail_message_date` disparaît.** Le message porte lui-même ses deux clés de vue, chacune sous un index d'un seul champ :
+
+| Champ de `mail_message` | Valeur | Index |
+| :--- | :--- | :--- |
+| `mailbox_order` (texte) | `<dossier>_<5·10^17 − date en µs>_<2·10^10 − UID>` : croissante du plus récent au plus ancien | simple |
+| `account_order` (texte, absent si `\Deleted`) | `<compte>_<5·10^17 − date en µs>_<email_id>` : même ordre | simple |
+
+Les deux sont calculés par `VALUE` : aucun appelant ne les écrit, et ils ne peuvent pas différer du message. Une entrée d'index se retire sans relire le catalogue.
+
+* **Déplacement** : 1 fiche retirée au lieu de 3, 1 créée au lieu de 3.
+* **`\Deleted` posé ou retiré** : aucune fiche retirée ni créée.
+* **Effacement** : 1 fiche retirée au lieu de 3 (de 2 si le message était `\Deleted`).
+* **Lectures** : `FROM mail_message WITH INDEX mail_message_mailbox_order WHERE mailbox_order > $a AND mailbox_order < $b … LIMIT n`, sans `ORDER BY`. Écrite ainsi, et ainsi seulement, la lecture suit l'index dans son ordre et `LIMIT` l'arrête (vérifié en mémoire, sur RocksDB et sur SurrealKV). Les fenêtres dimensionnées sur la densité et les dates extrêmes des dossiers (`received_min`, `received_max`) disparaissent donc.
+* `email_id` n'a plus de valeur par défaut : la clé du compte en dépend, il est donné à la création.
+
+## M3. Mesure du prototype
+
+Même base, 20 000 messages répartis sur près de quatre ans, médiane de 3 (écritures) ou de 7 à 9 (lectures). Écritures :
+
+| 100 messages | RocksDB avant | après | SurrealKV avant | après |
+| :--- | ---: | ---: | ---: | ---: |
+| Déplacer | 9,4 s | **3,0 s** | 2,6 s | **1,9 s** |
+| Effacer | 7,7 s | **3,0 s** | 1,6 s | **0,9 s** |
+| Poser `\Deleted` | 3,5 s | **0,6 s** | 1,0 s | **0,5 s** |
+| Effacer les `\Deleted` | 4,9 s | **3,2 s** | 1,4 s | **0,8 s** |
+| Inscrire (messages par seconde) | 107 | 120 | 132 | 138 |
+
+Lectures (RocksDB, membre ; session système entre parenthèses) :
+
+| Lecture | Avant | Après |
+| :--- | ---: | ---: |
+| 50 messages d'un dossier, au début | 21 ms (59) | 10 ms (35) |
+| 50 messages d'un dossier, au milieu | 20 ms (64) | 10 ms (38) |
+| 50 messages du compte, au début | 412 ms (95) | 11 ms (38) |
+| 5 000 messages d'un dossier | 739 ms (243) | 248 ms (133) |
+| 5 000 messages du compte | 720 ms (144) | 256 ms (147) |
+| Compter 20 000 messages (rang de `queryChanges`) | 350 ms (79) | 828 ms (244) |
+
+Seul le comptage est plus lent. `fn::mail_query_ranks` ne compte que les messages plus récents que chaque ajout ; pour un message qui vient d'arriver, c'est presque rien. Pire cas mesuré et borné en M11.
+
+## M4. Rien n'est perdu
+
+| Garantie | Effet |
+| :--- | :--- |
+| UID, identifiant du message (P1) | inchangés : nouvelle fiche dans le dossier cible, nouvel UID |
+| MODSEQ, QRESYNC | inchangés : une pierre tombale par départ, même numéro que la nouvelle fiche |
+| États et changements JMAP | inchangés : `visible_modseq`, `email_id` et tombales comme aujourd'hui |
+| Compteurs, fils, quota | inchangés : mêmes écritures dans la même transaction |
+| Événements, anti-spam | inchangés : `mail.message.received` à la remise seulement, `fn::mail_spam_gesture` au déplacement |
+| Droits | même règle de lecture : elle est déjà écrite à l'identique sur les deux tables |
+
+## M5. Le reste, étudié et non retenu
+
+| Piste | Raison |
+| :--- | :--- |
+| Mettre à jour sur place la fiche de la vue du compte (ta proposition) | possible, mais laisse la fiche de la vue du dossier, dont la clé change : 2 retraits au lieu de 1, et une table de plus à tenir |
+| Vider les fiches des vues et les retirer plus tard | trous à écarter dans chaque page et chaque comptage ; le travail est seulement repoussé |
+| Garder la fiche du message au lieu de la retirer (0 retrait) | son identifiant contient dossier et UID ; une fiche « partie » serait à écarter de toutes les lectures, et un seul oubli ferait réapparaître un message effacé |
+| Fiche du message transformée en pierre tombale | même risque ; la tombale est lue par d'autres index et gardée 30 jours |
+| Pierre tombale en moins | c'est une création (moins de 1 ms) ; la retirer casserait QRESYNC et `Email/changes` |
+
+**Limite qui reste** : environ 30 ms par message sur RocksDB, dont 20 à 30 pour le dernier `DELETE`. Ranger 100 messages prend 3 s, pas moins, tant que le moteur est RocksDB.
+
+## M6. Purges de fond
+
+La maintenance retirait 200 pierres tombales par transaction (`MAINTENANCE_BATCH` de l'hôte), 2,5 à 6 s sur RocksDB ; elle en retire 100 (`MAIL_MAINTENANCE_BATCH`), 50 lots au plus par passage. Même lot pour `fn::mail_queue_purge` et `fn::mail_account_purge_step`. La réservation de la file d'envoi ne retire plus aucune seconde vide : la maintenance le fait déjà.
+
+## M7. Fonctions et fichiers
+
+* Retirés : `09_mail_message_date.surql`, sa ligne du manifeste, `received_min` et `received_max` de `mail_mailbox`, `fn::mail_account_date_key`, `fn::mail_account_date_page`, les écritures de la vue dans `fn::mail_message_apply`.
+* Modifiées : `fn::mail_message_apply`, `fn::mail_message_date_page`, `fn::mail_message_date_key_text`, `fn::mail_query_page`, `_rows`, `_ranks`, `fn::mail_tombstone_purge`, `fn::mail_account_purge_step`, `fn::mail_queue_claim`, `fn::mail_queue_due_read`. Interne nouvelle : `fn::mail_account_date_key_text`. **Aucune fonction publique nouvelle ; un seul contrat resserré, `fn::mail_email_query_changes` (borne, M11) ; aucun code d'erreur, aucun code Rust d'exécution** hormis la taille des lots de maintenance.
+* Core : aucune primitive nouvelle. Cryptographie : rien.
+* Banc : `bench_mail_module.py --moves` installe tous les modules lus dans `apps/lyxal-groupware/build.rs` et accepte `--engine surrealkv` (déjà ajouté, c'est l'outil de mesure).
+
+## M8. Possibilités SurrealDB évaluées
+
+| Possibilité | Choix |
+| :--- | :--- |
+| **Champ `VALUE` et index d'un seul champ** | **utilisés** : bornes haute et basse suivies par l'index, dans l'ordre de lecture |
+| **Index composé (dossier, date)** | **non retenu**, mesuré : une seule des deux bornes est suivie, une page ancienne relit tout ce qui est plus récent |
+| **Champ `COMPUTED`** | **non retenu** : non rangé, donc pas d'index |
+| **Table de vue (`AS SELECT`)** | **non retenue** : une fiche de plus à retirer par message, ce que le lot supprime |
+| **Index `COUNT`** | **non retenu** : compte une condition fixe, pas une plage |
+| **Tables de relation** | **non retenues** : une arête retirée est aussi une fiche retirée |
+| **`REFERENCE`** | inchangé : c'est sa vérification qui coûte ; retirer toutes les références de la base ne supprime pas le parcours (base d'essai sans aucune référence : même coût) |
+| **`CHANGEFEED`** à la place des tombales | **non retenu** : fiches entières, sans filtre par compte ni par droit |
+| **`LIVE`, séquences, plein texte, `HNSW`, `FLEXIBLE`** | sans objet |
+| **Événements, transactions** | inchangés |
+
+## M9. Essais
+
+Les essais des vues par date, de la recherche JMAP et de la synchronisation gardent leurs résultats attendus ; ceux qui lisent `mail_message_date` lisent les deux champs. Ajouts : clé du compte absente sous `\Deleted` et rendue à son retrait ; pages et curseurs avec dates égales, dates très groupées et longs vides ; isolement entre comptes ; modèle aléatoire `jmap_sync.rs`. Mesures refaites sur les deux moteurs, avec le pire cas de `fn::mail_query_ranks`.
+
+## M10. Moteur du serveur de production
+
+**Pour SurrealKV** (mesures de ce lot, base complète de l'hôte) : retirer une fiche coûte 4 à 10 ms contre 20 à 33 ms ; déplacer et effacer vont de 3,5 à 7 fois plus vite aujourd'hui, de 1,6 à 4 fois après ce lot ; les lectures par fenêtre sont équivalentes.
+
+**Contre SurrealKV** (`RECHERCHE_SOURCES.md`, 1 000 000 de messages) : une lecture en ordre décroissant ralentit tant que les écritures récentes ne sont pas rangées dans ses fichiers : première page en 143 ms contre 1,6 ms sur RocksDB, retour à 1,3 ms après un redémarrage. Depuis ce lot, les pages par date se lisent en ordre croissant de clé : ce reproche ne les touche plus. Les autres lectures décroissantes restent à recenser.
+
+**Avis** : ne pas choisir sur ce lot seul. Ce lot utile aux deux moteurs d'abord ; puis un essai sur la machine de production ou équivalente, avec les deux moteurs : première page pendant une remise continue, plusieurs écrivains, coupure brutale et reprise, sauvegarde, place sur disque après plusieurs jours.
+
+## M11. Résultats
+
+Machine chargée (4 cœurs partagés) ; environ 25 ms d'aller-retour et d'authentification compris dans chaque lecture.
+
+**Écritures**, base de l'hôte, 100 messages, 2 000 en boîte, médiane de 5 :
+
+| | RocksDB avant | après | SurrealKV avant | après |
+| :--- | ---: | ---: | ---: | ---: |
+| Déplacer | 5,5 s | **3,4 s** | 2,2 s | **1,5 s** |
+| Effacer | 4,6 s | **2,2 s** | 1,3 s | **0,8 s** |
+| Poser `\Deleted` | 1,6 s | **0,6 s** | 0,8 s | **0,5 s** |
+| Effacer les `\Deleted` | 2,8 s | **2,1 s** | 1,2 s | **0,7 s** |
+
+**Lectures** par la session système, RocksDB, 20 000 puis 100 000 messages : page de 50 en 52 à 59 ms puis 39 à 46 ms, au début comme au milieu ; page de 5 000 en 117 à 139 ms puis 145 à 156 ms. Le coût ne dépend plus de la taille de la boîte.
+
+**Condition 1, isolement.** Chaque fiche lue est aussi filtrée par `account` (et `mailbox`), en plus des bornes. Essais (`plages.test.surql`) : comptes et dossiers aux clés voisines (`z`, `z0`, `z_1`, `zz`, `z_4999…`), bornes 1970 et 9999, dossier ou curseur d'autrui, clés non modifiables par le titulaire ; 300 messages aux dates mêlées, pages égales au tri complet.
+
+**Condition 2, `queryChanges`.** Au plus 20 000 messages lus ; au-delà, `cannotCalculateChanges`. Session système :
+
+| Rangs demandés | RocksDB, 100 000 messages | SurrealKV, 20 000 messages |
+| :--- | ---: | ---: |
+| 1 message ancien (rang 19 989), compte / dossier | 518 / 528 ms | 482 / 580 ms |
+| 1 000 messages au hasard parmi les 19 990 premiers, compte / dossier | 1,7 / **2,3 s** | 1,6 / 1,3 s |
+| le plus ancien de 100 000 : `cannotCalculateChanges`, compte / dossier | 457 / 427 ms | sans objet |
+
+Le pire cas vient des 1 000 lectures, une par message apparu, non des 20 000 messages comptés.
+
+**Condition 3, file d'envoi.** 20 destinataires réservés, derrière 0, 100, 900 et 3 000 secondes vides : 44, 44, 45 et 48 ms sur RocksDB, 41, 42, 46 et 46 ms sur SurrealKV. **Défaut plus ancien trouvé et corrigé** : derrière 3 000 secondes vides (possible après une panne), l'ancienne réservation ne rendait aucun destinataire, même en en retirant 10 par appel. La lecture part maintenant de la première seconde non vide, trouvée par l'index `mail_queue_recipient_due`.
+
+**Purge des pierres tombales**, lot de 100 : 1,0 s sur RocksDB (99 par seconde), 0,3 s sur SurrealKV (327 par seconde). Un passage toutes les 10 minutes en retire 5 000 au plus, soit 720 000 par jour pour l'installation : 51 s de travail par passage sur RocksDB. Une installation qui efface ou déplace plus de messages que cela, jour après jour, prendrait du retard.
+
+**Drapeau seul.** Octets écrits au journal de RocksDB pour `\Seen` : 231 avec les deux index comme sans ; aucune entrée réécrite. `\Deleted` : 307 au lieu de 178, l'entrée du compte étant retirée. **Deux drapeaux simultanés** (SurrealKV, 60 paires) : dans un même dossier, 60 conflits avant et 60 après ; dans deux dossiers, 23 avant et 31 après. C'est le conflit déjà existant sur la fiche du compte, rejoué par Rust.
+
+## M12. Deux défauts du 12e corrigés avec le lot
+
+* **Message qui tient, refusé `tooLarge`.** La mémoire demandée suivait une estimation (6,5 fois le texte), la réserve la limite d'organisation (4 fois) : à 64 Kio, un texte de 50 Kio à lignes courtes était refusé ; à 1 Kio, tout l'était. `Draft::build` écrit maintenant dans un tampon pris en une fois et arrêté à `max_bytes` ; il est réservé la plus petite de l'estimation et de la limite, deux fois (message, puis structure relue), 128 Kio de tampon et 2 Kio par partie. Pic mesuré (allocateur compteur) toujours sous la réserve, sauf 300 parties d'un octet à 64 Kio (355 Kio pour 262) : c'est ce cas qui a fait ajouter les 2 Kio par partie. Essai : 1 Kio, 64 Kio (texte, pièce jointe) et 50 Mio (texte de 6 Mo).
+* **Bornes de téléversement dépassées par deux réservations simultanées.** `fn::mail_upload_begin` écrit d'abord la fiche `mail_upload_account` du compte (`schema/37_mail_upload_account.surql`, `last_upload`) : l'une des deux est en conflit, rejouée par `CONFLICT_REPLAY`, et voit la place prise. Fiche distincte de `mail_account` : aucun conflit avec une remise ; retirée avec le compte (`REFERENCE ON DELETE CASCADE`). Essai : deux réservations à 999 fichiers, puis pour les derniers octets, une seule passe ; quatre à la fois avec de la place, toutes passent.
+
+SurrealDB : `REFERENCE` et conflit de transaction utilisés ; compteurs de place dans cette fiche non retenus (ils pourraient s'écarter des fichiers réels, et la lecture d'au plus 1 000 fiches suffit).
+
+# Sous-lot 12f — identités et envoi JMAP
+
+> **Validé par le CTO le 2026-12-30 (délégation)**, décisions F-1 à F-9 comprises. Écarts au plan général (§8, §10, §11) en F7.
+
+## F1. Objet
+
+`Identity/get`, `/changes`, `/set` ; `EmailSubmission/get`, `/changes`, `/query`, `/set` (`/queryChanges` répond `cannotCalculateChanges`) ; envoi différé et annulation ; `Email/set` implicite après un envoi. La capacité `urn:ietf:params:jmap:submission` est annoncée à qui a la permission `mail.send`, avec `maxDelayedSend` et `submissionExtensions` (`FUTURERELEASE`, `SIZE`, `DSN`, `REQUIRETLS`).
+
+Hors du sous-lot : réponse d'absence (12g), temps réel (12h), différé aux ports 587 et 465, lien vers les avis reçus (`dsnBlobIds` et `mdnBlobIds` restent vides, F7).
+
+## F2. Un envoi, pas à pas
+
+1. **Lire** l'Email et l'identité, tous deux du compte contrôlé (`AccountGrant`) ; absent ou d'autrui : même refus, `invalidProperties`.
+2. **Enveloppe** : celle du client, sinon tirée du message (`Envelope::from_email`, 12b). Adresse de retour tirée du message mais autre que celle de l'identité : remplacée par celle de l'identité (RFC 8621 §7). Adresse donnée par le client : permise par `fn::mail_sender_allowed`, sinon `forbiddenMailFrom`.
+3. **Contrôler le message** par le tronc commun avec les ports 587 et 465 : un seul `From`, adresses permises, antivirus, `Bcc` retiré, `Date` et `Message-ID` ajoutés s'ils manquent. En plus (RFC 8621 §9.6) : `From` doit contenir l'adresse de l'identité, sinon `forbiddenFrom`.
+4. **Déposer** par `MailIngest::queue_submission`, au nom de la personne : droits, limites et compteurs d'envoi restent ceux d'un dépôt SMTP. Le message en file est une copie : effacer l'Email ensuite ne change rien (§7).
+5. **Répondre**, puis faire en une fois l'`Email/set` implicite. S'il échoue, l'envoi reste acquis et sa réponse montre l'échec.
+
+`TLS-Required: No` est lu dans le message comme au port 587. Paramètres admis — retour : `HOLDFOR`, `HOLDUNTIL`, `RET`, `ENVID`, `SMTPUTF8`, `BODY`, `SIZE`, `REQUIRETLS` ; destinataire : `NOTIFY`, `ORCPT`. Tout autre : `invalidProperties` (`envelope`), jamais ignoré.
+
+**Issue inconnue.** Si la connexion à la base tombe pendant la mise en file, l'envoi, dont l'identifiant est déjà connu, est relu : en file, il est annoncé ; `pending`, il est abandonné ; illisible, la réponse est `serverPartialFail`. Jamais un second envoi fait par le serveur.
+
+## F3. Différé, annulation, départ
+
+* **Différé** : 30 jours au plus (J12), par `HOLDFOR` ou `HOLDUNTIL`, un seul des deux. `sendAt` est la date demandée ; sans demande, c'est la date de création, même si un délai d'annulation s'applique (§7). Expiration et avis de retard se comptent depuis `sendAt`, et non depuis la mise en file. Un avis de non-remise porte `Arrival-Date` et `Future-Release-Request` (RFC 4865 §5.1.2).
+* **Quota du différé** (RFC 4865 §6) : 100 envois en attente par compte ; au-delà, `overQuota`.
+* **Délai d'annulation** : réglage d'organisation `send_undo_seconds`, 0 par défaut, 120 au plus, pour les envois JMAP seulement. Il retarde le premier essai.
+* **`undoStatus` et annulation** : une seule condition, `fn::mail_submission_undo` — envoi en file et pas encore préparé (`prepared_at` absent). Elle vaut `pending` jusqu'à la préparation, qui précède toute connexion et ne revient jamais en arrière, puis `final` ; `canceled` si l'envoi a été annulé.
+* **Annulation tout ou rien** : tous les destinataires passent à `canceled`, même réservés par le worker ; il l'apprend à la préparation (`MAIL_SUBMISSION_STATE_INVALID`) et n'envoie rien. Sinon rien n'est écrit : `MAIL_SUBMISSION_NOT_CANCELABLE`, `cannotUnsend`. Annulation et préparation écrivent la même fiche d'envoi : une seule des deux passe.
+* **Au départ d'un différé**, `fn::mail_queue_prepare` contrôle de nouveau compte actif, organisation active, identité non détruite et droit d'expéditeur. Droit perdu, compte suspendu compris : échec définitif `5.7.1` pour tous, avec l'avis habituel à la personne. La signature DKIM est faite à ce moment, donc avec la clé du jour.
+
+## F4. SurrealQL
+
+### Tables
+
+| Table | Contenu |
+| :--- | :--- |
+| `35_mail_identity` (nouvelle) | clé `i<UUID v7 en hexadécimal>` : c'est l'identifiant JMAP ; `tenant`, `account` (cascade), `owner`, `address` (fixe), `name`, `reply_to`, `bcc`, `text_signature`, `html_signature`, `automatic`, `modseq`, `create_modseq`, `destroyed_at` ; index `(account, modseq)`. Lue par le titulaire, écrite par la session système seule |
+| `38_mail_submission_state` (nouvelle) | une fiche par compte, clé = celle du compte : compteurs `identity` et `submission`, planchers des changements perdus ; `tenant` et `owner` recopiés du compte : le titulaire la lit |
+| `mail_submission` | en plus : `email_id`, `thread`, `sender_identity`, `send_at`, `hold` (demande d'origine, pour l'avis ; absente si la date est déjà passée), `parameters` (paramètres de `MAIL FROM`), `prepared_at`, `canceled_at`, `modseq`, `create_modseq`, `destroyed_at` ; tous absents hors JMAP. Index `(account, modseq)`, `(account, send_at)` |
+| `mail_settings` | en plus : `send_undo_seconds` |
+
+**Pourquoi un compteur à part.** L'issue de chaque destinataire change `deliveryStatus`. Avec le numéro du compte (`mail_account.modseq`), chaque résultat du worker entrerait en conflit avec les remises et les drapeaux de la boîte, et réveillerait les clients IMAP pour rien. Seuls les envois JMAP touchent ce compteur ; ceux des ports 587 et 465 ne paient rien.
+
+**Pourquoi pas de pierre tombale.** Un `DELETE` coûte de 4 à 30 ms (lot court). Un envoi ou une identité détruits sont marqués (`destroyed_at`, nouveau numéro), donc rendus dans `destroyed`, puis retirés une seule fois, 30 jours après, avec le plancher avancé. L'historique visible reste de 14 jours après la fin de l'envoi (§8.5).
+
+**Identités automatiques.** Une identité (`automatic`, `mayDelete: false`) est créée par la garde de `mail_address` pour l'adresse du compte et pour chaque alias qui le nomme dans `senders`, et marquée détruite quand ce droit disparaît, avec celles que la personne a créées pour cette adresse. `Identity/get` n'écrit donc jamais. La personne peut en créer d'autres, 50 au plus par compte, y compris plusieurs pour une même adresse (RFC 8621 §6). `*@domaine` est refusé.
+
+### Fonctions
+
+Session système après `AccountGrant` pour toutes les nouvelles ; chacune filtre par `account`.
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_identity_list` (nouvelle) | `{ account, identities (500 au plus ; absent : toutes) }` → `{ identities, missing, state }` |
+| `fn::mail_identity_changes` (nouvelle) | `{ account, since, limit }` → `{ created, updated, destroyed, state, more }` |
+| `fn::mail_identity_create`, `_update`, `_delete` (nouvelles) | `{ account, if_state, … }` → `{ identity, old_state, new_state }` ; adresse contrôlée par `fn::mail_sender_allowed` |
+| `fn::mail_jmap_submission_list` (nouvelle) | `{ account, submissions (500 au plus ; absent : toutes, jusqu'à limit) }` → `{ submissions: [{ …, undo, recipient_count }], missing, state }` ; sans destinataires, pour que la mémoire soit réservée avant de les lire |
+| `fn::mail_jmap_submission_recipients` (nouvelle) | `{ account, submissions }`, 5 000 destinataires au plus par appel → `{ submissions: [{ id, recipients }] }` |
+| `fn::mail_jmap_submission_changes` (nouvelle) | comme les identités |
+| `fn::mail_jmap_submission_query` (nouvelle) | `{ account }` → `{ submissions: [{ id, email_id, thread, sender_identity, send_at, undo }], state }` : critères et clés de tri ; filtre (`AND`, `OR`, `NOT`) et tri faits en Rust comme pour `Mailbox/query` ; 10 000 envois au plus, au-delà `MAIL_SEARCH_LIMIT` |
+| `fn::mail_jmap_submission_delete` (nouvelle) | `{ account, if_state, submission }` : l'historique disparaît, l'envoi continue (§7) |
+| `fn::mail_submission_begin` | accepte `jmap: { email_id, sender_identity, parameters, hold: { request, seconds ou until } }`, pour l'origine `submission` ; vérifie que message et identité sont du compte de la session |
+| `fn::mail_submission_commit` | accepte `if_state` ; premier essai à `send_at`, ou après le délai d'annulation ; rend `old_state`, `new_state` |
+| `fn::mail_submission_cancel` | `{ submission, account, if_state }` → `{ canceled, old_state, new_state }`, tout ou rien (rupture : jamais une annulation partielle) ; déjà annulé : `canceled: 0`. Contrat public des modules : aucun autre module du dépôt ne l'appelle |
+| `fn::mail_queue_prepare`, `fn::mail_queue_fail_item`, `fn::mail_queue_purge` | droit recontrôlé au départ d'un différé (`stopped` : échec déjà écrit, avis dû) ; retard compté depuis `send_at` ; envois JMAP marqués puis retirés |
+| `fn::mail_delivery_begin`, `_commit` | `notice: true` (avis du serveur) : admis aussi dans un compte suspendu, sinon l'avis d'un différé refusé serait perdu |
+| `fn::mail_jmap_states`, `fn::mail_settings_set` | `identity` et `submission` ; `send_undo_seconds` |
+| `fn::mail_account_scope`, `fn::mail_submission_get` | `may_send` (permission `mail.send`, relue à chaque requête) ; `hold` (demande d'origine) |
+
+Internes : `fn::mail_submission_state_key`, `_state_next`, `fn::mail_jmap_type_state`, `fn::mail_sending_changes`, `fn::mail_identity_sync($previous, $next)` (garde des adresses), `_write`, `_find`, `_view`, `_address_check`, `_fields`, `fn::mail_submission_undo($row)`, `fn::mail_submission_jmap`, `fn::mail_submission_departure($row)`, `fn::mail_jmap_submission_find`.
+
+**`lyxal_core`** : `fn::validation_fields_execute`, `_record`, `_email`, `_integer`, `_boolean`, `_enum`, `_max_length`, `_array_length`, `_array_unique`, `_datetime`, `_language_code`, `fn::sanitize_trim`, `fn::sanitize_lowercase`. Aucun manque connu. **Cryptographie** : aucun besoin.
+
+**Erreurs** (`error/envoi/`, `error/jmap/`) : `MAIL_IDENTITY_NOT_FOUND`, `MAIL_IDENTITY_LIMIT_REACHED`, `MAIL_IDENTITY_PROTECTED` (identité automatique), `MAIL_SEND_AT_INVALID`, `MAIL_SEND_DELAYED_LIMIT_EXCEEDED`, `MAIL_SUBMISSION_NOT_CANCELABLE`. Réutilisées : `MAIL_SENDER_FORBIDDEN`, `MAIL_SEND_LIMIT_EXCEEDED`, `MAIL_SUBMISSION_TOO_MANY_RECIPIENTS`, `MAIL_MESSAGE_TOO_LARGE`, `MAIL_STATE_MISMATCH`, `MAIL_CHANGES_TOO_OLD`.
+
+## F5. Rust
+
+| Module | Rôle |
+| :--- | :--- |
+| `lyxal_mail::submission::submit` (nouveau) | tronc commun extrait de `smtp/session/submission.rs` : `Checked::read(message)` contrôle l'en-tête (ou `MessageRefusal`), `Checked::prepare(Outgoing)` rend la demande et la copie à mettre en file ; `MailIngest::enqueue` la dépose et dit, en cas d'échec, si elle a pu partir. Aucun code SMTP ni JMAP dedans |
+| `smtp::session::submission` | traduit `MessageRefusal` en réponses SMTP : mêmes codes et mêmes textes qu'aujourd'hui |
+| `lyxal_mail::jmap::identity` | `Identity/*` |
+| `lyxal_mail::jmap::submission` | `EmailSubmission/*`, enveloppe et paramètres, `deliveryStatus`, `Email/set` implicite par `jmap::email_set` |
+| `jmap::set`, `jmap::error` | traduction des codes nouveaux |
+| `outbound` | écritures de la file rejouées sur conflit (F6), une à une par compte |
+| hôte | `MailParts` (antivirus et nom du serveur en plus) ; capacité et permission `mail.send` ; même antivirus, budget et mesures que les ports 587 et 465 |
+
+Paramètres et résultats : `IdentityListParams` / `IdentityRows`, `IdentityCreateParams`, `IdentityUpdateParams`, `IdentityDeleteParams` / `IdentityWritten`, `JmapSubmissionListParams` / `JmapSubmissions`, `JmapSubmissionKeys`, `JmapSubmissionDeleteParams`, `JmapDeposit` (dans `SubmissionBeginParams`), changements dans `JmapChanges`.
+
+`deliveryStatus` : en attente ou en cours → `queued` ; remis dans une boîte de l'installation → `yes` ; relayé → `unknown` ; refusé, expiré, rejeté après coup ou annulé → `no`. `smtpReply` vient du dernier résultat, sur une ligne, bornée à 1 000 octets ; sans essai, une réponse composée au format du §7.
+
+**Bornes** : `maxRecipients` et `maxSize` de l'organisation rendus dans le refus ; mémoire réservée avant la lecture du message (taille connue de la base), puis deux fois cette taille pour la copie préparée ; durée et échéance du 12e ; 500 objets par `/set`. Signatures : 64 Kio chacune ; `replyTo` et `bcc` : 50 adresses.
+
+**Journaux et mesures** : nombre d'envois, différés, annulations, refus par raison. Jamais d'adresse, de sujet ni de réponse SMTP.
+
+## F6. Possibilités SurrealDB évaluées
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Transaction d'une fonction et `THROW` | **utilisés** : annulation tout ou rien ; état comparé et mise en file ensemble |
+| Événements (`DEFINE EVENT`) | **utilisés** : identités automatiques tenues par la garde des adresses ; numéro de l'envoi avancé par l'événement des destinataires |
+| Index composé `(account, modseq)` | **utilisé** : changements, une seule borne suivie, ce qui suffit ici |
+| Index `(account, send_at)` | **utilisé** pour compter les différés en attente d'un compte (quota de 100) ; la requête, elle, lit tous les envois (14 jours, 10 000 au plus) et trie en Rust |
+| Champ `COMPUTED` | **non retenu** pour `undoStatus` : il dépend des destinataires, donc d'une autre table, relue à chaque accès à la fiche |
+| `REFERENCE ON DELETE CASCADE` | **utilisé** : `account` et `tenant` ; l'Email est gardé en texte, car l'envoi doit lui survivre |
+| Tables de relation | **non retenues** : envoi, message et identité sont liés un à un ; une arête de plus serait un `DELETE` de plus |
+| Séquences (`DEFINE SEQUENCE`) | **non retenues** : un numéro tiré par une transaction annulée ferait un trou, et une transaction lente publierait un numéro déjà dépassé ; un compteur par compte dans la transaction n'a pas ce défaut |
+| `CHANGEFEED` | **non retenu** : fiches entières, sans filtre par compte ni par droit, durée fixe |
+| `LIVE SELECT` | au 12h |
+| Objets imbriqués, `FLEXIBLE` | **utilisés** : `reply_to`, `bcc`, et `parameters` (souple : la forme est celle du client), jamais cherchés |
+| Plein texte, `HNSW`, vues `AS SELECT`, index `COUNT`, `DEFINE ACCESS` | sans objet |
+
+Vérifié sur le binaire 3.3.4 : annulation et préparation lancées ensemble 40 fois, une seule des deux passe à chaque fois, et `undoStatus` dit la même chose que l'issue. 100 résultats d'un même compte écrits en un lot (le cas du worker) : 0,7 s, aucun conflit ; écrits par 100 appels simultanés, presque tous entrent en conflit.
+
+**Résultats du worker.** Il écrit un résultat par message envoyé : plusieurs envois simultanés d'un compte avancent donc le même compteur. Un conflit perdait le résultat, et le message pouvait repartir après un arrêt du nœud. `outbound::WRITE_REPLAY` rejoue la transaction, annulée et sans effet, pendant une vingtaine de secondes ; `AccountTurns` fait passer une à une les écritures d'un même compte sur le nœud. Le rejeu reste utile entre nœuds et contre la personne qui écrit en même temps.
+
+## F7. Décisions à prendre
+
+| N° | Question | Recommandation |
+| :--- | :--- | :--- |
+| **F-1** | Identités automatiques écrites par la garde des adresses, au lieu du « premier usage » (§8.1) | **oui** : une lecture n'écrit jamais, et l'état change quand un alias est donné ou retiré |
+| **F-2** | Index unique (compte, adresse) sur les identités | **non** : la RFC 8621 §6 permet plusieurs identités pour une adresse |
+| **F-3** | Compteur d'état propre aux envois et identités | **oui**, voir F4 |
+| **F-4** | Clé d'idempotence tirée du compte et de l'envoi (§8.2) | **abandonnée** : l'identifiant de l'envoi est connu avant la mise en file, il suffit de le relire. Un client qui rejoue lui-même son appel se protège par `ifInState` |
+| **F-5** | Montrer dans `EmailSubmission` les envois des ports 587 et 465 | **non** : ils n'ont ni Email ni identité, deux propriétés obligatoires |
+| **F-6** | Renvoyer un message reçu, tel quel, à une autre adresse (§9.6) | **non** : `From` serait celui d'un tiers. Refus `forbiddenFrom` ; les redirections Sieve et le transfert d'alias couvrent le besoin |
+| **F-7** | `dsnBlobIds` | **vide** pour l'instant : l'avis est bien dans la boîte de la personne, mais rien ne le relie à l'envoi. Le lien demanderait un champ écrit à la remise ; à décider au 12j selon les clients |
+| **F-8** | `send_undo_seconds`, 0 à 120 | **oui**, 0 par défaut |
+| **F-9** | 100 envois différés par compte | **oui** |
+
+## F8. Essais et mesures
+
+* **SurrealQL** : `tests/jmap_envoi.test.surql`, `tests/identites.test.surql` — chaque fonction, bornes, refus ; compte d'autrui, autre organisation, administrateur ; alias donné puis retiré ; annulation avant, pendant et après une réservation ; différé dont le droit a été retiré.
+* **Rust** : dépôt SMTP inchangé (essais existants des ports 587 et 465 sans modification) ; modèle aléatoire étendu aux envois et identités ; `apps/lyxal-groupware/tests/it/jmap_submission.rs` en HTTPS réel : brouillon envoyé et rangé dans « Envoyés » par `onSuccessUpdateEmail`, `Bcc` absent du message remis, différé, annulation, coupure pendant la mise en file, réception par une seconde boîte.
+* **Mesures** : envoi d'un message de 10 Kio et de 25 Mio, annulation, `EmailSubmission/get` de 500 envois, 50 résultats simultanés pour un compte, sur RocksDB et SurrealKV.
+
+Résultats (`jmap_submission_measures`, 30 décembre 2026, serveur SurrealDB 3.3.4 sur la même machine, essais compilés sans optimisation, machine partagée ; médianes) :
+
+| Mesure | RocksDB | SurrealKV |
+| :--- | ---: | ---: |
+| Envoi d'un message de 10 Kio | 142 ms | 123 ms |
+| Envoi d'un message de 25 Mio | 6,1 s | 5,5 s |
+| Annulation | 34 ms | 28 ms |
+| 50 envois simultanés d'un compte, jusqu'au dernier résultat écrit | 4,8 s | 3,9 s |
+| — sans une écriture à la fois par compte | 13,0 à 15,6 s | 14,6 s |
+| — 50 envois d'un module, sans numéro d'état | 4,6 s | 3,7 s |
+| `EmailSubmission/get`, 500 envois | 277 ms | 296 ms |
+| `EmailSubmission/query`, 500 envois | 28 ms | 36 ms |
+
+## F9. Précisions du CTO à la validation
+
+1. `undoStatus: "pending"` et la réussite de l'annulation reposent sur la même fonction (F3).
+2. Au départ d'un différé : identité détruite, adresse retirée et compte suspendu sont refusés avec avis, sans attente sans fin.
+3. Coupure entre la mise en file et `onSuccessUpdateEmail` : l'envoi est lisible par `EmailSubmission/get`, il est unique, et le brouillon est intact.
+4. `Bcc` : absent du message remis, gardé dans la copie « Envoyés » de la personne.
+5. Permission `mail.send` retirée en cours de session : `forbiddenToSend`.
+6. Essais de veille IMAP : ordre et arrivée dans la suite, durées dans un banc à part.
+
+---
+
+# Sous-lot 12g — réponse d'absence et scripts Sieve par JMAP
+
+> **État : validé et réalisé (délégation, 2026-12-31).** G-1 à G-8 selon les recommandations, précisions du §G10. Écarts validés : adresse de retour `rp=` en expéditeur d'enveloppe sur la route locale ; `${…}` interprété seulement avec `variables` ou `encoded-character` ; en-têtes ASCII ; adresse principale en premier ; ni cache ni `version` de l'absence.
+
+## G1. Objet
+
+`VacationResponse/get` et `/set` (RFC 8621 §8) ; `SieveScript/get`, `/set`, `/query` et `/validate` (RFC 9661). Les deux RFC ne définissent ni `/changes` ni `/queryChanges` pour ces types : ces noms répondent `unknownMethod`.
+
+Une personne règle son absence sans toucher à ses filtres, et gère les mêmes scripts que ceux de ManageSieve.
+
+## G2. L'absence et les filtres de la personne
+
+L'absence a sa propre fiche (décision J11). **Aucune de ses écritures ne lit ni ne modifie `mail_sieve_script`**, et aucune écriture d'un script ne modifie l'absence. Activer l'une laisse l'autre comme elle est. L'absence n'apparaît donc pas dans `SieveScript` ; RFC 9661 §4 ne l'exige que si elle est rangée parmi les scripts.
+
+À la réception, pour un compte :
+
+1. le script actif de la personne s'exécute, comme aujourd'hui ;
+2. l'absence s'exécute ensuite, dans une exécution à part, si elle est active et si le message est gardé ;
+3. la réponse est mise en file, puis le message est inscrit.
+
+L'absence ne range, n'efface et ne redirige rien. Son échec (texte illisible, borne) est compté, et le message est remis normalement. Seule une base injoignable refuse la remise pour un temps, comme pour les filtres.
+
+**Quand l'absence se tait** :
+
+| Cas | Raison |
+| :--- | :--- |
+| Le script actif a déjà traité une réponse `vacation` pour ce message, envoyée ou non (déjà répondu à cette personne) | jamais deux réponses : le script de la personne, plus précis, l'emporte |
+| Le script refuse, écarte ou redirige sans garder de copie | RFC 8621 §8 : la réponse suit une remise dans la boîte |
+| Message rangé seulement dans « Junk » ou « Corbeille », jugé indésirable ou retenu en quarantaine | ne pas confirmer l'adresse à un expéditeur indésirable |
+| Règles déjà appliquées par le moteur du lot 10 : expéditeur vide ou automatique, liste, `Auto-Submitted`, adresse de la personne absente de `To` et `Cc`, boucle | RFC 3834 et 5230, une seule implantation |
+
+La période entre deux réponses à une même personne est de 7 jours (valeur de la RFC 5230), relevée au minimum de l'organisation (`sieve_vacation_min_seconds`). L'identifiant « déjà répondu » porte le numéro de l'absence, qui avance quand on la remet en service. Corriger une faute dans le texte ne renvoie donc pas de réponse à tout le monde ; partir une seconde fois, si.
+
+## G3. Texte envoyé
+
+Rust engendre à la remise un script d'une seule action (`vacation :days 7 :handle … :mime`), à partir de la fiche, et le compile avec le moteur du lot 10. Le texte de la personne y entre comme une chaîne échappée, jamais comme du code. Le script n'est rangé nulle part : la fiche est la seule source. Il n'est pas gardé compilé : la réponse est rare (une par correspondant et par période) et la compiler coûte moins d'une milliseconde.
+
+* `subject` nul : « Auto: » suivi du sujet reçu, comme aujourd'hui pour un script sans `:subject`.
+* `textBody` seul : réponse en texte. `htmlBody` seul : HTML et texte tiré du HTML. Les deux : `multipart/alternative`.
+* Aucun des deux : « Je suis absent pour le moment et répondrai à mon retour. / I am currently away and will reply when I return. »
+* Expéditeur : adresse principale du compte ; enveloppe vide ; pas de copie dans « Envoyés ».
+
+Le compilateur de l'absence a ses propres bornes, car celles des scripts limitent une chaîne à 4 096 octets.
+
+## G4. SurrealQL
+
+### Tables
+
+* **`mail_vacation`** (nouvelle), une fiche par compte, à la clé du compte : `account`, `tenant`, `owner`, `enabled`, `from_date`, `to_date`, `subject`, `text_body`, `html_body`, `episode` (numéro de l'absence), `updated_at`. Lue par le titulaire et le service de remise, **jamais par l'administrateur**. Écrite par le titulaire, compte actif. Effacée avec le compte. Une garde tient `episode`.
+* **`mail_submission_state`** devient **`mail_object_state`** : elle porte déjà les numéros des identités et des envois ; elle reçoit `vacation` et `sieve`. Renommage répercuté dans tout le module, aucun autre module ne la lit.
+* **`mail_sieve_script`** : un événement avance le numéro `sieve` quand un nom, un texte ou le script actif change, **quel que soit l'auteur** : une écriture par ManageSieve change donc l'état JMAP. Un script noté cassé par la remise ne le change pas.
+
+### Fonctions
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_vacation_get` (nouvelle) | `{ account }` → `{ vacation (valeurs par défaut sans fiche), state }` |
+| `fn::mail_vacation_set` (nouvelle) | `{ account, if_state, enabled, from_date, to_date, subject, text_body, html_body }` : fiche entière, une transaction → `{ old_state, new_state }` |
+| `fn::mail_vacation_prepare` (nouvelle) | `{ account }` → absence en cours, adresses du compte, dossiers « Junk » et « Corbeille » ; compte de service et session système |
+| `fn::mail_jmap_sieve_list` (nouvelle) | `{ account, scripts (absent : tous) }` → `{ scripts: [{ id, name, version, active, size }], missing, state }`, sans le texte |
+| `fn::mail_jmap_sieve_create`, `_update`, `_delete` (nouvelles) | `{ account, if_state, … }` → `{ script, version, old_state, new_state }` ; `_update` change le nom, le texte, ou les deux ensemble |
+| `fn::mail_jmap_sieve_activate` (nouvelle) | `{ account, if_state, deactivate, script }` → `{ active, previous, old_state, new_state }`, une transaction ; désactivation d'abord |
+| `fn::mail_recipient_resolve` | rend le booléen `vacation` à côté de `sieve` : absence active et heure dans ses dates |
+| `fn::mail_account_scope` | rend aussi `sieve: { max_scripts, max_script_bytes, max_redirects }`, annoncés dans la session |
+| `fn::mail_sieve_script_put`, `_rename` | l'erreur `MAIL_SIEVE_SCRIPT_EXISTS` rend l'identifiant du script existant, exigé par `existingId` |
+| `fn::mail_sieve_name_check` | refuse aussi U+2028 et U+2029 (RFC 9661 §2.1 et RFC 5804) ; n'interdit plus le nom `vacation` (G-5) |
+| `fn::mail_jmap_states` | `vacation` et `sieve` |
+
+Les fonctions `fn::mail_jmap_sieve_*` ouvrent l'écriture par `fn::mail_jmap_write_open`, puis appellent les fonctions de ManageSieve : mêmes limites, même garde, une seule implantation.
+
+Internes : `fn::mail_vacation_key`, `fn::mail_vacation_view`, `fn::mail_vacation_due` (dates), `fn::mail_vacation_episode`, `fn::mail_vacation_current`, `fn::mail_text_size_check`, `fn::mail_account_addresses` (adresses du compte, commune aux scripts), `fn::mail_jmap_sieve_find`, `_open`, `_done`, `fn::mail_vacation_refusal` (garde).
+
+**`lyxal_core`** : `fn::validation_fields_execute`, `_record`, `_boolean`, `_integer`, `_datetime`, `_max_length`, `_regex`, `_array_length`, `_array_unique`, `_language_code`. Aucun manque connu. **Cryptographie** : aucun besoin.
+
+## G5. Rust
+
+* `lyxal_mail::jmap::vacation` et `lyxal_mail::jmap::sieve` : méthodes, sur les types déjà écrits au 12b.
+* `lyxal_mail::sieve::absence` : script engendré, règle « l'absence se tait ».
+* `lyxal_mail::delivery::filters` : un compte est filtré s'il a un script **ou** une absence. La clé d'idempotence de la réponse a son propre nom, distinct du rang des actions du script.
+* `lyxal_mail_proto` : `blobId` d'un script, `S<version>_<script>`. La version en fait un contenu immuable : un ancien `blobId` répond comme un inconnu. Le texte se télécharge et se redonne à `/set` ou `/validate`.
+* Capacités `vacationresponse` et `sieve`, annoncées seulement si le nœud exécute les filtres (`[sieve] enabled`) : ne jamais accepter une absence que personne n'enverrait. La `sieveExtensions` annoncée est celle du compilateur du lot 10.
+
+`SieveScript/set` : chaque objet a sa transaction, `ifInState` contrôlé d'abord. Si **tous** ont réussi, l'activation suit ; le script arrêté et le script activé figurent dans la réponse (`isActive`). Un script reste actif quand son texte est remplacé. Compilation hors de la boucle asynchrone, comme dans ManageSieve ; le refus `invalidSieve` donne la ligne.
+
+## G6. Droits, bornes, erreurs
+
+**Droits** : ceux des scripts, `mail.mailbox.access` et titulaire du compte, par `AccountGrant`. Chaque lecture et chaque écriture compare le compte. Script d'autrui et script inconnu : même réponse, `blobId` compris. Aucun texte, sujet ni nom de script dans le journal, les mesures ou les événements.
+
+| Borne | Valeur |
+| :--- | :--- |
+| Sujet | 255 caractères, une ligne |
+| `textBody`, `htmlBody` | 32 Kio et 64 Kio ; au-delà, `tooLarge` |
+| Dates | début avant la fin |
+| Scripts | limites de l'organisation, inchangées |
+| Texte d'un script lu depuis un `blobId` | taille contrôlée avant la lecture, mémoire réservée sur `Meter` |
+| Exécution de l'absence | bornes de `[sieve]` ; 6 Mio réservés à part, seulement si une réponse est possible |
+| Réponses envoyées | limites d'envoi du compte, comme les réponses d'un script |
+
+**Erreurs** : aucun code nouveau.
+
+| Code | Réponse JMAP |
+| :--- | :--- |
+| `MAIL_SIEVE_NAME_INVALID` | `invalidProperties` (`name`) |
+| `MAIL_SIEVE_SCRIPT_EXISTS` | `alreadyExists` et `existingId` |
+| `MAIL_SIEVE_SCRIPT_TOO_LARGE` | `tooLarge` |
+| `MAIL_SIEVE_SCRIPT_LIMIT`, `MAIL_SIEVE_SPACE_EXCEEDED` | `overQuota` |
+| `MAIL_SIEVE_SCRIPT_ACTIVE` | `sieveIsActive` |
+| `MAIL_SIEVE_SCRIPT_INVALID` (activation d'un script cassé) | `notUpdated`, `invalidSieve` : jamais ignoré en silence |
+| `MAIL_STATE_MISMATCH` | `stateMismatch` |
+| Création ou destruction de l'absence | `singleton` |
+
+Un `onSuccessActivateScript` inconnu est ignoré, comme l'exige la RFC ; la réponse ne montre alors aucun script activé.
+
+## G7. Possibilités SurrealDB évaluées
+
+Vérifié sur le binaire 3.3.4 par `tests/absence.test.surql` et `tests/jmap_filtres.test.surql`. Constat : dans le `VALUE` d'un champ, `$before` est l'ancienne valeur du champ, pas la fiche.
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Fiche à la clé du compte | **utilisée** : lue par clé à chaque résolution de destinataire, sans index |
+| Champs de l'absence dans `mail_account` | **non retenus** : chaque écriture avancerait la fiche lue par la requête `LIVE` d'IMAP, et l'administrateur lit cette fiche |
+| Événements (`DEFINE EVENT`) | **utilisés** : garde de l'absence, numéro d'état des scripts quel que soit l'auteur |
+| Transaction et `THROW` | **utilisés** : état comparé et écriture ensemble ; script arrêté et script activé ensemble |
+| Champ `COMPUTED` « absence en cours » | **non retenu** : il dépend de l'heure ; la condition est écrite une fois, dans la résolution |
+| Index sur les dates, tâche qui allume et éteint l'absence | **non retenus** : rien à parcourir, l'heure est comparée à la remise |
+| Permissions par champ | **non retenues** pour l'absence : toute la fiche a les mêmes lecteurs |
+| `REFERENCE ON DELETE CASCADE` | **utilisé** : `account`, `tenant` |
+| Tables de relation, séquences | **non retenues** : un seul objet par compte ; numéro tiré dans la transaction, comme au 12f |
+| `CHANGEFEED` | **non retenu** : aucun `/changes` pour ces types |
+| `LIVE SELECT` | au 12h, sur `mail_object_state` |
+| Plein texte, `HNSW`, vues, index `COUNT`, `DEFINE ACCESS`, `FLEXIBLE` | sans objet |
+
+## G8. Décisions prises
+
+| N° | Question | Décision |
+| :--- | :--- | :--- |
+| **G-1** | Le script de la personne répond aussi (`vacation`) | **une seule réponse, celle du script** ; l'absence répond aux messages dont le script ne s'occupe pas |
+| **G-2** | L'absence répond-elle à un message que le script n'a pas gardé, ou rangé seulement dans « Junk » ou « Corbeille » ? | **non** |
+| **G-3** | Nouvelle réponse à une même personne quand le texte change | **non** ; **oui** quand l'absence est remise en service |
+| **G-4** | Nœud sans filtres (`[sieve] enabled = false`) | **ne pas annoncer** les deux capacités |
+| **G-5** | Nom de script `vacation`, réservé au lot 10 pour ce lot | **le libérer** : l'absence n'est pas un script, le nom est courant et rien ne l'interdit dans RFC 5804 |
+| **G-6** | Texte par défaut | **français puis anglais**, une phrase chacun ; `lyxal_mail` ne dépend pas de `lyxal_i18n` |
+| **G-7** | `mail_submission_state` renommée `mail_object_state` | **oui** : une seule table de numéros |
+| **G-8** | Montrer l'absence à l'administrateur | **non** ; un administrateur qui doit la régler pour un absent est un besoin à part, à écrire dans `ROADMAP.md` |
+
+## G9. Essais et mesures
+
+* **SurrealQL** : chaque fonction ; isolement (autre compte, autre organisation, administrateur) ; écriture refusée par les permissions ; dates ; numéro d'état avancé par ManageSieve comme par JMAP.
+* **Absence et filtres** : un script actif reste actif et son texte est identique avant et après activation, modification et arrêt de l'absence ; l'inverse aussi. Essai aléatoire : suites d'écritures par JMAP et ManageSieve, un seul script actif au plus, absence jamais changée par un script.
+* **Réception** : une réponse par personne et par absence ; remise rejouée et remises simultanées sans double réponse ; script qui répond, refuse, écarte, redirige ; « Junk », quarantaine ; liste ; expéditeur vide ; script cassé, absence quand même envoyée ; texte hostile (guillemets, `.` seul sur une ligne, fausse fin de MIME, `\r\n` dans le sujet).
+* **RFC 9661** : exemples de la RFC rejoués ; activation et désactivation dans le même appel ; activation annulée quand un objet échoue ; `existingId` ; `blobId` périmé ou d'autrui.
+* **Serveur** : JMAP sur HTTPS, absence réglée puis réponse reçue par un faux MX.
+* **Mesures** : résolution d'un destinataire et remise, avec et sans absence (objectif : pas plus de 1 ms de plus sans absence, 20 ms avec réponse déjà faite).
+* **Fuzzing** : fiche d'absence quelconque → script toujours compilé, une seule action, réponse relue par le lecteur MIME.
+
+Taille : environ 2 000 lignes, essais compris.
+
+## G10. Précisions de la validation
+
+1. **Dates.** Comparées à l'heure du serveur, en UTC, à la résolution du destinataire : début inclus, fin exclue (`from_date <= time::now() < to_date`). Une borne absente ne limite rien. La condition est écrite une seule fois (`fn::mail_vacation_due`), les deux bornes sont essayées.
+2. **Résolution.** `fn::mail_recipient_resolve` est mesurée avant et après. Une absence illisible, ou dont la lecture échoue pour une autre raison qu'une base injoignable, est comptée ; le message est remis.
+3. **Route locale.** L'absence répond aussi entre organisations de l'installation, comme au port 25. La réponse part vers l'expéditeur d'enveloppe (RFC 3834 §4), donc vers l'adresse `rp=` d'un envoi local, et arrive dans la boîte de son auteur. Aucune absence pour un message **arrivé** à une adresse de retour ou de rapport, pour un avis ou un rapport (`multipart/report`), ni pour un message venu de la personne elle-même : enveloppe, `From` et `Sender` sont comparés à ses adresses et à ses alias, sous-adresse retirée.
+4. **Compte désactivé, droit retiré.** Règle d'un script `vacation` aujourd'hui, appliquée telle quelle à l'absence :
+   * compte désactivé ou en suppression : le destinataire est refusé (`MAIL_RECIPIENT_DISABLED`), rien n'est remis ni exécuté ; désactivé entre la résolution et la réponse, `fn::mail_submission_begin` refuse la réponse ;
+   * permission `mail.send` retirée : la réponse part quand même. Elle est déposée par le service de remise, qui contrôle que l'expéditeur est une adresse active du compte, pas les permissions de la personne. Retirer `mail.send` empêche d'écrire, pas de prévenir de son absence. Pour l'empêcher, désactiver le compte.
+5. **Texte vers l'extérieur.** `htmlBody` part tel quel : ni ressource, ni lien, ni image ajoutés. Les en-têtes sont écrits en ASCII (RFC 2047), sans retour à la ligne venu du message reçu ni de la fiche. Le message est borné après encodage.
+6. **Nom `vacation`.** Libéré partout : fonctions, erreurs, README et essais du lot 10.
+7. **Administrateur.** Besoin noté dans `ROADMAP.md`.
+
+---
+
+# Sous-lot 12h — temps réel : EventSource et WebSocket
+
+> **État : validé et réalisé (délégation, 2026-12-31).** H-1 à H-5 selon les recommandations, `Quota` ajouté, précisions et écarts au §H10. Suit J1 à J16. Le découpage validé met EventSource et WebSocket au 12h et `PushSubscription` au 12i. Les deux plans sont écrits ensemble, car ils partagent la même source de changements ; chacun reste une PR.
+
+## H1. Objet
+
+Un logiciel ouvert apprend aussitôt que quelque chose a changé, puis demande les changements par les méthodes existantes. Il ne reçoit que des **numéros d'état**, jamais un sujet, une adresse ni un identifiant de message.
+
+| Reçoit | Contenu |
+| :--- | :--- |
+| `GET /jmap/eventsource/?types=&closeafter=&ping=` | flux `text/event-stream` (RFC 8620 §7.3) |
+| `GET /jmap/ws/` | WebSocket, sous-protocole `jmap` (RFC 8887) : mêmes requêtes que `POST /jmap/api`, et notifications |
+
+**Types annoncés** : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `EmailSubmission`, `VacationResponse`, `SieveScript`, `Quota`. Le dernier est **obligatoire** (RFC 9425 §6) ; il manquait au §9. Chaque valeur est celle que rend `Foo/get` au même moment.
+
+## H2. Source des changements
+
+`ChangeHub` sort de `imap` vers `lm/src/changes` et sert IMAP et JMAP. Le worker `lyxal_mail:mail.changes` remplace `lyxal_mail:mail.imap_changes`. Il tient **deux requêtes `LIVE` par nœud, une par table**, sur la connexion fixe de la session système :
+
+```surql
+LIVE SELECT id, modseq, states, used_bytes, quota_bytes FROM mail_account;
+LIVE SELECT id, account, identity, submission, vacation, sieve FROM mail_object_state;
+```
+
+* **Aucune requête par connexion**, ni `LIVE` ni lecture : la notification porte déjà les numéros.
+* **Filtrage par compte** : une connexion s'abonne au seul compte prouvé par son `AccountGrant`. Le hub ne lui remet rien d'un autre.
+* **Rien ne grossit** : le hub garde pour chaque abonné le plus haut numéro de chaque type, pas une file.
+* **Compte supprimé** : la notification `DELETE` ferme ses connexions.
+* **IMAP** ne change pas : même signal, mêmes réveils. `mail_object_state` ne le réveille jamais.
+
+**Repli si `LIVE` tombe.** Chaque requête est contrôlée et rouverte à part, comme aujourd'hui. Tant qu'une manque, et une fois après sa réouverture, **le worker** relit les états des seuls comptes abonnés, par lots de 500, toutes les 30 s (`fn::mail_change_states`). Les connexions n'ont rien à faire. Sonde « dégradé » après une minute. Si ni `LIVE` ni relecture ne réussit pendant 5 minutes, le nœud ferme ses connexions de notification : le client se reconnecte, au lieu d'attendre sans le savoir.
+
+## H3. Une connexion, pas à pas
+
+1. Mot de passe d'application, protocole `jmap`, `mail.mailbox.access` : porte commune (`Door`), refus identiques.
+2. Une place dans les bornes (H5), puis une réserve de 16 Kio sur `MemoryBudget`. Sinon `429` ou `503` avec `Retry-After`.
+3. `AccountGrant::check`, **abonnement au hub, puis** lecture des états : un changement entre les deux n'est pas perdu.
+4. Le client a donné `Last-Event-ID` ou `pushState` : s'il diffère des états lus, ou s'il est illisible, un `StateChange` part aussitôt. Sinon, l'événement `id:` seul donne au client l'identifiant à rendre (H8, H-3).
+5. À chaque changement voulu : attente de 100 ms pour regrouper une remise, puis au plus un `StateChange` par seconde. `closeafter=state` ferme après le premier.
+6. Signe de vie : `ping` demandé, borné de 30 à 300 s ; avec `ping=0`, une ligne de commentaire toutes les 60 s, qui n'est pas un événement et révèle un client parti.
+
+**Identifiant d'événement** (`id:`, `pushState`) : les numéros de tous les types, dans un ordre fixe. On compare « différent », pas « plus grand » : un identifiant d'un autre compte ou inventé donne au pire un `StateChange` de trop.
+
+**Droits contrôlés pendant la connexion.** Toutes les 30 s, décalées au hasard, la connexion refait `fn::mail_account_scope` **au nom de la personne**, et avant chaque requête WebSocket. Mot de passe révoqué, session expirée, personne désactivée, droit retiré, organisation quittée : la connexion se ferme dans les 30 s. Des droits changés mais encore suffisants font renouveler le jeton une fois. Une base injoignable ne ferme rien : nouvel essai, puis fermeture après 5 minutes.
+
+**Fin** : EventSource finit sa réponse ; WebSocket envoie `1008` (droit perdu), `1001` (arrêt du nœud), `1003` (trame binaire), `1009` (message trop grand), `1013` (mémoire du nœud épuisée). Une réponse HTTP/2 qui finit ne ferme pas les autres.
+
+**Arrêt propre.** Sans soin, un flux qui ne finit jamais bloquerait l'arrêt de l'écoute. Chaque connexion écoute donc le jeton d'arrêt du nœud. Une connexion passée en WebSocket quitte `hyper` : elle garde sa place dans les limites par réseau et reste suivie par le worker de l'écoute jusqu'à sa fin.
+
+**Client lent** : écriture bloquée 30 s, connexion coupée. Aucune file de sortie : un seul état en attente, le plus récent.
+
+## H4. WebSocket
+
+* Poignée de main HTTP/1.1 (`Upgrade`). RFC 8887 §4.2 admet aussi HTTP/2 (RFC 8441) : non fait, un client ouvre alors une connexion HTTP/1.1.
+* Le sous-protocole `jmap` est exigé, sinon `400`. En-tête `Origin` présent : `403` (J3). Aucune compression négociée.
+* Mêmes méthodes, mêmes bornes et même exécuteur que `POST`. Les 4 requêtes simultanées et les 600 par minute se comptent **avec** celles de `POST` (RFC 8887 §4.3.2). Au-delà : `RequestError` `limit`, la connexion reste.
+* **Mémoire.** `tokio-tungstenite` range un message entier avant de le rendre, hors de notre budget, et réserve 128 Kio par connexion par défaut. Le flux est donc enveloppé : chaque lecture est d'abord réservée sur `MemoryBudget`, et les tampons de départ descendent à 8 Kio. Message borné à `maxSizeRequest`.
+* Dépendance `tokio-tungstenite` 0.28 (licence MIT) dans l'hôte seul (J15), sans connexion sortante ni TLS.
+
+## H5. Bornes
+
+Section `[jmap]` ; par nœud.
+
+| Réglage | Défaut | Bornes |
+| :--- | ---: | :--- |
+| `streams_per_account` | 10 | 1 à 100 |
+| `streams_per_person` (toutes organisations) | 20 | 1 à 200 |
+| `streams_per_node` | 2 000 | 1 à 50 000 |
+| Ouvertures par minute et par compte | celles des requêtes, 600 | — |
+
+EventSource et WebSocket partagent ces places. Elles sont comptées à part des requêtes : HTTP/2 en porte 16 par connexion, donc compter les connexions ne suffit pas. Le plafond du nœud répond `503`, ceux d'un compte et d'une personne `429`.
+
+## H6. SurrealQL et Rust
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_change_states` (**nouvelle**, publique) | `{ accounts : 1 à 500 }` → `{ accounts: [{ account, modseq, states, used_bytes, quota_bytes, identity, submission, vacation, sieve }] }`. Session système seule. Un compte absent n'est pas rendu |
+| `fn::mail_account_scope` (modifiée) | rend aussi `quota_bytes`, limite effective (compte, sinon réglages) : un réglage d'organisation changé est vu au contrôle suivant |
+
+Aucune table, aucun champ, aucun événement nouveau. Validation par `fn::validation_fields_execute`, `fn::validation_array_of_records`, `fn::validation_array_length`. Aucune erreur nouvelle : `MAIL_INVALID_PARAMETERS`, `MAIL_PERMISSION_DENIED`.
+
+* `lm/src/changes/{mod,hub,worker}.rs` ; `lm/src/jmap/push/{states,stream}.rs` : états, identifiant, regroupement, contrôle des droits, **sans HTTP**.
+* `apps/lyxal-groupware/src/jmap/{event_source,websocket}.rs` ; places dans `src/web`.
+* `lyxal_mail_proto::jmap` : `EmailDelivery` et `Quota` parmi les types ; le reste est fait au 12b.
+* Mesures sans donnée personnelle : connexions ouvertes par sorte, refus par borne, fins par cause, `StateChange` envoyés, relectures de repli, retard entre la notification et l'envoi.
+
+**`lyxal_core`** : aucun manque. **`lyxal_crypto`** : aucun besoin. **`lyxal_auth`** : aucun changement.
+
+## H7. Possibilités SurrealDB évaluées
+
+Essais sur le binaire 3.3.4, 1 000 comptes, machine partagée. Durée d'une écriture d'un compte, vue du client :
+
+| Requêtes `LIVE` ouvertes sur la table | Mémoire, p50 / p95 | RocksDB, p50 / p95 |
+| :--- | ---: | ---: |
+| aucune | 0,21 / 0,30 ms | 0,71 / 1,27 ms |
+| 1 | 0,40 / 0,76 ms | 0,91 / 3,38 ms |
+| 100, filtrées par compte | 1,57 / 2,17 ms | 1,93 / 6,07 ms |
+| 1 000, filtrées par compte | 10,8 / 20,7 ms | 15,4 / 24,0 ms |
+
+| Possibilité | Choix |
+| :--- | :--- |
+| `LIVE SELECT` | **utilisée**, une par table et par nœud. Une par connexion : **non retenue**, chaque écriture de tous les comptes paierait 10 à 15 ms de plus à 1 000 connexions |
+| Forme des notifications | projection de champs et d'objets imbriqués rendue ; suppression d'une fiche signalée ; transaction annulée : aucune notification ; deux écritures d'une transaction : deux notifications, d'où le regroupement |
+| `CHANGEFEED`, `SHOW CHANGES` | non retenu : refusé dans une fonction, sans filtre par compte (essai A6) |
+| Lecture par liste d'identifiants | **utilisée** pour le repli : 500 comptes en 6,7 ms p50 (mémoire), 8,1 ms (RocksDB) |
+| `DEFINE EVENT` vers une table de notifications | non retenu : une écriture de plus par remise, à purger, pour ce que `LIVE` donne déjà |
+| Permissions, `DEFINE ACCESS` | **réutilisées** : contrôle au nom de la personne ; `LIVE` sous la session système, qui ne porte que des numéros |
+| Transactions | sans objet : aucune écriture |
+| Relations, plein texte, similarité, séquences, vues, champs calculés, index nouveaux, objets imbriqués nouveaux, `FLEXIBLE` | sans objet : aucune table ni recherche nouvelle |
+
+## H8. Décisions à prendre
+
+| N° | Question | Recommandation |
+| :--- | :--- | :--- |
+| **H-1** | Retard d'une fermeture quand le droit disparaît | **30 s**, comme la veille IMAP. Coût : 33 contrôles par seconde pour 1 000 connexions, à mesurer. Pendant ce délai, seuls des numéros peuvent partir |
+| **H-2** | `Quota` change à chaque remise ; un client abonné à tout le reçoit donc aussi | **oui**, la RFC l'impose ; le regroupement en fait un seul message |
+| **H-3** | À l'ouverture sans `Last-Event-ID` | envoyer **`id:` seul**, sans événement. Permis par le format EventSource, absent de RFC 8620. Sans lui, une coupure avant le premier changement n'est pas rattrapée. Envoyer un `StateChange` complet ferait boucler `closeafter=state` |
+| **H-4** | WebSocket sur HTTP/2 | **non** |
+| **H-5** | Renommer le worker `mail.imap_changes` en `mail.changes` | **oui** : un seul worker pour les deux protocoles (régime §0) |
+
+## H9. Essais et mesures
+
+* **Source** : changement de chacun des neuf types vu une fois ; même valeur que `Foo/get` ; écriture par IMAP, SMTP, ManageSieve et JMAP.
+* **Aucune perte** : modèle aléatoire, écritures pendant l'ouverture, coupure de `LIVE`, reconnexion par identifiant ; l'état final connu du client est celui de la base.
+* **Isolement** : autre personne, autre organisation, administrateur, compte de service, mot de passe d'un autre protocole ; aucun numéro d'un autre compte.
+* **Fin** : révocation, permission retirée, personne désactivée, compte supprimé, session expirée, sur les deux protocoles ; droits changés mais suffisants : la connexion reste.
+* **Pannes** : une `LIVE` coupée, les deux, base arrêtée puis revenue, worker arrêté.
+* **Bornes** : 11ᵉ connexion d'un compte, places rendues à chaque sorte de fin, client qui ne lit plus, message fragmenté trop grand, mémoire épuisée.
+* **Arrêt** : 1 000 connexions ouvertes, nœud arrêté dans son délai de drainage.
+* **RFC** : exemples de RFC 8620 §7 et de RFC 8887 §4.4. **Fuzzing** : identifiant d'événement, suite de trames WebSocket.
+
+**Mesures avec 1 000 connexions**, à travers TLS et l'hôte, base RocksDB : 1 000 comptes à une connexion, puis 100 comptes à dix ; EventSource, puis WebSocket.
+
+| Mesure | Objectif |
+| :--- | ---: |
+| Écriture → `StateChange` reçu, p95, à 50 écritures par seconde | 500 ms |
+| Mémoire résidente par connexion | 100 Kio |
+| Processeur au repos, contrôles des droits compris | 5 % d'un cœur |
+| Écriture d'un compte, avec et sans les 1 000 connexions | aucun écart mesurable |
+| Ouverture des 1 000 connexions | relevée |
+
+Taille : environ 3 000 lignes, essais compris.
+
+## H10. Précisions de la validation et écarts
+
+**Précisions, faites :**
+
+1. Contrôles de 1 000 connexions au-delà de 5 % d'un cœur : regrouper les connexions d'un même mot de passe sur un contrôle, sans allonger les 30 s. **Nœud : 3,8 %, objectif tenu.** Regroupés quand même, parce que la base en paie davantage : 62 % d'un cœur pour 1 000 mots de passe, 19 % pour 100 mots de passe de 10 connexions (17 % sans connexion). Seize contrôles à la fois au plus.
+2. Réouverture simultanée des 1 000 connexions mesurée ; `Retry-After` tiré au hasard ; les autres écoutes gardent leur service (mesures ci-dessous).
+3. `Origin` refusé : J3 ne dit pas par quel chemin l'écran de Lyxal recevra ces notifications. Écrit au README, question en décision dans `lm/ROADMAP.md`, sans code.
+4. Place et mémoire tenues par des valeurs rendues à leur libération : fin normale, abandon ou `panic` (essai `a_place_is_returned_even_after_a_panic`).
+5. Les deux requêtes `LIVE` coupées par la base : veille IMAP et notifications continuent, essayé par l'hôte réel (`cut_live_queries_do_not_change_imap_idle`).
+
+**Écarts au plan :**
+
+* **64 Kio réservés par connexion**, et non 16 : c'est le grain du budget du nœud.
+* **`tungstenite`** sert aux en-têtes de trame, aux codes de fermeture et à la clé d'ouverture ; lecture et écriture des trames sont écrites ici. `tokio-tungstenite` garde pour toute la connexion la place du plus grand message reçu, hors du budget : l'envelopper ne suffisait pas. Il reste le client des essais, et `tungstenite` l'oracle de 3 000 suites de trames tirées au hasard.
+* `fn::mail_change_states` rend deux listes, `accounts` et `objects`, à la place d'une seule jointe ; `fn::mail_account_scope` rend `default_quota_bytes`, le compte portant déjà sa propre limite.
+* `retry:` d'EventSource tiré au hasard, et 16 ouvertures à la fois par nœud, pour la précision 2.
+* **Une ouverture dure 20 s au plus**, puis `503` : une base muette ne garde pas la place des autres.
+* **Aucune session de base gardée par une connexion.** Trouvé par la mesure : SurrealDB refuse la 256e session ouverte sur une même connexion, et toutes les sessions des personnes sortent d'une seule. Les notifications n'en gardent plus ; **IMAP en garde une par connexion** : réglé par le lot « sessions des personnes ».
+* Un message déposé par la personne ne change pas `EmailDelivery` : seule une réception le fait.
+
+**Mesures** (README de `lyxal_mail`, « temps réel JMAP ») : tous les objectifs sont tenus par EventSource (p95 139 ms pour 500, 3,8 % d'un cœur pour 5, 89 Kio pour 100). Vague de 1 000 : toutes ouvertes en 66 à 133 s, une connexion IMAP neuve en 0,5 à 0,7 s au p95 pendant ce temps. WebSocket : p95 138 ms.
+
+---
+
+# Lot court — sessions des personnes
+
+> **État : validé par le CTO (délégation, 2026-12-31).**
+
+**Objet.** SurrealDB 3.3.4 accepte 256 sessions par connexion WebSocket, celle d'origine comprise ; toutes les personnes d'un nœud passaient par une seule. L'hôte doit tenir ce plafond lui-même.
+
+1. **`lyxal_host::persons`** : plusieurs connexions sans compte, ouvertes au besoin, chacune prouvée sans droits. Une session va sur la connexion la moins chargée ; `[database] person_sessions` (200 par défaut, 255 au plus) par connexion, `person_connections` (32 par défaut) connexions au plus. `PersonSessions::open` rend une `PersonSession` qui porte sa place, rendue à sa libération (fin, abandon, `panic`) ; le store qui la reçoit garde cette place (`SurrealPool::holding`).
+2. **Connexion perdue.** Coupée, le SDK la rouvre et y rejoue ses sessions. Muette, elle ne reçoit plus de session neuve ; après trois sondes de suite en échec (worker `person_sessions`, toutes les 10 s), une connexion neuve qui répond la remplace, et ses sessions sont dites perdues : leur porteur en rouvre une. Base entière en panne : la remplaçante n'aboutit pas, rien n'est jeté.
+3. **Plafond.** `PersonSessionError::Full`, rendu tout de suite : `LoginRefusal::Full`, `NO [LIMIT]` en IMAP, `-ERR [SYS/TEMP]` en POP3, `NO (TRYLATER)` en ManageSieve, `454 4.7.0` au dépôt, `503` et `Retry-After` en DAV et JMAP (`GROUPWARE_PERSON_SESSIONS_FULL`) comme dans `lyxal-server` (`SERVER_PERSON_SESSIONS_FULL`), chacun avec son texte et sa mesure.
+4. **Sonde** `person_sessions` de `/health` : « dégradé » à 80 % des places, ou pendant 5 minutes après un refus. 80 % laisse un cinquième des places pour agir avant le premier refus.
+5. **Autres places** : connexions système (stores, `LIVE`) comptées sur l'hôte réel ; fil de notifications de `lyxal-server`, qui garde une session par flux, compris dans le point 1.
+
+**Essais** : par l'hôte réel, base 3.3.4 à sa limite par défaut : 600 sessions IMAP à la fois, puis DAV et JMAP ; une connexion sur trois perdue ; 1 000 ouvertures et fermetures sans fuite ; mémoire et latence par session avant et après.
+
+**Possibilités SurrealDB évaluées** : aucune table ni fonction nouvelle. Relever la limite du serveur (`SURREAL_WEBSOCKET_MAX_ATTACHED_SESSIONS`) : non retenu, un réglage oublié refuse toutes les personnes. Sessions HTTP (`/rpc`, 16 384 pour tout le serveur) : non retenues, limite commune aux nœuds.
+
+---
+
+# Sous-lot 12i — notifications application fermée (`PushSubscription`)
+
+> **État : validé (délégation, 2026-12-31), pas encore codé.** I-1 à I-5 selon les recommandations, réservation sans chef, précisions au §I10.
+
+## I1. Objet
+
+`PushSubscription/get` et `/set` (RFC 8620 §7.2), envoi des `StateChange` à l'adresse du service push de l'appareil, chiffrés (RFC 8291), signés VAPID (RFC 9749).
+
+**Contenu envoyé** : `{ "@type": "StateChange", "changed": { "<compte>": { "Email": "1.42" } } }`, chiffré. Jamais de sujet, d'adresse ni de nom. Le service push voit seulement l'heure et la taille.
+
+## I2. Un abonnement, pas à pas
+
+1. **Création** : `url`, `keys`, `deviceClientId`, `types`, `expires`. Clés **exigées** (J9), sinon `invalidProperties`. Adresse `https://` d'un service connu ou ajouté par l'exploitant (`[jmap] push_hosts`), sinon `invalidProperties`.
+2. **Vérification** : un `PushVerification` part aussitôt, avec un code de 32 octets tiré par `OsRng`. **Un seul envoi, jamais refait** : RFC 8620 interdit toute autre requête avant la preuve. L'envoi est noté avant d'être fait ; un arrêt entre les deux le perd et le client recrée son abonnement.
+3. **Preuve** : le client rend le code ; un code faux donne `invalidProperties`. Un abonnement non vérifié est détruit après 24 h.
+4. **Envoi** : dès qu'un type voulu diffère des derniers numéros envoyés, 10 s au moins entre deux envois.
+5. **Fin** : expiration, `404` ou `410` du service, destruction par le client, mot de passe d'application révoqué, expiré ou supprimé. La fiche est effacée, donc aussi l'adresse et les clés.
+
+**Expiration** : 7 jours par défaut et au plus 30, jamais après celle du mot de passe. Une demande plus lointaine est ramenée ; la valeur retenue est rendue.
+
+**Lié au mot de passe d'application** (RFC 8620 §7.2) : `get` et `set` ne voient que les abonnements créés avec le même mot de passe. Celui d'un autre mot de passe de la même personne répond comme un absent.
+
+## I3. Envoi
+
+* **Qui** : `LyxalWorker` `lyxal_mail:mail.jmap_push` sur chaque nœud, réveillé par le hub du 12h. Il ne garde en mémoire que la liste des comptes qui ont un abonnement vérifié.
+* **Un seul envoi** : réservation de chaque abonnement en base, sous bail de 2 minutes et génération. Pas de chef élu, contrairement au §9.3 : la réservation suffit, comme pour la file d'envoi.
+* **Rien n'est perdu** : ce qui est comparé est l'état, pas un événement. Un balayage par minute compare les numéros envoyés à ceux des comptes ; il couvre `LIVE` coupée, arrêt et redémarrage.
+* **Transport** : `lyxal_outbound`, destination `UserChosen` avec la liste d'hôtes : résolution contrôlée et épinglée à chaque envoi, réseaux internes refusés, aucune redirection, 10 s, réponse bornée, un essai. 16 envois à la fois par nœud, 4 par hôte.
+* **Requête** : `Content-Type: application/json`, `Content-Encoding: aes128gcm`, `TTL` d'un jour, `Urgency: normal` si `EmailDelivery` change, `low` sinon.
+* **Échecs** : `429` et `Retry-After` respectés, `5xx` et réseau repris de 1 minute à 6 heures ; `404` et `410` détruisent ; dix échecs définitifs de suite (`400`, `403`, adresse interdite) détruisent aussi. Numéros envoyés notés **après** la réponse seulement ; un doublon est sans effet.
+
+## I4. Secrets
+
+| Secret | Rangement |
+| :--- | :--- |
+| Adresse et clés de l'appareil | une enveloppe `enc:v2` par abonnement, `CryptoEngine::seal`, `SecretContext::with_tenant(organisation, "lyxal_mail", "mail_push_subscription", <clé>, "target")`, clé applicative de l'hôte ; aucune lecture par les tables |
+| Clé VAPID P-256, une par installation | créée par `EcdsaP256SigningKey::generate`, rangée dans `lyxal_secrets` (`mail/jmap/vapid`, installation) |
+
+Clé VAPID remplacée : les abonnements liés à l'ancienne sont détruits (RFC 9749 §5) ; la clé publique change dans la session, donc `sessionState` aussi, et le client recrée.
+
+`lyxal_crypto` suffit : `webpush_encrypt`, `sign_es256`, `generate`, `CryptoEngine`. **Aucune primitive nouvelle.**
+
+## I5. SurrealQL
+
+**Table `mail_push_subscription`** : `account`, `tenant`, `owner`, `app_password` (`record<auth_app_password>`, `ON DELETE CASCADE`), `device_client_id`, `types`, `target` (scellé), `vapid_key`, `code`, `verification_sent_at`, `verified_at`, `expires_at`, `sent` (numéros par type), `last_sent_at`, `due_at`, `claimed_until`, `generation`, `failures`, `created_at`. Index : `(app_password)`, `(account)`, `(due_at)`, `(expires_at)`. Lecture et écriture par la session système seule.
+
+| Fonction nouvelle | Contrat |
+| :--- | :--- |
+| `fn::mail_push_subscription_list` | `{ account, app_password }` → abonnements, sans adresse, clés ni code non vérifié |
+| `fn::mail_push_subscription_create` | fiche scellée → `{ id, expires }` ; 20 par compte, 20 créations par heure et par compte |
+| `fn::mail_push_subscription_update` | `{ account, app_password, id, code?, expires?, types? }` → `{ expires }` |
+| `fn::mail_push_subscription_delete` | `{ account, app_password, id }` |
+| `fn::mail_push_claim` | `{ accounts?, limit }` → réservés, avec leurs numéros du moment ; mot de passe revérifié, sinon détruit |
+| `fn::mail_push_record` | `{ id, generation, outcome, sent?, retry_after? }` ; génération dépassée : refusé |
+| `fn::mail_push_revoke` | `{ app_password }` → nombre détruit |
+
+Purge des expirés et des non vérifiés par `mail.maintenance`. **Erreurs** (`error/jmap/`) : `MAIL_PUSH_LIMIT_REACHED`, `MAIL_PUSH_RATE_LIMITED`, `MAIL_PUSH_NOT_FOUND`, `MAIL_PUSH_VERIFICATION_INVALID`, `MAIL_PUSH_STALE_CLAIM`.
+
+**Core** : `fn::validation_fields_execute`, `_record`, `_datetime`, `_enum`, `_integer_range`, `_array_of_strings`. Aucun manque.
+
+## I6. Autres modules (à valider ici)
+
+| Module | Changement |
+| :--- | :--- |
+| `lyxal_auth` | **`fn::auth_app_password_permitted({ app_password, permission, protocol })`** → `{ permitted, expires_at }`, session système : mot de passe, personne, organisation et permission encore valides. Rien ne le dit aujourd'hui sans ouvrir une session ; `fn::auth_members_permitted` ne connaît pas le mot de passe |
+| `lyxal_outbound` | `auth::vapid` (RFC 8292) et liste des services push connus, venus de `lyxal_notification` (J10) |
+| `lyxal_notification` | appelle `lyxal_outbound` pour les deux ; comportement inchangé |
+
+**Événement** : `lyxal_mail` s'abonne à `auth.app_password.revoked` et détruit aussitôt (`fn::mail_push_revoke`), en plus du contrôle avant chaque envoi. Handler rejouable, premier du module.
+
+**Réglages** `[jmap]` : `push` (faux par défaut), `push_contact` (exigé quand `push` est vrai : adresse `mailto:` ou `https:` du jeton VAPID), `push_hosts`. Sans `push`, ni la capacité ni les méthodes ne sont servies.
+
+## I7. Possibilités SurrealDB évaluées
+
+Essais sur le binaire 3.3.4, 10 000 abonnements.
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Index `(due_at)` et `ORDER BY … LIMIT` | **utilisé** : 100 échus sur 300 en 0,8 ms p50 |
+| `due_at <= time::now()` sur un champ facultatif | **piège vérifié** : `NONE` est plus petit que toute date, et l'index rend les fiches **sans** échéance. Une borne basse est écrite et essayée |
+| Réservation concurrente | quatre clients, 300 échus : 300 réservés, 300 distincts, 6 transactions en conflit à rejouer |
+| Balayage par lien (`account.states.email`) | **utilisé** pour le contrôle d'une minute : 44 ms (mémoire), 62 ms (RocksDB) pour les 10 000 |
+| `DEFINE EVENT` sur `mail_account` pour marquer l'échéance | non retenu : chaque remise écrirait aussi ses abonnements |
+| `LIVE SELECT` sur la nouvelle table | non retenue : le nœud qui crée connaît l'abonnement ; les autres le voient au balayage |
+| `REFERENCE ON DELETE CASCADE` | **utilisée** : compte et mot de passe supprimés |
+| Permissions par table | **utilisées** : session système seule |
+| Transactions | **utilisées** : réservation et compte des créations |
+| Objets imbriqués | **utilisés** : `sent` |
+| Relations, plein texte, similarité, `CHANGEFEED`, séquences, vues, champs calculés, `FLEXIBLE` | non retenus : un lien indexé suffit, ni recherche ni agrégat, formes connues |
+
+## I8. Décisions à prendre
+
+| N° | Question | Recommandation |
+| :--- | :--- | :--- |
+| **I-1** | Un chef par base, ou réservation seule | **réservation seule** |
+| **I-2** | Fonction nouvelle dans `lyxal_auth` | **oui** : sans elle, il faudrait lire ses tables |
+| **I-3** | `push` coupé par défaut | **oui** : il fait sortir des requêtes vers Google, Mozilla, Apple ou Microsoft |
+| **I-4** | 10 s entre deux envois à un appareil | **oui** ; le premier part tout de suite |
+| **I-5** | Durée maximale | **30 jours** (la RFC demande 48 h au moins et conseille 7 jours) |
+
+## I9. Essais et mesures
+
+* **RFC 8620 §7.2** : exemple rejoué ; `url` ou `keys` demandés → `forbidden` ; immuables ; code faux ; aucun envoi avant la preuve, compté au faux service.
+* **SSRF** : adresse interne, nom qui y mène, nom qui change après la création, redirection, port, identifiants dans l'adresse.
+* **Isolement** : autre mot de passe, autre personne, autre organisation, administrateur, sur les quatre fonctions.
+* **Fin** : révocation (événement arrêté compris), expiration, personne désactivée ; adresse absente de la base, des journaux et des mesures.
+* **Envoi** : `429`, `5xx`, `410`, délai ; deux nœuds ; arrêt après réservation ; `LIVE` coupée ; corps déchiffré et relu, sans aucune donnée du message.
+* **Mesures** : remise → requête reçue par le faux service, p95 ≤ 2 s ; 1 000 abonnements prévenus d'un coup ; coût d'une remise pour un compte sans abonnement : aucun.
+
+Taille : environ 3 000 lignes, essais compris. Service push réel : lot 22.
+
+## I10. Précisions de la validation
+
+1. `fn::auth_app_password_permitted` : session système seule ; aucune donnée de la personne rendue ; même code pour un mot de passe absent, expiré ou révoqué.
+2. L'adresse d'un appareil n'est jamais dans un journal, une mesure ni une erreur, hôte compris quand il est ajouté par l'exploitant.
+3. La destruction après dix échecs demande des refus du service **pour cet abonnement**. Un `403` général (clé VAPID refusée pour tous) est une panne du nœud : aucun abonnement effacé, envois suspendus, sonde « dégradé ». Le classement se fait par clé VAPID et par service, sur l'ensemble des abonnements, avant de compter un échec à l'un d'eux.

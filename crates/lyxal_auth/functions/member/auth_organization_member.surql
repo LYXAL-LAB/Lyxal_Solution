@@ -182,6 +182,24 @@ DEFINE FUNCTION OVERWRITE fn::auth_organization_directory($params: object) {
     );
 } COMMENT "Cherche des personnes actives d'une organisation par des débuts de mots de leur nom ou de leur adresse électronique, sans accent ni casse ({ organization, search (2 à 100 caractères), limit (1 à 50, 10 par défaut) }) : { identity, name (vide sans nom), email }, par nom. Rien d'autre de ces personnes. Permission auth.member.read ou auth.organization.manage";
 
+DEFINE FUNCTION OVERWRITE fn::auth_member_names($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        organization: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        identities: { checks: [|$v: any| fn::validation_array_of_records($v, "auth_identity", false), |$v: any| fn::validation_array_length($v, 1, 200)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    IF !fn::auth_session_valid({}).system { RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, {}); };
+    LET $organization = $p.organization;
+    RETURN fn::result_ok($p.identities.map(|$identity|
+        (SELECT in AS identity, string::trim(string::concat(in.traits.name.first ?? "", " ", in.traits.name.last ?? "")) AS name
+            FROM ONLY auth_member_of WHERE in = $identity AND out = $organization AND state = "active" AND in.state = "active" LIMIT 1)
+    ).filter(|$one| $one != NONE));
+} COMMENT "Noms affichés de membres actifs d'une organisation ({ organization, identities (1 à 200) }) : [{ identity, name (vide sans nom) }], dans l'ordre demandé, rien d'autre d'eux ; une personne inconnue, suspendue ou d'une autre organisation est absente. Session système seulement";
+
 -- ----------------------------------------------------------------------------
 -- fn::auth_organization_member_check
 -- ----------------------------------------------------------------------------

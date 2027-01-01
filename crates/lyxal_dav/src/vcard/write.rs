@@ -60,7 +60,7 @@ impl Entry {
 }
 
 /// Paramètre que l'écriture d'un fichier calcule elle-même.
-pub(super) fn is_media_param(param: &Param) -> bool {
+fn is_media_param(param: &Param) -> bool {
     ["ENCODING", "VALUE", "MEDIATYPE"]
         .iter()
         .any(|name| param.is(name))

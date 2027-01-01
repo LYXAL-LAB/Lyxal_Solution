@@ -161,12 +161,26 @@ impl FilterPlan {
             .any(|send| send.message == message && matches!(send.kind, SendKind::Vacation { .. }))
     }
 
-    /// Vrai si le message reçu (tel quel, ou modifié par `editheader`) est rangé quelque part ;
-    /// les copies `:fcc` des réponses d'absence ne comptent pas.
-    pub(crate) fn files_received(&self) -> bool {
+    /// Remise du message reçu dans `targets`, sans script.
+    pub(crate) fn filed(targets: Vec<DeliveryTarget>) -> Self {
+        Self {
+            deliveries: vec![(MessageRef::Original, targets)],
+            ..Self::default()
+        }
+    }
+
+    /// Dossiers du message reçu (tel quel, ou modifié par `editheader`) ; les copies `:fcc` des
+    /// réponses d'absence ne comptent pas.
+    pub(crate) fn received_targets(&self) -> impl Iterator<Item = &DeliveryTarget> {
         self.deliveries
             .iter()
-            .any(|(message, targets)| !targets.is_empty() && !self.is_fcc(*message))
+            .filter(|(message, _)| !self.is_fcc(*message))
+            .flat_map(|(_, targets)| targets)
+    }
+
+    /// Vrai si le message reçu est rangé quelque part.
+    pub(crate) fn files_received(&self) -> bool {
+        self.received_targets().next().is_some()
     }
 
     /// Garde implicite rétablie (RFC 5228 §2.10.6) après une redirection non faite qui l'avait

@@ -5,7 +5,10 @@
 mod completion;
 mod dav;
 mod import;
+mod limits;
 mod maintenance;
 mod measures;
+mod search;
 mod sharing;
 mod support;
+mod sync;

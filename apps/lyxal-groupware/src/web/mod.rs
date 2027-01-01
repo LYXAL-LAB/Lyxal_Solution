@@ -17,6 +17,7 @@ use axum::http::{header, HeaderMap, HeaderValue};
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 pub(crate) use body::Answers;
+use futures::future::BoxFuture;
 use lyxal_auth::models::ClientInfo;
 use lyxal_auth::services::{AppPasswordAttempt, AppProtocol};
 use lyxal_crypto::{SecretBytes, SecretString};
@@ -25,7 +26,7 @@ use lyxal_mail::net::{AccountGuard, AccountLimits};
 use lyxal_surreal::ToSql;
 use metrics::WebMetrics;
 use std::net::IpAddr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 use tokio_util::sync::CancellationToken;
 
@@ -38,6 +39,8 @@ const MAX_CLIENT_NAME: usize = 64;
 const RETRY_CONCURRENT: Duration = Duration::from_secs(1);
 /// Attente demandée quand la mémoire, la base ou les clés manquent.
 pub(crate) const RETRY_UNAVAILABLE: Duration = Duration::from_secs(5);
+/// Attente demandée quand le nœud n'a plus de place pour la session d'une personne.
+pub(crate) const RETRY_FULL: Duration = Duration::from_secs(30);
 
 /// Connexion qui porte une requête.
 #[derive(Clone)]
@@ -48,6 +51,23 @@ pub(crate) struct Link {
     pub(crate) close: CancellationToken,
     /// Ses réponses longues.
     pub(crate) answers: Answers,
+    /// Ce qui la sert après HTTP.
+    pub(crate) upgraded: Upgraded,
+}
+
+/// Suite d'une connexion qui quitte HTTP (WebSocket), servie par la tâche de la connexion : elle
+/// garde ainsi ses places et sa mémoire, et finit avec elle.
+#[derive(Clone, Default)]
+pub(crate) struct Upgraded(Arc<Mutex<Option<BoxFuture<'static, ()>>>>);
+
+impl Upgraded {
+    pub(crate) fn set(&self, next: BoxFuture<'static, ()>) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(next);
+    }
+
+    pub(crate) fn take(&self) -> Option<BoxFuture<'static, ()>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).take()
+    }
 }
 
 /// Entrée d'un site : qui peut s'y connecter, et à quel rythme.
@@ -73,6 +93,8 @@ pub(crate) enum Refused {
     Requests(Duration),
     /// Base ou clés indisponibles.
     Unavailable,
+    /// Le nœud n'a plus de place pour la session d'une personne ; attente demandée.
+    SessionsFull(Duration),
 }
 
 impl Door {
@@ -108,19 +130,37 @@ impl Door {
         let Some(identity) = session.session().identity.as_ref().map(ToSql::to_sql) else {
             return Err(Refused::NoIdentity);
         };
-        let guard = self.limits.acquire(&identity).ok_or_else(|| {
-            self.metrics.count("limited.concurrent", 1);
-            Refused::Concurrent(RETRY_CONCURRENT)
-        })?;
-        if let Some(delay) = self.limits.command(&identity) {
-            self.metrics.count("limited.requests", 1);
-            return Err(Refused::Requests(delay));
-        }
-        self.metrics.count("logins.accepted", 1);
+        let guard = self.limit(&identity)?;
         Ok((session, guard))
     }
 
-    /// Compte un refus de connexion ; la connexion est fermée, sauf en cas de panne.
+    /// Place d'une requête de la personne connectée `identity`, dans ses limites.
+    pub(crate) fn limit(&self, identity: &str) -> Result<AccountGuard, Refused> {
+        let guard = self.place(identity)?;
+        self.metrics.count("logins.accepted", 1);
+        Ok(guard)
+    }
+
+    /// Comme [`Self::limit`], pour une requête d'une connexion déjà admise.
+    pub(crate) fn place(&self, identity: &str) -> Result<AccountGuard, Refused> {
+        let guard = self.limits.acquire(identity).ok_or_else(|| {
+            self.metrics.count("limited.concurrent", 1);
+            Refused::Concurrent(RETRY_CONCURRENT)
+        })?;
+        if let Some(delay) = self.limits.command(identity) {
+            self.metrics.count("limited.requests", 1);
+            return Err(Refused::Requests(delay));
+        }
+        Ok(guard)
+    }
+
+    /// Compte un refus faute de place pour la session de la personne.
+    pub(crate) fn full(&self) -> Refused {
+        self.metrics.count("logins.full", 1);
+        Refused::SessionsFull(RETRY_FULL)
+    }
+
+    /// Compte un refus de connexion ; la connexion est fermée, sauf en cas de panne ou de nœud plein.
     pub(crate) fn refused(&self, refusal: LoginRefusal, link: &Link) -> Refused {
         self.metrics.count(
             match refusal {
@@ -128,14 +168,18 @@ impl Door {
                 LoginRefusal::Forbidden => "logins.forbidden",
                 LoginRefusal::Locked => "logins.locked",
                 LoginRefusal::Unavailable => "logins.unavailable",
+                LoginRefusal::Full => "logins.full",
             },
             1,
         );
-        if refusal == LoginRefusal::Unavailable {
-            return Refused::Unavailable;
+        match refusal {
+            LoginRefusal::Unavailable => Refused::Unavailable,
+            LoginRefusal::Full => Refused::SessionsFull(RETRY_FULL),
+            LoginRefusal::Invalid | LoginRefusal::Forbidden | LoginRefusal::Locked => {
+                link.close.cancel();
+                Refused::Unauthorized
+            }
         }
-        link.close.cancel();
-        Refused::Unauthorized
     }
 }
 

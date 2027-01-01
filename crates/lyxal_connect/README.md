@@ -2857,7 +2857,7 @@ adresses de téléchargement signées, clés d'abonnement d'un navigateur. Les a
 
 **Essais.** Cas rejoués (`recorded_cases_lot_p12_messages`, `_systeme_io`, `_customer_io`), un fichier SurrealQL par connecteur.
 
-## Décisions prises au lot P12 (à valider par le CTO)
+## Décisions prises au lot P12 (validées par le CTO le 2026-12-31, délégation)
 
 | N° | Sujet | Décision |
 | :-: | :--- | :--- |

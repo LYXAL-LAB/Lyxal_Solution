@@ -41,7 +41,7 @@ const TEXTS: [(&str, &str); 7] = [
 
 /// DNS d'essai : tout nom sous `ailleurs.test` est à 127.0.0.1, sans `MX` ; [`TEXTS`] ; les
 /// autres n'existent pas.
-async fn dns() -> String {
+pub(crate) async fn dns() -> String {
     let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
     let address = socket.local_addr().unwrap();
     tokio::spawn(async move {
@@ -84,10 +84,10 @@ async fn dns() -> String {
 }
 
 /// Un message reçu : expéditeur d'enveloppe, destinataire, texte.
-type Received = Arc<Mutex<Vec<(String, String, String)>>>;
+pub(crate) type Received = Arc<Mutex<Vec<(String, String, String)>>>;
 
 /// Serveur SMTP d'essai ; il refuse `refuse@`.
-async fn server() -> (u16, Received) {
+pub(crate) async fn server() -> (u16, Received) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
     let received = Received::default();
@@ -315,8 +315,8 @@ pub(crate) fn calendar(message: &str) -> String {
 
 /// Une personne de l'installation et son logiciel d'agendas.
 pub(crate) struct Person {
-    login: String,
-    password: String,
+    pub(crate) login: String,
+    pub(crate) password: String,
     https: SocketAddr,
     pub(crate) agenda: String,
 }

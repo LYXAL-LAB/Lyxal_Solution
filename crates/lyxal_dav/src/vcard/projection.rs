@@ -4,11 +4,13 @@
 //! Lyxal).
 
 use super::{
+    date::PartialDate,
     model::{Entry, Vcard},
     names::Property,
     value::{is_uri, Value},
 };
 use crate::Address;
+use jiff::Timestamp;
 use std::{collections::HashSet, fmt};
 
 /// Résumé d'une carte. `Debug` n'écrit ni nom, ni adresse.
@@ -21,6 +23,14 @@ pub struct ContactProjection {
     /// Nom à afficher : `FN`, sinon composé de `N`, sinon l'organisation, sinon une adresse ou un
     /// numéro. Vide si la carte n'a rien de tout cela.
     pub display_name: String,
+    /// Prénom : celui de `N`.
+    pub given: Option<String>,
+    /// Nom de famille : celui de `N`, sans ce qu'il répète d'un second nom (RFC 9554 §2.2).
+    pub surname: Option<String>,
+    /// `CREATED` ; absent si l'instant n'est pas entier.
+    pub created: Option<Timestamp>,
+    /// `REV` ; absent si l'instant n'est pas entier.
+    pub updated: Option<Timestamp>,
     /// Organisation, sans ses services.
     pub organization: Option<String>,
     /// Adresses électroniques, sans doublon, dans l'ordre du texte.
@@ -54,6 +64,24 @@ pub enum CardKind {
     Org,
     /// Lieu.
     Location,
+    /// Appareil.
+    Device,
+    /// Logiciel (RFC 6473).
+    Application,
+}
+
+impl CardKind {
+    /// Valeur de `KIND`, la même en JSContact.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Individual => "individual",
+            Self::Group => "group",
+            Self::Org => "org",
+            Self::Location => "location",
+            Self::Device => "device",
+            Self::Application => "application",
+        }
+    }
 }
 
 /// Membre d'un groupe. `Debug` ne l'écrit pas.
@@ -107,11 +135,16 @@ impl Vcard {
                 Property::Member | Property::XAddressbookserverMember
             )
         });
+        let (given, surname) = self.name_parts();
         let photo = self.entry(&Property::Photo).map(Entry::value);
         ContactProjection {
             uid: self.text_of(&Property::Uid).map(str::to_string),
             kind: self.kind(),
             display_name: self.display_name(),
+            given,
+            surname,
+            created: self.instant(&Property::Created),
+            updated: self.instant(&Property::Rev),
             organization: self.organization(),
             emails,
             members: members
@@ -142,9 +175,34 @@ impl Vcard {
             Some("group") => CardKind::Group,
             Some("org") => CardKind::Org,
             Some("location") => CardKind::Location,
+            Some("device") => CardKind::Device,
+            Some("application") => CardKind::Application,
             None if company => CardKind::Org,
             _ => CardKind::Individual,
         }
+    }
+
+    fn instant(&self, name: &Property) -> Option<Timestamp> {
+        PartialDate::parse(self.text_of(name)?)?.utc()?.parse().ok()
+    }
+
+    /// Prénom et nom de `N`.
+    fn name_parts(&self) -> (Option<String>, Option<String>) {
+        let Some(Value::Fields(fields)) = self.entry(&Property::N).map(Entry::value) else {
+            return (None, None);
+        };
+        let parts = |index: usize| {
+            let field = fields.get(index).into_iter().flatten();
+            field.filter_map(|part| filled(part)).collect::<Vec<_>>()
+        };
+        let joined = |parts: Vec<String>| (!parts.is_empty()).then(|| parts.join(" "));
+        let mut surnames = parts(0);
+        for second in parts(5) {
+            if let Some(place) = surnames.iter().position(|one| *one == second) {
+                surnames.remove(place);
+            }
+        }
+        (joined(parts(1)), joined(surnames))
     }
 
     fn organization(&self) -> Option<String> {

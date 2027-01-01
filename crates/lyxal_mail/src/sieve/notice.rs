@@ -95,6 +95,7 @@ pub(crate) async fn notify(
         )),
         require_tls: Some(notice.require_tls),
         tls_required_no: None,
+        jmap: None,
     };
     let bytes = Bytes::from(bytes);
     let queued = crate::sieve::SEND_REPLAY
@@ -162,6 +163,7 @@ fn compose(hostname: &str, to: &str, notice: &RejectNotice<'_>) -> Option<Vec<u8
         international: notice.smtputf8,
         original_envelope_id: None,
         arrival_date: now,
+        future_release_request: None,
         recipients: &recipients,
         ret: DsnRet::Headers,
         original,

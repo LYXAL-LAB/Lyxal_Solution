@@ -30,7 +30,7 @@ use crate::config::{GroupwareConfig, TlsMinVersion};
 use crate::dav::{self, DavSite};
 use crate::error::GroupwareError;
 use crate::jmap::{self, JmapSite};
-use crate::web::{Answers, Link};
+use crate::web::{Answers, Link, Upgraded};
 use async_trait::async_trait;
 use axum::extract::{Request, State};
 use axum::http::{header, StatusCode};
@@ -348,6 +348,7 @@ impl Shared {
                 remote: remote.ip(),
                 close: stopping.child_token(),
                 answers: Answers::default(),
+                upgraded: Upgraded::default(),
             },
             shared: self.clone(),
         };
@@ -387,7 +388,11 @@ impl Connection {
     {
         let link = self.link.clone();
         let router = Router::new().fallback(route).with_state(self);
-        serve(stream, remote, router, link).await;
+        serve(stream, remote, router, link.clone()).await;
+        // Un WebSocket prend la suite, dans cette même tâche
+        if let Some(upgraded) = link.upgraded.take() {
+            upgraded.await;
+        }
     }
 }
 

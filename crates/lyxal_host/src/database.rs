@@ -1,6 +1,6 @@
 //! Connexions de l'hôte à SurrealDB : pool de connexions de `lyxal_surreal` sous la session
-//! système, chaque connexion sondée (`SurrealPool::probe`), et connexion sans compte des
-//! sessions de personne ([`PersonSessions`]), qui refuse une base ouverte aux invités.
+//! système, chaque connexion sondée (`SurrealPool::probe`), et connexions sans compte des
+//! sessions des personnes ([`PersonSessions`]), qui refusent une base ouverte aux invités.
 
 use crate::persons::PersonSessions;
 use crate::{config::DatabaseConfig, HostError};
@@ -49,7 +49,7 @@ impl From<Database> for SurrealPool {
 }
 
 /// Client unique d'une base **embarquée** (essais). Une base distante s'ouvre par
-/// [`connect_database`], qui donne aux personnes leur propre connexion.
+/// [`connect_database`], qui donne aux personnes leurs propres connexions.
 impl From<Surreal<Any>> for Database {
     fn from(client: Surreal<Any>) -> Self {
         Self {
@@ -61,7 +61,7 @@ impl From<Surreal<Any>> for Database {
 
 /// Ouvre les connexions de la session système par `lyxal_surreal` (schémas d'URL, identifiants
 /// Root, délai, namespace et base), vérifie que chacune répond à la sonde (une connexion muette
-/// au démarrage arrête l'hôte), puis ouvre la connexion sans compte des personnes.
+/// au démarrage arrête l'hôte), puis ouvre la première connexion sans compte des personnes.
 pub async fn connect_database(config: &DatabaseConfig) -> Result<Database, HostError> {
     let credentials = match (&config.username, &config.password) {
         (Some(username), Some(password)) => Some(RootCredentials::new(

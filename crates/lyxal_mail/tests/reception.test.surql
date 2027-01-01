@@ -95,7 +95,7 @@
 -- en tant que: worker
 {
     LET $jean = type::record(fn::essai_id("jean"));
-    LET $expected = { kind: "mailbox", address: "jean@alpha.test", domain: "alpha.test", tenant: auth_organization:alpha, max_message_bytes: 52428800, accounts: [{ account: $jean, quota_full: false, sieve: NONE }], forward_to: [], backscatter_protection: true };
+    LET $expected = { kind: "mailbox", address: "jean@alpha.test", domain: "alpha.test", tenant: auth_organization:alpha, max_message_bytes: 52428800, accounts: [{ account: $jean, quota_full: false, sieve: NONE, vacation: false }], forward_to: [], backscatter_protection: true };
     RETURN fn::mail_recipient_resolve({ address: "Jean@ALPHA.test" }).data == $expected
         AND fn::mail_recipient_resolve({ address: "jean+devis@alpha.test" }).data == $expected;
 };
@@ -103,7 +103,7 @@
 -- test: résolution : alias développé, comptes triés
 -- en tant que: worker
 RETURN fn::mail_recipient_resolve({ address: "equipe@alpha.test" }).data.{ address, accounts }
-    == { address: "equipe@alpha.test", accounts: array::sort::asc([type::record(fn::essai_id("jean")), type::record(fn::essai_id("marie"))]).map(|$a| { account: $a, quota_full: false, sieve: NONE }) };
+    == { address: "equipe@alpha.test", accounts: array::sort::asc([type::record(fn::essai_id("jean")), type::record(fn::essai_id("marie"))]).map(|$a| { account: $a, quota_full: false, sieve: NONE, vacation: false }) };
 
 -- test: aucun relais : domaine étranger, adresse littérale, route par pourcentage vers l'extérieur
 -- en tant que: worker
@@ -129,7 +129,7 @@ RETURN [{}, { address: string::concat(string::repeat("a", 250), "@alpha.test") }
 
 -- test: postmaster@domaine résolu vers ce compte, sous-adresse comprise ; les autres adresses restent inconnues
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "Postmaster@alpha.test" }).data.{ address, accounts } == { address: "postmaster@alpha.test", accounts: [{ account: type::record(fn::essai_id("marie")), quota_full: false, sieve: NONE }] }
+RETURN fn::mail_recipient_resolve({ address: "Postmaster@alpha.test" }).data.{ address, accounts } == { address: "postmaster@alpha.test", accounts: [{ account: type::record(fn::essai_id("marie")), quota_full: false, sieve: NONE, vacation: false }] }
     AND fn::mail_recipient_resolve({ address: "postmaster+abus@alpha.test" }).data.accounts.account == [type::record(fn::essai_id("marie"))]
     AND fn::mail_recipient_resolve({ address: "inconnu@alpha.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN"
     AND fn::mail_recipient_resolve({ address: "postmaster@beta.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN";
@@ -143,7 +143,7 @@ RETURN fn::mail_domain_update({ domain: fn::essai_id("domain"), catch_all: fn::e
 
 -- test: attrape-tout : une adresse inconnue du domaine arrive au compte désigné, sous l'adresse demandée ; postmaster garde son compte
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "Inconnu@alpha.test" }).data.{ address, accounts } == { address: "inconnu@alpha.test", accounts: [{ account: type::record(fn::essai_id("paul")), quota_full: false, sieve: NONE }] }
+RETURN fn::mail_recipient_resolve({ address: "Inconnu@alpha.test" }).data.{ address, accounts } == { address: "inconnu@alpha.test", accounts: [{ account: type::record(fn::essai_id("paul")), quota_full: false, sieve: NONE, vacation: false }] }
     AND fn::mail_recipient_resolve({ address: "postmaster@alpha.test" }).data.accounts.account == [type::record(fn::essai_id("marie"))]
     AND fn::mail_recipient_resolve({ address: "inconnu@beta.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN";
 
@@ -183,7 +183,7 @@ RETURN fn::mail_settings_set({ tenant: "auth_organization:alpha", postmaster: "j
 
 -- test: <postmaster> sans domaine résolu vers l'adresse du réglage
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "POSTMASTER" }).data.{ address, domain, accounts } == { address: "postmaster@alpha.test", domain: "alpha.test", accounts: [{ account: type::record(fn::essai_id("jean")), quota_full: false, sieve: NONE }] };
+RETURN fn::mail_recipient_resolve({ address: "POSTMASTER" }).data.{ address, domain, accounts } == { address: "postmaster@alpha.test", domain: "alpha.test", accounts: [{ account: type::record(fn::essai_id("jean")), quota_full: false, sieve: NONE, vacation: false }] };
 
 -- test: réglage effacé : <postmaster> sans domaine redevient inconnu
 {
@@ -200,7 +200,7 @@ RETURN fn::mail_recipient_resolve({ address: "POSTMASTER" }).data.{ address, dom
 
 -- test: quota plein signalé par compte (alias compris) ; taille de l'organisation ; compte désactivé
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "marie@alpha.test" }).data.accounts == [{ account: type::record(fn::essai_id("marie")), quota_full: true, sieve: NONE }]
+RETURN fn::mail_recipient_resolve({ address: "marie@alpha.test" }).data.accounts == [{ account: type::record(fn::essai_id("marie")), quota_full: true, sieve: NONE, vacation: false }]
     AND array::sort::asc(fn::mail_recipient_resolve({ address: "equipe@alpha.test" }).data.accounts.quota_full) == [false, true]
     AND fn::mail_recipient_resolve({ address: "autre@beta.test" }).data.max_message_bytes == 2048
     AND fn::mail_recipient_resolve({ address: "paul@alpha.test" }).error.{ code, details } == { code: "MAIL_RECIPIENT_DISABLED", details: {} }
@@ -221,7 +221,7 @@ RETURN fn::mail_domain_update({ domain: fn::essai_id("domain"), postmaster: fn::
 };
 
 -- test: comptes d'une adresse (interne) : état et quota par compte, comptes absents ignorés
-RETURN fn::mail_recipient_accounts([type::record(fn::essai_id("marie")), mail_account:absent], NONE) == [{ account: type::record(fn::essai_id("marie")), state: "active", quota_full: true, sieve: NONE }]
+RETURN fn::mail_recipient_accounts([type::record(fn::essai_id("marie")), mail_account:absent], NONE) == [{ account: type::record(fn::essai_id("marie")), state: "active", quota_full: true, sieve: NONE, vacation: false }]
     AND fn::mail_recipient_accounts([type::record(fn::essai_id("jean"))], 0)[0].quota_full == true;
 
 -- préparation: quota de marie retiré
@@ -429,7 +429,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     CREATE fn::mail_message_key($source.mailbox, 5000) CONTENT {
         tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $source.mailbox, content: $source.content, origin: "delivery",
         reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "clean", spam: { verdict: "not_scanned" }, tls: true },
-        uid: 5000, modseq: 100000, create_modseq: 100000, thread: "t", received_at: time::now(), size: $source.size
+        uid: 5000, modseq: 100000, create_modseq: 100000, email_id: "e", thread: "t", received_at: time::now(), size: $source.size
     };
 };
 
@@ -440,7 +440,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     CREATE fn::mail_message_key($source.mailbox, 5000) CONTENT {
         tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $source.mailbox, content: $source.content, origin: "append",
         reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "clean", spam: { verdict: "not_scanned" }, tls: true },
-        uid: 5000, modseq: 100000, create_modseq: 100000, thread: "t", received_at: time::now(), size: $source.size
+        uid: 5000, modseq: 100000, create_modseq: 100000, email_id: "e", thread: "t", received_at: time::now(), size: $source.size
     };
 };
 
@@ -451,7 +451,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $source = (SELECT * FROM ONLY mail_message WHERE account = type::record(fn::essai_id("jean")) AND mailbox = type::record(fn::essai_id("jean_inbox")) LIMIT 1);
     CREATE fn::mail_message_key($source.mailbox, 5000) CONTENT {
         tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $source.mailbox, content: $source.content, origin: "delivery",
-        uid: 5000, modseq: 100000, create_modseq: 100000, thread: "t", received_at: time::now(), size: $source.size
+        uid: 5000, modseq: 100000, create_modseq: 100000, email_id: "e", thread: "t", received_at: time::now(), size: $source.size
     };
 };
 
@@ -526,3 +526,11 @@ fn::mail_account_update({ account: fn::essai_id("marie"), state: "disabled" });
 RETURN fn::mail_delivery_begin({ account: fn::essai_id("marie"), size: 10, delivery_key: fn::essai_cle(801) }).error.code == "MAIL_ACCOUNT_DISABLED"
     AND fn::mail_delivery_commit({ account: fn::essai_id("marie"), items: [(SELECT VALUE item FROM ONLY passe:refus)] }).error.code == "MAIL_ACCOUNT_DISABLED"
     AND fn::mail_delivery_begin({ account: fn::essai_id("marie"), size: 400, delivery_key: fn::essai_cle(400) }).data.duplicate == true;
+
+-- test: compte désactivé : un avis du serveur (notice) est inscrit, lisible à la réactivation ; jamais dans un compte en suppression
+-- en tant que: worker
+{
+    LET $done = fn::mail_delivery_commit({ account: fn::essai_id("marie"), items: [(SELECT VALUE item FROM ONLY passe:refus)], notice: true });
+    RETURN $done.data.items[0].messages[0].uid >= 1 AND fn::mail_delivery_begin({ account: fn::essai_id("marie"), size: 10, delivery_key: fn::essai_cle(803), notice: true }).ok
+        AND fn::mail_delivery_begin({ account: fn::essai_id("paul"), size: 10, delivery_key: fn::essai_cle(802), notice: true }).error.code == "MAIL_ACCOUNT_DELETING";
+};

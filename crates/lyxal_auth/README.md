@@ -70,7 +70,7 @@ l'organisation), un index unique ignorant les valeurs absentes.
   valide : `fn::auth_session_valid` et `fn::auth_session_check` ne relisent ni la clé ni le mot
   de passe.
 * **Règles reprises par `lyxal_mail` (décision P6).** La règle de lecture par fiche de
-  `lyxal_mail` (`mail_message`, `mail_message_date`, `mail_tombstone`) recopie, pour son coût,
+  `lyxal_mail` (`mail_message`, `mail_tombstone`) recopie, pour son coût,
   les règles de validité d'une session au lieu d'appeler `fn::auth_session_valid` : état de la
   session et expirations (absolue et d'inactivité), sujet actif (identité ou application),
   session postérieure au `not_before` du sujet, version des droits du jeton (`pv`) à jour,
@@ -333,7 +333,7 @@ permission `mail.send` déclarée par `lyxal_mail`), IMAP, POP3 et ManageSieve
 | Contexte | `auth_context`, `auth_has_permission`, `auth_session_valid`, `auth_shares_organization`, `auth_org_admin_can_manage`, `auth_org_admin_first_identifier`, `auth_org_admin_first_address` |
 | Organisations | `auth_organization_create` (avec administrateur), `_get`, `_list`, `_update`, `_set_state` |
 | Domaines | `auth_organization_domain_add`, `_get`, `_verify` (session système), `_update`, `_remove`, `_list` |
-| Membres | `auth_organization_member_add`, `_remove`, `_set_state`, `_list`, `_check` (contrat d'adhésion des autres modules : `{ member, state }`, droits contrôlés avant la lecture : session système, `auth.organization.manage`, `auth.member.read` dans l'organisation ou l'identité elle-même), `_roles` (contrat des rôles d'une adhésion pour les autres modules : `{ member, roles }`, codes des rôles de l'adhésion active, mêmes droits), `auth_member_addresses` (adresses vérifiées d'un membre actif), `auth_address_members` (membres actifs à qui sont des adresses), `auth_members_permitted` (membres qui ont une permission), les trois pour la session système des autres modules, `auth_membership_create`, `auth_is_last_admin` |
+| Membres | `auth_organization_member_add`, `_remove`, `_set_state`, `_list`, `_check` (contrat d'adhésion des autres modules : `{ member, state }`, droits contrôlés avant la lecture : session système, `auth.organization.manage`, `auth.member.read` dans l'organisation ou l'identité elle-même), `_roles` (contrat des rôles d'une adhésion pour les autres modules : `{ member, roles }`, codes des rôles de l'adhésion active, mêmes droits), `auth_member_addresses` (adresses vérifiées d'un membre actif), `auth_address_members` (membres actifs à qui sont des adresses), `auth_members_permitted` (membres qui ont une permission), `auth_member_names` (noms affichés de membres actifs, par identifiant ; inconnu, suspendu ou d'une autre organisation : absent), les quatre pour la session système des autres modules, `auth_membership_create`, `auth_is_last_admin` |
 | Identités | `auth_identity_schema_save`, `_get`, `auth_identity_create`, `_get`, `_list`, `_update_traits`, `_set_state`, `auth_identity_derive`, `auth_locale_candidates` (langues de la personne puis de l'organisation, pour les autres modules) |
 | Permissions | `auth_permission_register` (création seule), `_update`, `_list` |
 | Rôles | `auth_role_create`, `_update`, `_list`, `_permission_set`, `_permission_grant`, `_include_set`, `auth_role_assign`, `_unassign`, `auth_role_can_manage`, `auth_role_target`, `auth_role_holders`, `auth_identity_permissions` |
@@ -401,6 +401,8 @@ transaction : il n'est jamais enregistré.
   interne à l'hôte, sans secret ni renouvellement), clés d'API, lien d'installation ; `authenticate` identifie
   l'appelant d'un jeton d'accès (signature vérifiée avec la clé de son emplacement, puis
   session contrôlée par `fn::auth_session_check`).
+* `SessionVerifier` : le seul contrôle d'un jeton d'accès (`authenticate`), sans le reste d'`AccessService`, qui s'en
+  sert ; pour un hôte qui ne connecte personne par jeton mais en lit un.
 * `SigningKeyService` : clés générées (`OsRng`), scellées sous
   `SecretContext::global("lyxal_auth.<usage>")`, relues au plus toutes les 30 s ; accès
   `lyxal_auth_a|b` définis ; rotation.

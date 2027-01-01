@@ -76,7 +76,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_ebay_v0_order_changes_response($p: obje
     IF $p.response.status != 200 { RETURN fn::connect_op_ebay_v0_error($p); };
     LET $rows = $p.response.body.orders ?? [];
     IF !type::is_array($rows) OR ($p.response.body.orders IS NONE AND $p.response.body.total != 0)
-        OR !array::all($rows, |$r| type::is_string($r.orderId) AND fn::validation_regex($r.lastModifiedDate, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$").valid) {
+        OR !array::all($rows, |$r| type::is_string($r.orderId) AND type::is_string($r.lastModifiedDate) AND fn::validation_iso8601($r.lastModifiedDate, true).value = $r.lastModifiedDate AND string::ends_with($r.lastModifiedDate, "Z")) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $known = $p.page.top ?? $p.input.cursor;

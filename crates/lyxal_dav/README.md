@@ -1,7 +1,8 @@
 # `lyxal_dav` — formats des agendas et des contacts, puis socle WebDAV
 
 **État : formats livrés (lot 14) — iCalendar, fuseaux, récurrences, vCard, XML borné — grammaire et
-moteur de WebDAV (lot 15).** L'hôte `lyxal-groupware` les sert
+moteur de WebDAV (lot 15) — cartes en JSContact (sous-lot 20e) — événements en JSCalendar
+(sous-lot 20f).** L'hôte `lyxal-groupware` les sert
 ([README](../../apps/lyxal-groupware/README.md), §4 duodecies). À venir :
 [`ROADMAP.md`](ROADMAP.md).
 
@@ -21,6 +22,9 @@ servir sans dépendre des agendas, et de tout essayer sans base.
 | `recur` | `expand` : occurrences d'une fenêtre, exceptions appliquées. `overlaps` : recouvrement selon la RFC 4791 §9.9. `expand_alarms`. `series_bounds` : première et dernière date possibles, rangées avec l'objet |
 | `itip` | Invitations (RFC 5546, RFC 6638), sans base ni réseau. `Scheduling::changes` compare deux versions d'un événement et rend les messages à envoyer, les dates touchées pour chaque invité (`Changes::rescheduled`) et le texte à ranger ; `Scheduling::receive` applique un message reçu, sans effet s'il est rejoué ou dépassé ; `Scheduling::proposal` compose une contre-proposition ou son refus (`COUNTER`, `DECLINECOUNTER`) ; `Scheduling::keep_answers` reprend dans un texte reçu les réponses rangées. L'appelant vérifie l'expéditeur |
 | `vcard` | `parse_vcards` (2.1, 3.0, 4.0 ; une carte ou plusieurs) et `parse_vcards_import` (jeu de caractères de chaque ligne) ; `CardFile` (fichier à importer, une carte à la fois) ; `Vcard::render` : la carte en 3.0 ou en 4.0 ; `Vcard::apply` ; `ContactProjection` : nom affiché, organisation, adresses, membres d'un groupe ; `write_vcard` pour les seules cartes créées par le serveur |
+| `jscontact` | JSContact 1.0 ↔ vCard (RFC 9553, 9554, 9555). `CardView::read` : l'objet complet d'une carte, 2.1, 3.0 ou 4.0 ; `public_object` : sans `vCardProps`, `vCardParams` ni `vCardName` ; `edits` : les seules lignes à changer pour que le texte dise l'objet modifié ; `public_edits` : de même, depuis l'objet qu'un client a tiré de `public_object` ; `apply_patch` : `PatchObject`, tout ou rien ; `write_card` : carte 4.0 neuve ; `CardPhotos` : images sorties de l'objet et remises, par `blobId` |
+| `jscalendar` | JSCalendar 2.0 ↔ iCalendar (`draft-ietf-calext-jscalendarbis-25`, `draft-ietf-calext-jscalendar-icalendar-33`). `EventView::read` : un `Event` par `UID`, série et exceptions comprises (`recurrenceOverrides`), ou une exception reçue sans sa série ; `public_object` : sans `iCalendar`, à aucun niveau ; `fixed_dates` : pourquoi l'objet ne dit pas toutes les dates de la série ; `edits` : les seules lignes à changer, exceptions comprises ; `write_event` : agenda neuf d'un seul événement |
+| `json` | Commun aux conversions JSON : `JsonLimits`, `ConvertError` (nom de propriété pour `invalidProperties`, jamais dans un `Debug`), `Blobs` (photos et clés rangées ailleurs ; `NoBlobs` les garde en `data:`) |
 | `xml` | `XmlReader` : éléments, attributs et texte d'un document, noms comparés par espace ; `read_value` garde un élément entier (`XmlValue`), `skip_element` le passe. `XmlWriter::document` et `XmlWriter::fragment`. `XmlLimits` : 1 Mio, 32 niveaux, 20 000 éléments, 64 attributs par élément et 50 000 en tout, 64 espaces de noms, 256 Kio de texte par élément |
 | `webdav` | `DavHeaders` (`Depth`, `Destination`, `If`, `If-Match`, `If-None-Match`, `If-Schedule-Tag-Match`, `Overwrite`, `Prefer`, `Schedule-Reply`) ; `ResourcePath` ; `parse_propfind`, `parse_proppatch`, `parse_mkcol`, `parse_mkcalendar`, `parse_report` ; `Multistatus`, réponse `207` écrite par morceaux ; `DavCondition`, corps d'un refus, conditions de CalDAV comprises. `DavLimits` : 256 propriétés, 5 000 adresses, 4 niveaux d'expansion |
 | `webdav` : moteur | `DavMethod::read` lit une requête (`DavCall`), `DavEngine::answer` l'exécute sur un `DavStore` et rend un `DavReply` ; `DavListing` écrit une réponse `207`, ou l'export d'un agenda (`GET` à son adresse), au fur et à mesure ; `DavMemory` réserve chaque page avant sa lecture. `PROPFIND`, `PROPPATCH`, `MKCOL`, `MKCALENDAR`, `GET`, `HEAD`, `PUT`, `POST` (disponibilités, sur la boîte de départ), `DELETE`, `COPY`, `MOVE`, `REPORT` (synchronisation, `expand-property`, principals, lectures groupées, `calendar-query`, `free-busy-query`) |
@@ -55,6 +59,15 @@ let card = &parse_vcards(stored, &Limits::default())?.value[0];
 let body = card.render(VcardVersion::V3); // le texte rangé s'il est déjà en 3.0
 ```
 
+Exemple : une carte renommée en JSON ; les lignes que le nom ne touche pas gardent leurs octets.
+
+```rust
+let view = CardView::read(card, &ReadOptions::default())?.value;
+let mut wanted = view.object().clone();
+apply_patch(&mut wanted, &patch)?; // {"name/full": "Zoé Martin"}
+let text = view.card().apply(view.edits(&wanted)?, &Limits::default())?.value;
+```
+
 ## Règles à connaître
 
 * **Refusé** : borne dépassée, pas de `VCALENDAR`, blocs mal fermés, aucun composant, octets qui ne
@@ -86,6 +99,49 @@ let body = card.render(VcardVersion::V3); // le texte rangé s'il est déjà en 
   d'équivalent dans l'autre version est copié tel quel ; seuls un guillemet et un saut de ligne dans
   un *paramètre* se perdent vers la 3.0, qui ne sait pas les écrire. Une carte 2.1 ne se modifie
   pas : elle se convertit d'abord.
+* **Tout texte produit depuis du JSON est relu** : s'il ne redit pas l'objet voulu, l'écriture est refusée
+  (`Unwritable`, avec le nom de la propriété), jamais rendue avec une perte. L'objet est comparé à la carte
+  lue, défauts compris : une valeur illisible ailleurs ne bloque pas un changement de nom.
+* Le patch d'un client s'applique à `object()`, l'objet complet, jamais à `public_object()` : ce que le client
+  n'a pas vu serait effacé.
+* **`CardView::public_edits`** garde ce que le client n'a pas pu voir : lignes sans équivalent, et paramètres des
+  éléments laissés sous leur clé. Si ces paramètres ne peuvent plus s'écrire avec ce qu'il a changé, ceux des seuls
+  éléments inchangés sont gardés, puis aucun.
+* **Images** (`CardPhotos`) : le `blobId` est l'empreinte BLAKE3 des octets et l'identifiant de la fiche ; image
+  remplacée, il ne désigne plus rien. Type reconnu aux premiers octets (JPEG, PNG, GIF, WebP, HEIC, AVIF), jamais cru
+  sur parole ; 768 Kio au plus. Un contenu d'un autre type reste en `data:`.
+* `CardView::edits` porte sur `CardView::card()`, et non sur la carte donnée : une carte 2.1 y est déjà en 4.0.
+* Une ligne que JSContact ne sait pas dire est dans `vCardProps`, signalée (`UnconvertedProperty`). Un
+  paramètre ou un groupe contraire à la norme n'est pas dit.
+* **Limite : trois pertes sans refus**, quand une modification réécrit la ligne qui les porte : un `PROP-ID`
+  invalide, un paramètre de `FN` que JSContact ne sait pas dire, un paramètre hors norme. Tant que la ligne
+  n'est pas touchée, la carte d'origine les garde à l'octet près ; seule la ligne réécrite les perd.
+* **Un `EventObject` dit les mêmes occurrences que `recur`, ou `fixed_dates()` dit pourquoi non** : plusieurs
+  `RRULE`, `EXRULE`, règle ou date illisible, date qui ne désigne pas une seule occurrence (`ExtraRules`) ;
+  `RANGE=THISANDFUTURE` ; série dont le fuseau n'a pas de nom IANA, alors dite en `Etc/UTC` (`UnknownZone`). Un
+  événement sans répétition n'est jamais figé.
+* Une ligne ou un composant sans équivalent JSCalendar est dans `iCalendar`, en forme jCal. Un `JSPROP` ne
+  donne jamais l'identité, les dates, l'état ni l'invitation d'un événement : ces propriétés ont leurs lignes.
+* **Ce que `EventView::edits` écrit** : les lignes des propriétés changées, dans la série et dans chaque exception
+  qui les dit ; un fuseau est ajouté ou retiré avec les dates qui le nomment. `iCalendar` absent de l'objet voulu
+  est repris de l'objet lu : un client qui ne l'a pas reçu n'efface rien. `SEQUENCE`, `DTSTAMP` et les droits d'un
+  invité sont l'affaire de l'appelant.
+* **Dates figées** : tout s'écrit sauf les dates, la règle et les exceptions (`recurrenceRule`, `start`…, refus nommé).
+  Un événement sans répétition dont le fuseau est inconnu se déplace, en fuseau IANA ou en `Etc/UTC`.
+* Un jour entier voulu sans `duration` est écrit `DURATION:P0D` : JSCalendar dit alors une durée nulle, iCalendar
+  dirait un jour. `until` dans une heure sautée au printemps est refusé, sauf quand la dernière date reste sûrement la même.
+* **Limite** : déplacer le début d'une série en changeant aussi les clés de `recurrenceOverrides` écrit les
+  exceptions à neuf, depuis le JSON. Leurs lignes inconnues y sont, sous leur forme jCal ; pas leur mise en forme.
+* Un paramètre qui contient un caractère de contrôle n'est pas réécrit : il se perd si sa ligne change.
+* Une occurrence gardée à une heure sautée au printemps et une autre retirée au même instant (2 h 30 et 3 h 30) :
+  l'iCalendar ne les distingue pas, un logiciel d'agenda peut les retirer toutes les deux.
+* `privacy` d'une série est la plus restrictive du maître et de ses exceptions, comme pour le partage.
+* Une exception dont le `RECURRENCE-ID` est illisible n'a pas d'occurrence pour `recur` ; elle est quand même
+  rendue, comme un objet à elle seule ou, si la série se répète, dans son `iCalendar`.
+* Retirer une propriété simple (`kind`, `prodId`…) ou un anniversaire de mariage retire aussi les lignes qui la
+  répètent : l'une d'elles prendrait sa place.
+* `JsonLimits` borne un objet déjà lu. L'appelant lit le JSON reçu avec la borne d'imbrication de `serde_json`
+  (128), sans l'enlever.
 * Une photo est gardée en base64, ni décodée, ni contrôlée : son type est celui qu'elle annonce.
 * `MemberRef::Uid` est sans `urn:uuid:`, alors que `ContactProjection::uid` est tel qu'écrit :
   l'appelant compare les deux sans ce préfixe.
@@ -180,10 +236,10 @@ le code :
 | Corpus XML (hors dépôt) | `LYXAL_DAV_CORPUS=<répertoire> cargo test -p lyxal_dav --test xml_corpus -- --ignored --nocapture` |
 | Requêtes WebDAV de CalDAVTester (hors dépôt) | `LYXAL_DAV_CORPUS=$PWD/.sources/caldavtester/Resource cargo test -p lyxal_dav --test webdav_corpus -- --ignored --nocapture` |
 | Oracle `python-dateutil` (hors dépôt) | voir l'en-tête de `tests/oracle/recur_dateutil.py` |
-| Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test xml_measures --test webdav_measures -- --ignored --nocapture` |
-| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `ical_merge`, `itip`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `xml_read`, `webdav_request`, `webdav_engine`, `import_file` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
+| Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test jscontact_measures --test jscalendar_measures --test xml_measures --test webdav_measures -- --ignored --nocapture` |
+| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `ical_merge`, `itip`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `jscontact_read`, `jscontact_write`, `jscalendar_read`, `jscalendar_write`, `xml_read`, `webdav_request`, `webdav_engine`, `import_file` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
 
-### Relevés des 25 et 26 décembre 2026
+### Relevés de décembre 2026
 
 **Normes et propriétés**
 
@@ -193,6 +249,16 @@ le code :
   dans les bornes, deux moitiés font le tout.
 * Chaque fuseau de la base IANA écrit en `VTIMEZONE`, relu et comparé de 1995 à 2050.
 * 512 cartes tirées au sort par essai : un aller et retour entre versions ne perd rien.
+
+* Cartes en JSContact, 30 décembre 2026 : exemples de la RFC 9555, corpus du dépôt, du fuzzing et de
+  CalDAVTester, 100 000 cartes et objets tirés au sort par essai : sans modification, le texte ne change pas ;
+  une carte neuve dit le même objet, sauf si une ligne n'a pas d'équivalent JSON (`UnconvertedProperty`) ;
+  changer le seul nom réussit toujours et ne touche que ses lignes.
+* Agendas en JSCalendar, 30 décembre 2026 : exemples du brouillon -33, corpus du dépôt, du fuzzing et de
+  CalDAVTester, 1,5 million d'agendas tirés au sort par essai : hors dates figées, l'objet réécrit en
+  iCalendar neuf a les mêmes occurrences, débuts et fins, que le texte lu. Changer le seul titre réussit toujours et
+  ne touche que ses lignes ; donner à un événement les propriétés d'un autre, série comprise, réussit ou est refusé
+  avec le nom d'une propriété, et les dates du texte produit sont celles de l'objet voulu.
 
 **Comparaison avec d'autres logiciels**
 
@@ -247,12 +313,21 @@ passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste
 | `ical_edit` | 3 millions | `vcard_convert` | 0,7 million |
 | `recur_expand` | 0,6 million | `xml_read` | 8,9 millions |
 | `webdav_request` | 11,7 millions | `webdav_engine` | 2,8 millions |
-| `ical_merge` (six minutes) | 1,2 million | | |
+| `ical_merge` (six minutes) | 1,2 million | `jscontact_read`, `jscontact_write` (machine chargée) | 45 000 et 132 000 |
+| `jscalendar_read` (dix minutes) | 0,6 million | `jscalendar_write` (dix minutes, machine chargée) | 0,15 million |
+
+Dix minutes de plus le 31 décembre 2026 sur les quatre cibles JSON, machine chargée, dictionnaire compris : 0,40 et 0,23
+million d'essais pour `jscalendar_read` et `_write`, 58 000 et 47 000 pour `jscontact_read` et `_write`, aucun défaut.
+`jscontact_read` met dix minutes à relire son ancien corpus : elle est partie des seules graines du dépôt.
 
 Le hasard ne forme pas les nombres au bout de ce que lit le crate : un premier passage de 2,1 millions
 d'essais n'avait pas vu l'arrêt provoqué par `BYSETPOS=-9223372036854775808`, trouvé à la relecture.
 Un fichier de nombres extrêmes est maintenant parmi les graines, avec un dictionnaire. Ils ont aussitôt
-montré une requête hostile de 0,4 s, corrigée.
+montré une requête hostile de 0,4 s, corrigée. Ils avaient un seul grand nombre par durée, et aucun
+nom à `/` ou `~` : une durée de 2³² − 1 heures et une minute, et un nom échappé, sont passés à travers. Fichier,
+dictionnaire et modèles aléatoires les ont maintenant, et une cible relit ce qu'elle a écrit sous un tel nom. Le modèle a aussitôt montré qu'une propriété
+de premier niveau à `/` ne s'écrivait pas dans une fiche, et le corpus relu, que des images vues en 4.0 seulement
+n'avaient pas d'identifiant : corrigés.
 
 **Mesures** (version optimisée, 4 cœurs partagés avec d'autres travaux ; 95ᵉ centile, le plus haut
 de trois passages)
@@ -271,6 +346,14 @@ de trois passages)
 | Carte de 1 Kio lue ; lue et convertie | 26 µs ; 53 µs | 50 µs pour la lecture |
 | Carte avec photo de 500 Kio lue ; lue et convertie | 2,8 ms ; 4 ms | 5 ms |
 | Import de 10 000 cartes (9,2 Mio) | 0,29 s | — |
+| Carte de 1 Kio lue en JSContact (médiane 0,11 ms) | 0,15 ms | 0,1 ms, **non tenu** |
+| Même carte renommée ; créée depuis son objet | 0,37 ms ; 0,48 ms | — |
+| Pire carte trouvée (1 Mio au plus) lue ; renommée ou créée | 87 ms ; 0,37 s | 0,25 s, **non tenu** pour l'écriture |
+| Événement courant lu en JSCalendar (médiane 14 µs) | 36 µs | 100 µs |
+| Série de 500 exceptions (281 Kio) lue en JSCalendar | 12 ms | 20 ms |
+| Titre changé d'un événement courant (médiane 55 à 106 µs) ; créé depuis son objet | 0,16 ms ; 0,44 ms | 100 µs, **non tenu** au 95ᵉ centile |
+| Titre changé d'une série de 500 exceptions qui le partagent, 501 lignes (médiane 17 à 26 ms) | 27 ms | 20 ms, **non tenu** au 95ᵉ centile |
+| Pire écriture JSCalendar trouvée (série de 281 Kio créée depuis son objet) | 50 ms | — |
 | `REPORT` de 5 000 adresses (376 Kio) lu | 2 ms | 20 ms |
 | Réponse de 5 000 ressources écrite | 3 ms | — |
 | Pires documents XML : lus ; gardés en arbre | 13 ms ; 23 ms | — |
@@ -299,18 +382,18 @@ CLDR d'Unicode (licence `Unicode-3.0`, texte dans `LICENSES/`). Chaque élément
 
 | Lot | Apport à ce crate |
 | :- | :--- |
-| 17 | Compléments demandés par le partage |
 | 21 — Durcissement | Fuzzing d'une heure par cible |
 
 
 ## Dépendances
 
-Aucun crate Lyxal. Externes, toutes déjà dans l'arbre : `memchr`, `hashify`, `jiff` (avec sa
-base IANA embarquée), `encoding_rs`, `quick-xml`, `thiserror` (et `proptest` pour les
+`lyxal_crypto`, pour la seule empreinte BLAKE3 des clés d'éléments. Externes, toutes déjà dans l'arbre : `memchr`, `hashify`, `jiff` (avec sa
+base IANA embarquée), `encoding_rs`, `quick-xml`,
+`serde_json`, `thiserror` (et `proptest` pour les
 essais).
 
-Consommateurs à venir : `lyxal_calendar`, `lyxal_contacts`, et `apps/lyxal-groupware` (hôte dédié,
-décision P3). Aucun crate existant ne dépend de ce crate, et `lyxal-server` ne le lie pas.
+Consommateurs : `lyxal_calendar`, `lyxal_contacts` et `apps/lyxal-groupware` (hôte dédié, décision P3).
+`lyxal-server` ne le lie pas.
 
 ## Documents
 

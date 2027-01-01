@@ -458,11 +458,13 @@ formulaire envoyé. Bornes : séparation de 1 à 70 caractères de la RFC 2046, 
 d'en-têtes par partie, 4 Mio de fichiers décodés **et** 4 Mio une fois en Base64 (soit 3 Mio de
 fichiers en tout), `content-transfer-encoding` absent, `7bit`, `8bit` ou `binary` (contenu tel
 quel) ou `base64`, tout autre refusé (`quoted-printable` compris). Séparateur
-final absent (réponse tronquée), nom répété, partie JSON illisible, autre type de réponse ou succès
-sans corps : `CONNECT_RESPONSE_INVALID`, sans citer ni nom ni type reçu ; pour une écriture, l'issue
+final absent (réponse tronquée), nom répété, partie JSON illisible, type ni `multipart/*` ni JSON ou
+succès sans corps : `CONNECT_RESPONSE_INVALID`, sans citer ni nom ni type reçu ; pour une écriture, l'issue
 est inconnue et l'appel n'est pas rejoué. La lecture est la même à tous les statuts : le code d'un
 refus rendu dans une partie JSON se lit par `errors.code` (`/infos/messages/0/id`) ; un refus en JSON
-simple aussi ; un refus illisible garde son statut. `redact` s'applique aux parties, avant toute
+simple aussi, même dans un `2xx` (Colissimo) : le document est remis à l'opération, qui lit son refus ;
+sans refus, une opération déclarée répond `CONNECT_RESPONSE_INVALID` et une fonction propre exige
+elle-même ses fichiers. Un refus illisible garde son statut. `redact` s'applique aux parties, avant toute
 fonction SurrealQL.
 
 **Secrets retirés** (`output.redact`, lot F4) : un secret (mot de passe, clé, jeton d'accès, code

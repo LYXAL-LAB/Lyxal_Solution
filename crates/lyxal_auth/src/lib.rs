@@ -31,7 +31,7 @@ pub use services::{
     AppPasswordIssued, AppPasswordLogin, AppPasswordRequest, AppPasswordService, AppPasswordTarget,
     AppProtocol, CodeProof, DomainChallenge, DomainVerifier, HickoryTxtLookup, InvitationRequest,
     InvitationService, IssuedTokens, LoginActions, LoginOutcome, LoginRequest, MfaActor, MfaProof,
-    MfaService, PasskeyChallenge, PasskeyConfig, PasskeyLogin, ReauthProof, SigningKeyService,
-    TotpEnrollment, TxtLookup,
+    MfaService, PasskeyChallenge, PasskeyConfig, PasskeyLogin, ReauthProof, SessionVerifier,
+    SigningKeyService, TotpEnrollment, TxtLookup,
 };
 pub use store::AuthStore;

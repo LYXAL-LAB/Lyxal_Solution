@@ -75,5 +75,6 @@
 {
     RETURN fn::connect_op_back_market_v0_date("2026-01-02T10:00:00") = d"2026-01-02T10:00:00Z"
         AND fn::connect_op_back_market_v0_date("2026-01-02T10:00:00+02:00") = d"2026-01-02T08:00:00Z"
+        AND fn::connect_op_back_market_v0_date("2026-13-01T10:00:00") IS NONE AND fn::connect_op_back_market_v0_date("2026-02-30T10:00:00Z") IS NONE
         AND fn::connect_op_back_market_v0_date("hier") IS NONE AND fn::connect_op_back_market_v0_date(NULL) IS NONE;
 };
