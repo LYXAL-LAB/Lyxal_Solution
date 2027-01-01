@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "access_token": "access-token-essai",
+      "secret": "secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/access/get_token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "access_token": "access-token-essai",
+        "secret": "secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "catalogue_id": 1,
+    "product_id_value": "exemple",
+    "account_id": 1
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/v1.0/catalogues/1/products/exemple",
+    "query": {
+      "account_id": "1"
+    },
+    "headers": {
+      "authorization": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "product_id_value": "product_123",
+      "status": "deleted"
+    }
+  },
+  "output": {
+    "product_id_value": "product_123",
+    "status": "deleted"
+  }
+}

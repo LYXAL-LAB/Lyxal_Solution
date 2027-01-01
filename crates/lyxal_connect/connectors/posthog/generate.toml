@@ -733,6 +733,9 @@ en = "Error tracking"
 
 # Page suivante en adresse complète (next) ; enregistrements : curseur next_cursor rendu dans after
 [pagination.operations]
+# « nextOffset : Offset to fetch the next page when hasMore is true » (description)
+error_issue_event_list = { style = "body_cursor", field = "offset", next = "/nextOffset", has_more = "/hasMore", increasing = true, items = "/results" }
+group_list = { style = "next_url", next = "/next" }
 annotation_list = { style = "next_url", next = "/next" }
 cohort_list = { style = "next_url", next = "/next" }
 cohort_person_list = { style = "next_url", next = "/next" }
@@ -762,6 +765,8 @@ session_recording_list = { style = "cursor_param", param = "after", next = "/nex
 # La description montre un tableau, son texte une enveloppe { next, previous, results } : réponse
 # rendue entière, la page suivante se demande par l'entrée cursor
 [output.operations]
+# Réponse entière, comme avant la suite : hasMore et nextOffset à côté de la liste
+error_issue_event_list = {}
 group_list = {}
 
 # POST qui lisent ; GET qui crée un carnet de notes pour le groupe s'il n'en a pas

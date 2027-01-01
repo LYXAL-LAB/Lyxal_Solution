@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "access_token": "access-token-essai",
+      "secret": "secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/access/get_token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "access_token": "access-token-essai",
+        "secret": "secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "account_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3.0/orders/",
+    "query": {
+      "account_id": "1"
+    },
+    "headers": {
+      "authorization": "jeton-session-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

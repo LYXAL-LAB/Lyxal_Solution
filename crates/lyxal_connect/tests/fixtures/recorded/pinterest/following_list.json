@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "user_accounts:read"
+  ],
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "feed_type": "CREATOR_ONLY"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v5/user_account/following",
+    "query": {
+      "feed_type": "CREATOR_ONLY"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bookmark": "exemple",
+      "items": [
+        {
+          "type": "exemple",
+          "username": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "following": [
+      {
+        "type": "exemple",
+        "username": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "bookmark": "exemple"
+  }
+}

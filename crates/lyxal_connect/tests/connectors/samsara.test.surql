@@ -75,3 +75,16 @@
         AND ($code(401, {})).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($code(503, {})).code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($code(403, {})).code = "CONNECT_REMOTE_REJECTED" AND ($code(403, {})).details == { status: 403 };
 };
+
+-- test: form_submission_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_samsara_v0_form_submission_changes_response({
+        response: { status: 200, headers: {}, body: { data: [{ id: "form-1", status: "completed", title: "Bon de livraison", formTemplate: { id: "modele-1", revisionId: "r1" }, submittedBy: { type: "driver", id: "71" }, assignedTo: { type: "driver", id: "71" }, routeId: "5001", routeStopId: "9", submittedAtTime: "2026-12-02T09:35:00Z", createdAtTime: "2026-12-02T08:00:00Z", updatedAtTime: $date, fields: [] }], pagination: { endCursor: "curseur-9", hasNextPage: false } } },
+        input: { cursor: "2026-12-01T10:00:00Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-02T09:35:00Z")).ok
+        AND ($read("2026-13-02T09:35:00Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-02T09:35:00Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-02T09:35:00Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

@@ -1,0 +1,1910 @@
+{
+  "operations": [
+    {
+      "id": "business_unit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises",
+        "en": "Returns all business units, including domains with no reviews. Each business unit includes country information. By default, each page returns 1000 results, use the cursor value to navigate through pag"
+      },
+      "input": {
+        "fields": {
+          "country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "all"
+        ],
+        "query": {
+          "country": "input.country",
+          "perPage": "input.per_page",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "cursor",
+        "next": "/cursor",
+        "items": "/businessUnits"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_find",
+      "effect": "read",
+      "labels": {
+        "fr": "Trouver une entreprise par son nom de domaine",
+        "en": "Returns publicly available information for a business unit, based on the domain name."
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "find"
+        ],
+        "query": {
+          "name": "input.name"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des entreprises",
+        "en": "This method searches for business units, even if you only know part of the name. For example, search results for \"Trustpilot\" would show \"trustpilot.com\", among others."
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "perpage": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "search"
+        ],
+        "query": {
+          "query": "input.query",
+          "country": "input.country",
+          "page": "input.page",
+          "perpage": "input.perpage"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/businessUnits"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche publique d'une entreprise",
+        "en": "Returns a business unit's public information including name, url and reviews."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_review_all_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister tous les avis publics d'une entreprise",
+        "en": "Get a list of all reviews for a business unit. Use pageToken to paginate through reviews. This is a public endpoint and won't return customer emails or order IDs."
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "all-reviews"
+        ],
+        "query": {
+          "pageToken": "input.page_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "pageToken",
+        "next": "/nextPageToken",
+        "items": "/reviews"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/reviews",
+        "key": "all_reviews"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'une entreprise",
+        "en": "Get a list of categories for a business unit."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "categories"
+        ],
+        "query": {
+          "country": "input.country",
+          "locale": "input.locale"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_guarantee_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la garantie affichée par une entreprise",
+        "en": "Get the company's Guarantee Box information for a specific business unit."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "customerguarantee"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_image_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les images d'une entreprise",
+        "en": "Get the company profile image for a specific business unit."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "images"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_header_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'image d'en-tête d'une entreprise",
+        "en": "Get the company header for a specific business unit."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "images",
+          "header"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_logo_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le logo d'une entreprise",
+        "en": "Get the company logo for a specific business unit."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "images",
+          "logo"
+        ],
+        "query": {
+          "locationId": "input.location_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_promotion_image_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'image de promotion d'une entreprise",
+        "en": "Get the company promotion box for a specific business unit."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "images",
+          "promotion-box"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_profile_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les coordonnées d'une entreprise",
+        "en": "Get company profile information for a specific business unit."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "profileinfo"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_promotion_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la promotion du profil d'une entreprise",
+        "en": "Get Promotion Box with key brand messages content for a specific business unit."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "profilepromotion"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_promotion_box_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'encart de promotion d'une entreprise",
+        "en": "Get current special deals Promotion Box content for a specific business unit."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "promotion-box"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis publics d'une entreprise avec des filtres",
+        "en": "Get a business unit's reviews, limited to 100,000 records. If you need to request more than 100,000 reviews, use Get a business unit's review (paginate)."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stars": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "internal_location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "responded": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_reported_reviews": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "reviews"
+        ],
+        "query": {
+          "stars": "input.stars",
+          "language": "input.language",
+          "internalLocationId": "input.internal_location_id",
+          "page": "input.page",
+          "perPage": "input.per_page",
+          "orderBy": "input.order_by",
+          "tagGroup": "input.tag_group",
+          "tagValue": "input.tag_value",
+          "responded": "input.responded",
+          "includeReportedReviews": "input.include_reported_reviews"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/reviews"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "business_unit_link_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les liens des pages d'une entreprise",
+        "en": "Get links to the business unit's public profile page on Trustpilot."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "business-units",
+          "input.business_unit_id",
+          "web-links"
+        ],
+        "query": {
+          "locale": "input.locale"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories",
+        "en": "Get a list of all categories."
+      },
+      "input": {
+        "fields": {
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "categories"
+        ],
+        "query": {
+          "country": "input.country",
+          "locale": "input.locale",
+          "parentId": "input.parent_id"
+        }
+      },
+      "output": {
+        "pointer": "/categories",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "category_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une catégorie",
+        "en": "Get details of a specific category."
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "categories",
+          "input.category_id"
+        ],
+        "query": {
+          "country": "input.country",
+          "locale": "input.locale"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "category_business_unit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises d'une catégorie",
+        "en": "Get a list of business units in a specific category. NOTE rank result values are obsolete."
+      },
+      "input": {
+        "fields": {
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "categories",
+          "input.category_id",
+          "business-units"
+        ],
+        "query": {
+          "country": "input.country",
+          "locale": "input.locale",
+          "page": "input.page",
+          "perPage": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/businessUnits"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/businessUnits",
+        "key": "business_units"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "location_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les établissements",
+        "en": "Get a list of all locations associated with your Business Unit ID."
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "private",
+          "business-units",
+          "input.business_unit_id",
+          "locations"
+        ],
+        "query": {
+          "page": "input.page"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/locations"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "location_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un établissement",
+        "en": "Create a location and assign an external ID. You must match the format of the CSV upload in Trustpilot for Business."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_details": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "streetAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "streetAddress2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "locality": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "postalCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "administrativeArea": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "header": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "private",
+          "business-units",
+          "input.business_unit_id",
+          "locations",
+          "external-id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "customerLocationId": "input.customer_location_id",
+            "phone": "input.phone",
+            "website": "input.website",
+            "locationDetails": "input.location_details",
+            "description": "input.description"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "location_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un établissement",
+        "en": "Get locations using the IDs you created during location set up."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "private",
+          "business-units",
+          "input.business_unit_id",
+          "locations",
+          "external-id",
+          "input.customer_location_id"
+        ],
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "location_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un établissement",
+        "en": "Specify and edit fields. Any field you don't edit will remain the same. Any fields you assign as 'null' will become blank."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_details": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "countryCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "streetAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "streetAddress2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "locality": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "postalCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "administrativeArea": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "header": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "private",
+          "business-units",
+          "input.business_unit_id",
+          "locations",
+          "external-id",
+          "input.customer_location_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "phone": "input.phone",
+            "website": "input.website",
+            "locationDetails": "input.location_details",
+            "description": "input.description"
+          }
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "location_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un établissement",
+        "en": "Delete a location. Any reviews assigned to a deleted location become unmapped but remain available under your main business profile. Deleting a location does not delete associated reviews."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "private",
+          "business-units",
+          "input.business_unit_id",
+          "locations",
+          "external-id",
+          "input.customer_location_id"
+        ],
+        "auth": "bearer"
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "private_review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis de service avec les références de commande",
+        "en": "Get private reviews for a business unit, limited to 100,000 records. Response includes customer email and order ID. If you need to request more than 100,000 reviews, use Get a business unit's review ("
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stars": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "internal_location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_location_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "no_location": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ignore_tag_value_case": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "responded": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "referral_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reported": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "start_date_time": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date_time": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "find_reviewer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "private",
+          "business-units",
+          "input.business_unit_id",
+          "reviews"
+        ],
+        "query": {
+          "stars": "input.stars",
+          "language": "input.language",
+          "page": "input.page",
+          "internalLocationId": "input.internal_location_id",
+          "externalLocationIds": "input.external_location_ids",
+          "noLocation": "input.no_location",
+          "perPage": "input.per_page",
+          "orderBy": "input.order_by",
+          "tagGroup": "input.tag_group",
+          "tagValue": "input.tag_value",
+          "ignoreTagValueCase": "input.ignore_tag_value_case",
+          "responded": "input.responded",
+          "referenceId": "input.reference_id",
+          "referralEmail": "input.referral_email",
+          "reported": "input.reported",
+          "startDateTime": "input.start_date_time",
+          "endDateTime": "input.end_date_time",
+          "source": "input.source",
+          "username": "input.username",
+          "findReviewer": "input.find_reviewer"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/reviews"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -6124,6 +6124,372 @@ pures à `COMMENT`, sous la liste blanche. Rust : constantes des paquets, deux c
 aucun message du fournisseur recopié. Événements : inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation
 CTO : obtenue pour les points 1 à 9 (2026-12-31, délégation).
 
+### 17.59. Lot P11 : Shippo, Back Market, Lengow, UPS, eBay et Colissimo (fait)
+
+**But.** Six connecteurs d'expédition et de places de marché, dans cet ordre, Colissimo en dernier. Aucune table, aucun code
+d'erreur, aucune dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Aucun compte créé, aucune API appelée avec
+des identifiants.
+
+**Fait avant le lot.** Un curseur du corps (`next`) égal à celui de la page demandée, quand la page a des éléments, est refusé en
+`CONNECT_RESPONSE_INVALID` (`cursor_param`, `page_token`), comme pour `next_header`. Une page vide au même curseur reste une fin de
+liste. Validé par le CTO le 2026-12-31 (délégation).
+
+| Connecteur | Source | Authentification | Repris | Laissé de côté |
+| :--- | :--- | :--- | :--- | :--- |
+| `shippo` | OpenAPI de l'éditeur | jeton d'API (`ShippoToken`) | envois, tarifs, étiquettes, suivi, douane, commandes | comptes de transporteur en écriture (identifiants), webhooks, jeton JWT |
+| `back_market` | OpenAPI de l'éditeur | jeton du back-office, plateforme choisie | annonces, commandes, retours, reprises | versions dépréciées, envois de fichiers |
+| `lengow` | page de documentation, description écrite par nous | moyen `session` | commandes, actions, places de marché, logistique | dépôt de fichiers |
+| `ups` | une description par API | `oauth2_client_credentials`, production ou essai | suivi, tarifs, délais, expédition, enlèvement, points relais | API à adresse de rappel ou réservées à des partenaires |
+| `ebay` | OpenAPI par API de vente | OAuth 2.0 par code, production ou bac à sable | commandes, stock, offres, compte vendeur | appels à signature de message, fichiers |
+| `colissimo` | Swagger 2.0 de l'éditeur | clé dans l'en-tête `apikey` | étiquettes, bordereaux, passage en boîte aux lettres | `generateToken` (rend un jeton), opérations internes |
+
+**Ajout de format, validé par le CTO le 2026-12-31 (délégation) : `output.format = "multipart"`.** Colissimo répond en
+`multipart/mixed` : une partie JSON et des fichiers. La réponse devient un objet par nom de partie : la valeur d'une partie JSON,
+`{ size, content_type, content_base64 }` pour toute autre (`CONNECTORS.md` §5). Précisions du CTO :
+
+* lecture dans un seul fichier Rust à part, sans dépendance nouvelle, règles partagées avec l'écriture `multipart_*` ; rien de `lyxal_mail_proto` ;
+* séparateur de 1 à 70 caractères (RFC 2046), 8 parties, 16 en-têtes et 8 Kio d'en-têtes par partie, séparateur final exigé, lecture
+  linéaire ; `7bit`, `8bit` et `binary` rendus tels quels, `base64` décodé, tout autre encodage refusé ;
+* limite de taille sur les octets décodés **et** sur la forme Base64 rendue, temps mesuré à la limite ;
+* mêmes règles quel que soit le statut : le code d'une erreur rendue en plusieurs parties est lu ;
+* `output.redact` avant toute fonction SurrealQL ; noms et types des parties contrôlés et bornés, jamais au journal ;
+* clé posée par le moyen d'authentification, jamais par une entrée ; étiquettes marquées sensibles, jamais rejouées à issue inconnue.
+
+**Réponses aux questions du CTO.** Aucun lecteur de réponse en plusieurs parties n'existait dans `lyxal_connect` ni `lyxal_outbound` ;
+les règles de noms et de types sont celles de l'écriture (`src/encoder.rs`). La clé de Colissimo se pose dans l'en-tête `apikey` : ni
+identifiant ni mot de passe dans le corps. Sans clé, le service répond un refus en JSON simple (400 ou 500) ; la forme d'un refus
+de `generateLabel` n'est pas documentée : les deux sont lues.
+
+**Fait autrement que prévu.** eBay : l'autorisation par code n'est pas offerte (nom de redirection `RuName` à la place de l'adresse de
+retour) ; un jeton de renouvellement du vendeur la remplace. Colissimo : environnement d'essai ajouté (`config.environment`).
+
+**Bilan.** 307 opérations : `shippo` 58, `back_market` 37, `lengow` 21, `ups` 31, `ebay` 151, `colissimo` 9 ; un cas enregistré
+par opération, quatre déclencheurs par interrogation. UPS : ses longueurs minimales et ses maximums de nombres, démentis par ses
+propres exemples (« 03 » sous une longueur de 3), ne sont pas repris. Reste : les essais réels.
+
+**Décisions 3 à 9 du `README.md`** (« Décisions prises au lot P11 ») : validées par le CTO le 2026-12-31 (délégation), la 3
+changée — `7bit` et `8bit` admis, contenu tel quel.
+
+**Besoin cryptographique signalé : signature des messages d'eBay** (« Digital Signatures for APIs », lu le 2026-12-31 ; rien n'est
+écrit). Exigée pour les vendeurs de l'Union européenne et du Royaume-Uni sur toute l'API Finances, `issueRefund` de l'API
+Fulfillment et les remboursements de l'API Post-Order.
+
+* Algorithme : signature de messages HTTP de la RFC 9421, au choix de l'application **Ed25519** (EdDSA, courbe edwards25519) ou
+  RSASSA-PKCS1-v1_5 avec SHA-256 (clé choisie à sa création par l'API Key Management).
+* Texte signé : base de signature de la RFC 9421 §2.5 sur `"content-digest" "x-ebay-signature-key" "@method" "@path" "@authority"`
+  avec `created` (secondes) ; sans corps, `content-digest` est omis. En-têtes envoyés : `Content-Digest: sha-256=:…:` (RFC 9530),
+  `x-ebay-signature-key` (la clé publique en JWE rendue par eBay, recopiée telle quelle : aucun déchiffrement chez nous),
+  `Signature-Input` et `Signature: sig1=:…:`.
+* **`lyxal_crypto` suffit** : `Ed25519SigningKey::import_pkcs8` (eBay rend la clé privée en PKCS#8) puis `sign`, et `sha256` pour
+  l'empreinte du corps ; aucune primitive à ajouter. À faire, sur décision : le schéma RFC 9421 dans `lyxal_outbound`, à côté de
+  `auth::http_signature` (brouillon plus ancien, `rsa-sha256`, texte et en-têtes différents), sa déclaration dans `request_signature`
+  et le rangement de la clé et du JWE dans `lyxal_secrets`. La clé privée n'est rendue qu'une fois par eBay.
+* À confirmer aux essais réels : la lecture par `aws-lc-rs` d'une clé PKCS#8 d'eBay sans clé publique jointe (version 1), et l'écart
+  d'horloge admis sur `created`.
+
+**Reprise : fin d'une liste sur une page courte.** Toutes les fonctions propres ont été relues. Une page de moins d'éléments que
+la limite n'est la dernière que si le service le dit.
+
+| Connecteur | Ce que dit la source | Suite |
+| :--- | :--- | :--- |
+| `miro` `board_changes` | `total` : « If the value of the `total` parameter is higher than the value of the `size`… there are more results » (description OpenAPI) | `total`, rang avancé de la limite |
+| `cloudbeds` `reservation_changes` | `total` de `getReservations`, déjà suivi par `reservation_list` | `total` |
+| `synchroteam` `job_changes` | `recordsTotal`, « total number of records available » (documentation publique) | `recordsTotal` |
+| `gitlab` `issue_changes`, `merge_request_changes` | en-têtes `Link` (`rel="next"`) et `x-next-page` ; certains absents sur GitLab.com (documentation REST) | `Link`, sinon `x-next-page` |
+| `dolibarr` `record_list` | une fiche illisible est sautée après la lecture ; `pagination_data` rend `page_count` (code source, versions 24.0 et `develop`) | `page_count`, sinon page pleine (`bankaccounts`, `boms`, `mos` et versions qui l'ignorent) |
+| `brevo` `email_event_changes`, `vosfactures` `invoice_changes`, `prestashop` `webservice_record_list` | ni total, ni suite, ni page courte annoncés | inchangé |
+| `jotform` listes de réponses | `resultSet.count` est le nombre de la page, aucun total | inchangé |
+| `quickbooks` `record_list` | `maxResults` est le nombre de la page ; total par une seconde requête `count(*)` seulement | inchangé |
+| `smartsheet` `sheet_row_changes` | `totalRowCount` compte toute la feuille, pas les lignes filtrées par `rowsModifiedSince` | inchangé |
+| `innovorder`, `hubrise` | corrigés dans la PR du lot P10 | — |
+
+**Pointeur d'une liste.** Les 5 241 réponses enregistrées d'opérations paginées ont été comparées à leur pointeur de liste. Sept n'y
+trouvaient pas de liste. `check_connectors.py` (`unlisted_pages`) refuse désormais ce cas, sauf raison écrite dans
+`[pagination.exceptions]`.
+
+| Opération | Documentation | Suite donnée |
+| :--- | :--- | :--- |
+| `edusign` `event_list` | page « Get all events » : liste dans `result.data`, à côté de `total`, `page`, `limit` | corrigé (`/result/data`), essai ajouté |
+| `lightspeed_retail` `quote_list`, `service_list` | `Quotes` et `jobs`, suite par `HasNext` et `has_next` | corrigés à la reprise du lot P10 |
+| `customer_io` `collection_row_list` | sans `limit`, la réponse est un texte (une ligne JSON par rangée) ; avec, un objet `rows` | corrigé : `limit` exigé |
+| `cal_com` `team_member_list` | schéma : un objet ; texte : des membres, par pages (`take`, `skip`) | exception, à confirmer aux essais réels |
+| `activecampaign` `deal_activity_list` | exemple mal formé, mais nommant la liste `dealActivities` | exception |
+| `close` `event_list` | exemple réduit à `cursor_next` ; le texte nomme la liste `data` | exception |
+
+Un total ou un en-tête absent de la réponse laisse la règle de la page pleine. Les autres fonctions propres suivent déjà un curseur,
+un « encore » ou un total, ou vont jusqu'à la page vide.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex` et
+`fn::validation_iso8601` dans les fonctions propres.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+### 17.60. Lot P12 : smsmode, Octopush, Systeme.io, Batch, La Growth Machine et Customer.io (fait)
+
+**But.** Six connecteurs de SMS et de marketing, dont quatre services français. Aucune table, aucun code d'erreur, aucune
+dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto`, ni le code Rust d'exécution ne changent. Aucun compte créé, aucune API
+appelée avec des identifiants.
+
+| Connecteur | Source | Authentification | Repris | Laissé de côté |
+| :--- | :--- | :--- | :--- | :--- |
+| `smsmode` | deux descriptions OpenAPI de l'éditeur (SMS, gestion) | clé `X-Api-Key` | messages, campagnes, simulations, organisations, canaux, consommations, transferts de crédit | clés d'accès (secrets), adresses de rappel non signées |
+| `octopush` | blocs OpenAPI des pages de la référence | deux en-têtes `api-login` et `api-key` (`composite_key`) | SMS, voix, multicanal, courriels, contacts, conversations, crédit | jeton de transfert de crédit, codes à usage unique, envoi de fichiers |
+| `systeme_io` | blocs OpenAPI des pages de la référence | clé `X-API-Key` | contacts, étiquettes, ventes, cours, communautés, tunnels, courriels | opérations dépréciées, guides pour IA, création de webhook à secret |
+| `batch` | description OpenAPI de la plateforme par projet | clé en `Bearer` et projet dans `X-Batch-Project` | profils, audiences, campagnes, catalogues, orchestrations, exports | API par application (clé dans l'adresse), téléchargement de fichiers |
+| `la_growth_machine` | description OpenAPI de l'éditeur | clé en `Bearer` | audiences, contacts, campagnes, messagerie, tâches | rappels de visiteurs (clé dans l'adresse), webhooks à jeton non rendu |
+| `customer_io` | description OpenAPI de l'éditeur | clé privée en `Bearer`, région choisie | API App et Track : personnes, événements, segments, envois, rapports, modèles | API Pipelines (double de Track), jetons de session, liens de partage, téléchargements |
+
+**Déclencheurs.** Webhook saisi et signé quand il existe : `systeme_io` (HMAC-SHA256 du corps), `customer_io` (contenu
+`v0:horodatage:corps`), `batch` (secret partagé dans un en-tête, un événement ou un lot). Interrogation sinon : `smsmode`
+(réponses reçues), `la_growth_machine` (conversations). `octopush` ne date ni n'ordonne ses réponses : webhook saisi à secret partagé dans un en-tête.
+
+**Générateur.** Un corps décrit sous `application/merge-patch+json` (Systeme.io) est déclaré par l'en-tête `content-type` de
+l'opération, comme `application/vnd.api+json` ; le Rust l'envoie déjà tel quel.
+
+**Écritures sensibles** (jamais rejouées à issue inconnue) : tout envoi de message, lancement de campagne, transfert de crédit,
+enrichissement payant et suppression en masse.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex`,
+`fn::validation_iso8601` et `fn::validation_required_string` dans les fonctions propres. Aucune fonction manquante connue.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Bilan.** 569 opérations : `smsmode` 29, `la_growth_machine` 63, `systeme_io` 172, `octopush` 47, `batch` 28, `customer_io` 230.
+Chacune a son cas enregistré, rejoué. Un essai du générateur couvre le merge-patch. Six fiches d'essais réels ajoutées
+(B37 à B40, E40, F34).
+
+**Descriptions tierces.** Aucune n'est versée au dépôt : elles sont gardées dans un dossier de travail hors dépôt. Pour les
+reconstruire, relire les pages publiques, préparer comme ci-dessous, puis lancer `generate.py`. Une page modifiée depuis donne
+des écarts à relire dans `coverage.md`.
+
+| Connecteur | Pages publiques | Préparation avant `generate.py` |
+| :--- | :--- | :--- |
+| `lightspeed_retail` (P10) | `x-series-api.lightspeedhq.com/llms.txt`, puis chaque page `/reference/*.md` | bloc OpenAPI de chaque page réuni ; portées lues dans la ligne « Requires » de la description |
+| `innovorder` (P10) | `developers.innovorder.io/llms-full.txt`, à partir de la section « Authentication » | tables des paramètres et des corps, exemples JSON pour les types ; étiquette = chemin de la page dans `llms.txt` |
+| `smsmode` | `dev.smsmode.com` : `sms/openapi/rest-sms.yml` et `commons/openapi/rest-commons.yml` | deux fichiers réunis |
+| `octopush` | `octopush-api.readme.io/llms.txt`, puis chaque page | bloc OpenAPI de chaque page réuni |
+| `systeme_io` | `developer.systeme.io/llms.txt`, puis chaque page `/reference/*.md` | bloc OpenAPI de chaque page réuni |
+| `batch` | `doc.batch.com/developer/api/cep` | description OpenAPI de l'éditeur |
+| `la_growth_machine` | `docs.lagrowthmachine.com` | description OpenAPI de l'éditeur |
+| `customer_io` | `docs.customer.io/integrations/api/` | description OpenAPI de l'éditeur, API App et Track seulement ; `limit` exigé pour les rangées d'une collection |
+
+La description préparée au lot P10 pour Lightspeed Retail et Innovorder a été perdue avec la machine, puis reconstruite ainsi. La
+génération redonne Lightspeed Retail à l'identique. Pour Innovorder, trois opérations changent : `order_list` exige une `limit` d'au
+moins 1, `external_id_set` accepte un fournisseur nul et `product_list` offre `should_include_vat_and_dates`.
+
+**Listes sans suite** (relecture de Lightspeed Retail). Une liste qui offre `after`, `offset` ou `page` sans déclarer de suite rend sa
+première page comme si c'était tout.
+
+* `lightspeed_retail` : suite déclarée pour `product_list`, `gift_card_list`, `fulfillment_list`, `product_category_list`,
+  `customer_service_item_list` et `payment_type_list` ; `price_book_entry_list` envoie toujours `page_size`, sans lequel le service
+  ignore `offset`. `promotion_promo_code_list` et `variant_attribute_list` n'ont aucune entrée de page dans la référence.
+* **`increasing` du style `cursor_param`** (validé par le CTO le 2026-12-31, délégation) : le curseur entier doit dépasser celui
+  de la page demandée. Zéro ou borne qui n'avance pas : fin sur une page vide, `CONNECT_RESPONSE_INVALID` sur une page qui porte
+  des éléments. Pour les moyens de paiement de Lightspeed Retail, dont un filtre peut vider une page avant la fin. Contrôle du
+  paquet et fonctions SurrealQL ; l'exécution en Rust ne change pas.
+* **Contrôle durable** : `check_connectors.py` refuse une opération `*_list` qui a une entrée de page sans suite ni raison écrite.
+  Les 101 listes sans raison connue à ce moment ont été relues au lot F7 (§17.61).
+
+Points non confirmés et décisions : `README.md`, « Connecteurs du lot P12 ».
+
+### 17.61. Lot F7 — suites des listes, déclencheurs lus par date, Innovorder
+
+Plan validé par le CTO le 2026-12-31 (délégation). Aucun ajout de format, de dépendance, de Core ni de cryptographie ; le code Rust
+d'exécution ne change pas.
+
+**1. Les 101 listes sans suite.** Documentation de chaque service relue. 57 suites déclarées, chacune avec un cas enregistré qui
+porte la page suivante ; 44 raisons écrites dans `[pagination.exceptions]`. La mention provisoire et son compteur sont retirés de
+`check_connectors.py`.
+
+| Connecteur | Suites déclarées | Style | Génération |
+| :--- | :-: | :--- | :--- |
+| `github` | 19 | `link_header` | rejouée, description du dépôt |
+| `brevo`, `intercom`, `pandadoc`, `surveymonkey`, `vosfactures`, `xero` | 1 chacun | `offset_limit`, `next_url`, `page_number`, `cursor_param` | rejouée, description du dépôt |
+| `discord` | 7 | `cursor_param` sur le dernier élément | rejouée, description du dépôt |
+| `samsara` ; `clickup`, `miro`, `trello` | 3 ; 1 chacun | `cursor_param` ; `page_number`, `cursor_param` | rejouée, description retéléchargée, empreinte identique |
+| `google` | 8 | `page_token`, `offset_limit` | non rejouée : la description a changé chez l'éditeur |
+| `guesty` | 5 | `offset_limit`, `cursor_param` | non rejouée : description hors du dépôt |
+| `cloudbeds`, `hubspot`, `posthog`, `welcome_to_the_jungle`, `workable`, `zoho_crm` | 1 chacun | `page_number`, `cursor_param`, `next_url`, `offset_limit` | non rejouée : description hors du dépôt ou changée |
+
+Quand la génération n'est pas rejouée, le réglage, le fichier du service, le cas enregistré et `coverage.md` sont modifiés
+ensemble à la main : une régénération future redonne la même suite.
+
+| Raison des 44 autres | Listes |
+| :--- | :--- |
+| Numéro ou rang de page dans le corps ou les variables GraphQL : pas exprimable | `legifrance` 8, `monday` 8, `posthog` 1 |
+| Suite à deux paramètres : pas exprimable | `clickup` 3 |
+| Suite en chaîne de requête entière, valable une minute | `judilibre` 1 |
+| Seul l'appelant fait avancer la liste (`before`, `after`), ou liste entière sans page | `discord` 3, `algolia` 1, `ebay` 1 |
+| Suite non documentée ou contradictoire, à confirmer aux essais réels | `trello` 3, `guesty` 3, `hubspot` 3, `discord` 2, `jira` 2, `monday` 1, `cloudbeds` 1, `google` 1, `infomaniak` 1, `zendesk` 1 |
+
+**Besoin de format signalé, non écrit** : un entier de page ou de rang posé dans un corps JSON ou une variable GraphQL, et une suite à
+deux paramètres. Il couvrirait 20 de ces listes.
+
+Ajout validé par le CTO le 2027-01-01 (délégation), réalisé au lot F8 (§17.62).
+
+**2. Déclencheurs lus par numéro de page.** `gitlab` (`issue_changes`, `merge_request_changes`) et `sage_accounting`
+(`document_changes`) lisent une liste triée par date de modification croissante. Un élément modifié pendant la lecture passe en fin de
+liste et décale les pages : un autre pouvait être sauté. Les deux services filtrent par date, borne comprise (`updated_after`,
+`updated_or_created_since`). La page suivante repart donc de la dernière date rendue ; la clé écarte les doublons. Le numéro de page
+n'avance que si la page entière porte la même date. `sage_accounting` garde aussi le numéro quand la page n'est pas dans l'ordre
+demandé, que la documentation ne garantit pas, et finit alors la passe par numéro. Le parcours par clé de GitLab n'est pas pris : le filtre par date suffit et vaut
+pour les sites plus anciens.
+
+**3. Innovorder.** Les 53 points d'accès des guides, ni couverts ni exclus au lot P10, sont triés : 16 couverts, 37 exclus avec leur
+raison. Deux lectures des notes des plats, décrites en tableau seulement, sont ajoutées : 18 opérations nouvelles, trois services.
+
+| Service | Opérations |
+| :--- | :--- |
+| `reservations` | réservations d'un restaurant (liste ; confirmer, annuler, pointer), règles, créneaux |
+| `guests` | messages aux convives (liste, lecture, brouillon, modification, publication), notes des plats |
+| `reports` | e-reporting d'une journée, clôtures de caisse et leurs commandes |
+
+Exclus : écrans et paiements du convive (son propre jeton), jetons de session à usage unique, mise en service de l'application, crédit
+de solde déjà offert par `balance_transaction_create`, export e-reporting (jusqu'à 150 secondes, un appel en a 30). La bibliothèque
+de plats et l'édition des menus de la semaine, décrites par une ligne de tableau sans corps ni réponse, ne sont pas reprises. Le rapport
+de trésorerie est exclu : un hôte de production à part le sert, sans adresse de préproduction documentée, et le contrôle du paquet
+refuse à raison qu'une connexion de préproduction y envoie son jeton.
+
+Préparation de la description (dossier hors du dépôt) : celle du §17.60, puis les titres des guides sous `/guest-app/`,
+`/v1/ereporting/`, `/reports/treasury` et `/customers/transactions` ; les paramètres et réponses donnés en prose (listes des
+réservations, des messages et des notes, valeurs admises, longueurs, langues) y sont recopiés sans rien ajouter.
+
+**4. Dates reçues** (relecture de la PR 395, validé par délégation). Treize connecteurs contrôlaient la date d'un élément par sa
+seule forme : `beds24`, `cloudbeds`, `dendreo`, `guesty`, `hibob`, `hostaway`, `innovorder`, `kizeo_forms`, `lightspeed_restaurant`, `mews`,
+`teamtailor`, `welcome_to_the_jungle`, `workable`. Un mois 13 arrêtait la passe sans `CONNECT_RESPONSE_INVALID`, ou restait dans le
+curseur. Ils appellent maintenant `fn::validation_iso8601` ; `notion`, qui ne contrôlait que la longueur, aussi. Dix-sept connecteurs qui
+l'appelaient déjà acceptaient une date entourée d'espaces, que `<datetime>` refuse : `brevo`, `confluence`, `gitlab`, `hubrise`, `hubspot`,
+`jira`, `miro`, `paypal`, `pennylane`, `qonto`, `sage_accounting`, `sage_active`, `samsara`, `smartsheet`, `vosfactures`, `wedof`, `yuman`.
+Un essai par interrogation : date juste lue, mois 13 et espaces refusés (aussi pour `smsmode` et `synchroteam`, déjà justes).
+Contrôle nouveau de `check_connectors.py` : `unchecked_dates`. `back_market`, `ebay`, `lengow` et `shippo` sont corrigés par la PR 395.
+
+**Fonctions du Core réutilisées** : celles des connecteurs repris (`fn::validation_iso8601`, `fn::validation_required_string`).
+Aucune fonction nouvelle, aucune manquante.
+
+**Possibilités SurrealDB évaluées** : sans objet nouveau. Aucune table, requête ni événement n'est ajouté ; les suites et les deux
+déclencheurs restent des fonctions pures, et la déduplication reste celle de `connect_poll_seen` (lecture par identifiant).
+
+**Décisions, validées par le CTO le 2027-01-01 (délégation)** : reprise des déclencheurs `gitlab` et `sage_accounting` par la dernière
+date rendue ; rapport de trésorerie d'Innovorder exclu ; export e-reporting d'Innovorder exclu.
+
+Points non confirmés : `README.md`, « Lot F7 ».
+
+### 17.62. Lot F8 — page suivante posée dans le corps, curseur à deux paramètres
+
+Ajout de format validé dans son principe par le CTO le 2027-01-01 (délégation). Aucune dépendance, aucune cryptographie, aucun code
+d'erreur nouveau.
+
+**1. Format.**
+
+| Ajout | Style | Règle |
+| :--- | :--- | :--- |
+| `field` à la place de `param` | `page_number`, `offset_limit` | Champ de premier niveau du corps JSON, ou variable GraphQL employée par le document. Lié à une entrée. Numéro écrit en nombre |
+| `increasing` | `body_cursor` | Rang rendu par le service, écrit en nombre, supérieur à celui de la page lue |
+| `tie = { param, next }` | `cursor_param` avec `next` | Seconde valeur prise sur le même élément que le curseur, envoyée avec lui |
+
+**2. Une suite qui n'avance pas s'arrête.** Rang qui n'augmente pas, départage absent ou couple égal à celui de la page lue :
+`CONNECT_RESPONSE_INVALID`. Service qui ignore le numéro posé dans le corps : deux pages de suite aux éléments égaux, même code. Ce
+dernier contrôle est en Rust (`src/client.rs`) et ne voit que les pages d'un même appel. Budget de temps et `max_pages` inchangés.
+
+**3. Déclaration contrôlée deux fois**, avec les mêmes règles : `ConnectorPackage` (Rust), puis `fn::connect_operations_register` à la
+publication (`CONNECT_OPERATION_DECLARATION_INVALID`). Un champ non lié à une entrée, ou une variable que le document n'emploie pas, est
+refusé : sinon le service relirait la première page.
+
+**4. Application.** Les 20 listes qui attendaient ce format le reçoivent ; leurs raisons sont retirées (24 restent).
+
+| Connecteur | Listes | Déclaration | Génération |
+| :--- | :-: | :--- | :--- |
+| `legifrance` | 8 | `page_number`, `pageNumber` ; total rendu et taille pour 7, page vide pour `jorf_summary_list` (taille facultative) | rejouée ; taille bornée à 100, maximum documenté |
+| `monday` | 8 | `page_number`, variable `page`, jusqu'à une page vide | non reprise : schéma changé chez l'éditeur |
+| `posthog` | 1 | `body_cursor`, `offset` depuis `/nextOffset`, tant que `/hasMore` | non reprise : description changée |
+| `clickup` | 3 | `cursor_param`, `start` et `start_id` du dernier commentaire | rejouée, même empreinte |
+
+**Fonctions nouvelles, internes** : `fn::connect_declared_given`, `fn::connect_declared_page_valid`. **Core réutilisé** :
+`fn::validation_required_string`. Aucune fonction du Core manquante.
+
+**Possibilités SurrealDB évaluées** : aucune table, requête, séquence ni événement ajouté. La suite d'une liste reste une fonction pure sur la
+réponse. Garder les pages lues en base pour les comparer (table, `CHANGEFEED`) n'est pas retenu : il y faudrait une écriture par page, pour
+un contrôle que Rust fait en mémoire.
+
+**Essais** : `declarees.test.surql`, `catalogue.test.surql`, connecteurs d'essai `test_echo` et `test_shop`, `pages_placed_in_the_body_or_tied_advance_or_fail`
+(requêtes HTTP réelles), générateur. Cas enregistrés à deux pages pour `legifrance`, `monday`, `posthog`, `clickup` ; « la page n'avance pas »
+pour `posthog` et `clickup`.
+
+**À confirmer aux essais réels** : `clickup`, le commentaire de repère n'est pas rendu de nouveau par la page suivante (sinon la dernière
+page finirait en erreur) ; `monday`, une page au-delà de la dernière est vide.
+
+### 17.63. Lot P13 : Avis Vérifiés, Partoo, Trustpilot, Mention, Buffer et Pinterest (fait)
+
+**But.** Six connecteurs d'avis clients, de présence locale et de réseaux sociaux, dont trois services français. Aucune table, aucun code
+d'erreur, aucune dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto`, ni le code Rust d'exécution ne changent. Aucun compte créé,
+aucune API appelée avec des identifiants.
+
+| Connecteur | Source | Authentification | Repris | Laissé de côté |
+| :--- | :--- | :--- | :--- | :--- |
+| `avis_verifies` | OpenAPI 3.1 de Skeepers | `oauth2_client_credentials` | avis et notes de produits et de marque, demande d'avis | rien |
+| `partoo` | OpenAPI de l'éditeur | clé `x-apikey`, environnement choisi | établissements, présence, avis, messages, enquêtes, comptes | clés d'API, jetons de connexion, webhooks, code de vérification Google, opérations dépréciées, mot de passe d'un utilisateur |
+| `trustpilot` | référence en pages | clé et secret, ou clé seule | avis, réponses, invitations, établissements, consommateurs | « Data Solutions » (autre produit), accord par code, webhooks (signature non documentée) |
+| `mention` | référence en pages, version 1.21 | jeton, ou code | compte, alertes, mentions, tâches, statistiques | création et suppression de compte, flux continu |
+| `buffer` | référence GraphQL en Markdown | clé d'API, ou code avec PKCE | publications, idées, contenus, étiquettes, notes, commentaires | téléversement, lectures `configuration` et `instagramAudioPreview` |
+| `pinterest` | OpenAPI v5 de l'éditeur | code ; environnement choisi | compte, tableaux, épingles, tendances, catalogues, publicité en lecture | écritures publicitaires (dépense), rapports différés à jeton, téléversement signé, code de vérification d'un site, bilan des défauts d'un catalogue (filtre en objet dans l'adresse, écriture non documentée) |
+
+**Déclencheurs.** `partoo` : webhook saisi, signé en Ed25519 ; la clé publique de l'éditeur est saisie comme secret et vérifiée par le schéma
+`ed25519` existant. Interrogation : `avis_verifies`, `partoo`, `trustpilot`, `mention`, `buffer`. La relecture part du curseur, le premier
+passage ne signale rien. `mention` garde le plus grand numéro vu ; une page pleine qui ne monte pas finit en `CONNECT_RESPONSE_INVALID`.
+`pinterest` n'en a pas : ordre non documenté, aucun filtre par date.
+
+**Projets ouverts lus** (faits et comportements seulement ; code écrit par nous).
+
+| Projet | Ce qu'il montre | Chez nous |
+| :--- | :--- | :--- |
+| Airbyte, `source-trustpilot` et `source-mention` | adresses, moyens, pages | confirme la clé jointe au jeton et la suite `_links.more.href` |
+| Airbyte, `source-pinterest` | attente lue dans `X-RateLimit-Reset` ; « Retry after » lu dans un refus 400 ; 409 des groupes de produits ignoré | attente déclarée (`rate_limit.wait`) ; les deux autres restent des refus visibles |
+| Activepieces, `pinterest` et `buffer` | déclencheurs par relecture de toute la liste | non repris : coût et ordre non garantis |
+| n8n | aucun nœud pour ces services dans la liste relevée | — |
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_iso8601` et
+`fn::validation_required_string` dans les fonctions propres. Aucune fonction manquante connue.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Bilan.** 432 opérations : `avis_verifies` 8, `partoo` 142, `trustpilot` 77, `mention` 35, `buffer` 74, `pinterest` 96. Chacune a son cas
+enregistré. Six fiches d'essais réels ajoutées (C26, C27, F35 à F38).
+
+**Descriptions tierces.** Aucune n'est versée au dépôt. Pour les reconstruire, relire les pages publiques, préparer comme ci-dessous, puis
+lancer `generate.py`. Une page modifiée depuis donne des écarts à relire dans `coverage.md`.
+
+| Connecteur | Pages publiques | Préparation avant `generate.py` |
+| :--- | :--- | :--- |
+| `avis_verifies` | `developers.skeepers.io`, fichier `verified-reviews-api.yaml` | un paramètre par opérateur de date ; réponse XML écartée |
+| `partoo` | `developers.partoo.co/assets/openapi/openapi-bundled.yaml` | clés, jetons, webhooks et opérations dépréciées écartés ; listes à virgules déclarées ; format `date-time` |
+| `trustpilot` | `developers.trustpilot.com`, pages de référence | tables des paramètres lues page à page ; types des réponses tirés des exemples |
+| `mention` | `dev.mention.com/current/`, pages de référence | description écrite page à page |
+| `buffer` | `developers.buffer.com/reference.md` | types et opérations du Markdown écrits en schéma SDL |
+| `pinterest` | `pinterest/api-description`, `v5/openapi.yaml` (5.32.0) | sécurités réduites au parcours par code ; formes d'un flux de produits réunies, sans `credentials` |
+
+Points non confirmés et décisions, validées par le CTO le 2027-01-01 (délégation) : `README.md`, « Connecteurs du lot P13 ».
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "engagementIds": [
+        "exemple"
+      ],
+      "engagementType": "comment"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query EngagementConversations($input: EngagementConversationsInput!) {\n  engagementConversations(input: $input) {\n    conversations { ancestors { id } descendants { id } engagementId }\n  }\n}",
+      "variables": {
+        "input": {
+          "engagementIds": [
+            "exemple"
+          ],
+          "engagementType": "comment"
+        }
+      },
+      "operationName": "EngagementConversations"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "engagementConversations": {
+          "conversations": [
+            {
+              "ancestors": [
+                {
+                  "id": "exemple"
+                }
+              ],
+              "descendants": [
+                {
+                  "id": "exemple"
+                }
+              ],
+              "engagementId": "exemple"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "engagement_conversations": {
+      "conversations": [
+        {
+          "ancestors": [
+            {
+              "id": "exemple"
+            }
+          ],
+          "descendants": [
+            {
+              "id": "exemple"
+            }
+          ],
+          "engagementId": "exemple"
+        }
+      ]
+    }
+  }
+}

@@ -61,8 +61,10 @@ Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet), le **lot P6** (connect
 Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara), le **lot P7** (connecteurs 360Learning, Edusign,
 Wedof, Dendreo et Moodle), le **lot P8** (connecteurs Welcome to the Jungle, Teamtailor, Personio,
 Hibob, Recruitee et Workable), le **lot P9** (connecteurs Mews, Cloudbeds, Guesty, Hostaway et
-Beds24) et le **lot P10** (connecteurs Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et
-HubRise) ; la suite est dans
+Beds24), le **lot P10** (connecteurs Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et
+HubRise), le **lot P11** (connecteurs Shippo, Back Market, Lengow, UPS, eBay et Colissimo), le
+**lot P12** (connecteurs smsmode, La Growth Machine, systeme.io, Octopush, Batch et Customer.io) et le **lot P13**
+(connecteurs Avis Vérifiés, Partoo, Trustpilot, Mention, Buffer et Pinterest) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2637,7 +2639,7 @@ compte créé, aucune API appelée avec des identifiants : essais réels à l'é
 | `lightspeed_retail` (X-Series) | blocs OpenAPI de la référence réunis, non recopiés (adresse et empreinte) | OAuth 2.0 par code, ou jeton personnel ; boutique en étiquette d'adresse | 196, dont 102 lectures ; 2 écrites à la main ; 22 exclues |
 | `lightspeed_restaurant` (K-Series) | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | OAuth 2.0 par code ; environnement de production ou d'essai | 72, dont 50 lectures ; 2 écrites à la main ; 18 exclues |
 | `thefork` | OpenAPI des pages de l'éditeur réunies, non recopiées (adresse et empreinte) | connexion d'application (`oauth2_client_credentials`, champ `audience`) | 17, dont 12 lectures ; 2 écrites à la main ; 6 exclues |
-| `innovorder` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | identifiant et mot de passe d'intégration (`session`) ; production ou préproduction | 120, dont 74 lectures ; 2 écrites à la main ; 267 exclues |
+| `innovorder` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | identifiant et mot de passe d'intégration (`session`) ; production ou préproduction | 138, dont 84 lectures ; 2 écrites à la main ; 304 exclues |
 | `hubrise` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | OAuth 2.0 par code, jeton en `X-Access-Token` | 62, dont 39 lectures ; 2 écrites à la main ; 2 exclues |
 
 **À savoir avant de proposer un connecteur à un client.**
@@ -2682,6 +2684,9 @@ comparaison n'a été faite. Tout vient de la documentation des éditeurs.
 **Non confirmé sans compte réel** :
 
 * Lightspeed Retail : ordre des résultats de la recherche au premier passage ; en son absence, la seconde lecture rattrape ;
+* Lightspeed Retail : page de `payment_type_list` vidée par un filtre avec une borne nulle ou à zéro alors que d'autres éléments
+  restent (la liste s'arrêterait là) ; ordre de `custom_inventory_adjustment_reason_list`, que la référence ne garantit pas
+  (au-delà de 100 raisons, un élément pourrait être sauté) ;
 * Lightspeed Restaurant : PKCE et authentification du client au point de jeton ; ventes fermées en retard au-delà de deux heures ;
 * TheFork : refus d'une réservation inconnue rendu en 404, sur lequel repose l'essai de la connexion ; heure des modifications ;
 * Innovorder : **toute la description**, tirée des exemples de la référence ; durée d'une session ; type du numéro d'une commande ;
@@ -2702,6 +2707,306 @@ comparaison n'a été faite. Tout vient de la documentation des éditeurs.
 | 7 | Lightspeed Restaurant | Sans les réservations de plateforme, les webhooks à mot de passe ni les logiciels hôteliers |
 | 8 | Lightspeed Retail | Sans la facturation des partenaires, les règles distantes, les webhooks ni l'envoi d'images |
 | 9 | TheFork | Sans les opérations de caisse, qui relèvent d'une autre API, ni le téléphone d'un client dans l'adresse |
+
+## Connecteurs du lot P11 : expédition et places de marché
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, essais SurrealQL dans `tests/connectors/`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `shippo` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API (`ShippoToken`), d'essai ou réel | 58, dont 34 lectures ; 5 écrites à la main ; 15 exclues |
+| `back_market` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton du back-office ; plateforme (Europe, Amérique, Asie-Pacifique) ou sa préproduction | 37, dont 26 lectures ; 1 écrite à la main ; 6 exclues |
+| `lengow` | OpenAPI inscrite dans la page de l'éditeur, non recopiée (adresse et empreinte) | jeton et secret d'accès (`session`) | 21, dont 15 lectures ; 2 écrites à la main ; 4 exclues |
+| `ups` | treize descriptions de l'éditeur réunies, recopiées dans `specs/ups/` | connexion d'application (`oauth2_client_credentials`) ; production ou essai | 31, dont 17 lectures |
+| `ebay` | douze descriptions de l'éditeur réunies, non recopiées (adresse et empreinte) | jeton de renouvellement d'un vendeur (`session`), ou application seule pour les données publiques ; production ou bac à sable | 151, dont 100 lectures ; 5 écrites à la main ; 9 exclues |
+| `colissimo` | Swagger de l'éditeur, non recopié (adresse et empreinte) | clé d'API (`apikey`) ; production ou essai (`config.environment`) | 9, dont 5 lectures ; toutes à fonctions propres ; 8 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `shippo` : le jeton décide seul du mode : `shippo_test_…` ne facture rien, `shippo_live_…` achète de vraies étiquettes. Un
+  accès par appel, et non un compte : Shippo n'offre pas de « qui suis-je » à ce jeton.
+* `back_market` : le jeton cesse d'être valable quand le mot de passe du back-office change. Il ne vaut que pour une plateforme.
+* `lengow` : une seule connexion couvre toutes les places de marché du client (Amazon, Cdiscount, Fnac…).
+* `ups` : un numéro de compte expéditeur UPS est exigé par la plupart des opérations d'envoi.
+* `ebay` : l'écran d'accord n'est pas offert : eBay y attend un nom de redirection (`RuName`) à la place d'une adresse. Le vendeur
+  remet un jeton de renouvellement, valable dix-huit mois.
+* `colissimo` : contrat Colissimo Entreprise obligatoire. Avec `config.environment` à `sandbox`, les étiquettes portent la mention
+  « DEMO », leur numéro est factice et rien n'est annoncé. Sans ce réglage, la connexion est en **production**.
+
+**Étiquettes et documents.** Colissimo rend l'étiquette et la déclaration douanière à côté du numéro du colis, en plusieurs parties
+(`output.format: "multipart"`, `CONNECTORS.md` §5). La sortie porte `parcel_number` et `documents`, chaque fichier par son nom
+(`label`, `cn23`…) : `{ size, content_type, content_base64 }`. UPS rend les siens dans son JSON, Shippo par une adresse.
+
+**Données personnelles.** Les événements des interrogations ne portent que des identifiants, des états, des montants et des dates.
+Nom, adresse et téléphone d'un destinataire ne sont ni dans un événement, ni au journal ; ils passent seulement dans l'entrée ou la
+sortie d'une opération.
+
+**Secrets.** Jamais demandés ni rendus : carte bancaire (UPS), identifiants d'un transporteur (Shippo), code sécurisé de retour
+(Colissimo), jeton de remise protégée (UPS), codes de vérification. L'adresse de l'étiquette de Shippo est rendue, par exception
+motivée : c'est elle qui permet de l'imprimer. Celle de Colissimo est retirée, le fichier étant déjà rendu.
+
+**Écritures sensibles.** Elles coûtent ou engagent un envoi : étiquettes, enlèvements, interception d'un colis, remboursements,
+prix et stocks visibles aussitôt. Une étiquette Colissimo n'est facturée qu'une fois flashée. Les connecteurs générés listent les
+leurs dans leur `coverage.md`. Celles écrites à la main :
+
+* `shippo` : `transaction_create`, `refund_create`, `pickup_create`, `manifest_create` ;
+* `lengow` : `product_upsert` ;
+* `ebay` : `price_quantity_update`, `stock_quantity_update` ;
+* `colissimo` : `label_create`, `mailbox_pickup_plan`, `customs_document_create`, `handover_sheet_create`.
+
+**Aucune clé d'idempotence n'est utilisée.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant de recommencer, sinon
+deux étiquettes peuvent être achetées pour le même colis.
+
+**Refus rendus dans un succès.** Shippo (`status: "ERROR"` dans un 201), eBay (élément refusé dans un 200 ou un 207) et Colissimo
+(message `ERROR` à tout statut) sont lus comme des refus, avec le numéro du service et jamais sa phrase.
+
+**Déclencheurs.** Interrogations seulement, toutes les 5 minutes : elles repartent du curseur et ne signalent rien au premier
+passage. Ni UPS ni Colissimo n'offrent de liste à relire : aucun déclencheur.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `shippo` | `labels_polled` | étiquettes nouvelles |
+| `back_market` | `orders_polled` | commandes nouvelles ou modifiées |
+| `lengow` | `orders_polled` | commandes nouvelles ou modifiées, toutes places de marché |
+| `ebay` | `orders_polled` | commandes nouvelles ou modifiées, relues depuis dix minutes avant le curseur |
+
+**Non confirmé sans compte réel** :
+
+* Shippo : ordre des étiquettes de la liste ; l'adresse d'une étiquette expire (une opération en rend une neuve) ;
+* Back Market : en-tête `User-Agent` de forme propre (`BM-…`) demandé par l'éditeur, alors que Lyxal envoie le sien ; débit ; sens
+  exact de la date de modification et ordre des commandes ;
+* Lengow : ordre et bornes du filtre de date ; taille de la liste des places de marché (4 Mio au plus) ; débit ;
+* UPS : débit ; avertissements rendus dans un succès ; longueurs exactes des champs : celles de la description se contredisent,
+  Lyxal en retient seulement un maximum large et laisse UPS refuser ;
+* eBay : ordre des commandes ; débit ; portées du jeton du vendeur ;
+* Colissimo : **tous les noms des fichiers** hors `label` et `cn23` ; place du numéro du colis (deux sont lues) ; environnement d'essai
+  en REST, documenté en SOAP seulement (l'adresse REST répond) ; débit.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p11_marketplaces`, `_ups`, `_ebay`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P11 (validées par le CTO le 2026-12-31, délégation)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Curseur | Un curseur `next` égal à celui de la page demandée, dans une page non vide, est refusé (`CONNECT_RESPONSE_INVALID`) |
+| 2 | `output.format: "multipart"` | Réponse en plusieurs parties lue en Rust, bornée, à tout statut |
+| 3 | `7bit` et `8bit` | Admis comme encodage d'une partie, contenu tel quel comme `binary` (valeur par défaut de la RFC 2045 ; des serveurs SOAP écrivent `8bit`) ; `quoted-printable` et tout autre refusés |
+| 4 | Shippo | Jeton d'API seul ; adresse de l'étiquette rendue ; webhooks et comptes de transporteur en écriture exclus |
+| 5 | Back Market | Jeton du back-office, déjà encodé ; `User-Agent` propre à chaque marchand non composé (besoin signalé) |
+| 6 | UPS | Aucun déclencheur ni essai de connexion ; cartes bancaires retirées ; interception et enlèvement sensibles |
+| 7 | eBay | Moyen `session` sur un jeton de renouvellement ; écran d'accord, remboursements et API Finances attendent `RuName` et la signature des messages (besoins signalés) |
+| 8 | eBay | Écritures en lot remplacées par des écritures d'un seul élément ; publicité et envois de fichiers laissés à un complément |
+| 9 | Colissimo | Environnement choisi par `config.environment`, production par défaut ; `generateToken` et services internes exclus |
+
+## Connecteurs du lot P12 : SMS, marketing et messages
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, essais SurrealQL dans `tests/connectors/`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale. Aucune description n'est recopiée :
+adresse et empreinte sont dans chaque `coverage.md`.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `smsmode` | deux OpenAPI de l'éditeur (SMS, gestion) | clé d'API (`x-api-key`) | 29, dont 17 lectures ; 1 écrite à la main |
+| `la_growth_machine` | OpenAPI de l'éditeur | clé d'API en `Bearer` | 63, dont 32 lectures ; 5 écrites à la main ; 12 exclues |
+| `systeme_io` | blocs OpenAPI des pages de la référence | clé d'API (`x-api-key`) | 172, dont 77 lectures ; 23 exclues |
+| `octopush` | blocs OpenAPI des pages de la référence | identifiant et clé d'API en deux en-têtes (`composite_key`) | 47, dont 18 lectures ; 8 exclues |
+| `batch` | OpenAPI de la plateforme par projet (2.14) | clé d'API et clé du projet (`composite_key`) | 28, dont 10 lectures ; 2 exclues |
+| `customer_io` | OpenAPI de l'éditeur (API App et Track) | clé privée d'un espace de travail en `Bearer` ; région `us` ou `eu` | 230, dont 123 lectures ; 50 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `smsmode` et `octopush` : chaque message est facturé. Les listes de smsmode demandent 100 éléments par page si rien n'est dit. Octopush facture aussi la recherche d'un numéro (HLR, MNP).
+* `octopush` : le service ne signe pas ses alertes. Le déclencheur attend un secret dans l'en-tête `x-octopush-token`. Sans moyen
+  de l'ajouter dans le compte, le déclencheur ne sert pas.
+* `systeme_io` : le webhook se crée dans systeme.io, avec un secret choisi à la main, puis se colle dans Lyxal.
+* `batch` : la clé du projet n'est pas la clé d'une application. L'ancienne API par application, dont la clé est dans l'adresse,
+  n'est pas reprise. Une requête par seconde.
+* `customer_io` : la région est celle du compte et se choisit à la connexion. La clé attendue est une clé privée d'espace de travail,
+  pas une clé Track ni une clé de source.
+
+**Écritures sensibles.** Tout envoi de message, tout lancement de campagne, les transferts de crédit, les recherches facturées et
+les suppressions de personnes. La liste de chaque connecteur est dans son `coverage.md`. **Aucune clé d'idempotence n'est
+utilisée** : une écriture d'issue inconnue n'est jamais rejouée. Relire avant de recommencer, sinon un message peut partir deux fois.
+
+**Refus rendus dans un succès.** Les envois par lot de La Growth Machine, de Batch et de Customer.io rendent un refus élément par
+élément dans un 200. Ils sont remplacés par l'opération sur un seul élément. `profile_update` de Batch lit la liste de ses refus.
+
+**Secrets et données.** Jamais demandés ni rendus : codes à usage unique, jetons de session, clés d'API, liens d'aperçu publics,
+adresses de téléchargement signées, clés d'abonnement d'un navigateur. Les adresses de rappel ne sont ni saisies ni rendues.
+
+**Déclencheurs.** Les interrogations repartent du curseur et ne signalent rien au premier passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `smsmode` | `replies_polled` | réponses reçues, relues depuis une heure avant le curseur, toutes les 5 minutes |
+| `la_growth_machine` | `replies_polled` | réponses des prospects, toutes les 5 minutes |
+| `systeme_io` | `events` | webhook saisi, HMAC-SHA256 du corps (`x-webhook-signature`) |
+| `octopush` | `events` | webhook saisi, secret partagé (`x-octopush-token`) |
+| `batch` | `events`, `event_batches` | webhook saisi, secret partagé (`x-authorization`), un événement ou un lot |
+| `customer_io` | `events` | webhook saisi, HMAC-SHA256 de `v0:horodatage:corps` (`x-cio-signature`) |
+
+**Non confirmé sans compte réel** :
+
+* smsmode : fuseau des dates sans décalage ; heure d'arrivée d'une réponse tardive ; débit ;
+* La Growth Machine : ordre des conversations ; débit ;
+* systeme.io : forme de la signature ; débit ; champs effacés par `null` ;
+* Octopush : **en-tête personnalisé possible sur une adresse de rappel** ; forme des alertes ; débit ;
+* Batch : secret posé dans l'en-tête par Batch ; forme d'un lot d'événements ;
+* Cal.com (lot C12 a) : forme de la liste des membres d'une équipe ;
+* Customer.io : **une seule clé privée acceptée par les deux API (App et Track)** ; formes des listes du studio.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p12_messages`, `_systeme_io`, `_customer_io`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P12 (validées par le CTO le 2026-12-31, délégation)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Générateur | Un corps offert seulement en `application/merge-patch+json` déclare ce type de contenu ; le code Rust d'exécution ne change pas |
+| 2 | Webhooks | Adresse de rappel d'un envoi jamais saisie ; création d'un webhook qui rend ou reçoit un secret exclue |
+| 3 | Lots | Envois dont une partie peut être refusée dans un 200 remplacés par l'opération sur un élément |
+| 4 | smsmode | Réponses lues par interrogation : les alertes du service ne sont pas signées |
+| 5 | Octopush | Secret partagé dans un en-tête exigé, faute de signature ; sous-comptes, transferts de crédit par jeton et codes à usage unique exclus |
+| 6 | Batch | API de la plateforme par projet seule ; téléchargement des exports exclu (redirection vers un hôte non documenté) |
+| 7 | Customer.io | API App et Track sous la clé privée ; API Pipelines, liens d'aperçu et envoi de fichiers exclus |
+
+Validé par le CTO le 2026-12-31 (délégation) : `increasing` du style `cursor_param` (`CONNECTORS.md` §5), et le contrôle des listes
+qui offrent une entrée de page sans suite déclarée (plan §17.60).
+
+## Lot F7 : suites des listes, déclencheurs lus par date, Innovorder
+
+* **Listes.** Une liste qui a plusieurs pages les suit, ou dit pourquoi dans `[pagination.exceptions]` de ses réglages. 57 suites
+  ajoutées ; 44 raisons écrites. Avec une raison, l'appelant demande lui-même la page suivante.
+* **`gitlab` et `sage_accounting`.** Un ticket ou un document modifié pendant la lecture n'en fait plus sauter un autre : la page
+  suivante repart de la dernière date rendue. Reste une limite : plus de 100 éléments de la même date, à la milliseconde pour GitLab
+  et à la seconde pour Sage, sont lus par numéro de page.
+* **Dates reçues.** Une date impossible (mois 13) ou entourée d'espaces fait refuser la page en `CONNECT_RESPONSE_INVALID`, au lieu
+  d'arrêter l'interrogation sans code : 31 connecteurs repris.
+* **`innovorder`.** Trois services de plus : réservations d'un restaurant, messages et notes des convives, rapports comptables
+  (e-reporting d'une journée, clôtures de caisse et leurs commandes). Confirmer ou annuler une réservation, supprimer un créneau et publier
+  un message sont des écritures sensibles : le convive les voit. Les notes des plats portent le nom du convive.
+* **Dans Innovorder**, le numéro de l'application des convives (`deployment_id`) se lit dans le back-office : aucune opération n'en
+  donne la liste. Réservations, messages et notes demandent un compte de l'enseigne, pas d'un restaurant. Un restaurant fermé ne rend
+  plus son e-reporting : l'exporter avant.
+
+**Non confirmé sans compte réel** :
+
+* suite des listes : `trello` (trois listes d'entreprise), `zendesk` (`audit_list`), `discord` (exceptions d'un événement, demandes
+  d'adhésion), `jira` (champs et transitions en lot), `monday` (`notification_list`), `infomaniak` (`mail_address_list`), `hubspot`
+  (trois listes du blog), `google` (`books_layer_list`), `guesty` (vues, voyageurs, avis), `cloudbeds` (`group_note_list`) ;
+* `sage_accounting` : ordre de la liste triée par `updated_at` ;
+* `innovorder` : place des éléments et du total de `reservation_list` et de `dish_rating_list`, décrits en prose ; réponses des règles et
+  des créneaux, non décrites.
+
+## Décisions prises au lot F7 (validées par le CTO le 2027-01-01, délégation)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Déclencheurs de `gitlab` et `sage_accounting` | Page suivante relue depuis la dernière date rendue, plutôt que le parcours par clé de GitLab : même règle pour les deux, sites anciens compris |
+| 2 | Innovorder, trésorerie | Rapport exclu : il est servi par un hôte de production à part, sans adresse de préproduction documentée, et le jeton d'une préproduction y partirait. À reprendre si Innovorder donne cette adresse |
+| 3 | Innovorder, export e-reporting | Exclu : jusqu'à 150 secondes, alors qu'un appel s'arrête à 30. Les mêmes chiffres se lisent jour par jour |
+
+## Lot F8 : numéro de page dans le corps, curseur à deux paramètres
+
+Vingt listes où l'appelant demandait lui-même chaque page les suivent maintenant seules : `legifrance` (8), `monday` (8), `posthog` (1)
+et `clickup` (3). Détail des trois ajouts au format : `CONNECTORS.md` §5 ; application : plan §17.62.
+
+Une suite qui n'avance pas finit en `CONNECT_RESPONSE_INVALID`. Un programme qui demande une page à la fois (`max_pages` à 1) doit
+comparer lui-même deux pages égales : Rust ne voit que les pages d'un même appel.
+
+**Non confirmé sans compte réel** : `clickup`, le dernier commentaire lu n'est pas rendu de nouveau par la page suivante ; `monday`, une
+page au-delà de la dernière est vide.
+
+## Décisions prises au lot F8 (validé par le CTO le 2027-01-01, délégation)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Numéro posé dans le corps | Il doit être lié à une entrée de l'opération, sinon le paquet est refusé |
+| 2 | Deux pages de suite égales | Arrêt en erreur, et non fin silencieuse : la liste serait incomplète sans que personne le sache |
+| 3 | `legifrance`, taille de page | Bornée à 100, le maximum que la description donne |
+
+## Connecteurs du lot P13 : avis, visibilité et réseaux sociaux
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, essais SurrealQL dans `tests/connectors/`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale. Aucune description n'est recopiée :
+adresse et empreinte sont dans chaque `coverage.md`.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `avis_verifies` | OpenAPI de Skeepers (Verified Reviews) | identifiant et secret (`oauth2_client_credentials`) | 8, dont 7 lectures ; 2 écrites à la main |
+| `partoo` | OpenAPI de l'éditeur | clé d'API (`x-apikey`) ; environnement `production` ou `sandbox` | 142, dont 70 lectures ; 27 exclues |
+| `trustpilot` | pages de la référence | clé et secret (`oauth2_client_credentials`), ou clé seule pour les données publiques | 77, dont 59 lectures ; 5 exclues |
+| `mention` | pages de la référence, version 1.21 | jeton de l'application, ou OAuth 2.0 par code | 35, dont 18 lectures |
+| `buffer` | référence GraphQL de l'éditeur | clé d'API, ou OAuth 2.0 par code avec PKCE | 74, dont 39 lectures ; 2 exclues |
+| `pinterest` | OpenAPI de l'éditeur (v5) | OAuth 2.0 par code ; environnement `production` ou `sandbox` | 96, dont 69 lectures ; 229 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `avis_verifies` : lire les avis et les notes, demander un avis après un achat. L'API ne permet pas de répondre à un avis.
+* `partoo` : une clé porte les droits de la personne qui la crée. Les clés, les jetons de connexion et les mots de passe ne passent
+  jamais par une opération.
+* `trustpilot` : il faut l'offre payante qui ouvre l'API. La réponse à un avis est publique. L'écran d'accord par code n'est pas offert :
+  le compte de l'entreprise suffit.
+* `mention` : l'API est une option payante. Créer une alerte consomme le quota de l'offre.
+* `buffer` : répondre aux commentaires demande une clé d'API ; l'accès par code ne le permet pas. L'envoi d'un fichier n'est pas repris :
+  donner l'adresse publique de l'image. Plusieurs fonctions sont dites « expérimentales » par Buffer et peuvent changer.
+* `pinterest` : une application neuve n'a qu'un accès d'essai. Ses épingles vont dans le bac à sable et personne d'autre ne les voit.
+  Publier pour de bon demande l'accord de Pinterest, avec une vidéo de démonstration. Un compte d'entreprise est conseillé. La
+  publicité se lit mais ne se modifie pas : une écriture y engagerait une dépense.
+
+**Écritures sensibles.** Toute réponse publique à un avis ou à un commentaire, toute publication, tout message, toute demande d'avis, et ce
+qui touche aux comptes et aux offres de Partoo. La liste de chaque connecteur est dans son `generate.toml`. **Aucune clé
+d'idempotence n'est utilisée** : une écriture d'issue inconnue n'est jamais rejouée. Relire avant de recommencer, sinon une
+publication peut paraître deux fois.
+
+**Secrets et données.** Jamais demandés ni rendus : clés d'API, mots de passe, jetons, identifiants du fichier d'un flux de produits
+(Pinterest). L'adresse à jeton d'une mention et les adresses d'aperçu signées de Buffer sont retirées des réponses. Un avis porte
+le nom de son auteur, parfois son adresse électronique : c'est une donnée personnelle.
+
+**Déclencheurs.** Les interrogations repartent du curseur et ne signalent rien au premier passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `avis_verifies` | `product_reviews_polled`, `brand_reviews_polled` | avis publiés, toutes les 15 minutes |
+| `partoo` | `events` | webhook saisi, signature Ed25519 (`x-partoo-signature-v1`) ; le secret saisi est la clé publique de Partoo |
+| `partoo` | `reviews_polled` | avis reçus ou modifiés, relus depuis deux jours avant le curseur |
+| `trustpilot` | `reviews_polled` | avis d'une entreprise, relus depuis un jour avant le curseur |
+| `mention` | `mentions_polled` | mentions d'une alerte, après le plus grand numéro vu |
+| `buffer` | `posts_polled` | publications créées, relues depuis cinq minutes avant le curseur |
+
+Pinterest n'en a pas : l'ordre de ses listes n'est pas documenté et aucune ne se filtre par date. Les projets ouverts relisent alors toute
+la liste à chaque passage, ce que nous ne faisons pas.
+
+**Non confirmé sans compte réel** :
+
+* Avis Vérifiés : tri des avis de marque par date de publication ; jeton demandé sans portée ;
+* Partoo : suite des listes `feedback_result_list`, `feedback_form_list` et `review_invitation_list`, annoncée sans paramètre ; fuseau de
+  la date de modification ;
+* Trustpilot : champs obligatoires des corps ; taille de page maximale ; fuseau de la date de début ; webhooks, dont la signature n'est
+  pas documentée, non offerts ;
+* Mention : ordre de la liste avec `since_id` ; `group_id` obligatoire ou non pour créer une alerte ; durée du jeton ; débit ;
+* Buffer : portées des étiquettes, modèles et contenus, non rattachées par la référence ; refus de débit rendu dans un 200 ;
+* Pinterest : bac à sable ; attente de quelques secondes demandée dans le texte d'un refus 400 des statistiques (Airbyte la lit, nous rendons
+  le refus) ; 409 des groupes de produits quand aucun catalogue n'existe.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p13_reviews`, `_trustpilot_mention`, `_social`), un fichier SurrealQL par connecteur.
+
+**Repli d'un déclencheur : il dure jusqu'à la fin de la passe.** Quand une page n'arrive pas dans l'ordre demandé, le déclencheur
+quitte sa lecture habituelle et lit la liste jusqu'au bout. Il n'y revient pas dans la même passe, même si une page suivante est
+bien rangée : il sauterait des éléments. Règle née sur `sage_accounting`, appliquée aussi à `gitlab`, `guesty` (lecture par numéro
+de page ou par rang) et aux avis de marque d'`avis_verifies` (pas d'arrêt au premier avis déjà vu).
+
+## Décisions prises au lot P13 (validées par le CTO le 2027-01-01, délégation)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Descriptions | Trustpilot, Mention et Buffer n'ont pas de fichier OpenAPI : description écrite d'après leur référence publique, sans rien ajouter |
+| 2 | Pinterest, publicité | Lecture seule ; 229 opérations exclues, dont toutes les écritures publicitaires et le téléversement de médias par adresse signée |
+| 3 | Pinterest, essai | Étiquette `environment` : production par défaut, bac à sable officiel au choix |
+| 4 | Pinterest, déclencheur | Aucun, plutôt qu'une relecture de toute la liste |
+| 5 | Trustpilot | API « Data Solutions » (autre produit, autre clé) et accord par code non repris |
+| 6 | Partoo, signature | Clé publique Ed25519 saisie par le client et vérifiée par le schéma existant ; aucune cryptographie nouvelle |
+| 7 | Buffer, commentaires | Réservés à la clé d'API, comme la documentation |
 
 ## Connecteurs du lot P9 : hôtellerie et location saisonnière
 
@@ -3150,7 +3455,8 @@ Xero vérifie une adresse en envoyant un lot vide signé : Lyxal répond `200` e
 
 * Chift : débit (non publié, 5 appels par seconde retenus) ; signature des alertes ;
 * Xero : dépôt d'un fichier en plusieurs parties ; alerte dont `events` vaut `null` (refusée) ;
-* Sage Accounting : champ `updated_at` et ordre des listes de l'interrogation ;
+* Sage Accounting : champ `updated_at` et ordre des listes de l'interrogation (un ordre non suivi est reconnu : la lecture se fait
+  alors par numéro de page) ;
 * Sage Active : tri et filtre sur la date de modification, corps des mises à jour, nom d'un type d'entrée
   (`ThirdPartyIdentificationDtoInput` dans un exemple, `thirdPartyIdentificationGLDtoInput` dans un tableau),
   reconnexion mensuelle (renouvellement limité à 30 jours) ;
@@ -4687,8 +4993,6 @@ Services étudiés au lot C7 quinquies **reportés** (ROADMAP, « Compléments d
 
 | Service | Raison du report |
 | :--- | :--- |
-| Mention | Documentation de l'API (`dev.mention.com`) en pages HTML ; aucune description lisible par machine |
-| Batch | Documentation en pages GitBook (Markdown) ; aucune description OpenAPI publiée |
 | Agorapulse, compléments | Médias d'une publication (adresse de téléversement signée : chemin Rust à écrire) ; webhooks `PUBLISHING_POST` et `INBOX_ITEM` (signature HMAC-SHA256 dans `X-Hook-Signature`, vérifiable par la vérification `hmac` existante) : la description ne décrit aucun point d'abonnement, déclencheur à écrire quand la forme est connue |
 | Mailjet, compléments | Webhooks d'événements (`eventcallbackurl`) : abonnement à tenir en Rust comme `brevo_webhook` (adresse de rappel portant le secret) ; Parse API ; Content API (`openapi-passport.yaml` : gabarits et images, jetons d'accès à exclure, envois multipart) ; API SMS (autre hôte, jeton Bearer) ; import CSV (API DATA) ; vérification de liste ; région des États-Unis en étiquette d'adresse ; déclencheurs par interrogation (`message_list`, `contact_list`) |
 | Front, compléments | Pièces jointes (multipart) et téléchargements binaires ; exports d'activité ; création et modification d'un canal ; API des canaux d'application (`channel-api`) et des modules d'extension ; webhooks d'application et de règle (signature `X-Front-Signature`) ; déclencheur par interrogation des événements (`event_list`) |
@@ -4717,7 +5021,7 @@ pagination sans liste d'éléments désignée.
 
 | Point | Décision |
 | :--- | :--- |
-| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Mention et Batch n'ont aucune description lisible par machine, Aircall et Crisp sont livrés au lot P2, Livestorm est livré au lot C7 septies, lemlist et Algolia au lot C7 sexies |
+| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Mention est livré au lot P13, Aircall et Crisp sont livrés au lot P2, Batch au lot P12, Livestorm est livré au lot C7 septies, lemlist et Algolia au lot C7 sexies |
 | Catégories | Aucune catégorie nouvelle : `marketing` et `communication` (Agorapulse), `email` et `marketing` (Mailjet), `communication` (Front) |
 | Corrections du lot C7 quater | Faites par les réglages des trois connecteurs, versions gardées en `0.1.0` ; heuristiques du générateur corrigées dans un lot propre (lot F3) |
 | Générateur, cas d'une liste déclarée | Quand `[output.operations]` déclare le pointeur d'une liste paginée et que l'exemple de réponse n'y porte pas une liste (Infomaniak : `data` booléen), le cas enregistré y met une liste (l'objet d'exemple, sinon vide), noté dans le rapport ; essai unitaire ; aucun autre connecteur concerné |

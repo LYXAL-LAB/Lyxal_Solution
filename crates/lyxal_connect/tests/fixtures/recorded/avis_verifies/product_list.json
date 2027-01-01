@@ -1,0 +1,93 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "jeton-exemple",
+    "limit": 10,
+    "sort": "review_date,review_rate",
+    "desc": "review_date,review_rate"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/published/products",
+    "query": {
+      "cursor": "jeton-exemple",
+      "limit": "10",
+      "sort": "review_date,review_rate",
+      "desc": "review_date,review_rate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://verified-reviews.api.skeepers.io/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "ratings": {
+          "average": 4.5,
+          "count_total": 127,
+          "count_5": 89,
+          "count_4": 23,
+          "count_3": 10,
+          "count_2": 3,
+          "count_1": 2
+        },
+        "review_summary": {
+          "content": "Customers love the build quality and performance, with many praising the excellent customer service. Some minor concerns about delivery times.",
+          "last_updated_at": "2024-06-24T15:12:31Z"
+        },
+        "product_variation_id": "PRODUCT-ABC-123",
+        "website_id": "55d5588-5454s-55d5-1225-12558s5525",
+        "extras": [
+          {
+            "type": "rate",
+            "display_name": "QUALITY",
+            "label": "Quality",
+            "rate": {
+              "average": 4.8,
+              "count": 95
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "ratings": {
+        "average": 4.5,
+        "count_total": 127,
+        "count_5": 89,
+        "count_4": 23,
+        "count_3": 10,
+        "count_2": 3,
+        "count_1": 2
+      },
+      "review_summary": {
+        "content": "Customers love the build quality and performance, with many praising the excellent customer service. Some minor concerns about delivery times.",
+        "last_updated_at": "2024-06-24T15:12:31Z"
+      },
+      "product_variation_id": "PRODUCT-ABC-123",
+      "website_id": "55d5588-5454s-55d5-1225-12558s5525",
+      "extras": [
+        {
+          "type": "rate",
+          "display_name": "QUALITY",
+          "label": "Quality",
+          "rate": {
+            "average": 4.8,
+            "count": 95
+          }
+        }
+      ]
+    }
+  ],
+  "next": {
+    "url": "https://verified-reviews.api.skeepers.io/page-2"
+  }
+}

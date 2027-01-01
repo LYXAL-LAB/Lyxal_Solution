@@ -1,0 +1,107 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {
+    "conversation_id": "exemple",
+    "conversation_type": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/commerce/message/v1/conversation/exemple",
+    "query": {
+      "conversation_type": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "conversationStatus": "exemple",
+      "conversationTitle": "exemple",
+      "conversationType": "exemple",
+      "href": "exemple",
+      "limit": 1,
+      "messages": [
+        {
+          "createdDate": "exemple",
+          "messageBody": "exemple",
+          "messageId": "exemple",
+          "messageMedia": [
+            {}
+          ],
+          "readStatus": false,
+          "recipientUsername": "exemple",
+          "senderUsername": "exemple",
+          "subject": "exemple"
+        }
+      ],
+      "next": "https://api.ebay.com/page-2",
+      "offset": 1,
+      "prev": "exemple",
+      "total": 1
+    }
+  },
+  "output": {
+    "conversationStatus": "exemple",
+    "conversationTitle": "exemple",
+    "conversationType": "exemple",
+    "href": "exemple",
+    "limit": 1,
+    "messages": [
+      {
+        "createdDate": "exemple",
+        "messageBody": "exemple",
+        "messageId": "exemple",
+        "messageMedia": [
+          {}
+        ],
+        "readStatus": false,
+        "recipientUsername": "exemple",
+        "senderUsername": "exemple",
+        "subject": "exemple"
+      }
+    ],
+    "next": "https://api.ebay.com/page-2",
+    "offset": 1,
+    "prev": "exemple",
+    "total": 1
+  },
+  "next": {
+    "url": "https://api.ebay.com/page-2"
+  }
+}

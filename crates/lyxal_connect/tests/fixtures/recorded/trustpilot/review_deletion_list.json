@@ -1,0 +1,72 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "limit": 50,
+    "start_date": "2025-04-30",
+    "end_date": "2025-05-30",
+    "next_token": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/reviews/deletions",
+    "query": {
+      "limit": "50",
+      "startDate": "2025-04-30",
+      "endDate": "2025-05-30",
+      "nextToken": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reviews": [
+        {
+          "reviewId": "6a7b2c3d810c19729de860eb",
+          "deletedAt": "2025-04-30T09:45:23.128Z"
+        }
+      ],
+      "nextToken": "jeton-exemple"
+    }
+  },
+  "output": {
+    "deletions": [
+      {
+        "reviewId": "6a7b2c3d810c19729de860eb",
+        "deletedAt": "2025-04-30T09:45:23.128Z"
+      }
+    ]
+  },
+  "next": {
+    "nextToken": "jeton-exemple"
+  }
+}

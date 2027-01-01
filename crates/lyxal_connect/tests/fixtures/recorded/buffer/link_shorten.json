@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "channelId": "exemple",
+      "url": "https://exemple.test/a"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation ShortenLink($input: ShortenLinkInput!) {\n  shortenLink(input: $input) {\n    __typename\n    ... on ShortenLinkSuccess { longUrl url }\n  }\n}",
+      "variables": {
+        "input": {
+          "channelId": "exemple",
+          "url": "https://exemple.test/a"
+        }
+      },
+      "operationName": "ShortenLink"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shortenLink": {
+          "__typename": "ShortenLinkSuccess",
+          "longUrl": "https://exemple.test/a",
+          "url": "https://exemple.test/a"
+        }
+      }
+    }
+  },
+  "output": {
+    "shorten_link": {
+      "__typename": "ShortenLinkSuccess",
+      "longUrl": "https://exemple.test/a",
+      "url": "https://exemple.test/a"
+    }
+  }
+}

@@ -52,7 +52,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_yuman_v0_workorder_changes_request($p: 
 DEFINE FUNCTION OVERWRITE fn::connect_op_yuman_v0_workorder_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_yuman_v0_error($p); };
     LET $orders = $p.response.body.items;
-    IF !type::is_array($orders) OR !array::all($orders, |$o| type::is_int($o.id) AND fn::validation_iso8601($o.updated_at, true).valid) {
+    IF !type::is_array($orders) OR !array::all($orders, |$o| type::is_int($o.id) AND fn::validation_iso8601($o.updated_at, true).valid AND string::trim($o.updated_at) = $o.updated_at) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $first = $p.input.cursor IS NONE;
@@ -63,7 +63,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_yuman_v0_workorder_changes_response($p:
     LET $items = array::map($kept, |$o| {
         key: <string> $o.id + "|" + $o.updated_at,
         at: $o.updated_at,
-        type: IF fn::validation_iso8601($o.created_at, true).valid AND (time::floor(<datetime> $o.created_at, 1s) > $since OR $o.created_at = $o.updated_at) { "workorder.created" } ELSE { "workorder.updated" },
+        type: IF fn::validation_iso8601($o.created_at, true).valid AND string::trim($o.created_at) = $o.created_at AND (time::floor(<datetime> $o.created_at, 1s) > $since OR $o.created_at = $o.updated_at) { "workorder.created" } ELSE { "workorder.updated" },
         data: { id: $o.id, number: $o.number, title: $o.title, status: $o.status, workorder_type: $o.workorder_type, client_id: $o.client_id, site_id: $o.site_id, technician_id: $o.technician_id, date_planned: $o.date_planned, created_at: $o.created_at, updated_at: $o.updated_at }
     });
     LET $pages = $p.response.body.total_pages;

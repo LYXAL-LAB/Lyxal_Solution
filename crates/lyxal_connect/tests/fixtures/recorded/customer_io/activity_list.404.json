@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "type": "sent_email",
+    "name": "something_happened"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/activities",
+    "query": {
+      "type": "sent_email",
+      "name": "something_happened"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,104 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {
+    "x_ebay_c_marketplace_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sell/negotiation/v1/send_offer_to_interested_buyers",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "x-ebay-c-marketplace-id": "exemple",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "offers": [
+        {
+          "allowCounterOffer": false,
+          "buyer": {
+            "maskedUsername": "exemple"
+          },
+          "creationDate": "exemple",
+          "initiatedBy": "exemple",
+          "lastModifiedDate": "exemple",
+          "message": "exemple",
+          "offerDuration": {
+            "unit": "exemple",
+            "value": 1
+          },
+          "offeredItems": [
+            {}
+          ],
+          "offerId": "exemple",
+          "offerStatus": "exemple",
+          "offerType": "exemple",
+          "revision": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "offers": [
+      {
+        "allowCounterOffer": false,
+        "buyer": {
+          "maskedUsername": "exemple"
+        },
+        "creationDate": "exemple",
+        "initiatedBy": "exemple",
+        "lastModifiedDate": "exemple",
+        "message": "exemple",
+        "offerDuration": {
+          "unit": "exemple",
+          "value": 1
+        },
+        "offeredItems": [
+          {}
+        ],
+        "offerId": "exemple",
+        "offerStatus": "exemple",
+        "offerType": "exemple",
+        "revision": "exemple"
+      }
+    ]
+  }
+}

@@ -193,7 +193,7 @@ impl Draft {
             return Err(self.refused);
         }
         let params = BookUpdateParams {
-            book: book.to_string(),
+            book: book.into(),
             properties: self.changed_stored.then_some(self.stored),
             expected,
             ..self.fields
@@ -216,6 +216,7 @@ impl Draft {
             description: self.fields.description,
             properties: Some(self.stored),
             expected,
+            ..BookCreateParams::default()
         };
         Ok((params, Asked(self.names)))
     }

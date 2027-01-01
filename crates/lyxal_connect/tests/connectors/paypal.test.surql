@@ -80,3 +80,16 @@
         AND ($read(429)).error.details == { status: 429, retry_after: "2" } AND ($read(500)).error.code = "CONNECT_REMOTE_UNAVAILABLE"
         AND !string::contains(<string> $read(404), "texte du service");
 };
+
+-- test: transaction_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_paypal_v0_transaction_changes_response({
+        response: { status: 200, headers: {}, body: { transaction_details: [{ transaction_info: { transaction_id: "5TY05013RG002845M", transaction_event_code: "T0006", paypal_reference_id: "4NU12345AB6789012", paypal_reference_id_type: "ODR", transaction_initiation_date: "2026-01-10T10:15:00Z", transaction_amount: { currency_code: "EUR", value: "25.00" }, fee_amount: { currency_code: "EUR", value: "-1.08" }, transaction_status: "S", invoice_id: "FA-2026-001", transaction_note: "Merci" } }], start_date: "2026-01-10T00:00:00Z", end_date: $date, last_refreshed_datetime: "2026-01-12T00:00:00Z", page: 1, total_items: 1, total_pages: 1, links: [] } },
+        input: { cursor: "2026-01-10T00:00:00Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-11T00:00:00Z")).ok
+        AND ($read("2026-13-11T00:00:00Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-11T00:00:00Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-11T00:00:00Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

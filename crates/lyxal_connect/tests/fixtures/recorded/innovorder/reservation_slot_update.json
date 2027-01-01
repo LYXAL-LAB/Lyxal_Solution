@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "deployment_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "restaurant_id": 1,
+    "slot_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "revision": 1,
+    "starts_local": "2026-11-12T12:00",
+    "ends_local": "2026-11-12T13:30",
+    "capacity": 30,
+    "max_party_size": 6,
+    "enabled": false
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/guest-app/reservations/admin/deployments/0190a2b4-7c1e-7d3a-9f00-1234567890ab/restaurants/1/slots/0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "query": {},
+    "body_json": {
+      "revision": 1,
+      "startsLocal": "2026-11-12T12:00",
+      "endsLocal": "2026-11-12T13:30",
+      "capacity": 30,
+      "maxPartySize": 6,
+      "enabled": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

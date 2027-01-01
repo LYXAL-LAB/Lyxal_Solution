@@ -1,0 +1,130 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "filters": {
+      "and": [
+        {
+          "segment": {
+            "id": 3
+          }
+        },
+        {
+          "or": [
+            {
+              "attribute": {
+                "field": "interest",
+                "operator": "eq",
+                "value": "roadrunners"
+              }
+            },
+            {
+              "attribute": {
+                "field": "state",
+                "operator": "eq",
+                "value": "NM"
+              }
+            },
+            {
+              "not": {
+                "attribute": {
+                  "field": "species",
+                  "operator": "eq",
+                  "value": "roadrunners"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/exports/customers",
+    "query": {},
+    "body_json": {
+      "filters": {
+        "and": [
+          {
+            "segment": {
+              "id": 3
+            }
+          },
+          {
+            "or": [
+              {
+                "attribute": {
+                  "field": "interest",
+                  "operator": "eq",
+                  "value": "roadrunners"
+                }
+              },
+              {
+                "attribute": {
+                  "field": "state",
+                  "operator": "eq",
+                  "value": "NM"
+                }
+              },
+              {
+                "not": {
+                  "attribute": {
+                    "field": "species",
+                    "operator": "eq",
+                    "value": "roadrunners"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "export": {
+        "id": 110,
+        "user_id": 0,
+        "user_email": "client@exemple.test",
+        "total": 1234,
+        "deduplicate_id": "110:1530296738",
+        "type": "customers",
+        "failed": false,
+        "status": "done",
+        "description": "Customers with segment filters—in \\Purchased Flowers\\",
+        "downloads": 2,
+        "created_at": 1530296738,
+        "updated_at": 1530296738
+      }
+    }
+  },
+  "output": {
+    "export": {
+      "id": 110,
+      "user_id": 0,
+      "user_email": "client@exemple.test",
+      "total": 1234,
+      "deduplicate_id": "110:1530296738",
+      "type": "customers",
+      "failed": false,
+      "status": "done",
+      "description": "Customers with segment filters—in \\Purchased Flowers\\",
+      "downloads": 2,
+      "created_at": 1530296738,
+      "updated_at": 1530296738
+    }
+  }
+}

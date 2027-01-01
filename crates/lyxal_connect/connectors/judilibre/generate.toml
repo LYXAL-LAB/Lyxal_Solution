@@ -84,6 +84,10 @@ stats_get = "Get statistics on the Judilibre database"
 transaction_history_list = "List decision publications, updates and deletions since a date"
 healthcheck_get = "Get the service availability status"
 
+# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
+[pagination.exceptions]
+transaction_history_list = "la suite est une chaîne de requête entière (date, page_size et from_id), valable une minute : ni une adresse ni un curseur, l'appelant en reprend from_id"
+
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "GET /decision" = "decision_get"

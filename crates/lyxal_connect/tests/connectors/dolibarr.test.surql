@@ -43,8 +43,8 @@
     LET $request = |$input: object, $page: any| fn::connect_op_dolibarr_v0_record_list_request({ input: object::extend({ resource: "invoices", limit: 50, sort_order: "ASC" }, $input), config: {}, page: $page, language: "fr" });
     LET $full = $request({ filter: "(t.tms:>=:'20260101')", fields: ["id", "ref"], sort_field: "tms", sort_order: "DESC", page: 2 }, { page: 3 });
     LET $sent = |$input: object| ($request($input, NONE)).path[2] IS NOT NONE;
-    RETURN $full == { method: "GET", path: ["api", "index.php", "invoices"], auth: "api_key_header", query: { sortfield: "t.tms,t.rowid", sortorder: "DESC", limit: "50", page: "3", sqlfilters: "(t.tms:>=:'20260101')", properties: "id,ref" } }
-        AND ($request({ page: 2 }, NONE)).query == { sortfield: "t.rowid", sortorder: "ASC", limit: "50", page: "2" }
+    RETURN $full == { method: "GET", path: ["api", "index.php", "invoices"], auth: "api_key_header", query: { sortfield: "t.tms,t.rowid", sortorder: "DESC", limit: "50", page: "3", pagination_data: "1", sqlfilters: "(t.tms:>=:'20260101')", properties: "id,ref" } }
+        AND ($request({ page: 2 }, NONE)).query == { sortfield: "t.rowid", sortorder: "ASC", limit: "50", page: "2", pagination_data: "1" }
         AND ($request({ resource: "agendaevents" }, NONE)).query.sortfield = "t.id"
         AND ($sent({ filter: "(t.nom:like:'%Passage%')" }))
         AND !($sent({ filter: "(t.pass_crypted:like:'a%')" })) AND !($sent({ filter: "(t.nom:=:'a') and (t.track_id:like:'a%')" }))
@@ -64,6 +64,15 @@
         AND ($call(404, {}, NONE, { error: { code: 404, message: "Not Found: No third parties found" } })).data == { output: { records: [] } }
         AND ($call(404, {}, NONE, { error: { code: 404, message: "Not Found" } })).error.code = "CONNECT_REMOTE_REJECTED"
         AND ($call(404, {}, NONE, "<html>")).error.code = "CONNECT_REMOTE_REJECTED";
+};
+
+-- test: record_list : nombre de pages annoncé : une page courte n'est pas la dernière, une page pleine peut l'être
+-- en tant que: runner
+{
+    LET $call = |$page: any, $rows: any, $pages: any| (fn::connect_op_dolibarr_v0_record_list_response({ response: { status: 200, headers: {}, body: { data: $rows, pagination: { total: 5, page: 0, page_count: $pages, limit: 2 } } }, input: { resource: "invoices", limit: 2 }, page: $page, config: {}, language: "fr" })).data;
+    RETURN ($call(NONE, [{ id: 1 }], 3)) == { output: { records: [{ id: 1 }] }, next: { page: 1 } }
+        AND ($call({ page: 1 }, [], 3)) == { output: { records: [] }, next: { page: 2 } }
+        AND ($call({ page: 2 }, [{ id: 5 }, { id: 6 }], 3)) == { output: { records: [{ id: 5 }, { id: 6 }] } };
 };
 
 -- test: record_list : erreurs et réponses illisibles

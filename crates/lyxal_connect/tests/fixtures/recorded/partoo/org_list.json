@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/org/search",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "max_page": 10,
+      "count": 1000,
+      "orgs": [
+        {
+          "org_id": 42,
+          "name": "Fast Retailer",
+          "alias": "fast_retailer",
+          "provider": "partoo",
+          "type": "small_medium_business",
+          "features": [
+            "business_edition",
+            "diffusion",
+            "review_management",
+            "review_invite",
+            "messages"
+          ],
+          "org_features": [
+            "business_edition",
+            "diffusion",
+            "review_management",
+            "review_invite",
+            "messages",
+            "review_ai_suggestion"
+          ],
+          "last_org_api_call": "05-11-2021",
+          "max_businesses": 100
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "org_id": 42,
+        "name": "Fast Retailer",
+        "alias": "fast_retailer",
+        "provider": "partoo",
+        "type": "small_medium_business",
+        "features": [
+          "business_edition",
+          "diffusion",
+          "review_management",
+          "review_invite",
+          "messages"
+        ],
+        "org_features": [
+          "business_edition",
+          "diffusion",
+          "review_management",
+          "review_invite",
+          "messages",
+          "review_ai_suggestion"
+        ],
+        "last_org_api_call": "05-11-2021",
+        "max_businesses": 100
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

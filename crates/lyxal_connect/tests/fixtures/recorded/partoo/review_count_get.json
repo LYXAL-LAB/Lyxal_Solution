@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "update_date_gte": "2017-08-01T00:00:00",
+    "update_date_lte": "2017-08-02T00:00:00",
+    "without_tag": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/reviews/count",
+    "query": {
+      "update_date__gte": "2017-08-01T00:00:00",
+      "update_date__lte": "2017-08-02T00:00:00",
+      "without_tag": "true"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 287
+    }
+  },
+  "output": {
+    "count": 287
+  }
+}

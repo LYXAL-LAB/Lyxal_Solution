@@ -68,6 +68,19 @@
         AND ($read({}, NONE, [{ reservationId: "a" }], false)).error.code = "CONNECT_RESPONSE_INVALID";
 };
 
+-- test: reservation_changes : ordre ignoré une fois, lecture par rang jusqu'à la fin, même si une page suivante est rangée
+-- en tant que: runner
+{
+    LET $row = |$id: string, $on: string| { reservationId: $id, lastUpdatedAt: $on, status: "confirmed" };
+    LET $read = |$page: any, $rows: any, $more: bool| (fn::connect_op_guesty_v0_reservation_changes_response({ response: { status: 200, headers: {}, body: { results: $rows, pagination: { hasMore: $more } } }, input: { cursor: "2026-01-02T00:00:00.000Z" }, page: $page, language: "fr" })).data;
+    LET $mixed = $read(NONE, [$row("a", "2026-01-06T00:00:00.000Z"), $row("b", "2026-01-03T00:00:00.000Z")], true);
+    LET $tidy = $read($mixed.next, [$row("c", "2026-01-04T00:00:00.000Z"), $row("d", "2026-01-05T00:00:00.000Z")], true);
+    LET $end = $read($tidy.next, [$row("e", "2026-01-03T00:00:00.000Z")], false);
+    RETURN $mixed.next == { since: "2026-01-02T00:00:00.000Z", skip: 2, top: "2026-01-06T00:00:00.000Z", unordered: true }
+        AND $tidy.next == { since: "2026-01-02T00:00:00.000Z", skip: 4, top: "2026-01-06T00:00:00.000Z", unordered: true }
+        AND $end.next IS NONE AND $end.output.cursor = "2026-01-06T00:00:00.000Z";
+};
+
 -- test: fonctions communes : requête du « qui suis-je » sans entrée ; erreur par statut, sans la phrase du service
 -- en tant que: runner
 {
@@ -77,4 +90,17 @@
         AND ($refused(401)).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($refused(429)).error.code = "CONNECT_REMOTE_RATE_LIMITED"
         AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(404)).error.code = "CONNECT_REMOTE_REJECTED"
         AND !string::contains(<string> $refused(404), "phrase");
+};
+
+-- test: reservation_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_guesty_v0_reservation_changes_response({
+        response: { status: 200, headers: {}, body: { results: [{ reservationId: "65aff36cbf774b59c718a0c7", status: "confirmed", guestId: "65aff36cbf774b59c718a0c8", checkInDateLocalized: "2026-02-01", checkOutDateLocalized: "2026-02-03", source: "manual", channel: "manual", createdAt: "2026-01-01T09:00:00.000Z", lastUpdatedAt: $date, stay: [{ unitId: "65aff36cbf774b59c718a0c9" }], notes: { guest: "Camille Exemple" } }], pagination: { skip: 0, limit: 100, hasMore: false } } },
+        input: { cursor: "2026-01-01T00:00:00.000Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-02T16:00:00.000Z")).ok
+        AND ($read("2026-13-02T16:00:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-02T16:00:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-02T16:00:00.000Z ")).error.code = "CONNECT_RESPONSE_INVALID";
 };

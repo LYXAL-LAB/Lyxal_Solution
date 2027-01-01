@@ -1,0 +1,148 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur mention (lot P13 ; plan §17.63).
+# Mention : alertes de veille, mentions trouvées sur le web et les réseaux, tâches, étiquettes, statistiques.
+#
+# Aucune description lisible par machine : description écrite d'après les pages de la documentation, gardée hors du
+# dépôt. Création et suppression de compte (mot de passe), flux continu (connexion gardée ouverte) non repris.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/mention --spec <fichier>
+
+keep = ["account_whoami", "mention_changes"]
+
+[connector]
+id = "mention"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing", "analytics"]
+documentation = "https://dev.mention.com/current/"
+base_url = "https://api.mention.net"
+
+[source]
+url = "https://dev.mention.com/current/ (pages de référence lues le 2027-01-01, version 1.21 du journal des changements)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Version de l'API fixée : sans cet en-tête, Mention prend celle réglée dans l'application
+[headers]
+"accept-version" = "1.21"
+
+# Jeton de l'application pour son propre compte, ou OAuth 2.0 par code : ni portée, ni PKCE, ni renouvellement
+# documentés ; response_type=token exigé à l'échange du code
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://web.mention.com/authorize", token_url = "https://web.mention.net/oauth/v2/token", client_auth = "client_secret_post", pkce = "none", default_scopes = [], token_params = [{ name = "response_type", value = "token" }] },
+]
+
+[cases]
+auth = "bearer"
+
+# Limite non chiffrée par Mention : débit prudent
+[rate_limit]
+per_second = 2
+level = "connection"
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[errors]
+style = "http_status"
+
+[secrets]
+redact = ["clickable_url"]
+
+[inputs]
+plain = ["phone", "language_code", "countries", "languages", "timezone"]
+
+[writes]
+sensitive = ["share_delete", "alert_create"]
+
+# Suite : adresse relative rendue dans _links.more.href (documenté)
+[pagination.operations]
+alert_list = { style = "next_url", next = "/_links/more/href", items = "/alerts" }
+mention_list = { style = "next_url", next = "/_links/more/href", items = "/mentions" }
+mention_child_list = { style = "next_url", next = "/_links/more/href", items = "/children" }
+task_list = { style = "next_url", next = "/_links/more/href", items = "/tasks" }
+
+[services.labels.account]
+fr = "Compte et statistiques"
+en = "Account and statistics"
+
+[services.labels.alerts]
+fr = "Alertes, partages et étiquettes"
+en = "Alerts, shares and tags"
+
+[services.labels.mentions]
+fr = "Mentions et tâches"
+en = "Mentions and tasks"
+
+[labels_fr]
+account_get = "Lire un compte"
+account_me_get = "Lire son compte"
+account_update = "Modifier son compte"
+alert_create = "Créer une alerte"
+alert_get = "Lire une alerte"
+alert_list = "Lister les alertes"
+alert_pause = "Mettre une alerte en pause"
+alert_preference_get = "Lire les préférences d'une alerte"
+alert_preference_update = "Modifier les préférences d'une alerte"
+alert_resume = "Reprendre une alerte en pause"
+alert_update = "Modifier une alerte"
+app_data_get = "Lire les langues, pays, sources et dossiers admis"
+author_list = "Lister les auteurs d'une alerte"
+mention_child_list = "Lister les reprises d'une mention"
+mention_get = "Lire une mention"
+mention_list = "Lister les mentions d'une alerte"
+mention_read_all = "Marquer toutes les mentions comme lues"
+mention_update = "Classer une mention"
+share_create = "Partager une alerte avec un compte"
+share_delete = "Retirer un partage"
+share_get = "Lire un partage"
+share_list = "Lister les partages d'une alerte"
+share_update = "Bloquer ou débloquer un partage"
+stats_get = "Lire les statistiques d'alertes"
+tag_create = "Créer une étiquette"
+tag_delete = "Supprimer une étiquette"
+tag_list = "Lister les étiquettes d'une alerte"
+tag_update = "Modifier une étiquette"
+task_create = "Créer une tâche sur une mention"
+task_delete = "Supprimer une tâche"
+task_get = "Lire une tâche"
+task_list = "Lister les tâches d'une alerte"
+task_update = "Modifier une tâche"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/accounts/{account_id}/alerts/{alert_id}/mentions/{mention_id}/tasks/{task_id}" = "task_delete"
+"DELETE /api/accounts/{account_id}/alerts/{alert_id}/shares/{share_id}" = "share_delete"
+"DELETE /api/accounts/{account_id}/alerts/{alert_id}/tag/{tag_id}" = "tag_delete"
+"GET /api/accounts/me" = "account_me_get"
+"GET /api/accounts/{account_id}" = "account_get"
+"GET /api/accounts/{account_id}/alerts" = "alert_list"
+"GET /api/accounts/{account_id}/alerts/{alert_id}" = "alert_get"
+"GET /api/accounts/{account_id}/alerts/{alert_id}/authors" = "author_list"
+"GET /api/accounts/{account_id}/alerts/{alert_id}/mentions" = "mention_list"
+"GET /api/accounts/{account_id}/alerts/{alert_id}/mentions/{mention_id}" = "mention_get"
+"GET /api/accounts/{account_id}/alerts/{alert_id}/mentions/{mention_id}/children" = "mention_child_list"
+"GET /api/accounts/{account_id}/alerts/{alert_id}/mentions/{mention_id}/tasks/{task_id}" = "task_get"
+"GET /api/accounts/{account_id}/alerts/{alert_id}/preferences" = "alert_preference_get"
+"GET /api/accounts/{account_id}/alerts/{alert_id}/shares" = "share_list"
+"GET /api/accounts/{account_id}/alerts/{alert_id}/shares/{share_id}" = "share_get"
+"GET /api/accounts/{account_id}/alerts/{alert_id}/tags" = "tag_list"
+"GET /api/accounts/{account_id}/alerts/{alert_id}/tasks" = "task_list"
+"GET /api/accounts/{account_id}/stats" = "stats_get"
+"GET /api/app/data" = "app_data_get"
+"POST /api/accounts/{account_id}/alerts" = "alert_create"
+"POST /api/accounts/{account_id}/alerts/{alert_id}/mentions/markallread" = "mention_read_all"
+"POST /api/accounts/{account_id}/alerts/{alert_id}/mentions/{mention_id}/tasks" = "task_create"
+"POST /api/accounts/{account_id}/alerts/{alert_id}/pause" = "alert_pause"
+"POST /api/accounts/{account_id}/alerts/{alert_id}/shares" = "share_create"
+"POST /api/accounts/{account_id}/alerts/{alert_id}/tags" = "tag_create"
+"POST /api/accounts/{account_id}/alerts/{alert_id}/unpause" = "alert_resume"
+"PUT /api/accounts/{account_id}" = "account_update"
+"PUT /api/accounts/{account_id}/alerts/{alert_id}" = "alert_update"
+"PUT /api/accounts/{account_id}/alerts/{alert_id}/mentions/{mention_id}" = "mention_update"
+"PUT /api/accounts/{account_id}/alerts/{alert_id}/mentions/{mention_id}/tasks/{task_id}" = "task_update"
+"PUT /api/accounts/{account_id}/alerts/{alert_id}/preferences" = "alert_preference_update"
+"PUT /api/accounts/{account_id}/alerts/{alert_id}/shares/{share_id}" = "share_update"
+"PUT /api/accounts/{account_id}/alerts/{alert_id}/tags/{tag_id}" = "tag_update"

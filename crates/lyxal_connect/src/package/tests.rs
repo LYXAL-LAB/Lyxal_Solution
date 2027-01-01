@@ -58,7 +58,7 @@ fn embedded_packages_are_accepted() {
     assert!(has(&refused, "layout", "disposition"));
     let echo = ConnectorPackage::check(echo_files(), Some("test_echo")).expect("test_echo");
     assert_eq!(echo.services, vec!["echo"]);
-    assert_eq!(echo.operations.len(), 12);
+    assert_eq!(echo.operations.len(), 16);
     assert!(echo.operations.iter().all(|op| op["service"] == "echo"));
     assert_eq!(echo.summaries()[0]["id"], "ping");
     assert_eq!(echo.profiles()[3]["inputs"], json!(["cursor", "list"]));
@@ -219,6 +219,7 @@ fn declaration_rules() {
         json!({ "style": "offset_limit", "param": "offset", "size": 20, "total": "/total", "step_by_size": true }),
         json!({ "style": "cursor_param", "param": "cursor", "next": "/next_cursor", "stop_on_empty": true, "items": "/items" }),
         json!({ "style": "next_url", "next": "/paging/next", "stop_on_empty": true, "items": "/items" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next": "/version/max", "increasing": true, "items": "/items" }),
     ] {
         let mut files = echo_files();
         edit_service(&mut files, |s| {
@@ -263,6 +264,121 @@ fn declaration_rules() {
         check(
             &|s| s["operations"][2]["pagination"] = refused_step.clone(),
             reason,
+        );
+    }
+    // Borne qui doit avancer : pointeur de cursor_param, sans fin par page vide
+    for refused_increase in [
+        json!({ "style": "page_token", "param": "cursor", "next": "/version/max", "increasing": true }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "x-cursor-next", "increasing": true }),
+        json!({ "style": "cursor_param", "param": "cursor", "next": "/version/max", "stop_on_empty": true, "increasing": true }),
+    ] {
+        check(
+            &|s| s["operations"][2]["pagination"] = refused_increase.clone(),
+            "pagination.increasing",
+        );
+    }
+    // Page suivante posée dans le corps : champ ou variable GraphQL lié à une entrée (lot F8)
+    let body = json!({ "json": { "page": "input.page_size", "text": "fixe" } });
+    let graphql = json!({ "graphql": { "query": "query L($page: Int, $pages: Int) { l(page: $page) }",
+                                       "variables": { "page": "input.page_size", "pages": "input.page_size", "autre": "input.page_size" } } });
+    let paged = |s: &mut Value, body: &Value, pagination: &Value| {
+        let op = &mut s["operations"][2];
+        op["input"]["fields"]["page_size"] = json!({ "pipeline": [{ "rule": "is_int" }] });
+        op["http"]["method"] = json!("POST");
+        op["http"]["body"] = body.clone();
+        op["pagination"] = pagination.clone();
+    };
+    for (body, accepted) in [
+        (&body, json!({ "style": "page_number", "field": "page" })),
+        (
+            &body,
+            json!({ "style": "offset_limit", "field": "page", "size": 20, "max_rank": 100 }),
+        ),
+        (&graphql, json!({ "style": "page_number", "field": "page" })),
+        (
+            &body,
+            json!({ "style": "body_cursor", "field": "page", "next": "/next", "increasing": true }),
+        ),
+    ] {
+        let mut files = echo_files();
+        edit_service(&mut files, |s| paged(s, body, &accepted));
+        ConnectorPackage::check(files, Some("test_echo")).expect("page dans le corps");
+    }
+    for (body, refused_page, reason) in [
+        (
+            &body,
+            json!({ "style": "page_number", "field": "pagee" }),
+            "pagination.field",
+        ),
+        (
+            &body,
+            json!({ "style": "page_number", "field": "text" }),
+            "pagination.field",
+        ),
+        (
+            &body,
+            json!({ "style": "page_number", "field": "page", "param": "page" }),
+            "pagination.param",
+        ),
+        (
+            &body,
+            json!({ "style": "next_url", "field": "page", "next": "/next" }),
+            "pagination.field",
+        ),
+        // Variable que le document n'emploie pas
+        (
+            &graphql,
+            json!({ "style": "page_number", "field": "autre" }),
+            "pagination.field",
+        ),
+        (
+            &graphql,
+            json!({ "style": "graphql_cursor", "field": "page", "next": "/next", "increasing": true }),
+            "pagination.increasing",
+        ),
+    ] {
+        check(&|s| paged(s, body, &refused_page), reason);
+    }
+    // Champ du corps exigé : une lecture sans corps est refusée
+    check(
+        &|s| s["operations"][2]["pagination"] = json!({ "style": "page_number", "field": "page" }),
+        "pagination.field",
+    );
+    // Départage : second paramètre distinct et son pointeur, avec cursor_param seulement
+    let tied = |tie: Value, more: Value| {
+        let mut pagination = json!({ "style": "cursor_param", "param": "start", "next": "/items/-1/date", "tie": tie });
+        for (name, value) in more.as_object().into_iter().flatten() {
+            pagination[name] = value.clone();
+        }
+        pagination
+    };
+    let mut files = echo_files();
+    edit_service(&mut files, |s| {
+        s["operations"][2]["pagination"] = tied(
+            json!({ "param": "start_id", "next": "/items/-1/id" }),
+            json!({}),
+        );
+    });
+    ConnectorPackage::check(files, Some("test_echo")).expect("départage");
+    for (tie, more) in [
+        (
+            json!({ "param": "start", "next": "/items/-1/id" }),
+            json!({}),
+        ),
+        (json!({ "param": "", "next": "/items/-1/id" }), json!({})),
+        (json!({ "param": "start_id", "next": "" }), json!({})),
+        (
+            json!({ "param": "start_id", "next": "/items/-1/id" }),
+            json!({ "increasing": true }),
+        ),
+        (
+            json!({ "param": "start_id", "next": "/items/-1/id" }),
+            json!({ "style": "page_token" }),
+        ),
+    ] {
+        check(
+            &|s| s["operations"][2]["pagination"] = tied(tie.clone(), more.clone()),
+            "pagination.tie",
         );
     }
     // Fin par page vide : curseur, jeton ou adresse suivante seulement
@@ -407,7 +523,7 @@ fn declaration_rules() {
 #[test]
 fn response_format_list_bounds_double_encoding_and_wait_are_checked() {
     type Edit = fn(&mut Value);
-    let service: [(Edit, Option<&str>); 17] = [
+    let service: [(Edit, Option<&str>); 19] = [
         // Forme du corps : liste fermée ; ni secret retiré, ni pointeur d'un texte ou d'un fichier
         (|o| o["output"] = json!({ "format": "text" }), None),
         (|o| o["output"]["format"] = json!("any"), None),
@@ -422,6 +538,17 @@ fn response_format_list_bounds_double_encoding_and_wait_are_checked() {
         (
             |o| o["output"] = json!({ "format": "binary", "pointer": "/items" }),
             Some("output.format"),
+        ),
+        (
+            |o| {
+                o["output"] =
+                    json!({ "format": "multipart", "pointer": "/infos", "redact": ["cle"] })
+            },
+            None,
+        ),
+        (
+            |o| o["output"] = json!({ "format": "multipart/mixed" }),
+            Some("output.format hors liste"),
         ),
         (
             |o| o["output"] = json!({ "format": "raw" }),
@@ -720,7 +847,7 @@ fn a_closed_choice_of_hosts_is_complete_declared_and_whole() {
 #[test]
 fn address_labels_are_declared_used_and_placed() {
     let shop = ConnectorPackage::check(shop_files(), Some("test_shop")).expect("test_shop");
-    assert_eq!(shop.operations.len(), 4);
+    assert_eq!(shop.operations.len(), 5);
     let header = |edit: Box<dyn FnOnce(&mut Value)>| {
         shop_refused(|files| edit_json(files, "connector.json", edit))
     };

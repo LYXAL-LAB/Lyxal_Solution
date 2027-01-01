@@ -1,0 +1,199 @@
+{
+  "operations": [
+    {
+      "id": "carrier_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes de transporteur",
+        "en": "List all carrier accounts"
+      },
+      "input": {
+        "fields": {
+          "service_levels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "airterra",
+                    "apc_postal",
+                    "apg",
+                    "aramex",
+                    "asendia_us",
+                    "australia_post",
+                    "axlehire",
+                    "better_trucks",
+                    "borderguru",
+                    "boxberry",
+                    "bring",
+                    "canada_post",
+                    "chronopost",
+                    "collect_plus",
+                    "correios_br",
+                    "correos_espana",
+                    "colissimo",
+                    "deutsche_post",
+                    "dhl_benelux",
+                    "dhl_ecommerce",
+                    "dhl_express",
+                    "dhl_germany_c2c",
+                    "dhl_germany",
+                    "dpd_de",
+                    "dpd_uk",
+                    "estafeta",
+                    "fastway_australia",
+                    "fedex",
+                    "globegistics",
+                    "gls_us",
+                    "gophr",
+                    "gso",
+                    "hermes_germany_b2c",
+                    "hermes_uk",
+                    "hongkong_post",
+                    "lasership",
+                    "lso",
+                    "mondial_relay",
+                    "new_zealand_post",
+                    "nippon_express",
+                    "ontrac",
+                    "parcelforce",
+                    "passport",
+                    "pcf",
+                    "poste_italiane",
+                    "posti",
+                    "purolator",
+                    "royal_mail",
+                    "royal_mail_sf",
+                    "rr_donnelley",
+                    "russian_post",
+                    "skypostal",
+                    "stuart",
+                    "swyft",
+                    "uds",
+                    "ups",
+                    "usps",
+                    "veho"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "results": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "carrier_accounts"
+        ],
+        "query": {
+          "service_levels": "input.service_levels",
+          "carrier": "input.carrier",
+          "account_id": "input.account_id",
+          "page": "input.page",
+          "results": "input.results"
+        },
+        "headers": {
+          "shippo-api-version": "2018-02-08"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/results"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "carrier_accounts",
+        "redact": [
+          "parameters",
+          "verification_pin"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "carrier_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte de transporteur",
+        "en": "Retrieve a carrier account"
+      },
+      "input": {
+        "fields": {
+          "carrier_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "carrier_accounts",
+          "input.carrier_account_id"
+        ],
+        "headers": {
+          "shippo-api-version": "2018-02-08"
+        }
+      },
+      "output": {
+        "redact": [
+          "parameters",
+          "verification_pin"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

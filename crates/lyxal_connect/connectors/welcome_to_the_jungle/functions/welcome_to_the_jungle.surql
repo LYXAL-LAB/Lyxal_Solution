@@ -42,7 +42,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_welcome_to_the_jungle_v0_candidate_chan
 DEFINE FUNCTION OVERWRITE fn::connect_op_welcome_to_the_jungle_v0_candidate_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_welcome_to_the_jungle_v0_error($p); };
     LET $rows = $p.response.body;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.reference, 1, 128).valid AND fn::validation_regex($r.updated_at, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})$").valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.reference, 1, 128).valid AND fn::validation_iso8601($r.updated_at, true).valid AND string::trim($r.updated_at) = $r.updated_at) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $first = $p.input.cursor IS NONE;
@@ -51,7 +51,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_welcome_to_the_jungle_v0_candidate_chan
     LET $since = <datetime> ($p.input.cursor ?? $known);
     LET $items = IF $first { [] } ELSE { array::map($rows, |$r| {
         key: $r.reference + "|" + $r.updated_at,
-        type: IF $r.created_at = $r.updated_at OR (fn::validation_iso8601($r.created_at, true).valid AND <datetime> $r.created_at > $since) { "candidate.created" } ELSE { "candidate.updated" },
+        type: IF $r.created_at = $r.updated_at OR (fn::validation_iso8601($r.created_at, true).valid AND string::trim($r.created_at) = $r.created_at AND <datetime> $r.created_at > $since) { "candidate.created" } ELSE { "candidate.updated" },
         data: { reference: $r.reference, job_reference: $r.job_reference, stage_id: $r.stage_id, origin: $r.origin, archived: $r.archived, created_at: $r.created_at, updated_at: $r.updated_at }
     }) };
     IF array::len($rows) > 0 { RETURN fn::result_ok({ output: { items: $items }, next: { page: ($p.page.page ?? 1) + 1, top: $top } }); };

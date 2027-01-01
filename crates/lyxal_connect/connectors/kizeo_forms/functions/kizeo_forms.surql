@@ -64,7 +64,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_kizeo_forms_v0_form_data_changes_respon
     IF $p.response.status != 200 { RETURN fn::connect_op_kizeo_forms_v0_error($p); };
     LET $body = $p.response.body;
     LET $rows = IF type::is_array($body) { $body } ELSE { $body.data };
-    IF !type::is_array($rows) OR !array::all($rows, |$r| $r._id != NONE AND fn::validation_regex($r._update_time, "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$").valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| $r._id != NONE AND fn::validation_regex($r._update_time, "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$").valid AND string::trim($r._update_time) = $r._update_time AND fn::validation_iso8601(string::replace($r._update_time, " ", "T") + "Z", false).valid) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $sorted = array::map(array::sort(array::map($rows, |$r| [$r._update_time, $r])), |$pair| $pair[1]);

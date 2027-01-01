@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "name": "products",
+    "fields": [
+      {
+        "name": "price",
+        "type": "float"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.14/catalogs/create",
+    "query": {},
+    "body_json": {
+      "name": "products",
+      "fields": [
+        {
+          "name": "price",
+          "type": "float"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error_code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

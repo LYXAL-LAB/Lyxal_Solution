@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 à P10 sont réalisés (README,
-« Connecteurs du lot P1 » à « du lot P10 »), Digiforma et Smoobu exceptés.
+lots C ci-dessous y sont repris. P1 à P13 sont réalisés (README,
+« Connecteurs du lot P1 » à « du lot P13 »), Digiforma et Smoobu exceptés.
 
 Compléments du lot P1 :
 
@@ -255,6 +255,34 @@ Compléments du lot P7 :
   signature sera publié.
 * **Wedof** : webhooks, même condition.
 * **360Learning** : envoi d'un cours SCORM (au-delà des 4 Mio d'une requête).
+
+Compléments du lot P13 :
+
+* **Partoo** : suite des trois listes annoncées sans paramètre de page, après l'essai réel.
+* **Trustpilot** : webhooks, quand leur signature sera documentée ; API « Data Solutions ».
+* **Buffer** : envoi d'un fichier (adresse de téléversement signée).
+* **Pinterest** : téléversement de vidéos, écritures publicitaires, rapports publicitaires différés ; déclencheur, si l'ordre des listes est
+  garanti un jour ; attente demandée dans le texte d'un refus 400.
+
+Compléments du lot P12 :
+
+* **Octopush** : déclencheur sans secret partagé, si l'essai réel montre qu'aucun en-tête ne peut être ajouté (interrogation).
+* **Batch** : téléchargement des exports (hôte de la redirection à connaître).
+* **Customer.io** : journal du compte (autre clé), API Pipelines (clé d'une source), envoi de fichiers (`multipart/form-data`).
+* **La Growth Machine** : webhooks de la messagerie, si le service les signe un jour.
+
+Compléments du lot P11 :
+
+* **eBay** : écran d'accord (nom de redirection `RuName` envoyé à la place de l'adresse de retour : ajout de format) ; remboursements,
+  API Finances et Post-Order, qui exigent la signature des messages (besoin `lyxal_crypto`) ; publicité (`sell_marketing`) et envois
+  de fichiers (`sell_feed`).
+* **Back Market** : `User-Agent` propre à chaque marchand, si l'essai réel montre un refus (ajout de format).
+* **Shippo** : webhooks, dont la seule protection est un secret écrit dans l'adresse ; jeton JWT des plateformes.
+* **UPS** : alertes de suivi (webhook) ; envoi de documents d'image ; remise protégée.
+* **Lengow** : dépôt de fichiers.
+* **Colissimo** : code sécurisé de retour ; suivi, points de retrait et documents, qui relèvent d'autres services de La Poste.
+* **Curseurs** : le contrôle du curseur qui n'avance pas ne couvre ni `body_cursor`, ni `graphql_cursor`, ni `continue_operation` ;
+  le nombre de pages les borne déjà.
 
 Compléments du lot P10 :
 
@@ -349,7 +377,7 @@ Compléments du lot C3 :
 * France Travail (reporté) : les descriptions OpenAPI de francetravail.io ne sont servies qu'à
   une session du portail (`/api-peio/v2/api/<id>/openapi` refusé sans elle) ; aucune copie
   officielle lisible par machine ailleurs. À reprendre avec un compte.
-* La Poste, Okapi et Colissimo (reporté) : le portail `developer.laposte.fr` ne sert les
+* La Poste, Okapi (reporté ; Colissimo est livré au lot P11) : le portail `developer.laposte.fr` ne sert les
   descriptions qu'à un environnement de projet d'un compte (le catalogue public ne donne que les
   noms des API). À reprendre avec un compte.
 * Légifrance : adresse de production (`api.piste.gouv.fr/dila/legifrance/lf-engine-app`) et point
@@ -802,9 +830,8 @@ Compléments du lot C7 quinquies :
   interrogation des événements ; à confirmer aux essais réels : adresses des pages suivantes
   sous `<entreprise>.api.frontapp.com`, réponse du point de jeton (`expires_at`), débit par
   palier (le format ne déclare qu'un débit par seconde : 1 déclaré pour 50 par minute).
-* Reportés : Mention (référence en pages HTML, aucune description lisible
-  par machine), Batch (pages GitBook) ; lemlist et Algolia livrés au lot C7 sexies, Livestorm au
-  lot C7 septies.
+* Mention est livré au lot P13 ; lemlist et Algolia au lot C7 sexies, Livestorm au lot C7 septies, Batch
+  au lot P12.
 * Corrections apportées aux connecteurs du lot C7 quater (README, « Corrections du lot C7 quinquies ») ;
   à confirmer aux essais réels : forme `/data` des listes `mail_hosting_list`,
   `domain_zone_list` et `account_user_list` d'Infomaniak (la description ne la décrit pas).
@@ -1044,10 +1071,8 @@ d'instruction non publiés sauf mention contraire).
    C7 quater ») : Gandi et IONOS (aucune description lisible sans compte), Clever Cloud
    (OAuth 1.0a), Outscale (signature propre), signature de l'API v1 d'OVHcloud et son API v2.
    À demander : comptes et clés des hébergeurs, compte de service OVHcloud et sa politique IAM.
-9. **Lot C7 quinquies — relation client et communication** : réalisé en partie (README, « Connecteurs du
-   lot C7 quinquies » : Agorapulse, Mailjet, Front). Reste, listé ci-dessus (« Compléments du lot C7 quinquies ») :
-   Mention et Batch
-   (aucune description lisible par machine). À demander : comptes et clés d'essai des trois
+9. **Lot C7 quinquies — relation client et communication** : réalisé (README, « Connecteurs du
+   lot C7 quinquies » : Agorapulse, Mailjet, Front ; Mention au lot P13). À demander : comptes et clés d'essai des trois
    éditeurs livrés.
 10. **Lot C7 sexies — prospection et recherche** : réalisé en partie (README, « Connecteurs du
     lot C7 sexies » : lemlist, Algolia). Reste, listé ci-dessus (« Compléments du lot
@@ -1085,8 +1110,8 @@ d'instruction non publiés sauf mention contraire).
     du lot C11 : Mattermost, Okta, Discourse, NocoDB. À demander : un compte d'essai et une clé
     chez les six éditeurs.
 20. **Lot C12 a — rendez-vous, relation client, documents à signer, liens courts et enquêtes** : réalisé
-    (README, « Connecteurs du lot C12 a » : Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey). Restent
-    Customer.io, parmi d'autres du lot C12. À demander : un compte d'essai et une application OAuth
+    (README, « Connecteurs du lot C12 a » : Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey). Customer.io est
+    livré au lot P12. À demander : un compte d'essai et une application OAuth
     chez les cinq éditeurs, dont un compte européen chez SurveyMonkey.
 
 Hors programme :

@@ -27,7 +27,7 @@ use lyxal_dav::{
     xml::{XmlName, XmlNamespace, XmlNode, XmlValue},
 };
 use lyxal_secrets::SealedTexts;
-use lyxal_surreal::{LyxalCallError, LyxalSurrealError, ToSql};
+use lyxal_surreal::{LyxalSurrealError, ToSql};
 use properties::Draft;
 
 /// Fiches lus au plus par appel.
@@ -358,7 +358,7 @@ impl ContactsDav {
                 Place::Home | Place::Nothing => continue,
             };
             let mut entry = ExpectedEntry {
-                book: book.to_string(),
+                book: book.into(),
                 name,
                 ..ExpectedEntry::default()
             };
@@ -398,7 +398,9 @@ impl ContactsDav {
             Some("CONTACTS_CARD_NOT_FOUND") => WriteRefusal::NotFound,
             Some("CONTACTS_NAME_EXISTS" | "CONTACTS_KEY_EXISTS") => WriteRefusal::Exists,
             Some("CONTACTS_UID_CONFLICT") => {
-                let holder = details(&error).and_then(|details| details.get("name")?.as_str());
+                let holder = error
+                    .details()
+                    .and_then(|details| details.get("name")?.as_str());
                 let Place::Card(book, name) = self.place(path) else {
                     return Err(failure(error));
                 };
@@ -436,28 +438,18 @@ impl ContactsDav {
         };
         let organization = &self.person.organization;
         let sealed = self.bodies.seal(organization, &card, &text.text).await;
-        let sealed = sealed.map_err(failure)?;
+        let (sealed, unchanged) = (sealed.map_err(failure)?, text.unchanged);
         let params = CardPutParams {
-            book: book.to_string(),
-            name: name.to_string(),
-            card: card.to_sql(),
-            uid: text.uid,
-            kind: text.kind.to_string(),
-            display_name: text.display_name,
-            given: text.given,
-            surname: text.surname,
-            card_created: text.created,
-            card_updated: text.updated,
-            organization: text.organization,
-            emails: text.emails,
-            members: text.members,
-            size: i64::try_from(text.text.len()).unwrap_or(i64::MAX),
-            content: sealed.content.into(),
-            sealed_key: sealed.sealed_key,
             expected,
+            ..CardPutParams::new(book, name.to_string(), &card, text, sealed)
         };
         Ok(match self.user.card_put(params).await {
-            Ok(written) => Ok(stored(written, text.unchanged)),
+            Ok(written) => Ok(stored(
+                written.created,
+                &written.epoch,
+                written.seq,
+                unchanged,
+            )),
             Err(error) => {
                 Err(self.refusal(error, path, Privilege::WriteContent, WriteRefusal::NoParent)?)
             }
@@ -475,7 +467,9 @@ impl ContactsDav {
     ) -> Result<WriteRefusal, DavFailure> {
         let error = ContactsError::from(error);
         if error.refusal() == Some("CONTACTS_INVALID_PARAMETERS") {
-            let fields = details(&error).and_then(|details| details.get("fields")?.as_object());
+            let fields = error
+                .details()
+                .and_then(|details| details.get("fields")?.as_object());
             let fields = fields.into_iter().flat_map(|fields| fields.keys());
             let refused = asked.refusals(fields.map(String::as_str));
             if !refused.is_empty() {
@@ -488,22 +482,12 @@ impl ContactsDav {
 
 /// État rendu après une écriture. `ETag` tu si le texte rangé n'est pas celui reçu (RFC 4791
 /// §5.3.4) : le logiciel relit alors la fiche.
-fn stored(written: CardWritten, unchanged: bool) -> Stored {
-    let etag = ETag::strong(format!("{}-{}", written.epoch, written.seq));
+fn stored(created: bool, epoch: &str, seq: i64, unchanged: bool) -> Stored {
+    let etag = ETag::strong(format!("{epoch}-{seq}"));
     Stored {
-        created: written.created,
+        created,
         etag: etag.filter(|_| unchanged),
         schedule_tag: None,
-    }
-}
-
-fn details(error: &ContactsError) -> Option<&serde_json::Value> {
-    match error {
-        ContactsError::Surreal(error) => match error.as_ref() {
-            LyxalSurrealError::Call(LyxalCallError::Business(refusal)) => Some(&refusal.details),
-            _ => None,
-        },
-        _ => None,
     }
 }
 
@@ -783,15 +767,19 @@ impl DavStore for ContactsDav {
             Place::Nothing => return Ok(Err(WriteRefusal::NotFound)),
             Place::Home => return denied(path, Privilege::Unbind),
             Place::Book(book) => {
-                let book = book.to_string();
-                let params = BookDeleteParams { book, expected };
+                let params = BookDeleteParams {
+                    book: book.into(),
+                    expected,
+                    ..BookDeleteParams::default()
+                };
                 self.user.book_delete(params).await.map(drop)
             }
             Place::Card(book, name) => {
                 let params = CardDeleteParams {
-                    book: book.to_string(),
+                    book: book.into(),
                     name: name.to_string(),
                     expected,
+                    account: None,
                 };
                 self.user.card_delete(params).await.map(drop)
             }
@@ -836,11 +824,13 @@ impl DavStore for ContactsDav {
                 expected,
             };
             return Ok(match self.user.card_move(params).await {
-                Ok(written) => Ok(stored(written, true)),
+                Ok(written) => Ok(stored(written.created, &written.epoch, written.seq, true)),
                 Err(error) => {
                     // Le carnet introuvable est celui d'arrivée si `field` le dit
                     let error = ContactsError::from(error);
-                    let arrival = details(&error).is_some_and(|all| all.get("field").is_some());
+                    let arrival = error
+                        .details()
+                        .is_some_and(|all| all.get("field").is_some());
                     let (path, privilege, missing) = if arrival {
                         (to, Privilege::Bind, WriteRefusal::NoParent)
                     } else if error.refusal() == Some("CONTACTS_ACCESS_DENIED") {
@@ -861,7 +851,7 @@ impl DavStore for ContactsDav {
             }
             // Relu par la base dans l'écriture : une fiche créé entre-temps n'est pas remplacé
             expected.push(ExpectedEntry {
-                book: target.0.to_string(),
+                book: target.0.into(),
                 name: Some(target.1.to_string()),
                 absent: Some(true),
                 ..ExpectedEntry::default()
@@ -869,7 +859,7 @@ impl DavStore for ContactsDav {
         }
         // La copie est celle du texte lu ici
         expected.push(ExpectedEntry {
-            book: source.0.to_string(),
+            book: source.0.into(),
             name: Some(source.1.to_string()),
             seq: Some(card.seq),
             epoch: Some(epoch),
@@ -949,7 +939,7 @@ impl DavStore for ContactsDav {
         };
         // Les propriétés inconnues sont remplacées ensemble : la liste lue ici doit encore valoir
         expected.push(ExpectedEntry {
-            book: book.book.clone(),
+            book: book.book.as_str().into(),
             modified_at: Some(book.modified_at),
             ..ExpectedEntry::default()
         });

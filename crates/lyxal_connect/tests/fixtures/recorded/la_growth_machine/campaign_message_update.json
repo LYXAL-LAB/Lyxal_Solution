@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "campaign_id": "64b7f0c2a1d3e4f5a6b7c8d9",
+    "template_id": "64b7f0c2a1d3e4f5a6b7c8e0",
+    "new_html": "<p>Hi <var name=\"firstname\" default=\"there\"/>, a quick question about Acme.</p>"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/flow/campaigns/64b7f0c2a1d3e4f5a6b7c8d9/messages/64b7f0c2a1d3e4f5a6b7c8e0",
+    "query": {},
+    "body_json": {
+      "newHtml": "<p>Hi <var name=\"firstname\" default=\"there\"/>, a quick question about Acme.</p>"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusCode": 200,
+      "data": {
+        "id": "64b7f0c2a1d300000000000d",
+        "channel": "GOOGLE",
+        "contentHtml": "<span>Hi </span><span>{{firstname 'there'}}</span><span>, a quick question about Acme.</span><br>",
+        "subjectHtml": ""
+      }
+    }
+  },
+  "output": {
+    "statusCode": 200,
+    "data": {
+      "id": "64b7f0c2a1d300000000000d",
+      "channel": "GOOGLE",
+      "contentHtml": "<span>Hi </span><span>{{firstname 'there'}}</span><span>, a quick question about Acme.</span><br>",
+      "subjectHtml": ""
+    }
+  }
+}

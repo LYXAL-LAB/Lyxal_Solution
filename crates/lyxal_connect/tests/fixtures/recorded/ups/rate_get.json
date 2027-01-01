@@ -1,0 +1,433 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "requestoption": "exemple",
+    "rate_request": {
+      "Request": {
+        "TransactionReference": {
+          "CustomerContext": "CustomerContext"
+        }
+      },
+      "Shipment": {
+        "Shipper": {
+          "Name": "ShipperName",
+          "ShipperNumber": "ShipperNum",
+          "Address": {
+            "AddressLine": [
+              "ShipperAddressLine",
+              "ShipperAddressLine",
+              "ShipperAddressLine"
+            ],
+            "City": "TIMONIUM",
+            "StateProvinceCode": "MD",
+            "PostalCode": "21093",
+            "CountryCode": "US"
+          }
+        },
+        "ShipTo": {
+          "Name": "ShipToName",
+          "Address": {
+            "AddressLine": [
+              "ShipToAddressLine",
+              "ShipToAddressLine",
+              "ShipToAddressLine"
+            ],
+            "City": "Alpharetta",
+            "StateProvinceCode": "GA",
+            "PostalCode": "30005",
+            "CountryCode": "US"
+          }
+        },
+        "ShipFrom": {
+          "Name": "ShipFromName",
+          "Address": {
+            "AddressLine": [
+              "ShipFromAddressLine",
+              "ShipFromAddressLine",
+              "ShipFromAddressLine"
+            ],
+            "City": "TIMONIUM",
+            "StateProvinceCode": "MD",
+            "PostalCode": "21093",
+            "CountryCode": "US"
+          }
+        },
+        "PaymentDetails": {
+          "ShipmentCharge": [
+            {
+              "Type": "01",
+              "BillShipper": {
+                "AccountNumber": "A1B2C3"
+              }
+            }
+          ]
+        },
+        "Service": {
+          "Code": "03",
+          "Description": "Ground"
+        },
+        "NumOfPieces": "1",
+        "Package": [
+          {
+            "PackagingType": {
+              "Code": "02",
+              "Description": "Packaging"
+            },
+            "Dimensions": {
+              "UnitOfMeasurement": {
+                "Code": "IN",
+                "Description": "Inches"
+              },
+              "Length": "5",
+              "Width": "5",
+              "Height": "5"
+            },
+            "PackageWeight": {
+              "UnitOfMeasurement": {
+                "Code": "LBS",
+                "Description": "Pounds"
+              },
+              "Weight": "1"
+            },
+            "SimpleRate": {
+              "Code": "XS",
+              "Description": "SimpleRateDescription"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/rating/v2409/exemple",
+    "query": {},
+    "body_json": {
+      "RateRequest": {
+        "Request": {
+          "TransactionReference": {
+            "CustomerContext": "CustomerContext"
+          }
+        },
+        "Shipment": {
+          "Shipper": {
+            "Name": "ShipperName",
+            "ShipperNumber": "ShipperNum",
+            "Address": {
+              "AddressLine": [
+                "ShipperAddressLine",
+                "ShipperAddressLine",
+                "ShipperAddressLine"
+              ],
+              "City": "TIMONIUM",
+              "StateProvinceCode": "MD",
+              "PostalCode": "21093",
+              "CountryCode": "US"
+            }
+          },
+          "ShipTo": {
+            "Name": "ShipToName",
+            "Address": {
+              "AddressLine": [
+                "ShipToAddressLine",
+                "ShipToAddressLine",
+                "ShipToAddressLine"
+              ],
+              "City": "Alpharetta",
+              "StateProvinceCode": "GA",
+              "PostalCode": "30005",
+              "CountryCode": "US"
+            }
+          },
+          "ShipFrom": {
+            "Name": "ShipFromName",
+            "Address": {
+              "AddressLine": [
+                "ShipFromAddressLine",
+                "ShipFromAddressLine",
+                "ShipFromAddressLine"
+              ],
+              "City": "TIMONIUM",
+              "StateProvinceCode": "MD",
+              "PostalCode": "21093",
+              "CountryCode": "US"
+            }
+          },
+          "PaymentDetails": {
+            "ShipmentCharge": [
+              {
+                "Type": "01",
+                "BillShipper": {
+                  "AccountNumber": "A1B2C3"
+                }
+              }
+            ]
+          },
+          "Service": {
+            "Code": "03",
+            "Description": "Ground"
+          },
+          "NumOfPieces": "1",
+          "Package": [
+            {
+              "PackagingType": {
+                "Code": "02",
+                "Description": "Packaging"
+              },
+              "Dimensions": {
+                "UnitOfMeasurement": {
+                  "Code": "IN",
+                  "Description": "Inches"
+                },
+                "Length": "5",
+                "Width": "5",
+                "Height": "5"
+              },
+              "PackageWeight": {
+                "UnitOfMeasurement": {
+                  "Code": "LBS",
+                  "Description": "Pounds"
+                },
+                "Weight": "1"
+              },
+              "SimpleRate": {
+                "Code": "XS",
+                "Description": "SimpleRateDescription"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "RateResponse": {
+        "Response": {
+          "ResponseStatus": {
+            "Code": "exemple",
+            "Description": "exemple"
+          },
+          "Alert": [
+            {
+              "Code": "exemple",
+              "Description": "exemple"
+            }
+          ],
+          "AlertDetail": [
+            {
+              "Code": "exemple",
+              "Description": "exemple"
+            }
+          ],
+          "TransactionReference": {
+            "CustomerContext": "exemple"
+          }
+        },
+        "RatedShipment": [
+          {
+            "Disclaimer": [],
+            "Service": {
+              "Code": "exemple"
+            },
+            "RateChart": "exemple",
+            "Zone": "exemple",
+            "RatedShipmentAlert": [],
+            "BillableWeightCalculationMethod": "exemple",
+            "RatingMethod": "exemple",
+            "BillingWeight": {
+              "UnitOfMeasurement": {
+                "Code": "exemple",
+                "Description": "exemple"
+              },
+              "Weight": "exemple"
+            },
+            "TransportationCharges": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "BaseServiceCharge": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "ItemizedCharges": [],
+            "FRSShipmentData": {
+              "TransportationCharges": {
+                "GrossCharge": {
+                  "CurrencyCode": "exemple",
+                  "MonetaryValue": "exemple"
+                },
+                "DiscountAmount": {
+                  "CurrencyCode": "exemple",
+                  "MonetaryValue": "exemple"
+                },
+                "DiscountPercentage": "exemple",
+                "NetCharge": {
+                  "CurrencyCode": "exemple",
+                  "MonetaryValue": "exemple"
+                }
+              }
+            },
+            "ServiceOptionsCharges": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "TaxCharges": [],
+            "TotalCharges": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "TotalChargesWithTaxes": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            },
+            "NegotiatedRateCharges": {
+              "TotalCharge": {
+                "CurrencyCode": "exemple",
+                "MonetaryValue": "exemple"
+              }
+            },
+            "RatedPackage": [],
+            "TimeInTransit": {
+              "PickupDate": "exemple",
+              "ServiceSummary": {
+                "Service": {},
+                "EstimatedArrival": {
+                  "Arrival": {
+                    "Date": "exemple"
+                  },
+                  "BusinessDaysInTransit": "exemple",
+                  "Pickup": {
+                    "Date": "exemple"
+                  },
+                  "DayOfWeek": "exemple"
+                }
+              }
+            },
+            "GuaranteedDelivery": {},
+            "RoarRatedIndicator": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "RateResponse": {
+      "Response": {
+        "ResponseStatus": {
+          "Code": "exemple",
+          "Description": "exemple"
+        },
+        "Alert": [
+          {
+            "Code": "exemple",
+            "Description": "exemple"
+          }
+        ],
+        "AlertDetail": [
+          {
+            "Code": "exemple",
+            "Description": "exemple"
+          }
+        ],
+        "TransactionReference": {
+          "CustomerContext": "exemple"
+        }
+      },
+      "RatedShipment": [
+        {
+          "Disclaimer": [],
+          "Service": {
+            "Code": "exemple"
+          },
+          "RateChart": "exemple",
+          "Zone": "exemple",
+          "RatedShipmentAlert": [],
+          "BillableWeightCalculationMethod": "exemple",
+          "RatingMethod": "exemple",
+          "BillingWeight": {
+            "UnitOfMeasurement": {
+              "Code": "exemple",
+              "Description": "exemple"
+            },
+            "Weight": "exemple"
+          },
+          "TransportationCharges": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          },
+          "BaseServiceCharge": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          },
+          "ItemizedCharges": [],
+          "FRSShipmentData": {
+            "TransportationCharges": {
+              "GrossCharge": {
+                "CurrencyCode": "exemple",
+                "MonetaryValue": "exemple"
+              },
+              "DiscountAmount": {
+                "CurrencyCode": "exemple",
+                "MonetaryValue": "exemple"
+              },
+              "DiscountPercentage": "exemple",
+              "NetCharge": {
+                "CurrencyCode": "exemple",
+                "MonetaryValue": "exemple"
+              }
+            }
+          },
+          "ServiceOptionsCharges": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          },
+          "TaxCharges": [],
+          "TotalCharges": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          },
+          "TotalChargesWithTaxes": {
+            "CurrencyCode": "exemple",
+            "MonetaryValue": "exemple"
+          },
+          "NegotiatedRateCharges": {
+            "TotalCharge": {
+              "CurrencyCode": "exemple",
+              "MonetaryValue": "exemple"
+            }
+          },
+          "RatedPackage": [],
+          "TimeInTransit": {
+            "PickupDate": "exemple",
+            "ServiceSummary": {
+              "Service": {},
+              "EstimatedArrival": {
+                "Arrival": {
+                  "Date": "exemple"
+                },
+                "BusinessDaysInTransit": "exemple",
+                "Pickup": {
+                  "Date": "exemple"
+                },
+                "DayOfWeek": "exemple"
+              }
+            }
+          },
+          "GuaranteedDelivery": {},
+          "RoarRatedIndicator": "exemple"
+        }
+      ]
+    }
+  }
+}

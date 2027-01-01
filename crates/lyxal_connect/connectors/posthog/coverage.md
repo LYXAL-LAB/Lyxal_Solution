@@ -61,7 +61,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `error_tracking` | `error_issue_activity_list` | `GET /api/projects/{project_id}/error_tracking/issues/{id}/activity/` | read | — | json_pointer |
 | `error_tracking` | `error_issue_assign` | `PATCH /api/projects/{project_id}/error_tracking/issues/{id}/assign/` | write | — | success_code |
 | `error_tracking` | `error_issue_detail_get` | `POST /api/projects/{project_id}/error_tracking/query/issue/` | read | — | json_pointer |
-| `error_tracking` | `error_issue_event_list` | `POST /api/projects/{project_id}/error_tracking/query/issue_events/` | read | — | json_pointer |
+| `error_tracking` | `error_issue_event_list` | `POST /api/projects/{project_id}/error_tracking/query/issue_events/` | read | body_cursor | json_pointer |
 | `error_tracking` | `error_issue_get` | `GET /api/projects/{project_id}/error_tracking/issues/{id}/` | read | — | json_pointer |
 | `error_tracking` | `error_issue_list` | `GET /api/projects/{project_id}/error_tracking/issues/` | read | next_url | json_pointer |
 | `error_tracking` | `error_issue_merge` | `POST /api/projects/{project_id}/error_tracking/issues/{id}/merge/` | write | — | success_code |
@@ -115,7 +115,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `feature_flags` | `feature_flag_version_get` | `GET /api/projects/{project_id}/feature_flags/{id}/versions/{version_number}/` | read | — | json_pointer |
 | `groups` | `group_create` | `POST /api/projects/{project_id}/groups/` | write | — | json_pointer |
 | `groups` | `group_get` | `GET /api/projects/{project_id}/groups/find/` | write | — | json_pointer |
-| `groups` | `group_list` | `GET /api/projects/{project_id}/groups/` | read | — | json_pointer |
+| `groups` | `group_list` | `GET /api/projects/{project_id}/groups/` | read | next_url | json_pointer |
 | `groups` | `group_property_delete` | `POST /api/projects/{project_id}/groups/delete_property/` | write | — | json_pointer |
 | `groups` | `group_property_update` | `POST /api/projects/{project_id}/groups/update_property/` | write | — | json_pointer |
 | `groups` | `group_related_list` | `GET /api/projects/{project_id}/groups/related/` | read | — | json_pointer |

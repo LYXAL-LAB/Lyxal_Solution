@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "engagementType": "comment",
+      "postId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation DismissAllEngagementsByPostId($input: DismissAllEngagementsByPostIdInput!) {\n  dismissAllEngagementsByPostId(input: $input) {\n    __typename\n    ... on DismissAllEngagementsByPostIdSuccess { dismissed postId }\n  }\n}",
+      "variables": {
+        "input": {
+          "engagementType": "comment",
+          "postId": "exemple"
+        }
+      },
+      "operationName": "DismissAllEngagementsByPostId"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "dismissAllEngagementsByPostId": {
+          "__typename": "DismissAllEngagementsByPostIdSuccess",
+          "dismissed": 1,
+          "postId": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "dismiss_all_engagements_by_post_id": {
+      "__typename": "DismissAllEngagementsByPostIdSuccess",
+      "dismissed": 1,
+      "postId": "exemple"
+    }
+  }
+}

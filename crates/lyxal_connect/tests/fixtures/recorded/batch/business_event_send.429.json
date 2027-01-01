@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "events": [
+      {
+        "name": "back_in_stock",
+        "attributes": {
+          "product_id": "SKU-12345",
+          "product_name": "Trail running shoes",
+          "price": 129.99,
+          "sizes": [
+            "40",
+            "41",
+            "42"
+          ]
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.14/projects/business-events",
+    "query": {},
+    "body_json": {
+      "events": [
+        {
+          "name": "back_in_stock",
+          "attributes": {
+            "product_id": "SKU-12345",
+            "product_name": "Trail running shoes",
+            "price": 129.99,
+            "sizes": [
+              "40",
+              "41",
+              "42"
+            ]
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error_code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

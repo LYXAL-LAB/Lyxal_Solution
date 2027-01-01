@@ -1,0 +1,123 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "subject": {}
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query CollaborationNotes($after: String, $first: Int, $input: CollaborationNotesInput!) {\n  collaborationNotes(after: $after, first: $first, input: $input) {\n    edges { cursor node { id allowedActions annotations { content displayValue indices serviceEntityId text type url } author { id avatar email isDeleted name urn } authorId text createdAt updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50,
+        "input": {
+          "subject": {}
+        }
+      },
+      "operationName": "CollaborationNotes"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "collaborationNotes": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "exemple",
+                "allowedActions": [
+                  "deleteNote"
+                ],
+                "annotations": [
+                  {
+                    "content": "exemple",
+                    "displayValue": "exemple",
+                    "indices": [
+                      1
+                    ],
+                    "serviceEntityId": "exemple",
+                    "text": "exemple",
+                    "type": "annotation",
+                    "url": "exemple"
+                  }
+                ],
+                "author": {
+                  "id": "exemple",
+                  "avatar": "exemple",
+                  "email": "exemple",
+                  "isDeleted": false,
+                  "name": "exemple",
+                  "urn": "exemple"
+                },
+                "authorId": "exemple",
+                "text": "exemple",
+                "createdAt": "2026-01-15T10:00:00Z",
+                "updatedAt": "2026-01-15T10:00:00Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "collaboration_notes": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "exemple",
+          "allowedActions": [
+            "deleteNote"
+          ],
+          "annotations": [
+            {
+              "content": "exemple",
+              "displayValue": "exemple",
+              "indices": [
+                1
+              ],
+              "serviceEntityId": "exemple",
+              "text": "exemple",
+              "type": "annotation",
+              "url": "exemple"
+            }
+          ],
+          "author": {
+            "id": "exemple",
+            "avatar": "exemple",
+            "email": "exemple",
+            "isDeleted": false,
+            "name": "exemple",
+            "urn": "exemple"
+          },
+          "authorId": "exemple",
+          "text": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

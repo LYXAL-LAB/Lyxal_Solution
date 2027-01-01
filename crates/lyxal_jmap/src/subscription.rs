@@ -231,7 +231,10 @@ mod tests {
     use crate::memory::{MemoryBudget, MemoryClass};
     use crate::push::PushTypes;
     use crate::request::CreatedIds;
-    use crate::service::Meter;
+    use crate::service::{
+        tests::{opened, server},
+        Meter,
+    };
     use std::sync::Mutex;
 
     /// Abonnements en mémoire : la fin demandée ne dépasse jamais 2024-08-01.
@@ -313,12 +316,9 @@ mod tests {
         }
         let budget = MemoryBudget::new(1 << 20);
         let mut meter = Meter::new(budget.reservation(MemoryClass::Read, 1 << 20));
-        let mut call = Call {
-            meter: &mut meter,
-            created: &mut CreatedIds::default(),
-            wrote: false,
-            also: None,
-        };
+        let session = opened(&server(Vec::new())).await;
+        let mut created = CreatedIds::default();
+        let mut call = Call::new(&mut meter, &mut created, &session);
         set(kept, fields, &limits, &mut call).await
     }
 

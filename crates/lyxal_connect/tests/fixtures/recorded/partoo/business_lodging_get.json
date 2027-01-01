@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "business_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/business/exemple/lodging",
+    "query": {},
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "lodging": [
+        {
+          "gmb_id": "lodging.services.frontDesk",
+          "type": "BOOL",
+          "value": true,
+          "exception": null
+        },
+        {
+          "gmb_id": "lodging.property.roomCount",
+          "type": "INTEGER",
+          "value": 42,
+          "exception": null
+        },
+        {
+          "gmb_id": "lodging.property.checkinTime",
+          "type": "TIME",
+          "value": null,
+          "exception": "LODGING_DEPENDENT_ON_SEASON"
+        },
+        {
+          "gmb_id": "lodging.services.languagesSpoken",
+          "type": "REPEATABLE_ENUM",
+          "value": [
+            "ENGLISH",
+            "FRENCH"
+          ],
+          "exception": null
+        }
+      ]
+    }
+  },
+  "output": {
+    "lodging": [
+      {
+        "gmb_id": "lodging.services.frontDesk",
+        "type": "BOOL",
+        "value": true,
+        "exception": null
+      },
+      {
+        "gmb_id": "lodging.property.roomCount",
+        "type": "INTEGER",
+        "value": 42,
+        "exception": null
+      },
+      {
+        "gmb_id": "lodging.property.checkinTime",
+        "type": "TIME",
+        "value": null,
+        "exception": "LODGING_DEPENDENT_ON_SEASON"
+      },
+      {
+        "gmb_id": "lodging.services.languagesSpoken",
+        "type": "REPEATABLE_ENUM",
+        "value": [
+          "ENGLISH",
+          "FRENCH"
+        ],
+        "exception": null
+      }
+    ]
+  }
+}

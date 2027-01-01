@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "buyback_order_id": "US-24527-ABCDE",
+    "page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ws/buyback/v1/orders/US-24527-ABCDE/messages",
+    "query": {
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "Basic jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 133,
+      "next": "https://www.backmarket.fr/ws/buyback/v1/orders?page=3",
+      "previous": "https://www.backmarket.fr/ws/buyback/v1/orders?page=1",
+      "results": [
+        {
+          "body": "Hello world!",
+          "date": "2019-04-04T14:10:00+02:00",
+          "attachments": [
+            "https://storage-server/sourcing_pj/my_attachement.txt"
+          ],
+          "author": "Merchant"
+        }
+      ]
+    }
+  },
+  "output": {
+    "messages": [
+      {
+        "body": "Hello world!",
+        "date": "2019-04-04T14:10:00+02:00",
+        "attachments": [
+          "https://storage-server/sourcing_pj/my_attachement.txt"
+        ],
+        "author": "Merchant"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://www.backmarket.fr/ws/buyback/v1/orders?page=3"
+  }
+}

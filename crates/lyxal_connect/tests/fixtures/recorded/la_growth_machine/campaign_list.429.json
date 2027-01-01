@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 1,
+    "skip": 0,
+    "status": "RUNNING,PAUSED",
+    "search": "Acme"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/flow/campaigns",
+    "query": {
+      "limit": "1",
+      "skip": "0",
+      "status": "RUNNING,PAUSED",
+      "search": "Acme"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

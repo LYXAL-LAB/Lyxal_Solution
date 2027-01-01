@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "channelIds": [
+        "exemple"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query DailyPostingLimits($input: DailyPostingLimitsInput!) {\n  dailyPostingLimits(input: $input) {\n    channelId\n    isAtLimit\n    limit\n    scheduled\n    sent\n  }\n}",
+      "variables": {
+        "input": {
+          "channelIds": [
+            "exemple"
+          ]
+        }
+      },
+      "operationName": "DailyPostingLimits"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "dailyPostingLimits": [
+          {
+            "channelId": "exemple",
+            "isAtLimit": false,
+            "limit": 1,
+            "scheduled": 1,
+            "sent": 1
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "daily_posting_limits": [
+      {
+        "channelId": "exemple",
+        "isAtLimit": false,
+        "limit": 1,
+        "scheduled": 1,
+        "sent": 1
+      }
+    ]
+  }
+}

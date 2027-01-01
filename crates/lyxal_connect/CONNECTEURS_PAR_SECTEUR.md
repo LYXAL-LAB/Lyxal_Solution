@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P11 à P24 ; P1 à P10 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P14 à P24 ; P1 à P13 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -69,7 +69,7 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Banque et paiement | qonto, bridge, swan, stripe, sumup, fintecture, alma, gocardless, mollie, paypal, payplug, stancer, square | P15 | Agicap, Mangopay |
 | Signature et documents | yousign, pandadoc | P14 | — |
 | Rendez-vous, formulaires | calendly, cal_com, acuity, typeform, tally, jotform | — | — |
-| SMS, téléphone, courriels | twilio, ringover, whatsapp, brevo, mailjet | P2, P12, P20 | — |
+| SMS, téléphone, courriels | twilio, ringover, whatsapp, brevo, mailjet, smsmode, octopush | P2, P20 | — |
 | Vérifier une entreprise | insee_sirene, inpi_rne, bodacc, recherche_entreprises | — | Pappers |
 
 **Manques du socle**, trouvés pendant cette étude :
@@ -264,8 +264,9 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 **Métiers** : boutique de quartier, boulangerie, fleuriste, opticien (§23), pharmacie (§23), grande distribution, grossiste, vente en ligne.
 
 - **Livrés** : woocommerce, prestashop, magento, shopify, ankorstore, stripe, sumup, square, mollie, paypal, payplug, stancer, alma, sendcloud, boxtal, klaviyo, brevo, algolia.
-- **Livrés au lot P10** : `lightspeed_retail` (caisse de magasin).
-- **Planifiés** : Lengow, eBay, Back Market (P11), avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
+- **Livrés aux lots P10 et P11** : `lightspeed_retail` (caisse de magasin), `lengow`, `ebay`, `back_market`.
+- **Livrés au lot P13** (avis clients) : `avis_verifies`, `trustpilot`, `partoo`.
+- **Planifiés** : Akeneo, Amazon, Etsy, Wix (P23).
 - **Déjà dans les accès à demander** : Hiboutik, Cashpad, Mirakl, Cdiscount, leboncoin, ManoMano.
 
 **Caisse, stock, fidélité**
@@ -327,11 +328,11 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 |---|---|---|
 | Clients, devis, factures, comptabilité | `axonaut`, `sellsy`, `abby`, `evoliz`, `pennylane`, `inqom`, `chorus_pro`, `dolibarr`, `odoo`, `sage_active`, `vosfactures`, `chift` | — |
 | Paiement en plusieurs fois, encaissement | `alma`, `sumup`, `stripe`, `qonto`, `fintecture`, `payplug`, `stancer`, `gocardless`, `mollie`, `paypal` | — |
-| Rendez-vous, rappels, téléphone | `google`, `microsoft`, `calendly`, `ringover`, `aircall`, `whatsapp`, `brevo` | smsmode |
+| Rendez-vous, rappels, téléphone | `google`, `microsoft`, `calendly`, `ringover`, `aircall`, `whatsapp`, `brevo`, `smsmode` | — |
 | Signature du bon de commande ou du contrat de location | `yousign` | Universign, Docusign, Goodflag |
 | Prix des carburants, rappels de produits, centres de contrôle technique et leurs prix | `data_economie` (jeux lus par leur identifiant) | — |
 | Consommation et CO₂ des véhicules neufs (jeu `ademe-car-labelling`, confirmé [V]) | `data_ademe` (jeu lu par son identifiant) | — |
-| Avis clients, suivi de flotte, terrain | `samsara`, `kizeo_forms`, `mapotempo` | Partoo, Avis Vérifiés, Trustpilot |
+| Avis clients, suivi de flotte, terrain | `samsara`, `kizeo_forms`, `mapotempo`, `partoo`, `avis_verifies`, `trustpilot` | — |
 
 **Rien à coder pour les données de l'État déjà couvertes** : il suffit de fournir les identifiants des jeux dans les modèles d'automatisation.
 
@@ -390,7 +391,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 **Métiers** : transporteurs, taxis et VTC, coursiers, entrepôts, commissionnaires, transport de voyageurs.
 
 - **Livrés** : sendcloud, boxtal, data_laposte, geoplateforme, dashdoc, mapotempo, samsara.
-- **Planifiés** : Colissimo, Shippo, UPS (P11). Mondial Relay et Chronopost attendent l'ajout A6.
+- **Livrés au lot P11** : `colissimo`, `shippo`, `ups`. Mondial Relay et Chronopost attendent l'ajout A6.
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -413,7 +414,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 - **Taxis et VTC** : aucun logiciel avec documentation publique trouvé. Réponse : socle, paiement, itinéraires.
 - **Données publiques** : DiaLog (arrêtés de circulation, `dialog.beta.gouv.fr/api/doc` [V]).
-- **Ordre** : demande Mobilic → P11 Colissimo → Stuart → Shiptify.
+- **Ordre** : demande Mobilic → Stuart → Shiptify.
 
 ## 12. I — Hébergement et tourisme
 
@@ -479,7 +480,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 **Métiers** : presse, radio, podcast, vidéo, musique, édition de livres, photographes.
 
 - **Livrés** : google (YouTube et ses statistiques compris), mailchimp, brevo, webflow, figma, posthog, bitly.
-- **Livré** : `wordpress`. **Planifiés** : Mention, Buffer, Pinterest (P13), Canva (P20).
+- **Livrés** : `wordpress`, `mention`, `buffer`, `pinterest`. **Planifié** : Canva (P20).
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -499,7 +500,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 | Dilicom, Electre | Commandes de livres entre libraires et éditeurs | Dilicom injoignable d'ici ; Electre non regardé |
 
 - **Données publiques** : Gallica et catalogue de la BnF ([V] `api.bnf.fr`), TMDB (cinéma, 152 op. [V]), MusicBrainz [V].
-- **Ordre** : P13 → Dailymotion → Ausha → Criteo. Meta et TikTok restent liés à l'ajout A5.
+- **Ordre** : Dailymotion → Ausha → Criteo. Meta et TikTok restent liés à l'ajout A5.
 
 ## 15. K — Télécommunications, informatique, conseil
 
@@ -551,7 +552,7 @@ C'est le secteur **le mieux couvert**. Livrés : github, linear, notion, scalewa
 |---|---|---|
 | Identité, dirigeants, procédures collectives du client professionnel | `recherche_entreprises`, `insee_sirene`, `inpi_rne`, `bodacc` | Pappers (accès à demander) |
 | Signature du devoir de conseil et du contrat | `yousign` | Universign, Docusign, Goodflag |
-| Prospection, relance, téléphone | `hubspot`, `brevo`, `lemlist`, `ringover`, `aircall`, `salesforce`, `nocrm`, `folk`, `close`, `whatsapp`, `calendly` | smsmode |
+| Prospection, relance, téléphone | `hubspot`, `brevo`, `lemlist`, `ringover`, `aircall`, `salesforce`, `nocrm`, `folk`, `close`, `whatsapp`, `calendly`, `smsmode`, `la_growth_machine` | — |
 | Prélèvement des primes, rapprochement | `stripe`, `qonto`, `bridge`, `fintecture`, `gocardless` | — |
 | Description du bâtiment à assurer | `rnb`, `bdnb`, `geoplateforme`, `data_ademe` (DPE) | — |
 | Droit | `legifrance`, `judilibre` | — |
@@ -652,7 +653,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 
 - **Commissaires de justice** : aucun logiciel avec source publique trouvé. Réponse : socle, signature, legifrance.
 - **Architectes** : voir §8 (Autodesk, BIMData).
-- **Agences de publicité** : voir §14 et les lots P12, P13, P20.
+- **Agences de publicité** : voir §14 et le lot P20.
 - **Données publiques** : annuaire des avocats [V, fichier data.gouv.fr].
 - **Ordre** : lot P14 → demandes Septeo (avocats **et** notaires, un seul interlocuteur) et Wolters Kluwer → vétérinaires.
 
@@ -913,7 +914,7 @@ L'ordre est un **jugement** fondé sur trois critères : ce qui est faisable **s
 | 8 | **Collectivités et associations** (§21, §27) | API d'État ouvertes ; Aides-territoires sert les deux | Démarche Numérique, Aides-territoires, Paheko |
 | 9 | **Agriculture** (§3) | Cinq services lisibles sans accord ; Isagri, le plus important, demande un partenariat | Weenat, Sencrop, Baqio, Agence Bio, Hub'Eau ; demande Isagri |
 | 10 | **Hôtellerie et tourisme** (§12) | P9 livré ; les hôtels français restent fermés | Apaleo, DATAtourisme |
-| 11 | **Transport** (§11) | P6 (livré) et P11 couvrent l'essentiel | Demande Mobilic, Stuart |
+| 11 | **Transport** (§11) | P6 et P11, livrés, couvrent l'essentiel | Demande Mobilic, Stuart |
 | 12 | **Automobile** (§10) | Location et données publiques faisables ; garages et cote fermés | Fleetee, transport.data.gouv.fr ; demandes Leboncoin Auto, DARVA, logiciels de garage |
 | 13 | **BTP** (§8) | Procore et données publiques livrés ; le reste dépend d'accords | Accès éditeurs |
 | 14 | **Sécurité, propreté, intérim** (§20) | Une bonne piste : SEKUR | Demande SEKUR |

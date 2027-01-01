@@ -83,3 +83,16 @@
         AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(404)).error.code = "CONNECT_REMOTE_REJECTED"
         AND !string::contains(<string> $refused(404), "phrase");
 };
+
+-- test: sale_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_lightspeed_restaurant_v0_sale_changes_response({
+        response: { status: 200, headers: {}, body: { sales: [{ accountReference: "57X0j3hzTZ2oo9sdVWiUog", accountFiscId: "A65315.17", receiptId: "R65315.13", type: "SALE", cancelled: false, tableNumber: "1", tableName: "Salle, table 1", accountProfileCode: "SURPLACE", ownerName: "Camille Exemple", ownerId: 14670, nbCovers: 2.0, dineIn: true, timeOfOpening: "2036-01-02T15:00:00.000Z", timeClosed: $date }] } },
+        input: { business_location_id: "1234567890", cursor: "2036-01-02T00:00:00.000Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2036-01-02T16:00:00.250Z")).ok
+        AND ($read("2036-13-02T16:00:00.250Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2036-01-02T16:00:00.250Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2036-01-02T16:00:00.250Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

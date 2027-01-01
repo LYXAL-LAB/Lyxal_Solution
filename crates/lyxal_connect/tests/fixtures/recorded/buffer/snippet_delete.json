@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple",
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation DeleteSnippet($input: DeleteSnippetInput!) {\n  deleteSnippet(input: $input) {\n    __typename\n    ... on DeleteSnippetSuccess { id }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple",
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "DeleteSnippet"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "deleteSnippet": {
+          "__typename": "DeleteSnippetSuccess",
+          "id": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "exemple"
+  }
+}

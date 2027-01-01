@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query ContentItem($input: ContentItemInput!) {\n  contentItem(input: $input) {\n    id\n    accountId\n    allowedActions\n    author { id avatar email isDeleted name urn }\n    organizationId\n    tags { id color colorName isLocked name }\n    targetDate\n    title\n    createdAt\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "ContentItem"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "contentItem": {
+          "id": "exemple",
+          "accountId": "exemple",
+          "allowedActions": [
+            "deleteContentItem"
+          ],
+          "author": {
+            "id": "exemple",
+            "avatar": "exemple",
+            "email": "exemple",
+            "isDeleted": false,
+            "name": "exemple",
+            "urn": "exemple"
+          },
+          "organizationId": "exemple",
+          "tags": [
+            {
+              "id": "exemple",
+              "color": "exemple",
+              "colorName": "blue",
+              "isLocked": false,
+              "name": "exemple"
+            }
+          ],
+          "targetDate": "2026-01-15T10:00:00Z",
+          "title": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "content_item": {
+      "id": "exemple",
+      "accountId": "exemple",
+      "allowedActions": [
+        "deleteContentItem"
+      ],
+      "author": {
+        "id": "exemple",
+        "avatar": "exemple",
+        "email": "exemple",
+        "isDeleted": false,
+        "name": "exemple",
+        "urn": "exemple"
+      },
+      "organizationId": "exemple",
+      "tags": [
+        {
+          "id": "exemple",
+          "color": "exemple",
+          "colorName": "blue",
+          "isLocked": false,
+          "name": "exemple"
+        }
+      ],
+      "targetDate": "2026-01-15T10:00:00Z",
+      "title": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

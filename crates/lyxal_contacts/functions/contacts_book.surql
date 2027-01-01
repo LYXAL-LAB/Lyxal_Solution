@@ -77,17 +77,20 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_create($params: object) {
             name: { checks: [|$x: any| fn::validation_required_string($x, 1, 512)], required: true }, value: { checks: [|$x: any| fn::validation_max_length($x, 16384)], required: true }
         }, "reject"))] },
         expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
+        account: { checks: [|$v: any| fn::contacts_account_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
+    LET $held = fn::contacts_account_state($person, $p.account);
+    IF !fn::contacts_books_hold($held, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $created = fn::contacts_book_insert($person, $p.book, $p.name ?? $p.book, $p);
     IF $created.code IS NOT NONE { RETURN fn::error_result($created.code, $p.language, {}); };
-    RETURN fn::result_ok($created.book);
-} COMMENT "Crée un carnet ({ book (segment d'adresse, choisi par le logiciel), name (absent : l'adresse), description, sort_order, properties ({ name, value }, 64 et 16 Kio au plus), expected (états lus, fn::contacts_expected_holds) }) : CONTACTS_KEY_EXISTS, CONTACTS_BOOK_LIMIT. Droit : contacts.access";
+    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $held, $created.book));
+} COMMENT "Crée un carnet ({ book (segment d'adresse, choisi par le logiciel), name (absent : l'adresse), description, sort_order, properties ({ name, value }, 64 et 16 Kio au plus), expected (états lus, fn::contacts_expected_holds), account (fn::contacts_account_check) }) : CONTACTS_KEY_EXISTS, CONTACTS_BOOK_LIMIT. Droit : contacts.access";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_get($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -105,8 +108,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_get($params: object) {
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_update($params: object) {
     LET $report = fn::validation_fields_execute($params, {
-        book: { checks: [|$v: any| fn::validation_path_segment($v, 255)] },
-        id: { checks: [|$v: any| fn::validation_record($v, "contacts_book")] },
+        book: { checks: [|$v: any| fn::contacts_place_check($v)], required: true },
         name: { checks: [|$v: any| fn::validation_required_string($v, 1, 255), |$v: any| { valid: true, value: fn::sanitize_remove_control_chars($v, false) }, |$v: any| fn::validation_required_string($v, 1, 255)] },
         description: { checks: [|$v: any| fn::validation_max_length($v, 4096)] },
         sort_order: { checks: [|$v: any| fn::validation_integer($v, 0, 2147483647)] },
@@ -116,15 +118,17 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_update($params: object) {
         }, "reject"))] },
         clear: { checks: [|$v: any| fn::validation_array_of_strings($v, true, NONE, NONE), |$v: any| $v.map(|$name| fn::validation_enum($name, ["name", "description"], true))], default: [] },
         expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
+        account: { checks: [|$v: any| fn::contacts_account_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
-    IF ($p.id IS NONE) = ($p.book IS NONE) { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", $p.language, { fields: { book: ["book ou id"] } }); };
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
+    LET $held = fn::contacts_account_state($person, $p.account);
+    IF !fn::contacts_books_hold($held, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
-    LET $found = IF $p.id IS NONE { fn::contacts_resolve($person, $p.book) } ELSE { fn::contacts_book_open($person, $p.id) };
+    LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
     IF $p.subscribed == false AND $found.level = "owner" { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", $p.language, { fields: { subscribed: ["owner"] } }); };
     LET $pick = |$names: array<string>| object::from_entries($names.filter(|$name| $p[$name] IS NOT NONE OR $name IN $p.clear).map(|$name| [$name, IF $name IN $p.clear { NONE } ELSE { $p[$name] }]));
@@ -132,25 +136,29 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_update($params: object) {
     -- Nom retiré : l'adresse en tient lieu
     LET $view = (UPDATE ONLY $found.view.id MERGE IF "name" IN $p.clear { object::extend($changes, { name: $found.view.key }) } ELSE { $changes });
     IF $view == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_view" }); };
-    RETURN fn::result_ok(fn::contacts_project($view, $found.book, $found.level));
-} COMMENT "Modifie un carnet ({ book, ou id (partage ôté de chez soi ou jamais ouvert compris : il reçoit alors sa vue), name, description, sort_order, subscribed (carnet partagé : faux l'ôte de chez soi), properties (remplace la liste entière), clear : champs effacés, expected }), en entier ou pas du tout ; un champ absent est gardé. Tout est propre à la personne. Droit : lire le carnet";
+    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $held, fn::contacts_project($view, $found.book, $found.level)));
+} COMMENT "Modifie un carnet ({ book (adresse, ou identifiant : partage ôté de chez soi ou jamais ouvert compris, il reçoit alors sa vue), name, description, sort_order, subscribed (carnet partagé : faux l'ôte de chez soi), properties (remplace la liste entière), clear : champs effacés, expected, account }), en entier ou pas du tout ; un champ absent est gardé. Tout est propre à la personne. Droit : lire le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_delete($params: object) {
     LET $report = fn::validation_fields_execute($params, {
-        book: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
+        book: { checks: [|$v: any| fn::contacts_place_check($v)], required: true },
         if_empty: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
+        account: { checks: [|$v: any| fn::contacts_account_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
+    LET $held = fn::contacts_account_state($person, $p.account);
+    IF !fn::contacts_books_hold($held, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
     -- Partagé : ôté de chez soi seulement (fn::contacts_shared_set le remontre)
     IF $found.level != "owner" {
+        IF $p.account IS NOT NONE { RETURN fn::error_result("CONTACTS_ACCESS_DENIED", $p.language, {}); };
         IF (UPDATE ONLY $found.view.id SET hidden = true) == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_view" }); };
         RETURN fn::result_ok({ book: $found.book.id });
     };
@@ -158,24 +166,27 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_delete($params: object) {
     LET $closed = (UPDATE ONLY $found.book.id SET state = "deleting");
     IF $closed == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_book" }); };
     DELETE contacts_view WHERE book = $closed.id;
-    RETURN fn::result_ok({ book: $closed.id });
-} COMMENT "Supprime un carnet ({ book, if_empty (refuser s'il a des contacts), expected }) : invisible tout de suite, adresse libérée ; ses contacts sont effacés ensuite par étapes (fn::contacts_purge). Partagé : masqué chez la personne seulement. CONTACTS_BOOK_NOT_EMPTY avec if_empty si le sien a encore des contacts. Droit : lire le carnet";
+    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $held, { book: $closed.id }));
+} COMMENT "Supprime un carnet ({ book (adresse ou identifiant), if_empty (refuser s'il a des contacts), expected, account }) : invisible tout de suite, adresse libérée ; ses contacts sont effacés ensuite par étapes (fn::contacts_purge). Partagé : masqué chez la personne seulement, ou refusé avec account. CONTACTS_BOOK_NOT_EMPTY avec if_empty si le sien a encore des contacts. Droit : lire le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_default_set($params: object) {
     LET $report = fn::validation_fields_execute($params, {
-        book: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
+        book: { checks: [|$v: any| fn::contacts_place_check($v)], required: true },
+        account: { checks: [|$v: any| fn::contacts_account_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
+    LET $held = fn::contacts_account_state($person, $p.account);
+    IF !fn::contacts_books_hold($held, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
     IF $found.level != "owner" { RETURN fn::error_result("CONTACTS_ACCESS_DENIED", $p.language, {}); };
     IF (UPDATE ONLY $found.view.id SET default_at = time::now()) == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_view" }); };
-    RETURN fn::result_ok({ book: $found.book.id });
-} COMMENT "Choisit le carnet par défaut de la personne, un des siens ({ book }) : { book }. S'il est supprimé, le choix précédent revaut, sinon le plus ancien carnet. Droit : posséder le carnet";
+    RETURN fn::result_ok(fn::contacts_with_state($person, $p.account, $held, { book: $found.book.id }));
+} COMMENT "Choisit le carnet par défaut de la personne, un des siens ({ book (adresse ou identifiant), account }) : { book }. S'il est supprimé, le choix précédent revaut, sinon le plus ancien carnet. Droit : posséder le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {

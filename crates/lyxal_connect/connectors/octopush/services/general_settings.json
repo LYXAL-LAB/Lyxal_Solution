@@ -1,0 +1,180 @@
+{
+  "operations": [
+    {
+      "id": "account_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages du compte",
+        "en": "Retrieve general configuration"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "public",
+          "campaign",
+          "parameters"
+        ]
+      },
+      "output": {
+        "redact": [
+          "callbacks"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "account_settings_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages du compte",
+        "en": "post_public_api.user.edit_campaign_parameters"
+      },
+      "input": {
+        "fields": {
+          "sms_campaign_alert_parameters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "alert_type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "alert_bound": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 100,
+                              "max_value": 200000
+                            }
+                          }
+                        ]
+                      },
+                      "alert_emails_to": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 10
+                            }
+                          }
+                        ]
+                      },
+                      "alert_phone_number_to": {
+                        "pipeline": [
+                          {
+                            "rule": "phone"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "campaign_parameters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "phone_number_for_test_sms": {
+                        "pipeline": [
+                          {
+                            "rule": "phone"
+                          }
+                        ]
+                      },
+                      "sender_for_sms_premium": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 16
+                            }
+                          }
+                        ]
+                      },
+                      "sender_for_voice_sms": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 20
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "public",
+          "campaign",
+          "parameters",
+          "edit"
+        ],
+        "body": {
+          "json": {
+            "sms_campaign_alert_parameters": "input.sms_campaign_alert_parameters",
+            "campaign_parameters": "input.campaign_parameters"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "callbacks"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

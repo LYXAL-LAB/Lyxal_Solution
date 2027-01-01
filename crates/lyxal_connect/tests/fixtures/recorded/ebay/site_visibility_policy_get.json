@@ -1,0 +1,111 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {
+    "marketplace_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/sell/metadata/v1/marketplace/exemple/get_site_visibility_policies",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "siteVisibilityPolicies": [
+        {
+          "categoryId": "exemple",
+          "categoryTreeId": "exemple",
+          "crossBorderTradeAustraliaEnabled": false,
+          "crossBorderTradeGBEnabled": false,
+          "crossBorderTradeNorthAmericaEnabled": false
+        }
+      ],
+      "warnings": [
+        {
+          "category": "exemple",
+          "domain": "exemple",
+          "errorId": 1,
+          "inputRefIds": [
+            "exemple"
+          ],
+          "longMessage": "exemple",
+          "message": "exemple",
+          "outputRefIds": [
+            "exemple"
+          ],
+          "parameters": [
+            {}
+          ],
+          "subdomain": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "siteVisibilityPolicies": [
+      {
+        "categoryId": "exemple",
+        "categoryTreeId": "exemple",
+        "crossBorderTradeAustraliaEnabled": false,
+        "crossBorderTradeGBEnabled": false,
+        "crossBorderTradeNorthAmericaEnabled": false
+      }
+    ],
+    "warnings": [
+      {
+        "category": "exemple",
+        "domain": "exemple",
+        "errorId": 1,
+        "inputRefIds": [
+          "exemple"
+        ],
+        "longMessage": "exemple",
+        "message": "exemple",
+        "outputRefIds": [
+          "exemple"
+        ],
+        "parameters": [
+          {}
+        ],
+        "subdomain": "exemple"
+      }
+    ]
+  }
+}

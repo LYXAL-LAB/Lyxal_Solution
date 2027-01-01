@@ -1,0 +1,96 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/business-units/exemple/images",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ],
+      "profileImage": {
+        "image57x43": {
+          "url": "https://exemple.test/ressource",
+          "width": "self",
+          "height": "self"
+        },
+        "image118x89": {
+          "url": "https://exemple.test/ressource",
+          "width": "self",
+          "height": "self"
+        },
+        "image198x149": {
+          "url": "https://exemple.test/ressource",
+          "width": "self",
+          "height": "self"
+        }
+      }
+    }
+  },
+  "output": {
+    "links": [
+      {
+        "href": "https://exemple.test/ressource",
+        "method": "GET",
+        "rel": "self"
+      }
+    ],
+    "profileImage": {
+      "image57x43": {
+        "url": "https://exemple.test/ressource",
+        "width": "self",
+        "height": "self"
+      },
+      "image118x89": {
+        "url": "https://exemple.test/ressource",
+        "width": "self",
+        "height": "self"
+      },
+      "image198x149": {
+        "url": "https://exemple.test/ressource",
+        "width": "self",
+        "height": "self"
+      }
+    }
+  }
+}

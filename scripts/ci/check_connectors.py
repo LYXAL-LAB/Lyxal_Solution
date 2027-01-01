@@ -17,6 +17,10 @@ ce script lance le binaire `lyxal-connect-check` et vérifie que
 1 quater. aucune opération paginée, de connecteur généré ou écrit à la main, n'offre un paramètre
    contraire à son curseur de page (`scripts/connect/paging_names.py`, lot C9 a) ; toute liste
    suivie page par page déclare `max_pages` (absent, il vaut 1 : une seule page rendue) ;
+   Une liste déclarée (`pagination.items`, sinon la sortie) est une liste dans la réponse
+   enregistrée de l'opération, sauf exception motivée (`[pagination.exceptions]` des réglages) :
+   une pagination par défaut héritée par une réponse d'une autre forme finirait sans erreur dès la
+   première page ;
 1 quinquies. tout paquet à destination déclarée nomme ses hôtes, et chacune de ses adresses (base,
    autorisation, jeton, révocation, connexion, déconnexion, hôtes d'un choix fermé) est sur l'un
    d'eux : sinon son installation serait refusée par `fn::connect_definition_check` ;
@@ -239,6 +243,94 @@ def missing_max_pages(directory: Path) -> list[str]:
                  or ((operation.get("functions") or {}).get("response") and FOLLOWED.search(operation["id"])))]
 
 
+def pointed(value, pointer: str):
+    """Valeur d'un pointeur JSON ; `None` si un nom manque."""
+    for key in pointer.split("/")[1:]:
+        key = key.replace("~1", "/").replace("~0", "~")
+        if isinstance(value, list) and key.lstrip("-").isdigit() and -len(value) <= int(key) < len(value):
+            value = value[int(key)]
+        elif isinstance(value, dict):
+            value = value.get(key)
+        else:
+            return None
+    return value
+
+
+# Entrées par lesquelles un service fait demander la page suivante (nom ramené en minuscules soulignées)
+PAGE_INPUTS = {"after", "before", "cursor", "offset", "page", "page_number", "page_index", "page_token", "page_cursor",
+               "skip", "start", "start_at", "start_index", "starting_after", "next_token", "next_page", "next_cursor",
+               "from_id", "since_id", "continuation_token"}
+# Raisons des connecteurs écrits à la main, qui n'ont pas de generate.toml
+WRITTEN_BY_HAND = {
+    "moodle": {"assignment_submission_list": "before est la date de remise la plus récente demandée, pas une page : liste entière"},
+    "salesforce": {
+        "deleted_record_list": "start et end sont les dates d'un intervalle, pas une page : liste entière",
+        "updated_record_list": "start et end sont les dates d'un intervalle, pas une page : liste entière",
+    },
+}
+
+
+def pagination_exceptions(directory: Path):
+    """Raisons écrites d'un connecteur : `[pagination.exceptions]` de ses réglages, ou `WRITTEN_BY_HAND`."""
+    settings = directory / "generate.toml"
+    if not settings.exists():
+        return WRITTEN_BY_HAND.get(directory.name, {})
+    return tomllib.loads(settings.read_text(encoding="utf-8")).get("pagination", {}).get("exceptions", {})
+
+
+def page_inputs(operation: dict) -> list[str]:
+    """Paramètres de page d'une opération déclarée, liés à une entrée de l'appelant."""
+    bound = set()
+
+    def walk(value) -> None:
+        for key, item in value.items() if isinstance(value, dict) else enumerate(value) if isinstance(value, list) else ():
+            if isinstance(item, str) and item.startswith("input."):
+                last = re.sub(r".*\[(?=.)|\]$", "", str(key))
+                bound.add(re.sub(r"(?<=[a-z])(?=[A-Z])", "_", last).lower())
+            else:
+                walk(item)
+
+    http = operation.get("http") or {}
+    walk({"query": http.get("query"), "body": http.get("body")})
+    return sorted(bound & PAGE_INPUTS)
+
+
+def unlisted_pages(directory: Path, cases: Path | None = None) -> list[str]:
+    """Listes paginées dont le pointeur ne désigne pas une liste dans la réponse enregistrée, et opérations `*_list` qui
+    ont une entrée de page sans suite déclarée (lot P12). Une réponse lue par une fonction propre trouve elle-même ses
+    éléments et sa suite : elle n'est pas concernée."""
+    cases = cases or CONNECT / "tests" / "fixtures" / "recorded" / directory.name
+    exceptions = pagination_exceptions(directory)
+    if not isinstance(exceptions, dict) or not all(isinstance(reason, str) and reason.strip() for reason in exceptions.values()):
+        return [f"{directory.name} : [pagination.exceptions] : {{ <opération> = \"<raison>\" }} attendu"]
+    failures, used = [], set()
+    for service in sorted((directory / "services").glob("*.json")):
+        for operation in json.loads(service.read_text(encoding="utf-8"))["operations"]:
+            pagination, case = operation.get("pagination") or {}, cases / f"{operation['id']}.json"
+            if (operation.get("functions") or {}).get("response"):
+                continue
+            if pagination.get("style", "none") == "none":
+                if operation["id"].endswith("_list") and (asked := page_inputs(operation)):
+                    used.add(operation["id"])
+                    if operation["id"] not in exceptions:
+                        failures.append(f"{directory.name} : opération {operation['id']}, entrée de page ({', '.join(asked)}) sans suite déclarée : "
+                                        "l'écrire ([pagination.operations]), ou en donner la raison ([pagination.exceptions])")
+                continue
+            if not case.exists():
+                continue
+            pointer = pagination.get("items") or (operation.get("output") or {}).get("pointer")
+            counted = pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty")
+            if pointer is None and not counted:
+                continue
+            if isinstance(pointed(json.loads(case.read_text(encoding="utf-8"))["response"].get("body"), pointer or ""), list):
+                continue
+            used.add(operation["id"])
+            if operation["id"] not in exceptions:
+                failures.append(f"{directory.name} : opération {operation['id']}, {pointer or 'la réponse'} n'est pas une liste dans sa réponse "
+                                "enregistrée : corriger la pagination ([pagination.operations]), ou l'accepter avec sa raison ([pagination.exceptions])")
+    return failures + [f"{directory.name} : exception de pagination jamais rencontrée ({name})" for name in sorted(set(exceptions) - used)]
+
+
 def possible_hosts(url: str, labels: dict) -> list[str | None]:
     """Hôtes que peut donner une adresse : un par valeur d'un choix fermé (`{region.api}`), sinon
     celui de l'adresse dont chaque étiquette (`{shop}`, `{instance.*}`) reçoit une valeur d'exemple."""
@@ -278,6 +370,20 @@ def undeclared_hosts(directory: Path) -> list[str]:
     return failures
 
 
+# Motif d'une date complète dans une expression régulière d'une fonction propre
+DATE_PATTERN = re.compile(r'fn::validation_regex\([^"]*"[^"]*\[0-9\]\{4\}-\[0-9\]\{2\}-\[0-9\]\{2\}')
+
+
+def unchecked_dates(directory: Path) -> list[str]:
+    """Dates reçues contrôlées par leur seule forme (lot F7) : « 2026-13-01 » passe l'expression régulière, puis
+    `<datetime>` arrête l'interrogation, ou le curseur la garde. La même fonction appelle `fn::validation_iso8601`."""
+    return [f"{directory.name} : {function.split('(')[0].strip()} contrôle une date par une expression régulière seule : "
+            "ajouter fn::validation_iso8601 (date complétée par « Z » quand elle n'a pas de fuseau)"
+            for file in sorted((directory / "functions").glob("*.surql"))
+            for function in re.split(r"DEFINE FUNCTION OVERWRITE ", file.read_text(encoding="utf-8"))[1:]
+            if DATE_PATTERN.search(function) and "fn::validation_iso8601(" not in function]
+
+
 def main() -> int:
     failures: list[str] = []
     connectors = sorted(d for d in (CONNECT / "connectors").iterdir() if d.is_dir())
@@ -289,7 +395,9 @@ def main() -> int:
         failures += secret_inputs(directory)
         failures += contrary_filters(directory)
         failures += missing_max_pages(directory)
+        failures += unlisted_pages(directory)
         failures += undeclared_hosts(directory)
+        failures += unchecked_dates(directory)
     refused = sorted((CONNECT / "tests" / "fixtures" / "connectors_refused").glob("*.surql"))
     accepted = sorted((CONNECT / "tests" / "fixtures" / "connectors_accepted").glob("*.surql"))
     packages_refused = sorted(d for d in (CONNECT / "tests" / "fixtures" / "packages_refused").iterdir() if d.is_dir())

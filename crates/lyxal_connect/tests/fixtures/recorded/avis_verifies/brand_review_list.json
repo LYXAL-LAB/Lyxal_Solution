@@ -1,0 +1,101 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "jeton-exemple",
+    "limit": 10,
+    "sort": "review_date,review_rate",
+    "desc": "review_date,review_rate"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/published/brands/reviews",
+    "query": {
+      "cursor": "jeton-exemple",
+      "limit": "10",
+      "sort": "review_date,review_rate",
+      "desc": "review_date,review_rate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://verified-reviews.api.skeepers.io/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "review_id": "67d7b591-40a2-7ab4-1925-0b2db7753c90",
+        "order_reference": "1527455",
+        "shop_key": "B001",
+        "review_content": "Great merchant!",
+        "author_lastname": "Doe",
+        "review_rate": 5,
+        "incentivization": "gifted",
+        "locale": "fr",
+        "is_verified": true,
+        "order_date": "2024-06-24T15:12:31Z",
+        "review_date": "2024-06-24T15:12:31Z",
+        "is_personal_data_disclosed": true,
+        "author_firstname": "John",
+        "publish_date": "2024-06-24T15:12:31Z",
+        "website_id": "55d5588-5454s-55d5-1225-12558s5525",
+        "moderations": [
+          {
+            "comment": "Merci beaucoup pour votre commentaire.",
+            "date": "2025-05-28T15:30:00.000Z",
+            "origin": "moderator"
+          }
+        ],
+        "extras": {
+          "REVIEW_TITLE": {
+            "display_name": "REVIEW_TITLE",
+            "label": "Title of the review",
+            "type": "S",
+            "value": "Really good product"
+          }
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "review_id": "67d7b591-40a2-7ab4-1925-0b2db7753c90",
+      "order_reference": "1527455",
+      "shop_key": "B001",
+      "review_content": "Great merchant!",
+      "author_lastname": "Doe",
+      "review_rate": 5,
+      "incentivization": "gifted",
+      "locale": "fr",
+      "is_verified": true,
+      "order_date": "2024-06-24T15:12:31Z",
+      "review_date": "2024-06-24T15:12:31Z",
+      "is_personal_data_disclosed": true,
+      "author_firstname": "John",
+      "publish_date": "2024-06-24T15:12:31Z",
+      "website_id": "55d5588-5454s-55d5-1225-12558s5525",
+      "moderations": [
+        {
+          "comment": "Merci beaucoup pour votre commentaire.",
+          "date": "2025-05-28T15:30:00.000Z",
+          "origin": "moderator"
+        }
+      ],
+      "extras": {
+        "REVIEW_TITLE": {
+          "display_name": "REVIEW_TITLE",
+          "label": "Title of the review",
+          "type": "S",
+          "value": "Really good product"
+        }
+      }
+    }
+  ],
+  "next": {
+    "url": "https://verified-reviews.api.skeepers.io/page-2"
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "review_id": "exemple",
+    "message": "example",
+    "skip_notification_email_to_business_user": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/private/reviews/exemple/find-reviewer",
+    "query": {},
+    "body_json": {
+      "message": "example",
+      "skipNotificationEmailToBusinessUser": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "version": null,
+      "content": {
+        "headers": [
+          {
+            "key": null,
+            "value": [
+              null
+            ]
+          }
+        ]
+      },
+      "statusCode": null,
+      "reasonPhrase": null,
+      "headers": [
+        {
+          "key": null,
+          "value": [
+            null
+          ]
+        }
+      ],
+      "trailingHeaders": [
+        {
+          "key": null,
+          "value": [
+            null
+          ]
+        }
+      ],
+      "requestMessage": {
+        "version": null,
+        "versionPolicy": null,
+        "content": {
+          "headers": [
+            {
+              "key": null,
+              "value": [
+                null
+              ]
+            }
+          ]
+        },
+        "method": {
+          "method": null
+        },
+        "requestUri": null,
+        "headers": [
+          {
+            "key": null,
+            "value": [
+              null
+            ]
+          }
+        ],
+        "properties": {},
+        "options": {}
+      },
+      "isSuccessStatusCode": false
+    }
+  },
+  "output": {
+    "version": null,
+    "content": {
+      "headers": [
+        {
+          "key": null,
+          "value": [
+            null
+          ]
+        }
+      ]
+    },
+    "statusCode": null,
+    "reasonPhrase": null,
+    "headers": [
+      {
+        "key": null,
+        "value": [
+          null
+        ]
+      }
+    ],
+    "trailingHeaders": [
+      {
+        "key": null,
+        "value": [
+          null
+        ]
+      }
+    ],
+    "requestMessage": {
+      "version": null,
+      "versionPolicy": null,
+      "content": {
+        "headers": [
+          {
+            "key": null,
+            "value": [
+              null
+            ]
+          }
+        ]
+      },
+      "method": {
+        "method": null
+      },
+      "requestUri": null,
+      "headers": [
+        {
+          "key": null,
+          "value": [
+            null
+          ]
+        }
+      ],
+      "properties": {},
+      "options": {}
+    },
+    "isSuccessStatusCode": false
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "back_market",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.back_market.name",
+    "description": "connect.back_market.description"
+  },
+  "categories": [
+    "ecommerce"
+  ],
+  "stability": "beta",
+  "documentation": "https://api.backmarket.dev/",
+  "hosts": {
+    "exact": [
+      "preprod.backmarket.co.jp",
+      "preprod.backmarket.com",
+      "preprod.backmarket.fr",
+      "www.backmarket.co.jp",
+      "www.backmarket.com",
+      "www.backmarket.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{platform.api}",
+  "address_labels": {
+    "platform": {
+      "source": "config",
+      "default": "europe",
+      "hosts": {
+        "europe": {
+          "api": "www.backmarket.fr"
+        },
+        "north_america": {
+          "api": "www.backmarket.com"
+        },
+        "asia_pacific": {
+          "api": "www.backmarket.co.jp"
+        },
+        "europe_preprod": {
+          "api": "preprod.backmarket.fr"
+        },
+        "north_america_preprod": {
+          "api": "preprod.backmarket.com"
+        },
+        "asia_pacific_preprod": {
+          "api": "preprod.backmarket.co.jp"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "Basic {token}"
+    }
+  ],
+  "test": {
+    "operation": "category_tree_get"
+  },
+  "services": [
+    {
+      "id": "listings",
+      "labels": {
+        "fr": "Catalogue et annonces",
+        "en": "Catalog and listings"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "shipping",
+      "labels": {
+        "fr": "Livraisons et retours",
+        "en": "Deliveries and returns"
+      }
+    },
+    {
+      "id": "after_sales",
+      "labels": {
+        "fr": "Après-vente",
+        "en": "After-sales care"
+      }
+    },
+    {
+      "id": "buyback",
+      "labels": {
+        "fr": "Rachats",
+        "en": "Buyback"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "orders_polled",
+      "kind": "polling",
+      "operation": "order_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.back_market.orders_polled"
+      }
+    }
+  ]
+}

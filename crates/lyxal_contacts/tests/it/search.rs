@@ -8,10 +8,11 @@ use lyxal_contacts::{
     search::{
         CardCondition::{self, *},
         CardField, CardFilter, CardOrder, CardSearch, CardSort, ContactsSearch, SearchCounts,
-        SearchError, SearchLimit, SearchLimits, Words,
+        SearchError, SearchLimit, SearchLimits, Words, FIXED_BYTES,
     },
     ContactsStore,
 };
+use serde_json::json;
 
 /// Fiches du carnet de Jean : `uid` et lignes.
 const CARDS: [(&str, &str); 5] = [
@@ -85,7 +86,8 @@ async fn filled() -> (Bench, Person, ContactsRecordId) {
 /// `uid` des fiches trouvées, dans l'ordre, et textes ouverts pour cela.
 async fn found(bench: &Bench, asked: CardSearch) -> (Vec<String>, u64) {
     let search = search(bench);
-    let ids = search.run(asked).await.unwrap();
+    let room = &mut |_| true;
+    let ids = search.run(asked, room).await.unwrap();
     let mut uids = Vec::new();
     for id in ids {
         let mut answer = bench.client.query("SELECT VALUE uid FROM $id");
@@ -253,14 +255,14 @@ async fn only_books_the_person_reads_are_searched() {
     let search = search(&bench);
     refused(
         search
-            .run(asked("marie", &books, everything()))
+            .run(asked("marie", &books, everything()), &mut |_| true)
             .await
             .unwrap_err(),
     );
     // Le propriétaire lui-même, dans une autre organisation
     let mut elsewhere = asked("jean", &books, everything());
     elsewhere.tenant = id("auth_organization", "beta");
-    refused(search.run(elsewhere).await.unwrap_err());
+    refused(search.run(elsewhere, &mut |_| true).await.unwrap_err());
     assert_eq!(search.counts(), SearchCounts::default());
 
     let params = AccessGrantParams {
@@ -293,7 +295,8 @@ async fn a_search_too_wide_is_refused_and_counted() {
     let search = search(&bench).with_limits(limits);
     let run = |field, text: &str| {
         let filter = CardFilter::Is(words(field, text));
-        search.run(asked("jean", &books, filter))
+        let asked = asked("jean", &books, filter);
+        async { search.run(asked, &mut |_| true).await }
     };
     let limit = |found: Result<Vec<_>, SearchError>| match found {
         Err(SearchError::TooWide(limit)) => Some(limit),
@@ -346,7 +349,7 @@ async fn every_page_is_read() {
         let (asked, search) = (asked("jean", book, filter), search(&bench));
         async move {
             (
-                search.run(asked).await.unwrap().len(),
+                search.run(asked, &mut |_| true).await.unwrap().len(),
                 search.counts().opened,
             )
         }
@@ -379,4 +382,123 @@ async fn every_page_is_read() {
     }
     let expected = (batch * batches, 0);
     assert_eq!(count(CardField::Surname, "suite").await, expected);
+}
+
+/// Tout ce qui est gardé est demandé avant de l'être : un nom replié par fiche et par sorte de tri,
+/// une seule fois, et le contenu des fiches à ouvrir.
+#[tokio::test]
+async fn what_is_kept_is_asked_for_first() {
+    let (bench, _, book) = filled().await;
+    // 1 000 fiches au nom le plus long, sans les gardes, qui comptent une fiche à la fois
+    bench
+        .run(
+            "REMOVE EVENT contacts_card_guard ON TABLE contacts_card;
+             REMOVE EVENT contacts_card_changed_event ON TABLE contacts_card;
+             LET $one = (SELECT * FROM ONLY contacts_card WHERE uid = 'zoe' LIMIT 1);
+             LET $book = $one.book;
+             INSERT INTO contacts_card (<array> 100..1100).map(|$n| object::extend($one, {
+                 id: type::record('contacts_card', 'n' + <string> $n), uid: 'n' + <string> $n,
+                 name: 'n' + <string> $n + '.vcf', seq: $n, surname: string::repeat('é', 255) })) RETURN NONE;
+             UPDATE $book SET seq = 1100, card_count += 1000;",
+        )
+        .await;
+    let books = [book];
+    let by = |descending| CardSort {
+        by: CardOrder::Surname,
+        descending,
+    };
+    let run = |sort: Vec<CardSort>, filter, most: u64| {
+        let asked = CardSearch {
+            sort,
+            ..asked("jean", &books, filter)
+        };
+        let search = search(&bench);
+        async move {
+            let mut taken = 0;
+            let room = &mut |bytes| {
+                taken += bytes;
+                taken <= most
+            };
+            let found = search.run(asked, room).await;
+            (found.map(|ids| ids.len()), taken, search.counts())
+        }
+    };
+    let all = || CardFilter::All(Vec::new());
+    let (none, unsorted, _) = run(Vec::new(), all(), u64::MAX).await;
+    let (one, sorted, _) = run(vec![by(false)], all(), u64::MAX).await;
+    assert_eq!((none.unwrap(), one.unwrap()), (1_005, 1_005));
+    // Repliés, ces noms font 255 octets
+    assert!(
+        (255_000..300_000).contains(&(sorted - unsorted)),
+        "{sorted}"
+    );
+    let repeated = [by(false), by(true)].repeat(8);
+    let (found, taken, _) = run(repeated, all(), u64::MAX).await;
+    assert_eq!((found.unwrap(), taken), (1_005, sorted));
+    let (found, taken, counts) = run(vec![by(false)], all(), sorted - 1).await;
+    assert!(matches!(found, Err(SearchError::NoRoom)), "{taken}");
+    assert_eq!((counts.done, counts.refused_memory), (0, 1));
+    // Au texte de trancher : chaque fiche est gardée entière, son nom de 510 octets compris
+    let note = CardFilter::Is(words(CardField::Note, "absent"));
+    let (found, _, counts) = run(Vec::new(), note, FIXED_BYTES + 700_000).await;
+    assert!(matches!(found, Err(SearchError::NoRoom)));
+    assert_eq!(counts.opened, 0);
+}
+
+/// Au plus de fiches parcourues, un carnet ordinaire se trie par nom et prénom dans une requête JMAP.
+#[tokio::test]
+#[ignore = "mesure"]
+async fn the_widest_ordinary_search_fits_a_request() {
+    let (bench, jean, book) = filled().await;
+    bench
+        .run(
+            "REMOVE EVENT contacts_card_guard ON TABLE contacts_card;
+             REMOVE EVENT contacts_card_changed_event ON TABLE contacts_card;",
+        )
+        .await;
+    for first in (100..50_095).step_by(499) {
+        let last = (first + 499).min(50_095);
+        bench
+            .run(&format!(
+                "LET $one = (SELECT * FROM ONLY contacts_card WHERE uid = 'zoe' LIMIT 1);
+                 LET $book = $one.book;
+                 INSERT INTO contacts_card (<array> {first}..{last}).map(|$n| object::extend($one, {{
+                     id: type::record('contacts_card', rand::id(20)),
+                     uid: <string> rand::uuid::v4(), name: 'n' + <string> $n + '.vcf', seq: $n,
+                     given: 'Prénom' + <string> $n, surname: 'Nom de famille ' + <string> ($n % 997) }})) RETURN NONE;
+                 UPDATE $book SET seq = {last}, card_count += {count};",
+                count = last - first
+            ))
+            .await;
+    }
+    let mut taken = 0;
+    let by = |by| CardSort {
+        by,
+        descending: false,
+    };
+    let widest = CardSearch {
+        sort: vec![by(CardOrder::Surname), by(CardOrder::Given)],
+        ..asked("jean", &[book], CardFilter::All(Vec::new()))
+    };
+    let room = &mut |bytes| {
+        taken += bytes;
+        true
+    };
+    let found = search(&bench).run(widest, room).await.unwrap();
+    println!("{} fiches triées : {taken} octets réservés", found.len());
+    let jmap = crate::jmap::Jmap::new(&bench);
+    let sort = json!([{ "property": "name/surname" }, { "property": "name/given" }]);
+    let asked = json!({ "accountId": "jean", "sort": sort, "calculateTotal": true });
+    let answer = jmap.call(&jean, "ContactCard/query", asked).await;
+    assert_eq!(answer["total"], 50_000, "{answer}");
+}
+
+#[tokio::test]
+async fn a_card_without_weight_is_an_error() {
+    let bench = bench().await;
+    for most in [1, 1_000_000] {
+        let page = format!("fn::contacts_cards_page([], [{{ uid: 'a', clear_bytes: 9 }}, {{ uid: 'b' }}], NONE, {most})");
+        let answer = bench.client.query(page).await.unwrap();
+        assert!(answer.check().is_err(), "{most}");
+    }
 }

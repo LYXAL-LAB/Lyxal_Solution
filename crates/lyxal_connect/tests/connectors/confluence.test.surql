@@ -169,3 +169,16 @@
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };
+
+-- test: page_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_confluence_v0_page_changes_response({
+        response: { status: 200, headers: {}, body: { results: [{ id: "2", title: "Compte rendu de chantier", spaceId: "65", status: "current", createdAt: "2026-01-10T08:00:00.000Z", version: { number: 3, createdAt: $date } }, { id: "1", title: "Compte rendu de chantier", spaceId: "65", status: "current", createdAt: "2026-01-10T08:00:00.000Z", version: { number: 1, createdAt: $date } }, { id: "3", title: "Compte rendu de chantier", spaceId: "65", status: "current", createdAt: "2026-01-10T08:00:00.000Z", version: { number: 2, createdAt: $date } }], _links: { next: "/wiki/api/v2/pages?limit=100&cursor=suite" } } },
+        input: { cursor: "2026-01-15T10:00:00.000Z", space_id: "65" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-15T11:00:00.000Z")).ok
+        AND ($read("2026-13-15T11:00:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-15T11:00:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-15T11:00:00.000Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

@@ -331,6 +331,19 @@ class Pages(unittest.TestCase):
         self.assertEqual(generate.expected_next(page, {"items": [1]}, {}, None, {"page_index": 7}, {"page": "page_index"}),
                          {"page": 8})
 
+    def test_expected_next_in_the_body_or_tied(self):
+        # Page suivante posée dans le corps (field) et curseur à deux paramètres (tie), lot F8
+        page = {"style": "page_number", "field": "pageNumber", "items": "/items", "size": 2, "total": "/total"}
+        body = {"items": [1, 2], "total": 9}
+        self.assertEqual(generate.expected_next(page, body, {}, None, {}), {"pageNumber": 2})
+        self.assertEqual(generate.expected_next(page, body, {}, None, {"page": 4}, {"pageNumber": "page"}), {"pageNumber": 5})
+        rank = {"style": "body_cursor", "field": "offset", "next": "/nextOffset", "has_more": "/more", "increasing": True}
+        self.assertEqual(generate.expected_next(rank, {"nextOffset": 20, "more": True}, {}, None, {}), {"offset": 20})
+        self.assertIsNone(generate.expected_next(rank, {"nextOffset": 20, "more": True}, {}, None, {"from": 20}, {"offset": "from"}))
+        tied = {"style": "cursor_param", "param": "start", "next": "/rows/-1/date", "tie": {"param": "start_id", "next": "/rows/-1/id"}}
+        self.assertEqual(generate.expected_next(tied, {"rows": [{"date": 5, "id": "a"}]}, {}, None, {}), {"start": "5", "start_id": "a"})
+        self.assertIsNone(generate.expected_next(tied, {"rows": []}, {}, None, {}))
+
     def test_expected_next_by_total(self):
         # Pages comptées : suite tant que les pages lues restent sous le total
         page = {"style": "page_number", "param": "page", "size": "input.page_size", "total": "/meta/total"}
@@ -640,6 +653,8 @@ class SeveralFiles(unittest.TestCase):
             generator.case_base()
         generator.host_defaults = {"region": "eu"}
         self.assertEqual(generator.case_base(), "https://api.eu.essai.lyxal.test/v1")
+        # Adresse propre à une opération, au même choix d'hôtes (API Track de Customer.io, lot P12)
+        self.assertEqual(generator.case_host({"base": "https://{region.api}/autre"}), "api.eu.essai.lyxal.test")
 
     def test_a_closed_choice_may_follow_an_account_label(self):
         generator = generate.Generator.__new__(generate.Generator)
@@ -3675,6 +3690,17 @@ required = true
         _, operations, _ = self.generated(spec)
         each = operations["widget_create"]["input"]["fields"]["clients"]["pipeline"][-1]["options"]["pipeline"]
         self.assertEqual([s["rule"] for s in each], ["is_object", "max_serialized_length"])
+
+    def test_merge_patch_body_declares_its_content_type(self):
+        """Corps offert en merge-patch seulement (lot P12, systeme.io) : type de contenu déclaré ; sinon JSON simple."""
+        schema = {"schema": {"type": "object", "properties": {"nom": {"type": "string"}}}}
+        _, operations, cases = self.generated(self.with_body({"application/merge-patch+json": schema}))
+        declared = operations["widget_create"]["http"]
+        self.assertEqual(declared["headers"], {"content-type": "application/merge-patch+json"})
+        self.assertEqual(declared["body"], {"json": {"nom": "input.nom"}})
+        self.assertEqual(cases["widget_create.json"]["request"]["headers"]["content-type"], "application/merge-patch+json")
+        _, operations, _ = self.generated(self.with_body({"application/json": schema, "application/merge-patch+json": schema}))
+        self.assertNotIn("headers", operations["widget_create"]["http"])
 
     def test_lot_f6_outputs(self):
         """Listes vides, champs gardés, en-têtes rendus, refus partiels et portées en alternatives."""

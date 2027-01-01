@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "collection_id": 1,
+    "data": [
+      {
+        "sku": "A-100",
+        "price": 19
+      },
+      {
+        "sku": "A-101",
+        "price": 24
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/collections/1/writes",
+    "query": {},
+    "body_json": {
+      "data": [
+        {
+          "sku": "A-100",
+          "price": 19
+        },
+        {
+          "sku": "A-101",
+          "price": 24
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "write": {
+        "id": "01JD8X4Q6R2W7N3K5M9P1T0VZC",
+        "state": "queued"
+      }
+    }
+  },
+  "output": {
+    "write": {
+      "id": "01JD8X4Q6R2W7N3K5M9P1T0VZC",
+      "state": "queued"
+    }
+  }
+}

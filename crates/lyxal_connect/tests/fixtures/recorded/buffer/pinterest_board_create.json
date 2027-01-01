@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "channelId": "exemple",
+      "name": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation CreatePinterestBoard($input: CreatePinterestBoardInput!) {\n  createPinterestBoard(input: $input) {\n    __typename\n    ... on CreatePinterestBoardSuccess { board { id avatar description isShared name serviceId url } }\n  }\n}",
+      "variables": {
+        "input": {
+          "channelId": "exemple",
+          "name": "exemple"
+        }
+      },
+      "operationName": "CreatePinterestBoard"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "createPinterestBoard": {
+          "__typename": "CreatePinterestBoardSuccess",
+          "board": {
+            "id": "exemple",
+            "avatar": "exemple",
+            "description": "exemple",
+            "isShared": false,
+            "name": "exemple",
+            "serviceId": "exemple",
+            "url": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "board": {
+      "id": "exemple",
+      "avatar": "exemple",
+      "description": "exemple",
+      "isShared": false,
+      "name": "exemple",
+      "serviceId": "exemple",
+      "url": "exemple"
+    }
+  }
+}

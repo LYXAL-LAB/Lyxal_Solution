@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "search_by_name": "MyChannel",
+    "search_by_type": "SMS",
+    "search_by_flow": "MyChannel",
+    "sort_by_name": "DESC",
+    "sort_by_daily_consumption": "DESC",
+    "sort_by_daily_consumption_limit": "DESC",
+    "sort_by_creation_date": "DESC",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/commons/v1/channels",
+    "query": {
+      "pageSize": "1",
+      "searchBy[name]": "MyChannel",
+      "searchBy[type]": "SMS",
+      "searchBy[flow]": "MyChannel",
+      "sortBy[name]": "DESC",
+      "sortBy[dailyConsumption]": "DESC",
+      "sortBy[dailyConsumptionLimit]": "DESC",
+      "sortBy[creationDate]": "DESC"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errorCode": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

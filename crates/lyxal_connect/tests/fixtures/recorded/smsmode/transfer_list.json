@@ -1,0 +1,124 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "search_by_organisation_source_name": "parent-organisation",
+    "search_by_organisation_destination_name": "OrganisationDest",
+    "search_by_reference": "MyReference",
+    "sort_by_creation_date": "DESC",
+    "sort_by_amount": "DESC",
+    "sort_by_reference": "DESC",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/commons/v1/transfers",
+    "query": {
+      "pageSize": "1",
+      "searchBy[organisationSource.name]": "parent-organisation",
+      "searchBy[organisationDestination.name]": "OrganisationDest",
+      "searchBy[reference]": "MyReference",
+      "sortBy[creationDate]": "DESC",
+      "sortBy[amount]": "DESC",
+      "sortBy[reference]": "DESC"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "pageSize": 10,
+      "count": 2,
+      "totalCount": 1000,
+      "links": {
+        "first": "https://rest.smsmode.com/commons/v1/transfers?page=1",
+        "last": "https://rest.smsmode.com/commons/v1/transfers?page=1",
+        "previous": null,
+        "next": null
+      },
+      "items": [
+        {
+          "transferId": "28ba3dd9-1f14-4a8b-a227-3110db12b041",
+          "type": "DEBIT",
+          "organisationSource": {
+            "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+            "name": "parent-organisation"
+          },
+          "organisationDestination": {
+            "organisationId": "dde9c6c5-7cdc-4a95-9dc5-0b5e212aabad",
+            "name": "child-organisation"
+          },
+          "amount": 100.0,
+          "currency": "EUR",
+          "reference": "MyReference",
+          "description": "MyDescription",
+          "creationDate": "2021-10-14T12:00:00",
+          "href": "https://rest.smsmode.com/commons/v1/transfers/28ba3dd9-1f14-4a8b-a227-3110db12b041"
+        },
+        {
+          "transferId": "ea142cf1-273b-4ef8-8726-791428960dee",
+          "type": "CREDIT",
+          "organisationSource": {
+            "organisationId": "dde9c6c5-7cdc-4a95-9dc5-0b5e212aabad",
+            "name": "child-organisation"
+          },
+          "organisationDestination": {
+            "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+            "name": "parent-organisation"
+          },
+          "amount": 50.0,
+          "currency": "EUR",
+          "creationDate": "2021-10-14T12:00:00",
+          "href": "https://rest.smsmode.com/commons/v1/transfers/ea142cf1-273b-4ef8-8726-791428960dee"
+        }
+      ]
+    }
+  },
+  "output": {
+    "transfers": [
+      {
+        "transferId": "28ba3dd9-1f14-4a8b-a227-3110db12b041",
+        "type": "DEBIT",
+        "organisationSource": {
+          "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+          "name": "parent-organisation"
+        },
+        "organisationDestination": {
+          "organisationId": "dde9c6c5-7cdc-4a95-9dc5-0b5e212aabad",
+          "name": "child-organisation"
+        },
+        "amount": 100.0,
+        "currency": "EUR",
+        "reference": "MyReference",
+        "description": "MyDescription",
+        "creationDate": "2021-10-14T12:00:00",
+        "href": "https://rest.smsmode.com/commons/v1/transfers/28ba3dd9-1f14-4a8b-a227-3110db12b041"
+      },
+      {
+        "transferId": "ea142cf1-273b-4ef8-8726-791428960dee",
+        "type": "CREDIT",
+        "organisationSource": {
+          "organisationId": "dde9c6c5-7cdc-4a95-9dc5-0b5e212aabad",
+          "name": "child-organisation"
+        },
+        "organisationDestination": {
+          "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+          "name": "parent-organisation"
+        },
+        "amount": 50.0,
+        "currency": "EUR",
+        "creationDate": "2021-10-14T12:00:00",
+        "href": "https://rest.smsmode.com/commons/v1/transfers/ea142cf1-273b-4ef8-8726-791428960dee"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

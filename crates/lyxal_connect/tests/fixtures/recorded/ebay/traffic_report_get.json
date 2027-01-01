@@ -1,0 +1,171 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/sell/analytics/v1/traffic_report",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "dimensionMetadata": [
+        {
+          "metadataHeader": {
+            "key": "exemple",
+            "metadataKeys": []
+          },
+          "metadataRecords": [
+            {}
+          ]
+        }
+      ],
+      "endDate": "exemple",
+      "header": {
+        "dimensionKeys": [
+          {
+            "dataType": "exemple",
+            "key": "exemple",
+            "localizedName": "exemple"
+          }
+        ],
+        "metrics": [
+          {
+            "dataType": "exemple",
+            "key": "exemple",
+            "localizedName": "exemple"
+          }
+        ]
+      },
+      "lastUpdatedDate": "exemple",
+      "records": [
+        {
+          "dimensionValues": [
+            {}
+          ],
+          "metricValues": [
+            {}
+          ]
+        }
+      ],
+      "startDate": "exemple",
+      "warnings": [
+        {
+          "category": "exemple",
+          "domain": "exemple",
+          "errorId": 1,
+          "inputRefIds": [
+            "exemple"
+          ],
+          "longMessage": "exemple",
+          "message": "exemple",
+          "outputRefIds": [
+            "exemple"
+          ],
+          "parameters": [
+            {}
+          ],
+          "subdomain": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "dimensionMetadata": [
+      {
+        "metadataHeader": {
+          "key": "exemple",
+          "metadataKeys": []
+        },
+        "metadataRecords": [
+          {}
+        ]
+      }
+    ],
+    "endDate": "exemple",
+    "header": {
+      "dimensionKeys": [
+        {
+          "dataType": "exemple",
+          "key": "exemple",
+          "localizedName": "exemple"
+        }
+      ],
+      "metrics": [
+        {
+          "dataType": "exemple",
+          "key": "exemple",
+          "localizedName": "exemple"
+        }
+      ]
+    },
+    "lastUpdatedDate": "exemple",
+    "records": [
+      {
+        "dimensionValues": [
+          {}
+        ],
+        "metricValues": [
+          {}
+        ]
+      }
+    ],
+    "startDate": "exemple",
+    "warnings": [
+      {
+        "category": "exemple",
+        "domain": "exemple",
+        "errorId": 1,
+        "inputRefIds": [
+          "exemple"
+        ],
+        "longMessage": "exemple",
+        "message": "exemple",
+        "outputRefIds": [
+          "exemple"
+        ],
+        "parameters": [
+          {}
+        ],
+        "subdomain": "exemple"
+      }
+    ]
+  }
+}

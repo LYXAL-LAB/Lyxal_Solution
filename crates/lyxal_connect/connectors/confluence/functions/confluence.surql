@@ -90,7 +90,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_confluence_v0_page_changes_response($p:
     LET $read = fn::connect_op_confluence_v0_page($p, "pages");
     IF !$read.ok { RETURN $read; };
     LET $pages = $read.data.output.pages;
-    IF !array::all($pages, |$x| fn::validation_required_string($x.id, 1, 64).valid AND fn::validation_iso8601($x.version.createdAt, true).valid) {
+    IF !array::all($pages, |$x| fn::validation_required_string($x.id, 1, 64).valid AND fn::validation_iso8601($x.version.createdAt, true).valid AND string::trim($x.version.createdAt) = $x.version.createdAt) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $since = <datetime> ($p.input.cursor ?? "2000-01-01T00:00:00Z");
@@ -98,7 +98,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_confluence_v0_page_changes_response($p:
     LET $items = array::map($fresh, |$x| {
         key: $x.id + "|" + $x.version.createdAt,
         at: $x.version.createdAt,
-        type: IF $x.version.number = 1 OR (fn::validation_iso8601($x.createdAt, true).valid AND <datetime> $x.createdAt > $since) { "page.created" } ELSE { "page.updated" },
+        type: IF $x.version.number = 1 OR (fn::validation_iso8601($x.createdAt, true).valid AND string::trim($x.createdAt) = $x.createdAt AND <datetime> $x.createdAt > $since) { "page.created" } ELSE { "page.updated" },
         data: { id: $x.id, title: $x.title, space_id: $x.spaceId, version: $x.version.number, created_at: $x.createdAt, modified_at: $x.version.createdAt }
     });
     LET $top = time::format(array::max(array::concat([<datetime> ($p.page.top ?? $since)], array::map($pages, |$x| <datetime> $x.version.createdAt))), "%Y-%m-%dT%H:%M:%S%.3fZ");

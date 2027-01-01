@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "engagementType": "comment",
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query EngagementScoreForChannels($input: EngagementScoreForChannelsInput!) {\n  engagementScoreForChannels(input: $input) {\n    channelsScores { channelId }\n  }\n}",
+      "variables": {
+        "input": {
+          "engagementType": "comment",
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "EngagementScoreForChannels"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "engagementScoreForChannels": {
+          "channelsScores": [
+            {
+              "channelId": "exemple"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "engagement_score_for_channels": {
+      "channelsScores": [
+        {
+          "channelId": "exemple"
+        }
+      ]
+    }
+  }
+}

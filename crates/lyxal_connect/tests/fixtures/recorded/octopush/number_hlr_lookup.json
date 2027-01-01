@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "login": "login-essai",
+      "api_key": "api-key-essai"
+    }
+  },
+  "input": {
+    "phone_numbers": [
+      "+33612345678"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/public/contact/hlr-request",
+    "query": {},
+    "body_json": {
+      "phone_numbers": [
+        "+33612345678"
+      ]
+    },
+    "headers": {
+      "api-login": "login-essai",
+      "api-key": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "request_id": "exemple",
+        "cost": 2,
+        "number_of_numbers": 1,
+        "results": {}
+      }
+    ]
+  },
+  "output": [
+    {
+      "request_id": "exemple",
+      "cost": 2,
+      "number_of_numbers": 1,
+      "results": {}
+    }
+  ]
+}

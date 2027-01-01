@@ -1,0 +1,61 @@
+{
+  "operations": [
+    {
+      "id": "subscription_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Résilier un abonnement",
+        "en": "Unsubscribe"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cancel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Now",
+                    "WhenBillingPeriodEnds"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payment",
+          "subscriptions",
+          "input.id",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "cancel": "input.cancel"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

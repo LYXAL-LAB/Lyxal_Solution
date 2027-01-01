@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "transactional_message_id": "order_confirmation",
+    "identifiers": {
+      "id": "user_123"
+    },
+    "message_data": {
+      "order_id": "ORD-5678",
+      "tracking_url": "https://track.example.com/5678"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/send/in_app",
+    "query": {},
+    "body_json": {
+      "transactional_message_id": "order_confirmation",
+      "identifiers": {
+        "id": "user_123"
+      },
+      "message_data": {
+        "order_id": "ORD-5678",
+        "tracking_url": "https://track.example.com/5678"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "delivery_id": "exemple",
+      "queued_at": 1,
+      "send_at": 1
+    }
+  },
+  "output": {
+    "delivery_id": "exemple",
+    "queued_at": 1,
+    "send_at": 1
+  }
+}

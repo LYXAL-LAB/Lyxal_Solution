@@ -1,0 +1,1690 @@
+{
+  "operations": [
+    {
+      "id": "broadcast_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les diffusions déclenchées par API",
+        "en": "List API-triggered automations"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts"
+        ]
+      },
+      "output": {
+        "pointer": "/broadcasts",
+        "key": "broadcasts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une diffusion",
+        "en": "Get an API-triggered automation"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_action_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les actions d'une diffusion",
+        "en": "List API-triggered automation actions"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "actions"
+        ]
+      },
+      "output": {
+        "pointer": "/actions",
+        "key": "actions",
+        "redact": [
+          "/actions/*/headers",
+          "/actions/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_action_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une action d'une diffusion",
+        "en": "Get an API-triggered automation action"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "actions",
+          "input.action_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/action/headers",
+          "/action/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_action_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une action d'une diffusion",
+        "en": "Update an API-triggered automation action"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "sending_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "automatic",
+                    "draft",
+                    "off"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reply_to_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preheader_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_amp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_json": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "sender_identity_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "send_to_unsubscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tracked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "get",
+                    "post",
+                    "put",
+                    "delete",
+                    "patch"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "actions",
+          "input.action_id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "sending_state": "input.sending_state",
+            "from_id": "input.from_id",
+            "reply_to_id": "input.reply_to_id",
+            "recipient": "input.recipient",
+            "subject": "input.subject",
+            "preheader_text": "input.preheader_text",
+            "body_amp": "input.body_amp",
+            "image_url": "input.image_url",
+            "body_json": "input.body_json",
+            "sender_identity_id": "input.sender_identity_id",
+            "send_to_unsubscribed": "input.send_to_unsubscribed",
+            "tracked": "input.tracked",
+            "method": "input.method"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_action_language_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la traduction d'une action d'une diffusion",
+        "en": "Get a translation of an API-triggered automation message"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "actions",
+          "input.action_id",
+          "language",
+          "input.language"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/action/headers",
+          "/action/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_action_language_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la traduction d'une action d'une diffusion",
+        "en": "Update a translation of an API-triggered automation message"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "sending_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "automatic",
+                    "draft",
+                    "off"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "from_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "reply_to_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preheader_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_amp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_json": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "sender_identity_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "send_to_unsubscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tracked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "get",
+                    "post",
+                    "put",
+                    "delete",
+                    "patch"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "actions",
+          "input.action_id",
+          "language",
+          "input.language"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "sending_state": "input.sending_state",
+            "from_id": "input.from_id",
+            "reply_to_id": "input.reply_to_id",
+            "recipient": "input.recipient",
+            "subject": "input.subject",
+            "preheader_text": "input.preheader_text",
+            "body_amp": "input.body_amp",
+            "image_url": "input.image_url",
+            "body_json": "input.body_json",
+            "sender_identity_id": "input.sender_identity_id",
+            "send_to_unsubscribed": "input.send_to_unsubscribed",
+            "tracked": "input.tracked",
+            "method": "input.method"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_action_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'une action d'une diffusion",
+        "en": "Get API-triggered automation action metrics"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "whatsapp",
+                    "slack",
+                    "push",
+                    "web_push",
+                    "in_app",
+                    "live_notification"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "actions",
+          "input.action_id",
+          "metrics"
+        ],
+        "query": {
+          "period": "input.period",
+          "steps": "input.steps",
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_action_link_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics des liens d'une action d'une diffusion",
+        "en": "Get API-triggered automation action link metrics"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "action_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "whatsapp",
+                    "slack",
+                    "push",
+                    "web_push",
+                    "in_app",
+                    "live_notification"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "actions",
+          "input.action_id",
+          "metrics",
+          "links"
+        ],
+        "query": {
+          "period": "input.period",
+          "steps": "input.steps",
+          "type": "input.type"
+        }
+      },
+      "output": {
+        "pointer": "/links",
+        "key": "links"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'une diffusion",
+        "en": "Get messages for an API-triggered automation"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "metric": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attempted",
+                    "sent",
+                    "delivered",
+                    "opened",
+                    "clicked",
+                    "converted",
+                    "bounced",
+                    "spammed",
+                    "unsubscribed",
+                    "dropped",
+                    "failed",
+                    "undeliverable"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "failed",
+                    "sent",
+                    "drafted",
+                    "attempted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "whatsapp",
+                    "slack",
+                    "push",
+                    "web_push",
+                    "in_app",
+                    "live_notification"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_ts": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "get_tracked_responses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "messages"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit",
+          "metric": "input.metric",
+          "state": "input.state",
+          "type": "input.type",
+          "start_ts": "input.start_ts",
+          "end_ts": "input.end_ts",
+          "get_tracked_responses": "input.get_tracked_responses"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/messages"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/messages",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'une diffusion",
+        "en": "Get API-triggered automation metrics"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "webhook",
+                    "twilio",
+                    "whatsapp",
+                    "slack",
+                    "push",
+                    "web_push",
+                    "in_app",
+                    "live_notification"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "metrics"
+        ],
+        "query": {
+          "period": "input.period",
+          "steps": "input.steps",
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_link_metric_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics des liens d'une diffusion",
+        "en": "Get API-triggered automation link metrics"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "hours",
+                    "days",
+                    "weeks",
+                    "months"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "steps": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unique": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "metrics",
+          "links"
+        ],
+        "query": {
+          "period": "input.period",
+          "steps": "input.steps",
+          "unique": "input.unique"
+        }
+      },
+      "output": {
+        "pointer": "/links",
+        "key": "links"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_trigger_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les déclenchements d'une diffusion",
+        "en": "Get API-triggered automation triggers"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "broadcasts",
+          "input.broadcast_id",
+          "triggers"
+        ]
+      },
+      "output": {
+        "pointer": "/triggers",
+        "key": "triggers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_trigger",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclencher une diffusion",
+        "en": "Send an API-triggered automation"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "scheduled_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "expires_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2592000
+                }
+              }
+            ]
+          },
+          "rate_limit": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "rate": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 1,
+                              "max_value": 10000000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "period": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "minute",
+                                "hour",
+                                "day"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "spread": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "email_ignore_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "email_add_duplicates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "phone_ignore_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "phone_add_duplicates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "id_ignore_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "per_user_data": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "data": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "phone": {
+                              "pipeline": [
+                                {
+                                  "rule": "phone"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.broadcast_id",
+          "triggers"
+        ],
+        "body": {
+          "json": {
+            "data": "input.data",
+            "scheduled_at": "input.scheduled_at",
+            "expires_after": "input.expires_after",
+            "rate_limit": "input.rate_limit",
+            "recipients": "input.recipients",
+            "filter": "input.filter",
+            "emails": "input.emails",
+            "email_ignore_missing": "input.email_ignore_missing",
+            "email_add_duplicates": "input.email_add_duplicates",
+            "phones": "input.phones",
+            "phone_ignore_missing": "input.phone_ignore_missing",
+            "phone_add_duplicates": "input.phone_add_duplicates",
+            "ids": "input.ids",
+            "id_ignore_missing": "input.id_ignore_missing",
+            "per_user_data": "input.per_user_data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_trigger_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un déclenchement d'une diffusion",
+        "en": "Get the status of an API-triggered automation"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "trigger_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.broadcast_id",
+          "triggers",
+          "input.trigger_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_trigger_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un déclenchement programmé",
+        "en": "Cancel a scheduled API-triggered automation"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "trigger_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.broadcast_id",
+          "triggers",
+          "input.trigger_id",
+          "cancel"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "broadcast_trigger_error_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les erreurs d'un déclenchement",
+        "en": "Get API-triggered automation error descriptions"
+      },
+      "input": {
+        "fields": {
+          "broadcast_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "trigger_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "campaigns",
+          "input.broadcast_id",
+          "triggers",
+          "input.trigger_id",
+          "errors"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/errors"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/errors",
+        "key": "errors"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

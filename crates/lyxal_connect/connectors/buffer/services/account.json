@@ -1,0 +1,931 @@
+{
+  "operations": [
+    {
+      "id": "pinterest_board_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un tableau Pinterest",
+        "en": "Creates a board on the channel's Pinterest account and stores it, so pins can be scheduled to it"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "channelId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation CreatePinterestBoard($input: CreatePinterestBoardInput!) {\n  createPinterestBoard(input: $input) {\n    __typename\n    ... on CreatePinterestBoardSuccess { board { id avatar description isShared name serviceId url } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CreatePinterestBoard"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/createPinterestBoard/board",
+        "key": "board"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/createPinterestBoard",
+          "success": [
+            "CreatePinterestBoardSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette",
+        "en": "Create a tag for an organization"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "tag": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "color": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation CreateTag($input: CreateTagInput!) {\n  createTag(input: $input) {\n    __typename\n    ... on TagActionSuccess { tag { id color colorName isLocked name } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CreateTag"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/createTag/tag",
+        "key": "tag"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/createTag",
+          "success": [
+            "TagActionSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tag_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étiquette",
+        "en": "Delete a tag"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation DeleteTag($input: DeleteTagInput!) {\n  deleteTag(input: $input) {\n    __typename\n    ... on DeleteTagActionSuccess { id }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DeleteTag"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteTag/id",
+        "key": "id"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/deleteTag",
+          "success": [
+            "DeleteTagActionSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pinterest_board_refresh",
+      "effect": "write",
+      "labels": {
+        "fr": "Relire les tableaux Pinterest d'un canal",
+        "en": "Fetches the channel's boards from Pinterest and updates the stored boards: new boards are added, changed ones updated, and removed ones deleted after their scheduled pins are marked as failed"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "channelId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation RefreshPinterestBoards($input: RefreshPinterestBoardsInput!) {\n  refreshPinterestBoards(input: $input) {\n    __typename\n    ... on RefreshPinterestBoardsSuccess { boards { id avatar description isShared name serviceId url } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "RefreshPinterestBoards"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/refreshPinterestBoards/boards",
+        "key": "boards"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/refreshPinterestBoards",
+          "success": [
+            "RefreshPinterestBoardsSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tag_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étiquette",
+        "en": "Update a tag's name and color"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "tag": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "color": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateTag($input: UpdateTagInput!) {\n  updateTag(input: $input) {\n    __typename\n    ... on TagActionSuccess { tag { id color colorName isLocked name } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateTag"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateTag/tag",
+        "key": "tag"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/updateTag",
+          "success": [
+            "TagActionSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "account_get",
+      "effect": "read",
+      "scopes": [
+        "account:read"
+      ],
+      "labels": {
+        "fr": "Lire le compte et ses organisations",
+        "en": "Retrieves the authenticated user's account information"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query Account {\n  account {\n    id\n    email\n    avatar\n    createdAt\n    organizations { id channelCount entitlements name ownerEmail shouldEnforce2FASetup }\n    timezone\n    name\n  }\n}",
+            "operation_name": "Account"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/account",
+        "key": "account"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "channel_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un canal",
+        "en": "Fetches a single channel using the provided ID"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query Channel($input: ChannelInput!) {\n  channel(input: $input) {\n    id\n    allowedActions\n    avatar\n    descriptor\n    displayName\n    externalLink\n    hasActiveMemberDevice\n    isDisconnected\n    isLocked\n    isNew\n    isQueuePaused\n    linkShortening { isEnabled }\n    name\n    organizationId\n    postingGoal { goal periodEnd periodStart scheduledCount sentCount status }\n    postingSchedule { day paused times }\n    products\n    scopes\n    service\n    serviceId\n    showTrendingTopicSuggestions\n    timezone\n    type\n    weeklyPostingLimit { limit scheduled sent }\n    createdAt\n    updatedAt\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "Channel"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/channel",
+        "key": "channel"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "channel_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les canaux d'une organisation",
+        "en": "Fetch all channels for the organization taking into account the current's user permissions"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "isLocked": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "product": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "analyze",
+                                            "buffer",
+                                            "comments",
+                                            "engage",
+                                            "publish",
+                                            "startPage"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query Channels($input: ChannelsInput!) {\n  channels(input: $input) {\n    id\n    allowedActions\n    avatar\n    descriptor\n    displayName\n    externalLink\n    hasActiveMemberDevice\n    isDisconnected\n    isLocked\n    isNew\n    isQueuePaused\n    linkShortening { isEnabled }\n    name\n    organizationId\n    postingGoal { goal periodEnd periodStart scheduledCount sentCount status }\n    postingSchedule { day paused times }\n    products\n    scopes\n    service\n    serviceId\n    showTrendingTopicSuggestions\n    timezone\n    type\n    weeklyPostingLimit { limit scheduled sent }\n    createdAt\n    updatedAt\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "Channels"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/channels",
+        "key": "channels"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "daily_posting_limit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites de publication du jour",
+        "en": "Returns posting limit status for the given channels at the intended posting time"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "channelIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query DailyPostingLimits($input: DailyPostingLimitsInput!) {\n  dailyPostingLimits(input: $input) {\n    channelId\n    isAtLimit\n    limit\n    scheduled\n    sent\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DailyPostingLimits"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/dailyPostingLimits",
+        "key": "daily_posting_limits"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "tag_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette",
+        "en": "Fetch a single tag by id"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query Tag($input: TagByIdInput!) {\n  tag(input: $input) {\n    id\n    color\n    colorName\n    isLocked\n    name\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "Tag"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/tag",
+        "key": "tag"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes",
+        "en": "Fetch a page of the organization's tags, sorted by name in ascending order"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "isLocked": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query TagsV2($after: String, $first: Int, $input: TagsInput!) {\n  tagsV2(after: $after, first: $first, input: $input) {\n    edges { cursor node { id color colorName isLocked name } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "input": "input.input"
+            },
+            "operation_name": "TagsV2"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/tagsV2/pageInfo/endCursor",
+        "has_more": "/data/tagsV2/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/tagsV2/edges",
+        "key": "tags_v2"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "scopes": [
+        "account:read"
+      ],
+      "labels": {
+        "fr": "Lire le compte Buffer connecté (qui suis-je)",
+        "en": "Read the connected Buffer account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

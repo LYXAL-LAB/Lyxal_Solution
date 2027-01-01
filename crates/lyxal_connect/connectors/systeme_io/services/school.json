@@ -1,0 +1,1560 @@
+{
+  "operations": [
+    {
+      "id": "course_module_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modules d'une formation",
+        "en": "List modules"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "school",
+          "course-modules"
+        ],
+        "query": {
+          "query": "input.query",
+          "courseId": "input.course_id",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "course_modules"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_module_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un module d'une formation",
+        "en": "Get the module"
+      },
+      "input": {
+        "fields": {
+          "module_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "school",
+          "course-modules",
+          "input.module_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_module_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un module d'une formation",
+        "en": "Update the module"
+      },
+      "input": {
+        "fields": {
+          "module_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "school",
+          "course-modules",
+          "input.module_id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_module_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un module d'une formation",
+        "en": "Delete the module"
+      },
+      "input": {
+        "fields": {
+          "module_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "school",
+          "course-modules",
+          "input.module_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_theme_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les thèmes de formation",
+        "en": "List course themes"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "school",
+          "course-themes"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "course_themes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formations",
+        "en": "List courses"
+      },
+      "input": {
+        "fields": {
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "school",
+          "courses"
+        ],
+        "query": {
+          "active": "input.active",
+          "query": "input.query",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "courses"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une formation",
+        "en": "Create a course"
+      },
+      "input": {
+        "fields": {
+          "domain_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([-a-z0-9_]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "theme_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "school",
+          "courses",
+          "classic"
+        ],
+        "body": {
+          "json": {
+            "domainId": "input.domain_id",
+            "name": "input.name",
+            "path": "input.path",
+            "themeId": "input.theme_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "enrollment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Inscrire un contact à une formation",
+        "en": "Create a enrollment"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "access_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "partial_access",
+                    "full_access",
+                    "dripping_content",
+                    "partial_dripping_access"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "modules": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "school",
+          "courses",
+          "input.course_id",
+          "enrollments"
+        ],
+        "body": {
+          "json": {
+            "contactId": "input.contact_id",
+            "accessType": "input.access_type",
+            "modules": "input.modules"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_module_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un module d'une formation",
+        "en": "Create a module"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "school",
+          "courses",
+          "input.course_id",
+          "modules"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_content_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modules et leçons d'une formation",
+        "en": "List course modules with lecturess"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "school",
+          "courses",
+          "input.course_id",
+          "modules-with-lectures"
+        ],
+        "query": {
+          "query": "input.query",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "modules_with_lectures"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une formation",
+        "en": "Get the course"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "school",
+          "courses",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une formation",
+        "en": "Update the course"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "domain_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(.*\\S.*)$"
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([-a-z0-9_]+)$"
+                }
+              }
+            ]
+          },
+          "instructor_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "embedded_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "font_family": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(.*\\S.*)$"
+                }
+              }
+            ]
+          },
+          "headline_font_family": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(.*\\S.*)$"
+                }
+              }
+            ]
+          },
+          "sales_funnel_step_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "show_modules_titles": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "issue_certificate_upon_completion": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "theme_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "image_data_file_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "logo_data_file_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "teacher_photo_data_file_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "signature_data_file_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "certificate_logo_data_file_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "school",
+          "courses",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "domainId": "input.domain_id",
+            "name": "input.name",
+            "description": "input.description",
+            "path": "input.path",
+            "instructorName": "input.instructor_name",
+            "embeddedCode": "input.embedded_code",
+            "fontFamily": "input.font_family",
+            "headlineFontFamily": "input.headline_font_family",
+            "salesFunnelStepId": "input.sales_funnel_step_id",
+            "showModulesTitles": "input.show_modules_titles",
+            "issueCertificateUponCompletion": "input.issue_certificate_upon_completion",
+            "locale": "input.locale",
+            "themeId": "input.theme_id",
+            "imageDataFileId": "input.image_data_file_id",
+            "logoDataFileId": "input.logo_data_file_id",
+            "teacherPhotoDataFileId": "input.teacher_photo_data_file_id",
+            "signatureDataFileId": "input.signature_data_file_id",
+            "certificateLogoDataFileId": "input.certificate_logo_data_file_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une formation",
+        "en": "Delete the course"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "school",
+          "courses",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_activate",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une formation",
+        "en": "Create a course"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "school",
+          "courses",
+          "input.id",
+          "activate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "course_deactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver une formation",
+        "en": "Create a course"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "school",
+          "courses",
+          "input.id",
+          "deactivate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "enrollment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les inscriptions aux formations",
+        "en": "List enrollments"
+      },
+      "input": {
+        "fields": {
+          "course": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "school",
+          "enrollments"
+        ],
+        "query": {
+          "course": "input.course",
+          "contact": "input.contact",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "startingAfter",
+        "next": "/items/-1/id",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "enrollments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "enrollment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une inscription à une formation",
+        "en": "Delete the enrollment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "school",
+          "enrollments",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lecture_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une leçon",
+        "en": "Get the lecture"
+      },
+      "input": {
+        "fields": {
+          "lecture_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "school",
+          "lectures",
+          "input.lecture_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lecture_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une leçon",
+        "en": "Update the lecture"
+      },
+      "input": {
+        "fields": {
+          "lecture_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "delay_before_previous_lecture": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "show_comments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "school",
+          "lectures",
+          "input.lecture_id"
+        ],
+        "headers": {
+          "content-type": "application/merge-patch+json"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "delayBeforePreviousLecture": "input.delay_before_previous_lecture",
+            "showComments": "input.show_comments"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lecture_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une leçon",
+        "en": "Delete the lecture"
+      },
+      "input": {
+        "fields": {
+          "lecture_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "school",
+          "lectures",
+          "input.lecture_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lecture_activate",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer une leçon",
+        "en": "Create a lecture"
+      },
+      "input": {
+        "fields": {
+          "lecture_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "school",
+          "lectures",
+          "input.lecture_id",
+          "activate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lecture_deactivate",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver une leçon",
+        "en": "Create a lecture"
+      },
+      "input": {
+        "fields": {
+          "lecture_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "school",
+          "lectures",
+          "input.lecture_id",
+          "deactivate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lecture_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une leçon",
+        "en": "Create a lecture"
+      },
+      "input": {
+        "fields": {
+          "module_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "delay_before_previous_lecture": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 365
+                }
+              }
+            ],
+            "required": true
+          },
+          "show_comments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "school",
+          "modules",
+          "input.module_id",
+          "classic-lectures"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "delayBeforePreviousLecture": "input.delay_before_previous_lecture",
+            "showComments": "input.show_comments",
+            "active": "input.active"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

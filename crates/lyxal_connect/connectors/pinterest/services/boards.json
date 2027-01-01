@@ -1,0 +1,1119 @@
+{
+  "operations": [
+    {
+      "id": "board_list",
+      "effect": "read",
+      "scopes": [
+        "boards:read"
+      ],
+      "labels": {
+        "fr": "Lister les tableaux",
+        "en": "List boards"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "privacy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "PUBLIC",
+                    "PROTECTED",
+                    "SECRET",
+                    "PUBLIC_AND_SECRET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "boards"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id",
+          "privacy": "input.privacy",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "boards"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "board_create",
+      "effect": "write",
+      "scopes": [
+        "boards:read",
+        "boards:write"
+      ],
+      "labels": {
+        "fr": "Créer un tableau",
+        "en": "Create board"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_ads_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "privacy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PUBLIC",
+                    "PROTECTED",
+                    "SECRET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "boards"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": {
+            "description": "input.description",
+            "is_ads_only": "input.is_ads_only",
+            "name": "input.name",
+            "privacy": "input.privacy"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "board_get",
+      "effect": "read",
+      "scopes": [
+        "boards:read"
+      ],
+      "labels": {
+        "fr": "Lire un tableau",
+        "en": "Get board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "boards",
+          "input.board_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "board_update",
+      "effect": "write",
+      "scopes": [
+        "boards:read",
+        "boards:write"
+      ],
+      "labels": {
+        "fr": "Modifier un tableau",
+        "en": "Update board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "privacy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PUBLIC",
+                    "SECRET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "boards",
+          "input.board_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": {
+            "description": "input.description",
+            "name": "input.name",
+            "privacy": "input.privacy"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "board_delete",
+      "effect": "write",
+      "scopes": [
+        "boards:read",
+        "boards:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un tableau",
+        "en": "Delete board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "boards",
+          "input.board_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "board_pin_list",
+      "effect": "read",
+      "scopes": [
+        "boards:read",
+        "pins:read"
+      ],
+      "labels": {
+        "fr": "Lister les épingles d'un tableau",
+        "en": "List Pins on board"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "creative_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "REGULAR",
+                          "VIDEO",
+                          "SHOPPING",
+                          "CAROUSEL",
+                          "MAX_VIDEO",
+                          "SHOP_THE_PIN",
+                          "COLLECTION",
+                          "IDEA",
+                          "SHOWCASE",
+                          "QUIZ",
+                          "COLLAGE",
+                          "MAX_WIDTH_REGULAR_COLLECTION",
+                          "MAX_WIDTH_VIDEO_COLLECTION",
+                          "APP",
+                          "CTV_VIDEO",
+                          "SEARCH_TEXT_AD"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "pin_metrics": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "boards",
+          "input.board_id",
+          "pins"
+        ],
+        "query": {
+          "creative_types": "input.creative_types",
+          "ad_account_id": "input.ad_account_id",
+          "pin_metrics": "input.pin_metrics",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "pins"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "board_section_list",
+      "effect": "read",
+      "scopes": [
+        "boards:read"
+      ],
+      "labels": {
+        "fr": "Lister les sections d'un tableau",
+        "en": "List board sections"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "boards",
+          "input.board_id",
+          "sections"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "sections"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "board_section_create",
+      "effect": "write",
+      "scopes": [
+        "boards:read",
+        "boards:write"
+      ],
+      "labels": {
+        "fr": "Créer une section de tableau",
+        "en": "Create board section"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 180
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "boards",
+          "input.board_id",
+          "sections"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "board_section_update",
+      "effect": "write",
+      "scopes": [
+        "boards:read",
+        "boards:write"
+      ],
+      "labels": {
+        "fr": "Modifier une section de tableau",
+        "en": "Update board section"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "section_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 180
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "boards",
+          "input.board_id",
+          "sections",
+          "input.section_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "board_section_delete",
+      "effect": "write",
+      "scopes": [
+        "boards:read",
+        "boards:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une section de tableau",
+        "en": "Delete board section"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "section_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "boards",
+          "input.board_id",
+          "sections",
+          "input.section_id"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "board_section_pin_list",
+      "effect": "read",
+      "scopes": [
+        "boards:read",
+        "pins:read"
+      ],
+      "labels": {
+        "fr": "Lister les épingles d'une section",
+        "en": "List Pins on board section"
+      },
+      "input": {
+        "fields": {
+          "board_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "section_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "boards",
+          "input.board_id",
+          "sections",
+          "input.section_id",
+          "pins"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "pins"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "trans_id": "exemple",
+    "currency_code": "GBP",
+    "body_trans_id": "325467165",
+    "allow_partial_landed_cost_result": false,
+    "alversion": 1,
+    "shipment": {
+      "id": "ShipmentID83",
+      "importCountryCode": "GB",
+      "exportCountryCode": "US",
+      "shipmentType": "Sale",
+      "shipmentItems": [
+        {
+          "commodityId": "1",
+          "priceEach": 125.0,
+          "commodityCurrencyCode": "GBP",
+          "quantity": 24,
+          "UOM": "Each",
+          "hsCode": "400932",
+          "originCountryCode": "GB"
+        },
+        {
+          "commodityId": "4",
+          "priceEach": 0.5,
+          "commodityCurrencyCode": "GBP",
+          "quantity": 900,
+          "UOM": "Each",
+          "description": "Cord5mm{PK50Yellow/Red",
+          "originCountryCode": "GB"
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/landedcost/v1/quotes",
+    "query": {},
+    "body_json": {
+      "currencyCode": "GBP",
+      "transID": "325467165",
+      "allowPartialLandedCostResult": false,
+      "alversion": 1,
+      "shipment": {
+        "id": "ShipmentID83",
+        "importCountryCode": "GB",
+        "exportCountryCode": "US",
+        "shipmentType": "Sale",
+        "shipmentItems": [
+          {
+            "commodityId": "1",
+            "priceEach": 125.0,
+            "commodityCurrencyCode": "GBP",
+            "quantity": 24,
+            "UOM": "Each",
+            "hsCode": "400932",
+            "originCountryCode": "GB"
+          },
+          {
+            "commodityId": "4",
+            "priceEach": 0.5,
+            "commodityCurrencyCode": "GBP",
+            "quantity": 900,
+            "UOM": "Each",
+            "description": "Cord5mm{PK50Yellow/Red",
+            "originCountryCode": "GB"
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transid": "exemple",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "response": {
+        "errors": {
+          "0": {
+            "code": "rate_limited"
+          }
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

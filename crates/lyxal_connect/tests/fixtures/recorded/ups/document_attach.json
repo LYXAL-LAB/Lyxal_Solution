@@ -1,0 +1,104 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "shipper_number": "exemple",
+    "push_to_image_repository_request": {
+      "Request": {
+        "TransactionReference": {
+          "CustomerContext": "Your Customer Context"
+        }
+      },
+      "ShipperNumber": "A1B2C3",
+      "FormsHistoryDocumentID": {
+        "DocumentID": [
+          "2016-01-18-11.01.07.589501"
+        ]
+      },
+      "ShipmentIdentifier": "Your Package Shipme",
+      "ShipmentDateAndTime": "2016-01-18-11.01.07",
+      "ShipmentType": "1",
+      "TrackingNumber": [
+        "Your Package Tracking Number"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/paperlessdocuments/v2/image",
+    "query": {},
+    "body_json": {
+      "PushToImageRepositoryRequest": {
+        "Request": {
+          "TransactionReference": {
+            "CustomerContext": "Your Customer Context"
+          }
+        },
+        "ShipperNumber": "A1B2C3",
+        "FormsHistoryDocumentID": {
+          "DocumentID": [
+            "2016-01-18-11.01.07.589501"
+          ]
+        },
+        "ShipmentIdentifier": "Your Package Shipme",
+        "ShipmentDateAndTime": "2016-01-18-11.01.07",
+        "ShipmentType": "1",
+        "TrackingNumber": [
+          "Your Package Tracking Number"
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "shippernumber": "exemple",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "PushToImageRepositoryResponse": {
+        "Response": {
+          "ResponseStatus": {
+            "Code": "exemple",
+            "Description": "exemple"
+          },
+          "Alert": [
+            {
+              "Code": "exemple",
+              "Description": "exemple"
+            }
+          ],
+          "TransactionReference": {
+            "CustomerContext": "exemple"
+          }
+        },
+        "FormsGroupID": "exemple"
+      }
+    }
+  },
+  "output": {
+    "PushToImageRepositoryResponse": {
+      "Response": {
+        "ResponseStatus": {
+          "Code": "exemple",
+          "Description": "exemple"
+        },
+        "Alert": [
+          {
+            "Code": "exemple",
+            "Description": "exemple"
+          }
+        ],
+        "TransactionReference": {
+          "CustomerContext": "exemple"
+        }
+      },
+      "FormsGroupID": "exemple"
+    }
+  }
+}

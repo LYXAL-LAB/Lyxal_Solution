@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "events": [
+      {
+        "name": "purchase_completed",
+        "description": "User successfully completed a purchase"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/data_index/events",
+    "query": {},
+    "body_json": {
+      "events": [
+        {
+          "name": "purchase_completed",
+          "description": "User successfully completed a purchase"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

@@ -1,0 +1,204 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "search_by_name": "MyOrganisation",
+    "sort_by_name": "DESC",
+    "sort_by_monthly_consumption": "DESC",
+    "sort_by_monthly_consumption_limit": "DESC",
+    "sort_by_creation_date": "DESC",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/commons/v1/organisations",
+    "query": {
+      "pageSize": "1",
+      "searchBy[name]": "MyOrganisation",
+      "sortBy[name]": "DESC",
+      "sortBy[monthlyConsumption]": "DESC",
+      "sortBy[monthlyConsumptionLimit]": "DESC",
+      "sortBy[creationDate]": "DESC"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "pageSize": 10,
+      "count": 2,
+      "totalCount": 1000,
+      "links": {
+        "first": "https://rest.smsmode.com/commons/v1/organisations?page=1",
+        "last": "https://rest.smsmode.com/commons/v1/organisations?page=1",
+        "previous": null,
+        "next": null
+      },
+      "items": [
+        {
+          "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+          "name": "parent-organisation",
+          "state": "ACTIVATED",
+          "contact": {
+            "lastName": "lastName",
+            "firstName": "firstName",
+            "email": "email@mail.com",
+            "mobile": "33600000000"
+          },
+          "address": {
+            "address1": "lastName",
+            "address2": "firstName",
+            "city": "Marseille",
+            "zipCode": "13002",
+            "country": "France"
+          },
+          "billingContact": {
+            "lastName": "billing-lastName",
+            "firstName": "billing-firstName",
+            "email": "billing-email@mail.com",
+            "mobile": "33700000000"
+          },
+          "billingAddress": {
+            "address1": "First line billingAddress",
+            "address2": "Second line billingAddress",
+            "city": "Marseille",
+            "zipCode": "13002",
+            "country": "France"
+          },
+          "companyInformation": {
+            "name": "CompanyName",
+            "website": "https://website.com",
+            "vatNumber": "FR102030405",
+            "registrationNumber": "777 888 999"
+          },
+          "balance": {
+            "amount": -24595.2,
+            "currency": "EUR",
+            "paymentType": "POST_PAY",
+            "parentBilling": false
+          },
+          "monthlyConsumptionLimit": 10000,
+          "monthlyConsumption": 3575.2,
+          "creationDate": "2021-03-01T00:00:00",
+          "modificationDate": "2022-03-01T00:00:00",
+          "href": "https://rest.smsmode.com/commons/v1/organisations/67c15045-1067-4588-ba3c-737cc5051430"
+        },
+        {
+          "organisationId": "dde9c6c5-7cdc-4a95-9dc5-0b5e212aabad",
+          "parentOrganisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+          "name": "child-organisation",
+          "state": "ACTIVATED",
+          "contact": {
+            "lastName": "lastName",
+            "firstName": "firstName",
+            "email": "email"
+          },
+          "billingContact": {
+            "lastName": "lastName",
+            "firstName": "firstName",
+            "email": "email"
+          },
+          "balance": {
+            "amount": 0.0,
+            "currency": "EUR",
+            "paymentType": "POST_PAY",
+            "parentBilling": true
+          },
+          "monthlyConsumptionLimit": 20000,
+          "monthlyConsumption": 13575.2,
+          "creationDate": "2021-03-01T00:00:00",
+          "modificationDate": "2022-03-01T00:00:00",
+          "href": "https://rest.smsmode.com/commons/v1/consumptions/67c15045-1067-4588-ba3c-737cc5051431"
+        }
+      ]
+    }
+  },
+  "output": {
+    "organisations": [
+      {
+        "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+        "name": "parent-organisation",
+        "state": "ACTIVATED",
+        "contact": {
+          "lastName": "lastName",
+          "firstName": "firstName",
+          "email": "email@mail.com",
+          "mobile": "33600000000"
+        },
+        "address": {
+          "address1": "lastName",
+          "address2": "firstName",
+          "city": "Marseille",
+          "zipCode": "13002",
+          "country": "France"
+        },
+        "billingContact": {
+          "lastName": "billing-lastName",
+          "firstName": "billing-firstName",
+          "email": "billing-email@mail.com",
+          "mobile": "33700000000"
+        },
+        "billingAddress": {
+          "address1": "First line billingAddress",
+          "address2": "Second line billingAddress",
+          "city": "Marseille",
+          "zipCode": "13002",
+          "country": "France"
+        },
+        "companyInformation": {
+          "name": "CompanyName",
+          "website": "https://website.com",
+          "vatNumber": "FR102030405",
+          "registrationNumber": "777 888 999"
+        },
+        "balance": {
+          "amount": -24595.2,
+          "currency": "EUR",
+          "paymentType": "POST_PAY",
+          "parentBilling": false
+        },
+        "monthlyConsumptionLimit": 10000,
+        "monthlyConsumption": 3575.2,
+        "creationDate": "2021-03-01T00:00:00",
+        "modificationDate": "2022-03-01T00:00:00",
+        "href": "https://rest.smsmode.com/commons/v1/organisations/67c15045-1067-4588-ba3c-737cc5051430"
+      },
+      {
+        "organisationId": "dde9c6c5-7cdc-4a95-9dc5-0b5e212aabad",
+        "parentOrganisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+        "name": "child-organisation",
+        "state": "ACTIVATED",
+        "contact": {
+          "lastName": "lastName",
+          "firstName": "firstName",
+          "email": "email"
+        },
+        "billingContact": {
+          "lastName": "lastName",
+          "firstName": "firstName",
+          "email": "email"
+        },
+        "balance": {
+          "amount": 0.0,
+          "currency": "EUR",
+          "paymentType": "POST_PAY",
+          "parentBilling": true
+        },
+        "monthlyConsumptionLimit": 20000,
+        "monthlyConsumption": 13575.2,
+        "creationDate": "2021-03-01T00:00:00",
+        "modificationDate": "2022-03-01T00:00:00",
+        "href": "https://rest.smsmode.com/commons/v1/consumptions/67c15045-1067-4588-ba3c-737cc5051431"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

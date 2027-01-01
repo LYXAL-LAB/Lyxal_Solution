@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "start_date": "2021-03-01T00:00:00",
+    "end_date": "2021-05-01T00:00:00",
+    "page": 1,
+    "page_size": 1,
+    "search_by_ref_client": "MyRefClient",
+    "sort_by_sent_date": "DESC",
+    "sort_by_ref_client": "DESC"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/sms/v1/campaigns",
+    "query": {
+      "startDate": "2021-03-01T00:00:00",
+      "endDate": "2021-05-01T00:00:00",
+      "page": "1",
+      "pageSize": "1",
+      "searchBy[refClient]": "MyRefClient",
+      "sortBy[sentDate]": "DESC",
+      "sortBy[refClient]": "DESC"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errorCode": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

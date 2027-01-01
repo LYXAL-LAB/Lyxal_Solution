@@ -1,0 +1,280 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "search_by_name": "MyChannel",
+    "search_by_type": "SMS",
+    "search_by_flow": "MyChannel",
+    "sort_by_name": "DESC",
+    "sort_by_daily_consumption": "DESC",
+    "sort_by_daily_consumption_limit": "DESC",
+    "sort_by_creation_date": "DESC",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/commons/v1/channels",
+    "query": {
+      "pageSize": "1",
+      "searchBy[name]": "MyChannel",
+      "searchBy[type]": "SMS",
+      "searchBy[flow]": "MyChannel",
+      "sortBy[name]": "DESC",
+      "sortBy[dailyConsumption]": "DESC",
+      "sortBy[dailyConsumptionLimit]": "DESC",
+      "sortBy[creationDate]": "DESC"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "pageSize": 10,
+      "count": 4,
+      "totalCount": 1000,
+      "links": {
+        "first": "https://rest.smsmode.com/commons/v1/channels?page=1",
+        "last": "https://rest.smsmode.com/commons/v1/channels?page=1",
+        "previous": null,
+        "next": null
+      },
+      "items": [
+        {
+          "channelId": "67c15045-1067-4588-ba3c-737cc5051438",
+          "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+          "name": "channel-sms-mk",
+          "type": "SMS",
+          "flow": "MARKETING",
+          "defaultFromField": "channel_mk",
+          "fromFields": [
+            {
+              "type": "SMS",
+              "value": "channel_mk",
+              "default": true
+            },
+            {
+              "type": "SMS",
+              "value": "36034",
+              "default": false
+            }
+          ],
+          "fromFieldList": [
+            "channel_mk",
+            "36034"
+          ],
+          "dailyConsumptionLimit": 5000,
+          "dailyConsumption": 0.0,
+          "monthlyConsumptionLimit": 10000,
+          "monthlyConsumption": 3575.2,
+          "archivePeriod": "6 months",
+          "creationDate": "2021-03-01T00:00:00",
+          "href": "https://rest.smsmode.com/commons/v1/channels/67c15045-1067-4588-ba3c-737cc5051438"
+        },
+        {
+          "channelId": "67c15045-1067-4588-ba3c-737cc5051432",
+          "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+          "name": "channel-sms-tr",
+          "type": "SMS",
+          "flow": "TRANSACTIONAL",
+          "defaultFromField": "channel_tr",
+          "fromFields": [
+            {
+              "type": "SMS",
+              "value": "channel_tr",
+              "default": true
+            },
+            {
+              "type": "SMS",
+              "value": "36034",
+              "default": false
+            }
+          ],
+          "fromFieldList": [
+            "channel_tr",
+            "36034"
+          ],
+          "dailyConsumptionLimit": 5000,
+          "dailyConsumption": 3575.0,
+          "monthlyConsumptionLimit": 20000,
+          "monthlyConsumption": 13575.0,
+          "archivePeriod": "6 months",
+          "defaultCallbackUrlStatus": "https://callbackUrlDlr.com",
+          "defaultCallbackUrlMo": "https://callbackUrlMo.com",
+          "creationDate": "2021-03-01T00:00:00",
+          "href": "https://rest.smsmode.com/commons/v1/channels/67c15045-1067-4588-ba3c-737cc5051432"
+        },
+        {
+          "channelId": "67c15045-1067-4588-ba3c-737cc5051433",
+          "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+          "name": "channel-rcs-mk",
+          "type": "RCS",
+          "flow": "MARKETING",
+          "defaultFromField": "MyAgent",
+          "fromFields": [
+            {
+              "type": "RCS",
+              "value": "MyAgent",
+              "default": true,
+              "conversational": true,
+              "locale": "fr-FR"
+            }
+          ],
+          "dailyConsumptionLimit": 5000,
+          "dailyConsumption": 0.0,
+          "monthlyConsumptionLimit": 20000,
+          "monthlyConsumption": 13575.0,
+          "archivePeriod": "6 months",
+          "creationDate": "2021-03-01T00:00:00",
+          "href": "https://rest.smsmode.com/commons/v1/channels/67c15045-1067-4588-ba3c-737cc5051433"
+        },
+        {
+          "channelId": "67c15045-1067-4588-ba3c-737cc5051434",
+          "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+          "name": "channel-tts-tr",
+          "type": "TTS",
+          "flow": "TRANSACTIONAL",
+          "defaultFromField": "33491056462",
+          "fromFields": [
+            {
+              "type": "TTS",
+              "value": "33491056462",
+              "default": true,
+              "defaultLanguage": "FR",
+              "defaultGender": "FEMALE"
+            }
+          ],
+          "dailyConsumptionLimit": 5000,
+          "dailyConsumption": 0.0,
+          "monthlyConsumptionLimit": 20000,
+          "monthlyConsumption": 13575.0,
+          "archivePeriod": "6 months",
+          "creationDate": "2021-03-01T00:00:00",
+          "href": "https://rest.smsmode.com/commons/v1/channels/67c15045-1067-4588-ba3c-737cc5051434"
+        }
+      ]
+    }
+  },
+  "output": {
+    "channels": [
+      {
+        "channelId": "67c15045-1067-4588-ba3c-737cc5051438",
+        "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+        "name": "channel-sms-mk",
+        "type": "SMS",
+        "flow": "MARKETING",
+        "defaultFromField": "channel_mk",
+        "fromFields": [
+          {
+            "type": "SMS",
+            "value": "channel_mk",
+            "default": true
+          },
+          {
+            "type": "SMS",
+            "value": "36034",
+            "default": false
+          }
+        ],
+        "fromFieldList": [
+          "channel_mk",
+          "36034"
+        ],
+        "dailyConsumptionLimit": 5000,
+        "dailyConsumption": 0.0,
+        "monthlyConsumptionLimit": 10000,
+        "monthlyConsumption": 3575.2,
+        "archivePeriod": "6 months",
+        "creationDate": "2021-03-01T00:00:00",
+        "href": "https://rest.smsmode.com/commons/v1/channels/67c15045-1067-4588-ba3c-737cc5051438"
+      },
+      {
+        "channelId": "67c15045-1067-4588-ba3c-737cc5051432",
+        "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+        "name": "channel-sms-tr",
+        "type": "SMS",
+        "flow": "TRANSACTIONAL",
+        "defaultFromField": "channel_tr",
+        "fromFields": [
+          {
+            "type": "SMS",
+            "value": "channel_tr",
+            "default": true
+          },
+          {
+            "type": "SMS",
+            "value": "36034",
+            "default": false
+          }
+        ],
+        "fromFieldList": [
+          "channel_tr",
+          "36034"
+        ],
+        "dailyConsumptionLimit": 5000,
+        "dailyConsumption": 3575.0,
+        "monthlyConsumptionLimit": 20000,
+        "monthlyConsumption": 13575.0,
+        "archivePeriod": "6 months",
+        "creationDate": "2021-03-01T00:00:00",
+        "href": "https://rest.smsmode.com/commons/v1/channels/67c15045-1067-4588-ba3c-737cc5051432"
+      },
+      {
+        "channelId": "67c15045-1067-4588-ba3c-737cc5051433",
+        "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+        "name": "channel-rcs-mk",
+        "type": "RCS",
+        "flow": "MARKETING",
+        "defaultFromField": "MyAgent",
+        "fromFields": [
+          {
+            "type": "RCS",
+            "value": "MyAgent",
+            "default": true,
+            "conversational": true,
+            "locale": "fr-FR"
+          }
+        ],
+        "dailyConsumptionLimit": 5000,
+        "dailyConsumption": 0.0,
+        "monthlyConsumptionLimit": 20000,
+        "monthlyConsumption": 13575.0,
+        "archivePeriod": "6 months",
+        "creationDate": "2021-03-01T00:00:00",
+        "href": "https://rest.smsmode.com/commons/v1/channels/67c15045-1067-4588-ba3c-737cc5051433"
+      },
+      {
+        "channelId": "67c15045-1067-4588-ba3c-737cc5051434",
+        "organisationId": "0cb2db9b-08a6-4fc4-82c7-91b99d3e0126",
+        "name": "channel-tts-tr",
+        "type": "TTS",
+        "flow": "TRANSACTIONAL",
+        "defaultFromField": "33491056462",
+        "fromFields": [
+          {
+            "type": "TTS",
+            "value": "33491056462",
+            "default": true,
+            "defaultLanguage": "FR",
+            "defaultGender": "FEMALE"
+          }
+        ],
+        "dailyConsumptionLimit": 5000,
+        "dailyConsumption": 0.0,
+        "monthlyConsumptionLimit": 20000,
+        "monthlyConsumption": 13575.0,
+        "archivePeriod": "6 months",
+        "creationDate": "2021-03-01T00:00:00",
+        "href": "https://rest.smsmode.com/commons/v1/channels/67c15045-1067-4588-ba3c-737cc5051434"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

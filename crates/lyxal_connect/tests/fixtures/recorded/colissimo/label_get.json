@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "parcel_number": "6A00000000001",
+    "output_printing_type": "PDF_10x15_300dpi"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/sls-ws/SlsServiceWSRest/3.1/getLabel",
+    "headers": {
+      "apikey": "cle-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "parcelNumber": "6A00000000001",
+      "outputPrintingType": "PDF_10x15_300dpi"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "multipart/mixed; boundary=\"uuid:Essai-1\"; type=\"application/json\""
+    },
+    "text": "--uuid:Essai-1\r\nContent-Type: application/json;charset=UTF-8\r\nContent-Transfer-Encoding: binary\r\nContent-ID: <jsonInfos>\r\n\r\n{\"messages\": [{\"id\": \"0\", \"type\": \"INFOS\", \"messageContent\": \"La requête a été traitée avec succès\", \"replacementValues\": []}]}\r\n--uuid:Essai-1\r\nContent-Type: application/octet-stream\r\nContent-Transfer-Encoding: binary\r\nContent-ID: <label>\r\n\r\n%PDF-essai\r\n--uuid:Essai-1--"
+  },
+  "output": {
+    "documents": {
+      "label": {
+        "size": 10,
+        "content_type": "application/octet-stream",
+        "content_base64": "JVBERi1lc3NhaQ=="
+      }
+    },
+    "warnings": []
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "id": "partoo",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.partoo.name",
+    "description": "connect.partoo.description"
+  },
+  "categories": [
+    "marketing",
+    "communication"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.partoo.co/",
+  "hosts": {
+    "exact": [
+      "api.partoo.co",
+      "api.sandbox.partoo.co"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{environment.api}/v2",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.partoo.co"
+        },
+        "sandbox": {
+          "api": "api.sandbox.partoo.co"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-apikey"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_me_get"
+  },
+  "services": [
+    {
+      "id": "businesses",
+      "labels": {
+        "fr": "Établissements",
+        "en": "Businesses"
+      }
+    },
+    {
+      "id": "presence",
+      "labels": {
+        "fr": "Présence en ligne et publications",
+        "en": "Online presence and posts"
+      }
+    },
+    {
+      "id": "reviews",
+      "labels": {
+        "fr": "Avis et réponses",
+        "en": "Reviews and replies"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages",
+        "en": "Messages"
+      }
+    },
+    {
+      "id": "feedback",
+      "labels": {
+        "fr": "Enquêtes de satisfaction",
+        "en": "Feedback surveys"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Organisations et utilisateurs",
+        "en": "Organizations and users"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "ed25519",
+      "signature": {
+        "header": "x-partoo-signature-v1",
+        "encoding": "base64",
+        "content": "body"
+      },
+      "secret": "supplied",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.partoo.events"
+      }
+    },
+    {
+      "id": "reviews_polled",
+      "kind": "polling",
+      "operation": "review_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.partoo.reviews_polled"
+      }
+    }
+  ]
+}

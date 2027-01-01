@@ -1,0 +1,408 @@
+{
+  "operations": [
+    {
+      "id": "offer_eligible_listing_list",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.inventory.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.inventory.readonly"
+        ],
+        [
+          "https://api.ebay.com/oauth/api_scope/sell.inventory"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les annonces ouvertes à une offre aux acheteurs",
+        "en": "Find eligible items"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sell",
+          "negotiation",
+          "v1",
+          "find_eligible_items"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        },
+        "headers": {
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/eligibleItems"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/eligibleItems",
+        "key": "find_eligible_items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "buyer_offer_send",
+      "effect": "write",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.inventory"
+      ],
+      "labels": {
+        "fr": "Envoyer une offre aux acheteurs intéressés",
+        "en": "Send offer to interested buyers"
+      },
+      "input": {
+        "fields": {
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "allow_counter_offer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offer_duration": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "unit": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "offered_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "discountPercentage": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "listingId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "price": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "currency": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "currency_code"
+                                            }
+                                          ]
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "negotiation",
+          "v1",
+          "send_offer_to_interested_buyers"
+        ],
+        "headers": {
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        },
+        "body": {
+          "json": {
+            "allowCounterOffer": "input.allow_counter_offer",
+            "message": "input.message",
+            "offerDuration": "input.offer_duration",
+            "offeredItems": "input.offered_items"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    },
+    {
+      "id": "listing_recommendation_find",
+      "effect": "read",
+      "scopes": [
+        "https://api.ebay.com/oauth/api_scope/sell.inventory"
+      ],
+      "labels": {
+        "fr": "Lire les recommandations sur les annonces",
+        "en": "Find listing recommendations"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "x_ebay_c_marketplace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "listing_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sell",
+          "recommendation",
+          "v1",
+          "find"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        },
+        "headers": {
+          "x-ebay-c-marketplace-id": "input.x_ebay_c_marketplace_id"
+        },
+        "body": {
+          "json": {
+            "listingIds": "input.listing_ids"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next",
+        "items": "/listingRecommendations"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/listingRecommendations",
+        "key": "listings"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/errorId"
+      }
+    }
+  ]
+}

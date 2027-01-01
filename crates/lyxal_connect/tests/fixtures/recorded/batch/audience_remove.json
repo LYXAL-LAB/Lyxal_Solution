@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "project_key": "project-key-essai"
+    }
+  },
+  "input": {
+    "name": "AUDIENCE_NAME"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.14/audiences/remove",
+    "query": {},
+    "body_json": {
+      "name": "AUDIENCE_NAME"
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "x-batch-project": "project-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "indexing_token": "exemple"
+    }
+  },
+  "output": {
+    "indexing_token": "exemple"
+  }
+}

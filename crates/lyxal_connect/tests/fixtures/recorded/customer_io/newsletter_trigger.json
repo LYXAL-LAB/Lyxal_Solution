@@ -1,0 +1,119 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "newsletter_id": 1,
+    "data": {
+      "headline": "Roadrunner spotted in Albuquerque!",
+      "date": 1511315635,
+      "text": "We received reports of a roadrunner in your immediate area! Head to your dashboard to view more information!"
+    },
+    "scheduled_at": 1796128200,
+    "expires_after": 3600,
+    "rate_limit": {
+      "rate": 1000,
+      "period": "hour"
+    },
+    "emails": [
+      "recipient1@example.com",
+      "anotherRecipient@example.com"
+    ],
+    "phones": [
+      "+33612345678",
+      "+33612345679"
+    ],
+    "ids": [
+      "id1",
+      "id4"
+    ],
+    "per_user_data": [
+      {
+        "id": "wiley_coyote",
+        "data": {
+          "voucher_code": "FESwYm"
+        }
+      },
+      {
+        "email": "client@exemple.test",
+        "data": {
+          "voucher_code": "cYm6XJ"
+        }
+      },
+      {
+        "phone": "+33612345678",
+        "data": {
+          "voucher_code": "FAST50"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/newsletters/1/triggers",
+    "query": {},
+    "body_json": {
+      "data": {
+        "headline": "Roadrunner spotted in Albuquerque!",
+        "date": 1511315635,
+        "text": "We received reports of a roadrunner in your immediate area! Head to your dashboard to view more information!"
+      },
+      "scheduled_at": 1796128200,
+      "expires_after": 3600,
+      "rate_limit": {
+        "rate": 1000,
+        "period": "hour"
+      },
+      "emails": [
+        "recipient1@example.com",
+        "anotherRecipient@example.com"
+      ],
+      "phones": [
+        "+33612345678",
+        "+33612345679"
+      ],
+      "ids": [
+        "id1",
+        "id4"
+      ],
+      "per_user_data": [
+        {
+          "id": "wiley_coyote",
+          "data": {
+            "voucher_code": "FESwYm"
+          }
+        },
+        {
+          "email": "client@exemple.test",
+          "data": {
+            "voucher_code": "cYm6XJ"
+          }
+        },
+        {
+          "phone": "+33612345678",
+          "data": {
+            "voucher_code": "FAST50"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 3
+    }
+  },
+  "output": {
+    "id": 3
+  }
+}

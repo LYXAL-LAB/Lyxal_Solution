@@ -1,0 +1,117 @@
+{
+  "id": "buffer",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.buffer.name",
+    "description": "connect.buffer.description"
+  },
+  "categories": [
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.buffer.com/",
+  "hosts": {
+    "exact": [
+      "api.buffer.com",
+      "auth.buffer.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.buffer.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://auth.buffer.com/auth",
+      "token_url": "https://auth.buffer.com/token",
+      "client_auth": "client_secret_post",
+      "pkce": "S256",
+      "default_scopes": [
+        "account:read",
+        "offline_access"
+      ],
+      "offered_scopes": [
+        "posts:read",
+        "posts:write",
+        "ideas:read",
+        "ideas:write",
+        "snippets:read",
+        "snippets:write",
+        "notes:read",
+        "notes:write",
+        "assets:read"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "burst": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte, canaux et étiquettes",
+        "en": "Account, channels and tags"
+      }
+    },
+    {
+      "id": "posts",
+      "labels": {
+        "fr": "Publications",
+        "en": "Posts"
+      }
+    },
+    {
+      "id": "ideas",
+      "labels": {
+        "fr": "Idées et éléments de contenu",
+        "en": "Ideas and content items"
+      }
+    },
+    {
+      "id": "library",
+      "labels": {
+        "fr": "Modèles et extraits",
+        "en": "Templates and snippets"
+      }
+    },
+    {
+      "id": "notes",
+      "labels": {
+        "fr": "Notes d'équipe",
+        "en": "Team notes"
+      }
+    },
+    {
+      "id": "engagements",
+      "labels": {
+        "fr": "Commentaires et mentions reçus",
+        "en": "Received comments and mentions"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "posts_polled",
+      "kind": "polling",
+      "operation": "post_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.buffer.posts_polled"
+      }
+    }
+  ]
+}

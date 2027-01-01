@@ -37,7 +37,7 @@ use time::OffsetDateTime;
 
 use super::blob::Stored;
 use super::objects::count;
-use super::set::{self, try_later, Failure, Writer, Written};
+use super::set::{self, Failure, Writer, Written};
 use super::{id, json_of, key, method_error, state, unreadable, MailScope};
 use lyxal_jmap::service::{Call, Meter};
 
@@ -581,7 +581,7 @@ impl MailScope {
         };
         for (creation, fields) in set.create {
             let made = if writer.is_late() {
-                Err(try_later().into())
+                Err(SetError::try_later().into())
             } else {
                 self.submit(fields, &identities, &mut writer, call).await
             };
@@ -665,7 +665,7 @@ impl MailScope {
             }
             ScanOutcome::Unavailable(code) => {
                 tracing::warn!(code = %code, "JMAP : antivirus injoignable, envoi à refaire");
-                return Err(try_later().into());
+                return Err(SetError::try_later().into());
             }
         }
         let order = Order {
@@ -765,7 +765,7 @@ impl MailScope {
         for reference in destroy {
             let name = reference.to_string();
             let destroyed = match find(&reference, call) {
-                Ok(_) if writer.is_late() => Err(try_later().into()),
+                Ok(_) if writer.is_late() => Err(SetError::try_later().into()),
                 Ok(current) => {
                     let params = JmapSubmissionDeleteParams {
                         account: self.grant.account().to_sql(),
@@ -810,7 +810,7 @@ impl MailScope {
             return Ok(false);
         }
         if writer.is_late() {
-            return Err(try_later().into());
+            return Err(SetError::try_later().into());
         }
         let params = SubmissionCancelParams {
             submission: record(&current.id),

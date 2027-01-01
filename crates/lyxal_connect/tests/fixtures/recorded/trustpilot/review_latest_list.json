@@ -1,0 +1,242 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "count": 3,
+    "filter_users_without_images": true,
+    "language": "en",
+    "locale": "en-GB"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/reviews/latest",
+    "query": {
+      "count": "3",
+      "filterUsersWithoutImages": "true",
+      "language": "en",
+      "locale": "en-GB"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reviews": [
+        {
+          "language": "da",
+          "links": [
+            {
+              "href": "https://exemple.test/ressource",
+              "method": "GET",
+              "rel": "self"
+            }
+          ],
+          "title": "My review",
+          "businessUnit": {
+            "displayName": "Trustpilot",
+            "id": "507f191e810c19729de860ea",
+            "links": [
+              {
+                "href": "https://exemple.test/ressource",
+                "method": "GET",
+                "rel": "self"
+              }
+            ],
+            "name": {
+              "referring": [
+                "trustpilot.com",
+                "www.trustpilot.com"
+              ],
+              "identifying": "trustpilot.com"
+            }
+          },
+          "location": {
+            "id": "43f51215-a1fc-4c60-b6dd-e4afb6d7b831",
+            "name": "Pilestraede 58",
+            "urlFormattedName": "Pilestraede58"
+          },
+          "text": "This shop is great.",
+          "companyReply": {
+            "text": "This is our reply.",
+            "createdAt": "2013-09-07T13:37:00.000Z",
+            "updatedAt": "2013-09-07T13:37:00.000Z"
+          },
+          "isVerified": true,
+          "stars": 5,
+          "updatedAt": "2013-09-07T13:37:00.000Z",
+          "consumer": {
+            "profileUrl": "http://www.trustpilot.com/users/55cc4f3b0000fe0002c4f125",
+            "profileImage": {
+              "image35x35": {
+                "url": "https://exemple.test/ressource",
+                "width": "self",
+                "height": "self"
+              },
+              "image64x64": {
+                "url": "https://exemple.test/ressource",
+                "width": "self",
+                "height": "self"
+              },
+              "image73x73": {
+                "url": "https://exemple.test/ressource",
+                "width": "self",
+                "height": "self"
+              },
+              "image24x24": {
+                "url": "https://exemple.test/ressource",
+                "width": "self",
+                "height": "self"
+              }
+            },
+            "displayName": "John Doe",
+            "id": "507f191e810c19729de860ea",
+            "links": [
+              {
+                "href": "https://exemple.test/ressource",
+                "method": "GET",
+                "rel": "self"
+              }
+            ]
+          },
+          "id": "507f191e810c19729de860ea",
+          "createdAt": "2013-09-07T13:37:00.000Z",
+          "invitation": {
+            "businessUnitId": "507f191e810c19729de860ea"
+          },
+          "businessUnitHistory": [
+            {
+              "businessUnitId": "507f191e810c19729de860ea",
+              "identifyingName": "example.com",
+              "displayName": "Example Inc.",
+              "changeDate": "2013-09-07T13:37:00.000Z"
+            }
+          ],
+          "reviewVerificationLevel": "invited"
+        }
+      ]
+    }
+  },
+  "output": {
+    "latest": [
+      {
+        "language": "da",
+        "links": [
+          {
+            "href": "https://exemple.test/ressource",
+            "method": "GET",
+            "rel": "self"
+          }
+        ],
+        "title": "My review",
+        "businessUnit": {
+          "displayName": "Trustpilot",
+          "id": "507f191e810c19729de860ea",
+          "links": [
+            {
+              "href": "https://exemple.test/ressource",
+              "method": "GET",
+              "rel": "self"
+            }
+          ],
+          "name": {
+            "referring": [
+              "trustpilot.com",
+              "www.trustpilot.com"
+            ],
+            "identifying": "trustpilot.com"
+          }
+        },
+        "location": {
+          "id": "43f51215-a1fc-4c60-b6dd-e4afb6d7b831",
+          "name": "Pilestraede 58",
+          "urlFormattedName": "Pilestraede58"
+        },
+        "text": "This shop is great.",
+        "companyReply": {
+          "text": "This is our reply.",
+          "createdAt": "2013-09-07T13:37:00.000Z",
+          "updatedAt": "2013-09-07T13:37:00.000Z"
+        },
+        "isVerified": true,
+        "stars": 5,
+        "updatedAt": "2013-09-07T13:37:00.000Z",
+        "consumer": {
+          "profileUrl": "http://www.trustpilot.com/users/55cc4f3b0000fe0002c4f125",
+          "profileImage": {
+            "image35x35": {
+              "url": "https://exemple.test/ressource",
+              "width": "self",
+              "height": "self"
+            },
+            "image64x64": {
+              "url": "https://exemple.test/ressource",
+              "width": "self",
+              "height": "self"
+            },
+            "image73x73": {
+              "url": "https://exemple.test/ressource",
+              "width": "self",
+              "height": "self"
+            },
+            "image24x24": {
+              "url": "https://exemple.test/ressource",
+              "width": "self",
+              "height": "self"
+            }
+          },
+          "displayName": "John Doe",
+          "id": "507f191e810c19729de860ea",
+          "links": [
+            {
+              "href": "https://exemple.test/ressource",
+              "method": "GET",
+              "rel": "self"
+            }
+          ]
+        },
+        "id": "507f191e810c19729de860ea",
+        "createdAt": "2013-09-07T13:37:00.000Z",
+        "invitation": {
+          "businessUnitId": "507f191e810c19729de860ea"
+        },
+        "businessUnitHistory": [
+          {
+            "businessUnitId": "507f191e810c19729de860ea",
+            "identifyingName": "example.com",
+            "displayName": "Example Inc.",
+            "changeDate": "2013-09-07T13:37:00.000Z"
+          }
+        ],
+        "reviewVerificationLevel": "invited"
+      }
+    ]
+  }
+}

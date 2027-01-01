@@ -1,0 +1,32 @@
+{
+  "operations": [
+    {
+      "id": "service_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Contrôler l'état du service",
+        "en": "Public API health check"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "public",
+          "service",
+          "health-check"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

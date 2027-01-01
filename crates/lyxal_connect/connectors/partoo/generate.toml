@@ -1,0 +1,465 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur partoo (lot P13 ; plan §17.63).
+# Partoo : établissements et leur présence en ligne, avis et réponses, messages, publications, enquêtes.
+#
+# Description OpenAPI de l'éditeur sans licence, non recopiée dans le dépôt (version 2, lue le 2027-01-01).
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/partoo --spec <fichier>
+
+keep = ["review_changes"]
+
+[connector]
+id = "partoo"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing", "communication"]
+documentation = "https://developers.partoo.co/"
+base_url = "https://{environment.api}/v2"
+
+[source]
+url = "https://developers.partoo.co/assets/openapi/openapi-bundled.yaml (lue le 2027-01-01)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "x-apikey" },
+]
+
+[cases]
+auth = "api_key_header"
+
+[cases.config]
+environment = "production"
+
+# 300 requêtes par minute et par organisation
+[rate_limit]
+per_second = 5
+level = "connection"
+
+[test]
+operation = "user_me_get"
+
+[errors]
+style = "http_status"
+
+# Recherches et contrôles par POST : rien n'est écrit
+[effects]
+"POST /diffusion_errors/{business_id}" = "read"
+
+[exclude]
+"GET /api_keys" = "clés d'API du compte : un secret ne passe jamais par une opération déclarée"
+"POST /api_keys" = "rend une clé d'API : un secret ne passe jamais par une opération déclarée"
+"GET /api_keys/{key_id}" = "clés d'API du compte : un secret ne passe jamais par une opération déclarée"
+"PUT /api_keys/{key_id}" = "clés d'API du compte : un secret ne passe jamais par une opération déclarée"
+"POST /api_keys/revoke/{key_id}" = "clés d'API du compte : un secret ne passe jamais par une opération déclarée"
+"POST /connection/generate_token" = "rend un jeton de connexion d'une personne : un secret ne passe jamais par une opération déclarée"
+"POST /connection/revoke_token" = "reçoit un jeton de connexion : un secret ne passe jamais par une opération déclarée"
+"GET /connection/check_token" = "reçoit et rend un jeton de connexion : un secret ne passe jamais par une opération déclarée"
+"POST /verifications/google-locations/{google_location_id}/complete" = "reçoit le code de vérification de Google : un secret ne passe jamais par une opération déclarée"
+"GET /webhooks" = "webhooks réglés dans Partoo : leurs adresses et en-têtes propres peuvent porter un jeton"
+"POST /webhooks" = "webhooks réglés dans Partoo : leurs adresses et en-têtes propres peuvent porter un jeton"
+"GET /webhooks/{webhook_id}" = "webhooks réglés dans Partoo : leurs adresses et en-têtes propres peuvent porter un jeton"
+"PATCH /webhooks/{webhook_id}" = "webhooks réglés dans Partoo : leurs adresses et en-têtes propres peuvent porter un jeton"
+"DELETE /webhooks/{webhook_id}" = "webhooks réglés dans Partoo : leurs adresses et en-têtes propres peuvent porter un jeton"
+"POST /webhooks/tryout" = "envoie un essai à une adresse choisie, qui peut porter un jeton"
+"GET /webhooks/events" = "liste des événements d'un webhook, réglé dans Partoo"
+
+[inputs]
+comma_lists = true
+comma_enums = true
+
+
+# Pages comptées depuis 1. Fin lue dans le total (count), taille envoyée (100 au plus, documenté). Sans taille connue :
+# seule une page vide finit la liste (sections, fiches Google, modèles de réponse, mesures des avis)
+[pagination.operations]
+business_list = { style = "page_number", param = "page", size = "input.per_page", items = "/businesses", total = "/count" }
+category_list = { style = "page_number", param = "page", size = "input.per_page", items = "/categories", total = "/count" }
+custom_role_list = { style = "page_number", param = "page", size = "input.per_page", items = "/custom_roles", total = "/count" }
+org_list = { style = "page_number", param = "page", size = "input.per_page", items = "/orgs", total = "/count" }
+post_list = { style = "page_number", param = "page", size = "input.per_page", items = "/posts", total = "/count" }
+user_list = { style = "page_number", param = "page", size = "input.per_page", items = "/users", total = "/count" }
+user_business_list = { style = "page_number", param = "page", size = "input.per_page", items = "/businesses", total = "/count" }
+messaging_setting_list = { style = "page_number", param = "page", size = "input.per_page", items = "/settings", total = "/count" }
+feedback_email_template_list = { style = "page_number", param = "page", size = "input.per_page", items = "/items", total = "/count" }
+presence_metric_list = { style = "page_number", param = "page", size = "input.per_page", items = "/metrics", total = "/count" }
+presence_keyword_list = { style = "page_number", param = "page", size = "input.per_page", items = "/keywords", total = "/count" }
+section_list = { style = "page_number", param = "page", items = "/sections" }
+google_location_list = { style = "page_number", param = "page", items = "/locations" }
+review_template_list = { style = "page_number", param = "page", items = "/reply_templates" }
+review_metric_list = { style = "page_number", param = "page", items = "/data" }
+# Réponse rangée par établissement (objet), sans liste ni nombre de pages : page demandée par l'appelant
+publisher_state_list = { style = "none" }
+
+[pagination.exceptions]
+publisher_state_list = "Partoo rend un objet par établissement, sans liste ni nombre de pages : page demandée par l'appelant"
+review_invitation_list = "after est une date de départ (horodatage), pas une page : Partoo n'en documente aucune"
+
+# Première page des avis : cursor=1 ; sans curseur, Partoo sert l'ancienne pagination (retirée le 2027-07-15)
+[inputs.defaults]
+review_list = { cursor = "1", per_page = 100 }
+# Taille envoyée à chaque appel : elle dit, avec le total rendu, quelle page est la dernière (100 : maximum documenté)
+business_list = { per_page = 100 }
+category_list = { per_page = 100 }
+custom_role_list = { per_page = 100 }
+org_list = { per_page = 100 }
+post_list = { per_page = 100 }
+user_list = { per_page = 100 }
+user_business_list = { per_page = 100 }
+messaging_setting_list = { per_page = 100 }
+feedback_email_template_list = { per_page = 100 }
+presence_metric_list = { per_page = 500 }
+presence_keyword_list = { per_page = 500 }
+
+# Réponses et publications visibles du public, messages et courriels à des clients, SMS facturés, formules facturées,
+# code demandé à Google, comptes et organisations
+[writes]
+sensitive = ["review_reply_create", "review_reply_update", "post_create", "post_update", "message_send", "message_retry", "feedback_campaign_send", "feedback_result_reply", "review_invitation_send", "business_create", "business_update", "business_plan_set", "org_create", "org_plan_set", "org_custom_role_switch", "google_verification_start", "user_create", "user_invite", "user_update", "custom_role_update"]
+
+# Mot de passe d'un utilisateur : jamais saisi (invitation par courriel, send_invitation)
+[inputs.body_omitted]
+"POST /user" = ["password"]
+"POST /user/{user_id}" = ["password"]
+
+[services.map]
+"Businesses" = "businesses"
+"Categories" = "businesses"
+"Google" = "businesses"
+"Holidays" = "businesses"
+"Place Action Links" = "businesses"
+"Custom Fields" = "businesses"
+"Custom Fields Section" = "businesses"
+"Groups and Sections" = "businesses"
+"Presence" = "presence"
+"Presence analytics" = "presence"
+"Posts" = "presence"
+"Reviews" = "reviews"
+"Review analytics" = "reviews"
+"Review Booster" = "reviews"
+"Messages" = "messages"
+"Custom Channels" = "messages"
+"Message Reply Templates" = "messages"
+"Messaging Settings" = "messages"
+"Feedback Management" = "feedback"
+"Feedback analytics" = "feedback"
+"Organizations" = "account"
+"Custom Roles" = "account"
+"Subscriptions" = "account"
+"Users" = "account"
+
+[services.labels.businesses]
+fr = "Établissements"
+en = "Businesses"
+
+[services.labels.presence]
+fr = "Présence en ligne et publications"
+en = "Online presence and posts"
+
+[services.labels.reviews]
+fr = "Avis et réponses"
+en = "Reviews and replies"
+
+[services.labels.messages]
+fr = "Messages"
+en = "Messages"
+
+[services.labels.feedback]
+fr = "Enquêtes de satisfaction"
+en = "Feedback surveys"
+
+[services.labels.account]
+fr = "Organisations et utilisateurs"
+en = "Organizations and users"
+
+[cases.replace]
+"0701020304" = "+33701020304"
+"email.api@partoo.fr" = "camille@exemple.test"
+"perceval@kaamelott.com" = "camille@exemple.test"
+"Perceval" = "Camille"
+"de Galles" = "Exemple"
+"+33187662490" = "+33100000000"
+"+33647385968" = "+33600000000"
+
+[labels_fr]
+action_link_type_list = "Lister les types de liens d'action"
+attribute_list = "Lister les attributs disponibles"
+business_action_link_list = "Lister les liens d'action d'un établissement"
+business_action_link_set = "Enregistrer les liens d'action d'un établissement"
+business_additional_data_get = "Lire les données complémentaires d'un établissement"
+business_additional_data_set = "Enregistrer les données complémentaires d'un établissement"
+business_attribute_list = "Lister les attributs d'un établissement"
+business_attribute_set = "Enregistrer les attributs d'un établissement"
+business_connection_stats_get = "Lire le nombre d'établissements reliés à chaque plateforme"
+business_create = "Créer un établissement"
+business_delete = "Fermer un établissement"
+business_food_menu_delete = "Supprimer les menus d'un établissement"
+business_food_menu_list = "Lister les menus d'un établissement"
+business_food_menu_set = "Enregistrer les menus d'un établissement"
+business_free_service_set = "Enregistrer les services libres d'un établissement"
+business_get = "Lire un établissement"
+business_list = "Lister les établissements"
+business_lodging_get = "Lire les équipements d'un hébergement"
+business_lodging_set = "Enregistrer les équipements d'un hébergement"
+business_more_hours_list = "Lister les horaires complémentaires d'un établissement"
+business_more_hours_set = "Enregistrer les horaires complémentaires d'un établissement"
+business_plan_list = "Lister les formules d'un établissement"
+business_plan_set = "Changer les formules d'un établissement"
+business_service_delete = "Supprimer un service d'un établissement"
+business_service_list = "Lister les services d'un établissement"
+business_stats_get = "Lire les statistiques des établissements"
+business_structured_service_set = "Enregistrer les services structurés d'un établissement"
+business_update = "Modifier un établissement"
+category_get = "Lire une catégorie"
+category_list = "Lister les catégories"
+category_suggestion_list = "Lister les catégories secondaires proposées"
+conversation_get = "Lire une conversation"
+conversation_list = "Lister les conversations"
+conversation_read = "Marquer une conversation comme lue"
+conversation_update = "Modifier une conversation"
+custom_channel_message_create = "Ajouter un message reçu sur un canal personnalisé"
+custom_field_create = "Créer un champ personnalisé"
+custom_field_delete = "Supprimer un champ personnalisé"
+custom_field_list = "Lister les champs personnalisés"
+custom_field_order_set = "Changer l'ordre des champs personnalisés"
+custom_field_section_create = "Créer une section de champs personnalisés"
+custom_field_section_delete = "Supprimer une section de champs personnalisés"
+custom_field_section_list = "Lister les sections de champs personnalisés"
+custom_field_section_update = "Modifier une section de champs personnalisés"
+custom_field_update = "Modifier un champ personnalisé"
+custom_role_create = "Créer un rôle personnalisé"
+custom_role_delete = "Supprimer un rôle personnalisé"
+custom_role_duplicate = "Copier un rôle personnalisé"
+custom_role_get = "Lire un rôle personnalisé"
+custom_role_list = "Lister les rôles personnalisés"
+custom_role_update = "Modifier un rôle personnalisé"
+diffusion_error_get = "Lire les erreurs de diffusion d'un établissement"
+feedback_campaign_requirement_list = "Lister les prérequis d'une campagne d'enquête"
+feedback_campaign_send = "Envoyer une campagne d'enquête par courriel"
+feedback_email_template_create = "Créer un modèle de courriel d'enquête"
+feedback_email_template_delete = "Supprimer un modèle de courriel d'enquête"
+feedback_email_template_list = "Lister les modèles de courriel d'enquête"
+feedback_email_template_update = "Modifier un modèle de courriel d'enquête"
+feedback_form_list = "Lister les formulaires d'enquête"
+feedback_form_stats_send = "Envoyer les statistiques d'envoi d'une enquête"
+feedback_form_update = "Modifier un formulaire d'enquête"
+feedback_metric_list = "Lire les mesures des enquêtes"
+feedback_reply_suggestion_get = "Lire une proposition de réponse à une enquête"
+feedback_result_get = "Lire une réponse à une enquête"
+feedback_result_list = "Lister les réponses aux enquêtes"
+feedback_result_reply = "Répondre à un client qui a rempli une enquête"
+google_location_get = "Lire une fiche Google"
+google_location_list = "Lister les fiches Google"
+google_verification_option_list = "Lister les moyens de vérification d'une fiche Google"
+google_verification_start = "Demander le code de vérification d'une fiche Google"
+holiday_list = "Lister les jours fériés d'un pays"
+lodging_option_list = "Lister les équipements d'hébergement disponibles"
+message_list = "Lister les messages d'une conversation"
+message_retry = "Renvoyer un message en échec"
+message_send = "Envoyer un message"
+messaging_setting_list = "Lister les réglages de messagerie"
+messaging_setting_update = "Modifier un réglage de messagerie"
+messaging_template_create = "Créer un modèle de message"
+messaging_template_delete = "Supprimer un modèle de message"
+messaging_template_list = "Lister les modèles de message"
+messaging_template_update = "Modifier un modèle de message"
+more_hours_type_list = "Lister les types d'horaires complémentaires"
+org_create = "Créer une organisation"
+org_custom_role_status_get = "Lire l'état du passage aux rôles personnalisés"
+org_custom_role_switch = "Passer l'organisation aux rôles personnalisés"
+org_delete = "Supprimer une organisation"
+org_get = "Lire une organisation"
+org_list = "Lister les organisations"
+org_plan_list = "Lister les formules d'une organisation"
+org_plan_set = "Changer les formules d'une organisation"
+org_update = "Modifier une organisation"
+permission_list = "Lister les permissions"
+post_create = "Publier sur les plateformes d'établissements"
+post_delete = "Supprimer une publication"
+post_list = "Lister les publications"
+post_update = "Modifier une publication"
+presence_keyword_list = "Lire les mots-clés de recherche des établissements"
+presence_metric_list = "Lire les mesures de présence en ligne"
+publisher_state_list = "Lire l'état de diffusion des établissements"
+review_count_get = "Compter les avis"
+review_delete = "Supprimer un avis d'une plateforme personnalisée"
+review_invitation_list = "Lister les demandes d'avis envoyées"
+review_invitation_send = "Envoyer une demande d'avis par SMS"
+review_invitation_sender_get = "Lire le nom d'expéditeur des demandes d'avis"
+review_invitation_sender_set = "Choisir le nom d'expéditeur des demandes d'avis"
+review_invitation_status_get = "Lire l'état d'une demande d'avis"
+review_invitation_template_get = "Lire le modèle des demandes d'avis"
+review_invitation_template_update = "Modifier le modèle des demandes d'avis"
+review_list = "Lister les avis"
+review_metric_list = "Lire les mesures des avis"
+review_partner_list = "Lister les plateformes d'avis"
+review_push = "Envoyer un avis d'une plateforme personnalisée"
+review_reply_create = "Publier une réponse à un avis"
+review_reply_delete = "Supprimer une réponse à un avis"
+review_reply_suggestion_get = "Lire une proposition de réponse à un avis"
+review_reply_update = "Modifier une réponse publiée à un avis"
+review_state_update = "Modifier l'état d'un avis"
+review_template_create = "Créer un modèle de réponse"
+review_template_delete = "Supprimer un modèle de réponse"
+review_template_list = "Lister les modèles de réponse"
+review_template_placeholder_list = "Lister les champs d'un modèle de réponse"
+section_create = "Créer une section de groupes"
+section_delete = "Supprimer une section de groupes"
+section_get = "Lire une section de groupes"
+section_group_create = "Créer un groupe d'établissements"
+section_group_delete = "Supprimer un groupe d'établissements"
+section_group_get = "Lire un groupe d'établissements"
+section_group_update = "Modifier un groupe d'établissements"
+section_list = "Lister les sections de groupes"
+section_update = "Modifier une section de groupes"
+service_suggestion_list = "Lister les services proposés"
+user_business_list = "Lister les établissements d'un utilisateur"
+user_create = "Créer un utilisateur"
+user_delete = "Supprimer un utilisateur"
+user_get = "Lire un utilisateur"
+user_invite = "Inviter un utilisateur"
+user_list = "Lister les utilisateurs"
+user_me_get = "Lire l'utilisateur de la clé d'API"
+user_preference_get = "Lire les préférences d'un utilisateur"
+user_preference_set = "Modifier les préférences d'un utilisateur"
+user_update = "Modifier un utilisateur"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /business/{business_id}" = "business_delete"
+"DELETE /business/{business_id}/food_menus" = "business_food_menu_delete"
+"DELETE /business/{business_id}/services/{service_id}" = "business_service_delete"
+"DELETE /comments/{comment_id}" = "review_reply_delete"
+"DELETE /custom_fields/section/{section_id}" = "custom_field_section_delete"
+"DELETE /custom_fields/{custom_field_id}" = "custom_field_delete"
+"DELETE /custom_role/{custom_role_api_id}" = "custom_role_delete"
+"DELETE /feedback/email-templates/{template_id}" = "feedback_email_template_delete"
+"DELETE /messaging/templates/{template_id}" = "messaging_template_delete"
+"DELETE /org/{org_id}" = "org_delete"
+"DELETE /posts/{post_id}" = "post_delete"
+"DELETE /reviews/template/{template_id}" = "review_template_delete"
+"DELETE /reviews/{review_id}" = "review_delete"
+"DELETE /sections/{section_id}" = "section_delete"
+"DELETE /sections/{section_id}/groups/{group_id}" = "section_group_delete"
+"DELETE /user/{user_id}" = "user_delete"
+"GET /attributes/list" = "attribute_list"
+"GET /business/connections_stats" = "business_connection_stats_get"
+"GET /business/search" = "business_list"
+"GET /business/search/stats" = "business_stats_get"
+"GET /business/{business_id}" = "business_get"
+"GET /business/{business_id}/additional_data" = "business_additional_data_get"
+"GET /business/{business_id}/attributes" = "business_attribute_list"
+"GET /business/{business_id}/food_menus" = "business_food_menu_list"
+"GET /business/{business_id}/lodging" = "business_lodging_get"
+"GET /business/{business_id}/more_hours" = "business_more_hours_list"
+"GET /business/{business_id}/place_action_links" = "business_action_link_list"
+"GET /business/{business_id}/plans" = "business_plan_list"
+"GET /business/{business_id}/services" = "business_service_list"
+"GET /categories" = "category_list"
+"GET /categories/{category_id}" = "category_get"
+"GET /categories/{category_id}/suggestions" = "category_suggestion_list"
+"GET /conversations" = "conversation_list"
+"GET /conversations/{conversation_id}" = "conversation_get"
+"GET /custom_fields" = "custom_field_list"
+"GET /custom_fields/section" = "custom_field_section_list"
+"GET /custom_role" = "custom_role_list"
+"GET /custom_role/{custom_role_api_id}" = "custom_role_get"
+"GET /feedback/analytics/metrics" = "feedback_metric_list"
+"GET /feedback/campaign/requirements" = "feedback_campaign_requirement_list"
+"GET /feedback/email-templates" = "feedback_email_template_list"
+"GET /feedback/feedback_form" = "feedback_form_list"
+"GET /feedback/feedback_result" = "feedback_result_list"
+"GET /feedback/feedback_result/fetch-suggestion/{feedback_result_id}/{index}" = "feedback_reply_suggestion_get"
+"GET /feedback/feedback_result/{feedback_result_id}" = "feedback_result_get"
+"GET /google-oauth-accounts/locations/search" = "google_location_list"
+"GET /google-oauth-accounts/locations/{google_location_id}" = "google_location_get"
+"GET /holidays/{country}" = "holiday_list"
+"GET /lodging/list" = "lodging_option_list"
+"GET /messages" = "message_list"
+"GET /messaging/settings" = "messaging_setting_list"
+"GET /messaging/templates" = "messaging_template_list"
+"GET /more_hours/list" = "more_hours_type_list"
+"GET /org/search" = "org_list"
+"GET /org/{org_id}" = "org_get"
+"GET /org/{org_id}/plans" = "org_plan_list"
+"GET /org/{org_id}/switch_to_custom_roles" = "org_custom_role_status_get"
+"GET /permissions" = "permission_list"
+"GET /place_action_links" = "action_link_type_list"
+"GET /posts" = "post_list"
+"GET /presence_analytics/keywords" = "presence_keyword_list"
+"GET /presence_analytics/metrics" = "presence_metric_list"
+"GET /publisher_states" = "publisher_state_list"
+"GET /review-partners" = "review_partner_list"
+"GET /review_analytics/metrics" = "review_metric_list"
+"GET /review_booster/expeditor" = "review_invitation_sender_get"
+"GET /review_booster/invitation_status" = "review_invitation_status_get"
+"GET /review_booster/search-invitation" = "review_invitation_list"
+"GET /review_booster/template" = "review_invitation_template_get"
+"GET /reviews" = "review_list"
+"GET /reviews/count" = "review_count_get"
+"GET /reviews/fetch-suggestion/{review_id}/{index}" = "review_reply_suggestion_get"
+"GET /reviews/templates/placeholders" = "review_template_placeholder_list"
+"GET /reviews/templates/search" = "review_template_list"
+"GET /sections" = "section_list"
+"GET /sections/{section_id}" = "section_get"
+"GET /sections/{section_id}/groups/{group_id}" = "section_group_get"
+"GET /services/suggestions" = "service_suggestion_list"
+"GET /user/me" = "user_me_get"
+"GET /user/search" = "user_list"
+"GET /user/{user_id}" = "user_get"
+"GET /user/{user_id}/businesses" = "user_business_list"
+"GET /user/{user_id}/preferences" = "user_preference_get"
+"GET /verifications/google-locations/{google_location_id}/options" = "google_verification_option_list"
+"PATCH /conversations/{conversation_id}" = "conversation_update"
+"POST /business" = "business_create"
+"POST /business/{business_id}" = "business_update"
+"POST /business/{business_id}/additional_data" = "business_additional_data_set"
+"POST /business/{business_id}/attributes" = "business_attribute_set"
+"POST /business/{business_id}/food_menus" = "business_food_menu_set"
+"POST /business/{business_id}/free_form_services" = "business_free_service_set"
+"POST /business/{business_id}/lodging" = "business_lodging_set"
+"POST /business/{business_id}/more_hours" = "business_more_hours_set"
+"POST /business/{business_id}/place_action_links" = "business_action_link_set"
+"POST /business/{business_id}/plans" = "business_plan_set"
+"POST /business/{business_id}/structured_services" = "business_structured_service_set"
+"POST /comments" = "review_reply_create"
+"POST /conversations/{conversation_id}/read" = "conversation_read"
+"POST /custom-channels/{channel_id}/messages" = "custom_channel_message_create"
+"POST /custom_fields" = "custom_field_create"
+"POST /custom_fields/order" = "custom_field_order_set"
+"POST /custom_fields/section" = "custom_field_section_create"
+"POST /custom_role" = "custom_role_create"
+"POST /custom_role/duplicate" = "custom_role_duplicate"
+"POST /custom_role/{custom_role_api_id}" = "custom_role_update"
+"POST /diffusion_errors/{business_id}" = "diffusion_error_get"
+"POST /feedback/campaign/send" = "feedback_campaign_send"
+"POST /feedback/email-templates" = "feedback_email_template_create"
+"POST /feedback/feedback_form/stats" = "feedback_form_stats_send"
+"POST /feedback/feedback_result/{feedback_result_id}/reply" = "feedback_result_reply"
+"POST /messages" = "message_send"
+"POST /messages/{message_id}/retry" = "message_retry"
+"POST /messaging/settings/{setting_id}" = "messaging_setting_update"
+"POST /messaging/templates" = "messaging_template_create"
+"POST /org" = "org_create"
+"POST /org/{org_id}" = "org_update"
+"POST /org/{org_id}/plans" = "org_plan_set"
+"POST /org/{org_id}/switch_to_custom_roles" = "org_custom_role_switch"
+"POST /posts" = "post_create"
+"POST /review_booster/expeditor" = "review_invitation_sender_set"
+"POST /review_booster/send_invitation" = "review_invitation_send"
+"POST /reviews" = "review_push"
+"POST /reviews/template" = "review_template_create"
+"POST /sections" = "section_create"
+"POST /sections/{section_id}" = "section_update"
+"POST /sections/{section_id}/groups" = "section_group_create"
+"POST /sections/{section_id}/groups/{group_id}" = "section_group_update"
+"POST /user" = "user_create"
+"POST /user/{user_id}" = "user_update"
+"POST /user/{user_id}/invite" = "user_invite"
+"POST /user/{user_id}/preferences" = "user_preference_set"
+"POST /verifications/google-locations/{google_location_id}/start" = "google_verification_start"
+"PUT /comments/{comment_id}" = "review_reply_update"
+"PUT /custom_fields/section/{section_id}" = "custom_field_section_update"
+"PUT /custom_fields/{custom_field_id}" = "custom_field_update"
+"PUT /feedback/email-templates/{template_id}" = "feedback_email_template_update"
+"PUT /feedback/feedback_form/{feedback_form_id}" = "feedback_form_update"
+"PUT /messaging/templates/{template_id}" = "messaging_template_update"
+"PUT /posts/{post_id}" = "post_update"
+"PUT /review_booster/template" = "review_invitation_template_update"
+"PUT /reviews/{review_id}" = "review_state_update"

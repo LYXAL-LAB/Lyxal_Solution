@@ -72,3 +72,16 @@
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };
+
+-- test: candidate_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_workable_v0_candidate_changes_response({
+        response: { status: 200, headers: {}, body: { candidates: [{ id: "ce4da98", name: "Personne Exemple", firstname: "Personne", lastname: "Exemple", headline: "Responsable", account: { subdomain: "exemple", name: "Exemple" }, job: { shortcode: "GROOV005", title: "Office Manager" }, stage: "Interview", disqualified: false, disqualification_reason: NULL, sourced: false, profile_url: "https://exemple.workable.com/backend/jobs/1/candidates/2", email: "personne@exemple.test", domain: "exemple.test", created_at: "2026-11-26T00:00:00Z", updated_at: $date }], paging: {} } },
+        input: { cursor: "2026-12-01T09:30:00Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T10:00:00Z")).ok
+        AND ($read("2026-13-01T10:00:00Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T10:00:00Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T10:00:00Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

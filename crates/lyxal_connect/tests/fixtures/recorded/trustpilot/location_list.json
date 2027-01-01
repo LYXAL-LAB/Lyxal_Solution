@@ -1,0 +1,117 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/private/business-units/exemple/locations",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "locations": [
+        {
+          "id": null,
+          "name": null,
+          "urlFormattedName": null,
+          "customerLocationId": null,
+          "businessUnitId": null,
+          "phone": null,
+          "website": null,
+          "description": {
+            "header": null,
+            "text": null
+          },
+          "locationDetails": {
+            "countryCode": null,
+            "streetAddress": null,
+            "streetAddress2": null,
+            "locality": null,
+            "postalCode": null,
+            "administrativeArea": null,
+            "formattedAddress": null,
+            "latitude": 0,
+            "longitude": 0
+          }
+        }
+      ],
+      "links": [
+        {
+          "method": null,
+          "href": null,
+          "rel": null
+        }
+      ]
+    }
+  },
+  "output": {
+    "locations": [
+      {
+        "id": null,
+        "name": null,
+        "urlFormattedName": null,
+        "customerLocationId": null,
+        "businessUnitId": null,
+        "phone": null,
+        "website": null,
+        "description": {
+          "header": null,
+          "text": null
+        },
+        "locationDetails": {
+          "countryCode": null,
+          "streetAddress": null,
+          "streetAddress2": null,
+          "locality": null,
+          "postalCode": null,
+          "administrativeArea": null,
+          "formattedAddress": null,
+          "latitude": 0,
+          "longitude": 0
+        }
+      }
+    ],
+    "links": [
+      {
+        "method": null,
+        "href": null,
+        "rel": null
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

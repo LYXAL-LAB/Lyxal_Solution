@@ -154,6 +154,60 @@ async fn jmap_reads_of_ten_thousand_cards() {
     };
     let all = account(json!({ "limit": 500 }));
     let first = jmap.call(&jean, "ContactCard/query", all).await;
+    let ids = &first["ids"];
+    // Écritures des deux protocoles tour à tour, sur le même carnet : même charge, même moment
+    let (mut put, mut patched, mut added, mut made, mut opened) =
+        <(Vec<_>, Vec<_>, Vec<_>, Vec<_>, Vec<_>)>::default();
+    let home = jmap.call(&jean, "AddressBook/get", account(json!({ "ids": null })));
+    let home = home.await["list"].as_array().unwrap().clone();
+    let home = home.iter().find(|book| book["isDefault"] == true).unwrap()["id"].clone();
+    for (number, id) in ids.as_array().unwrap().iter().take(100).enumerate() {
+        let note = format!("NOTE:{}\r\nEND:VCARD", "y".repeat(700));
+        let text = |uid: &str| card(uid, "Changée").replace("END:VCARD", &note);
+        let start = Instant::now();
+        jmap.open(&jean).await;
+        opened.push(start.elapsed());
+        let uid = format!("n{}", 9_000 + number);
+        let name = bench
+            .values::<String>(&format!(
+                "SELECT VALUE name FROM contacts_card WHERE uid = '{uid}'"
+            ))
+            .await;
+        let start = Instant::now();
+        let wrote = jean
+            .put(&format!("contacts/{}", name[0]), &text(&uid))
+            .await;
+        put.push(start.elapsed());
+        assert_eq!(wrote.status, 204, "{}", wrote.body);
+        let uid = format!("dav{number}");
+        let start = Instant::now();
+        let wrote = jean.put(&format!("contacts/{uid}.vcf"), &text(&uid)).await;
+        added.push(start.elapsed());
+        assert_eq!(wrote.status, 201, "{}", wrote.body);
+        let update = account(
+            json!({ "update": { (id.as_str().unwrap()): { "name": { "full": "Changée" } } } }),
+        );
+        let start = Instant::now();
+        let wrote = jmap.call(&jean, "ContactCard/set", update).await;
+        patched.push(start.elapsed());
+        assert!(wrote["updated"].is_object(), "{wrote}");
+        let create = account(
+            json!({ "create": { "c": { "addressBookIds": { (home.as_str().unwrap()): true },
+            "name": { "full": "Neuve" }, "notes": { "n": { "note": "y".repeat(700) } } } } }),
+        );
+        let start = Instant::now();
+        let wrote = jmap.call(&jean, "ContactCard/set", create).await;
+        made.push(start.elapsed());
+        assert!(wrote["created"].is_object(), "{wrote}");
+    }
+    show("JMAP, ouverture des comptes", opened);
+    show("CardDAV, fiche changée", put);
+    show("ContactCard/set, fiche changée", patched);
+    show("CardDAV, fiche neuve", added);
+    show("ContactCard/set, fiche neuve", made);
+    let first = jmap
+        .call(&jean, "ContactCard/query", account(json!({ "limit": 500 })))
+        .await;
     let (ids, state) = (&first["ids"], &first["queryState"]);
     let sort = json!([{ "property": "name/surname" }, { "property": "updated" }]);
     let text = "zzz";

@@ -44,6 +44,16 @@
         AND $ask({ cursor: "2026-01-01 00:00:00", property_ids: "1,2" }, { number: 2, top: "2026-01-02 00:00:00" }) == { sortByRecent: "true", pageSize: "100", pageNumber: "2", modifiedFrom: "2026-01-01 00:00:00", propertyID: "1,2" };
 };
 
+-- test: reservation_changes : total annoncé : une page courte n'est pas la dernière, une page pleine peut l'être
+-- en tant que: runner
+{
+    LET $row = { reservationID: "a", dateModified: "2026-01-04 00:00:00", status: "confirmed" };
+    LET $read = |$size: int, $total: int, $page: any| (fn::connect_op_cloudbeds_v0_reservation_changes_response({ response: { status: 200, headers: {}, body: { success: true, data: array::repeat($row, $size), total: $total } }, input: { cursor: "2026-01-02 00:00:00" }, page: $page, language: "fr" })).data;
+    RETURN ($read(97, 130, NONE)).next == { number: 2, top: "2026-01-04 00:00:00" }
+        AND ($read(30, 130, { number: 2, top: "2026-01-04 00:00:00" })).next IS NONE
+        AND ($read(100, 100, NONE)).next IS NONE AND ($read(100, 100, NONE)).output.cursor = "2026-01-04 00:00:00";
+};
+
 -- test: reservation_changes : premier passage sans rien signaler ; page pleine suivie en gardant la date la plus récente ; curseur à la dernière ; aucun nom
 -- en tant que: runner
 {
@@ -71,4 +81,17 @@
         AND ($refused(401)).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($refused(429)).error.code = "CONNECT_REMOTE_RATE_LIMITED"
         AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(404)).error.code = "CONNECT_REMOTE_REJECTED"
         AND !string::contains(<string> $refused(404), "phrase");
+};
+
+-- test: reservation_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_cloudbeds_v0_reservation_changes_response({
+        response: { status: 200, headers: {}, body: { success: true, data: [{ propertyID: "200934", reservationID: "3919229784633", dateCreated: "2026-01-01 09:00:00", dateModified: $date, status: "confirmed", guestID: "41", guestName: "Camille Exemple", startDate: "2026-02-01", endDate: "2026-02-03", adults: "2", children: "0", balance: 120.5, sourceName: "Site web", sourceID: "s-1" }], count: 1, total: 1 } },
+        input: { cursor: "2026-01-01 00:00:00" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-02 16:00:00")).ok
+        AND ($read("2026-13-02 16:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-02 16:00:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-02 16:00:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
 };

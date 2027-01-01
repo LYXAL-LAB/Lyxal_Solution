@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "12345_exemple",
+    "alert_id": "112233",
+    "before_date": "2026-01-14T17:16:27+00:00",
+    "not_before_date": "2026-01-14T17:16:27+00:00",
+    "limit": 20,
+    "source": "web",
+    "unread": 1,
+    "favorite": 1,
+    "countries": "FR",
+    "include_children": 1,
+    "languages": "fr",
+    "timezone": "Europe/Paris",
+    "q": "nasa in:(inbox OR archive)"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/accounts/12345_exemple/alerts/112233/mentions",
+    "query": {
+      "before_date": "2026-01-14T17:16:27+00:00",
+      "not_before_date": "2026-01-14T17:16:27+00:00",
+      "limit": "20",
+      "source": "web",
+      "unread": "1",
+      "favorite": "1",
+      "countries": "FR",
+      "include_children": "1",
+      "languages": "fr",
+      "timezone": "Europe/Paris",
+      "q": "nasa in:(inbox OR archive)"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-version": "1.21"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

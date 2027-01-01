@@ -1,0 +1,122 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/business-units/exemple/profileinfo",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ],
+      "isSubscriber": true,
+      "email": "john@trustpilot.com",
+      "phone": "+45 11 22 33 44",
+      "companyName": "Trustpilot",
+      "address": {
+        "street": "Sesame street, 1",
+        "city": "The Shire",
+        "state": "California",
+        "postcode": "WD24 7NE",
+        "country": "UK",
+        "countryCode": "UK"
+      },
+      "description": {
+        "header": "About Trustpilot",
+        "text": "Trustpilot is a review platform."
+      },
+      "socialmedia": {
+        "facebook": null,
+        "linkedin": null,
+        "twitter": null,
+        "googleplus": null,
+        "youtube": null,
+        "instagram": null
+      },
+      "facebookPageId": 123456789,
+      "facebookPageUrl": "https://www.facebook.com/facebook",
+      "isFacebookActivated": true,
+      "isCommentsEnabled": true,
+      "isIncentivisingUsers": false,
+      "isClaimed": true
+    }
+  },
+  "output": {
+    "links": [
+      {
+        "href": "https://exemple.test/ressource",
+        "method": "GET",
+        "rel": "self"
+      }
+    ],
+    "isSubscriber": true,
+    "email": "john@trustpilot.com",
+    "phone": "+45 11 22 33 44",
+    "companyName": "Trustpilot",
+    "address": {
+      "street": "Sesame street, 1",
+      "city": "The Shire",
+      "state": "California",
+      "postcode": "WD24 7NE",
+      "country": "UK",
+      "countryCode": "UK"
+    },
+    "description": {
+      "header": "About Trustpilot",
+      "text": "Trustpilot is a review platform."
+    },
+    "socialmedia": {
+      "facebook": null,
+      "linkedin": null,
+      "twitter": null,
+      "googleplus": null,
+      "youtube": null,
+      "instagram": null
+    },
+    "facebookPageId": 123456789,
+    "facebookPageUrl": "https://www.facebook.com/facebook",
+    "isFacebookActivated": true,
+    "isCommentsEnabled": true,
+    "isIncentivisingUsers": false,
+    "isClaimed": true
+  }
+}

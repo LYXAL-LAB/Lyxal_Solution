@@ -1,0 +1,1714 @@
+{
+  "operations": [
+    {
+      "id": "lead_save",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier un contact",
+        "en": "Create or Update a Lead"
+      },
+      "input": {
+        "fields": {
+          "audience": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "firstname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "lastname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "man",
+                    "woman"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "bio": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1500
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "company_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "job_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "profile_picture": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "twitter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "pro_email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "perso_email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "industry": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "crm_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "relations_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "last_contacted_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude_contacted_leads": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_attribute1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute3": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute4": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute5": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute6": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute7": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute8": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute9": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute10": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute11": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute12": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute13": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute14": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute15": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute16": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute17": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute18": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute19": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "custom_attribute20": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "leads"
+        ],
+        "body": {
+          "json": {
+            "audience": "input.audience",
+            "leadId": "input.lead_id",
+            "firstname": "input.firstname",
+            "lastname": "input.lastname",
+            "gender": "input.gender",
+            "bio": "input.bio",
+            "note": "input.note",
+            "companyName": "input.company_name",
+            "companyUrl": "input.company_url",
+            "jobTitle": "input.job_title",
+            "profilePicture": "input.profile_picture",
+            "linkedinUrl": "input.linkedin_url",
+            "twitter": "input.twitter",
+            "proEmail": "input.pro_email",
+            "persoEmail": "input.perso_email",
+            "industry": "input.industry",
+            "phone": "input.phone",
+            "crm_id": "input.crm_id",
+            "location": "input.location",
+            "relationsCount": "input.relations_count",
+            "lastContactedAt": "input.last_contacted_at",
+            "excludeContactedLeads": "input.exclude_contacted_leads",
+            "customAttribute1": "input.custom_attribute1",
+            "customAttribute2": "input.custom_attribute2",
+            "customAttribute3": "input.custom_attribute3",
+            "customAttribute4": "input.custom_attribute4",
+            "customAttribute5": "input.custom_attribute5",
+            "customAttribute6": "input.custom_attribute6",
+            "customAttribute7": "input.custom_attribute7",
+            "customAttribute8": "input.custom_attribute8",
+            "customAttribute9": "input.custom_attribute9",
+            "customAttribute10": "input.custom_attribute10",
+            "customAttribute11": "input.custom_attribute11",
+            "customAttribute12": "input.custom_attribute12",
+            "customAttribute13": "input.custom_attribute13",
+            "customAttribute14": "input.custom_attribute14",
+            "customAttribute15": "input.custom_attribute15",
+            "customAttribute16": "input.custom_attribute16",
+            "customAttribute17": "input.custom_attribute17",
+            "customAttribute18": "input.custom_attribute18",
+            "customAttribute19": "input.custom_attribute19",
+            "customAttribute20": "input.custom_attribute20"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_enrich",
+      "effect": "write",
+      "labels": {
+        "fr": "Enrichir un contact",
+        "en": "Enrich Lead"
+      },
+      "input": {
+        "fields": {
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 24,
+                  "max_length": 24
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 500
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "firstname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lastname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enrich_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL_ENRICH",
+                    "LINKEDIN_ENRICH",
+                    "FULL_ENRICH",
+                    "PHONE_ENRICH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "polling",
+                    "sync"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "keep_existing_phone": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "leads",
+          "enrich"
+        ],
+        "body": {
+          "json": {
+            "leadId": "input.lead_id",
+            "linkedinUrl": "input.linkedin_url",
+            "firstname": "input.firstname",
+            "lastname": "input.lastname",
+            "companyName": "input.company_name",
+            "companyUrl": "input.company_url",
+            "enrichType": "input.enrich_type",
+            "mode": "input.mode",
+            "keepExistingPhone": "input.keep_existing_phone"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_enrichment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résultat d'un enrichissement",
+        "en": "Get Enrich Result"
+      },
+      "input": {
+        "fields": {
+          "enrich_request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "leads",
+          "enrich",
+          "input.enrich_request_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_import_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les imports de contacts",
+        "en": "List lead imports"
+      },
+      "input": {
+        "fields": {
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "leads",
+          "imports"
+        ],
+        "query": {
+          "skip": "input.skip",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.limit",
+        "items": "/data",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "imports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_import_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer un lot de contacts",
+        "en": "Import a batch of leads"
+      },
+      "input": {
+        "fields": {
+          "audience": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\S"
+                }
+              }
+            ]
+          },
+          "audience_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "exclude_contacted_leads": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "leads": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "leads",
+          "imports"
+        ],
+        "body": {
+          "json": {
+            "audience": "input.audience",
+            "audienceId": "input.audience_id",
+            "excludeContactedLeads": "input.exclude_contacted_leads",
+            "leads": "input.leads"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_import_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un import de contacts",
+        "en": "Get a lead import"
+      },
+      "input": {
+        "fields": {
+          "import_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "outcome": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED",
+                    "MERGED",
+                    "IGNORED",
+                    "INVALID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "leads",
+          "imports",
+          "input.import_id"
+        ],
+        "query": {
+          "skip": "input.skip",
+          "limit": "input.limit",
+          "outcome": "input.outcome"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_audience_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un contact d'audiences",
+        "en": "Remove lead from audiences"
+      },
+      "input": {
+        "fields": {
+          "audience": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "crm_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "firstname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lastname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "perso_email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "pro_email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "twitter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "leads",
+          "removefromaudience"
+        ],
+        "body": {
+          "json": {
+            "audience": "input.audience",
+            "crm_id": "input.crm_id",
+            "firstname": "input.firstname",
+            "lastname": "input.lastname",
+            "persoEmail": "input.perso_email",
+            "proEmail": "input.pro_email",
+            "linkedinUrl": "input.linkedin_url",
+            "twitter": "input.twitter",
+            "companyName": "input.company_name",
+            "companyUrl": "input.company_url"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher un contact",
+        "en": "Search Lead"
+      },
+      "input": {
+        "fields": {
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "crm_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "firstname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lastname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_public_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_long_public_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "leads",
+          "search"
+        ],
+        "query": {
+          "leadId": "input.lead_id",
+          "crmId": "input.crm_id",
+          "firstname": "input.firstname",
+          "lastname": "input.lastname",
+          "companyName": "input.company_name",
+          "companyUrl": "input.company_url",
+          "linkedinUrl": "input.linkedin_url",
+          "linkedinId": "input.linkedin_id",
+          "linkedinPublicId": "input.linkedin_public_id",
+          "linkedinLongPublicId": "input.linkedin_long_public_id",
+          "email": "input.email"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_status_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'état d'un contact dans des campagnes",
+        "en": "Update lead Status"
+      },
+      "input": {
+        "fields": {
+          "campaign": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "RESUME",
+                    "PAUSED",
+                    "STOPPED",
+                    "CONVERTED",
+                    "SUBSCRIBED",
+                    "COMPLETED_NO_REPLY",
+                    "REPLIED",
+                    "CANNOT_CONTACT",
+                    "NOT_ACTIVATED",
+                    "SKIPPED",
+                    "ACTIVATED",
+                    "ENRICHED",
+                    "CONTACTED",
+                    "COMPLETED_WITHOUT_REPLY",
+                    "TO_QUALIFY",
+                    "UNSUBSCRIBED",
+                    "OUT_OF_OFFICE",
+                    "WRONG_TIMING",
+                    "INTERESTED",
+                    "NOT_INTERESTED",
+                    "CALL_BOOKED",
+                    "NEGOTIATING",
+                    "READY_TO_BUY",
+                    "WRONG_TARGET",
+                    "ALREADY_EQUIPPED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "crm_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "firstname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lastname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "perso_email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "pro_email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "twitter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "member_email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lead",
+                    "member"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "leads",
+          "status"
+        ],
+        "body": {
+          "json": {
+            "campaign": "input.campaign",
+            "status": "input.status",
+            "leadId": "input.lead_id",
+            "crm_id": "input.crm_id",
+            "firstname": "input.firstname",
+            "lastname": "input.lastname",
+            "persoEmail": "input.perso_email",
+            "proEmail": "input.pro_email",
+            "linkedinUrl": "input.linkedin_url",
+            "twitter": "input.twitter",
+            "companyName": "input.company_name",
+            "companyUrl": "input.company_url",
+            "memberEmail": "input.member_email",
+            "from": "input.from"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_conversation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations d'un contact",
+        "en": "Get Lead Conversations"
+      },
+      "input": {
+        "fields": {
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "identity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "leads",
+          "input.lead_id",
+          "conversations"
+        ],
+        "query": {
+          "identityId": "input.identity_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'activité d'un contact",
+        "en": "Get Lead Logs"
+      },
+      "input": {
+        "fields": {
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "identity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "leads",
+          "input.lead_id",
+          "logs"
+        ],
+        "query": {
+          "identityId": "input.identity_id",
+          "skip": "input.skip",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.limit",
+        "items": "/data",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "logs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_unsubscribe",
+      "effect": "write",
+      "labels": {
+        "fr": "Désinscrire un contact",
+        "en": "Unsubscribe a lead"
+      },
+      "input": {
+        "fields": {
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{24}$"
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "linkedin_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lead",
+                    "member"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

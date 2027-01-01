@@ -134,6 +134,15 @@ en = "Miscellaneous"
 # corps de la requête : aucun style de pagination déclaré ne porte le numéro de page dans un
 # corps JSON, la page suivante se demande par l'entrée page_number
 [output.operations]
+# Réponse entière : total et facettes (états, natures, types) gardés à côté de la liste
+bocc_list = {}
+bocc_text_list = {}
+code_list = {}
+collective_agreement_list = {}
+jorf_summary_list = {}
+law_decree_list = {}
+parliamentary_debate_list = {}
+parliamentary_written_question_list = {}
 years_without_table_list = {}
 canonical_article_version_list = {}
 
@@ -282,6 +291,21 @@ chrono_ping_get = "Check access to the version service"
 deployment_information_get = "Get the deployment and version information of the service"
 dates_without_jo_list = "List the dates without a Journal officiel"
 years_without_table_list = "List the years without an annual table"
+
+[pagination]
+size_max = 100
+
+[pagination.operations]
+# « Numéro de la page à consulter », « Nombre de résultats par page (max 100) » (description) : numéro posé dans le corps, jusqu'au total rendu
+bocc_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+bocc_text_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/texts" }
+code_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+collective_agreement_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+parliamentary_debate_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+law_decree_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+parliamentary_written_question_list = { style = "page_number", field = "pageNumber", size = "input.page_size", total = "/totalResultNumber", items = "/results" }
+# Taille facultative : suite jusqu'à une page vide
+jorf_summary_list = { style = "page_number", field = "pageNumber", items = "/items" }
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

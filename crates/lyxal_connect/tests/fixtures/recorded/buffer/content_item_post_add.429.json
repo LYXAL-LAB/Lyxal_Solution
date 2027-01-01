@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple",
+      "postId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation AddPostToContentItem($input: AddPostToContentItemInput!) {\n  addPostToContentItem(input: $input) {\n    __typename\n    ... on AddPostToContentItemSuccess { contentItem { id accountId allowedActions author { id } organizationId tags { id } targetDate title createdAt } post { id allowedActions assets { id } author { id } channel { id } channelId channelService contentItemId dueAt externalLink ideaId isCustomScheduled metricsUpdatedAt notificationStatus schedulingType sentAt sharedNow shareMode status tags { id } text via createdAt updatedAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple",
+          "postId": "exemple"
+        }
+      },
+      "operationName": "AddPostToContentItem"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

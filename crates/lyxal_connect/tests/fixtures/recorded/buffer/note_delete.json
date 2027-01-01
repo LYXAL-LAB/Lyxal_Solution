@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "noteId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation DeleteCollaborationNote($input: DeleteCollaborationNoteInput!) {\n  deleteCollaborationNote(input: $input) {\n    __typename\n    ... on DeleteCollaborationNoteSuccess { noteId }\n  }\n}",
+      "variables": {
+        "input": {
+          "noteId": "exemple"
+        }
+      },
+      "operationName": "DeleteCollaborationNote"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "deleteCollaborationNote": {
+          "__typename": "DeleteCollaborationNoteSuccess",
+          "noteId": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "note_id": "exemple"
+  }
+}

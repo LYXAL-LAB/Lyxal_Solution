@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "audience": "Acme prospects",
+    "firstname": "John",
+    "lastname": "Doe",
+    "company_name": "Acme",
+    "company_url": "https://acme.com",
+    "job_title": "Head of Sales",
+    "pro_email": "contact@exemple.test"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/flow/leads",
+    "query": {},
+    "body_json": {
+      "audience": "Acme prospects",
+      "firstname": "John",
+      "lastname": "Doe",
+      "companyName": "Acme",
+      "companyUrl": "https://acme.com",
+      "jobTitle": "Head of Sales",
+      "proEmail": "contact@exemple.test"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusCode": 200,
+      "message": "Lead created and added to the audience. Added to existing audience.",
+      "leadId": "64b7f0c2a1d3000000000006"
+    }
+  },
+  "output": {
+    "statusCode": 200,
+    "message": "Lead created and added to the audience. Added to existing audience.",
+    "leadId": "64b7f0c2a1d3000000000006"
+  }
+}

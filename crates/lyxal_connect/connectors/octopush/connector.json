@@ -1,0 +1,151 @@
+{
+  "id": "octopush",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.octopush.name",
+    "description": "connect.octopush.description"
+  },
+  "categories": [
+    "telephony",
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://octopush-api.readme.io/reference/",
+  "hosts": {
+    "exact": [
+      "api.octopush.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.octopush.com",
+  "auth": [
+    {
+      "kind": "composite_key",
+      "apply": "composite_key",
+      "parts": [
+        "login",
+        "api_key"
+      ],
+      "headers": [
+        {
+          "name": "api-login",
+          "template": "{login}"
+        },
+        {
+          "name": "api-key",
+          "template": "{api_key}"
+        }
+      ]
+    }
+  ],
+  "test": {
+    "operation": "account_balance_get"
+  },
+  "services": [
+    {
+      "id": "agents",
+      "labels": {
+        "fr": "Agents",
+        "en": "Agents"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts et listes",
+        "en": "Contacts and lists"
+      }
+    },
+    {
+      "id": "conversation",
+      "labels": {
+        "fr": "Conversations",
+        "en": "Conversations"
+      }
+    },
+    {
+      "id": "credit_management",
+      "labels": {
+        "fr": "Crédit et consommation",
+        "en": "Credit and usage"
+      }
+    },
+    {
+      "id": "email_api",
+      "labels": {
+        "fr": "Courriels",
+        "en": "Emails"
+      }
+    },
+    {
+      "id": "features_services",
+      "labels": {
+        "fr": "État du service",
+        "en": "Service status"
+      }
+    },
+    {
+      "id": "general_settings",
+      "labels": {
+        "fr": "Réglages du compte",
+        "en": "Account settings"
+      }
+    },
+    {
+      "id": "landing_pages_short_links",
+      "labels": {
+        "fr": "Liens courts",
+        "en": "Short links"
+      }
+    },
+    {
+      "id": "multichannel",
+      "labels": {
+        "fr": "Envoi multicanal",
+        "en": "Multichannel messages"
+      }
+    },
+    {
+      "id": "sms",
+      "labels": {
+        "fr": "SMS",
+        "en": "SMS"
+      }
+    },
+    {
+      "id": "subaccounts",
+      "labels": {
+        "fr": "Sous-comptes",
+        "en": "Subaccounts"
+      }
+    },
+    {
+      "id": "virtual_numbers",
+      "labels": {
+        "fr": "Numéros virtuels",
+        "en": "Virtual numbers"
+      }
+    },
+    {
+      "id": "vms",
+      "labels": {
+        "fr": "SMS vocaux",
+        "en": "Voice messages"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "shared_token",
+      "signature": {
+        "header": "x-octopush-token"
+      },
+      "secret": "supplied",
+      "labels": {
+        "name": "connect.octopush.events"
+      }
+    }
+  ]
+}

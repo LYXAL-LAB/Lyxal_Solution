@@ -1,0 +1,125 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "business_id": "exemple",
+    "category_name": "gcid:restaurant",
+    "country": "FR"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/business/exemple/attributes",
+    "query": {
+      "category_name": "gcid:restaurant",
+      "country": "FR"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "attributes": [
+        {
+          "type": "BOOL",
+          "gmb_id": "has_curbside_pickup",
+          "value": false
+        },
+        {
+          "type": "BOOL",
+          "gmb_id": "has_delivery",
+          "value": true
+        },
+        {
+          "type": "ENUM",
+          "gmb_id": "wi_fi",
+          "value": "free_wi_fi"
+        },
+        {
+          "type": "REPEATABLE_ENUM",
+          "gmb_id": "pay_credit_card_types_accepted",
+          "value": {
+            "set_values": [
+              "american_express",
+              "discover"
+            ],
+            "unset_values": []
+          }
+        },
+        {
+          "type": "URL",
+          "gmb_id": "url_menu",
+          "value": "https://www.test.fr"
+        },
+        {
+          "type": "REPEATABLE_URL",
+          "gmb_id": "url_order_ahead",
+          "value": null
+        },
+        {
+          "type": "REPEATABLE_URL",
+          "gmb_id": "url_reservations",
+          "value": [
+            "https://www.test1.fr",
+            "https://www.test2.fr"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "attributes": [
+      {
+        "type": "BOOL",
+        "gmb_id": "has_curbside_pickup",
+        "value": false
+      },
+      {
+        "type": "BOOL",
+        "gmb_id": "has_delivery",
+        "value": true
+      },
+      {
+        "type": "ENUM",
+        "gmb_id": "wi_fi",
+        "value": "free_wi_fi"
+      },
+      {
+        "type": "REPEATABLE_ENUM",
+        "gmb_id": "pay_credit_card_types_accepted",
+        "value": {
+          "set_values": [
+            "american_express",
+            "discover"
+          ],
+          "unset_values": []
+        }
+      },
+      {
+        "type": "URL",
+        "gmb_id": "url_menu",
+        "value": "https://www.test.fr"
+      },
+      {
+        "type": "REPEATABLE_URL",
+        "gmb_id": "url_order_ahead",
+        "value": null
+      },
+      {
+        "type": "REPEATABLE_URL",
+        "gmb_id": "url_reservations",
+        "value": [
+          "https://www.test1.fr",
+          "https://www.test2.fr"
+        ]
+      }
+    ]
+  }
+}

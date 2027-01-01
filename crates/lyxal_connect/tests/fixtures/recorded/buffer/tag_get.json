@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query Tag($input: TagByIdInput!) {\n  tag(input: $input) {\n    id\n    color\n    colorName\n    isLocked\n    name\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "Tag"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "tag": {
+          "id": "exemple",
+          "color": "exemple",
+          "colorName": "blue",
+          "isLocked": false,
+          "name": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "tag": {
+      "id": "exemple",
+      "color": "exemple",
+      "colorName": "blue",
+      "isLocked": false,
+      "name": "exemple"
+    }
+  }
+}

@@ -554,6 +554,42 @@ pub const THEFORK: EmbeddedPackage = embedded!("thefork");
 pub const INNOVORDER: EmbeddedPackage = embedded!("innovorder");
 /// Connecteur HubRise (liaison entre caisse, site et livraison, lot P10).
 pub const HUBRISE: EmbeddedPackage = embedded!("hubrise");
+/// Connecteur Shippo (expédition par plusieurs transporteurs, lot P11).
+pub const SHIPPO: EmbeddedPackage = embedded!("shippo");
+/// Connecteur Back Market (place de marché du reconditionné, lot P11).
+pub const BACK_MARKET: EmbeddedPackage = embedded!("back_market");
+/// Connecteur Lengow (commandes et catalogues des places de marché, lot P11).
+pub const LENGOW: EmbeddedPackage = embedded!("lengow");
+/// Connecteur UPS (envois, étiquettes, tarifs et suivi, lot P11).
+pub const UPS: EmbeddedPackage = embedded!("ups");
+/// Connecteur eBay (commandes et expéditions, stock et offres, règles de vente, litiges, messages, évaluations, catégories et recherche d'annonces, lot P11).
+pub const EBAY: EmbeddedPackage = embedded!("ebay");
+/// Connecteur Colissimo (étiquettes, documents douaniers et bordereaux de La Poste, lot P11).
+pub const COLISSIMO: EmbeddedPackage = embedded!("colissimo");
+/// Connecteur smsmode (SMS, RCS et réponses reçues, lot P12).
+pub const SMSMODE: EmbeddedPackage = embedded!("smsmode");
+/// Connecteur La Growth Machine (prospection sur plusieurs canaux, lot P12).
+pub const LA_GROWTH_MACHINE: EmbeddedPackage = embedded!("la_growth_machine");
+/// Connecteur Octopush (SMS et messages vocaux, lot P12).
+pub const OCTOPUSH: EmbeddedPackage = embedded!("octopush");
+/// Connecteur Batch (campagnes et profils de l’engagement client, lot P12).
+pub const BATCH: EmbeddedPackage = embedded!("batch");
+/// Connecteur systeme.io (contacts, formations et tunnels de vente, lot P12).
+pub const SYSTEME_IO: EmbeddedPackage = embedded!("systeme_io");
+/// Connecteur Customer.io (messages automatisés et données des personnes, lot P12).
+pub const CUSTOMER_IO: EmbeddedPackage = embedded!("customer_io");
+/// Connecteur Avis Vérifiés (avis clients de Skeepers, lot P13).
+pub const AVIS_VERIFIES: EmbeddedPackage = embedded!("avis_verifies");
+/// Connecteur Partoo (présence locale et avis, lot P13).
+pub const PARTOO: EmbeddedPackage = embedded!("partoo");
+/// Connecteur Trustpilot (avis clients, lot P13).
+pub const TRUSTPILOT: EmbeddedPackage = embedded!("trustpilot");
+/// Connecteur Mention (veille sur le web et les réseaux sociaux, lot P13).
+pub const MENTION: EmbeddedPackage = embedded!("mention");
+/// Connecteur Buffer (publications sur les réseaux sociaux, lot P13).
+pub const BUFFER: EmbeddedPackage = embedded!("buffer");
+/// Connecteur Pinterest (épingles, tableaux et catalogues, lot P13).
+pub const PINTEREST: EmbeddedPackage = embedded!("pinterest");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -738,6 +774,24 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     THEFORK,
     INNOVORDER,
     HUBRISE,
+    SHIPPO,
+    BACK_MARKET,
+    LENGOW,
+    UPS,
+    EBAY,
+    COLISSIMO,
+    SMSMODE,
+    LA_GROWTH_MACHINE,
+    OCTOPUSH,
+    BATCH,
+    SYSTEME_IO,
+    CUSTOMER_IO,
+    AVIS_VERIFIES,
+    PARTOO,
+    TRUSTPILOT,
+    MENTION,
+    BUFFER,
+    PINTEREST,
 ];
 
 /// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux

@@ -1,0 +1,35 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "jeton-exemple",
+    "limit": 10,
+    "sort": "review_date,review_rate",
+    "desc": "review_date,review_rate"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/published/products",
+    "query": {
+      "cursor": "jeton-exemple",
+      "limit": "10",
+      "sort": "review_date,review_rate",
+      "desc": "review_date,review_rate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

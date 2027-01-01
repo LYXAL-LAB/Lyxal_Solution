@@ -1,0 +1,332 @@
+{
+  "operations": [
+    {
+      "id": "suppression_domain_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses écartées d'un domaine",
+        "en": "Get ESP-suppressed emails by domain"
+      },
+      "input": {
+        "fields": {
+          "domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "suppression_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "bounces",
+                    "spam_reports"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "esp",
+          "domains",
+          "input.domain_name",
+          "suppression",
+          "input.suppression_type"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "start": "input.start",
+          "email": "input.email"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/next",
+        "items": "/suppressions"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "suppression_find",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher une adresse écartée",
+        "en": "Look up an ESP-suppressed address"
+      },
+      "input": {
+        "fields": {
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "esp",
+          "search_suppression",
+          "input.email_address"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "suppression_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses écartées",
+        "en": "Get ESP-suppressed emails by type"
+      },
+      "input": {
+        "fields": {
+          "suppression_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "blocks",
+                    "bounces",
+                    "spam_reports",
+                    "invalid_emails"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "esp",
+          "suppression",
+          "input.suppression_type"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "domain": "input.domain"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": 1000,
+        "items": "/suppressions"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "suppression_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Écarter une adresse des envois",
+        "en": "Suppress an email at the ESP"
+      },
+      "input": {
+        "fields": {
+          "suppression_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "bounces",
+                    "spam_reports"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "esp",
+          "suppression",
+          "input.suppression_type",
+          "input.email_address"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "suppression_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une adresse des adresses écartées",
+        "en": "Un-suppress an ESP-suppressed address"
+      },
+      "input": {
+        "fields": {
+          "suppression_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "bounces",
+                    "spam_reports"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "esp",
+          "suppression",
+          "input.suppression_type",
+          "input.email_address"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

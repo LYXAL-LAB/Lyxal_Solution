@@ -1,0 +1,173 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur batch (lot P12 ; plan §17.60).
+# Batch : profils, audiences, segments, campagnes, orchestrations, catalogues, exports et événements métier.
+#
+# Description OpenAPI 3.1 publique (API CEP 2.14), sans licence et non recopiée dans le dépôt. Préparation : réponse de la
+# mise à jour d'un profil ajoutée (oubliée par la description, écrite dans la documentation), profil visé par son
+# identifiant propre seulement (celui d'une installation porte la clé d'une application).
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/batch --spec <fichier préparé>
+
+[connector]
+id = "batch"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing"]
+documentation = "https://doc.batch.com/developer/api/cep"
+base_url = "https://api.batch.com/2.14"
+
+[source]
+url = "https://doc.batch.com/developer/api/cep (description OpenAPI 2.14, lue le 2026-12-31)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Clé d'API REST en jeton Bearer et clé du projet en en-tête : une connexion par projet
+[auth]
+entries = [
+    { kind = "composite_key", apply = "composite_key", parts = ["api_key", "project_key"], headers = [{ name = "authorization", template = "Bearer {api_key}" }, { name = "x-batch-project", template = "{project_key}" }] },
+]
+
+[cases]
+auth = "composite_key"
+
+[cases.replace]
+"jane.doe@demobatch.com" = "client@exemple.test"
+"+33182837140" = "+33612345678"
+
+[test]
+operation = "segment_list"
+
+# Une requête par seconde et par projet, attente donnée par Retry-After
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Suite donnée par next_from, tant que has_more est vrai
+[pagination.operations]
+audience_list = { style = "cursor_param", param = "from", next = "/next_from", has_more = "/has_more", items = "/audiences" }
+catalog_list = { style = "cursor_param", param = "from", next = "/next_from", has_more = "/has_more", items = "/catalogs" }
+export_list = { style = "cursor_param", param = "from", next = "/next_from", has_more = "/has_more", items = "/exports" }
+orchestration_list = { style = "cursor_param", param = "from", next = "/next_from", has_more = "/has_more", items = "/orchestrations" }
+segment_list = { style = "cursor_param", param = "from", next = "/next_from", has_more = "/has_more", items = "/segments" }
+
+[output]
+envelope = ["count", "has_more", "next_from"]
+
+# Envois à des personnes ; contenus remplacés
+[writes]
+sensitive = ["campaign_create", "campaign_update", "business_event_send", "audience_replace", "audience_remove", "catalog_remove", "campaign_delete", "catalog_replace_complete"]
+
+[errors]
+style = "json_pointer"
+code = "/error_code"
+partial = ["errors"]
+
+[secrets.exceptions]
+"replace_token" = "identifiant du remplacement d'un catalogue en cours : sans effet hors de la clé du projet"
+"indexing_token" = "identifiant d'une indexation en cours : sans effet hors de la clé du projet"
+
+[secrets.inputs]
+"replace_token" = "identifiant du remplacement d'un catalogue en cours : sans effet hors de la clé du projet"
+"indexing_token" = "identifiant d'une indexation en cours : sans effet hors de la clé du projet"
+
+[inputs]
+headers_omitted = ["X-Batch-Project"]
+single_root = true
+merge_alternatives = "all"
+
+[inputs.text_lengths]
+html = 1000000
+
+[exclude]
+"POST /profiles/mass-update" = "lot de 10 000 profiles aux refus rendus dans un succès : profile_update, un profil à la fois"
+"GET /exports/download" = "fichier servi par une redirection vers un hôte non documenté : fichiers à prendre depuis Batch"
+
+[services.labels.audiences]
+fr = "Audiences"
+en = "Audiences"
+
+[services.labels.business_events]
+fr = "Événements métier"
+en = "Business events"
+
+[services.labels.campaigns]
+fr = "Campagnes"
+en = "Campaigns"
+
+[services.labels.catalogs]
+fr = "Catalogues"
+en = "Catalogs"
+
+[services.labels.exports]
+fr = "Exports"
+en = "Exports"
+
+[services.labels.orchestrations]
+fr = "Orchestrations"
+en = "Orchestrations"
+
+[services.labels.profiles]
+fr = "Profils"
+en = "Profiles"
+
+[services.labels.segments]
+fr = "Segments"
+en = "Segments"
+
+[labels_fr]
+audience_create = "Créer une audience"
+audience_list = "Lister les audiences"
+audience_remove = "Supprimer une audience"
+audience_replace = "Remplacer les membres d'une audience"
+audience_update = "Ajouter ou retirer des membres d'une audience"
+audience_get = "Lire une audience"
+campaign_create = "Créer une campagne"
+campaign_delete = "Supprimer une campagne"
+campaign_update = "Modifier une campagne"
+catalog_create = "Créer un catalogue"
+catalog_item_update = "Ajouter ou retirer des articles d'un catalogue"
+catalog_list = "Lister les catalogues"
+catalog_remove = "Supprimer un catalogue"
+catalog_replace_cancel = "Abandonner le remplacement d'un catalogue"
+catalog_replace_complete = "Terminer le remplacement d'un catalogue"
+catalog_replace_item_add = "Ajouter des articles au remplacement d'un catalogue"
+catalog_replace_start = "Commencer le remplacement d'un catalogue"
+catalog_update = "Modifier les champs d'un catalogue"
+catalog_get = "Lire un catalogue"
+export_list = "Lister les exports"
+export_get = "Lire un export"
+orchestration_list = "Lister les orchestrations"
+orchestration_statistics_get = "Lire les statistiques d'une orchestration"
+orchestration_get = "Lire une orchestration"
+profile_export = "Demander un export de profils ou d'événements"
+profile_update = "Modifier un profil et inscrire ses événements"
+business_event_send = "Envoyer un événement métier"
+segment_list = "Lister les segments"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /audiences/list" = "audience_list"
+"GET /audiences/view" = "audience_get"
+"GET /catalogs/list" = "catalog_list"
+"GET /catalogs/view" = "catalog_get"
+"GET /exports/list" = "export_list"
+"GET /exports/view" = "export_get"
+"GET /orchestrations/list" = "orchestration_list"
+"GET /orchestrations/stats" = "orchestration_statistics_get"
+"GET /orchestrations/view" = "orchestration_get"
+"GET /segments/list" = "segment_list"
+"POST /audiences/create" = "audience_create"
+"POST /audiences/remove" = "audience_remove"
+"POST /audiences/replace" = "audience_replace"
+"POST /audiences/update" = "audience_update"
+"POST /campaigns/create" = "campaign_create"
+"POST /campaigns/delete" = "campaign_delete"
+"POST /campaigns/update" = "campaign_update"
+"POST /catalogs/create" = "catalog_create"
+"POST /catalogs/items/edit" = "catalog_item_update"
+"POST /catalogs/remove" = "catalog_remove"
+"POST /catalogs/replace/cancel" = "catalog_replace_cancel"
+"POST /catalogs/replace/complete" = "catalog_replace_complete"
+"POST /catalogs/replace/items" = "catalog_replace_item_add"
+"POST /catalogs/replace/start" = "catalog_replace_start"
+"POST /catalogs/update" = "catalog_update"
+"POST /profiles/export" = "profile_export"
+"POST /profiles/update" = "profile_update"
+"POST /projects/business-events" = "business_event_send"

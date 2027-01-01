@@ -2,7 +2,7 @@
 
 //! Carnets.
 
-use super::{AccessLevel, ContactsDatetime, ContactsRecordId};
+use super::{AccessLevel, AccountSeen, ContactsDatetime, ContactsRecordId};
 use lyxal_surreal::SurrealValue;
 use std::fmt;
 
@@ -46,11 +46,40 @@ pub struct Book {
     pub modified_at: ContactsDatetime,
 }
 
+/// Carnet nommé par une personne.
+#[derive(Clone, SurrealValue)]
+#[surreal(untagged)]
+pub enum BookPlace {
+    /// Segment de son adresse chez elle.
+    Address(String),
+    /// Identifiant : partage ôté de chez elle ou jamais ouvert compris.
+    Id(ContactsRecordId),
+}
+
+/// Aucun carnet : adresse vide, toujours refusée.
+impl Default for BookPlace {
+    fn default() -> Self {
+        Self::Address(String::new())
+    }
+}
+
+impl From<&str> for BookPlace {
+    fn from(address: &str) -> Self {
+        Self::Address(address.to_string())
+    }
+}
+
+impl From<ContactsRecordId> for BookPlace {
+    fn from(id: ContactsRecordId) -> Self {
+        Self::Id(id)
+    }
+}
+
 /// État lu, qui doit encore valoir dans la transaction de l'écriture.
 #[derive(Clone, Default, SurrealValue)]
 pub struct ExpectedEntry {
     /// Carnet.
-    pub book: String,
+    pub book: BookPlace,
     /// Contact ; absent : le carnet lui-même.
     pub name: Option<String>,
     /// Rien à cette adresse.
@@ -88,25 +117,35 @@ pub struct BookCreateParams {
     pub description: Option<String>,
     /// Propriétés inconnues.
     pub properties: Option<Vec<StoredProperty>>,
+    /// Rang d'affichage.
+    pub sort_order: Option<i64>,
     /// États attendus.
     pub expected: Vec<ExpectedEntry>,
+    /// Compte, et son état exigé.
+    pub account: Option<AccountSeen>,
 }
 
 /// Paramètres de `fn::contacts_book_update` ; un champ absent est gardé.
 #[derive(Clone, Default, SurrealValue)]
 pub struct BookUpdateParams {
     /// Carnet.
-    pub book: String,
+    pub book: BookPlace,
     /// Nom affiché.
     pub name: Option<String>,
     /// Description.
     pub description: Option<String>,
     /// Propriétés inconnues : la liste entière.
     pub properties: Option<Vec<StoredProperty>>,
+    /// Rang d'affichage.
+    pub sort_order: Option<i64>,
+    /// Faux : ôte de chez soi un carnet partagé.
+    pub subscribed: Option<bool>,
     /// Champs effacés.
     pub clear: Vec<String>,
     /// États attendus.
     pub expected: Vec<ExpectedEntry>,
+    /// Compte, et son état exigé.
+    pub account: Option<AccountSeen>,
 }
 
 /// Paramètres de `fn::contacts_home_property_set` ; sans `value` ni `book`, propriété ôtée partout.
@@ -128,12 +167,23 @@ pub struct HomePropertySet {
 }
 
 /// Paramètres de `fn::contacts_book_delete`.
-#[derive(Clone, SurrealValue)]
+#[derive(Clone, Default, SurrealValue)]
 pub struct BookDeleteParams {
     /// Carnet.
-    pub book: String,
+    pub book: BookPlace,
+    /// Refuser s'il a encore des contacts.
+    pub if_empty: Option<bool>,
     /// États attendus.
     pub expected: Vec<ExpectedEntry>,
+    /// Compte, et son état exigé ; un carnet partagé est alors refusé, pas ôté de chez soi.
+    pub account: Option<AccountSeen>,
+}
+
+/// Paramètres de `fn::contacts_book_default_set`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct BookDefaultParams {
+    pub(crate) book: BookPlace,
+    pub(crate) account: Option<AccountSeen>,
 }
 
 /// Carnet supprimé.

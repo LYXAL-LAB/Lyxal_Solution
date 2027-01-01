@@ -1,0 +1,69 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "2026-01-02T00:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ws/orders",
+    "query": {
+      "date_modification": "2026-01-01T23:50:00Z",
+      "page-size": "50",
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "Basic jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": null,
+      "previous": null,
+      "results": [
+        {
+          "order_id": 5978,
+          "state": 1,
+          "country_code": "fr-fr",
+          "price": "299.25",
+          "shipping_price": "5.99",
+          "currency": "EUR",
+          "delivery_mode": "HOME_DELIVERY",
+          "date_creation": "2026-01-02T09:00:00.123456Z",
+          "date_modification": "2026-01-02T09:35:24Z",
+          "shipping_address": {
+            "firstName": "Camille",
+            "lastName": "Exemple",
+            "city": "Paris"
+          },
+          "orderlines": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "5978|1|2026-01-02T09:35:24Z",
+        "type": "order.changed",
+        "data": {
+          "order_id": 5978,
+          "state": 1,
+          "country_code": "fr-fr",
+          "price": "299.25",
+          "shipping_price": "5.99",
+          "currency": "EUR",
+          "delivery_mode": "HOME_DELIVERY",
+          "created_at": "2026-01-02T09:00:00.123456Z",
+          "updated_at": "2026-01-02T09:35:24Z"
+        }
+      }
+    ],
+    "cursor": "2026-01-02T09:35:24.000Z"
+  }
+}

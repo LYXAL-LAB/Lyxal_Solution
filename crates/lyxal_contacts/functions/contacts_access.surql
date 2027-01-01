@@ -90,14 +90,19 @@ DEFINE FUNCTION OVERWRITE fn::contacts_level_allows($level: option<string>, $act
     RETURN $level IS NOT NONE AND $level IN (IF $action = "read" { ["read", "write", "manage", "owner"] } ELSE IF $action = "write" { ["write", "manage", "owner"] } ELSE { ["manage", "owner"] });
 } COMMENT "Interne : vrai si un niveau permet de lire (read), d'écrire (write) ou de partager (share)";
 
+DEFINE FUNCTION OVERWRITE fn::contacts_place_check($v: any) -> object {
+    RETURN IF type::is_record($v) { object::extend(fn::validation_array_of_records([$v], "contacts_book", false), { value: $v }) } ELSE { fn::validation_path_segment($v, 255) };
+} COMMENT "Interne : contrôle d'un carnet nommé par son adresse chez la personne (texte), ou par son identifiant (record)";
+
 DEFINE FUNCTION OVERWRITE fn::contacts_resolve($person: object, $key: any) -> option<object> {
+    IF type::is_record($key) { RETURN fn::contacts_book_open($person, $key); };
     LET $view = (SELECT * FROM ONLY contacts_view WHERE identity = $person.identity AND tenant = $person.tenant AND key = $key LIMIT 1);
     IF $view == NONE OR $view.hidden { RETURN NONE; };
     LET $book = (SELECT * FROM ONLY $view.book);
     IF $book == NONE OR $book.state != "active" { RETURN NONE; };
     LET $level = fn::contacts_level($person, $book);
     RETURN IF $level IS NONE { NONE } ELSE { { view: $view, book: $book, level: $level } };
-} COMMENT "Interne : carnet que la personne ($person : { identity, tenant }) lit à cette adresse ($key), le sien ou partagé : { view, book, level }, ou NONE";
+} COMMENT "Interne : carnet que la personne ($person : { identity, tenant }) lit à cette adresse ($key : texte), le sien ou partagé : { view, book, level }, ou NONE ; par son identifiant ($key : record), masqué ou jamais ouvert compris (fn::contacts_book_open)";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_project($view: object, $book: object, $level: string) -> object {
     RETURN {
@@ -108,6 +113,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_project($view: object, $book: object, $le
 } COMMENT "Interne : carnet rendu à une personne : sa vue ($view), l'état du carnet ($book) et son niveau ($level)";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_expected_holds($person: object, $expected: array) -> bool {
+    -- Un partage jamais ouvert reçoit sa vue d'abord : une fermeture ne l'écrit pas
+    FOR $state IN $expected.filter(|$one| type::is_record($one.book)) { fn::contacts_resolve($person, $state.book); };
     RETURN array::all($expected, |$state| {
         LET $found = fn::contacts_resolve($person, $state.book);
         LET $home = $found.book.id;

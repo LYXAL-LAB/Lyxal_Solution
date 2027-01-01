@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "access_token": "access-token-essai",
+      "secret": "secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/access/get_token",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "access_token": "access-token-essai",
+        "secret": "secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "account_id": 1,
+    "doc_type": "exemple",
+    "feed_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3.0/document/1/exemple/list",
+    "query": {
+      "account_id": "1"
+    },
+    "headers": {
+      "authorization": "jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "1000001": {
+        "created_at": "2024-08-02T13:45:34+02:00",
+        "status": "ready",
+        "type": "text/csv"
+      },
+      "1000021": {
+        "created_at": "2024-08-06T13:45:34+02:00",
+        "status": "ready",
+        "type": "text/csv"
+      }
+    }
+  },
+  "output": {
+    "1000001": {
+      "created_at": "2024-08-02T13:45:34+02:00",
+      "status": "ready",
+      "type": "text/csv"
+    },
+    "1000021": {
+      "created_at": "2024-08-06T13:45:34+02:00",
+      "status": "ready",
+      "type": "text/csv"
+    }
+  }
+}

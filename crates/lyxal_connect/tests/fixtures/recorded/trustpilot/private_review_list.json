@@ -1,0 +1,336 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple",
+    "stars": "5",
+    "language": "en",
+    "page": 1,
+    "internal_location_id": "1cd4d195-1f61-4c4c-8425-81385dd6e55a",
+    "external_location_ids": "STORE-001,STORE-002",
+    "no_location": true,
+    "per_page": 3,
+    "order_by": "createdat.asc",
+    "tag_group": "Group Name",
+    "tag_value": "Tag Name",
+    "ignore_tag_value_case": true,
+    "responded": true,
+    "reference_id": "1234",
+    "referral_email": "me@example.com",
+    "reported": true,
+    "start_date_time": "2013-09-07",
+    "end_date_time": "2013-09-07",
+    "source": "Trustpilot",
+    "username": "Vlad",
+    "find_reviewer": "notContacted"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/private/business-units/exemple/reviews",
+    "query": {
+      "stars": "5",
+      "language": "en",
+      "page": "1",
+      "internalLocationId": "1cd4d195-1f61-4c4c-8425-81385dd6e55a",
+      "externalLocationIds": "STORE-001,STORE-002",
+      "noLocation": "true",
+      "perPage": "3",
+      "orderBy": "createdat.asc",
+      "tagGroup": "Group Name",
+      "tagValue": "Tag Name",
+      "ignoreTagValueCase": "true",
+      "responded": "true",
+      "referenceId": "1234",
+      "referralEmail": "me@example.com",
+      "reported": "true",
+      "startDateTime": "2013-09-07",
+      "endDateTime": "2013-09-07",
+      "source": "Trustpilot",
+      "username": "Vlad",
+      "findReviewer": "notContacted"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reviews": [
+        {
+          "status": "active",
+          "reportData": {
+            "source": "Trustpilot",
+            "publicComment": "This review contains sensitive information.",
+            "createdAt": "2013-09-07T13:37:00.000Z",
+            "reasons": [
+              "sensitiveInformation",
+              "consumerIsCompetitor"
+            ],
+            "reason": "consumer_is_competitor",
+            "reviewVisibility": "hidden"
+          },
+          "findReviewer": {
+            "isEligible": true,
+            "requests": [
+              {
+                "id": "8e3a531e-f8e8-4d63-8d4c-187dc1408ed9",
+                "created": "2013-09-07T13:37:00.000Z",
+                "status": "Pending",
+                "businessUserMessage": "Hi! We're having trouble finding you in our records, can you provide us with a reference number? Thanks!",
+                "consumerResponse": {
+                  "submittedAt": "2013-09-07T13:37:00.000Z",
+                  "name": "John Doe",
+                  "email": "john.doe@gmail.com",
+                  "address": "123 Fake St.",
+                  "phoneNumber": "555-1234",
+                  "referenceId": "GZ12345",
+                  "message": "Hi, I've provided my reference number."
+                }
+              }
+            ]
+          },
+          "referenceId": "12345",
+          "referralEmail": "my@email.com",
+          "language": "da",
+          "links": [
+            {
+              "href": "https://exemple.test/ressource",
+              "method": "GET",
+              "rel": "self"
+            }
+          ],
+          "title": "My review",
+          "businessUnit": {
+            "identifyingName": "trustpilot.com",
+            "displayName": "Trustpilot",
+            "id": "507f191e810c19729de860ea",
+            "links": [
+              {
+                "href": "https://exemple.test/ressource",
+                "method": "GET",
+                "rel": "self"
+              }
+            ]
+          },
+          "location": {
+            "id": "43f51215-a1fc-4c60-b6dd-e4afb6d7b831",
+            "name": "Pilestraede 58",
+            "urlFormattedName": "Pilestraede58",
+            "externalId": "Location#123"
+          },
+          "text": "This shop is great.",
+          "companyReply": {
+            "text": "This is our reply.",
+            "createdAt": "2013-09-07T13:37:00.000Z",
+            "updatedAt": "2013-09-07T13:37:00.000Z"
+          },
+          "source": "Organic",
+          "tags": [
+            {
+              "group": "Generic",
+              "value": "Tag value"
+            }
+          ],
+          "isVerified": true,
+          "stars": 5,
+          "updatedAt": "2013-09-07T13:37:00.000Z",
+          "experiencedAt": "2013-09-07T13:37:00.000Z",
+          "numberOfLikes": 10,
+          "consumer": {
+            "displayLocation": "Frederiksberg, DK",
+            "numberOfReviews": 1,
+            "displayName": "John Doe",
+            "id": "507f191e810c19729de860ea",
+            "links": [
+              {
+                "href": "https://exemple.test/ressource",
+                "method": "GET",
+                "rel": "self"
+              }
+            ]
+          },
+          "id": "507f191e810c19729de860ea",
+          "createdAt": "2013-09-07T13:37:00.000Z",
+          "complianceLabels": [
+            null
+          ],
+          "countsTowardsTrustScore": false,
+          "countsTowardsLocationTrustScore": false,
+          "invitation": {
+            "businessUnitId": "507f191e810c19729de860ea"
+          },
+          "businessUnitHistory": [
+            {
+              "businessUnitId": "507f191e810c19729de860ea",
+              "identifyingName": "example.com",
+              "displayName": "Example Inc.",
+              "changeDate": "2013-09-07T13:37:00.000Z"
+            }
+          ],
+          "reviewVerificationLevel": "invited"
+        }
+      ],
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ]
+    }
+  },
+  "output": {
+    "reviews": [
+      {
+        "status": "active",
+        "reportData": {
+          "source": "Trustpilot",
+          "publicComment": "This review contains sensitive information.",
+          "createdAt": "2013-09-07T13:37:00.000Z",
+          "reasons": [
+            "sensitiveInformation",
+            "consumerIsCompetitor"
+          ],
+          "reason": "consumer_is_competitor",
+          "reviewVisibility": "hidden"
+        },
+        "findReviewer": {
+          "isEligible": true,
+          "requests": [
+            {
+              "id": "8e3a531e-f8e8-4d63-8d4c-187dc1408ed9",
+              "created": "2013-09-07T13:37:00.000Z",
+              "status": "Pending",
+              "businessUserMessage": "Hi! We're having trouble finding you in our records, can you provide us with a reference number? Thanks!",
+              "consumerResponse": {
+                "submittedAt": "2013-09-07T13:37:00.000Z",
+                "name": "John Doe",
+                "email": "john.doe@gmail.com",
+                "address": "123 Fake St.",
+                "phoneNumber": "555-1234",
+                "referenceId": "GZ12345",
+                "message": "Hi, I've provided my reference number."
+              }
+            }
+          ]
+        },
+        "referenceId": "12345",
+        "referralEmail": "my@email.com",
+        "language": "da",
+        "links": [
+          {
+            "href": "https://exemple.test/ressource",
+            "method": "GET",
+            "rel": "self"
+          }
+        ],
+        "title": "My review",
+        "businessUnit": {
+          "identifyingName": "trustpilot.com",
+          "displayName": "Trustpilot",
+          "id": "507f191e810c19729de860ea",
+          "links": [
+            {
+              "href": "https://exemple.test/ressource",
+              "method": "GET",
+              "rel": "self"
+            }
+          ]
+        },
+        "location": {
+          "id": "43f51215-a1fc-4c60-b6dd-e4afb6d7b831",
+          "name": "Pilestraede 58",
+          "urlFormattedName": "Pilestraede58",
+          "externalId": "Location#123"
+        },
+        "text": "This shop is great.",
+        "companyReply": {
+          "text": "This is our reply.",
+          "createdAt": "2013-09-07T13:37:00.000Z",
+          "updatedAt": "2013-09-07T13:37:00.000Z"
+        },
+        "source": "Organic",
+        "tags": [
+          {
+            "group": "Generic",
+            "value": "Tag value"
+          }
+        ],
+        "isVerified": true,
+        "stars": 5,
+        "updatedAt": "2013-09-07T13:37:00.000Z",
+        "experiencedAt": "2013-09-07T13:37:00.000Z",
+        "numberOfLikes": 10,
+        "consumer": {
+          "displayLocation": "Frederiksberg, DK",
+          "numberOfReviews": 1,
+          "displayName": "John Doe",
+          "id": "507f191e810c19729de860ea",
+          "links": [
+            {
+              "href": "https://exemple.test/ressource",
+              "method": "GET",
+              "rel": "self"
+            }
+          ]
+        },
+        "id": "507f191e810c19729de860ea",
+        "createdAt": "2013-09-07T13:37:00.000Z",
+        "complianceLabels": [
+          null
+        ],
+        "countsTowardsTrustScore": false,
+        "countsTowardsLocationTrustScore": false,
+        "invitation": {
+          "businessUnitId": "507f191e810c19729de860ea"
+        },
+        "businessUnitHistory": [
+          {
+            "businessUnitId": "507f191e810c19729de860ea",
+            "identifyingName": "example.com",
+            "displayName": "Example Inc.",
+            "changeDate": "2013-09-07T13:37:00.000Z"
+          }
+        ],
+        "reviewVerificationLevel": "invited"
+      }
+    ],
+    "links": [
+      {
+        "href": "https://exemple.test/ressource",
+        "method": "GET",
+        "rel": "self"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

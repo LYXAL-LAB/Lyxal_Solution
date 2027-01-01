@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "metrics": "average_rating",
+    "order_by": "-average_rating"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/review_analytics/metrics",
+    "query": {
+      "metrics": "average_rating",
+      "order_by": "-average_rating"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "count": 2,
+      "max_page": 1,
+      "data": [
+        {
+          "dimension": "59b2645db12ff60643ef832c",
+          "dimension_name": "Business 1",
+          "dimension_info": {
+            "address_full": "190 rue Championnet",
+            "city": "Paris",
+            "zipcode": "75018",
+            "code": "PTOCODE1"
+          },
+          "metrics": {
+            "average_rating": 2.31
+          }
+        },
+        {
+          "dimension": "60b2645fb12ff60643ef8344",
+          "dimension_name": "Business 2",
+          "dimension_info": {
+            "address_full": "190 rue Championnet",
+            "city": "Paris",
+            "zipcode": "75018",
+            "code": "PTOCODE2"
+          },
+          "metrics": {
+            "average_rating": 4.31
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "metrics": [
+      {
+        "dimension": "59b2645db12ff60643ef832c",
+        "dimension_name": "Business 1",
+        "dimension_info": {
+          "address_full": "190 rue Championnet",
+          "city": "Paris",
+          "zipcode": "75018",
+          "code": "PTOCODE1"
+        },
+        "metrics": {
+          "average_rating": 2.31
+        }
+      },
+      {
+        "dimension": "60b2645fb12ff60643ef8344",
+        "dimension_name": "Business 2",
+        "dimension_info": {
+          "address_full": "190 rue Championnet",
+          "city": "Paris",
+          "zipcode": "75018",
+          "code": "PTOCODE2"
+        },
+        "metrics": {
+          "average_rating": 4.31
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

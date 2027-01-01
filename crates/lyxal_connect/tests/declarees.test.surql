@@ -313,6 +313,32 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND $read($offsets, { offset: "input.offset", fetch: "input.fetch" }, { data: [1, 2] }, NONE, { fetch: 2 }) IS NONE;
 };
 
+-- test: borne entière qui doit avancer (increasing) : page vidée par un filtre suivie ; zéro, vide ou borne déjà lue finissent la liste
+-- en tant que: runner
+{
+    LET $bounds = { style: "cursor_param", param: "after", next: "/version/max", items: "/data", increasing: true };
+    LET $read = |$count: int, $top: any, $page: any, $input: object| fn::connect_declared_response({ http: { method: "GET", query: { after: "input.after" } }, pagination: $bounds, output: { pointer: "/data" } }, { response: { status: 200, headers: {}, body: { data: array::range(0, $count), version: { max: $top } } }, input: $input, page: $page, language: "fr" });
+    RETURN ($read(2, 9, NONE, {})).data.next == { after: "9" }
+        -- Page vidée par un filtre : la borne avance encore
+        AND ($read(0, 42, { after: "9" }, {})).data.next == { after: "42" }
+        AND ($read(0, 100, { after: "99" }, {})).data.next == { after: "100" }
+        -- Zéro, valeur nulle, borne déjà lue ou plus basse : jamais un curseur
+        AND ($read(0, 0, NONE, {})).data == { output: [] }
+        AND ($read(0, 0, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, NULL, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, 42, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, 41, { after: "42" }, {})).data == { output: [] }
+        AND ($read(0, "quarante", { after: "9" }, {})).data == { output: [] }
+        -- Départ donné par l'appelant
+        AND ($read(0, 50, NONE, { after: 50 })).data == { output: [] }
+        AND ($read(1, 51, NONE, { after: 50 })).data.next == { after: "51" }
+        -- Des éléments sans borne qui avance : la liste serait incomplète
+        AND ($read(1, 42, { after: "42" }, {})).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(1, 0, { after: "42" }, {})).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(1, NULL, { after: "42" }, {})).data.next IS NONE
+        AND fn::connect_declared_advances("10", "9") AND !fn::connect_declared_advances("9", "10") AND !fn::connect_declared_advances(NONE, NONE);
+};
+
 -- test: décalage qui avance de la taille demandée (step_by_size) : page réunie ou vide au milieu, seul le total finit la liste
 -- en tant que: runner
 {
@@ -389,6 +415,99 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND ($read({ items: "/rows" }, { data: 1, rows: [], next: "a" }, { after: "a" })).data == { output: 1 }
         AND ($read({ has_more: "/more" }, { data: [1], more: false, next: "a" }, { after: "a" })).data == { output: [1] }
         AND ($read({ has_more: "/more" }, { data: [1], more: true, next: "a" }, { after: "a" })).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: numéro de page posé dans le corps JSON : requête, page suivante en nombre, départ donné par l'appelant, fin au total (lot F8)
+-- en tant que: runner
+{
+    LET $op = { http: { method: "POST", path: ["notes"], body: { json: { text: "input.text", pageNumber: "input.page", pageSize: "input.page_size" } } }, pagination: { style: "page_number", field: "pageNumber", size: "input.page_size", total: "/total" }, output: { pointer: "/notes", key: "notes" } };
+    LET $ask = |$input: object, $page: any| (fn::connect_declared_request($op, { input: $input, page: $page })).body.json;
+    LET $read = |$count: int, $total: any, $page: any, $input: object| (fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: { notes: array::range(0, $count), total: $total } }, input: object::extend({ page_size: 2 }, $input), page: $page, language: "fr" })).data.next;
+    RETURN $ask({ text: "a", page_size: 2 }, NONE) == { text: "a", pageSize: 2 }
+        AND $ask({ text: "a", page_size: 2 }, { pageNumber: 2 }) == { text: "a", pageSize: 2, pageNumber: 2 }
+        AND $ask({ page: 4, page_size: 2 }, { pageNumber: 5 }) == { pageSize: 2, pageNumber: 5 }
+        AND $read(2, 5, NONE, {}) == { pageNumber: 2 }
+        AND $read(2, 5, { pageNumber: 2 }, {}) == { pageNumber: 3 }
+        AND $read(1, 5, { pageNumber: 3 }, {}) IS NONE
+        AND $read(2, 9, NONE, { page: 4 }) == { pageNumber: 5 }
+        AND $read(0, 9, { pageNumber: 2 }, {}) IS NONE
+        AND $read(2, NONE, NONE, {}) IS NONE;
+};
+
+-- test: numéro et décalage posés dans les variables GraphQL ; plafond de rang et pas par taille avec un champ du corps (lot F8)
+-- en tant que: runner
+{
+    LET $op = |$pagination: object| { http: { method: "POST", path: ["graphql"], body: { graphql: { query: "query B($limit: Int, $page: Int) { boards(limit: $limit, page: $page) { id } }", variables: { limit: "input.limit", page: "input.page" } } } }, pagination: $pagination, output: { pointer: "/data/boards" }, errors: { style: "graphql_errors" } };
+    LET $pages = { style: "page_number", field: "page" };
+    LET $read = |$pagination: object, $count: int, $page: any, $input: object| (fn::connect_declared_response($op($pagination), { response: { status: 200, headers: {}, body: { data: { boards: array::range(0, $count) }, total: 9 } }, input: $input, page: $page, language: "fr" })).data;
+    LET $ask = |$page: any, $input: object| (fn::connect_declared_request($op($pages), { input: $input, page: $page })).body.json.variables;
+    RETURN $ask(NONE, { limit: 25 }) == { limit: 25 }
+        AND $ask({ page: 2 }, { limit: 25 }) == { limit: 25, page: 2 }
+        AND ($read($pages, 3, NONE, {})).next == { page: 2 }
+        AND ($read($pages, 3, NONE, { page: NULL })).next == { page: 2 }
+        AND ($read($pages, 3, NONE, { page: 6 })).next == { page: 7 }
+        AND ($read($pages, 1, { page: 2 }, {})).next == { page: 3 }
+        AND ($read($pages, 0, { page: 3 }, {})).next IS NONE
+        AND ($read({ style: "offset_limit", field: "page" }, 3, { page: 3 }, {})).next == { page: 6 }
+        AND ($read({ style: "offset_limit", field: "page", size: 4, total: "/total", step_by_size: true }, 3, { page: 4 }, {})).next == { page: 8 }
+        AND ($read({ style: "page_number", field: "page", size: 3, max_rank: 6 }, 3, { page: 1 }, {})).next == { page: 2 }
+        AND ($read({ style: "page_number", field: "page", size: 3, max_rank: 6 }, 3, { page: 2 }, {})).truncated = true;
+};
+
+-- test: rang suivant rendu par le service et posé en nombre dans le corps (increasing de body_cursor) ; un rang qui n'avance pas est une erreur (lot F8)
+-- en tant que: runner
+{
+    LET $op = { http: { method: "POST", path: ["traces"], body: { json: { offset: "input.offset" } } }, pagination: { style: "body_cursor", field: "offset", next: "/nextOffset", has_more: "/hasMore", increasing: true }, output: { pointer: "/results" } };
+    LET $read = |$next: any, $more: bool, $count: int, $page: any, $input: object| fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: { results: array::range(0, $count), nextOffset: $next, hasMore: $more } }, input: $input, page: $page, language: "fr" });
+    RETURN ($read(20, true, 20, NONE, {})).data.next == { offset: 20 }
+        AND (fn::connect_declared_request($op, { input: {}, page: { offset: 20 } })).body.json == { offset: 20 }
+        AND ($read(40, true, 20, { offset: 20 }, {})).data.next == { offset: 40 }
+        AND ($read(NONE, false, 3, { offset: 40 }, {})).data == { output: [0, 1, 2] }
+        AND ($read(20, true, 20, { offset: 20 }, {})).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(0, true, 20, { offset: 20 }, {})).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(20, true, 20, NONE, { offset: 20 })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(20, true, 0, { offset: 20 }, {})).data == { output: [] };
+};
+
+-- test: curseur et départage (tie) : les deux paramètres ensemble ; même date et autre identifiant : la liste avance ; page qui n'avance pas ou départage absent : erreur (lot F8)
+-- en tant que: runner
+{
+    LET $op = { http: { method: "GET", path: ["comments"], query: { start: "input.start", start_id: "input.start_id", kind: "input.kind" } }, pagination: { style: "cursor_param", param: "start", next: "/comments/-1/date", tie: { param: "start_id", next: "/comments/-1/id" } }, output: { pointer: "/comments" } };
+    LET $read = |$comments: array, $page: any| fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: { comments: $comments } }, input: {}, page: $page, language: "fr" });
+    LET $last = { id: "c2", date: "1700000000000" };
+    RETURN ($read([{ id: "c1", date: "1700000000001" }, $last], NONE)).data.next == { start: "1700000000000", start_id: "c2" }
+        AND (fn::connect_declared_request($op, { input: { kind: "k" }, page: { start: "1700000000000", start_id: "c2" } })).query == { kind: "k", start: "1700000000000", start_id: "c2" }
+        AND (fn::connect_declared_request($op, { input: { start: 5, start_id: "c0" } })).query == { start: "5", start_id: "c0" }
+        AND ($read([{ id: "c3", date: "1700000000000" }], { start: "1700000000000", start_id: "c2" })).data.next == { start: "1700000000000", start_id: "c3" }
+        AND ($read([$last], { start: "1700000000000", start_id: "c2" })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read([{ date: "1700000000000" }], NONE)).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read([{ id: "", date: "1700000000000" }], NONE)).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read([], { start: "1700000000000", start_id: "c2" })).data == { output: [] };
+};
+
+-- test: aides internes : page donnée par l'appelant, place de la page suivante contrôlée à la publication (lot F8)
+-- en tant que: runner
+{
+    LET $json = |$pagination: object, $fields: object| { http: { body: { json: $fields } }, pagination: $pagination };
+    LET $valid = |$op: object| fn::connect_declared_page_valid($op);
+    LET $tied = |$tie: object, $more: object| { http: { query: {} }, pagination: object::extend({ style: "cursor_param", param: "start", next: "/last", tie: $tie }, $more) };
+    RETURN fn::connect_declared_given($json({ style: "page_number", field: "page" }, { page: "input.page" }), { input: { page: 3 } }) = 3
+        AND fn::connect_declared_given({ http: { query: { page: "input.page" } }, pagination: { param: "page" } }, { input: { page: 4 } }) = 4
+        AND fn::connect_declared_given({ http: { method: "GET" }, pagination: { param: "page" } }, { input: { page: 4 } }) IS NONE
+        AND $valid($json({ style: "page_number", field: "page" }, { page: "input.page" }))
+        AND !$valid($json({ style: "page_number", field: "page" }, { autre: "input.page" }))
+        AND !$valid($json({ style: "page_number", field: "page" }, { page: 1 }))
+        AND !$valid($json({ style: "page_number", field: "page", param: "page" }, { page: "input.page" }))
+        AND !$valid($json({ style: "next_url", field: "page" }, { page: "input.page" }))
+        AND !$valid({ http: { query: { page: "input.page" } }, pagination: { style: "page_number", field: "page" } })
+        AND $valid({ http: { body: { graphql: { query: "", variables: { page: "input.page" } } } }, pagination: { style: "offset_limit", field: "page" } })
+        AND $valid($json({ style: "body_cursor", field: "offset", next: "/next", increasing: true }, {}))
+        AND !$valid($json({ style: "graphql_cursor", field: "offset", next: "/next", increasing: true }, {}))
+        AND $valid($tied({ param: "start_id", next: "/id" }, {}))
+        AND !$valid($tied({ param: "start", next: "/id" }, {}))
+        AND !$valid($tied({ param: "start_id" }, {}))
+        AND !$valid($tied({ param: "start_id", next: "/id" }, { increasing: true }))
+        AND !$valid($tied({ param: "start_id", next: "/id" }, { style: "page_token" }));
 };
 
 -- test: pages suivantes : fin par page vide malgré un jeton (stop_on_empty), adresse relative, adresse de la page lue jamais rendue
@@ -491,6 +610,18 @@ RETURN (SELECT * FROM connect_operation) == [] AND (SELECT * FROM connect_packag
         AND $read($kept, { status: 200, headers: {}, body: { items: [1] } }) == { items: [1] }
         AND $read($located, { status: 202, headers: { location: "https://api.test/op/1" } }) == { location: "https://api.test/op/1" }
         AND $read($located, { status: 200, headers: {}, body: { id: "a" } }) == { id: "a" };
+};
+
+-- test: plusieurs parties attendues : document JSON seul d'un succès lu pour son refus, jamais un succès (lot P11)
+-- en tant que: runner
+{
+    LET $op = { output: { format: "multipart" }, errors: { style: "success_code", code: "/code", success: "0" } };
+    LET $read = |$type: any, $code: string| fn::connect_declared_response($op, { response: { status: 200, headers: { "content-type": $type }, body: { code: $code } }, input: {}, language: "fr" });
+    LET $refused = ($read("application/json", "30204")).error;
+    RETURN $refused.code = "CONNECT_REMOTE_REJECTED" AND $refused.details.provider_code = "30204"
+        AND ($read("application/json", "0")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(NONE, "0")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("Multipart/Mixed; boundary=b", "0")).ok;
 };
 
 -- test: refus partiel d'une écriture par lot rendu dans un 2xx : CONNECT_REMOTE_REJECTED (lot F6)

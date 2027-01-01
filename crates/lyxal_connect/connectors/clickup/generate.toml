@@ -147,6 +147,11 @@ code = "/ECODE"
 
 # Tâches d'une liste, d'un espace de travail ou d'une vue : pages de 100, comptées depuis 0
 [pagination.operations]
+# Commentaires, du plus récent au plus ancien : date et identifiant du dernier, ensemble (documentation : « you must use the start and start_id parameters together »)
+list_comment_list = { style = "cursor_param", param = "start", next = "/comments/-1/date", tie = { param = "start_id", next = "/comments/-1/id" } }
+task_comment_list = { style = "cursor_param", param = "start", next = "/comments/-1/date", tie = { param = "start_id", next = "/comments/-1/id" } }
+view_comment_list = { style = "cursor_param", param = "start", next = "/comments/-1/date", tie = { param = "start_id", next = "/comments/-1/id" } }
+workspace_task_template_list = { style = "page_number", param = "page", start = 0 }
 list_task_list = { style = "page_number", param = "page", size = 100, start = 0 }
 team_task_list = { style = "page_number", param = "page", size = 100, start = 0 }
 view_task_list = { style = "page_number", param = "page", size = 100, start = 0 }

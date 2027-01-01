@@ -8,7 +8,7 @@
 //!   d'époque devient inconnu ;
 //! * `AddressBook` : `1` puis, par carnet, `.<identifiant>~<empreinte>` de ce que la personne en voit.
 
-use crate::models::AccountBook;
+use crate::models::{AccountBook, ContactsRecordId};
 use lyxal_crypto::blake3_hex;
 use lyxal_jmap::types::{Id, MAX_SAFE_INTEGER};
 use lyxal_surreal::ToSql;
@@ -43,8 +43,12 @@ impl Received {
 pub(super) struct CardState(pub(super) BTreeMap<String, Received>);
 
 /// Marque d'un carnet à son époque.
+pub(super) fn card_mark(book: &ContactsRecordId, epoch: &str) -> String {
+    short(&format!("{}\n{epoch}", book.to_sql()), MARK)
+}
+
 pub(super) fn mark(book: &AccountBook) -> String {
-    short(&format!("{}\n{}", book.id.to_sql(), book.epoch), MARK)
+    card_mark(&book.id, &book.epoch)
 }
 
 /// Empreinte courte d'un texte.

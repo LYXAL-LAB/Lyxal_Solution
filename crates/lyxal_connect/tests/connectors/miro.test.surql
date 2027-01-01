@@ -68,6 +68,17 @@
         AND (fn::connect_op_miro_v0_board_changes_request({ input: $given, page: { offset: 50 }, config: {}, account: {}, language: "fr" })).query.offset = "50";
 };
 
+-- test: board_changes : total annoncé : une page courte n'est pas la dernière, une page pleine peut l'être
+-- en tant que: runner
+{
+    LET $given = { team_id: "1", cursor: "2026-12-01T00:00:00Z" };
+    LET $boards = array::map(array::range(0..50), |$i| { id: "t" + <string> $i, name: "T", createdAt: "2026-11-01T00:00:00Z", modifiedAt: "2026-12-02T00:00:00Z" });
+    LET $call = |$data: any, $total: int, $page: any| (fn::connect_op_miro_v0_board_changes_response({ response: { status: 200, headers: {}, body: { data: $data, total: $total } }, input: $given, page: $page, language: "fr" })).data;
+    RETURN ($call(array::slice($boards, 0, 48), 70, NONE)).next == { offset: 50, top: "2026-12-02T00:00:00Z" }
+        AND ($call(array::slice($boards, 0, 20), 70, { offset: 50, top: "2026-12-02T00:00:00Z" })).next IS NONE
+        AND ($call($boards, 50, NONE)).next IS NONE AND ($call($boards, 50, NONE)).output.cursor = "2026-12-02T00:00:00Z";
+};
+
 -- test: erreurs : classées, texte du service jamais recopié
 -- en tant que: runner
 {
@@ -85,4 +96,17 @@
     LET $types = object::from_entries(array::map($read.data.output.items, |$i| [string::split($i.key, "|")[0], array::last(string::split($i.type, "."))]));
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
+};
+
+-- test: board_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_miro_v0_board_changes_response({
+        response: { status: 200, headers: {}, body: { data: [{ id: "tableau-1", type: "board", name: "Plan du chantier", createdAt: "2026-11-02T08:00:00Z", modifiedAt: $date, viewLink: "https://miro.com/app/board/tableau-1" }, { id: "tableau-2", type: "board", name: "Atelier", createdAt: "2026-12-02T09:00:00Z", modifiedAt: $date, viewLink: "https://miro.com/app/board/tableau-2" }, { id: "tableau-3", type: "board", name: "Archives", createdAt: "2026-01-05T08:00:00Z", modifiedAt: $date, viewLink: "https://miro.com/app/board/tableau-3" }], total: 3, size: 3, offset: 0, limit: 50, type: "list" } },
+        input: { team_id: "3074457345618265001" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-02T09:30:00Z")).ok
+        AND ($read("2026-13-02T09:30:00Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-02T09:30:00Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-02T09:30:00Z ")).error.code = "CONNECT_RESPONSE_INVALID";
 };

@@ -1,0 +1,621 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "app_credentials": "app-credentials-essai",
+      "refresh_token": "refresh-token-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/identity/v1/oauth2/token",
+      "headers": {
+        "authorization": "Basic app-credentials-essai",
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "refresh_token",
+        "refresh_token": "refresh-token-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 7200
+      }
+    }
+  },
+  "input": {
+    "order_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/sell/fulfillment/v1/order/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "buyer": {
+        "buyerRegistrationAddress": {
+          "companyName": "exemple",
+          "contactAddress": {
+            "addressLine1": "exemple",
+            "addressLine2": "exemple",
+            "city": "exemple",
+            "countryCode": "exemple",
+            "county": "exemple",
+            "postalCode": "exemple",
+            "stateOrProvince": "exemple"
+          },
+          "email": "exemple",
+          "fullName": "exemple",
+          "primaryPhone": {
+            "phoneNumber": "exemple"
+          }
+        },
+        "taxAddress": {
+          "city": "exemple",
+          "countryCode": "exemple",
+          "postalCode": "exemple",
+          "stateOrProvince": "exemple"
+        },
+        "taxIdentifier": {
+          "taxpayerId": "exemple",
+          "taxIdentifierType": "exemple",
+          "issuingCountry": "exemple"
+        },
+        "username": "exemple"
+      },
+      "buyerCheckoutNotes": "exemple",
+      "cancelStatus": {
+        "cancelledDate": "exemple",
+        "cancelRequests": [
+          {
+            "cancelCompletedDate": "exemple",
+            "cancelInitiator": "exemple",
+            "cancelReason": "exemple",
+            "cancelRequestedDate": "exemple",
+            "cancelRequestId": "exemple",
+            "cancelRequestState": "exemple"
+          }
+        ],
+        "cancelState": "exemple"
+      },
+      "creationDate": "exemple",
+      "ebayCollectAndRemitTax": false,
+      "fulfillmentHrefs": [
+        "exemple"
+      ],
+      "fulfillmentStartInstructions": [
+        {
+          "appointment": {
+            "appointmentEndTime": "exemple",
+            "appointmentStartTime": "exemple",
+            "appointmentStatus": "exemple",
+            "appointmentType": "exemple",
+            "appointmentWindow": "exemple",
+            "serviceProviderAppointmentDate": "exemple"
+          },
+          "ebaySupportedFulfillment": false,
+          "finalDestinationAddress": {
+            "addressLine1": "exemple",
+            "addressLine2": "exemple",
+            "city": "exemple",
+            "countryCode": "exemple",
+            "county": "exemple",
+            "postalCode": "exemple",
+            "stateOrProvince": "exemple"
+          },
+          "fulfillmentInstructionsType": "exemple",
+          "maxEstimatedDeliveryDate": "exemple",
+          "minEstimatedDeliveryDate": "exemple",
+          "pickupStep": {
+            "merchantLocationKey": "exemple"
+          },
+          "shippingStep": {
+            "shippingCarrierCode": "exemple",
+            "shippingServiceCode": "exemple",
+            "shipTo": {},
+            "shipToReferenceId": "exemple"
+          }
+        }
+      ],
+      "lastModifiedDate": "exemple",
+      "lineItems": [
+        {
+          "appliedPromotions": [
+            {}
+          ],
+          "compatibilityProperties": [
+            {}
+          ],
+          "deliveryCost": {
+            "discountAmount": {},
+            "handlingCost": {},
+            "importCharges": {},
+            "shippingCost": {},
+            "shippingIntermediationFee": {}
+          },
+          "discountedLineItemCost": {
+            "convertedFromCurrency": "exemple",
+            "convertedFromValue": "exemple",
+            "currency": "EUR",
+            "value": "exemple"
+          },
+          "ebayCollectAndRemitTaxes": [
+            {}
+          ],
+          "ebayCollectedCharges": {
+            "ebayShipping": {},
+            "charges": []
+          },
+          "giftDetails": {
+            "message": "exemple",
+            "recipientEmail": "exemple",
+            "senderName": "exemple"
+          },
+          "itemLocation": {
+            "countryCode": "exemple",
+            "location": "exemple",
+            "postalCode": "exemple"
+          },
+          "legacyItemId": "exemple",
+          "legacyVariationId": "exemple",
+          "lineItemCost": {
+            "convertedFromCurrency": "exemple",
+            "convertedFromValue": "exemple",
+            "currency": "EUR",
+            "value": "exemple"
+          },
+          "lineItemFulfillmentInstructions": {
+            "guaranteedDelivery": false,
+            "maxEstimatedDeliveryDate": "exemple",
+            "minEstimatedDeliveryDate": "exemple",
+            "shipByDate": "exemple"
+          },
+          "lineItemFulfillmentStatus": "exemple",
+          "lineItemId": "exemple",
+          "linkedOrderLineItems": [
+            {}
+          ],
+          "listingMarketplaceId": "exemple",
+          "properties": {
+            "buyerProtection": false,
+            "fromBestOffer": false,
+            "soldViaAdCampaign": false
+          },
+          "purchaseMarketplaceId": "exemple",
+          "quantity": 1,
+          "refunds": [
+            {}
+          ],
+          "sku": "exemple",
+          "soldFormat": "exemple",
+          "taxes": [
+            {}
+          ],
+          "title": "exemple",
+          "total": {
+            "convertedFromCurrency": "exemple",
+            "convertedFromValue": "exemple",
+            "currency": "EUR",
+            "value": "exemple"
+          },
+          "variationAspects": [
+            {}
+          ]
+        }
+      ],
+      "orderFulfillmentStatus": "exemple",
+      "orderId": "exemple",
+      "orderPaymentStatus": "exemple",
+      "paymentSummary": {
+        "payments": [
+          {
+            "amount": {},
+            "paymentDate": "exemple",
+            "paymentHolds": [],
+            "paymentMethod": "exemple",
+            "paymentReferenceId": "exemple",
+            "paymentStatus": "exemple"
+          }
+        ],
+        "refunds": [
+          {
+            "amount": {},
+            "refundDate": "exemple",
+            "refundId": "exemple",
+            "refundReferenceId": "exemple",
+            "refundStatus": "exemple"
+          }
+        ],
+        "totalDueSeller": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        }
+      },
+      "pricingSummary": {
+        "adjustment": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "deliveryCost": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "deliveryDiscount": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "fee": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "priceDiscount": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "priceSubtotal": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "tax": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "total": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        }
+      },
+      "program": {
+        "authenticityVerification": {
+          "outcomeReason": "exemple",
+          "status": "exemple"
+        },
+        "ebayShipping": {
+          "shippingLabelProvidedBy": "exemple"
+        },
+        "ebayVault": {
+          "fulfillmentType": "exemple"
+        },
+        "ebayInternationalShipping": {
+          "returnsManagedBy": "exemple"
+        },
+        "fulfillmentProgram": {
+          "fulfilledBy": "exemple"
+        }
+      },
+      "salesRecordReference": "exemple",
+      "sellerId": "exemple",
+      "totalFeeBasisAmount": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      },
+      "totalMarketplaceFee": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      }
+    }
+  },
+  "output": {
+    "buyer": {
+      "buyerRegistrationAddress": {
+        "companyName": "exemple",
+        "contactAddress": {
+          "addressLine1": "exemple",
+          "addressLine2": "exemple",
+          "city": "exemple",
+          "countryCode": "exemple",
+          "county": "exemple",
+          "postalCode": "exemple",
+          "stateOrProvince": "exemple"
+        },
+        "email": "exemple",
+        "fullName": "exemple",
+        "primaryPhone": {
+          "phoneNumber": "exemple"
+        }
+      },
+      "taxAddress": {
+        "city": "exemple",
+        "countryCode": "exemple",
+        "postalCode": "exemple",
+        "stateOrProvince": "exemple"
+      },
+      "taxIdentifier": {
+        "taxpayerId": "exemple",
+        "taxIdentifierType": "exemple",
+        "issuingCountry": "exemple"
+      },
+      "username": "exemple"
+    },
+    "buyerCheckoutNotes": "exemple",
+    "cancelStatus": {
+      "cancelledDate": "exemple",
+      "cancelRequests": [
+        {
+          "cancelCompletedDate": "exemple",
+          "cancelInitiator": "exemple",
+          "cancelReason": "exemple",
+          "cancelRequestedDate": "exemple",
+          "cancelRequestId": "exemple",
+          "cancelRequestState": "exemple"
+        }
+      ],
+      "cancelState": "exemple"
+    },
+    "creationDate": "exemple",
+    "ebayCollectAndRemitTax": false,
+    "fulfillmentHrefs": [
+      "exemple"
+    ],
+    "fulfillmentStartInstructions": [
+      {
+        "appointment": {
+          "appointmentEndTime": "exemple",
+          "appointmentStartTime": "exemple",
+          "appointmentStatus": "exemple",
+          "appointmentType": "exemple",
+          "appointmentWindow": "exemple",
+          "serviceProviderAppointmentDate": "exemple"
+        },
+        "ebaySupportedFulfillment": false,
+        "finalDestinationAddress": {
+          "addressLine1": "exemple",
+          "addressLine2": "exemple",
+          "city": "exemple",
+          "countryCode": "exemple",
+          "county": "exemple",
+          "postalCode": "exemple",
+          "stateOrProvince": "exemple"
+        },
+        "fulfillmentInstructionsType": "exemple",
+        "maxEstimatedDeliveryDate": "exemple",
+        "minEstimatedDeliveryDate": "exemple",
+        "pickupStep": {
+          "merchantLocationKey": "exemple"
+        },
+        "shippingStep": {
+          "shippingCarrierCode": "exemple",
+          "shippingServiceCode": "exemple",
+          "shipTo": {},
+          "shipToReferenceId": "exemple"
+        }
+      }
+    ],
+    "lastModifiedDate": "exemple",
+    "lineItems": [
+      {
+        "appliedPromotions": [
+          {}
+        ],
+        "compatibilityProperties": [
+          {}
+        ],
+        "deliveryCost": {
+          "discountAmount": {},
+          "handlingCost": {},
+          "importCharges": {},
+          "shippingCost": {},
+          "shippingIntermediationFee": {}
+        },
+        "discountedLineItemCost": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "ebayCollectAndRemitTaxes": [
+          {}
+        ],
+        "ebayCollectedCharges": {
+          "ebayShipping": {},
+          "charges": []
+        },
+        "giftDetails": {
+          "message": "exemple",
+          "recipientEmail": "exemple",
+          "senderName": "exemple"
+        },
+        "itemLocation": {
+          "countryCode": "exemple",
+          "location": "exemple",
+          "postalCode": "exemple"
+        },
+        "legacyItemId": "exemple",
+        "legacyVariationId": "exemple",
+        "lineItemCost": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "lineItemFulfillmentInstructions": {
+          "guaranteedDelivery": false,
+          "maxEstimatedDeliveryDate": "exemple",
+          "minEstimatedDeliveryDate": "exemple",
+          "shipByDate": "exemple"
+        },
+        "lineItemFulfillmentStatus": "exemple",
+        "lineItemId": "exemple",
+        "linkedOrderLineItems": [
+          {}
+        ],
+        "listingMarketplaceId": "exemple",
+        "properties": {
+          "buyerProtection": false,
+          "fromBestOffer": false,
+          "soldViaAdCampaign": false
+        },
+        "purchaseMarketplaceId": "exemple",
+        "quantity": 1,
+        "refunds": [
+          {}
+        ],
+        "sku": "exemple",
+        "soldFormat": "exemple",
+        "taxes": [
+          {}
+        ],
+        "title": "exemple",
+        "total": {
+          "convertedFromCurrency": "exemple",
+          "convertedFromValue": "exemple",
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "variationAspects": [
+          {}
+        ]
+      }
+    ],
+    "orderFulfillmentStatus": "exemple",
+    "orderId": "exemple",
+    "orderPaymentStatus": "exemple",
+    "paymentSummary": {
+      "payments": [
+        {
+          "amount": {},
+          "paymentDate": "exemple",
+          "paymentHolds": [],
+          "paymentMethod": "exemple",
+          "paymentReferenceId": "exemple",
+          "paymentStatus": "exemple"
+        }
+      ],
+      "refunds": [
+        {
+          "amount": {},
+          "refundDate": "exemple",
+          "refundId": "exemple",
+          "refundReferenceId": "exemple",
+          "refundStatus": "exemple"
+        }
+      ],
+      "totalDueSeller": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      }
+    },
+    "pricingSummary": {
+      "adjustment": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      },
+      "deliveryCost": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      },
+      "deliveryDiscount": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      },
+      "fee": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      },
+      "priceDiscount": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      },
+      "priceSubtotal": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      },
+      "tax": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      },
+      "total": {
+        "convertedFromCurrency": "exemple",
+        "convertedFromValue": "exemple",
+        "currency": "EUR",
+        "value": "exemple"
+      }
+    },
+    "program": {
+      "authenticityVerification": {
+        "outcomeReason": "exemple",
+        "status": "exemple"
+      },
+      "ebayShipping": {
+        "shippingLabelProvidedBy": "exemple"
+      },
+      "ebayVault": {
+        "fulfillmentType": "exemple"
+      },
+      "ebayInternationalShipping": {
+        "returnsManagedBy": "exemple"
+      },
+      "fulfillmentProgram": {
+        "fulfilledBy": "exemple"
+      }
+    },
+    "salesRecordReference": "exemple",
+    "sellerId": "exemple",
+    "totalFeeBasisAmount": {
+      "convertedFromCurrency": "exemple",
+      "convertedFromValue": "exemple",
+      "currency": "EUR",
+      "value": "exemple"
+    },
+    "totalMarketplaceFee": {
+      "convertedFromCurrency": "exemple",
+      "convertedFromValue": "exemple",
+      "currency": "EUR",
+      "value": "exemple"
+    }
+  }
+}

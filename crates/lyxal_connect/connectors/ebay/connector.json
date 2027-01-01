@@ -1,0 +1,180 @@
+{
+  "id": "ebay",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.ebay.name",
+    "description": "connect.ebay.description"
+  },
+  "categories": [
+    "ecommerce"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.ebay.com/docs",
+  "hosts": {
+    "exact": [
+      "api.ebay.com",
+      "api.sandbox.ebay.com",
+      "apiz.ebay.com",
+      "apiz.sandbox.ebay.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.ebay.com",
+          "identity": "apiz.ebay.com"
+        },
+        "sandbox": {
+          "api": "api.sandbox.ebay.com",
+          "identity": "apiz.sandbox.ebay.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "parts": [
+        "app_credentials",
+        "refresh_token"
+      ],
+      "login": {
+        "url": "https://{environment.api}/identity/v1/oauth2/token",
+        "headers": [
+          {
+            "name": "authorization",
+            "template": "Basic {app_credentials}"
+          }
+        ],
+        "body": {
+          "form": {
+            "grant_type": "refresh_token",
+            "refresh_token": "secret.refresh_token"
+          }
+        },
+        "token": "/access_token",
+        "expires_in": "/expires_in",
+        "ttl_seconds": 7200
+      },
+      "test": {
+        "operation": "user_whoami"
+      },
+      "whoami": {
+        "operation": "user_whoami"
+      }
+    },
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://{environment.api}/identity/v1/oauth2/token",
+      "client_auth": "client_secret_basic",
+      "scope_separator": " ",
+      "default_scopes": [
+        "https://api.ebay.com/oauth/api_scope"
+      ],
+      "offered_scopes": [
+        "https://api.ebay.com/oauth/api_scope/metadata.insights"
+      ]
+    }
+  ],
+  "test": {
+    "operation": "service_check"
+  },
+  "services": [
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes, expéditions et litiges",
+        "en": "Orders, shipments and disputes"
+      }
+    },
+    {
+      "id": "inventory",
+      "labels": {
+        "fr": "Stock et offres",
+        "en": "Inventory and offers"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Règles de vente et compte",
+        "en": "Selling policies and account"
+      }
+    },
+    {
+      "id": "analytics",
+      "labels": {
+        "fr": "Statistiques de vente",
+        "en": "Selling analytics"
+      }
+    },
+    {
+      "id": "metadata",
+      "labels": {
+        "fr": "Règles des places de marché",
+        "en": "Marketplace policies"
+      }
+    },
+    {
+      "id": "marketing",
+      "labels": {
+        "fr": "Offres aux acheteurs et recommandations",
+        "en": "Offers to buyers and recommendations"
+      }
+    },
+    {
+      "id": "store",
+      "labels": {
+        "fr": "Boutique",
+        "en": "Store"
+      }
+    },
+    {
+      "id": "categories",
+      "labels": {
+        "fr": "Catégories",
+        "en": "Categories"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages",
+        "en": "Messages"
+      }
+    },
+    {
+      "id": "feedback",
+      "labels": {
+        "fr": "Évaluations",
+        "en": "Feedback"
+      }
+    },
+    {
+      "id": "listings",
+      "labels": {
+        "fr": "Recherche d'annonces",
+        "en": "Listing search"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "orders_polled",
+      "kind": "polling",
+      "operation": "order_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.ebay.orders_polled"
+      }
+    }
+  ]
+}

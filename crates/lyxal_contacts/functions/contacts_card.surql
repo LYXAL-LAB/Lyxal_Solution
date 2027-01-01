@@ -37,9 +37,13 @@ DEFINE FUNCTION OVERWRITE fn::contacts_uid_holder($person: object, $owner: optio
     }).find(|$one| $one IS NOT NONE AND $one != $card);
 } COMMENT "Interne : fiche autre que $card qui porte cet UID dans un des carnets de $owner que la personne ($person) lit, ou NONE";
 
+DEFINE FUNCTION OVERWRITE fn::contacts_reached($books: array) -> array {
+    RETURN (SELECT id, epoch, seq FROM array::distinct($books));
+} COMMENT "Interne : numéro atteint par ces carnets ($books) à cet instant de la transaction";
+
 DEFINE FUNCTION OVERWRITE fn::contacts_card_put($params: object) {
     LET $report = fn::validation_fields_execute($params, {
-        book: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
+        book: { checks: [|$v: any| fn::contacts_place_check($v)], required: true },
         name: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
         card: { checks: [|$v: any| fn::validation_record($v, "contacts_card")], required: true },
         uid: { checks: [|$v: any| fn::validation_required_string($v, 1, 1024)], required: true },
@@ -55,18 +59,20 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_put($params: object) {
         size: { checks: [|$v: any| fn::validation_integer($v, 1, 1073741824)], required: true },
         content: { checks: [|$v: any| fn::validation_bytes($v, 1, 1114112)], required: true },
         sealed_key: { checks: [|$v: any| fn::validation_required_string($v, 8, 1024), |$v: any| fn::validation_starts_with($v, ["enc:v2:"], true, false)], required: true },
-        to_book: { checks: [|$v: any| fn::validation_path_segment($v, 255)] },
+        to_book: { checks: [|$v: any| fn::contacts_place_check($v)] },
         unique_uid: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
+        account: { checks: [|$v: any| fn::contacts_account_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
+    IF !fn::contacts_cards_hold($person, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
-    IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
+    IF $found == NONE OR ($p.account IS NOT NONE AND $found.book.owner != $p.account.owner) { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
     IF !fn::contacts_level_allows($found.level, "write") { RETURN fn::error_result("CONTACTS_ACCESS_DENIED", $p.language, {}); };
     LET $to = IF $p.to_book IS NONE OR $p.to_book = $p.book { $found } ELSE { fn::contacts_resolve($person, $p.to_book) };
     IF $to == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, { field: "to_book" }); };
@@ -86,31 +92,33 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_put($params: object) {
         LET $twin = fn::contacts_uid_holder($person, $book.owner, $uid, $p.card);
         IF $twin IS NOT NONE { RETURN fn::error_result("CONTACTS_UID_EXISTS", $p.language, { card: <string> $twin }); };
     };
-    LET $holder = IF $previous != NONE AND $previous.uid != $p.uid { $previous.name }
-        ELSE IF $previous == NONE OR $moves { (SELECT VALUE name FROM ONLY contacts_card WHERE book = $away AND uid = $uid LIMIT 1) } ELSE { NONE };
-    IF $holder IS NOT NONE { RETURN fn::error_result("CONTACTS_UID_CONFLICT", $p.language, { name: $holder }); };
+    LET $holder = IF $previous != NONE AND $previous.uid != $p.uid { $previous }
+        ELSE IF $previous == NONE OR $moves { (SELECT id, name FROM ONLY contacts_card WHERE book = $away AND uid = $uid LIMIT 1) } ELSE { NONE };
+    IF $holder != NONE { RETURN fn::error_result("CONTACTS_UID_CONFLICT", $p.language, { name: $holder.name, card: <string> $holder.id }); };
     -- Nom pris dans le carnet d'arrivée : celui de l'identifiant, l'appelant n'en a pas à choisir
     LET $names = IF $moves { [$name, string::concat(record::id($p.card), ".vcf")].filter(|$one| (SELECT VALUE id FROM ONLY contacts_card WHERE book = $away AND name = $one LIMIT 1) IS NONE) } ELSE { [$name] };
     IF array::is_empty($names) { RETURN fn::error_result("CONTACTS_NAME_EXISTS", $p.language, {}); };
     LET $stored = fn::contacts_card_store($book, $previous, object::extend($p, { name: $names[0] }));
     IF $stored.code IS NOT NONE { RETURN fn::error_result($stored.code, $p.language, $stored.details); };
-    RETURN fn::result_ok({ created: $previous == NONE, epoch: $book.epoch, seq: $stored.seq });
-} COMMENT "Écrit un contact ({ book, name, card (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, kind (six sortes de la RFC 9553), display_name, given, surname, card_created, card_updated, organization, emails (50 au plus), members (UID des membres d'un groupe, 5 000 au plus), size (avant chiffrement), content (texte chiffré), sealed_key, to_book (la déplace aussi dans ce carnet, sous le même nom, ou celui de son identifiant s'il y est pris), unique_uid (à la création ou en changeant de propriétaire : un seul UID dans les carnets de ce propriétaire que la personne lit), expected }) : { created, epoch, seq } (ETag, du carnet d'arrivée). CONTACTS_CHANGED si un état attendu ne vaut plus ; CONTACTS_UID_CONFLICT ({ name } : le contact qui porte l'UID, ou le contact remplacé s'il en porte un autre, RFC 6352 §6.3.2.1) ; CONTACTS_UID_EXISTS ({ card }) avec unique_uid ; CONTACTS_CARD_TOO_LARGE, CONTACTS_CARD_LIMIT, CONTACTS_QUOTA_EXCEEDED. Droit : écrire dans le carnet, et dans to_book";
+    RETURN fn::result_ok({ created: $previous == NONE, epoch: $book.epoch, seq: $stored.seq, books: fn::contacts_reached([$away, $home]) });
+} COMMENT "Écrit un contact ({ book (adresse ou identifiant), name, card (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, kind (six sortes de la RFC 9553), display_name, given, surname, card_created, card_updated, organization, emails (50 au plus), members (UID des membres d'un groupe, 5 000 au plus), size (avant chiffrement), content (texte chiffré), sealed_key, to_book (la déplace aussi dans ce carnet, sous le même nom, ou celui de son identifiant s'il y est pris), unique_uid (à la création ou en changeant de propriétaire : un seul UID dans les carnets de ce propriétaire que la personne lit), expected, account (fn::contacts_account_check) }) : { created, epoch, seq (ETag, du carnet d'arrivée), books : [{ id, epoch, seq }] (carnets touchés, chacun avancé d'un numéro) }. CONTACTS_STATE_CHANGED si le compte n'est plus dans l'état exigé. CONTACTS_CHANGED si un état attendu ne vaut plus ; CONTACTS_UID_CONFLICT ({ name, card } : le contact qui porte l'UID, ou le contact remplacé s'il en porte un autre, RFC 6352 §6.3.2.1) ; CONTACTS_UID_EXISTS ({ card }) avec unique_uid ; CONTACTS_CARD_TOO_LARGE, CONTACTS_CARD_LIMIT, CONTACTS_QUOTA_EXCEEDED. Droit : écrire dans le carnet, et dans to_book";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_card_delete($params: object) {
     LET $report = fn::validation_fields_execute($params, {
-        book: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
+        book: { checks: [|$v: any| fn::contacts_place_check($v)], required: true },
         name: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
         expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
+        account: { checks: [|$v: any| fn::contacts_account_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
+    IF !fn::contacts_cards_hold($person, $p.account) { RETURN fn::error_result("CONTACTS_STATE_CHANGED", $p.language, {}); };
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
-    IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
+    IF $found == NONE OR ($p.account IS NOT NONE AND $found.book.owner != $p.account.owner) { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
     IF !fn::contacts_level_allows($found.level, "write") { RETURN fn::error_result("CONTACTS_ACCESS_DENIED", $p.language, {}); };
     LET $home = $found.book.id;
     LET $name = $p.name;
@@ -118,8 +126,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_delete($params: object) {
     IF $card IS NONE { RETURN fn::error_result("CONTACTS_CARD_NOT_FOUND", $p.language, {}); };
     LET $removed = (DELETE ONLY $card RETURN BEFORE);
     IF $removed == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_card" }); };
-    RETURN fn::result_ok({ card: $card });
-} COMMENT "Supprime un contact et son texte ({ book, name, expected }) ; une pierre tombale en garde le nom pour la synchronisation. Droit : écrire dans le carnet";
+    RETURN fn::result_ok({ card: $card, books: fn::contacts_reached([$home]) });
+} COMMENT "Supprime un contact et son texte ({ book (adresse ou identifiant), name, expected, account }) : { card, books } (fn::contacts_card_put) ; une pierre tombale en garde le nom pour la synchronisation. Droit : écrire dans le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_card_move($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -153,7 +161,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_move($params: object) {
     IF $target IS NOT NONE AND !$p.overwrite { RETURN fn::error_result("CONTACTS_NAME_EXISTS", $p.language, {}); };
     LET $uid = $card.uid;
     LET $holder = (SELECT id, name FROM ONLY contacts_card WHERE book = $away AND uid = $uid LIMIT 1);
-    IF $holder != NONE AND $holder.id != $card.id AND $holder.id != $target { RETURN fn::error_result("CONTACTS_UID_CONFLICT", $p.language, { name: $holder.name }); };
+    IF $holder != NONE AND $holder.id != $card.id AND $holder.id != $target { RETURN fn::error_result("CONTACTS_UID_CONFLICT", $p.language, { name: $holder.name, card: <string> $holder.id }); };
     LET $draft = object::extend($card, { book: $to.book.id, name: $p.to_name });
     LET $count = $to.book.seq + IF $target IS NONE { 1 } ELSE { 2 };
     -- Règles jugées avant d'effacer la destination : rien n'est écrit en cas de refus

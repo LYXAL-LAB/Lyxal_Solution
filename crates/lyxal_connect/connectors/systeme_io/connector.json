@@ -1,0 +1,164 @@
+{
+  "id": "systeme_io",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.systeme_io.name",
+    "description": "connect.systeme_io.description"
+  },
+  "categories": [
+    "marketing",
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.systeme.io/reference",
+  "hosts": {
+    "exact": [
+      "api.systeme.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.systeme.io/api",
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-api-key"
+    }
+  ],
+  "test": {
+    "operation": "tag_list"
+  },
+  "services": [
+    {
+      "id": "automation",
+      "labels": {
+        "fr": "Règles d'automatisation",
+        "en": "Automation rules"
+      }
+    },
+    {
+      "id": "booking_calendar",
+      "labels": {
+        "fr": "Rendez-vous",
+        "en": "Bookings"
+      }
+    },
+    {
+      "id": "community",
+      "labels": {
+        "fr": "Communautés",
+        "en": "Communities"
+      }
+    },
+    {
+      "id": "contact",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "contact_field",
+      "labels": {
+        "fr": "Champs de contact",
+        "en": "Contact fields"
+      }
+    },
+    {
+      "id": "domains",
+      "labels": {
+        "fr": "Domaines",
+        "en": "Domains"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "funnels",
+      "labels": {
+        "fr": "Tunnels de vente",
+        "en": "Funnels"
+      }
+    },
+    {
+      "id": "mailing",
+      "labels": {
+        "fr": "Courriels, campagnes et newsletters",
+        "en": "Emails, campaigns and newsletters"
+      }
+    },
+    {
+      "id": "payment",
+      "labels": {
+        "fr": "Offres, produits et codes de réduction",
+        "en": "Offers, products and coupons"
+      }
+    },
+    {
+      "id": "school",
+      "labels": {
+        "fr": "Formations",
+        "en": "Courses"
+      }
+    },
+    {
+      "id": "sms",
+      "labels": {
+        "fr": "SMS",
+        "en": "SMS"
+      }
+    },
+    {
+      "id": "subscription",
+      "labels": {
+        "fr": "Résiliation des abonnements",
+        "en": "Subscription cancellation"
+      }
+    },
+    {
+      "id": "tag",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Tags"
+      }
+    },
+    {
+      "id": "workflows",
+      "labels": {
+        "fr": "Étapes des scénarios",
+        "en": "Workflow steps"
+      }
+    },
+    {
+      "id": "workspace",
+      "labels": {
+        "fr": "Espace de travail",
+        "en": "Workspace"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-webhook-signature",
+        "content": "body"
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "x-webhook-message-id"
+      ],
+      "event_type_header": "x-webhook-event",
+      "labels": {
+        "name": "connect.systeme_io.events"
+      }
+    }
+  ]
+}

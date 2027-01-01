@@ -1,0 +1,116 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/business-units/find",
+    "query": {
+      "name": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ],
+      "id": "507f191e810c19729de860ea",
+      "displayName": "Trustpilot",
+      "name": {
+        "identifying": "trustpilot.com",
+        "referring": [
+          "trustpilot.com",
+          "www.trustpilot.com"
+        ]
+      },
+      "websiteUrl": "http://www.trustpilot.com",
+      "country": "DK",
+      "numberOfReviews": {
+        "total": 14,
+        "usedForTrustScoreCalculation": 12,
+        "oneStar": 2,
+        "twoStars": 3,
+        "threeStars": 2,
+        "fourStars": 5,
+        "fiveStars": 2
+      },
+      "status": "active",
+      "score": {
+        "trustScore": 4.6,
+        "stars": 4.5
+      },
+      "badFit": true
+    }
+  },
+  "output": {
+    "links": [
+      {
+        "href": "https://exemple.test/ressource",
+        "method": "GET",
+        "rel": "self"
+      }
+    ],
+    "id": "507f191e810c19729de860ea",
+    "displayName": "Trustpilot",
+    "name": {
+      "identifying": "trustpilot.com",
+      "referring": [
+        "trustpilot.com",
+        "www.trustpilot.com"
+      ]
+    },
+    "websiteUrl": "http://www.trustpilot.com",
+    "country": "DK",
+    "numberOfReviews": {
+      "total": 14,
+      "usedForTrustScoreCalculation": 12,
+      "oneStar": 2,
+      "twoStars": 3,
+      "threeStars": 2,
+      "fourStars": 5,
+      "fiveStars": 2
+    },
+    "status": "active",
+    "score": {
+      "trustScore": 4.6,
+      "stars": 4.5
+    },
+    "badFit": true
+  }
+}

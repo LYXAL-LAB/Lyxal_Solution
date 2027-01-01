@@ -5,10 +5,11 @@
 //!
 //! Le compte personnel est commun aux services : ils y ajoutent chacun leurs capacités, sous
 //! l'identifiant du premier service inscrit qui en ouvre un. Un service ne connaît que le sien ; le
-//! registre traduit `accountId`, dans les appels et dans les réponses.
+//! registre traduit `accountId` et `fromAccountId`, dans les appels et dans les réponses.
 
 use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
+use std::future::Future;
 use std::io;
 use std::sync::Arc;
 use std::time::Duration;
@@ -27,7 +28,7 @@ use bytes::Bytes;
 use futures::future::try_join_all;
 use futures::stream::BoxStream;
 use futures::StreamExt;
-use lyxal_surreal::{RecordId, SurrealPool};
+use lyxal_surreal::{LyxalCallError, LyxalSurrealError, RecordId, SurrealPool};
 use serde::Serialize;
 use serde_json::{Map, Value};
 
@@ -35,6 +36,9 @@ use crate::memory::MemoryReservation;
 
 /// Durée d'une méthode au plus.
 pub const METHOD_TIMEOUT: Duration = Duration::from_secs(30);
+/// Durée après laquelle une méthode qui écrit ne commence plus d'objet : la réponse part avant la fin
+/// de [`METHOD_TIMEOUT`].
+pub const TIME_TO_START: Duration = Duration::from_secs(20);
 /// Mémoire comptée pour une valeur JSON, texte non compris : sa place et celle de son nom.
 const VALUE_BYTES: u64 = 80;
 /// Mémoire comptée pour un objet JSON : son premier nœud a la place de onze membres.
@@ -135,9 +139,77 @@ pub struct Call<'r> {
     /// Appel implicite qui suit celui-ci, et sa réponse (`onSuccessDestroyOriginal`, RFC 8620
     /// §5.4).
     pub also: Option<(&'static str, Result<Value, MethodError>)>,
+    session: &'r JmapSession,
+    /// Compte de l'appel, tel que le client le nomme.
+    account: Option<Id>,
 }
 
-impl Call<'_> {
+/// Échec d'une écriture.
+#[derive(Debug)]
+pub enum WriteError {
+    /// Annulée par un conflit : rien n'est écrit.
+    Conflict,
+    /// Refusée par une fonction de la base : rien n'est écrit.
+    Refused(Box<LyxalSurrealError>),
+    /// Issue inconnue : elle a pu avoir lieu. La méthode s'arrête, en échec partiel.
+    Unknown(Box<LyxalSurrealError>),
+}
+
+impl<'r> Call<'r> {
+    pub(crate) fn new(
+        meter: &'r mut Meter,
+        created: &'r mut CreatedIds,
+        session: &'r JmapSession,
+    ) -> Self {
+        Self {
+            meter,
+            created,
+            wrote: false,
+            also: None,
+            session,
+            account: None,
+        }
+    }
+
+    /// Attend une écriture, rejouée ou non par `writing`.
+    ///
+    /// # Errors
+    ///
+    /// [`WriteError`].
+    pub async fn write<T>(
+        &mut self,
+        writing: impl Future<Output = Result<T, LyxalSurrealError>>,
+    ) -> Result<T, WriteError> {
+        // Abandonnée par le délai de la méthode, elle a pu avoir lieu
+        let wrote = std::mem::replace(&mut self.wrote, true);
+        let error = match writing.await {
+            Ok(done) => return Ok(done),
+            Err(error) if error.is_transient_conflict() => WriteError::Conflict,
+            Err(error @ LyxalSurrealError::Call(LyxalCallError::Business(_))) => {
+                WriteError::Refused(Box::new(error))
+            }
+            Err(error) => return Err(WriteError::Unknown(Box::new(error))),
+        };
+        self.wrote = wrote;
+        Err(error)
+    }
+
+    /// Contenu du compte de l'appel, que n'importe lequel de ses services peut connaître ; `None` s'il
+    /// n'existe pas.
+    ///
+    /// # Errors
+    ///
+    /// Comme [`JmapScope::download`].
+    pub async fn blob(&mut self, blob: &Id) -> Result<Option<Download>, MethodError> {
+        match &self.account {
+            Some(account) => {
+                let account = account.as_str();
+                self.session.content(account, blob, self.meter).await
+            }
+            None => Ok(None),
+        }
+    }
+
     /// Échec tel que le client doit le voir après d'éventuelles écritures.
     pub fn failure(&self, error: MethodError) -> MethodError {
         if self.wrote {
@@ -244,7 +316,7 @@ impl Meter {
 }
 
 /// Place d'une valeur JSON en mémoire, par excès. Sans récursion : la profondeur vient du client.
-fn weight(value: &Value) -> u64 {
+pub fn weight(value: &Value) -> u64 {
     let mut bytes = 0;
     let mut pending = vec![value];
     while let Some(value) = pending.pop() {
@@ -313,17 +385,8 @@ struct OpenAccount {
     scope: Box<dyn JmapScope>,
 }
 
-impl OpenAccount {
-    /// Écrit dans une réponse l'identifiant que le client connaît.
-    fn rename(&self, answer: &mut Value) {
-        if self.id == *self.scope.account_id() {
-            return;
-        }
-        if let Some(account) = answer.get_mut("accountId") {
-            *account = Value::String(self.id.as_str().to_owned());
-        }
-    }
-}
+/// Arguments et membres d'une réponse qui nomment un compte.
+const ACCOUNT_NAMES: [&str; 2] = ["accountId", "fromAccountId"];
 
 impl JmapSession {
     /// Ajoute un compte de `service`, fondu avec celui de même identifiant.
@@ -357,6 +420,39 @@ impl JmapSession {
             }
         }
         self.accounts.push(OpenAccount { service, id, scope });
+    }
+
+    /// Écrit dans une réponse de `service` les identifiants que le client connaît.
+    fn rename(&self, service: usize, answer: &mut Value) {
+        for name in ACCOUNT_NAMES {
+            let Some(Value::String(account)) = answer.get_mut(name) else {
+                continue;
+            };
+            let mut accounts = self.accounts.iter().filter(|one| one.service == service);
+            if let Some(known) = accounts.find(|one| one.scope.account_id().as_str() == account) {
+                known.id.as_str().clone_into(account);
+            }
+        }
+    }
+
+    /// Contenu `blob` du compte `account`, demandé à chaque service jusqu'à celui qui le connaît.
+    async fn content(
+        &self,
+        account: &str,
+        blob: &Id,
+        meter: &mut Meter,
+    ) -> Result<Option<Download>, MethodError> {
+        let start = meter.used();
+        for opened in &self.accounts {
+            if opened.id.as_str() != account {
+                continue;
+            }
+            if let Some(found) = opened.scope.download(blob, meter).await? {
+                return Ok(Some(found));
+            }
+            meter.release_to(start);
+        }
+        Ok(None)
     }
 
     /// Objet session.
@@ -483,25 +579,18 @@ impl JmapServer {
         let Some(blob) = Id::new(blob) else {
             return Ok(None);
         };
-        let start = meter.used();
-        for opened in &session.accounts {
-            if opened.id.as_str() != account {
-                continue;
+        let found = session.content(account, &blob, &mut meter).await?;
+        Ok(found.map(|found| {
+            let held = meter.into_reservation();
+            let content = found.content.map(move |chunk| {
+                let _held = &held;
+                chunk
+            });
+            Download {
+                size: found.size,
+                content: content.boxed(),
             }
-            if let Some(found) = opened.scope.download(&blob, &mut meter).await? {
-                let held = meter.into_reservation();
-                let content = found.content.map(move |chunk| {
-                    let _held = &held;
-                    chunk
-                });
-                return Ok(Some(Download {
-                    size: found.size,
-                    content: content.boxed(),
-                }));
-            }
-            meter.release_to(start);
-        }
-        Ok(None)
+        }))
     }
 
     /// Exécute les appels d'une requête, dans l'ordre et un à la fois (RFC 8620 §3.10), et écrit
@@ -565,12 +654,7 @@ impl JmapServer {
         } in request.method_calls
         {
             let start = meter.used();
-            let mut call = Call {
-                meter: &mut *meter,
-                created: &mut created,
-                wrote: false,
-                also: None,
-            };
+            let mut call = Call::new(&mut *meter, &mut created, session);
             let result = match resolve_references(&mut arguments, &responses) {
                 Ok(()) => {
                     let work = self.call(session, &using, &name, arguments, &mut call);
@@ -601,7 +685,7 @@ impl JmapServer {
         session: &JmapSession,
         using: &BTreeSet<String>,
         name: &str,
-        arguments: Map<String, Value>,
+        mut arguments: Map<String, Value>,
         call: &mut Call<'_>,
     ) -> Result<Value, MethodError> {
         match CoreMethod::parse(name).filter(|_| using.contains(CORE)) {
@@ -630,25 +714,40 @@ impl JmapServer {
                     .is_some_and(|capability| using.contains(capability))
             })
             .ok_or(MethodErrorKind::UnknownMethod)?;
+        let find = |account: &str| {
+            let mut accounts = session.accounts.iter();
+            accounts.find(|opened| opened.service == service && opened.id.as_str() == account)
+        };
+        if name.ends_with("/copy") {
+            // Inconnu ou mal formé, il est jugé par la méthode
+            if let Some(Value::String(from)) = arguments.get_mut("fromAccountId") {
+                let own = |opened: &OpenAccount| {
+                    opened.service == service && opened.scope.account_id().as_str() == *from
+                };
+                if let Some(known) = find(from) {
+                    known.scope.account_id().as_str().clone_into(from);
+                } else if session.accounts.iter().any(own) {
+                    // Identifiant propre au service, que le client ne connaît pas
+                    return Err(MethodErrorKind::FromAccountNotFound.into());
+                }
+            }
+        }
         let mut fields = Fields::new(arguments);
         let account = account_id(&mut fields)?;
         // Compte d'autrui ou inexistant : même réponse, sans interroger la base
-        let opened = session
-            .accounts
-            .iter()
-            .find(|opened| opened.service == service && opened.id == account)
-            .ok_or_else(|| {
-                // Montré par un autre service : ce compte existe pour cette personne
-                if session.accounts.iter().any(|opened| opened.id == account) {
-                    MethodErrorKind::AccountNotSupportedByMethod
-                } else {
-                    MethodErrorKind::AccountNotFound
-                }
-            })?;
+        let opened = find(account.as_str()).ok_or_else(|| {
+            // Montré par un autre service : ce compte existe pour cette personne
+            if session.accounts.iter().any(|opened| opened.id == account) {
+                MethodErrorKind::AccountNotSupportedByMethod
+            } else {
+                MethodErrorKind::AccountNotFound
+            }
+        })?;
+        call.account = Some(account);
         let mut answer = opened.scope.call(name, fields, call).await?;
-        opened.rename(&mut answer);
+        session.rename(service, &mut answer);
         if let Some((_, Ok(also))) = &mut call.also {
-            opened.rename(also);
+            session.rename(service, also);
         }
         Ok(answer)
     }
@@ -717,7 +816,7 @@ fn write_json(response: &impl Serialize, meter: &mut Meter) -> Result<Vec<u8>, M
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     #![allow(clippy::unwrap_used, clippy::panic)]
 
     use super::*;
@@ -941,6 +1040,31 @@ mod tests {
         assert_eq!(error.kind, MethodErrorKind::RequestTooLarge);
     }
 
+    /// Un refus et un conflit n'ont rien écrit ; une panne, on ne sait pas.
+    #[tokio::test]
+    async fn only_an_unknown_outcome_counts_as_a_write() {
+        let server = server(Vec::new());
+        let session = opened(&server).await;
+        let budget = MemoryBudget::new(64 << 20);
+        let mut meter = Meter::new(budget.reservation(MemoryClass::Read, 1 << 20));
+        let mut created = CreatedIds::default();
+        let mut call = Call::new(&mut meter, &mut created, &session);
+        let refusal = serde_json::from_value(json!({
+            "code": "BOOK_FULL", "message": "", "label": "", "category": "business",
+            "severity": "low", "details": {}, "retryable": false
+        }));
+        let refusal = LyxalSurrealError::Call(LyxalCallError::Business(refusal.unwrap()));
+        let refused = call.write(async { Err::<(), _>(refusal) }).await;
+        assert!(matches!(refused, Err(WriteError::Refused(_))));
+        assert!(!call.wrote);
+        let lost = LyxalSurrealError::Call(LyxalCallError::InvalidContract {
+            function: "coupure".into(),
+        });
+        let unknown = call.write(async { Err::<(), _>(lost) }).await;
+        assert!(matches!(unknown, Err(WriteError::Unknown(_))));
+        assert!(call.wrote);
+    }
+
     const BOOKS: &str = "urn:example:books";
 
     /// Service qui ne connaît que ses propres identifiants : le compte de la personne et un compte
@@ -996,12 +1120,23 @@ mod tests {
         async fn call(
             &self,
             method: &str,
-            _: Fields,
+            mut fields: Fields,
             call: &mut Call<'_>,
         ) -> Result<Value, MethodError> {
-            let answer = json!({ "accountId": self.id, "own": self.id });
+            let mut answer = json!({ "accountId": self.id, "own": self.id });
             if method == "Book/copy" {
-                call.also = Some(("Book/set", Ok(answer.clone())));
+                let from: Option<Id> = fields.required("fromAccountId");
+                let from = fields.arguments(from)?;
+                // La suite répond pour le compte d'origine
+                let also = json!({ "accountId": from, "own": self.id });
+                call.also = Some(("Book/set", Ok(also)));
+                answer["fromAccountId"] = json!(from);
+            }
+            if method == "Book/blob" {
+                let (known, unknown) = (Id::new("L1").unwrap(), Id::new("X1").unwrap());
+                let found = call.blob(&known).await?.unwrap();
+                answer["size"] = json!(found.size);
+                assert!(call.blob(&unknown).await?.is_none());
             }
             Ok(answer)
         }
@@ -1022,7 +1157,7 @@ mod tests {
         }
     }
 
-    fn server(services: Vec<Arc<dyn JmapService>>) -> JmapServer {
+    pub(crate) fn server(services: Vec<Arc<dyn JmapService>>) -> JmapServer {
         let urls = JmapUrls {
             api: "https://h/jmap/api".into(),
             download: String::new(),
@@ -1040,7 +1175,7 @@ mod tests {
         }
     }
 
-    async fn opened(server: &JmapServer) -> JmapSession {
+    pub(crate) async fn opened(server: &JmapServer) -> JmapSession {
         server.open(login()).await.unwrap()
     }
 
@@ -1073,31 +1208,46 @@ mod tests {
         let request = json!({
             "using": [CORE, NOTES, BOOKS],
             "methodCalls": [
-                ["Book/copy", { "accountId": "a1" }, "0"],
+                ["Book/copy", { "accountId": "a1", "fromAccountId": "s1" }, "0"],
                 ["Book/get", { "accountId": "s1" }, "1"],
                 ["Note/list", { "accountId": "a1" }, "2"],
                 // Partagé pour les livres seulement ; identifiant propre au service
                 ["Note/list", { "accountId": "s1" }, "3"],
                 ["Book/get", { "accountId": "p1" }, "4"],
-                ["Blob/copy", { "accountId": "a1" }, "5"]
+                ["Blob/copy", { "accountId": "a1" }, "5"],
+                ["Book/copy", { "accountId": "s1", "fromAccountId": "a1" }, "6"],
+                ["Book/copy", { "accountId": "a1", "fromAccountId": "p1" }, "7"],
+                ["Book/copy", { "accountId": "a1", "fromAccountId": "" }, "8"],
+                ["Book/copy", { "accountId": "a1" }, "9"],
+                ["Book/blob", { "accountId": "a1" }, "10"]
             ]
         });
         let request = server.parse(request.to_string().as_bytes()).unwrap();
         let budget = MemoryBudget::new(64 << 20);
-        let mut meter = Meter::new(budget.reservation(MemoryClass::Read, 1 << 20));
+        let mut meter = Meter::new(budget.reservation(MemoryClass::Read, 4 << 20));
         let text = server.run(&session, request, &mut meter).await.unwrap();
         let answer: Value = serde_json::from_slice(&text).unwrap();
         let common = json!({ "accountId": "a1", "own": "p1" });
+        let invalid = json!({
+            "type": "invalidArguments", "description": "Invalid arguments: fromAccountId"
+        });
         assert_eq!(
             answer["methodResponses"],
             json!([
-                ["Book/copy", common, "0"],
-                ["Book/set", common, "0"],
+                ["Book/copy", { "accountId": "a1", "fromAccountId": "s1", "own": "p1" }, "0"],
+                ["Book/set", { "accountId": "s1", "own": "p1" }, "0"],
                 ["Book/get", { "accountId": "s1", "own": "s1" }, "1"],
                 ["Note/list", { "ids": ["n1", "n2"] }, "2"],
                 ["error", { "type": "accountNotSupportedByMethod" }, "3"],
                 ["error", { "type": "accountNotFound" }, "4"],
-                ["Blob/copy", common, "5"]
+                ["Blob/copy", common, "5"],
+                ["Book/copy", { "accountId": "s1", "fromAccountId": "a1", "own": "s1" }, "6"],
+                ["Book/set", { "accountId": "a1", "own": "s1" }, "6"],
+                // Identifiant propre au service, que le client ne connaît pas
+                ["error", { "type": "fromAccountNotFound" }, "7"],
+                ["error", invalid, "8"],
+                ["error", invalid, "9"],
+                ["Book/blob", { "accountId": "a1", "own": "p1", "size": 2 }, "10"]
             ])
         );
     }

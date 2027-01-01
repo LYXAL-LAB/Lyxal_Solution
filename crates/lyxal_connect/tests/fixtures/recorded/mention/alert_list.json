@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "12345_exemple",
+    "limit": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/accounts/12345_exemple/alerts",
+    "query": {
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-version": "1.21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "alerts": [
+        {
+          "id": "112233",
+          "name": "Marque exemple",
+          "query": {
+            "type": "basic",
+            "included_keywords": []
+          },
+          "languages": [
+            "fr"
+          ],
+          "countries": [
+            "FR"
+          ],
+          "sources": [
+            "web"
+          ],
+          "role": "admin"
+        }
+      ],
+      "_links": {
+        "more": {
+          "href": "/api/accounts/me"
+        }
+      }
+    }
+  },
+  "output": {
+    "alerts": [
+      {
+        "id": "112233",
+        "name": "Marque exemple",
+        "query": {
+          "type": "basic",
+          "included_keywords": []
+        },
+        "languages": [
+          "fr"
+        ],
+        "countries": [
+          "FR"
+        ],
+        "sources": [
+          "web"
+        ],
+        "role": "admin"
+      }
+    ]
+  },
+  "next": {
+    "url": "/api/accounts/me"
+  }
+}

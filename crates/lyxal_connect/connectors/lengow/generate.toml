@@ -1,0 +1,131 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur lengow (lot P11 ; plan §17.59).
+# Lengow : commandes de toutes les places de marché, actions sur les commandes, catalogues, documents.
+#
+# Description OpenAPI inscrite dans la page de documentation de l'éditeur, sans licence et non recopiée
+# dans le dépôt : schémas répétés dans chaque opération réunis une fois ; désignation de la commande
+# (compte, place de marché, commande) ajoutée au marquage d'une commande d'après la documentation.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/lengow --spec <fichier>
+
+[connector]
+id = "lengow"
+version = "0.1.0"
+stability = "beta"
+categories = ["ecommerce"]
+keep = ["order_changes", "product_upsert"]
+documentation = "https://api.lengow.io/docs/"
+base_url = "https://api.lengow.io"
+
+[source]
+url = "https://api.lengow.io/docs/ (lue le 2026-12-31)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Jeton d'une heure, posé tel quel dans Authorization
+[auth]
+entries = [
+    { kind = "session", apply = "bearer", token_template = "{token}", parts = ["access_token", "secret"], login = { url = "https://api.lengow.io/access/get_token", body = { form = { access_token = "secret.access_token", secret = "secret.secret" } }, token = "/token", ttl_seconds = 3300 } },
+]
+
+[cases]
+auth = "session"
+
+[errors]
+style = "http_status"
+
+[test]
+operation = "session_get"
+
+[paths]
+trailing_slash = true
+
+[inputs]
+plain = ["from_address_phone"]
+# Réponse en JSON (défaut du service)
+query_omitted = ["format"]
+
+# Action envoyée à la place de marché (expédition, annulation, remboursement, achat d'étiquette), fiche
+# remplacée en entier, avis d'expédition créé à chaque appel
+[writes]
+sensitive = ["order_action_create", "shipping_notice_create"]
+
+[services.map]
+"Authentication" = "account"
+"Rate limits" = "account"
+"Orders" = "orders"
+"Marketplaces" = "marketplaces"
+"Catalogues" = "catalogues"
+"Documents" = "documents"
+"Zalando Fulfillment Solutions Logistic" = "logistics"
+
+[services.labels.account]
+fr = "Compte et limites"
+en = "Account and limits"
+
+[services.labels.orders]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.marketplaces]
+fr = "Places de marché"
+en = "Marketplaces"
+
+[services.labels.catalogues]
+fr = "Catalogues et produits"
+en = "Catalogues and products"
+
+[services.labels.documents]
+fr = "Documents"
+en = "Documents"
+
+[services.labels.logistics]
+fr = "Logistique Zalando"
+en = "Zalando logistics"
+
+[exclude]
+"POST /access/get_token" = "demande du jeton : moyen d'authentification"
+"POST /v1.0/catalogues/{catalogue_id}/products" = "écrite à la main (product_upsert) : un produit par appel, son refus est rendu dans un 207"
+"PATCH /v1.0/catalogues/{catalogue_id}/products" = "lot dont les refus sont rendus élément par élément dans un 207 : product_update, un produit par appel"
+"DELETE /v1.0/catalogues/{catalogue_id}/products" = "lot dont les refus sont rendus élément par élément dans un 207 : product_delete, un produit par appel"
+"GET /v3.0/marketplaces/" = "remplacée par la version 3.1, qui rend aussi les flux"
+
+[labels_fr]
+catalogue_attribute_list = "Lister les attributs d'un catalogue"
+catalogue_get = "Lire un catalogue"
+catalogue_list = "Lister les catalogues"
+document_get = "Télécharger un document de commande"
+feed_document_list = "Lister les documents d'un flux"
+marketplace_list = "Lire les places de marché et leurs actions"
+order_action_create = "Envoyer une action sur une commande"
+order_action_list = "Lister les actions sur les commandes"
+order_list = "Lister les commandes"
+order_merchant_id_set = "Marquer une commande de sa référence interne"
+product_delete = "Supprimer un produit"
+product_get = "Lire un produit"
+product_list = "Lister les produits d'un catalogue"
+product_report_get = "Exporter le rapport des produits d'un flux"
+product_update = "Modifier un produit"
+rate_limit_list = "Lire les limites d'appels"
+session_get = "Vérifier la connexion"
+shipping_notice_create = "Créer un avis d'expédition Zalando"
+shipping_notice_list = "Lister les avis d'expédition Zalando"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1.0/catalogues/{catalogue_id}/products/{product_id_value}" = "product_delete"
+"GET /me" = "session_get"
+"GET /rate-limits" = "rate_limit_list"
+"GET /v1.0/catalogues" = "catalogue_list"
+"GET /v1.0/catalogues/{catalogue_id}" = "catalogue_get"
+"GET /v1.0/catalogues/{catalogue_id}/attributes" = "catalogue_attribute_list"
+"GET /v1.0/catalogues/{catalogue_id}/products" = "product_list"
+"GET /v1.0/catalogues/{catalogue_id}/products/{product_id_value}" = "product_get"
+"GET /v3.0/document/{doc_id}" = "document_get"
+"GET /v3.0/document/{feed_id}/{doc_type}/list" = "feed_document_list"
+"GET /v3.0/logistics/feed/{feed_id}/shipping_notices/" = "shipping_notice_list"
+"GET /v3.0/orders/" = "order_list"
+"GET /v3.0/orders/actions/" = "order_action_list"
+"GET /v3.0/report/export" = "product_report_get"
+"GET /v3.1/marketplaces/" = "marketplace_list"
+"PATCH /v1.0/catalogues/{catalogue_id}/products/{product_id_value}" = "product_update"
+"PATCH /v3.0/orders/moi/" = "order_merchant_id_set"
+"POST /v3.0/logistics/feed/{feed_id}/shipping_notices/" = "shipping_notice_create"
+"POST /v3.0/orders/actions/" = "order_action_create"

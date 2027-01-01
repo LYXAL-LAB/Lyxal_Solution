@@ -1,0 +1,141 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "message": {
+      "html": "<p>Hi John,</p><p>Just following up on my last email.</p>",
+      "text": "Hi John, just following up on my last email."
+    },
+    "identity_id": "6650a1b2c3d4e5f6a7b8c901",
+    "lead_email": "contact@exemple.test",
+    "reply_in_last_thread": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/flow/inbox/email",
+    "query": {},
+    "body_json": {
+      "message": {
+        "html": "<p>Hi John,</p><p>Just following up on my last email.</p>",
+        "text": "Hi John, just following up on my last email."
+      },
+      "identityId": "6650a1b2c3d4e5f6a7b8c901",
+      "leadEmail": "contact@exemple.test",
+      "replyInLastThread": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusCode": 200,
+      "lead": {
+        "id": "6650a1b2c3d4e5f6a7b8c903",
+        "firstname": "John",
+        "lastname": "Doe",
+        "gender": "man",
+        "shortBio": "Head of Sales at Acme",
+        "jobTitle": "Head of Sales",
+        "companyName": "Acme",
+        "companyUrl": "https://acme.com",
+        "industry": "Software",
+        "location": "Paris, France",
+        "linkedinUrl": "https://www.linkedin.com/in/john-doe-acme",
+        "salesNavUrl": "https://www.linkedin.com/sales/people/ACwAAA0000000,NAME_SEARCH",
+        "proEmail": "contact@exemple.test",
+        "twitter": null,
+        "phone": null,
+        "companyPhone": null,
+        "note": null,
+        "userId": "6650a1b2c3d4e5f6a7b8c900",
+        "audiences": [
+          "6650a1b2c3d4e5f6a7b8c910"
+        ],
+        "involvedCampaigns": [
+          {
+            "_id": "6650a1b2c3d4e5f6a7b8c920",
+            "name": "Q3 outreach",
+            "status": "RUNNING",
+            "launchedAt": 1719820800000,
+            "tag": "TO_QUALIFY"
+          }
+        ],
+        "tags": [
+          {
+            "campaignId": "6650a1b2c3d4e5f6a7b8c920",
+            "tag": "TO_QUALIFY",
+            "status": "REPLIED"
+          }
+        ],
+        "reply": {
+          "repliedAt": 1720000000000,
+          "content": "Yes, ok for me",
+          "identityId": "6650a1b2c3d4e5f6a7b8c901",
+          "channel": "LINKEDIN"
+        },
+        "lastMessageSentAt": 1720100000000,
+        "createdAt": 1719000000000,
+        "modifiedAt": 1720100000000,
+        "customAttribute1": null
+      }
+    }
+  },
+  "output": {
+    "statusCode": 200,
+    "lead": {
+      "id": "6650a1b2c3d4e5f6a7b8c903",
+      "firstname": "John",
+      "lastname": "Doe",
+      "gender": "man",
+      "shortBio": "Head of Sales at Acme",
+      "jobTitle": "Head of Sales",
+      "companyName": "Acme",
+      "companyUrl": "https://acme.com",
+      "industry": "Software",
+      "location": "Paris, France",
+      "linkedinUrl": "https://www.linkedin.com/in/john-doe-acme",
+      "salesNavUrl": "https://www.linkedin.com/sales/people/ACwAAA0000000,NAME_SEARCH",
+      "proEmail": "contact@exemple.test",
+      "twitter": null,
+      "phone": null,
+      "companyPhone": null,
+      "note": null,
+      "userId": "6650a1b2c3d4e5f6a7b8c900",
+      "audiences": [
+        "6650a1b2c3d4e5f6a7b8c910"
+      ],
+      "involvedCampaigns": [
+        {
+          "_id": "6650a1b2c3d4e5f6a7b8c920",
+          "name": "Q3 outreach",
+          "status": "RUNNING",
+          "launchedAt": 1719820800000,
+          "tag": "TO_QUALIFY"
+        }
+      ],
+      "tags": [
+        {
+          "campaignId": "6650a1b2c3d4e5f6a7b8c920",
+          "tag": "TO_QUALIFY",
+          "status": "REPLIED"
+        }
+      ],
+      "reply": {
+        "repliedAt": 1720000000000,
+        "content": "Yes, ok for me",
+        "identityId": "6650a1b2c3d4e5f6a7b8c901",
+        "channel": "LINKEDIN"
+      },
+      "lastMessageSentAt": 1720100000000,
+      "createdAt": 1719000000000,
+      "modifiedAt": 1720100000000,
+      "customAttribute1": null
+    }
+  }
+}

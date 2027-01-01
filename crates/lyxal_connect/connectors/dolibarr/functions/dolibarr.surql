@@ -28,6 +28,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dolibarr_v0_record_list_request($p: obj
         sortorder: $p.input.sort_order,
         limit: <string> $p.input.limit,
         page: <string> ($p.page.page ?? $p.input.page ?? 0),
+        -- Total et nombre de pages rendus avec la liste, par les versions et ressources qui le savent
+        pagination_data: "1",
         sqlfilters: $p.input.filter,
         properties: IF $p.input.fields IS NONE { NONE } ELSE { array::join($p.input.fields, ",") }
     };
@@ -49,8 +51,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dolibarr_v0_record_list_response($p: ob
     IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, { status: $status }); };
     IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, { status: $status }); };
     IF $status != 200 { RETURN fn::error_result("CONNECT_REMOTE_REJECTED", $language, { status: $status }); };
-    IF !type::is_array($p.response.body) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: 200 }); };
-    LET $output = { records: $p.response.body };
-    IF array::len($p.response.body) < $p.input.limit { RETURN fn::result_ok({ output: $output }); };
-    RETURN fn::result_ok({ output: $output, next: { page: ($p.page.page ?? $p.input.page ?? 0) + 1 } });
-} COMMENT "Dolibarr, liste d'une ressource : lit la réponse (fiches ; page suivante tant que la page est pleine ; liste vide rendue [] ou en 404 avec le message « No … found »)" PERMISSIONS FULL;
+    -- Liste seule, ou { data, pagination } quand la ressource connaît pagination_data
+    LET $body = $p.response.body;
+    LET $records = IF type::is_object($body) { $body.data } ELSE { $body };
+    IF !type::is_array($records) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: 200 }); };
+    LET $output = { records: $records };
+    LET $following = ($p.page.page ?? $p.input.page ?? 0) + 1;
+    -- Une fiche illisible est sautée après la lecture : le nombre de pages finit la liste, sinon la page pleine
+    LET $pages = IF type::is_object($body) { $body.pagination.page_count } ELSE { NONE };
+    LET $more = IF type::is_int($pages) { $following < $pages } ELSE { array::len($records) >= $p.input.limit };
+    IF !$more { RETURN fn::result_ok({ output: $output }); };
+    RETURN fn::result_ok({ output: $output, next: { page: $following } });
+} COMMENT "Dolibarr, liste d'une ressource : lit la réponse (fiches ; page suivante selon pagination.page_count, sinon tant que la page est pleine ; liste vide rendue [] ou en 404 avec le message « No … found »)" PERMISSIONS FULL;

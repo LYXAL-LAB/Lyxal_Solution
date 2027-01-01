@@ -1,0 +1,150 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "buyback_order_id": "US-24527-ABCDE",
+    "reasons": [
+      "parcel_damaged",
+      "broken_device"
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/ws/buyback/v1/orders/US-24527-ABCDE/suspend",
+    "query": {},
+    "body_json": {
+      "reasons": [
+        "parcel_damaged",
+        "broken_device"
+      ]
+    },
+    "headers": {
+      "authorization": "Basic jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "orderPublicId": "US-24527-ABCDE",
+      "creationDate": "2019-03-21T14:28:30+01:00",
+      "modificationDate": "2019-03-26T08:00:53+01:00",
+      "shippingDate": "2019-03-21T14:37:54+01:00",
+      "suspensionDate": "2019-03-21T14:37:54+01:00",
+      "receivalDate": "2019-03-21T14:37:54+01:00",
+      "paymentDate": "2019-03-21T14:38:11+01:00",
+      "counterProposalDate": "2019-03-21T14:37:54+01:00",
+      "status": "TO_SEND",
+      "market": "FR",
+      "transferCertificateLink": "https://tranfer-certificate.com",
+      "listing": {
+        "sku": "21000021",
+        "productId": 2311,
+        "title": "Apple iPhone XS 64 Go",
+        "grade": "DIAMOND"
+      },
+      "customer": {
+        "firstName": "John",
+        "lastName": "Doe",
+        "phone": "+33699887766",
+        "dateOfBirth": "1970-03-21",
+        "documents": [
+          {
+            "type": "PASSPORT",
+            "url": "https://bucket.com/user_document/passport.jpeg"
+          }
+        ]
+      },
+      "returnAddress": {
+        "address1": "10, Downing street",
+        "address2": "3rd floor",
+        "city": "London",
+        "zipcode": "93100",
+        "country": "United Kingdom"
+      },
+      "originalPrice": {
+        "value": 1000,
+        "currency": "EUR"
+      },
+      "counterOfferPrice": {
+        "value": 900,
+        "currency": "EUR"
+      },
+      "trackingNumber": "8R41352499203",
+      "shipper": "DHL",
+      "suspendReasons": [
+        {
+          "message": "Empty parcel",
+          "identifier": "parcel_empty",
+          "category": "Transport issue"
+        }
+      ],
+      "counterOfferReasons": [
+        {
+          "message": "Empty parcel",
+          "identifier": "parcel_empty",
+          "category": "Transport issue"
+        }
+      ]
+    }
+  },
+  "output": {
+    "orderPublicId": "US-24527-ABCDE",
+    "creationDate": "2019-03-21T14:28:30+01:00",
+    "modificationDate": "2019-03-26T08:00:53+01:00",
+    "shippingDate": "2019-03-21T14:37:54+01:00",
+    "suspensionDate": "2019-03-21T14:37:54+01:00",
+    "receivalDate": "2019-03-21T14:37:54+01:00",
+    "paymentDate": "2019-03-21T14:38:11+01:00",
+    "counterProposalDate": "2019-03-21T14:37:54+01:00",
+    "status": "TO_SEND",
+    "market": "FR",
+    "transferCertificateLink": "https://tranfer-certificate.com",
+    "listing": {
+      "sku": "21000021",
+      "productId": 2311,
+      "title": "Apple iPhone XS 64 Go",
+      "grade": "DIAMOND"
+    },
+    "customer": {
+      "firstName": "John",
+      "lastName": "Doe",
+      "phone": "+33699887766",
+      "dateOfBirth": "1970-03-21"
+    },
+    "returnAddress": {
+      "address1": "10, Downing street",
+      "address2": "3rd floor",
+      "city": "London",
+      "zipcode": "93100",
+      "country": "United Kingdom"
+    },
+    "originalPrice": {
+      "value": 1000,
+      "currency": "EUR"
+    },
+    "counterOfferPrice": {
+      "value": 900,
+      "currency": "EUR"
+    },
+    "trackingNumber": "8R41352499203",
+    "shipper": "DHL",
+    "suspendReasons": [
+      {
+        "message": "Empty parcel",
+        "identifier": "parcel_empty",
+        "category": "Transport issue"
+      }
+    ],
+    "counterOfferReasons": [
+      {
+        "message": "Empty parcel",
+        "identifier": "parcel_empty",
+        "category": "Transport issue"
+      }
+    ]
+  }
+}

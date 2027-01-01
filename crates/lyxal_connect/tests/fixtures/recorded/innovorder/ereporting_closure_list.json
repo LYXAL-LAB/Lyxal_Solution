@@ -1,0 +1,107 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1,
+    "date": "2026-01-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/ereporting/closures",
+    "query": {
+      "restaurantId": "1",
+      "date": "2026-01-15"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "date": "2026-09-03",
+      "status": "closed",
+      "closures": [
+        {
+          "id": "pec_abc123",
+          "total": 1360.03,
+          "taxAmount": 123.64,
+          "payments": [
+            {
+              "paymentMethodId": "Cash",
+              "paymentMethodName": "Espèces",
+              "tip": 0,
+              "total": 240
+            }
+          ],
+          "taxes": [
+            {
+              "taxRate": 10,
+              "taxAmount": 123.64,
+              "total": 1360.03
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "date": "2026-09-03",
+    "status": "closed",
+    "closures": [
+      {
+        "id": "pec_abc123",
+        "total": 1360.03,
+        "taxAmount": 123.64,
+        "payments": [
+          {
+            "paymentMethodId": "Cash",
+            "paymentMethodName": "Espèces",
+            "tip": 0,
+            "total": 240
+          }
+        ],
+        "taxes": [
+          {
+            "taxRate": 10,
+            "taxAmount": 123.64,
+            "total": 1360.03
+          }
+        ]
+      }
+    ]
+  }
+}

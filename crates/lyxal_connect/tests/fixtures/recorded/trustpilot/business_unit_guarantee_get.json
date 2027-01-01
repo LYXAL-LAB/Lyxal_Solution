@@ -1,0 +1,82 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/business-units/exemple/customerguarantee",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ],
+      "header": "Guarantee box",
+      "teaser": "This is what we promise",
+      "body": "We will do our best to deliver quality service.",
+      "display": true,
+      "image": {
+        "image184x0": {
+          "url": "https://exemple.test/ressource",
+          "width": "self"
+        }
+      }
+    }
+  },
+  "output": {
+    "links": [
+      {
+        "href": "https://exemple.test/ressource",
+        "method": "GET",
+        "rel": "self"
+      }
+    ],
+    "header": "Guarantee box",
+    "teaser": "This is what we promise",
+    "body": "We will do our best to deliver quality service.",
+    "display": true,
+    "image": {
+      "image184x0": {
+        "url": "https://exemple.test/ressource",
+        "width": "self"
+      }
+    }
+  }
+}

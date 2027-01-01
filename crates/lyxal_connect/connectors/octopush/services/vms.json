@@ -1,0 +1,745 @@
+{
+  "operations": [
+    {
+      "id": "voice_list_campaign_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une campagne de SMS vocaux vers une liste",
+        "en": "Cancel a VMS campaign to a list/tag"
+      },
+      "input": {
+        "fields": {
+          "ticket_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "public",
+          "voice-campaign-on-list",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "ticket_number": "input.ticket_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voice_list_campaign_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Préparer une campagne de SMS vocaux vers une liste",
+        "en": "Prepare a VMS campaign to a contacts list/tag"
+      },
+      "input": {
+        "fields": {
+          "campaign_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_intersection": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "includes_not_attached_contacts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "should_ignore_other_country_phone_numbers": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "optout_filtering": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "optout_filtering_groups": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "segmentation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "filter",
+                    "group"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "send_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "voice_language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en-US",
+                    "en-GB",
+                    "pl-PL",
+                    "sv-SE",
+                    "de-DE",
+                    "es-ES",
+                    "fr-FR",
+                    "it-IT",
+                    "pt-BR",
+                    "ru-RU",
+                    "arb",
+                    "ca-ES",
+                    "zh-HK",
+                    "mn-CN",
+                    "da-DK",
+                    "nl-NL",
+                    "en-AU",
+                    "en-IN",
+                    "en-NZ",
+                    "en-ZA",
+                    "fil-PH",
+                    "he-IL",
+                    "fr-CA",
+                    "de-AT",
+                    "hi-IN",
+                    "is-IS",
+                    "id-ID",
+                    "ja-JP",
+                    "ko-KR",
+                    "ms-MY",
+                    "nb-NO",
+                    "pt-PT",
+                    "ro-RO",
+                    "es-MX",
+                    "es-US",
+                    "th-TH",
+                    "tr-TR",
+                    "uz-UZ",
+                    "vi-VN",
+                    "cy-GB"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "voice_gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "male",
+                    "female"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "simulation_mode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_delete_optout_contacts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "get_back_pressed_keys": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "public",
+          "voice-campaign-on-list",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "campaign_name": "input.campaign_name",
+            "is_intersection": "input.is_intersection",
+            "includes_not_attached_contacts": "input.includes_not_attached_contacts",
+            "should_ignore_other_country_phone_numbers": "input.should_ignore_other_country_phone_numbers",
+            "optout_filtering": "input.optout_filtering",
+            "optout_filtering_groups": "input.optout_filtering_groups",
+            "list_name": "input.list_name",
+            "tag_name": "input.tag_name",
+            "segmentation": "input.segmentation",
+            "text": "input.text",
+            "sender": "input.sender",
+            "send_at": "input.send_at",
+            "voice_language": "input.voice_language",
+            "voice_gender": "input.voice_gender",
+            "simulation_mode": "input.simulation_mode",
+            "auto_delete_optout_contacts": "input.auto_delete_optout_contacts",
+            "get_back_pressed_keys": "input.get_back_pressed_keys",
+            "request_id": "input.request_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voice_list_campaign_confirm",
+      "effect": "write",
+      "labels": {
+        "fr": "Confirmer une campagne de SMS vocaux vers une liste",
+        "en": "Confirm a VMS campaign to a list/tag"
+      },
+      "input": {
+        "fields": {
+          "ticket_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "public",
+          "voice-campaign-on-list",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "ticket_number": "input.ticket_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voice_list_campaign_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'une campagne de SMS vocaux vers une liste",
+        "en": "Status of a VMS campaign to a list/tag"
+      },
+      "input": {
+        "fields": {
+          "ticket_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "public",
+          "voice-campaign-on-list",
+          "status"
+        ],
+        "query": {
+          "ticket_number": "input.ticket_number"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voice_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un envoi de SMS vocaux programmé",
+        "en": "Cancel a VMS campaign"
+      },
+      "input": {
+        "fields": {
+          "ticket_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "public",
+          "voice-campaign",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "ticket_number": "input.ticket_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voice_draft_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la campagne de SMS vocaux en préparation",
+        "en": "Retrieve your draft VMS campaign"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "public",
+          "voice-campaign",
+          "draft"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "voice_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer des SMS vocaux",
+        "en": "Send a VMS campaign"
+      },
+      "input": {
+        "fields": {
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "send_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "recipients": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 5000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "phone_number": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 7,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "\\+\\d+.*"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "purpose": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "alert",
+                    "wholesale"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "list_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "auto_delete_optout_contacts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "get_back_pressed_keys": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "optout_filtering": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "voice_sms"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "voice_language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en-US",
+                    "en-GB",
+                    "pl-PL",
+                    "sv-SE",
+                    "de-DE",
+                    "es-ES",
+                    "fr-FR",
+                    "it-IT",
+                    "pt-BR",
+                    "ru-RU",
+                    "arb",
+                    "ca-ES",
+                    "zh-HK",
+                    "mn-CN",
+                    "da-DK",
+                    "nl-NL",
+                    "en-AU",
+                    "en-IN",
+                    "en-NZ",
+                    "en-ZA",
+                    "fil-PH",
+                    "he-IL",
+                    "fr-CA",
+                    "de-AT",
+                    "hi-IN",
+                    "is-IS",
+                    "id-ID",
+                    "ja-JP",
+                    "ko-KR",
+                    "ms-MY",
+                    "nb-NO",
+                    "pt-PT",
+                    "ro-RO",
+                    "es-MX",
+                    "es-US",
+                    "th-TH",
+                    "tr-TR",
+                    "uz-UZ",
+                    "vi-VN",
+                    "cy-GB"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "voice_gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "male",
+                    "female"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "simulation_mode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "public",
+          "voice-campaign",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "sender": "input.sender",
+            "send_at": "input.send_at",
+            "text": "input.text",
+            "recipients": "input.recipients",
+            "purpose": "input.purpose",
+            "list_name": "input.list_name",
+            "auto_delete_optout_contacts": "input.auto_delete_optout_contacts",
+            "get_back_pressed_keys": "input.get_back_pressed_keys",
+            "optout_filtering": "input.optout_filtering",
+            "type": "input.type",
+            "voice_language": "input.voice_language",
+            "voice_gender": "input.voice_gender",
+            "simulation_mode": "input.simulation_mode",
+            "request_id": "input.request_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

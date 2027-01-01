@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "closure_id": "exemple",
+    "restaurant_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/ereporting/closures/exemple/orders",
+    "query": {
+      "restaurantId": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "closureId": "pec_abc123",
+      "orders": [
+        {
+          "orderId": "ord_78910",
+          "timestamp": "2026-09-03T12:41:05+02:00",
+          "currency": "EUR",
+          "totalInclTax": 15.6,
+          "taxAmount": 1.42
+        }
+      ],
+      "nextCursor": "c2"
+    }
+  },
+  "output": {
+    "orders": [
+      {
+        "orderId": "ord_78910",
+        "timestamp": "2026-09-03T12:41:05+02:00",
+        "currency": "EUR",
+        "totalInclTax": 15.6,
+        "taxAmount": 1.42
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

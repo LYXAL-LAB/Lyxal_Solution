@@ -1,0 +1,102 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "label_recovery_request": {
+      "Request": {
+        "SubVersion": "1903",
+        "RequestOption": "Non_Validate",
+        "TransactionReference": {}
+      },
+      "LabelSpecification": {
+        "HTTPUserAgent": "Mozilla/4.5",
+        "LabelImageFormat": {
+          "Code": "ZPL"
+        },
+        "LabelStockSize": {
+          "Height": "6",
+          "Width": "4"
+        }
+      },
+      "Translate": {
+        "LanguageCode": "eng",
+        "DialectCode": "US",
+        "Code": "01"
+      },
+      "LabelDelivery": {},
+      "TrackingNumber": "1Z12345E8791315509",
+      "TrackingNumbers": [
+        "A1B2C3"
+      ],
+      "ReferenceValues": {
+        "ReferenceNumber": {
+          "Value": "1"
+        },
+        "ShipperNumber": "A1B2C3"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/labels/v1/recovery",
+    "query": {},
+    "body_json": {
+      "LabelRecoveryRequest": {
+        "Request": {
+          "SubVersion": "1903",
+          "RequestOption": "Non_Validate",
+          "TransactionReference": {}
+        },
+        "LabelSpecification": {
+          "HTTPUserAgent": "Mozilla/4.5",
+          "LabelImageFormat": {
+            "Code": "ZPL"
+          },
+          "LabelStockSize": {
+            "Height": "6",
+            "Width": "4"
+          }
+        },
+        "Translate": {
+          "LanguageCode": "eng",
+          "DialectCode": "US",
+          "Code": "01"
+        },
+        "LabelDelivery": {},
+        "TrackingNumber": "1Z12345E8791315509",
+        "TrackingNumbers": [
+          "A1B2C3"
+        ],
+        "ReferenceValues": {
+          "ReferenceNumber": {
+            "Value": "1"
+          },
+          "ShipperNumber": "A1B2C3"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "transactionsrc": "lyxal",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "response": {
+        "errors": {
+          "0": {
+            "code": "rate_limited"
+          }
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

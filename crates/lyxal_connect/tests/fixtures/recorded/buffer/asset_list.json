@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "ids": [
+        "exemple"
+      ],
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query Assets($after: String, $first: Int, $input: AssetsInput!) {\n  assets(after: $after, first: $first, input: $input) {\n    edges { cursor node { id mimeType source status thumbnail type } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50,
+        "input": {
+          "ids": [
+            "exemple"
+          ],
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "Assets"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "assets": {
+          "edges": [
+            {
+              "cursor": "exemple",
+              "node": {
+                "id": "id-1",
+                "mimeType": "exemple",
+                "source": "exemple",
+                "status": "failed",
+                "thumbnail": "exemple",
+                "type": "document"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "assets": [
+      {
+        "cursor": "exemple",
+        "node": {
+          "id": "id-1",
+          "mimeType": "exemple",
+          "source": "exemple",
+          "status": "failed",
+          "thumbnail": "exemple",
+          "type": "document"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

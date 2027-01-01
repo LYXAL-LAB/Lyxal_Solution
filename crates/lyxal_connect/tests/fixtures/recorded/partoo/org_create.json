@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "name": "Fast Retailer",
+    "alias": "fast_retailer",
+    "max_businesses": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/org",
+    "query": {},
+    "body_json": {
+      "name": "Fast Retailer",
+      "alias": "fast_retailer",
+      "max_businesses": 100
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "org_id": 42,
+      "alias": "fast_retailer",
+      "max_businesses": 100
+    }
+  },
+  "output": {
+    "status": "success",
+    "org_id": 42,
+    "alias": "fast_retailer",
+    "max_businesses": 100
+  }
+}

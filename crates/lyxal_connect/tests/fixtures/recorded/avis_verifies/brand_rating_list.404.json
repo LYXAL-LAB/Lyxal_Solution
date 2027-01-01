@@ -1,0 +1,33 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "jeton-exemple",
+    "limit": 10,
+    "sort": "review_date,review_rate",
+    "desc": "review_date,review_rate"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/published/brands",
+    "query": {
+      "cursor": "jeton-exemple",
+      "limit": "10",
+      "sort": "review_date,review_rate",
+      "desc": "review_date,review_rate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

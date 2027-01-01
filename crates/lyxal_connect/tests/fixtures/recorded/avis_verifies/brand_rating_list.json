@@ -1,0 +1,83 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "jeton-exemple",
+    "limit": 10,
+    "sort": "review_date,review_rate",
+    "desc": "review_date,review_rate"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/published/brands",
+    "query": {
+      "cursor": "jeton-exemple",
+      "limit": "10",
+      "sort": "review_date,review_rate",
+      "desc": "review_date,review_rate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://verified-reviews.api.skeepers.io/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "five_year": {
+          "average": 4.76,
+          "count_5": 37,
+          "count_4": 4,
+          "count_3": 1,
+          "count_2": 0,
+          "count_1": 1
+        },
+        "shop_key": "B001",
+        "count_total_since_creation": 43,
+        "one_year": {
+          "average": 4.76,
+          "count_5": 37,
+          "count_4": 4,
+          "count_3": 1,
+          "count_2": 0,
+          "count_1": 1
+        },
+        "oldest_review_publish_date": "2024-06-24T15:12:31Z",
+        "website_id": "55d5588-5454s-55d5-1225-12558s5525",
+        "certificate_link": "https://www.verified-reviews.com/reviews/my-brand.com"
+      }
+    ]
+  },
+  "output": [
+    {
+      "five_year": {
+        "average": 4.76,
+        "count_5": 37,
+        "count_4": 4,
+        "count_3": 1,
+        "count_2": 0,
+        "count_1": 1
+      },
+      "shop_key": "B001",
+      "count_total_since_creation": 43,
+      "one_year": {
+        "average": 4.76,
+        "count_5": 37,
+        "count_4": 4,
+        "count_3": 1,
+        "count_2": 0,
+        "count_1": 1
+      },
+      "oldest_review_publish_date": "2024-06-24T15:12:31Z",
+      "website_id": "55d5588-5454s-55d5-1225-12558s5525",
+      "certificate_link": "https://www.verified-reviews.com/reviews/my-brand.com"
+    }
+  ],
+  "next": {
+    "url": "https://verified-reviews.api.skeepers.io/page-2"
+  }
+}
