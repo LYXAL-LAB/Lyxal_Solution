@@ -82,7 +82,7 @@ async fn calm() {
         let fields: Vec<u64> = fields.map(|field| field.parse().unwrap()).collect();
         (fields[3], fields.iter().sum::<u64>())
     };
-    for _ in 0..180 {
+    for _ in 0..setting("LYXAL_CALM", 180) {
         let before = idle();
         tokio::time::sleep(Duration::from_secs(10)).await;
         let after = idle();

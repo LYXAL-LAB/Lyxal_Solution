@@ -1830,4 +1830,5 @@ Taille : environ 3 000 lignes, essais compris. Service push réel : lot 22.
 | Quatre fonctions du logiciel, trois du worker | et `mail_push_sweep`, `mail_push_purge` ; table `mail_push_account` pour les créations par heure |
 | `fn::auth_app_password_permitted` d'un mot de passe | par lots de 500, employée aussi par le temps réel (12h) |
 | Issue d'un envoi : accepté, repris, refusé, clos | et `unknown` : refus dont rien ne dit s'il vise cet abonnement, repris sans être compté |
+| Réservation dès qu'une place se libère | quand 16 places sur 32 sont libres, un compte par place : une réservation coûte presque autant pour un envoi que pour seize |
 | Personne désactivée : abonnement détruit | par le contrôle du mot de passe ; un compte de courrier désactivé garde les siens, sans envoi |

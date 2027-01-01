@@ -2400,7 +2400,16 @@ consommateur est inscrit dès que le nœud sert JMAP, même sans `push`, car un 
 Essais : `tests/notifications.test.surql`, et `apps/lyxal-groupware/tests/it/jmap_push_subscription.rs`
 (faux service push qui déchiffre ce qu'il reçoit). Mesures : `jmap_push_load_closed`, même dossier.
 
-@@MESURES@@
+| Mesure (1 000 comptes, un abonnement chacun, base RocksDB, binaire optimisé, machine partagée à 4 cœurs, faux service push dans le même processus) | Résultat |
+| :--- | :-: |
+| Début de l'écriture → requête reçue, 50 comptes par seconde, p50 / p95 / max (objectif p95 2 s) | 217 / 626 / 1 065 ms |
+| Écriture d'un compte pendant ces envois, p50 / p95 (24 / 49 ms sans abonnement) | 33 / 145 ms |
+| 1 000 envois d'un coup, du premier au dernier | 7,8 s |
+| Rien à dire, nœud / base (1,0 % / 16,2 % sans abonnement) | 1,0 % / 16,0 % d'un cœur |
+| Balayage de 10 000 abonnements (chaque minute, par nœud), durée / processeur de la base | 1,7 s / 1,7 s |
+
+Le balayage est le coût qui grandit avec l'installation : environ 3 % d'un cœur de la base par nœud pour
+10 000 abonnements.
 
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 
