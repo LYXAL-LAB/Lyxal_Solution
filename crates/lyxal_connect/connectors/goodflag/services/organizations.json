@@ -1,0 +1,424 @@
+{
+  "operations": [
+    {
+      "id": "organization_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des organisations",
+        "en": "Rechercher des organisations"
+      },
+      "input": {
+        "fields": {
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_organization_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_created": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_updated": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "items_per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "organizations"
+        ],
+        "query": {
+          "text": "input.text",
+          "items.id": "input.items_id",
+          "items.name": "input.items_name",
+          "items.organizationIdentifier": "input.items_organization_identifier",
+          "items.created": "input.items_created",
+          "items.updated": "input.items_updated",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order",
+          "itemsPerPage": "input.items_per_page",
+          "pageIndex": "input.page_index"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageIndex",
+        "start": 0,
+        "size": "input.items_per_page",
+        "items": "/items",
+        "total": "/totalItems"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "organizations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une organisation",
+        "en": "Consulter une organisation"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "organizations",
+          "input.organization_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une organisation",
+        "en": "Modifier une organisation"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "additional_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "organizations",
+          "input.organization_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "organizationIdentifier": "input.organization_identifier",
+            "additionalInfo": "input.additional_info"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une organisation",
+        "en": "Supprimer une organisation"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "organizations",
+          "input.organization_id"
+        ],
+        "headers": {
+          "if-match": "input.if_match"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une organisation",
+        "en": "Créer une organisation"
+      },
+      "input": {
+        "fields": {
+          "tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "organization_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "additional_info": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "tenants",
+          "input.tenant_id",
+          "organizations"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "organizationIdentifier": "input.organization_identifier",
+            "additionalInfo": "input.additional_info"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

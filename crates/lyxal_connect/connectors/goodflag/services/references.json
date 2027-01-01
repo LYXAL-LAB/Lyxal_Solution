@@ -1,0 +1,690 @@
+{
+  "operations": [
+    {
+      "id": "consent_page_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des pages de consentement",
+        "en": "Rechercher des pages de consentement"
+      },
+      "input": {
+        "fields": {
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_is_default": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_is_disabled": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_step_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_client_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_created": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_updated": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "items_per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "consentPages"
+        ],
+        "query": {
+          "text": "input.text",
+          "items.id": "input.items_id",
+          "items.isDefault": "input.items_is_default",
+          "items.isDisabled": "input.items_is_disabled",
+          "items.name": "input.items_name",
+          "items.stepType": "input.items_step_type",
+          "items.clientId": "input.items_client_id",
+          "items.created": "input.items_created",
+          "items.updated": "input.items_updated",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order",
+          "itemsPerPage": "input.items_per_page",
+          "pageIndex": "input.page_index"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageIndex",
+        "start": 0,
+        "size": "input.items_per_page",
+        "items": "/items",
+        "total": "/totalItems"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "consent_pages",
+        "redact": [
+          "sharedPassphrase"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "consent_page_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une page de consentement",
+        "en": "Consulter une page de consentement"
+      },
+      "input": {
+        "fields": {
+          "consent_page_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "consentPages",
+          "input.consent_page_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "sharedPassphrase"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "layout_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des dispositions",
+        "en": "Rechercher des dispositions de parapheur"
+      },
+      "input": {
+        "fields": {
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_is_disabled": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_data_configurations_slot": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_created": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_updated": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "items_per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "layouts"
+        ],
+        "query": {
+          "text": "input.text",
+          "items.id": "input.items_id",
+          "items.isDisabled": "input.items_is_disabled",
+          "items.name": "input.items_name",
+          "items.dataConfigurations.slot": "input.items_data_configurations_slot",
+          "items.created": "input.items_created",
+          "items.updated": "input.items_updated",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order",
+          "itemsPerPage": "input.items_per_page",
+          "pageIndex": "input.page_index"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageIndex",
+        "start": 0,
+        "size": "input.items_per_page",
+        "items": "/items",
+        "total": "/totalItems"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "layouts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "layout_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une disposition",
+        "en": "Consulter une disposition"
+      },
+      "input": {
+        "fields": {
+          "layout_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "layouts",
+          "input.layout_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "signature_profile_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des profils de signature",
+        "en": "Rechercher des profils de signature"
+      },
+      "input": {
+        "fields": {
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_is_default": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_is_disabled": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_document_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_signature_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_created": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "items_updated": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "items_per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "page_index": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "signatureProfiles"
+        ],
+        "query": {
+          "text": "input.text",
+          "items.id": "input.items_id",
+          "items.isDefault": "input.items_is_default",
+          "items.isDisabled": "input.items_is_disabled",
+          "items.name": "input.items_name",
+          "items.documentType": "input.items_document_type",
+          "items.signatureType": "input.items_signature_type",
+          "items.created": "input.items_created",
+          "items.updated": "input.items_updated",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order",
+          "itemsPerPage": "input.items_per_page",
+          "pageIndex": "input.page_index"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "pageIndex",
+        "start": 0,
+        "size": "input.items_per_page",
+        "items": "/items",
+        "total": "/totalItems"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "signature_profiles"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "signature_profile_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un profil de signature",
+        "en": "Consulter un profil de signature"
+      },
+      "input": {
+        "fields": {
+          "signature_profile_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "signatureProfiles",
+          "input.signature_profile_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

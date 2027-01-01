@@ -1,0 +1,93 @@
+{
+  "id": "goodflag",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.goodflag.name",
+    "description": "connect.goodflag.description"
+  },
+  "categories": [
+    "signature"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.goodflag.com/wm/api-reference/structure",
+  "destination": "user_chosen",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 3,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "workflows",
+      "labels": {
+        "fr": "Parapheurs",
+        "en": "Workflows"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents",
+        "en": "Documents"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles",
+        "en": "Templates"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "organizations",
+      "labels": {
+        "fr": "Organisations",
+        "en": "Organizations"
+      }
+    },
+    {
+      "id": "people",
+      "labels": {
+        "fr": "Utilisateurs, groupes et notifications",
+        "en": "Users, groups and notifications"
+      }
+    },
+    {
+      "id": "references",
+      "labels": {
+        "fr": "Profils, pages de consentement et dispositions",
+        "en": "Profiles, consent pages and layouts"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "shared_token",
+      "signature": {
+        "header": "x-webhook-secret"
+      },
+      "event_id": "/id",
+      "event_type": "/eventType",
+      "labels": {
+        "name": "connect.goodflag.events"
+      }
+    }
+  ]
+}

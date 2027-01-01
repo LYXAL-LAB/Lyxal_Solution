@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://goodflag.example"
+  },
+  "input": {
+    "workflow_id": "wfl_exemple",
+    "filename": "contrat.pdf",
+    "content_type": "application/pdf",
+    "content_base64": "Qm9uam91ciAhCg==",
+    "signature_profile_id": "sip_exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/workflows/wfl_exemple/parts",
+    "query": {
+      "createDocuments": "true",
+      "signatureProfileId": "sip_exemple"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"document\"; filename=\"contrat.pdf\"",
+      "Content-Type: application/pdf\r\n\r\nBonjour !\n\r\n--lyxal_"
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ignoredAttachments": 0,
+      "parts": [
+        {
+          "filename": "contrat.pdf",
+          "contentType": "application/pdf",
+          "size": 11,
+          "hash": "empreinte-exemple"
+        }
+      ],
+      "documents": [
+        {
+          "id": "doc_exemple",
+          "workflowId": "wfl_exemple",
+          "parts": [
+            {
+              "filename": "contrat.pdf",
+              "contentType": "application/pdf",
+              "size": 11,
+              "hash": "empreinte-exemple"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "ignoredAttachments": 0,
+    "parts": [
+      {
+        "filename": "contrat.pdf",
+        "contentType": "application/pdf",
+        "size": 11,
+        "hash": "empreinte-exemple"
+      }
+    ],
+    "documents": [
+      {
+        "id": "doc_exemple",
+        "workflowId": "wfl_exemple",
+        "parts": [
+          {
+            "filename": "contrat.pdf",
+            "contentType": "application/pdf",
+            "size": 11,
+            "hash": "empreinte-exemple"
+          }
+        ]
+      }
+    ]
+  }
+}

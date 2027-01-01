@@ -1,0 +1,99 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://workflow-manager.exemple"
+  },
+  "input": {
+    "items_per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/consentPages",
+    "query": {
+      "itemsPerPage": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pageIndex": 1,
+      "itemsPerPage": 1,
+      "totalItems": 1000,
+      "items": [
+        {
+          "stepType": "approval",
+          "signingMode": "local",
+          "keystoreTypes": [
+            "OS"
+          ],
+          "allowOrganization": false,
+          "authenticateUser": false,
+          "clientId": "exemple",
+          "created": 1,
+          "emUrl": "exemple",
+          "hideDownloads": false,
+          "hideMobileQrCode": false,
+          "id": "exemple",
+          "isCountryRequired": false,
+          "isDisabled": false,
+          "logoResourceId": "exemple",
+          "name": "exemple",
+          "primaryColor": "exemple",
+          "sharedPassphrase": "exemple",
+          "tenantId": "exemple",
+          "tsaUrl": "exemple",
+          "updated": 1,
+          "verifyEmail": false,
+          "verifyPhoneNumber": false,
+          "strictCertificateControl": false,
+          "certificateFilterInvalidOnSign": false,
+          "certificateFilterRequiredCommitmentValue": false,
+          "jobOperation": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "consent_pages": [
+      {
+        "stepType": "approval",
+        "signingMode": "local",
+        "keystoreTypes": [
+          "OS"
+        ],
+        "allowOrganization": false,
+        "authenticateUser": false,
+        "clientId": "exemple",
+        "created": 1,
+        "emUrl": "exemple",
+        "hideDownloads": false,
+        "hideMobileQrCode": false,
+        "id": "exemple",
+        "isCountryRequired": false,
+        "isDisabled": false,
+        "logoResourceId": "exemple",
+        "name": "exemple",
+        "primaryColor": "exemple",
+        "tenantId": "exemple",
+        "tsaUrl": "exemple",
+        "updated": 1,
+        "verifyEmail": false,
+        "verifyPhoneNumber": false,
+        "strictCertificateControl": false,
+        "certificateFilterInvalidOnSign": false,
+        "certificateFilterRequiredCommitmentValue": false,
+        "jobOperation": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "pageIndex": 1
+  }
+}

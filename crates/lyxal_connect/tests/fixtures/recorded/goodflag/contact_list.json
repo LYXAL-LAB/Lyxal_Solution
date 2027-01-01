@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://workflow-manager.exemple"
+  },
+  "input": {
+    "items_per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/contacts",
+    "query": {
+      "itemsPerPage": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pageIndex": 1,
+      "itemsPerPage": 1,
+      "totalItems": 1000,
+      "items": [
+        {
+          "comments": "exemple",
+          "country": "FR",
+          "created": 1,
+          "email": "exemple",
+          "firstName": "exemple",
+          "id": "exemple",
+          "lastName": "exemple",
+          "name": "exemple",
+          "phoneNumber": "exemple",
+          "tenantId": "exemple",
+          "updated": 1,
+          "userId": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "comments": "exemple",
+        "country": "FR",
+        "created": 1,
+        "email": "exemple",
+        "firstName": "exemple",
+        "id": "exemple",
+        "lastName": "exemple",
+        "name": "exemple",
+        "phoneNumber": "exemple",
+        "tenantId": "exemple",
+        "updated": 1,
+        "userId": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "pageIndex": 1
+  }
+}

@@ -1,0 +1,232 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur goodflag (lot P14 ; plan §17.64).
+# Goodflag (ex-Lex Persona), Workflow Manager v1.22 : parapheurs, documents, contacts, modèles et preuves.
+#
+# Description publiée par l'éditeur (docs.goodflag.com, lue le 2027-01-01), non recopiée ; réduite au périmètre retenu et
+# remise en ordre par un script gardé hors du dépôt : plan §17.64, « Descriptions tierces et préparation ». Hors du périmètre :
+# administration de la plateforme (tenants, archiveurs, réglages, rôles, comptes, webhooks, journaux, exports), création de
+# modèles et de profils, et toute la page de signature (/api/requests, tenue par le destinataire avec son jeton).
+#
+# Instance propre à chaque client : adresse saisie (destination user_chosen, config base_url, hôte permis par
+# l'installation).
+#
+# Aucune opération ne signe, n'approuve ni ne refuse à la place d'une personne ; l'adresse d'invitation d'un destinataire
+# (inviteUrl, qui porte son jeton) n'est jamais rendue. Statut « finished » non offert à l'écriture.
+#
+# Horodatages en millisecondes depuis 1970, comme le service les écrit.
+
+keep = ["account_whoami", "document_upload"]
+
+[connector]
+id = "goodflag"
+version = "0.1.0"
+stability = "beta"
+categories = ["signature"]
+documentation = "https://docs.goodflag.com/wm/api-reference/structure"
+base_url = "https://workflow-manager.exemple"
+destination = "user_chosen"
+
+[source]
+url = "https://docs.goodflag.com/wm (référence « Workflow Manager » v1.22, description OpenAPI publiée, lue le 2027-01-01)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+[cases]
+auth = "bearer"
+
+[cases.config]
+base_url = "https://goodflag.example"
+
+# Aucune limite documentée : débit prudent
+[rate_limit]
+per_second = 3
+level = "connection"
+
+[test]
+operation = "account_whoami"
+
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[pagination.operations]
+workflow_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+document_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+supporting_document_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+template_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+template_document_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+contact_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+organization_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+user_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+group_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+notification_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+signature_profile_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+consent_page_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+layout_list = { style = "page_number", param = "pageIndex", start = 0, size = "input.items_per_page", items = "/items", total = "/totalItems" }
+
+[secrets]
+redact = ["inviteUrl", "sharedPassphrase"]
+
+# Une personne est invitée, relancée ou ne peut plus agir ; archivage et suppression
+[writes]
+sensitive = ["workflow_update", "workflow_create", "workflow_copy", "workflow_invite_send", "workflow_refusal_unlock", "workflow_archive", "document_bulk_delete"]
+
+[exclude]
+"GET /api/tenants/{tenantId}" = "réglages de la plateforme, dont le secret du fournisseur d'identité"
+"POST /api/workflows/{workflowId}/parts" = "écrite à la main (document_upload) : envoi d'un fichier en multipart/form-data"
+"POST /api/workflows/{workflowId}/invite" = "rend l'adresse d'invitation d'un destinataire, qui porte son jeton (workflow_invite_send l'envoie sans la rendre)"
+"POST /api/workflows/{workflowId}/faceToFace/viewer" = "rend l'adresse de signature en face à face"
+"POST /api/workflows/{workflowId}/refuse" = "refuse à la place d'une personne"
+"POST /api/documents/{documentId}/viewer" = "rend une adresse de lecture ouverte"
+"POST /api/users/{userId}/accessTokens" = "rend un jeton d'accès"
+"GET /api/accessTokens" = "jetons d'accès de l'API"
+"GET /api/accessTokens/{accessTokenId}" = "jetons d'accès de l'API"
+"PATCH /api/accessTokens/{accessTokenId}" = "jetons d'accès de l'API"
+"DELETE /api/accessTokens/{accessTokenId}" = "jetons d'accès de l'API"
+"POST /api/users/{userId}/loginTokens" = "rend un jeton de connexion d'une personne"
+"DELETE /api/users/{userId}/loginTokens" = "jetons de connexion d'une personne"
+"POST /api/workflows/{workflowId}/blobs" = "envoi d'un fichier en morceaux : document_upload suffit sous la limite de taille d'un appel"
+"POST /api/workflows/{workflowId}/blobs/parts" = "envoi d'un fichier en morceaux : document_upload suffit sous la limite de taille d'un appel"
+"DELETE /api/workflows/{workflowId}/blobs" = "envoi d'un fichier en morceaux : document_upload suffit sous la limite de taille d'un appel"
+"GET /api/documents/{documentId}/supportingParts/{partHash}" = "pièce justificative remise par un destinataire (pièce d'identité possible)"
+"POST /api/workflows/bulks" = "lot de parapheurs : corps non décrit"
+"GET /api/bulks" = "lots de parapheurs, créés seulement depuis Goodflag"
+"GET /api/bulks/{bulkId}" = "lots de parapheurs, créés seulement depuis Goodflag"
+"DELETE /api/bulks/{bulkId}" = "lots de parapheurs, créés seulement depuis Goodflag"
+"GET /api/bulks/{bulkId}/data" = "lots de parapheurs, créés seulement depuis Goodflag"
+"GET /api/bulks/{bulkId}/data/{bulkDataId}" = "rend une adresse de téléchargement ouverte"
+"GET /api/bulks/{bulkId}/bundle" = "lots de parapheurs, créés seulement depuis Goodflag"
+
+[services.labels.workflows]
+fr = "Parapheurs"
+en = "Workflows"
+
+[services.labels.documents]
+fr = "Documents"
+en = "Documents"
+
+[services.labels.templates]
+fr = "Modèles"
+en = "Templates"
+
+[services.labels.contacts]
+fr = "Contacts"
+en = "Contacts"
+
+[services.labels.organizations]
+fr = "Organisations"
+en = "Organizations"
+
+[services.labels.people]
+fr = "Utilisateurs, groupes et notifications"
+en = "Users, groups and notifications"
+
+[services.labels.references]
+fr = "Profils, pages de consentement et dispositions"
+en = "Profiles, consent pages and layouts"
+
+[labels_fr]
+consent_page_get = "Lire une page de consentement"
+consent_page_list = "Rechercher des pages de consentement"
+contact_create = "Créer un contact"
+contact_delete = "Supprimer un contact"
+contact_get = "Lire un contact"
+contact_list = "Rechercher des contacts"
+contact_update = "Modifier un contact"
+document_bulk_delete = "Supprimer les documents d'un parapheur selon un motif"
+document_create = "Créer un document depuis un fichier envoyé"
+document_delete = "Supprimer un document"
+document_download = "Télécharger un document"
+document_get = "Lire un document"
+document_list = "Rechercher des documents"
+document_part_download = "Télécharger un fichier d'un document"
+document_update = "Modifier un document"
+group_get = "Lire un groupe"
+group_list = "Rechercher des groupes"
+layout_get = "Lire une disposition"
+layout_list = "Rechercher des dispositions"
+notification_list = "Rechercher des notifications"
+organization_create = "Créer une organisation"
+organization_delete = "Supprimer une organisation"
+organization_get = "Lire une organisation"
+organization_list = "Rechercher des organisations"
+organization_update = "Modifier une organisation"
+signature_profile_get = "Lire un profil de signature"
+signature_profile_list = "Rechercher des profils de signature"
+supporting_document_list = "Lister les pièces justificatives d'un parapheur"
+template_document_get = "Lire un document de modèle"
+template_document_list = "Rechercher des documents de modèle"
+template_get = "Lire un modèle"
+template_list = "Rechercher des modèles"
+user_current_get = "Lire l'utilisateur du jeton"
+user_get = "Lire un utilisateur"
+user_list = "Rechercher des utilisateurs"
+workflow_archive = "Archiver un parapheur"
+workflow_comment_create = "Commenter un parapheur"
+workflow_comment_list = "Lister les commentaires d'un parapheur"
+workflow_copy = "Dupliquer un parapheur"
+workflow_create = "Créer un parapheur"
+workflow_delete = "Supprimer un parapheur"
+workflow_documents_download = "Télécharger les documents d'un parapheur"
+workflow_evidence_certificate_download = "Télécharger le certificat de preuve"
+workflow_evidences_download = "Télécharger les fichiers de preuve"
+workflow_get = "Lire un parapheur"
+workflow_invite_send = "Renvoyer l'invitation d'un destinataire"
+workflow_list = "Rechercher des parapheurs"
+workflow_refusal_unlock = "Inviter de nouveau après un refus"
+workflow_update = "Modifier, démarrer ou arrêter un parapheur"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/contacts/{contactId}" = "contact_delete"
+"DELETE /api/documents/{documentId}" = "document_delete"
+"DELETE /api/organizations/{organizationId}" = "organization_delete"
+"DELETE /api/workflows/{workflowId}" = "workflow_delete"
+"GET /api/consentPages" = "consent_page_list"
+"GET /api/consentPages/{consentPageId}" = "consent_page_get"
+"GET /api/contacts" = "contact_list"
+"GET /api/contacts/{contactId}" = "contact_get"
+"GET /api/documents" = "document_list"
+"GET /api/documents/{documentId}" = "document_get"
+"GET /api/documents/{documentId}/parts" = "document_download"
+"GET /api/documents/{documentId}/parts/{partHash}" = "document_part_download"
+"GET /api/documents/{workflowId}/supportingDocuments" = "supporting_document_list"
+"GET /api/groups" = "group_list"
+"GET /api/groups/{groupId}" = "group_get"
+"GET /api/layouts" = "layout_list"
+"GET /api/layouts/{layoutId}" = "layout_get"
+"GET /api/notifications" = "notification_list"
+"GET /api/organizations" = "organization_list"
+"GET /api/organizations/{organizationId}" = "organization_get"
+"GET /api/signatureProfiles" = "signature_profile_list"
+"GET /api/signatureProfiles/{signatureProfileId}" = "signature_profile_get"
+"GET /api/templateDocuments" = "template_document_list"
+"GET /api/templateDocuments/{templateDocumentId}" = "template_document_get"
+"GET /api/templates" = "template_list"
+"GET /api/templates/{templateId}" = "template_get"
+"GET /api/users" = "user_list"
+"GET /api/users/me" = "user_current_get"
+"GET /api/users/{userId}" = "user_get"
+"GET /api/workflows" = "workflow_list"
+"GET /api/workflows/{workflowId}" = "workflow_get"
+"GET /api/workflows/{workflowId}/comments" = "workflow_comment_list"
+"GET /api/workflows/{workflowId}/downloadDocuments" = "workflow_documents_download"
+"GET /api/workflows/{workflowId}/downloadEvidenceCertificate" = "workflow_evidence_certificate_download"
+"GET /api/workflows/{workflowId}/downloadEvidences" = "workflow_evidences_download"
+"PATCH /api/contacts/{contactId}" = "contact_update"
+"PATCH /api/documents/{documentId}" = "document_update"
+"PATCH /api/organizations/{organizationId}" = "organization_update"
+"PATCH /api/workflows/{workflowId}" = "workflow_update"
+"PATCH /api/workflows/{workflowId}/archive" = "workflow_archive"
+"POST /api/tenants/{tenantId}/organizations" = "organization_create"
+"POST /api/users/{userId}/contacts" = "contact_create"
+"POST /api/users/{userId}/workflows" = "workflow_create"
+"POST /api/workflows/{workflowId}/comments" = "workflow_comment_create"
+"POST /api/workflows/{workflowId}/copy" = "workflow_copy"
+"POST /api/workflows/{workflowId}/documents" = "document_create"
+"POST /api/workflows/{workflowId}/documents/bulk" = "document_bulk_delete"
+"POST /api/workflows/{workflowId}/sendInvite" = "workflow_invite_send"
+"POST /api/workflows/{workflowId}/steps/{stepId}/refuseUnlock" = "workflow_refusal_unlock"
