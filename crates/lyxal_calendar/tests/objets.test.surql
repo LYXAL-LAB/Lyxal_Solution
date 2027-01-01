@@ -29,7 +29,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_put($calendar: string, $name: string, $extra: object) -> object {
         RETURN fn::calendar_object_put(object::extend({
             calendar: $calendar, name: $name, object: string::concat("calendar_object:", rand::string(20)), uid: $name, component: "VEVENT", size: 100,
-            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
+            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
         }, $extra));
     };
     DEFINE FUNCTION OVERWRITE fn::essai_objet($calendar: string, $name: string) -> object {
@@ -62,7 +62,7 @@
     LET $read = fn::calendar_object_get_many({ calendar: "a", names: ["absent.ics", "un.ics"], content: true }).data;
     LET $c = fn::calendar_collection_get({ calendar: "a" }).data;
     RETURN $made.ok AND $made.data == { created: true, epoch: $c.epoch, seq: 1, schedule_seq: NONE } AND $c.{ seq, object_count, total_size } == { seq: 1, object_count: 1, total_size: 100 }
-        AND $read.epoch == $c.epoch AND $read.items[0] == { name: "absent.ics", object: NONE, content: NONE, sealed_key: NONE } AND $read.items[1].object.{ uid, seq, size } == { uid: "un.ics", seq: 1, size: 100 }
+        AND $read.epoch == $c.epoch AND $read.items[0] == { name: "absent.ics", object: NONE, content: NONE, sealed_key: NONE, announced: NONE } AND $read.items[1].object.{ uid, seq, size } == { uid: "un.ics", seq: 1, size: 100 }
         AND $read.items[1].content == <bytes> "chiffre" AND $read.items[1].sealed_key == "enc:v2:essai:QUJD" AND fn::essai_objet("a", "un.ics").content == NONE;
 };
 
@@ -73,7 +73,7 @@
     LET $two = $read(["un.ics", "absent.ics", "un.ics", "un.ics"], 199);
     LET $none = $read(["un.ics", "un.ics"], 99);
     LET $one = $read(["un.ics"], 100);
-    RETURN array::len($two) == 3 AND $two[0].content == <bytes> "chiffre" AND $two[0].too_long == NONE AND $two[1] == { name: "absent.ics", object: NONE, content: NONE, sealed_key: NONE }
+    RETURN array::len($two) == 3 AND $two[0].content == <bytes> "chiffre" AND $two[0].too_long == NONE AND $two[1] == { name: "absent.ics", object: NONE, content: NONE, sealed_key: NONE, announced: NONE }
         AND $two[2].too_long AND $two[2].object.size == 100 AND $two[2].content == NONE
         AND array::len($read(["un.ics", "un.ics"], 200)) == 2 AND $one[0].content != NONE AND $none.too_long == [true];
 };
@@ -366,4 +366,17 @@ RETURN array::len(SELECT * FROM calendar_view WHERE identity = auth_identity:mar
         RETURN { seq: $next.seq, names: array::concat($done.names, $next.changes.name) };
     });
     RETURN $list == array::sort($names) AND $start.changes.name == $names AND $pages.names == ["Z", "a b", "~", "neuf", "é"] AND $pages.seq == $start.seq + 5;
+};
+
+-- test: une tâche reçoit des dates sans leur série, puis les perd
+-- en tant que: jean
+{
+    LET $dates = |$list: array| { facts: { privacy: "public", instances: $list, exact: [] } };
+    LET $made = fn::essai_put("ordre", "tache", { component: "VTODO" }).data.seq;
+    LET $id = fn::essai_objet("ordre", "tache").object.object;
+    LET $own = { component: "VTODO", object: <string> $id };
+    LET $two = fn::essai_put("ordre", "tache", object::extend($own, $dates(["20270110T090000", "20270111T090000"]))).data.seq;
+    LET $dated = (SELECT VALUE instances FROM ONLY $id);
+    LET $none = fn::essai_put("ordre", "tache", $own).ok;
+    RETURN $made > 0 AND $dated.key == ["20270110T090000", "20270111T090000"] AND $dated.create_seq == [$two, $two] AND $none AND (SELECT VALUE instances FROM ONLY $id) IS NONE;
 };

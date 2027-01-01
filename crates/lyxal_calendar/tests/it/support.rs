@@ -459,3 +459,14 @@ pub fn event(uid: &str, summary: &str) -> String {
          SUMMARY:{summary}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
     )
 }
+
+/// Temps processeur déjà pris, en millisecondes : une machine partagée ne le change presque pas.
+pub fn cpu_ms() -> u64 {
+    let stat = std::fs::read_to_string("/proc/self/stat").unwrap();
+    let fields = stat.rsplit(')').next().unwrap().split_whitespace();
+    let ticks = fields
+        .skip(11)
+        .take(2)
+        .map(|one| one.parse::<u64>().unwrap());
+    ticks.sum::<u64>() * 10
+}

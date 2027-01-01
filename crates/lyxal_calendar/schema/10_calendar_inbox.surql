@@ -50,6 +50,20 @@ DEFINE FIELD OVERWRITE key_id ON TABLE calendar_inbox
     VALUE IF $this.sealed_key IS NONE { NONE } ELSE { string::split($this.sealed_key, ":")[2] }
     COMMENT "Clé « fichiers » que nomme l'enveloppe";
 
+DEFINE FIELD OVERWRITE personal_seq ON TABLE calendar_inbox
+    TYPE int
+    DEFAULT 0
+    ASSERT $value >= 0
+    PERMISSIONS FOR update WHERE fn::calendar_can({ action: "worker" })
+    COMMENT "Numéro de la dernière écriture de ses valeurs personnelles (calendar_personal)";
+
+DEFINE FIELD OVERWRITE personal_size ON TABLE calendar_inbox
+    TYPE int
+    DEFAULT 0
+    ASSERT $value >= 0
+    PERMISSIONS FOR update WHERE fn::calendar_can({ action: "worker" })
+    COMMENT "Volume de ses valeurs personnelles, en octets, compté dans son quota";
+
 DEFINE FIELD OVERWRITE departed_at ON TABLE calendar_inbox
     TYPE option<datetime>
     COMMENT "Premier constat que la personne n'est plus dans l'organisation (fn::calendar_purge, étape settings)";

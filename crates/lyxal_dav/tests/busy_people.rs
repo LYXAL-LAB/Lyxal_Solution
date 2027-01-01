@@ -154,6 +154,46 @@ fn their_answer_to_an_invitation_counts() {
     );
 }
 
+/// Un agenda réglé sur « mes réunions » ne compte que celles qu'elle a acceptées, sûrement ou non.
+#[test]
+fn a_calendar_may_count_only_the_meetings_attended() {
+    const MEETINGS: &str = "/dav/alpha/calendars/anne/reunions/";
+    let store = MemoryStore::paged(0);
+    store.add(OUTBOX, Node::new(NodeKind::Outbox));
+    store.add(MEETINGS, Node::new(NodeKind::Calendar { id: 1 }));
+    store.add(PERSO, Node::new(NodeKind::Calendar { id: 2 }));
+    store.add_person(&["jean@lyxal.test"], &[]);
+    store.add_person(&["anne@lyxal.test"], &[MEETINGS, PERSO]);
+    let store = Arc::new(store);
+    let guest = |answer: &str| {
+        format!("ORGANIZER:mailto:paul@lyxal.test\nATTENDEE{answer}:mailto:anne@lyxal.test\n")
+    };
+    for (hour, rest) in [
+        (8, String::new()),
+        (9, guest("")),
+        (10, guest(";PARTSTAT=accepted")),
+        (12, guest(";PARTSTAT=TENTATIVE")),
+        (14, guest(";PARTSTAT=DECLINED")),
+        (
+            15,
+            "ATTENDEE;PARTSTAT=ACCEPTED:mailto:paul@lyxal.test\n".to_string(),
+        ),
+    ] {
+        let uid = format!("u{hour}");
+        store.add_object(&format!("{MEETINGS}{uid}.ics"), &event(&uid, hour, &rest));
+    }
+    store.add_object(&format!("{PERSO}seul.ics"), &event("seul", 17, ""));
+    let reply = post(&store, &question(&["mailto:anne@lyxal.test"]));
+    assert_eq!(
+        answers(&reply).remove(0).1,
+        [
+            "BUSY:20270110T100000Z/20270110T110000Z",
+            "BUSY-TENTATIVE:20270110T120000Z/20270110T130000Z",
+            "BUSY:20270110T170000Z/20270110T180000Z",
+        ]
+    );
+}
+
 /// Ce qui n'a pas pu être lu n'est pas donné pour libre, et ne gêne pas les autres.
 #[test]
 fn what_cannot_be_read_is_not_free() {

@@ -87,23 +87,28 @@ pub struct FeedText {
     pub unreadable: u64,
 }
 
+/// Adresse créée.
+pub struct NewFeed {
+    /// Ce qu'elle est.
+    pub feed: FeedCreated,
+    /// Son jeton, que personne ne pourra relire.
+    pub token: SecretString,
+}
+
 impl CalendarFeeds {
     /// `store` : session système ; `bodies` : textes chiffrés des agendas.
     pub fn new(store: CalendarStore, bodies: SealedTexts) -> Self {
         Self { store, bodies }
     }
 
-    /// Crée une adresse et rend son jeton, que personne ne pourra relire.
-    pub async fn create(
-        &self,
-        request: FeedRequest,
-    ) -> Result<(FeedCreated, SecretString), CalendarError> {
+    /// Crée une adresse.
+    pub async fn create(&self, request: FeedRequest) -> Result<NewFeed, CalendarError> {
         let mut bytes = [0; TOKEN];
         OsRng
             .try_fill_bytes(&mut bytes)
             .map_err(|_| lyxal_crypto::CryptoError::RandomUnavailable)?;
         let token = SecretString::new(URL_SAFE_NO_PAD.encode(bytes))?;
-        let created = self.store.feed_create(FeedCreateParams {
+        let feed = self.store.feed_create(FeedCreateParams {
             calendar: request.calendar,
             label: request.label,
             level: request.level,
@@ -111,7 +116,8 @@ impl CalendarFeeds {
             expires_at: request.expires_at,
             person: request.person,
         });
-        Ok((created.await?, token))
+        let feed = feed.await?;
+        Ok(NewFeed { feed, token })
     }
 
     /// Empreinte d'un jeton ; `None` si le texte n'en est pas un.

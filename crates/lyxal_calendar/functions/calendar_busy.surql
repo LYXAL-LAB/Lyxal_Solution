@@ -29,7 +29,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_busy_people($params: object) {
         people: $people,
         addresses: $found.data.filter(|$one| $one.identity IN $people.identity)
     });
-} COMMENT "Collègues dont une personne peut connaître le temps occupé, parmi des adresses ({ person ({ identity, tenant }), addresses (1 à 200) }) : { addresses : [{ address (telle que donnée), identity }], people : [{ identity, addresses (toutes les siennes), calendars : [{ calendar, timezone }], availability (fiche de ses heures de travail, si elle en a) }] } ; inconnus et refusés sont omis. Session système";
+} COMMENT "Collègues dont une personne peut connaître le temps occupé, parmi des adresses ({ person ({ identity, tenant }), addresses (1 à 200) }) : { addresses : [{ address (telle que donnée), identity }], people : [{ identity, addresses (toutes les siennes), calendars : [{ calendar, timezone, attending (seules comptent les réunions que la personne a acceptées, même à titre provisoire) }], availability (fiche de ses heures de travail, si elle en a) }] } ; inconnus et refusés sont omis. Session système";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_busy_calendars($person: object, $identity: record<auth_identity>, $open: bool, $grantees: array) -> option<array> {
     LET $tenant = $person.tenant;
@@ -41,8 +41,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_busy_calendars($person: object, $identity
         }) };
     -- Rien de partagé : ne pas laisser croire que la personne est libre
     IF !$open AND $identity != $person.identity AND array::is_empty($seen) { RETURN NONE; };
-    LET $ignored = (SELECT VALUE collection FROM calendar_view WHERE identity = $identity AND tenant = $tenant AND transparent = true);
-    RETURN $seen.filter(|$one| $one.id NOT IN $ignored).map(|$one| { calendar: $one.id, timezone: $one.timezone });
+    LET $rules = (SELECT collection, availability FROM calendar_view WHERE identity = $identity AND tenant = $tenant AND availability != "all");
+    LET $ignored = $rules.filter(|$one| $one.availability = "none").collection;
+    LET $attending = $rules.filter(|$one| $one.availability = "attending").collection;
+    RETURN $seen.filter(|$one| $one.id NOT IN $ignored).map(|$one| { calendar: $one.id, timezone: $one.timezone, attending: $one.id IN $attending });
 } COMMENT "Interne : agendas d'un collègue ($identity) qui disent à une personne ($person) s'il est occupé : tous si l'organisation l'ouvre ($open) ou s'il s'agit d'elle-même, sinon ceux partagés avec elle ($grantees), à partir du niveau freebusy ; sans ceux que leur propriétaire a mis hors de ses disponibilités. NONE : il ne lui dit rien";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_busy_availability($params: object) {

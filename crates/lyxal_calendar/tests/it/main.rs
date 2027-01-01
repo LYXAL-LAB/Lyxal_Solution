@@ -4,6 +4,8 @@
 
 mod clients;
 mod dav;
+mod events;
+mod facts;
 mod feeds;
 mod import;
 mod invitations;
@@ -14,6 +16,7 @@ mod measures;
 mod planning;
 mod proposals;
 mod reminders;
+mod search;
 mod sharing;
 mod support;
 mod sync;

@@ -12,9 +12,11 @@ mod dates;
 mod draft;
 mod event;
 mod extensions;
+mod instants;
 mod jcal;
 mod kept;
 mod links;
+mod occurrence;
 mod overrides;
 mod people;
 mod places;
@@ -31,7 +33,9 @@ use crate::{
     tz::{Zone, ZoneResolver},
     Budget, Parsed,
 };
+pub use instants::set_instants;
 use kept::ICALENDAR;
+pub use occurrence::{exceptions, restrict, EventOccurrence, EventOccurrences, RecurrenceKey};
 
 /// Événements d'un texte, vus en JSCalendar.
 #[derive(Clone)]
@@ -139,6 +143,31 @@ impl<'a> EventView<'a> {
     ) -> Result<Vec<Edit>, ConvertError> {
         write::edits(self, object, wanted, budget, false)
     }
+
+    /// Agenda auquel s'ajoute `wanted`, une autre date du même événement reçue sans sa série
+    /// (`recurrenceId` et `start` exigés, même `uid`).
+    pub fn add_instance(
+        &self,
+        wanted: &Object,
+        budget: &mut Budget,
+    ) -> Result<Calendar, ConvertError> {
+        write::add_instance(self, wanted, budget)
+    }
+
+    /// Éditions qui retirent une date sans sa série. L'agenda doit en garder une autre.
+    pub fn remove_instance(&self, object: usize) -> Result<Vec<Edit>, ConvertError> {
+        write::remove_instance(self, object)
+    }
+}
+
+/// Vrai si une propriété connue d'un événement peut avoir cette valeur.
+pub fn is_valid(name: &str, value: &serde_json::Value) -> bool {
+    validate::EVENT.field(name).is_some() && validate::EVENT.accepts(name, value)
+}
+
+/// Vrai si un objet porte `iCalendar`, à quelque niveau que ce soit.
+pub fn has_icalendar(object: &Object) -> bool {
+    public(object) != *object
 }
 
 /// Agenda d'un événement neuf : le `VEVENT`, ses exceptions et ses fuseaux. `start` est exigé ;
@@ -155,6 +184,18 @@ impl EventObject {
     /// Objet `Event` complet.
     pub fn object(&self) -> &Object {
         &self.object
+    }
+
+    /// Une série ? Une exception reçue sans la sienne n'en est pas une.
+    pub fn is_series(&self) -> bool {
+        let has = |name| self.object.contains_key(name);
+        let repeats = has("recurrenceRule") || has("recurrenceOverrides") || self.fixed.is_some();
+        repeats && !has("recurrenceId")
+    }
+
+    /// Date d'origine d'une exception reçue sans sa série, telle que l'écrit le texte.
+    pub fn instance(&self) -> Option<RecurrenceKey> {
+        self.trace.origin.map(RecurrenceKey::from)
     }
 
     /// Dates que l'objet ne montre pas toutes ; `None` si elles y sont.

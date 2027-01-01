@@ -25,7 +25,7 @@ fn asked(method: &str, lines: &str) -> String {
     )
 }
 
-fn later(comment: &str) -> String {
+pub(crate) fn later(comment: &str) -> String {
     let dates = "DTSTART:20270110T140000Z\r\nDTEND:20270110T150000Z\r\n";
     asked("COUNTER", &format!("{dates}COMMENT:{comment}\r\n"))
 }
@@ -35,7 +35,7 @@ fn declined(guest: &str) -> String {
     asked("DECLINECOUNTER", &lines)
 }
 
-async fn post(person: &Person, text: &str) -> Reply {
+pub(crate) async fn post(person: &Person, text: &str) -> Reply {
     person.send("POST", "outbox/", CALENDAR, text).await
 }
 

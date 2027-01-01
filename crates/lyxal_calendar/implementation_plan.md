@@ -542,7 +542,7 @@ Le chiffrement des notifications push JMAP (Web Push) relève du 12i, déjà cou
 | **20e** | conversions JSContact dans `lyxal_dav` | rien | M |
 | **20f** | conversions JSCalendar 2.0 dans `lyxal_dav`, corpus, fuzz | rien (brouillons figés -25, -33) | L |
 | **20g** | socle de synchronisation (tombales, `create_seq`, état) et contacts JMAP | 20d, 20e ; photos : 12e | L |
-| **20h** | agendas JMAP en lecture : `Calendar`, `CalendarEvent`, requêtes et occurrences | 20f, 20g ; outils de requête : 12d | L |
+| **20h** (étapes : §17.1) | agendas JMAP en lecture : `Calendar`, `CalendarEvent`, requêtes et occurrences | 20f, 20g ; outils de requête : 12d | L |
 | **20i** | agendas JMAP en écriture : éditions ciblées, invitations, réponses, `copy` | 20h | L |
 | **20j** | push (`CalendarAlert`), avis de changement, `ParticipantIdentity`, partage et disponibilités (RFC 9670), réglage ouvert | 20c, 20i, 12h, 12i | L |
 
@@ -579,7 +579,7 @@ Référence du dépôt : enregistrer 68 ms, lire 19 ms, mois de 280 objets 0,27 
 | Conversion d'un événement ordinaire | ≤ 100 µs ; série de 500 exceptions ≤ 20 ms |
 | `ContactCard/get` de 500 fiches | ≤ 700 ms p95 |
 | `CalendarEvent/query` et `get` d'un mois (280 objets) | ≤ 400 ms p95 |
-| `changes` sans changement | ≤ 15 ms p95 |
+| `changes` sans changement, 50 carnets ou agendas, RocksDB | ≤ 25 ms p95 (objectif révisé, §16.8) |
 | `CalendarEvent/set` d'un titre | ≤ 100 ms p95 |
 
 Ces objectifs sont des cibles proposées, non des mesures.
@@ -1283,7 +1283,7 @@ la validation de forme du JSON est celle d'un protocole, comme celle du XML de W
 ## 16. Sous-lot 20g : synchronisation JMAP et contacts JMAP — **validé par le CTO le 2026-12-31 (délégation) ; 20g-1 fait et validé, 20g-2a fait**
 
 Contacts : RFC 9610, relue pour ce plan. Agendas : ce sous-lot prépare leur synchronisation en base ; leurs méthodes
-restent au 20h (lecture) et au 20i (écriture). Partage (`shareWith`, RFC 9670) et push : 20j.
+restent au 20h et au 20i (§17). Partage (`shareWith`, RFC 9670) et push : 20j.
 
 ### 16.1 Ce que cela apporte, et dans quel ordre
 
@@ -1471,7 +1471,22 @@ jugées ligne à ligne) : la recherche lit par la session système. 5 000 textes
 
 **Changements sans rien de neuf, 50 carnets** : 20 à 22 ms contre 15 visés, 7 à 8 pour 2 carnets. Le temps est
 dans l'interprète, pas dans les lectures : contrôle des 50 marques par `lyxal_core` 7 à 10, droits et carnets 5, session
-2, comparaison des états le reste. Rien n'est changé : seul l'abandon du contrôle des marques gagnerait assez, et §5.7.8 l'exclut.
+2, comparaison des états le reste. Seul l'abandon du contrôle des marques gagnerait assez, et §5.7.8 l'exclut. **Accepté par le
+CTO le 2026-12-31 (délégation)** : le contrôle par `lyxal_core` reste, l'objectif devient 25 ms sur RocksDB pour 50 carnets.
+
+**Listes et changements de CardDAV et CalDAV** (`_card_list`, `_object_list` sans période, `_changes`) : `ORDER BY … LIMIT`
+relisait tout ce qui suit le curseur ; l'index imposé, sans `ORDER BY`, borne la lecture et rend le même ordre. 10 000 fiches,
+médianes en ms, avant → après :
+
+| Lecture, au nom de la personne | Contacts, RocksDB | Contacts, SurrealKV | Agendas, RocksDB | Agendas, SurrealKV |
+| :--- | :--- | :--- | :--- | :--- |
+| Liste, première page de 1 000 | 399 → 109 | 427 → 112 | 403 → 99 | 356 → 103 |
+| Liste, première page de 100 | 403 → 53 | 410 → 52 | 357 → 53 | 362 → 47 |
+| Première synchronisation, 1 000 | 442 → 139 | 446 → 142 | 407 → 123 | 401 → 139 |
+| 9 000 changements de retard, 1 000 | 378 → 232 | 380 → 193 | 352 → 178 | 346 → 200 |
+| 10 changements de retard, ou aucun | 8 à 11 | 8 à 9 | 10 à 13 | 7 à 12 |
+
+`fn::calendar_object_list` avec une période garde `ORDER BY name` : l'index des fins ne rend pas les noms dans l'ordre.
 
 Premiers essais, sur `surreal` 3.3.4, RocksDB, tables réduites à ces champs, un carnet de 10 000 fiches parmi 20 000, quatre
 passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
@@ -1505,7 +1520,7 @@ passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 | Mesure, version optimisée | Objectif |
 | :--- | :--- |
 | `ContactCard/get` de 500 fiches | ≤ 700 ms p95 (§9.3) |
-| `ContactCard/changes` sans changement | ≤ 15 ms p95 (§9.3) |
+| `ContactCard/changes` sans changement, 50 carnets, RocksDB | ≤ 25 ms p95 (20 à 22 mesurés, §16.8) |
 | `ContactCard/query` sur 10 000 fiches, sans texte à ouvrir | ≤ 400 ms p95 |
 | `ContactCard/set` d'un nom | ≤ 100 ms p95 |
 | Enregistrement CardDAV | + 2 ms au plus (`create_seq`, pierre tombale) |
@@ -1534,6 +1549,8 @@ passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 * Une écriture qui compte puis crée prend le tour (`contacts_turn`, `calendar_turn`). Le 20g-1 n'en ajoute aucune.
 * Les essais CardDAV et CalDAV existants ne changent pas.
 
+* **Validé le 2026-12-31 (délégation), à faire au 20g-3** : en JMAP, écrire par identifiant dans un carnet partagé masqué ou
+  jamais ouvert est permis si le niveau le permet ; `fn::contacts_book_open` crée la vue. CardDAV ne change pas.
 * Reportées au 20d, avec leur premier appelant : les méthodes Rust de `_book_default_set`, `to_book`, `unique_uid`, `if_empty` et `_object_find`.
 * Un carnet neuf dont la première page s'arrête sous `floor` fait tout relire une fois (`_SYNC_TOKEN_EXPIRED`) ; un identifiant
   arrivé puis parti pendant une suite de pages peut être dit supprimé sans avoir été dit créé (RFC 8620 §5.2 : permis).
@@ -1541,3 +1558,387 @@ passages, machine chargée : ordres de grandeur, à refaire sur le vrai schéma.
 Points incertains : la date du 20d dépend du lot 12 ; aucun logiciel tiers de contacts JMAP n'est encore choisi
 pour les essais réels ; un UID écrit au même instant dans deux carnets du compte peut passer deux fois, cas déjà toléré
 depuis CardDAV (D12).
+
+## 17. Sous-lot 20h : agendas en JMAP — **plan validé par le CTO le 2026-12-31 (délégation)**, décisions au §17.10
+
+`draft-ietf-jmap-calendars-36`, relu en entier pour ce plan (§1 à §7), et ses règles de vie privée. Comportements comparés à
+Stalwart (`crates/jmap/src/calendar_event`, `calendar`, et son CHANGELOG) ; rien n'en est recopié.
+
+Le §9.1 séparait la lecture (20h) et l'écriture (20i). Presque toute la difficulté est ailleurs : en base et dans les
+conversions, sans JMAP. Le découpage suit donc ce qui attend `lyxal_jmap`, et le 20i devient la dernière étape. Le push, les avis,
+`ParticipantIdentity`, le partage et les disponibilités restent au 20j ; `[jmap] calendars` reste éteint d'ici là (D3).
+
+### 17.1 Ce que cela apporte, et dans quel ordre
+
+Le webmail lit, cherche, crée et modifie les événements et chaque date d'une série, sur les mêmes objets que CalDAV : mêmes
+numéros, mêmes quotas, mêmes invitations.
+
+**Sans attendre `lyxal_jmap` :**
+
+| Étape | Contenu | Attend | Taille |
+| :--- | :--- | :--- | :--- |
+| **20h-1** | base : ce que JMAP voit d'un objet (§17.2), `fn::calendar_object_scan`, écritures par identifiant, réglages d'agenda par personne | rien | L |
+| **20h-2** | `lyxal_dav` : occurrences d'une série en JSCalendar, lues et modifiées une par une | rien | M |
+| **20h-3** | `lyxal_calendar` : recherche avec ou sans développement des séries (`CalendarSearch`), masquage JMAP pour autrui | 20h-1, 20h-2 | M |
+| **20h-4** | `lyxal_calendar` : écriture d'un événement (`EventWriter`) : patch, occurrence, dernière version envoyée, valeurs personnelles | 20h-1, 20h-2 | L |
+
+**Après la création de `lyxal_jmap` (20d) :**
+
+| Étape | Contenu | Attend | Taille |
+| :--- | :--- | :--- | :--- |
+| **20h-5** | lecture : `Calendar/get`, `/changes`, `CalendarEvent/get`, `/changes`, `/query`, `/queryChanges` | 20d, 20g-2 (états, comptes), 20h-3 | M |
+| **20i** | écriture : `Calendar/set`, `CalendarEvent/set`, `/copy` | 20h-4, 20h-5, 20g-3 | M |
+
+Une étiquette et un rapport par étape. 20h-1 et 20h-2 peuvent partir dans un ordre quelconque.
+
+### 17.2 Trois défauts à corriger d'abord
+
+Le socle du 20g annonce **un objet, un identifiant, le même pour tous**. C'est faux dans trois cas.
+
+**1. Dates reçues sans leur série.** Invitée à deux dates d'une réunion hebdomadaire, une personne a un seul objet iCalendar, avec
+deux `VEVENT` à `RECURRENCE-ID`. JMAP y voit **deux** événements de même `uid`. Quand la série entière arrive, le brouillon
+(§5.5) exige que `/changes` dise ces deux-là supprimés et la série créée. Stalwart n'en rend qu'un, d'après le premier
+`VEVENT` : l'autre date ne se voit pas.
+
+**2. Événements secrets.** `privacy: "secret"` (`CLASS:CONFIDENTIAL`) : pour autrui, l'événement **n'existe pas** ; aucune
+réponse, `/changes` comprise, ne doit le nommer. La base ne connaît pas la classe : elle est dans le texte chiffré.
+
+**3. Valeurs personnelles.** `keywords`, `color`, `freeBusyStatus`, `alerts`, `useDefaultAlerts` sont propres à chaque
+personne (§5.4 du brouillon), et leur changement ne regarde qu'elle. Notre texte est commun.
+
+| Table | Changement |
+| :--- | :--- |
+| `calendar_object` | `privacy` (`public`, `private`, `secret`), lue par l'hôte dans le texte, le plus restrictif de la série ; `instances : option<array<object>>` `[{ key, create_seq }]`, dates reçues sans leur série, absent sinon ; `exact` : deux dates, début et fin de son unique occurrence si elle a un fuseau, ou une liste vide remise par l'hôte (`starts_at` et `ends_at` sont élargis de deux heures, un fuseau pouvant changer) ; absent sinon ; `event_created`, `event_updated` (tris conseillés, comme les fiches) |
+| `calendar_tombstone` | `instance` : la date partie ; `secret` : ligne que seul le propriétaire voit |
+| `calendar_personal` (nouvelle) | `{ tenant, identity, object, collection, seq, size, content, sealed_key }`, un par personne et par objet : ses valeurs, scellées, en JSON ; supprimée avec l'objet ou l'agenda, avec la personne, quand elle ne lit plus l'agenda, ou quand l'événement devient secret |
+| `calendar_inbox` | `personal_seq` : dernier numéro des valeurs personnelles de cette personne ; `personal_size` : leur volume |
+| `calendar_view` | `visible`, `timezone` (sinon celui du propriétaire), `availability` (`all`, `attending`, `none`) qui **remplace** `transparent` |
+| `calendar_announced` (nouvelle) | dernière version envoyée aux invités quand elle n'est plus la version rangée (§17.5) : `{ tenant, object, collection, content, sealed_key }`, un au plus par objet, sous la même clé ; sans texte : jamais annoncée. Une table à part de `calendar_body` : les lectures n'en paient rien, et le rescellement la parcourt comme les autres |
+| `calendar_object` | `announced : option<int>` : taille de cette version (0 : jamais annoncée ; absent : tout est annoncé) ; `draft` : brouillon demandé par son auteur (`isDraft`) |
+
+**Règle unique**, tenue par la garde de l'objet : quand ce que JMAP voit change de nature (une date part ou arrive, la série remplace
+ses dates, l'événement devient secret ou cesse de l'être), l'ancienne forme laisse une pierre tombale sans nom et la nouvelle
+repart d'un numéro d'arrivée neuf. C'est le mécanisme du 20g-1 pour un événement qui devient une tâche. D'où, sans autre calcul :
+
+| Changement | Propriétaire | Autres lecteurs |
+| :--- | :--- | :--- |
+| public → secret | « modifié » | « supprimé » |
+| secret modifié, puis supprimé | « modifié », « supprimé » | rien |
+| secret → public | « modifié » | « créé » |
+| une date reçue de plus, sans la série | cette date « créée », les autres « modifiées » | idem |
+| dates remplacées par la série | dates « supprimées », série « créée » | idem |
+
+Le classement est celui du 20g-1 : connu par une pierre tombale et présent, « modifié » ; présent et arrivé depuis, « créé » ;
+connu et absent pour cette personne, « supprimé ». Une ligne `secret` n'est lue que pour le propriétaire.
+
+DAV ne lit que les lignes qui ont un nom : **rien ne change pour CalDAV**, et un événement ordinaire n'écrit rien de plus.
+
+**Agendas de tâches** (`VTODO` seul, comme en crée un téléphone) : jamais rendus, JMAP ne connaissant que les événements.
+
+**Toujours calculés, jamais supposés.** `privacy`, `instances` et `exact` sont **obligatoires** dans chaque fonction qui écrit un texte :
+un appelant qui en oublie un est refusé (`CALENDAR_INVALID_PARAMETERS`), rien ne vaut « public » par défaut. L'hôte les calcule
+en un seul endroit, `CalendarText`, que prennent toutes les voies : CalDAV, `COPY`, import, iMIP, réponses et contre-propositions, échecs
+d'envoi, JMAP ; `MOVE` ne touche pas au texte et garde ceux de la fiche. Une classe inconnue ou illisible vaut `private` (RFC 5545 §3.8.1.3).
+
+### 17.3 Identifiants et état
+
+| Objet JMAP | Identifiant |
+| :--- | :--- |
+| événement ou série | la clé de la fiche, déjà conforme (lettres et chiffres) |
+| date reçue sans sa série | `<clé>_20250305T090000` : sa date d'origine, à l'heure de la série ; `baseEventId` nul |
+| occurrence développée | même forme, `baseEventId` = la série ; jamais dans `/changes` |
+
+Un seul format, lisible par `/get` et `/set` sans rien ranger ; la fiche dit lequel des deux derniers c'est. Une série dont la
+règle change garde le même identifiant pour une date d'origine qui existe encore ; une autre répond `notFound`.
+La date est celle qu'écrit le texte, à son heure locale, quel que soit le fuseau ; deux occurrences à
+la même heure lors du retour à l'heure d'hiver ont donc le même, limite du format lui-même : la première est rendue.
+
+**État des événements** : celui du §16.3, plus le numéro `personal_seq` de la personne ; un objet dont seules ses valeurs ont
+changé est « modifié » pour elle seule. **État des agendas** : liste d'identifiants et d'empreintes du §16.3, sur les propriétés du
+§17.6. **`queryState`** : état des événements et version des fuseaux.
+
+### 17.4 Fonctions SurrealQL
+
+Session système au nom de `person`, ou la personne elle-même ; écritures par la personne, sauf celles qui portent des messages, comme
+CalDAV. Chaque fonction filtre par organisation **et** par personne.
+
+| Fonction | Contrat |
+| :--- | :--- |
+| **N** `fn::calendar_object_scan` | `{ calendars (1 000), from?, until?, uid?, after?, limit (5 000), person? }` → `{ items: [{ id, collection, uid, starts_at, ends_at, recurring, exact, instances, privacy, event_created, event_updated, size }], next }`. Événements seulement ; un secret n'est rendu qu'au propriétaire |
+| **M** `fn::calendar_account_list` | `color`, `timezone`, `visible`, `availability`, alarmes par défaut ; agendas sans `VEVENT` ôtés ; `personal_seq` du compte |
+| **M** `fn::calendar_account_changes` | `personal: { since }` ; `created`, `updated`, `destroyed` deviennent `[{ id, instance }]` ; les lignes `secret` au seul propriétaire. Une page se coupe entre deux objets ; un objet qui dépasse seul la page : `CALENDAR_SYNC_TOKEN_EXPIRED` |
+| **M** `fn::calendar_object_find` | `privacy`, `instances`, valeurs personnelles de la personne ; un secret d'autrui répond comme un inconnu |
+| **M** `fn::calendar_object_put` | `privacy`, `instances`, `exact` obligatoires ; dates de l'événement ; `to_calendar` ; `unique_uid` : `CALENDAR_UID_EXISTS` `{ object }` (D12) si la personne a le droit de voir cet objet, sinon `CALENDAR_ACCESS_DENIED` sans détail, le refus de n'importe quelle écriture ; `invitations` : `held` (écrit sans prévenir : la version envoyée est gardée), `sent` (invités prévenus : elle est effacée), absent (inchangée) ; `draft` |
+| `fn::calendar_object_delete` | inchangée : l'hôte lit la version envoyée comme point de départ des annulations |
+| **N** `fn::calendar_personal_set` | `{ object, values: { personal, expected (numéro lu), size, content, sealed_key }, person? }` → `{ personal, seq }` ; `CALENDAR_CHANGED` ; droit : lire l'objet, et public s'il est à autrui. Prend le tour (`calendar_turn`) |
+| **N** `fn::calendar_collection_open` (interne) | agenda partagé masqué ou jamais ouvert : la vue est créée ou remontrée, comme `fn::contacts_book_open` |
+| **M** `fn::calendar_collection_create`, `_update` | `visible`, `availability`, `own_timezone` (celui d'un lecteur ; `timezone` reste celui du propriétaire), `subscribed`, et `id` au lieu de l'adresse |
+| **M** `fn::calendar_collection_delete` | `if_empty` : `CALENDAR_NOT_EMPTY` |
+| `fn::calendar_inbox_settings_set` | inchangée : c'est déjà le choix de l'agenda par défaut |
+| **M** `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal` | valeurs personnelles et versions envoyées comprises |
+| **M** `fn::calendar_busy_people`, `_busy_calendars` | `availability: "attending"` : rend la règle, l'hôte ne compte que les réunions acceptées ou provisoires |
+
+**Quota.** Les deux textes nouveaux comptent dans le volume d'une personne (`quota_bytes`), par des compteurs tenus dans la transaction de
+l'écriture. La version envoyée compte pour le **propriétaire** de l'agenda, avec la fiche (`total_size`) ; les valeurs personnelles pour
+**qui les écrit** (`calendar_inbox.personal_size`), sinon un lecteur rangerait 64 Kio par objet d'autrui sans limite. Rendus à la
+suppression de l'objet ou de l'agenda, au retrait du partage et au départ de la personne.
+
+**Valeurs personnelles et droits.** Un partage retiré ou ramené sous la lecture les efface **dans la même transaction** : rendu plus tard,
+elles ne reviennent pas. Qui retire un partage ne lit pas forcément les rôles des autres : dans le doute, elles sont effacées, au
+risque qu'une personne qui lit encore par un autre rôle reparte de valeurs vides. Un rôle ou une adhésion perdus sont vus par la
+maintenance. Personne supprimée : tout part avec elle.
+
+**Rotation des clés.** `lyxal_calendar` est déjà inscrit au registre des utilisateurs de la clé « fichiers »
+(`fn::secrets_key_user_declare`), et une clé retirée n'est libérée que quand `fn::calendar_key_reseal_list` ne rend plus rien : les deux
+tables nouvelles y entrent, et un essai par table vérifie que la clé n'est pas libérée avant.
+
+`fn::calendar_account_changes` fait déjà 74 lignes : la lecture des lignes et leur classement deviennent deux fonctions
+internes. Codes nouveaux avec leurs définitions : `CALENDAR_UID_EXISTS`, `CALENDAR_NOT_EMPTY`. Événements : aucun nouveau ; une
+valeur personnelle n'en publie pas avant le 20j.
+
+### 17.5 Rust
+
+**`lyxal_dav::jscalendar` (20h-2)**, trois fonctions sur ce que `edits` sait déjà faire :
+
+```rust
+impl EventView<'_> {
+    /// Occurrences d'une fenêtre, triées ; `complete` faux si le budget ou la borne les a coupées.
+    pub fn occurrences(&self, window: &Window, zones: &ZoneResolver, budget: &mut Budget) -> EventOccurrences;
+    /// Occurrences entières à leurs dates d'origine : `start` et `recurrenceId` posés, sans règle ni exceptions.
+    pub fn occurrences_at(&self, object: usize, keys: &[RecurrenceKey], zones: &ZoneResolver, budget: &mut Budget)
+        -> Result<Vec<Option<Object>>, ConvertError>;
+    /// Série dont ces occurrences disent ce qui est voulu, ou ne sont plus (`None`) : à remettre à `edits`.
+    pub fn with_occurrences(&self, object: usize, changes: &[(RecurrenceKey, Option<&Object>)], zones: &ZoneResolver,
+        budget: &mut Budget) -> Result<Object, ConvertError>;
+}
+```
+
+Les dates viennent de `recur::expand`, donc du texte : une série à plusieurs règles ou à fuseau inconnu, dont le JSON ne montre pas
+toutes les dates (§15.3), est **développée juste**. Une seule limite : modifier une de ses dates n'est possible que si elle est déjà
+une exception, et sans la déplacer ; sinon `invalidProperties`, avec la raison.
+
+**`lyxal_calendar`** :
+
+| Où | Quoi |
+| :--- | :--- |
+| `search` (20h-3) | `CalendarSearch::run(EventSearch { person, calendars, filter, sort, expand, zone })` → `[{ object, instance }]` ; jugement à trois états et bornes de `lyxal_contacts::search` |
+| `view` (20h-3) | ce qu'une personne voit d'un événement (§17.7) ; `privacy` reste seul juge de ce que CalDAV montre |
+| `event` (20h-4) | `EventWriter` : lire, appliquer le patch, `edits`, relire, invitations, sceller, ranger ; reprise trois fois si l'objet a changé. La boucle est celle de `dav::store`, sortie du fichier de CalDAV et partagée : **une seule voie d'écriture** |
+| `personal` (20h-4) | valeurs personnelles : séparées de l'objet voulu avant l'écriture, reposées à la lecture |
+| `jmap` (20h-5, 20i) | `CalendarJmap` : `JmapService`, une table d'erreurs, aucune règle propre |
+
+`lyxal_contacts::search` et celle-ci ont en commun les mots cherchés (`words`) et l'arbre à trois états. Les deux modules ne se connaissent
+pas ; ces 150 lignes pures passent dans `lyxal_dav` (`query`), que les deux utilisent déjà.
+
+**Valeurs personnelles.** Celles du **propriétaire** restent dans le texte, où ses téléphones les lisent. Celles d'un autre lecteur
+sont dans `calendar_personal` ; il ne reçoit jamais celles du propriétaire, seulement les valeurs par défaut, comme l'exige le
+brouillon. Au plus 64 mots clés, 32 alertes, 128 occurrences par objet et 64 Kio, bornes voisines de Stalwart.
+CalDAV ne change pas : l'alarme qu'un délégué pose par CalDAV reste commune (écart déclaré, aujourd'hui déjà).
+
+**Alarmes par défaut** d'un agenda : une seule vérité, les propriétés CalDAV `default-alarm-vevent-datetime` et `-date` que les
+téléphones écrivent déjà dans la vue ; JMAP les lit et les écrit en `Alert`. `useDefaultAlerts` va dans le texte par `JSPROP`
+(propriétaire) ou dans `calendar_personal` ; aucune copie d'alarme n'est ajoutée au texte.
+
+**Écrire sans prévenir** (`sendSchedulingMessages: false`, la valeur par défaut) et `isDraft` : même mécanisme. La première écriture
+non annoncée d'une réunion garde dans `announced` la version que les invités ont, vide s'ils n'en ont aucune. La prochaine écriture
+qui prévient, par JMAP ou par **CalDAV**, compare à elle, envoie ce qui manque et l'efface. Sans cela, un déplacement rangé
+sans message ne serait jamais annoncé. Elle n'est effacée que dans la transaction qui met les messages en file : un plafond atteint, un
+objet changé ou une panne annulent les deux, et l'écriture suivante repart d'elle. Un courrier refusé **après** la mise en file se dit à
+l'organisateur (`SCHEDULE-STATUS`), comme pour toute réunion. `isDraft` est vrai quand `announced` est vide et que l'auteur l'a demandé ; un logiciel CalDAV qui enregistre
+un brouillon l'envoie, comme il le ferait d'une réunion neuve.
+
+**Ce que le serveur pose** (§5.9 du brouillon), avant `edits` :
+
+| Propriété | Règle |
+| :--- | :--- |
+| `uid`, `created`, `version`, `@type` | posés s'ils manquent à la création ; `uid` ne change plus ensuite |
+| `updated` | heure du serveur si l'on est l'origine, jamais sinon |
+| `sequence` | + 1 si l'on est l'origine et qu'une propriété commune change |
+| `utcStart`, `utcEnd` | traduits en `start`, `duration` ; sans fuseau : celui de l'agenda, sinon `Etc/UTC` ; avec `start` ou `duration` : `invalidProperties` |
+| `organizerCalendarAddress` | posé quand des participants arrivent : adresse principale du propriétaire |
+| `method`, propriétés interdites dans une exception | `invalidProperties` |
+| `acknowledged` d'une alerte | jamais une exception nouvelle : va à la série |
+
+`isOrigin` : pas d'organisateur, ou l'une des adresses du propriétaire (`fn::calendar_schedule_context`).
+
+### 17.6 Méthodes et bornes
+
+**Calendar.** `name`, `color`, `sortOrder`, `isVisible`, `timeZone`, `includeInAvailability`, alarmes par défaut : par personne.
+
+| Niveau chez nous | Droits rendus |
+| :--- | :--- |
+| `freebusy` | agenda absent |
+| `read`, `respond` | `mayReadFreeBusy`, `mayReadItems`, `mayUpdatePrivate` |
+| `write`, `manage` | en plus `mayWriteAll`, `mayWriteOwn`, `mayRSVP` |
+| propriétaire | en plus `mayDelete` ; `mayShare` au 20j |
+
+`Calendar/set` : création chez soi seulement ; `onDestroyRemoveEvents` sinon `calendarHasEvent`, **jamais de message** (CalDAV, lui,
+prévient : RFC 6638) ; `onSuccessSetIsDefault` ; désabonnement d'un partage = `hidden`, refusé sur le sien ; `shareWith` :
+`invalidProperties` ; nom CSS d'une couleur rangé en `#RRGGBB` et rendu ainsi.
+
+| Méthode | Traitement |
+| :--- | :--- |
+| `CalendarEvent/get` | les quatre arguments du brouillon ; un texte n'est lu et ouvert qu'une fois pour toutes ses occurrences ; `utcStart`, `utcEnd` et `iCalendar` sur demande seulement ; `recurrenceRule` et `recurrenceOverrides` nuls sur une occurrence |
+| `CalendarEvent/changes` | §17.2 et §17.3 |
+| `CalendarEvent/query` | tous les filtres ; tris `id`, `uid`, `start`, `created`, `updated` ; `expandRecurrences` avec un seul `FilterCondition` à `before` et `after`, sinon `invalidArguments` ; `canCalculateChanges: false` |
+| `CalendarEvent/queryChanges` | `cannotCalculateChanges`, sauf état inchangé |
+| `CalendarEvent/set` | suppressions, puis modifications, puis créations, chacune dans sa transaction : remplacer des dates par leur série passe ainsi en un appel. Série et une de ses occurrences dans le même appel : `invalidProperties` pour les deux. Plusieurs occurrences d'une série : une seule écriture. Création d'une date sans sa série dont l'`uid` a déjà un objet de même nature : ajoutée à cet objet |
+| `CalendarEvent/copy` | entre deux comptes ; `private` d'autrui : `forbidden`, `secret` : `notFound` ; jamais de message |
+| `CalendarEvent/parse` | non servie, capacité non annoncée ; à voir avec le webmail |
+
+Le filtre `after` porte sur la **fin** (strictement après), `before` sur le **début** (strictement avant), dans le fuseau demandé.
+Développé, toutes les conditions valent pour la même occurrence ; sinon chacune peut en trouver une autre. Texte sans casse
+ni accents, mots tous exigés, phrase entre guillemets.
+
+| Borne | Valeur | Au-delà |
+| :--- | :--- | :--- |
+| Objets par `/get`, `/set` | 500 | `requestTooLarge` |
+| Fenêtre développée (`maxExpandedQueryDuration`) | `P366D` | `expandDurationTooLarge` |
+| Occurrences d'une série, d'une requête | 3 000, 20 000 | `cannotCalculateOccurrences`, jamais une liste coupée |
+| Fiches parcourues, textes ouverts par `/query` | 50 000 ; 5 000 et 32 Mio | `unsupportedFilter`, texte clair, compté par une mesure |
+| `maxCalendarsPerEvent`, `maxParticipantsPerEvent` | 1, 200 | `invalidProperties` |
+| `minDateTime`, `maxDateTime` | années 1 et 9999 | `invalidProperties` |
+| Événement écrit | 1 Mio | `tooLarge` |
+| Mémoire, durée, travail | `Meter`, 30 s, un `Budget` par requête, hors de la boucle asynchrone | `requestTooLarge`, `serverUnavailable` |
+
+**Une borne vaut pour la requête entière** : une seule série mal faite ne peut occuper le nœud (CVE-2025-59045 de Stalwart).
+
+**Quels textes sont ouverts.** Un événement qui a ses dates `exact` est jugé sur elles, tri compris (un fuseau dont la règle change après l'écriture les décale jusqu'à la prochaine). Une série, une journée entière et
+une heure sans fuseau demandent leur texte : elles dépendent du fuseau de la question. `uid`, `inCalendar`, `created`, `updated` ne
+l'ouvrent jamais ; un filtre de texte l'ouvre toujours, après les autres conditions.
+
+### 17.7 Isolement et vie privée
+
+* **Ce qu'autrui voit**, propriétaire excepté. `private` : la liste du brouillon (§3.4.3 de jscalendarbis : dates, règle,
+  fuseau, `freeBusyStatus`, `sequence`, `uid`…) et ses propres valeurs ; sans titre. `freeBusyStatus` suit `privacy::show_time` :
+  une date que le propriétaire a refusée est libre. `secret` : rien, nulle part, `existingId` compris.
+* La recherche d'autrui porte sur ce qu'il voit : un mot du titre d'un événement privé ne le trouve pas.
+* `privacy` autre que `public` refusée dans l'agenda d'autrui ; un événement privé d'autrui ne se modifie, ne se supprime ni ne se
+  copie (`forbidden`).
+* `hideAttendees` et `mayInviteSelf`, `mayInviteOthers` à vrai : refusés à l'écriture. `hideAttendees` reçu dans un texte est
+  **respecté** à la lecture : seuls les organisateurs et soi-même sont rendus à qui n'écrit pas, et cherchés par lui ; `iCalendar`
+  n'est alors pas rendu.
+* Une écriture JMAP passe par les plafonds d'invitation et d'envoi de CalDAV ; aucune autre adresse de la personne n'est révélée par
+  celle qui répond (§9.1 du brouillon).
+* `iCalendar` rendu sur demande, refusé à l'écriture : ces lignes contourneraient les contrôles d'invitation.
+* Compte et droits relus à chaque requête ; un identifiant d'autrui répond comme un inconnu, occurrence comprise.
+* **Ce qui reste visible d'un secret.** Le numéro d'état d'un agenda avance quand un événement secret change : un lecteur sait que « quelque
+  chose a bougé », jamais quoi, ni combien, ni quand il a lieu (accepté par le CTO ; dit au `README.md`). Vérifié sur les autres
+  canaux : le nombre et le volume des objets ne sont pas rendus aux lecteurs par les fonctions de JMAP, `total` ne compte que ce que la
+  personne voit, une page de changements qui n'a qu'un secret est vide, un UID déjà pris par un secret donne le refus ordinaire
+  d'écriture, et le quota dit est celui de la personne elle-même. La durée d'une page varie avec ce qu'elle parcourt, secrets
+  compris : non masquée, trop bruitée pour en dire plus que le numéro. Par CalDAV, un lecteur voit déjà « Occupé » (décision 3).
+* `privacy`, `exact`, les dates des instances et de l'événement sont en clair : ni titre, ni lieu, ni participant, ni mot clé ne l'est.
+* Ni titre, ni adresse, ni `uid`, ni terme cherché dans un journal, une mesure, une erreur ou un `Debug`.
+
+### 17.8 Possibilités SurrealDB évaluées
+
+Mesurés sur `surreal` 3.3.4, fonctions et schéma actuels, un agenda de 10 000 objets étalés sur trois ans (une série sans fin sur
+vingt) parmi 20 000, session de l'hôte, 20 passages, machine partagée. Médianes en ms :
+
+| Lecture | RocksDB | SurrealKV |
+| :--- | :--- | :--- |
+| Un mois récent, index des fins | 15 | 14 |
+| Un mois récent, index des débuts | 51 | 40 |
+| Un mois d'il y a deux ans et demi, index des fins | 54 | 41 |
+| Un mois d'il y a deux ans et demi, index des débuts | 13 | 7 |
+| Séries par un index `(collection, recurring, starts_at)`, simples sur 40 jours : récent, ancien | 14, 47 | 14, 49 |
+| 5 000 fiches légères par numéro | 30 | 26 |
+| Un `UID` dans deux agendas | 2 | 2 |
+| 280 fiches et textes par identifiant | 64 | 61 |
+
+L'index des fins sert le cas courant ; un mois ancien reste sous 60 ms, loin des 400 visés : un seul chemin suffit.
+
+| Possibilité | Décision proposée |
+| :--- | :--- |
+| Index `(collection, ends_at)` et `(collection, starts_at)` | **utilisés**, existants : la fenêtre choisit celui des fins. Un index de plus `(collection, recurring, starts_at)` : essayé, non retenu (tableau) |
+| Index composé `(collection, seq)` | **utilisé** sans fenêtre et pour les changements, sans `ORDER BY` |
+| Index unique `(collection, uid)` | **utilisé** : `uid` cherché et `unique_uid` ; une unicité par personne casserait `COPY` (D12) |
+| Index `(identity, seq)` et unique `(object, identity)` sur `calendar_personal` | **nouveaux**, les deux seuls |
+| Index `COUNT` | non retenu : `object_count` est déjà tenu ; `total` d'une requête compte ce qui est jugé en Rust |
+| Objets imbriqués | **utilisés** pour `instances` : toujours lues avec l'objet, jamais cherchées seules. Une table à part coûterait une lecture à chaque objet pour un cas rare |
+| Occurrences rangées en base (une ligne par date) | non retenu : une série sans fin n'en a pas de dernière, et un changement de règle ou de fuseau les récrirait toutes |
+| Relations | **utilisées**, inchangées (`calendar_access`) ; de l'objet à la personne, `calendar_personal` porte un texte scellé et un numéro : une table ordinaire, comme les vues |
+| Plein texte (`FULLTEXT`) | non retenu : les textes sont chiffrés ; un index à jetons opaques (comme le courrier) si la mesure des refus le demande (décision 6) |
+| Vecteurs `HNSW` | sans objet : recherche de mots, et un vecteur du titre en dirait le sens |
+| `LIVE SELECT` | au 20j, avec le push |
+| `CHANGEFEED`, `SHOW CHANGES` | non retenu : §16.8, aucun filtre par personne |
+| Séquences | non retenues : un numéro tiré hors de l'ordre des validations ferait manquer un changement ; compteur dans la même transaction |
+| Vues (`AS SELECT`), `COMPUTED`, `VALUE` | non retenus : la base ne lit pas le texte, l'hôte calcule `privacy`, `exact` et `instances` à l'écriture |
+| `DEFINE EVENT`, transactions | **utilisés** : pierres tombales et numéros dans la garde |
+| Permissions par table et par champ | **utilisées** : `calendar_personal` à sa seule personne, agenda encore lisible ; la session système filtre en plus elle-même |
+| `DEFINE ACCESS`, `FLEXIBLE` | sans objet : aucune donnée libre en clair |
+
+### 17.9 Essais et mesures
+
+| Domaine | Essais |
+| :--- | :--- |
+| SurrealQL | chaque fonction, chaque code, propriétaire, lecteur, écrivain, étranger, **autre organisation** ; chaque ligne du tableau du §17.2, pages coupées pendant les changements ; vue créée par une écriture ; rescellement ; nouveaux fichiers répétés 30 fois |
+| Modèle aléatoire | écritures CalDAV et JMAP mêlées, deux personnes, changements de classe, dates sans série puis série ; chaque client n'applique que les réponses, son état final est comparé à une lecture entière ; graine affichée |
+| Occurrences | sur le corpus et le modèle du 20f : `occurrences` = `recur::expand` ; chaque `occurrence` égale à ce que dit la série ; une occurrence modifiée ne change qu'elle ; heure d'été, journées entières, `RDATE`, dates figées, série vieille de dix ans |
+| Recherche | comparée à un parcours naïf qui ouvre tout, en huit fuseaux, développée ou non ; bornes atteintes une par une |
+| Voies d'écriture | un événement `CONFIDENTIAL` par CalDAV, `COPY`, `MOVE`, import, iMIP, réponse, contre-proposition et `EventWriter` : `secret` en base à chaque fois ; paramètre oublié : refus |
+| Quotas et droits | version envoyée et valeurs personnelles comptées, rendues à chaque sortie ; partage retiré puis rendu : rien ne revient ; personne supprimée : rien ne reste ; clé retirée gardée tant qu'un des deux textes s'en sert |
+| Vie privée | chaque méthode, chaque classe, chaque niveau : aucun octet du titre dans la réponse, les mesures ni le journal |
+| Invitations | écrire sans prévenir puis avec, par JMAP et par CalDAV ; la même suite avec un envoi refusé par le plafond, puis repris ; brouillon ; réponse d'un invité, y compris sur une invitation rangée sans planification ; agenda supprimé sans message ; occurrence supprimée : annulation d'elle seule |
+| Corrections de Stalwart | une par une : `properties: []`, `isOrigin` demandé seul, pierre tombale d'un déplacement, objet JMAP lu en CalDAV, `ifInState`, série ancienne, journée entière sans `TZID` |
+| CalDAV | **essais existants inchangés**, sauf ceux de la propriété `schedule-calendar-transp` s'ils lisent `transparent` en base (le protocole ne change pas) ; je le dirai cas par cas |
+| Fuzz | `jscalendar_occurrence` : clé et patch tirés au sort, sans arrêt, `edits` relu |
+
+| Mesure, version optimisée | Objectif |
+| :--- | :--- |
+| `query` développé et `get` d'un mois (280 objets, 14 séries) | ≤ 400 ms p95 (§9.3) |
+| `query` d'une année développée, 3 400 objets | ≤ 800 ms p95 |
+| recherche d'un mot sur 5 000 événements | ≤ 3 s p95 |
+| `changes` sans changement, 50 agendas | ≤ 25 ms p95 sur RocksDB (objectif révisé, §16.8) |
+| `set` d'un titre, d'une occurrence | ≤ 100 ms p95 |
+| Enregistrement CalDAV | + 4 ms au plus |
+
+**Enregistrement, objectif révisé par le CTO le 2026-12-31 (délégation).** L'objectif était + 2 ms. Mesuré en base en mémoire, temps
+le plus court de 150 appels : créer 16,8 → 19,9 ms, modifier 16,7 → 19,6 ms. La moitié vient du contrôle de ce que l'hôte a lu du
+texte (`facts`) par `fn::validation_fields_execute` ; `fn::validation_checks_report` coûterait moins, mais reste réservé aux
+fonctions du worker appelées par lots. Un lot de 100 éléments importés coûte de même environ 3 ms de plus par élément (0,9 → 1,2 s).
+
+**Relevés du 31 décembre 2026** (version optimisée, base embarquée en mémoire ; médiane / p95). L'événement écrit n'est plus relu de la
+base : ce que rend l'écriture vient du texte rangé, deux appels de moins (environ 55 ms).
+
+| Écriture | Relevé | Où part le temps (médiane) |
+| :--- | :--- | :--- |
+| titre d'une série | 106 / 127 ms | base : lire l'événement 29, agenda et adresses 26, ranger 43 ; clé de l'organisation 6 ; déchiffrer, lire, convertir et relire le texte : 1 en tout |
+| une date | 107 / 126 ms | les mêmes |
+| événement neuf | 81 / 97 ms | base : agenda et adresses 26, ranger 47 ; clé 7 |
+| CalDAV seul, au même moment | 85 / 102 ms | base : ranger 54 ; clé 6 ; le reste est celui du moteur de WebDAV |
+
+L'objectif de 100 ms p95 d'un `set` n'est **pas tenu** ; un objectif d'une fois et demie l'écriture CalDAV relevée au même moment le serait.
+L'ancien relevé d'une date (112 / 208 ms) était faux : l'essai lui donnait le titre de la série, rien n'était écrit.
+
+Recherche dans 3 400 événements, sur une machine chargée : mois développé 209 / 219 ms et année développée 480 / 504 ms, tenus ; un mot
+1 829 / 2 280 ms, soit 3,4 s p95 pour 5 000, **non tenu**. La base prend 95 % de ce mot : 1 466 ms pour rendre les textes par sept pages de
+500, 278 ms pour le parcours en clair ; déchiffrer prend 19 ms, lire et comparer 53 ms.
+
+### 17.10 Décisions — validées par le CTO le 2026-12-31 (délégation), les dix selon la recommandation
+
+| N° | Question | Retenu | Autre voie, écartée |
+| :--- | :--- | :--- | :--- |
+| **1** | Dates reçues sans leur série | un événement par date, annoncées exactement (§17.2) | un seul par objet, comme Stalwart : plus simple, mais les autres dates ne se voient pas |
+| **2** | Événement `private` dans un agenda que j'ai le droit d'écrire | en JMAP, masqué et non modifiable, comme le brouillon l'exige ; CalDAV inchangé (l'écrivain voit tout) | aligner aussi CalDAV : un délégué perdrait ce qu'il lit aujourd'hui ; ou garder les détails en JMAP : écart à un « DOIT » |
+| **3** | `CONFIDENTIAL` pour autrui | en JMAP, n'existe pas ; CalDAV et `.ics` gardent « Occupé » | « Occupé » partout : écart à un « DOIT » |
+| **4** | Valeurs personnelles d'un lecteur | table scellée `calendar_personal` ; celles du propriétaire dans le texte | refuser ces écritures aux lecteurs : écart, et `mayUpdatePrivate` faux |
+| **5** | Enregistrer sans prévenir | garder la dernière version envoyée | ne rien garder : le changement ne serait jamais annoncé ; ou refuser `false` avec des invités : écart à la valeur par défaut |
+| **6** | Recherche de mots au-delà de 5 000 textes | refusée et comptée ; le webmail ajoute une période | index à jetons opaques tout de suite : un sous-lot de plus |
+| **7** | `useDefaultAlerts` vu en CalDAV | aucune alarme ajoutée au texte ; le moteur de rappels (20j) la connaît | ajouter les alarmes au texte servi : il ne serait plus celui qui est rangé, ni son `ETag` |
+| **8** | `hideAttendees`, `mayInviteSelf`, `mayInviteOthers` | refusés à vrai en V1, `hideAttendees` respecté à la lecture | les servir : invitations d'une personne à la fois et fusion des listes cachées, un sous-lot |
+| **9** | `transparent` | remplacé par `availability` à trois valeurs (régime sans dette) | garder le booléen et refuser `attending` |
+| **10** | Mots cherchés et jugement à trois états | déplacés de `lyxal_contacts` à `lyxal_dav`, sans changement | recopiés : interdit par le §5.7.6 dans l'esprit |
+
+### 17.11 `lyxal_core`, `lyxal_crypto`, points incertains
+
+`lyxal_core` : `fn::validation_fields_execute` et les primitives déjà employées (enregistrements, entiers, dates, énumérations, fuseau).
+Aucun besoin nouveau. `lyxal_crypto` : `SealedTexts` et BLAKE3 déjà en place ; aucune primitive nouvelle.
+
+* `lyxal_jmap` n'existe pas : `CalendarJmap` suit la forme actuelle de `JmapService`, à adapter si le 20d la change.
+* Le brouillon n'est pas une RFC : `utcStart`, `CalendarAlert` et les règles de `hideAttendees` ont déjà changé d'une version à
+  l'autre. Rien de lui n'est rangé en base, sauf le JSON scellé des valeurs personnelles.
+* Une alerte `email` d'un lecteur doit être envoyée par le serveur (§6 du brouillon) : le moteur de rappels ne connaît que celles du
+  texte. Rangée dès le 20h-4, elle ne sonnera qu'au 20j ; la capacité ne s'ouvre pas avant.
+* Aucun logiciel tiers d'agenda JMAP n'est choisi pour les essais réels.

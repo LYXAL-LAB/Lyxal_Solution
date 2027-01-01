@@ -135,6 +135,7 @@ struct Item {
     ends_at: CalendarDatetime,
     recurring: bool,
     alarm: bool,
+    facts: ObjectFacts,
 }
 
 /// Éléments d'une transaction, et le premier du suivant.
@@ -384,6 +385,7 @@ impl Item {
             ends_at: self.ends_at,
             recurring: self.recurring,
             alarm: self.alarm,
+            facts: self.facts,
             meeting: self.meeting,
             content: sealed.content.into(),
             sealed_key: sealed.sealed_key,
@@ -418,6 +420,7 @@ impl Batch {
                         ends_at: text.ends_at,
                         recurring: text.recurring,
                         alarm: text.alarm,
+                        facts: text.facts,
                     });
                 }
                 Err(refused) => {

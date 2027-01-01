@@ -30,7 +30,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_put($name: string, $extra: object) -> object {
         RETURN fn::calendar_object_put(object::extend({
             person: fn::essai_person("jean"), calendar: "agenda", name: $name, object: string::concat("calendar_object:", $name), uid: $name, component: "VEVENT", size: 100,
-            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: true, content: <bytes> "chiffre", sealed_key: "enc:v2:cle-a:QUJD"
+            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: true, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> "chiffre", sealed_key: "enc:v2:cle-a:QUJD"
         }, $extra));
     };
     -- Proposition de Marie ou Paul, mise en file, réservée et remise

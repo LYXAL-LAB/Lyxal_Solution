@@ -524,6 +524,7 @@ impl DavStore for MemoryStore {
             let calendar = |key: &String| BusyCalendar {
                 key: key.clone(),
                 zone: None,
+                attending: key.contains("/reunions/"),
             };
             Some(BusyPerson {
                 addresses: addresses.clone(),

@@ -30,6 +30,16 @@ open_names! {
     }
 }
 
+impl ComponentKind {
+    /// Ces composants ne sont jamais dans un autre que `VCALENDAR`.
+    pub(super) fn starts_an_object(&self) -> bool {
+        matches!(
+            self,
+            Self::VEvent | Self::VTodo | Self::VJournal | Self::VFreeBusy | Self::VTimeZone
+        )
+    }
+}
+
 open_names! {
     /// Nom de propriété.
     Property {

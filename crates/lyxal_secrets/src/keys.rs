@@ -19,7 +19,7 @@ use lyxal_crypto::{
     KeyRingBuilder, KeyState, KeyUse, ReencryptResult, ResolvedKey, SecretBytes, SecretContext,
     StaticKeyResolver, StreamKey,
 };
-use lyxal_surreal::{RecordId, ToSql};
+use lyxal_surreal::{ConflictReplay, RecordId, ToSql};
 use rand_core::{OsRng, RngCore};
 use std::fmt;
 use std::sync::Arc;
@@ -45,6 +45,8 @@ const SHARE_RESOURCE: &str = "secrets_share";
 const VERSION_RESOURCE: &str = "secrets_version";
 /// Longueur d'une clé d'organisation (AES-256).
 const KEY_BYTES: usize = 32;
+/// Première clé d'une portée : son journal est commun à toutes les écritures de l'organisation.
+const FIRST_KEY: ConflictReplay = ConflictReplay::new(8);
 
 /// Trousseau maître du coffre-fort : une clé active et, pendant une rotation, l'ancienne en
 /// lecture seule. Distinct de la clé applicative de l'hôte (R1).
@@ -482,14 +484,21 @@ impl TenantKeys {
         if let Some(ring) = self.ring(scope).await? {
             return Ok(ring);
         }
-        match self.create_key(scope, None, None).await {
-            Ok(_) => {}
-            Err(error) if error.is_conflict("SECRETS_TENANT_KEY_CONFLICT") => {}
-            Err(error) => return Err(error),
-        }
-        self.ring(scope).await?.ok_or_else(|| {
-            SecretsError::TenantKeyUnavailable("aucune clé après création".to_string())
-        })
+        // Un conflit de transaction peut venir du journal seul : le trousseau relu dit si la clé existe
+        let attempt = || async {
+            match self.create_key(scope, None, None).await {
+                Err(error) if !error.is_conflict("SECRETS_TENANT_KEY_CONFLICT") => Err(error),
+                done => match self.ring(scope).await? {
+                    Some(ring) => Ok(ring),
+                    None => Err(done.err().unwrap_or_else(|| {
+                        SecretsError::TenantKeyUnavailable("aucune clé après création".to_string())
+                    })),
+                },
+            }
+        };
+        FIRST_KEY
+            .run_with(SecretsError::database, || {}, attempt)
+            .await
     }
 
     /// Nouvelle clé active pour une portée ; l'ancienne ne sert plus qu'à relire (R3).

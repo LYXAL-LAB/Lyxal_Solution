@@ -3,14 +3,17 @@
 //! Invitations. Ces types portent des adresses et des textes chiffrés : aucun n'a
 //! `Debug`.
 
-use super::{CalendarBytes, CalendarDatetime, CalendarRecordId, PersonRef};
+use super::{
+    AccessLevel, CalendarBytes, CalendarDatetime, CalendarPlace, CalendarRecordId, ObjectFacts,
+    PersonRef,
+};
 use lyxal_surreal::SurrealValue;
 
 /// Paramètres de `fn::calendar_schedule_context`.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct ScheduleContextParams {
     pub(crate) person: PersonRef,
-    pub(crate) calendar: Option<String>,
+    pub(crate) calendar: Option<CalendarPlace>,
 }
 
 /// Au nom de qui un agenda invite.
@@ -18,6 +21,8 @@ pub(crate) struct ScheduleContextParams {
 pub(crate) struct ScheduleContext {
     pub(crate) addresses: Vec<String>,
     pub(crate) timezone: Option<String>,
+    /// Niveau de la personne dans cet agenda.
+    pub(crate) level: Option<AccessLevel>,
 }
 
 /// Paramètres de `fn::calendar_schedule_people`.
@@ -115,6 +120,7 @@ pub(crate) struct ScheduleWrite {
     pub(crate) ends_at: CalendarDatetime,
     pub(crate) recurring: bool,
     pub(crate) alarm: bool,
+    pub(crate) facts: ObjectFacts,
     pub(crate) content: CalendarBytes,
     pub(crate) sealed_key: String,
 }
@@ -426,6 +432,8 @@ pub(crate) struct BusyColleague {
 pub(crate) struct BusyAgenda {
     pub(crate) calendar: CalendarRecordId,
     pub(crate) timezone: Option<String>,
+    /// N'y comptent que les réunions acceptées, même à titre provisoire.
+    pub(crate) attending: bool,
 }
 
 /// Paramètres de `fn::calendar_busy_availability`.

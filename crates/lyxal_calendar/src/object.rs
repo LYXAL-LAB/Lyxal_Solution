@@ -2,10 +2,11 @@
 
 //! Texte reçu d'un logiciel, contrôlé, et ce que la base en range.
 
-use crate::models::CalendarDatetime;
-use jiff::Timestamp;
+use crate::models::{CalendarDatetime, ObjectFacts};
+use jiff::{civil::DateTime, Timestamp};
 use lyxal_dav::{
-    ical::{parse_calendar, Calendar, CalendarProjection, Property, ResourceKind},
+    ical::{parse_calendar, Calendar, CalendarProjection, Classification, Property, ResourceKind},
+    jscalendar::RecurrenceKey,
     text::Edit,
     tz::{Zone, ZoneResolver},
     webdav::DavCondition,
@@ -17,6 +18,9 @@ const INLINE_BYTES: usize = 64 * 1024;
 
 /// Participants d'un événement au plus.
 pub(crate) const MAX_ATTENDEES: usize = 200;
+
+/// Dates sans leur série au plus. Au-delà, l'objet est un seul événement.
+const MAX_INSTANCES: usize = 1_000;
 
 /// 1ᵉʳ janvier de l'an 1 et fin de l'an 9999, en secondes : ce qu'une date SurrealDB écrit.
 const FIRST: i64 = -62_135_596_800;
@@ -37,6 +41,7 @@ pub(crate) struct CalendarText {
     pub(crate) recurring: bool,
     /// Porte une alarme.
     pub(crate) alarm: bool,
+    pub(crate) facts: ObjectFacts,
 }
 
 impl CalendarText {
@@ -89,6 +94,7 @@ impl CalendarText {
         let last = projection.bounds.last.unwrap_or(Timestamp::MAX).max(first);
         let date = |at| datetime(at).ok_or(DavCondition::ValidCalendarObject);
         Ok(Self {
+            facts: facts(&projection),
             uid: projection.uid,
             component,
             starts_at: date(first)?,
@@ -104,6 +110,32 @@ impl CalendarText {
             calendar,
         })
     }
+}
+
+/// Ce que JMAP voit de l'objet ; le seul endroit qui le dise, pour toutes les voies d'écriture.
+fn facts(projection: &CalendarProjection) -> ObjectFacts {
+    let privacy = match projection.class {
+        Classification::Public => "public",
+        Classification::Private => "private",
+        Classification::Confidential => "secret",
+    };
+    let detached = &projection.detached;
+    let named = detached.len() <= MAX_INSTANCES;
+    let instances = detached.iter().filter(|_| named);
+    let exact = projection.exact;
+    let exact = exact.and_then(|one| Some(vec![datetime(one.start)?, datetime(one.end)?]));
+    ObjectFacts {
+        privacy: privacy.to_string(),
+        instances: instances.map(instance_key).collect(),
+        exact: exact.unwrap_or_default(),
+        created: projection.created.and_then(datetime),
+        updated: projection.updated.and_then(datetime),
+    }
+}
+
+/// Date d'origine d'une occurrence, telle que l'écrit son identifiant.
+pub(crate) fn instance_key(at: &DateTime) -> String {
+    RecurrenceKey::from(*at).to_string()
 }
 
 /// Nom de la base IANA.

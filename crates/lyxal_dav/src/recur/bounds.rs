@@ -13,7 +13,7 @@ use crate::{
     tz::{Zone, ZoneResolver},
     Budget,
 };
-use jiff::Timestamp;
+use jiff::{civil::DateTime, Timestamp};
 
 /// Bornes d'une série : parfois plus larges que ses occurrences, jamais plus étroites. Elles ne
 /// dépendent pas du fuseau de l'agenda.
@@ -33,13 +33,41 @@ pub fn series_bounds(
     zones: &ZoneResolver<'_>,
     budget: &mut Budget,
 ) -> SeriesBounds {
+    outline(calendar, zones, budget).bounds
+}
+
+/// Début et fin de l'unique occurrence d'une ressource.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ExactDates {
+    /// Début.
+    pub start: Timestamp,
+    /// Fin.
+    pub end: Timestamp,
+}
+
+/// Ce que la base range des dates d'une ressource.
+pub(crate) struct Outline {
+    pub bounds: SeriesBounds,
+    /// Début et fin de l'unique occurrence, si elle ne dépend pas du fuseau du lecteur.
+    pub exact: Option<ExactDates>,
+    /// Dates d'origine des exceptions reçues sans leur série, à l'heure écrite, triées, sans doublon.
+    pub detached: Vec<DateTime>,
+}
+
+/// Bornes ([`series_bounds`]), dates exactes et exceptions sans série, en une lecture.
+pub(crate) fn outline(
+    calendar: &Calendar,
+    zones: &ZoneResolver<'_>,
+    budget: &mut Budget,
+) -> Outline {
     let mut context = Context::new(calendar, zones, budget).without_reader();
     let mut reach = Reach {
         first: i64::MAX,
         last: Some(i64::MIN),
     };
-    for series in series::read(&mut context) {
-        reach.add_series(&mut context, &series);
+    let all = series::read(&mut context);
+    for series in &all {
+        reach.add_series(&mut context, series);
     }
     // Rien de lu, ou lecture interrompue.
     if reach.first == i64::MAX || context.budget.is_exhausted() {
@@ -48,10 +76,41 @@ pub fn series_bounds(
     if reach.first == i64::MAX {
         reach.first = i64::MIN;
     }
-    SeriesBounds {
-        first: civil::timestamp(reach.first),
-        last: reach.last.map(civil::timestamp),
+    let exact = only_date(&context, &all);
+    let detached = all.iter().filter(|series| series.masters.is_empty());
+    let mut detached: Vec<_> = detached
+        .flat_map(|series| &series.overrides)
+        .map(|exception| civil::date_time(exception.origin.local))
+        .collect();
+    detached.sort_unstable();
+    detached.dedup();
+    Outline {
+        bounds: SeriesBounds {
+            first: civil::timestamp(reach.first),
+            last: reach.last.map(civil::timestamp),
+        },
+        exact,
+        detached,
     }
+}
+
+/// Une date sans fuseau, ou dans un fuseau inconnu, a lieu à une autre heure selon le lecteur.
+fn only_date(context: &Context<'_, '_>, all: &[Series<'_>]) -> Option<ExactDates> {
+    let [series] = all else { return None };
+    let [master] = series.masters.as_slice() else {
+        return None;
+    };
+    let event = &master.event;
+    let end = context.after(&event.start, event.length, &event.end_zone);
+    let known = context.doubt() == 0 && !event.start.is_floating() && !end.is_floating();
+    let alone = !master.recurring && series.overrides.is_empty() && series.undated.is_empty();
+    (known && alone && !context.budget.is_exhausted()).then(|| {
+        let start = event.start.at;
+        ExactDates {
+            start: civil::timestamp(start),
+            end: civil::timestamp(end.at.max(start)),
+        }
+    })
 }
 
 struct Reach {

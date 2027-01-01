@@ -9,6 +9,7 @@ mod dates;
 mod draft33;
 mod elements;
 mod extensions;
+mod occurrence;
 mod random;
 mod write;
 
@@ -290,6 +291,7 @@ fn check(calendar: &Calendar) -> bool {
     let window = common::window("1990-01-01T00:00:00Z", "2032-01-01T00:00:00Z");
     write::titles(calendar, &view);
     write::copies(calendar, &view, &window);
+    occurrence::all(calendar, &view, &window);
     let fixed = view.objects().iter().any(|one| one.fixed_dates().is_some());
     if fixed || has_lost_exception(calendar) || has_nameless_events(calendar) {
         return false;
