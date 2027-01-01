@@ -24,12 +24,13 @@ use lyxal_dav::{
     json::{ConvertError, Object},
     tz::Zone,
     webdav::DavCondition,
-    Budget,
+    Budget, DavFormatError,
 };
 use lyxal_secrets::SealedTexts;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError, ToSql};
 pub(crate) use personal::Personal;
-use prepare::{Applied, Kept, Made, Setting};
+pub(crate) use prepare::{look as look_at, Kept, Look, Setting};
+use prepare::{Applied, Made};
 pub(crate) use seen::{seen, Target};
 use std::fmt;
 use uuid::Uuid;
@@ -92,7 +93,8 @@ impl EventError {
 impl From<ConvertError> for EventError {
     fn from(error: ConvertError) -> Self {
         match error {
-            ConvertError::TooLarge { .. } => Self::TooLarge,
+            ConvertError::TooLarge { .. }
+            | ConvertError::Format(DavFormatError::TooLarge { .. }) => Self::TooLarge,
             ConvertError::Invalid(one)
             | ConvertError::Unwritable(one)
             | ConvertError::UnknownBlob(one) => Self::invalid(one.property()),
@@ -723,15 +725,17 @@ async fn look(
     blocking(move || {
         let Written { kept, setting } = written;
         let budget = &mut Budget::default();
-        let seen = keys.into_iter().map(|instance| {
-            Ok(EventSeen {
+        let looks = prepare::look(&kept, &keys, &setting, false, budget)?;
+        let seen = keys
+            .into_iter()
+            .zip(looks)
+            .map(|(instance, look)| EventSeen {
                 object: object.clone(),
                 instance,
-                event: prepare::look(&kept, instance, &setting, budget)?,
+                event: look.map(|look| look.event),
                 draft: setting.draft,
-            })
-        });
-        seen.collect()
+            });
+        Ok(seen.collect())
     })
     .await
 }

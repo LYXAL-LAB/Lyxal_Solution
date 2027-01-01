@@ -75,6 +75,13 @@ pub(crate) fn service(
     }
 }
 
+/// Agendas lus par JMAP : session système de l'hôte, et textes des événements.
+#[derive(Clone)]
+pub struct CalendarHost {
+    pub(crate) store: CalendarStore,
+    pub(crate) bodies: SealedTexts,
+}
+
 /// Import de fichiers `.ics`.
 struct FileImporter(Arc<Imports>);
 

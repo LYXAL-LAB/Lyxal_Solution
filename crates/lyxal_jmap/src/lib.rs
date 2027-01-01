@@ -7,7 +7,8 @@
 //!   WebSocket (RFC 8887), clé VAPID (RFC 9749) ;
 //! * [`memory`] : budget de mémoire du nœud, commun à tous ses protocoles ;
 //! * `service` et `subscription` (fonctionnalité `server`) : registre des services, exécution des
-//!   requêtes, et méthodes des abonnements aux notifications.
+//!   requêtes, et méthodes des abonnements aux notifications ;
+//! * `state` (fonctionnalité `server`) : états d'un compte à plusieurs collections.
 
 pub mod error;
 pub mod fields;
@@ -22,6 +23,8 @@ pub mod request;
 #[cfg(feature = "server")]
 pub mod service;
 pub mod session;
+#[cfg(feature = "server")]
+pub mod state;
 #[cfg(feature = "server")]
 pub mod subscription;
 pub mod types;

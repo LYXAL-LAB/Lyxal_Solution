@@ -126,7 +126,7 @@ Service inscrit au registre de [`lyxal_jmap`](../lyxal_jmap/README.md) (RFC 9610
 | Méthode | Ce qui est propre à ce serveur |
 | :--- | :--- |
 | `AddressBook/get`, `/changes` | `mayShare` toujours faux et `shareWith` toujours `null` : les partages ne se lisent ni ne s'écrivent encore par JMAP |
-| `AddressBook/set` | création et suppression chez soi seulement ; `shareWith` autre que `null` : `invalidProperties` ; `isSubscribed: false` sur son propre carnet : `forbidden` ; carnet non vide : `addressBookHasContents`, sauf `onDestroyRemoveContents` |
+| `AddressBook/set` | création et suppression chez soi seulement ; `shareWith` autre que `null` : `invalidProperties` ; `isSubscribed: false` sur son propre carnet : `forbidden` ; carnet non vide : `addressBookHasContents`, sauf `onDestroyRemoveContents`. Carnet par défaut inconnu ou d'un autre : ignoré, comme la RFC l'exige ; non changé pour une autre raison : `serverUnavailable`, ou `serverPartialFail` si un carnet est déjà écrit |
 | `ContactCard/get` | un seul carnet par fiche ; ce que JSContact ne sait pas dire n'est pas montré. `ids: null` jusqu'à 500 fiches |
 | `ContactCard/set` | un objet par transaction ; un seul carnet, en changer déplace la fiche ; `UID` déjà pris dans le compte : `alreadyExists` ; seules les lignes touchées du texte changent, le reste est gardé |
 | `ContactCard/copy` | entre deux comptes, `onSuccessDestroyOriginal` compris |

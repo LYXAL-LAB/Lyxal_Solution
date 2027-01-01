@@ -9,6 +9,7 @@ mod facts;
 mod feeds;
 mod import;
 mod invitations;
+mod jmap;
 mod limits;
 mod mailing;
 mod maintenance;

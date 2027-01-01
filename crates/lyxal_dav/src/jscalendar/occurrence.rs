@@ -244,12 +244,16 @@ impl EventView<'_> {
         let utc = event.is_in_utc();
         let found = at_origins(self.calendar, main, &dates, utc, zones, budget);
         exhausted(budget)?;
+        // Chaque date relit toute la série
+        let weight = u64::try_from(size_of(&event.object) / 64).unwrap_or(u64::MAX);
         let mut all = Vec::with_capacity(keys.len());
         for (key, found) in keys.iter().zip(found) {
             let Some(found) = found else {
                 all.push(None);
                 continue;
             };
+            budget.spend(weight.saturating_add(1));
+            exhausted(budget)?;
             let key = key.local();
             let own = Wanted::patch(&event.object, &key);
             // Une exception « et les suivantes » décrit aussi les dates d'après.

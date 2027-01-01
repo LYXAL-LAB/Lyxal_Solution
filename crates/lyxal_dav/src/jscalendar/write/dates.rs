@@ -37,7 +37,7 @@ fn is_midnight(local: i64) -> bool {
 }
 
 /// Jours et secondes d'une durée.
-pub(super) fn length(text: &str) -> Option<(i64, i64)> {
+pub(in crate::jscalendar) fn length(text: &str) -> Option<(i64, i64)> {
     match duration(text)? {
         Value::Duration(value) => match Length::signed(&value) {
             Length::Nominal { days, seconds } => Some((days, seconds)),

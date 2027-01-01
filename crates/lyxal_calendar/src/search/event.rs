@@ -3,8 +3,9 @@
 //! Un texte ouvert, jugé tel que la personne voit l'événement.
 
 use super::{
-    filter::{exact, texts, Dates, EventCondition},
-    EventSearch, Hit,
+    filter::{exact, texts, Dates, EventCondition, EventField},
+    memory::{name, sort_key, Hit},
+    EventSearch,
 };
 use crate::{
     event::{seen, Personal, Target},
@@ -16,7 +17,9 @@ use lyxal_dav::{
     ical::{parse_calendar, Calendar},
     jscalendar::{exceptions, EventObject, EventView, RecurrenceKey},
     json::{ConvertError, JsonLimits, Object, ReadOptions},
+    query::Words,
     recur::{overlaps, Overlap, Window},
+    text::reading_weight,
     tz::ZoneResolver,
     Budget, Limits,
 };
@@ -38,6 +41,52 @@ pub(super) struct Opened {
     pub(super) personal: Option<Vec<u8>>,
     pub(super) reader: Arc<Reader>,
 }
+
+impl Opened {
+    /// Octets à réserver pour le lire.
+    pub(super) fn weight(&self) -> u64 {
+        let own = self.personal.as_deref().map_or(0, reading_weight);
+        // Ce qu'en voit la personne, et l'une de ses dates, sont d'autres copies
+        2 * reading_weight(&self.text) + own
+    }
+}
+
+/// Mots cherchés, et ceux qu'un événement dit : ses dates sont lues l'une après l'autre, aucune n'est
+/// gardée.
+struct Heard<'s>(Vec<(EventField, &'s Words, bool)>);
+
+impl<'s> Heard<'s> {
+    fn new(search: &'s EventSearch) -> Self {
+        let conditions = search.filter.conditions();
+        let words = conditions.into_iter().filter_map(|one| match one {
+            EventCondition::Matches(field, words) => Some((*field, words, false)),
+            _ => None,
+        });
+        Self(words.collect())
+    }
+
+    /// Ajoute ce que dit cet objet.
+    fn hear(&mut self, object: &Object) {
+        let mut read: Vec<(EventField, Vec<String>)> = Vec::new();
+        for (field, words, found) in self.0.iter_mut().filter(|(.., found)| !found) {
+            let rank = read.iter().position(|(one, _)| one == field);
+            let rank = rank.unwrap_or_else(|| {
+                read.push((*field, texts(*field, object)));
+                read.len() - 1
+            });
+            *found = words.are_in(&read[rank].1);
+        }
+    }
+
+    fn has(&self, words: &Words) -> bool {
+        let mut all = self.0.iter();
+        all.any(|(_, one, found)| *found && std::ptr::eq(*one, words))
+    }
+}
+
+/// Octets d'occurrences entières tenues ensemble, et leur nombre.
+const GROUP_BYTES: usize = 1024 * 1024;
+const GROUP: usize = 64;
 
 /// Résultats de ce texte.
 pub(super) fn judge(
@@ -100,11 +149,9 @@ impl Event<'_, '_> {
     fn whole(&self, budget: &mut Budget) -> Result<Vec<Hit>, Unjudged> {
         let row = &self.opened.row;
         let exact = exact(row);
-        let mut objects = Vec::new();
-        if self.search.reads_words() {
-            for rank in 0..self.view.objects().len() {
-                objects.extend(self.variants(rank, budget)?);
-            }
+        let mut heard = Heard::new(self.search);
+        for rank in 0..self.view.objects().len() {
+            self.hear(&mut heard, rank, budget)?;
         }
         let filter = &self.search.filter;
         let answer = filter.judge(&mut |condition| {
@@ -112,7 +159,7 @@ impl Event<'_, '_> {
                 Some(dates) => condition.dated(dates),
                 None => self.reaches(condition, budget),
             };
-            dated.or_else(|| self.says(condition, &objects))
+            dated.or_else(|| self.says(condition, &heard))
         });
         if answer != Some(true) {
             return Ok(Vec::new());
@@ -125,7 +172,7 @@ impl Event<'_, '_> {
             }
             None => None,
         };
-        Ok(vec![Hit::new(row, None, start)])
+        Ok(vec![self.hit(None, start)?])
     }
 
     /// Dates reçues sans leur série : autant d'événements.
@@ -142,17 +189,15 @@ impl Event<'_, '_> {
         let mut hits = Vec::new();
         for (rank, object) in self.view.objects().iter().enumerate() {
             let dates = dates.get(&rank).copied();
-            let objects = match self.search.reads_words() {
-                true => self.variants(rank, budget)?,
-                false => Vec::new(),
-            };
+            let mut heard = Heard::new(self.search);
+            self.hear(&mut heard, rank, budget)?;
             let answer = self.search.filter.judge(&mut |condition| {
                 let dated = dates.and_then(|dates| condition.dated(dates));
-                dated.or_else(|| self.says(condition, &objects))
+                dated.or_else(|| self.says(condition, &heard))
             });
             if answer == Some(true) {
                 let start = dates.map(|(start, _)| start);
-                hits.push(Hit::new(&self.opened.row, object.instance(), start));
+                hits.push(self.hit(object.instance(), start)?);
             }
         }
         Ok(hits)
@@ -172,17 +217,29 @@ impl Event<'_, '_> {
         for (rank, object) in self.view.objects().iter().enumerate() {
             let dates = dates.iter().filter(|(one, ..)| *one == rank);
             let dates: Vec<_> = dates.map(|(_, key, dates)| (*key, *dates)).collect();
-            let objects = self.at(rank, object, &dates, budget)?;
-            for (index, (key, dates)) in dates.into_iter().enumerate() {
-                let one = objects.get(index).or(objects.first());
-                let one = one.map(std::slice::from_ref).unwrap_or_default();
-                let answer = self.search.filter.judge(&mut |condition| {
-                    let dated = condition.dated(dates);
-                    dated.or_else(|| self.says(condition, one))
-                });
-                if answer == Some(true) {
-                    let instance = key.or_else(|| self.instance(object));
-                    hits.push(Hit::new(&self.opened.row, instance, Some(dates.0)));
+            let most = (GROUP_BYTES / self.opened.text.len().max(1)).clamp(1, GROUP);
+            // Sans dates qui disent autre chose, un seul objet vaut pour toutes
+            let most = if self.varies(object) {
+                most
+            } else {
+                usize::MAX
+            };
+            for dates in dates.chunks(most) {
+                let objects = self.at(rank, object, dates, budget)?;
+                let mut heard = Heard::new(self.search);
+                for (index, (key, dates)) in dates.iter().enumerate() {
+                    if let Some(object) = objects.get(index) {
+                        heard = Heard::new(self.search);
+                        heard.hear(object);
+                    }
+                    let answer = self.search.filter.judge(&mut |condition| {
+                        let dated = condition.dated(*dates);
+                        dated.or_else(|| self.says(condition, &heard))
+                    });
+                    if answer == Some(true) {
+                        let instance = key.or_else(|| self.instance(object));
+                        hits.push(self.hit(instance, Some(dates.0))?);
+                    }
                 }
             }
         }
@@ -211,6 +268,27 @@ impl Event<'_, '_> {
         Ok(all.collect())
     }
 
+    fn hit(
+        &self,
+        instance: Option<RecurrenceKey>,
+        start: Option<Timestamp>,
+    ) -> Result<Hit, Unjudged> {
+        let row = &self.opened.row;
+        Ok(Hit {
+            key: sort_key(row, start, &self.search.sort),
+            id: name(row).map_err(|_| Unjudged::Unreadable)?,
+            instance,
+        })
+    }
+
+    /// Des dates disent-elles autre chose que l'objet ?
+    fn varies(&self, object: &EventObject) -> bool {
+        self.search.reads_words()
+            && (object.fixed_dates().is_some()
+                || object.object().contains_key("recurrenceOverrides")
+                || (object.instance().is_none() && !self.personal.dates.is_empty()))
+    }
+
     /// Ce que dit chaque date, dans l'ordre ; un seul objet si elles disent toutes la même chose.
     fn at(
         &self,
@@ -222,11 +300,8 @@ impl Event<'_, '_> {
         if !self.search.reads_words() || dates.is_empty() {
             return Ok(Vec::new());
         }
-        let varies = object.fixed_dates().is_some()
-            || object.object().contains_key("recurrenceOverrides")
-            || (object.instance().is_none() && !self.personal.dates.is_empty());
         let keys: Vec<_> = dates.iter().filter_map(|(key, _)| *key).collect();
-        if !varies || keys.len() != dates.len() {
+        if !self.varies(object) || keys.len() != dates.len() {
             return Ok(vec![self.seen(
                 Target::Whole(rank),
                 object.object(),
@@ -241,18 +316,24 @@ impl Event<'_, '_> {
         found.collect()
     }
 
-    /// L'objet et chacune de ses exceptions, tels que la personne les voit.
-    fn variants(&self, rank: usize, budget: &mut Budget) -> Result<Vec<Object>, Unjudged> {
+    /// Lit l'objet et chacune de ses exceptions, tels que la personne les voit.
+    fn hear(
+        &self,
+        heard: &mut Heard<'_>,
+        rank: usize,
+        budget: &mut Budget,
+    ) -> Result<(), Unjudged> {
+        if !self.search.reads_words() {
+            return Ok(());
+        }
         let object = self.view.objects().get(rank).ok_or(Unjudged::Unreadable)?;
         let object = self.seen(Target::Whole(rank), object.object(), budget)?;
-        let mut all = Vec::new();
-        let limits = JsonLimits::default();
-        exceptions(&object, &limits, budget, |_, one, _| {
-            all.push(one);
+        heard.hear(&object);
+        exceptions(&object, &JsonLimits::default(), budget, |_, one, _| {
+            heard.hear(&one);
             Ok(())
         })?;
-        all.push(object);
-        Ok(all)
+        Ok(())
     }
 
     /// Un événement secret a déjà été écarté par la base.
@@ -262,12 +343,9 @@ impl Event<'_, '_> {
         seen.ok_or(Unjudged::Unreadable)
     }
 
-    fn says(&self, condition: &EventCondition, objects: &[Object]) -> Option<bool> {
+    fn says(&self, condition: &EventCondition, heard: &Heard<'_>) -> Option<bool> {
         match condition {
-            EventCondition::Matches(field, words) => {
-                let found = |one| words.are_in(&texts(*field, one));
-                Some(objects.iter().any(found))
-            }
+            EventCondition::Matches(_, words) => Some(heard.has(words)),
             // Sans date lisible, rien n'est avant ni après
             EventCondition::After(_) | EventCondition::Before(_) => Some(false),
             _ => condition.judge(&self.opened.row),
