@@ -143,6 +143,7 @@ async fn a_file_is_imported_once() {
         (replaced.counts.unchanged, replaced.counts.replaced),
         (3, 1)
     );
+    assert_eq!(bench.weights_hold().await, 3);
     let shown = jean.send("GET", "contacts/", &[], "").await.body;
     assert!(shown.contains("Jean Grand") && !shown.contains("Jean Petit"));
     // Semblable laissé de côté, et signalé

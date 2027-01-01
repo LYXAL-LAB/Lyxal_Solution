@@ -129,6 +129,18 @@ impl Bench {
     }
 
     /// Personne de l'organisation alpha, connectée.
+    /// Le poids rangé dans chaque fiche est celui de ce qu'elle a en clair ; rend leur nombre.
+    pub async fn weights_hold(&self) -> usize {
+        let held = self.values::<bool>(
+            r#"SELECT VALUE clear_bytes == bytes::len(<bytes> string::concat(uid, display_name, given ?? "", surname ?? "",
+                organization ?? "", array::join(emails, ""), array::join(members, ""))) + 64 * (array::len(emails) + array::len(members))
+                FROM contacts_card"#,
+        );
+        let held = held.await;
+        assert!(held.iter().all(|held| *held), "{held:?}");
+        held.len()
+    }
+
     pub async fn person(&self, name: &str) -> Person {
         self.run(&format!(
             "CREATE auth_identity:{name} CONTENT {{ schema: auth_identity_schema:default_v1, traits: {{ email: '{name}@lyxal.test' }} }};

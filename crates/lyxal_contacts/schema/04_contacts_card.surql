@@ -113,6 +113,12 @@ DEFINE FIELD OVERWRITE search ON TABLE contacts_card
     VALUE IF $this.kind = "group" OR array::len($this.emails) > 0 { array::join(array::concat([string::slice(<string> record::id($this.book), 0, 12), $this.display_name, $this.organization ?? ""], $this.emails), " ") } ELSE { NONE }
     COMMENT "Texte de la complétion (groupe, ou personne qui a une adresse) : 12 premiers signes de la clé du carnet, nom, organisation, adresses ; la clé du carnet restreint la recherche dans l'index même, sans quoi les fiches de toutes les organisations seraient lues";
 
+DEFINE FIELD OVERWRITE clear_bytes ON TABLE contacts_card
+    TYPE int
+    VALUE bytes::len(<bytes> string::concat($this.uid, $this.display_name, $this.given ?? "", $this.surname ?? "", $this.organization ?? "", array::join($this.emails ?? [], ""), array::join($this.members ?? [], "")))
+        + 64 * (array::len($this.emails ?? []) + array::len($this.members ?? []))
+    COMMENT "Octets de ce qui se lit en clair, 64 de plus par adresse et par membre : borne une page de fiches légères";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE contacts_card
     TYPE datetime
     DEFAULT time::now()

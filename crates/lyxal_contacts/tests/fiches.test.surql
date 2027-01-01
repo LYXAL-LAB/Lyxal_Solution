@@ -58,8 +58,8 @@
     -- Une valeur absente d'une nouvelle écriture disparaît
     LET $again = fn::essai_put("a", "c1", {}).ok;
     RETURN $done == [true, true] AND $read.next IS NONE AND $read.items == [
-            { id: contacts_card:c1, book: passe:x.a, uid: "c1", kind: "org", display_name: "Élodie", given: "Élodie", surname: "Martin", organization: "Alpha", emails: ["e@exemple.test"], members: [], created: d"2020-01-02T03:04:05Z", updated: d"2021-01-02T03:04:05Z", size: 10, seq: 1 },
-            { id: contacts_card:g1, book: passe:x.a, uid: "g1", kind: "group", display_name: "Élodie", given: NONE, surname: NONE, organization: NONE, emails: [], members: ["c1", "ailleurs"], created: NONE, updated: NONE, size: 10, seq: 2 }]
+            { id: contacts_card:c1, book: passe:x.a, uid: "c1", kind: "org", display_name: "Élodie", given: "Élodie", surname: "Martin", organization: "Alpha", emails: ["e@exemple.test"], members: [], created: d"2020-01-02T03:04:05Z", updated: d"2021-01-02T03:04:05Z", size: 10, clear_bytes: 105, seq: 1 },
+            { id: contacts_card:g1, book: passe:x.a, uid: "g1", kind: "group", display_name: "Élodie", given: NONE, surname: NONE, organization: NONE, emails: [], members: ["c1", "ailleurs"], created: NONE, updated: NONE, size: 10, clear_bytes: 147, seq: 2 }]
         AND $again AND contacts_card:c1.{ given, surname, card_created, card_updated } == { given: NONE, surname: NONE, card_created: NONE, card_updated: NONE }
         AND $kinds.all(|$kind| fn::essai_put("prive", string::concat("k", $kind), { kind: $kind }).ok);
 };
@@ -183,7 +183,7 @@ RETURN fn::essai_put("a", "z1", { uid: "g1", unique_uid: true }).ok AND contacts
     LET $read = |$asked: object| array::fold(<array> 0..60, { got: [], after: NONE, open: true, fits: true }, |$acc, $n| {
         IF !$acc.open { RETURN $acc; };
         LET $page = fn::contacts_card_scan(IF $acc.after IS NONE { $asked } ELSE { object::extend($asked, { after: $acc.after }) }).data;
-        LET $fits = array::len($page.items) <= 1 OR $weigh($page.items) <= $asked.max_bytes;
+        LET $fits = math::sum($page.items.clear_bytes) == $weigh($page.items) AND (array::len($page.items) <= 1 OR $weigh($page.items) <= $asked.max_bytes);
         RETURN { got: array::concat($acc.got, $page.items.id), after: $page.next, open: $page.next IS NOT NONE, fits: $acc.fits AND $fits };
     });
     LET $pages = [1, 20, 60, 200].map(|$bytes| $read({ books: $books, limit: 5, max_bytes: $bytes }));
@@ -191,6 +191,28 @@ RETURN fn::essai_put("a", "z1", { uid: "g1", unique_uid: true }).ok AND contacts
     RETURN $pages.all(|$one| !$one.open AND $one.fits AND array::sort($one.got) == $all)
         AND !$double.open AND array::sort($double.got) == [contacts_card:e1, contacts_card:e2]
         AND fn::contacts_card_scan({ books: $books, max_bytes: 2097153 }).error.code == "CONTACTS_INVALID_PARAMETERS";
+};
+
+-- test: page coupée : dans l'ordre des carnets puis des numéros, une fiche au moins, suite de la dernière rendue
+-- en tant que: jean
+{
+    LET $one = |$id: string, $book: string, $seq: int| { id: $id, book: $book, seq: $seq, uid: $id, display_name: "1234", emails: ["a@b.c"], members: [], clear_bytes: 74 };
+    LET $rows = [$one("c", "deux", 1), $one("b", "un", 7), $one("a", "un", 3)];
+    -- 74 octets chacune : 1 d'UID, 4 de nom, 5 d'adresse et 64 pour cette adresse
+    LET $cut = |$most: int| { LET $page = fn::contacts_cards_page(["un", "deux"], $rows, { book: "deux", seq: 9 }, $most); RETURN [$page.items.id, $page.next]; };
+    RETURN $cut(222) == [["c", "b", "a"], { book: "deux", seq: 9 }] AND $cut(221) == [["a", "b"], { book: "un", seq: 7 }] AND $cut(1) == [["a"], { book: "un", seq: 3 }];
+};
+
+-- test: le poids d'une fiche vient de ce qu'elle a en clair, jamais de qui l'écrit
+{
+    LET $one = (SELECT VALUE id FROM contacts_card WHERE string::len(display_name) > 0 LIMIT 1)[0];
+    LET $held = $one.clear_bytes;
+    UPDATE $one SET seq = book.seq + 1, clear_bytes = 0;
+    LET $same = $one.clear_bytes;
+    UPDATE $one SET seq = book.seq + 1, display_name += "é";
+    LET $more = $one.clear_bytes;
+    UPDATE $one SET seq = book.seq + 1, display_name = string::slice(display_name, 0, string::len(display_name) - 1);
+    RETURN $held > 0 AND $same == $held AND $more == $held + 2 AND $one.clear_bytes == $held;
 };
 
 -- test: fiches légères par UID, dans chaque carnet ; entrées refusées

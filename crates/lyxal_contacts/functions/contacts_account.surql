@@ -200,19 +200,17 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_find($params: object) {
 } COMMENT "Lit des contacts par leur identifiant ({ cards (1 à 500), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { books : [{ id, level, epoch }] (carnets lus), items : [{ id, book, card, content, sealed_key, too_long }] }, dans l'ordre demandé ; inconnu et interdit : id seul ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Droit : lire le carnet de chacun, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_cards_page($books: array, $rows: array, $next: any, $most: int) -> object {
-    -- Un SELECT pour toute la page : une fermeture par ligne coûterait cinq fois plus
-    LET $weigh = |$cards: array| (SELECT VALUE bytes::len(<bytes> string::concat(uid, display_name, given ?? "", surname ?? "", organization ?? "", array::join(emails, ""), array::join(members, ""))) + 64 * (array::len(emails) + array::len(members)) FROM $cards);
-    IF math::sum($weigh($rows)) <= $most { RETURN { items: $rows, next: $next }; };
+    IF math::sum($rows.clear_bytes) <= $most { RETURN { items: $rows, next: $next }; };
     -- Coupée : dans l'ordre des carnets puis des numéros, pour reprendre après la dernière rendue
     LET $sorted = (SELECT *, array::find_index($books, book) AS rank FROM $rows ORDER BY rank, seq);
-    LET $count = array::fold($weigh($sorted), { count: 0, bytes: 0 }, |$acc, $bytes| {
+    LET $count = array::fold($sorted.clear_bytes, { count: 0, bytes: 0 }, |$acc, $bytes| {
         LET $sum = $acc.bytes + $bytes;
         RETURN { count: IF $acc.count = 0 OR $sum <= $most { $acc.count + 1 } ELSE { $acc.count }, bytes: $sum };
     }).count;
     LET $items = (SELECT * OMIT rank FROM array::slice($sorted, 0, $count));
     LET $last = array::last($items);
     RETURN { items: $items, next: IF $count = array::len($sorted) { $next } ELSE { { book: $last.book, seq: $last.seq } } };
-} COMMENT "Interne : page de fiches légères ($rows) ramenée à $most octets de texte en clair, 64 de plus par adresse et par membre, une fiche au moins ; $next : suite de la page entière ; $books : ordre des carnets";
+} COMMENT "Interne : page de fiches légères ($rows) ramenée à $most octets en clair (clear_bytes), une fiche au moins ; $next : suite de la page entière ; $books : ordre des carnets";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_card_scan($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -261,7 +259,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_scan($params: object) {
     LET $heavy = $main.id;
     LET $past = $main.since;
     LET $whole = array::concat(
-        IF $heavy = NONE { [] } ELSE { (SELECT id, book, uid, kind, display_name, given, surname, organization, emails, members, card_created AS created, card_updated AS updated, size, seq FROM contacts_card WITH INDEX contacts_card_seq WHERE book = $heavy AND seq > $past) },
+        IF $heavy = NONE { [] } ELSE { (SELECT id, book, uid, kind, display_name, given, surname, organization, emails, members, card_created AS created, card_updated AS updated, size, clear_bytes, seq FROM contacts_card WITH INDEX contacts_card_seq WHERE book = $heavy AND seq > $past) },
         fn::contacts_cards_light(array::flatten($fitting.filter(|$one| $one.id != $heavy).map(|$one| (SELECT * FROM contacts_card WHERE book = $one.id AND seq > $one.since))))
     );
     LET $large = $order[$fit.count];
@@ -269,6 +267,6 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_scan($params: object) {
     LET $place = $large.id;
     LET $start = $large.since;
     LET $left = $fit.left;
-    LET $rows = (SELECT id, book, uid, kind, display_name, given, surname, organization, emails, members, card_created AS created, card_updated AS updated, size, seq FROM contacts_card WITH INDEX contacts_card_seq WHERE book = $place AND seq > $start LIMIT $left);
+    LET $rows = (SELECT id, book, uid, kind, display_name, given, surname, organization, emails, members, card_created AS created, card_updated AS updated, size, clear_bytes, seq FROM contacts_card WITH INDEX contacts_card_seq WHERE book = $place AND seq > $start LIMIT $left);
     RETURN fn::result_ok(fn::contacts_cards_page($ids, array::concat($whole, $rows), { book: $place, seq: array::last($rows).seq ?? $start }, $p.max_bytes));
-} COMMENT "Fiches légères de carnets, pour filtrer et trier sans ouvrir de texte ({ books (1 à 1 000), uid (seulement celles qui le portent), after (le next de la page d'avant, mêmes books), limit (5 000 au plus), max_bytes (texte en clair d'une page, 2 Mio au plus : elle s'arrête avant, après une fiche au moins), person }) : { items : [{ id, book, uid, kind, display_name, given, surname, organization, emails, members, created et updated (dates dites par la fiche), size, seq }], next (absent : fini) }. Une fiche modifiée entre deux pages peut revenir, avec un seq plus grand ; aucune n'est oubliée tant qu'elle reste dans son carnet. CONTACTS_NOT_FOUND : un carnet n'est pas lisible. Droit : lire chaque carnet, ou session système au nom de person ({ identity, tenant })";
+} COMMENT "Fiches légères de carnets, pour filtrer et trier sans ouvrir de texte ({ books (1 à 1 000), uid (seulement celles qui le portent), after (le next de la page d'avant, mêmes books), limit (5 000 au plus), max_bytes (texte en clair d'une page, 2 Mio au plus : elle s'arrête avant, après une fiche au moins), person }) : { items : [{ id, book, uid, kind, display_name, given, surname, organization, emails, members, created et updated (dates dites par la fiche), size, clear_bytes, seq }], next (absent : fini) }. Une fiche modifiée entre deux pages peut revenir, avec un seq plus grand ; aucune n'est oubliée tant qu'elle reste dans son carnet. CONTACTS_NOT_FOUND : un carnet n'est pas lisible. Droit : lire chaque carnet, ou session système au nom de person ({ identity, tenant })";

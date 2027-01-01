@@ -246,6 +246,7 @@ async fn run(seed: u64) {
             }
         }
     }
+    assert!(bench.weights_hold().await > 0, "graine {seed}");
     assert!(written > STEPS / 3, "graine {seed} : {written} écritures");
     assert!(
         by_jmap > STEPS / 20,
