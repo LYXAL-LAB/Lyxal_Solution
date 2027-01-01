@@ -606,7 +606,10 @@ async fn jmap_push_load_closed() {
     let started = micros();
     let (starts, times) = write(&host, &people, "fil", accounts).await;
     println!("écriture, avec abonnement : {}", percentiles(times));
-    tokio::time::sleep(Duration::from_secs(5)).await;
+    let written = Instant::now();
+    while push.count() < accounts && written.elapsed() < Duration::from_secs(60) {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
     let now = (Instant::now(), micros());
     let mut waits = Vec::new();
     for received in push.taken() {
@@ -622,6 +625,8 @@ async fn jmap_push_load_closed() {
     );
 
     // Tous d'un coup, trouvés par le balayage
+    tokio::time::sleep(Duration::from_secs(20)).await;
+    push.taken();
     let all = "UPDATE mail_push_subscription SET sent.Mailbox = 0, due_at = NONE RETURN NONE;";
     run(&host.client, all).await;
     let deadline = Instant::now() + Duration::from_secs(120);

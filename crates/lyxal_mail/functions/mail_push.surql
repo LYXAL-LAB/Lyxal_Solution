@@ -12,20 +12,29 @@
 -- Internes
 -- ----------------------------------------------------------------------------
 
+DEFINE FUNCTION OVERWRITE fn::mail_push_states($accounts: array<record<mail_account>>) -> array<object> {
+    RETURN (SELECT id AS account, tenant, states, used_bytes, quota_bytes, fn::mail_object_state_key(id).{ identity, submission, vacation, sieve } AS objects FROM $accounts);
+} COMMENT "Interne : numéros rangés de comptes, lus par identifiant ([{ account, tenant, states, used_bytes, quota_bytes, objects }]), pour fn::mail_push_now ; un compte absent n'est pas rendu";
+
+DEFINE FUNCTION OVERWRITE fn::mail_push_limits($tenants: array) -> object {
+    RETURN object::from_entries(array::distinct($tenants).map(|$t| [<string> $t, fn::mail_settings_effective({ tenant: $t }).default_quota_bytes ?? -1]));
+} COMMENT "Interne : limite de volume d'un compte sans limite propre, par organisation (-1 : aucune)";
+
+DEFINE FUNCTION OVERWRITE fn::mail_push_now($read: object, $limits: object) -> object {
+    LET $s = $read.states;
+    LET $o = $read.objects;
+    RETURN {
+        Mailbox: $s.mailbox, Email: $s.email, Thread: $s.thread, EmailDelivery: $s.delivery,
+        Identity: $o.identity ?? 0, EmailSubmission: $o.submission ?? 0, VacationResponse: $o.vacation ?? 0, SieveScript: $o.sieve ?? 0,
+        Quota: [$read.used_bytes, $read.quota_bytes ?? $limits[<string> $read.tenant]]
+    };
+} COMMENT "Interne : numéros d'un compte par type JMAP ({ Mailbox, Email, Thread, EmailDelivery, Identity, EmailSubmission, VacationResponse, SieveScript, Quota : [octets pris, limite ; -1 sans limite] }), d'après fn::mail_push_states et fn::mail_push_limits";
+
 DEFINE FUNCTION OVERWRITE fn::mail_push_numbers($accounts: array<record<mail_account>>) -> object {
-    LET $rows = (SELECT id, tenant, states, used_bytes, quota_bytes FROM $accounts);
-    LET $keys = $accounts.map(|$id| fn::mail_object_state_key($id));
-    LET $objects = object::from_entries((SELECT account, identity, submission, vacation, sieve FROM $keys).map(|$o| [<string> $o.account, $o]));
-    LET $limits = object::from_entries(array::distinct($rows.tenant).map(|$t| [<string> $t, fn::mail_settings_effective({ tenant: $t }).default_quota_bytes ?? -1]));
-    RETURN object::from_entries($rows.map(|$a| {
-        LET $o = $objects[<string> $a.id];
-        RETURN [<string> $a.id, {
-            Mailbox: $a.states.mailbox, Email: $a.states.email, Thread: $a.states.thread, EmailDelivery: $a.states.delivery,
-            Identity: $o.identity ?? 0, EmailSubmission: $o.submission ?? 0, VacationResponse: $o.vacation ?? 0, SieveScript: $o.sieve ?? 0,
-            Quota: [$a.used_bytes, $a.quota_bytes ?? $limits[<string> $a.tenant]]
-        }];
-    }));
-} COMMENT "Interne : numéros des comptes par type JMAP ({ <compte> : { Mailbox, Email, Thread, EmailDelivery, Identity, EmailSubmission, VacationResponse, SieveScript, Quota : [octets pris, limite ; -1 sans limite] } })";
+    LET $rows = fn::mail_push_states($accounts);
+    LET $limits = fn::mail_push_limits($rows.tenant);
+    RETURN object::from_entries($rows.map(|$a| [<string> $a.account, fn::mail_push_now($a, $limits)]));
+} COMMENT "Interne : numéros de quelques comptes ({ <compte> : fn::mail_push_now })";
 
 DEFINE FUNCTION OVERWRITE fn::mail_push_types() -> array<string> {
     RETURN ["Mailbox", "Email", "Thread", "EmailDelivery", "Identity", "EmailSubmission", "VacationResponse", "SieveScript", "Quota"];
@@ -190,12 +199,17 @@ DEFINE FUNCTION OVERWRITE fn::mail_push_sweep($params: object) {
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
     LET $after = $p.after ?? "";
-    LET $rows = (SELECT id, account, types, sent, verified_at, kept_until, due_at, claimed_until FROM type::record("mail_push_subscription", $after>..) LIMIT $p.limit);
-    LET $live = $rows.filter(|$one| $one.verified_at IS NOT NONE AND $one.kept_until > $now);
+    -- Numéros lus avec chaque abonnement : une fermeture qui porterait ceux de toute la page les recopierait à chaque ligne
+    LET $rows = (SELECT id, account, types, sent, verified_at, kept_until, due_at, claimed_until,
+        account.tenant AS tenant, account.states AS states, account.used_bytes AS used_bytes, account.quota_bytes AS quota_bytes,
+        fn::mail_object_state_key(account).{ identity, submission, vacation, sieve } AS objects
+        FROM type::record("mail_push_subscription", $after>..) LIMIT $p.limit);
+    LET $live = $rows.filter(|$one| $one.verified_at IS NOT NONE AND $one.kept_until > $now AND $one.tenant IS NOT NONE);
     LET $accounts = array::distinct($live.account);
-    LET $numbers = fn::mail_push_numbers($accounts);
+    LET $limits = fn::mail_push_limits($live.tenant);
+    LET $served = $p.served;
     LET $ready = $live.filter(|$one| ($one.due_at IS NONE OR $one.due_at <= $now) AND ($one.claimed_until IS NONE OR $one.claimed_until <= $now)
-        AND $numbers[<string> $one.account] IS NOT NONE AND fn::mail_push_pending($one, $numbers[<string> $one.account], $p.served));
+        AND fn::mail_push_pending($one, fn::mail_push_now($one, $limits), $served));
     RETURN fn::result_ok({
         accounts: $accounts, ready: array::distinct($ready.account),
         next: IF array::len($rows) < $p.limit { NONE } ELSE { <string> record::id(array::last($rows).id) }

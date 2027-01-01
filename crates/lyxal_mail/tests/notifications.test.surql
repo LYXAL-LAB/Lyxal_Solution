@@ -308,6 +308,19 @@
         AND array::sort(SELECT VALUE record::id(id) FROM mail_push_subscription) = array::sort([$kept, $unproved]);
 };
 
+-- test: internes : numéros d'un compte sans fiche d'états ni limite, puis d'un compte absent
+{
+    LET $jean = fn::essai_compte("jean");
+    LET $read = fn::mail_push_states([$jean, mail_account:absent]);
+    LET $limits = fn::mail_push_limits([$jean.tenant, $jean.tenant]);
+    LET $now = fn::mail_push_now($read[0], $limits);
+    LET $numbers = fn::mail_push_numbers([$jean, mail_account:absent]);
+    RETURN array::len($read) == 1 AND array::len(object::keys($limits)) == 1
+        AND $now.Email == $jean.states.email AND $now.EmailDelivery == $jean.states.delivery AND $now.Quota == [$jean.used_bytes, $jean.quota_bytes ?? $limits[<string> $jean.tenant]]
+        AND object::keys($now) == array::sort(fn::mail_push_types()) AND object::values($numbers) == [$now]
+        AND fn::mail_push_now(object::extend($read[0], { objects: NONE }), $limits).Identity == 0;
+};
+
 -- test: internes : ce qui est voulu, servi et changé ; expiration retenue ; mots de passe encore permis
 {
     LET $sent = { Email: 1, Quota: [10, -1] };

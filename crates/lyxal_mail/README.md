@@ -2328,16 +2328,16 @@ Essais : `tests/it/jmap_push.rs` (neuf types, suites tirées au hasard, requête
 | :--- | :-: | :-: |
 | Écriture → notification reçue, 50 écritures par seconde, p50 / p95 / max (objectif p95 500 ms) | 124 / 139 / 219 ms | 125 / 138 / 178 ms |
 | Écriture d'un compte, p50 / p95 (19 / 37 ms sans connexion) | 22 / 37 ms | 23 / 40 ms |
-| Nœud au repos, contrôles compris (objectif 5 % d'un cœur ; 0,9 % sans connexion) | 3,8 % | 3,6 % |
+| Nœud au repos, contrôles compris (objectif 5 % d'un cœur ; 1,0 % sans connexion) | pas remesuré | 1,3 % |
 | Mémoire résidente / réservée par connexion (objectif 100 Kio résidents) | 89 / 128 Kio | — / 128 Kio |
 | Les 1 000 reviennent d'un coup : ouverture p50 / p95 / max | 31 / 63 / 133 s | 20 / 60 / 66 s |
 | Pendant cette vague, connexion IMAP neuve, p50 / p95 | 154 / 503 ms | 234 / 727 ms |
 | Pendant cette vague, requête JMAP neuve, p50 / p95 | 45 / 173 ms | 53 / 299 ms |
 
 Places et mémoire rendues en moins de 50 ms après la mort de tous les clients. **Côté base**, les
-contrôles des droits coûtent bien plus que sur le nœud : 62 % d'un cœur pour 1 000 mots de passe
-différents, contre 17 % sans connexion ; 19 % pour 100 mots de passe de 10 connexions, dont les
-contrôles sont partagés. Seize contrôles au plus à la fois par nœud.
+contrôles des droits de 1 000 mots de passe différents se voient à peine : 19 % d'un cœur, contre 17 %
+sans connexion. Ils coûtaient 62 % quand chaque connexion faisait le sien ; un lot de 500 prend environ
+0,2 s de processeur toutes les 30 s.
 
 ## État actuel : notifications application fermée (sous-lot 12i du lot 12)
 

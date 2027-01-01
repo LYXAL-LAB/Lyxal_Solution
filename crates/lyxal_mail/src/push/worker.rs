@@ -7,7 +7,7 @@
 //! deux envois au même appareil), et un balayage par minute qui compare tous les abonnements à leur
 //! compte. Le balayage suffit seul : les deux autres ne font que gagner du temps.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -39,13 +39,14 @@ const PER_NODE: usize = 16;
 /// Envois réservés au plus : le bail de deux minutes couvre leur attente, même au rythme d'un seul
 /// service qui ne répond pas.
 const IN_FLIGHT: usize = 32;
-/// Comptes d'une réservation au plus, borne de `fn::mail_push_claim`.
-const ACCOUNTS: usize = 100;
+/// Places libres qui valent une réservation : elle coûte presque autant pour un envoi que pour
+/// seize.
+const WORTH_CLAIMING: usize = 16;
 /// Abonnements d'une page de balayage, borne de `fn::mail_push_sweep`.
 const PAGE: i64 = 1_000;
 /// Au-delà, une réservation est trop vieille pour commencer l'envoi.
 const LEASE_MARGIN: Duration = Duration::from_secs(100);
-/// Reprise du compte après un envoi : le suivant est permis 10 s après.
+/// Reprise d'un compte qui a changé pendant un envoi : le suivant est permis 10 s après.
 const AFTER_SEND: Duration = Duration::from_millis(10_100);
 /// Reprises plus lointaines : laissées au balayage.
 const LONGEST_TIMER: Duration = Duration::from_secs(60);
@@ -105,19 +106,57 @@ impl Timers {
 /// Travail en attente d'un passage du worker.
 #[derive(Default)]
 struct Pending {
-    /// Comptes à réserver maintenant.
-    queue: BTreeMap<String, MailRecordId>,
+    /// Comptes à réserver maintenant, dans l'ordre d'arrivée, une fois chacun.
+    queue: VecDeque<MailRecordId>,
+    queued: HashSet<String>,
     timers: Timers,
     /// Envois réservés ; chacun rend son compte.
     sends: JoinSet<MailRecordId>,
+    /// Comptes de ces envois : leur nombre, et s'ils ont changé depuis.
+    sending: HashMap<String, (usize, bool)>,
     /// Codes en cours d'envoi.
     codes: JoinSet<()>,
 }
 
 impl Pending {
     fn queue(&mut self, accounts: impl IntoIterator<Item = MailRecordId>) {
-        let named = accounts.into_iter().map(|id| (id.to_sql(), id));
-        self.queue.extend(named);
+        for account in accounts {
+            let name = account.to_sql();
+            // Rien à réserver pendant l'envoi : repris quand le suivant sera permis
+            if let Some((_, changed)) = self.sending.get_mut(&name) {
+                *changed = true;
+            } else if self.queued.insert(name) {
+                self.queue.push_back(account);
+            }
+        }
+    }
+
+    fn take(&mut self, count: usize) -> Vec<MailRecordId> {
+        let count = count.min(self.queue.len());
+        let taken: Vec<MailRecordId> = self.queue.drain(..count).collect();
+        for account in &taken {
+            self.queued.remove(&account.to_sql());
+        }
+        taken
+    }
+
+    fn started(&mut self, account: &MailRecordId) {
+        self.sending.entry(account.to_sql()).or_default().0 += 1;
+    }
+
+    fn ended(&mut self, account: MailRecordId) {
+        let name = account.to_sql();
+        let Some((count, changed)) = self.sending.get_mut(&name) else {
+            return;
+        };
+        *count -= 1;
+        if *count == 0 {
+            let changed = *changed;
+            self.sending.remove(&name);
+            if changed {
+                self.timers.add(account, AFTER_SEND);
+            }
+        }
     }
 }
 
@@ -192,22 +231,17 @@ impl PushWorker {
     }
 
     /// Réserve des envois pour les comptes en attente, tant qu'il y a de la place, et les commence.
+    /// Un compte par place libre : les autres restent en mémoire, sans rien demander à la base.
     async fn claim(&self, pending: &mut Pending) {
         let push = &self.push.0;
-        while !pending.queue.is_empty() && pending.sends.len() < IN_FLIGHT {
+        while !pending.queue.is_empty() && IN_FLIGHT - pending.sends.len() >= WORTH_CLAIMING {
             let Some(key) = push.vapid.held() else {
                 // Le balayage reprendra ces comptes
-                pending.queue.clear();
+                pending.take(usize::MAX);
                 return;
             };
-            let mut accounts = Vec::new();
-            while accounts.len() < ACCOUNTS {
-                let Some((_, account)) = pending.queue.pop_first() else {
-                    break;
-                };
-                accounts.push(account);
-            }
             let free = IN_FLIGHT - pending.sends.len();
+            let accounts = pending.take(free);
             let params = PushClaimParams {
                 accounts: accounts.clone(),
                 served: served(push.filters),
@@ -243,6 +277,7 @@ impl PushWorker {
                     places: self.places.clone(),
                     claimed_at,
                 };
+                pending.started(&one.account);
                 pending.sends.spawn(send.run(one));
             }
             if claimed.stale_key {
@@ -297,9 +332,12 @@ impl PushWorker {
                 }
                 Some(_) = pending.codes.join_next() => {}
                 Some(done) = pending.sends.join_next() => {
-                    // Un changement arrivé pendant l'envoi n'a rien pu réserver
                     if let Ok(account) = done {
-                        pending.timers.add(account, AFTER_SEND);
+                        pending.ended(account);
+                    }
+                    // Une tâche perdue ne retient pas son compte
+                    if pending.sends.is_empty() {
+                        pending.sending.clear();
                     }
                 }
                 () = self.push.0.hub.push_due() => {
@@ -471,6 +509,27 @@ impl LyxalWorker for PushWorker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_account_changed_during_its_send_is_taken_again_afterwards() {
+        let id = |key: &str| MailRecordId::new("mail_account", key);
+        let mut pending = Pending::default();
+        pending.queue([id("b"), id("a"), id("b"), id("c")]);
+        assert_eq!(pending.take(2), [id("b"), id("a")]);
+        for account in ["a", "b", "b"] {
+            pending.started(&id(account));
+        }
+        pending.queue([id("b"), id("d")]);
+        assert_eq!(pending.take(9), [id("c"), id("d")]);
+        // Deux appareils de `b` : repris quand les deux envois sont finis
+        pending.ended(id("a"));
+        pending.ended(id("b"));
+        assert_eq!(pending.timers.next(), None);
+        pending.ended(id("b"));
+        assert!(pending.timers.next().is_some());
+        pending.queue([id("b")]);
+        assert_eq!(pending.take(9), [id("b")]);
+    }
 
     #[tokio::test(start_paused = true)]
     async fn an_account_waits_once_until_its_earliest_time() {
