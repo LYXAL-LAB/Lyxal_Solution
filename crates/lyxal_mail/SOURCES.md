@@ -379,6 +379,12 @@ Quarantaine (`functions/mail_quarantine.surql`, `src/models/quarantine.rs`,
 système de courrier réel ni d'interroger des listes DNS avec eux. Archives et empreintes SHA-256
 figées dans `scripts/sources/fetch_sources.sh`.
 
+### 3.15. Lot 12 : JMAP (`src/jmap/`, `src/push/`, `src/changes/`)
+
+Écrit pour Lyxal d'après les RFC, aucune source reprise. Suites et logiciels essayés :
+`scripts/conformance/README.md` ; leurs suites de requêtes, rejouées par
+`apps/lyxal-groupware/tests/it/jmap_software.rs`, sont écrites pour Lyxal.
+
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal
 OS. Textes des licences : `LICENSES/AGPL-3.0-only.txt` (copie de `LICENSES/AGPL-3.0-only.txt` de

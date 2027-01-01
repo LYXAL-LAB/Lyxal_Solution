@@ -2003,7 +2003,8 @@ courrier.
 **Mesures** (`jmap_measures` de l'hôte, 30 décembre 2026 : client en HTTPS sur une connexion gardée,
 hôte non optimisé, serveur SurrealDB 3.3.4 en mémoire, machine de 4 cœurs partagée avec d'autres
 compilations ; boîte de 5 000 messages de 2 Kio en fils de trois, 96 dossiers). Seul l'aperçu à
-froid manque son objectif ; une boîte de 100 000 messages n'a pas été mesurée.
+froid manque son objectif. **Non mesurée, à refaire sur le vrai serveur** : une boîte de 100 000
+messages (`LYXAL_JMAP_MESSAGES=100000`, chargement d'environ 25 minutes, base de 2 Go environ).
 
 | Requête | Médiane | 95ᵉ centile | Objectif |
 | :--- | ---: | ---: | ---: |
@@ -2343,6 +2344,28 @@ Essais : `tests/it/jmap_push.rs` (neuf types, suites tirées au hasard, requête
 | Les 1 000 reviennent d'un coup : ouverture p50 / p95 / max | 31 / 63 / 133 s | 20 / 60 / 66 s |
 | Pendant cette vague, connexion IMAP neuve, p50 / p95 | 154 / 503 ms | 234 / 727 ms |
 | Pendant cette vague, requête JMAP neuve, p50 / p95 | 45 / 173 ms | 53 / 299 ms |
+
+La ligne EventSource « au repos » date du 1er janvier 2027, les quatre cœurs occupés par d'autres
+programmes : à remesurer au calme, comme les écritures et les retours en masse, faussés ce jour-là.
+
+**1 000 personnes qui relisent leur boîte toutes les dix secondes** (`Email/query` et `Email/get`),
+pendant que dix messages arrivent par seconde (`jmap_readers_load`) : **non mesuré, à refaire sur le vrai
+serveur**. Sur cette machine (quatre cœurs occupés, environ 1,5 laissé à la base), la base ne suit pas :
+elle sature dès 300 personnes, avec environ 13 lectures par seconde et des lectures de plusieurs
+secondes. Ce que ces essais apprennent pour choisir le serveur :
+
+* **Ce qui tient la mémoire d'une base surchargée, ce sont les requêtes qui attendent**, 1 à 2 Mio
+  chacune. Ni les caches ni les requêtes `LIVE` : 0,5 Gio avant les lectures, et la mémoire redescend
+  à 0,7 Gio quand elles cessent. `surreal` a été tué à 9,4 Go parce que l'essai ajoutait des remises sans limite.
+
+  | 300 personnes, 10 remises par seconde demandées | Mémoire la plus haute de `surreal` |
+  | :--- | ---: |
+  | lectures seules (100 par seconde demandées) | 1,1 Gio |
+  | remises sans limite (jusqu'à 3 150 en attente) | 4,3 Gio |
+  | 50 remises au plus à la fois | 1,1 Gio |
+
+* SurrealDB n'a pas de limite utile au nombre de requêtes simultanées (1 048 576) : c'est aux hôtes de
+  borner les leurs, et au processeur de suivre. Le nœud, lui, n'a pris que 10 % d'un cœur.
 
 Places et mémoire rendues en moins de 50 ms après la mort de tous les clients. **Côté base**, les
 contrôles des droits de 1 000 mots de passe différents se voient à peine : 19 % d'un cœur, contre 17 %

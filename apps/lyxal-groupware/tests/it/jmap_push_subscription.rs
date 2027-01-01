@@ -333,6 +333,9 @@ fn metric(host: &Host, name: &str) -> u64 {
 
 /// Ce dont la sonde du courrier se plaint, et si ce sont les notifications.
 async fn complaint(host: &Host) -> (bool, Option<String>) {
+    // Un nœud de l'autre hôte : après cinq minutes, son absence serait signalée d'abord
+    let other = "UPSERT runtime_node:essai SET node_id = 'essai', host = 'lyxal_server', modules = [], started_at = time::now(), seen_at = time::now();";
+    run(&host.client, other).await;
     let (status, message) = mail_health(&host.started).await;
     let told = message
         .as_ref()

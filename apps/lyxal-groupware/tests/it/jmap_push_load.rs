@@ -15,6 +15,8 @@
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
 use std::process::Stdio;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use lyxal_auth::AppProtocol;
@@ -566,8 +568,10 @@ async fn jmap_readers_load() {
     )
     .await;
     let services = &host.started.services;
+    let conflicts = Arc::new(AtomicUsize::new(0));
     let deliver = |account: String, mailbox: String, number: usize| {
         let (ingest, store) = (services.ingest.clone(), services.system.clone());
+        let conflicts = conflicts.clone();
         async move {
             let delivery = lyxal_mail::Delivery {
                 account,
@@ -580,6 +584,7 @@ async fn jmap_readers_load() {
             // Conflit de transactions : reprise, comme par un serveur qui remet
             while let Err(error) = ingest.deliver(&store, delivery.clone()).await {
                 assert!(error.to_string().contains("conflict"), "{error}");
+                conflicts.fetch_add(1, Ordering::Relaxed);
             }
             started.elapsed().as_secs_f64() * 1_000.0
         }
@@ -606,6 +611,23 @@ async fn jmap_readers_load() {
     }
     println!("{accounts} comptes de 20 messages");
     calm().await;
+    let pace = Duration::from_secs(1) / deliveries.max(1) as u32;
+    let mut alone = JoinSet::new();
+    let mut tick = tokio::time::interval(pace);
+    for number in 0..deliveries * 30 {
+        tick.tick().await;
+        let (person, inbox) = &people[number * 37 % people.len()];
+        alone.spawn(deliver(person.account.clone(), inbox.clone(), 100 + number));
+    }
+    let waiting = alone.len();
+    let written = alone.join_all().await;
+    if deliveries > 0 {
+        println!(
+            "remises seules : {} ; {waiting} en cours à la fin ; {} conflits rejoués",
+            percentiles(written),
+            conflicts.swap(0, Ordering::Relaxed)
+        );
+    }
     let cpu = usage("self").1;
     let started = Instant::now();
     let mut readers = JoinSet::new();
@@ -641,7 +663,7 @@ async fn jmap_readers_load() {
         });
     }
     let mut writers = JoinSet::new();
-    let mut tick = tokio::time::interval(Duration::from_secs(1) / deliveries.max(1) as u32);
+    let mut tick = tokio::time::interval(pace);
     let mut told = tokio::time::interval(Duration::from_secs(10));
     let (mut times, mut written) = (Vec::new(), Vec::new());
     let (mut refused, mut number) = (0, 0);
@@ -658,7 +680,9 @@ async fn jmap_readers_load() {
                 started.elapsed().as_secs_f64(),
                 writers.len()
             ),
-            _ = tick.tick(), if deliveries > 0 => {
+            // Au plus cinquante à la fois, chacune à un autre compte : au-delà, la base surchargée
+            // rejouerait surtout des conflits
+            _ = tick.tick(), if deliveries > 0 && writers.len() < 50 => {
                 let (person, inbox) = &people[number * 37 % people.len()];
                 number += 1;
                 writers.spawn(deliver(person.account.clone(), inbox.clone(), 1_000 + number));
@@ -672,7 +696,11 @@ async fn jmap_readers_load() {
     );
     if deliveries > 0 {
         written.extend(writers.join_all().await);
-        println!("remise pendant ce temps : {}", percentiles(written));
+        println!(
+            "remise pendant ce temps : {} ; {} conflits rejoués",
+            percentiles(written),
+            conflicts.load(Ordering::Relaxed)
+        );
     }
     println!(
         "processeur du nœud et des clients : {:.0} % d'un cœur",

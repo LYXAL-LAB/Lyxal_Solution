@@ -259,6 +259,14 @@ Mesures : [`README.md`](README.md), section « Mesures ».
 * **Recherches qui lisent tout le compte (sous-lot 12d).** Tri par sujet, texte présent partout ou
   mot-clé de fil trop rare pour remplir la page : 0,6 à 0,9 s pour 5 000 messages, en proportion de
   la taille ; `METHOD_TIMEOUT` (30 s) arrête les autres. À mesurer sur 100 000 messages.
+* **Mesures du lot 12 à refaire sur le vrai serveur** (`README.md`) : boîte de 100 000 messages
+  (`jmap_measures`, dont `Email/queryChanges` d'une liste filtrée, qui relit chaque message changé pour
+  sa seule date), 1 000 personnes qui relisent leur boîte (`jmap_readers_load`), notifications et
+  retours en masse (`jmap_push_load`), bancs de charge SMTP et IMAP. La machine de développement est
+  partagée et ses quatre cœurs étaient pris.
+* **Requêtes simultanées vers la base.** Chaque requête en attente prend 1 à 2 Mio à SurrealDB, qui n'en
+  limite pas le nombre ; un nœud borne les siennes par compte et par mémoire, pas au total. À décider
+  avec les mesures du vrai serveur : une limite par nœud.
 * **Suites de mots (sous-lot 12d).** `"toiture nord"` trouve les messages qui ont les deux mots, même
   séparés : l'index n'a pas les positions.
 * **Aperçu à froid (lot 12).** 450 ms au 95ᵉ centile pour 50 messages (objectif 300 ms), et
