@@ -112,3 +112,16 @@
         AND ($e(400, {}, { category: "VALIDATION_ERROR" })).details == { status: 400, provider_code: "VALIDATION_ERROR" }
         AND ($e(404, {}, "absent")).details == { status: 404 };
 };
+
+-- test: crm_object_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_hubspot_v0_crm_object_changes_response({
+        response: { status: 200, headers: {}, body: { total: 3, results: [{ id: "2001", properties: { hs_lastmodifieddate: "2026-11-30T10:15:20.123Z", hs_object_id: "2001" }, createdAt: "2026-11-01T08:00:00.000Z", updatedAt: $date, archived: false }, { id: "2002", properties: { hs_lastmodifieddate: "2026-12-01T07:45:00.500Z", hs_object_id: "2002" }, createdAt: "2026-11-02T08:00:00.000Z", updatedAt: $date, archived: false }], paging: { next: { after: "2", link: "https://api.hubapi.com/crm/objects/2026-09/deals/search?after=2" } } } },
+        input: { object_type: "deals", cursor: "2026-11-30T10:15:20.123Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-11-30T10:15:20.123Z")).ok
+        AND ($read("2026-13-30T10:15:20.123Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-11-30T10:15:20.123Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-11-30T10:15:20.123Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

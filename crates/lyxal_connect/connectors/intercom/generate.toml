@@ -227,6 +227,8 @@ redact = ["recording_url", "transcription_url", "fin_recording_url", "fin_transc
 url = "adresse d'un article, d'une source de contenu ou d'une ressource d'Intercom, ou page où une conversation a commencé ; les adresses signées des pièces jointes et des fichiers de ticket sont retirées"
 
 [pagination.operations]
+# Événements du plus récent au plus ancien : adresse de la page suivante dans pages.next
+event_list = { style = "next_url", next = "/pages/next" }
 company_find = { style = "none" }
 company_get = { style = "none" }
 conversation_get = { style = "none" }
@@ -240,6 +242,8 @@ macro_list = { style = "cursor_param", param = "starting_after", next = "/pages/
 message_status_list = { style = "cursor_param", param = "starting_after", next = "/pages/next/starting_after" }
 
 [output.operations]
+# summary = true rend un résumé (event.summary) et non une liste : réponse entière
+event_list = {}
 contact_list = { pointer = "/data", key = "contacts" }
 conversation_list = { pointer = "/conversations", key = "conversations" }
 company_contact_list = { pointer = "/data", key = "contacts" }
@@ -534,8 +538,6 @@ visitor_get = "Lire un visiteur"
 visitor_update = "Modifier un visiteur"
 
 # Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
-[pagination.exceptions]
-event_list = "à examiner au lot F7"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

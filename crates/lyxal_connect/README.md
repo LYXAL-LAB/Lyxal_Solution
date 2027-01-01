@@ -2638,7 +2638,7 @@ compte créé, aucune API appelée avec des identifiants : essais réels à l'é
 | `lightspeed_retail` (X-Series) | blocs OpenAPI de la référence réunis, non recopiés (adresse et empreinte) | OAuth 2.0 par code, ou jeton personnel ; boutique en étiquette d'adresse | 196, dont 102 lectures ; 2 écrites à la main ; 22 exclues |
 | `lightspeed_restaurant` (K-Series) | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | OAuth 2.0 par code ; environnement de production ou d'essai | 72, dont 50 lectures ; 2 écrites à la main ; 18 exclues |
 | `thefork` | OpenAPI des pages de l'éditeur réunies, non recopiées (adresse et empreinte) | connexion d'application (`oauth2_client_credentials`, champ `audience`) | 17, dont 12 lectures ; 2 écrites à la main ; 6 exclues |
-| `innovorder` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | identifiant et mot de passe d'intégration (`session`) ; production ou préproduction | 120, dont 74 lectures ; 2 écrites à la main ; 267 exclues |
+| `innovorder` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | identifiant et mot de passe d'intégration (`session`) ; production ou préproduction | 138, dont 84 lectures ; 2 écrites à la main ; 304 exclues |
 | `hubrise` | référence publique convertie en OpenAPI, non recopiée (adresse et empreinte) | OAuth 2.0 par code, jeton en `X-Access-Token` | 62, dont 39 lectures ; 2 écrites à la main ; 2 exclues |
 
 **À savoir avant de proposer un connecteur à un client.**
@@ -2871,6 +2871,39 @@ adresses de téléchargement signées, clés d'abonnement d'un navigateur. Les a
 
 Validé par le CTO le 2026-12-31 (délégation) : `increasing` du style `cursor_param` (`CONNECTORS.md` §5), et le contrôle des listes
 qui offrent une entrée de page sans suite déclarée (plan §17.60).
+
+## Lot F7 : suites des listes, déclencheurs lus par date, Innovorder
+
+* **Listes.** Une liste qui a plusieurs pages les suit, ou dit pourquoi dans `[pagination.exceptions]` de ses réglages. 57 suites
+  ajoutées ; 44 raisons écrites. Avec une raison, l'appelant demande lui-même la page suivante.
+* **`gitlab` et `sage_accounting`.** Un ticket ou un document modifié pendant la lecture n'en fait plus sauter un autre : la page
+  suivante repart de la dernière date rendue. Reste une limite : plus de 100 éléments de la même date, à la milliseconde pour GitLab
+  et à la seconde pour Sage, sont lus par numéro de page.
+* **Dates reçues.** Une date impossible (mois 13) ou entourée d'espaces fait refuser la page en `CONNECT_RESPONSE_INVALID`, au lieu
+  d'arrêter l'interrogation sans code : 31 connecteurs repris.
+* **`innovorder`.** Trois services de plus : réservations d'un restaurant, messages et notes des convives, rapports comptables
+  (e-reporting d'une journée, clôtures de caisse et leurs commandes). Confirmer ou annuler une réservation, supprimer un créneau et publier
+  un message sont des écritures sensibles : le convive les voit. Les notes des plats portent le nom du convive.
+* **Dans Innovorder**, le numéro de l'application des convives (`deployment_id`) se lit dans le back-office : aucune opération n'en
+  donne la liste. Réservations, messages et notes demandent un compte de l'enseigne, pas d'un restaurant. Un restaurant fermé ne rend
+  plus son e-reporting : l'exporter avant.
+
+**Non confirmé sans compte réel** :
+
+* suite des listes : `trello` (trois listes d'entreprise), `zendesk` (`audit_list`), `discord` (exceptions d'un événement, demandes
+  d'adhésion), `jira` (champs et transitions en lot), `monday` (`notification_list`), `infomaniak` (`mail_address_list`), `hubspot`
+  (trois listes du blog), `google` (`books_layer_list`), `guesty` (vues, voyageurs, avis), `cloudbeds` (`group_note_list`) ;
+* `sage_accounting` : ordre de la liste triée par `updated_at` ;
+* `innovorder` : place des éléments et du total de `reservation_list` et de `dish_rating_list`, décrits en prose ; réponses des règles et
+  des créneaux, non décrites.
+
+## Décisions prises au lot F7 (validées par le CTO le 2027-01-01, délégation)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Déclencheurs de `gitlab` et `sage_accounting` | Page suivante relue depuis la dernière date rendue, plutôt que le parcours par clé de GitLab : même règle pour les deux, sites anciens compris |
+| 2 | Innovorder, trésorerie | Rapport exclu : il est servi par un hôte de production à part, sans adresse de préproduction documentée, et le jeton d'une préproduction y partirait. À reprendre si Innovorder donne cette adresse |
+| 3 | Innovorder, export e-reporting | Exclu : jusqu'à 150 secondes, alors qu'un appel s'arrête à 30. Les mêmes chiffres se lisent jour par jour |
 
 ## Connecteurs du lot P9 : hôtellerie et location saisonnière
 
@@ -3319,7 +3352,8 @@ Xero vérifie une adresse en envoyant un lot vide signé : Lyxal répond `200` e
 
 * Chift : débit (non publié, 5 appels par seconde retenus) ; signature des alertes ;
 * Xero : dépôt d'un fichier en plusieurs parties ; alerte dont `events` vaut `null` (refusée) ;
-* Sage Accounting : champ `updated_at` et ordre des listes de l'interrogation ;
+* Sage Accounting : champ `updated_at` et ordre des listes de l'interrogation (un ordre non suivi est reconnu : la lecture se fait
+  alors par numéro de page) ;
 * Sage Active : tri et filtre sur la date de modification, corps des mises à jour, nom d'un type d'entrée
   (`ThirdPartyIdentificationDtoInput` dans un exemple, `thirdPartyIdentificationGLDtoInput` dans un tableau),
   reconnexion mensuelle (renouvellement limité à 30 jours) ;

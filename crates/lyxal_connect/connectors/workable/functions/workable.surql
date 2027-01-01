@@ -43,7 +43,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_workable_v0_candidate_changes_response(
     LET $rows = $p.response.body.candidates;
     LET $next = $p.response.body.paging.next;
     LET $since = IF type::is_string($next) { string::split(array::last(string::split($next, "since_id=")), "&")[0] } ELSE { NONE };
-    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.id, 1, 64).valid AND fn::validation_regex($r.updated_at, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$").valid)
+    IF !type::is_array($rows) OR !array::all($rows, |$r| fn::validation_required_string($r.id, 1, 64).valid AND fn::validation_iso8601($r.updated_at, true).valid AND string::trim($r.updated_at) = $r.updated_at AND string::ends_with($r.updated_at, "Z"))
         OR ($since IS NOT NONE AND !fn::validation_regex($since, "^[0-9A-Za-z]{1,64}$").valid) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
@@ -54,7 +54,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_workable_v0_candidate_changes_response(
     LET $from = <datetime> ($p.input.cursor ?? $known);
     LET $items = IF $first { [] } ELSE { array::map($rows, |$r| {
         key: $r.id + "|" + $r.updated_at,
-        type: IF $r.created_at = $r.updated_at OR (fn::validation_iso8601($r.created_at, true).valid AND <datetime> $r.created_at > $from) { "candidate.created" } ELSE { "candidate.updated" },
+        type: IF $r.created_at = $r.updated_at OR (fn::validation_iso8601($r.created_at, true).valid AND string::trim($r.created_at) = $r.created_at AND <datetime> $r.created_at > $from) { "candidate.created" } ELSE { "candidate.updated" },
         data: { id: $r.id, job: $r.job.shortcode, stage: $r.stage, disqualified: $r.disqualified, sourced: $r.sourced, created_at: $r.created_at, updated_at: $r.updated_at }
     }) };
     IF $since IS NOT NONE { RETURN fn::result_ok({ output: { items: $items }, next: { since_id: $since, top: $mark } }); };

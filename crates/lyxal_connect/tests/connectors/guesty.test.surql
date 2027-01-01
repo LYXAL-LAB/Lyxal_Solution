@@ -78,3 +78,16 @@
         AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(404)).error.code = "CONNECT_REMOTE_REJECTED"
         AND !string::contains(<string> $refused(404), "phrase");
 };
+
+-- test: reservation_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_guesty_v0_reservation_changes_response({
+        response: { status: 200, headers: {}, body: { results: [{ reservationId: "65aff36cbf774b59c718a0c7", status: "confirmed", guestId: "65aff36cbf774b59c718a0c8", checkInDateLocalized: "2026-02-01", checkOutDateLocalized: "2026-02-03", source: "manual", channel: "manual", createdAt: "2026-01-01T09:00:00.000Z", lastUpdatedAt: $date, stay: [{ unitId: "65aff36cbf774b59c718a0c9" }], notes: { guest: "Camille Exemple" } }], pagination: { skip: 0, limit: 100, hasMore: false } } },
+        input: { cursor: "2026-01-01T00:00:00.000Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-02T16:00:00.000Z")).ok
+        AND ($read("2026-13-02T16:00:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-02T16:00:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-02T16:00:00.000Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

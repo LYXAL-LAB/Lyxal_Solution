@@ -114,3 +114,29 @@ RETURN fn::connect_op_notion_v0_error({ response: { status: 409, headers: {}, bo
         AND $partial.data.output.items.key == ["p2@2026-12-01T10:00:00.000Z"] AND $partial.data.output.cursor = "2026-12-01T10:00:00.000Z" AND $partial.data.next IS NONE
         AND $full.data.next == { start_cursor: "n1", top: "2026-12-01T10:00:00.000Z" } AND $full.data.output.cursor IS NONE;
 };
+
+-- test: page_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_notion_v0_page_changes_response({
+        response: { status: 200, headers: {}, body: { object: "list", type: "page_or_data_source", page_or_data_source: {}, results: [{ object: "page", id: "0190a2b4-7c1e-7d3a-9f00-1234567890ab", created_time: "2026-11-20T08:00:00.000Z", last_edited_time: $date, in_trash: false, url: "https://www.notion.so/exemple-0190a2b47c1e7d3a9f001234567890ab", parent: { type: "workspace", workspace: true }, properties: { title: { id: "title", type: "title", title: [] } } }, { object: "page", id: "0190a2b4-7c1e-7d3a-9f00-1234567890ac", created_time: "2026-11-20T08:00:00.000Z", last_edited_time: $date, in_trash: false, url: "https://www.notion.so/exemple-0190a2b47c1e7d3a9f001234567890ac", parent: { type: "data_source_id", data_source_id: "0190a2b4-7c1e-7d3a-9f00-0000000000a1" }, properties: { title: { id: "title", type: "title", title: [] } } }], has_more: true, next_cursor: "0190a2b4-7c1e-7d3a-9f00-1234567890ad" } },
+        input: { cursor: "2026-12-01T08:00:00.000Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T09:30:00.000Z")).ok
+        AND ($read("2026-13-01T09:30:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T09:30:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T09:30:00.000Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: data_source_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_notion_v0_data_source_changes_response({
+        response: { status: 200, headers: {}, body: { object: "list", type: "page_or_data_source", page_or_data_source: {}, results: [{ object: "page", id: "0190a2b4-7c1e-7d3a-9f00-1234567890ad", created_time: "2026-11-20T08:00:00.000Z", last_edited_time: $date, in_trash: false, url: "https://www.notion.so/exemple-0190a2b47c1e7d3a9f001234567890ad", parent: { type: "data_source_id", data_source_id: "0190a2b4-7c1e-7d3a-9f00-0000000000a1" }, properties: { title: { id: "title", type: "title", title: [] } } }], has_more: false, next_cursor: NULL } },
+        input: { data_source_id: "0190a2b4-7c1e-7d3a-9f00-0000000000a1", cursor: "2026-12-01T08:00:00.000Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T10:15:00.000Z")).ok
+        AND ($read("2026-13-01T10:15:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T10:15:00.000Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T10:15:00.000Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

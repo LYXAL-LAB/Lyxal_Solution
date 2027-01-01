@@ -68,7 +68,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_vosfactures_v0_invoice_changes_request(
 DEFINE FUNCTION OVERWRITE fn::connect_op_vosfactures_v0_invoice_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_vosfactures_v0_error($p); };
     LET $rows = $p.response.body;
-    IF !type::is_array($rows) OR !array::all($rows, |$d| type::is_int($d.id) AND fn::validation_iso8601($d.updated_at, true).valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$d| type::is_int($d.id) AND fn::validation_iso8601($d.updated_at, true).valid AND string::trim($d.updated_at) = $d.updated_at) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $since = IF $p.input.cursor IS NONE { NONE } ELSE { <datetime> $p.input.cursor };

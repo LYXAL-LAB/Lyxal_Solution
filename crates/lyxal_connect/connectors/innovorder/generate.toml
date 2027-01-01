@@ -3,7 +3,7 @@
 #
 # Référence publique en Markdown, sans licence et non recopiée dans le dépôt : elle est ramenée à une
 # description OpenAPI par un script. Les corps et les réponses y sont décrits par un exemple et une
-# table de propriétés : une entrée absente de l'exemple n'est pas offerte (préparation : plan §17.60).
+# table de propriétés : une entrée absente de l'exemple n'est pas offerte (préparation : plan §17.60 et §17.61).
 #   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/innovorder --spec <fichier>
 
 [connector]
@@ -70,6 +70,10 @@ loyalty_card_list = { style = "offset_limit", param = "offset", size = "input.li
 changed_customer_list = { style = "cursor_param", param = "startingAfter", next = "/metadata/pagination/nextStartingAfter", has_more = "/metadata/pagination/hasMore" }
 stock_list = { style = "cursor_param", param = "cursor", next = "/data/nextCursor" }
 stock_movement_list = { style = "cursor_param", param = "cursor", next = "/data/nextCursor" }
+reservation_list = { style = "offset_limit", param = "offset", items = "/data/items", total = "/data/total" }
+dish_rating_list = { style = "offset_limit", param = "offset", items = "/data/ratings", total = "/data/total" }
+communication_list = { style = "cursor_param", param = "cursor", next = "/data/nextCursor" }
+ereporting_closure_order_list = { style = "cursor_param", param = "cursor", next = "/nextCursor" }
 
 [services.map]
 "orders/orders-create" = "orders"
@@ -109,6 +113,9 @@ stock_movement_list = { style = "cursor_param", param = "cursor", next = "/data/
 "promotions-and-pricing/pricing-rules" = "pricing"
 "promotions-and-pricing/grants" = "pricing"
 "promotions-and-pricing/entrance-fees" = "pricing"
+"guide/reservations" = "reservations"
+"guide/communications" = "guests"
+"guide/reports" = "reports"
 
 [services.labels.orders]
 fr = "Commandes"
@@ -134,9 +141,21 @@ en = "Customers and balances"
 fr = "Remises et tarifs"
 en = "Discounts and pricing"
 
+[services.labels.reservations]
+fr = "Réservations"
+en = "Reservations"
+
+[services.labels.guests]
+fr = "Messages et notes des convives"
+en = "Diner messages and ratings"
+
+[services.labels.reports]
+fr = "Rapports comptables"
+en = "Accounting reports"
+
 # Encaissement, prix, carte en service, soldes et accès des clients
 [writes]
-sensitive = ["order_create", "order_cancel", "balance_transaction_create", "menu_create", "menu_update", "menu_publish", "product_create", "product_update", "coupon_create", "coupon_update", "customer_update", "badge_create", "badge_update", "customer_restore"]
+sensitive = ["order_create", "order_cancel", "balance_transaction_create", "menu_create", "menu_update", "menu_publish", "product_create", "product_update", "coupon_create", "coupon_update", "customer_update", "badge_create", "badge_update", "customer_restore", "reservation_status_update", "reservation_slot_delete", "communication_publish"]
 
 [output]
 envelope = ["status", "code", "message"]
@@ -410,6 +429,45 @@ envelope = ["status", "code", "message"]
 "POST /areas/{areaId}/consumption_modes/{consumptionModeId}" = "plan de salle, zones et horaires : à modifier dans Innovorder"
 "DELETE /areas/{areaId}/consumption_modes/{consumptionModeId}" = "plan de salle, zones et horaires : à modifier dans Innovorder"
 
+# Guides : application des convives, e-reporting (lot F7)
+"GET /guest-app/reservations/deployments/{deploymentId}/restaurants/{restaurantId}/slots" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"POST /guest-app/reservations" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/reservations/deployments/{deploymentId}" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/reservations/deployments/{deploymentId}/attempts/{attemptId}" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/reservations/deployments/{deploymentId}/{reservationId}" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"POST /guest-app/reservations/deployments/{deploymentId}/{reservationId}/cancel" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/deployments/{deploymentId}/restaurants" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/restaurants/{restaurantId}/menus" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/restaurants/{restaurantId}/ratings" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"PUT /guest-app/occurrences/{occurrenceId}/rating" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/deployments/{deploymentId}/communications" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/deployments/{deploymentId}/history" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/deployments/{deploymentId}/history/{entryId}" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/deployments/{deploymentId}/history/{entryId}/receipts/{receiptId}" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"GET /guest-app/wallet/{deploymentId}/{provider}" = "écran du convive : jeton du convive exigé, que le compte d'intégration n'a pas"
+"POST /guest-app/cards" = "écran du convive : paiement par carte ou recharge, avec son jeton"
+"POST /guest-app/topups" = "écran du convive : paiement par carte ou recharge, avec son jeton"
+"GET /guest-app/topups/{operationId}" = "écran du convive : paiement par carte ou recharge, avec son jeton"
+"POST /guest-app/topups/{operationId}/resume" = "écran du convive : paiement par carte ou recharge, avec son jeton"
+"POST /guest-app/reservations/public/{deploymentId}/{reservationId}/view" = "reçoit ou rend un jeton de session à usage unique"
+"POST /guest-app/reservations/public/{deploymentId}/{reservationId}/cancel" = "reçoit ou rend un jeton de session à usage unique"
+"POST /guest-app/custom-module-session" = "reçoit ou rend un jeton de session à usage unique"
+"POST /guest-app/sso" = "reçoit ou rend un jeton de session à usage unique"
+"POST /guest-app/ordering-handoff" = "reçoit ou rend un jeton de session à usage unique"
+"GET /guest-app/ordering-handoff/{code}" = "reçoit ou rend un jeton de session à usage unique"
+"POST /guest-app/atlas-session" = "reçoit ou rend un jeton de session à usage unique"
+"GET /guest-app/configuration" = "mise en service de l'application des convives : à faire dans Innovorder"
+"GET /guest-app/admin/deployments/{deploymentId}/setup" = "mise en service de l'application des convives : à faire dans Innovorder"
+"GET /guest-app/admin/deployments/{deploymentId}/domain" = "mise en service de l'application des convives : à faire dans Innovorder"
+"PUT /guest-app/admin/deployments/{deploymentId}/domain" = "mise en service de l'application des convives : à faire dans Innovorder"
+"DELETE /guest-app/admin/deployments/{deploymentId}/domain" = "mise en service de l'application des convives : à faire dans Innovorder"
+"POST /guest-app/admin/deployments/{deploymentId}/domain/check" = "mise en service de l'application des convives : à faire dans Innovorder"
+"POST /guest-app/admin/deployments/{deploymentId}/atlas-sync" = "mise en service de l'application des convives : à faire dans Innovorder"
+"GET /guest-app/brands/{brandId}/status" = "mise en service de l'application des convives : à faire dans Innovorder"
+"POST /customers/transactions" = "crédit d'un solde repris par balance_transaction_create (POST /transactions/ewallet)"
+"GET /reports/treasury" = "servi par un hôte de production à part, sans adresse de préproduction documentée : le jeton d'une préproduction partirait en production"
+"GET /v1/ereporting/export" = "mêmes chiffres que ereporting_report_get, en un fichier qui peut demander 150 secondes : au-delà du délai d'un appel (30 secondes)"
+
 [labels_fr]
 address_create = "Créer une adresse de client"
 address_list = "Lister les adresses d'un client"
@@ -529,6 +587,24 @@ tag_list = "Lister les étiquettes"
 tag_update = "Modifier une étiquette"
 till_day_status_get = "Lire l'état de clôture des caisses d'un jour"
 transaction_reason_list = "Lister les motifs de mouvement de solde"
+reservation_list = "Lister les réservations d'un restaurant"
+reservation_status_update = "Confirmer, annuler ou pointer une réservation"
+reservation_rule_get = "Lire les règles de réservation"
+reservation_rule_update = "Modifier les règles de réservation"
+reservation_slot_list = "Lister les créneaux de réservation"
+reservation_slot_create = "Créer un créneau de réservation"
+reservation_slot_update = "Modifier un créneau de réservation"
+reservation_slot_delete = "Supprimer un créneau de réservation"
+communication_list = "Lister les messages aux convives"
+communication_get = "Lire un message aux convives"
+communication_create = "Créer un brouillon de message aux convives"
+communication_update = "Modifier un brouillon de message aux convives"
+communication_publish = "Publier ou retirer un message aux convives"
+dish_rating_list = "Lister les notes des plats"
+dish_rating_summary_list = "Lister les notes moyennes des plats"
+ereporting_report_get = "Lire le rapport e-reporting d'une journée"
+ereporting_closure_list = "Lister les clôtures de caisse d'une journée"
+ereporting_closure_order_list = "Lister les commandes d'une clôture de caisse"
 
 [labels_en]
 address_create = "Create a customer address"
@@ -649,10 +725,29 @@ tag_list = "List tags"
 tag_update = "Update a tag"
 till_day_status_get = "Get the POS workslot status of a day"
 transaction_reason_list = "List transaction reasons"
+reservation_list = "List restaurant reservations"
+reservation_status_update = "Confirm, cancel or record attendance of a reservation"
+reservation_rule_get = "Get reservation rules"
+reservation_rule_update = "Update reservation rules"
+reservation_slot_list = "List reservation slots"
+reservation_slot_create = "Create a reservation slot"
+reservation_slot_update = "Update a reservation slot"
+reservation_slot_delete = "Delete a reservation slot"
+communication_list = "List diner communications"
+communication_get = "Get a diner communication"
+communication_create = "Create a diner communication draft"
+communication_update = "Update a diner communication draft"
+communication_publish = "Publish or withdraw a diner communication"
+dish_rating_list = "List dish ratings"
+dish_rating_summary_list = "List average dish ratings"
+ereporting_report_get = "Get the e-reporting report of a day"
+ereporting_closure_list = "List the cash register closures of a day"
+ereporting_closure_order_list = "List the orders of a cash register closure"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "DELETE /customers/{customerId}/badges/{badgeId}" = "badge_delete"
+"DELETE /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/slots/{slotId}" = "reservation_slot_delete"
 "DELETE /loyalty_cards/{loyaltyCardId}" = "loyalty_card_delete"
 "DELETE /menus/{menuId}" = "menu_delete"
 "DELETE /menus/{menuId}/categories/{categoryId}" = "category_delete"
@@ -689,6 +784,13 @@ transaction_reason_list = "List transaction reasons"
 "GET /entrance_fees/{entranceFeeId}" = "entrance_fee_get"
 "GET /external_ids_mappings" = "external_id_list"
 "GET /grants/{grantId}" = "grant_get"
+"GET /guest-app/admin/deployments/{deploymentId}/communications" = "communication_list"
+"GET /guest-app/admin/deployments/{deploymentId}/communications/{communicationId}" = "communication_get"
+"GET /guest-app/admin/restaurants/{restaurantId}/rating-aggregates" = "dish_rating_summary_list"
+"GET /guest-app/admin/restaurants/{restaurantId}/rating-details" = "dish_rating_list"
+"GET /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}" = "reservation_list"
+"GET /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/settings" = "reservation_rule_get"
+"GET /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/slots" = "reservation_slot_list"
 "GET /guest_groups" = "guest_group_list"
 "GET /guest_groups/{groupId}" = "guest_group_get"
 "GET /loyalty_cards" = "loyalty_card_list"
@@ -723,6 +825,9 @@ transaction_reason_list = "List transaction reasons"
 "GET /table_sessions" = "table_session_list"
 "GET /transaction_reasons" = "transaction_reason_list"
 "GET /transactions" = "balance_transaction_list"
+"GET /v1/ereporting/closures" = "ereporting_closure_list"
+"GET /v1/ereporting/closures/{closureId}/orders" = "ereporting_closure_order_list"
+"GET /v1/ereporting/reports" = "ereporting_report_get"
 "GET /v1/orders" = "order_list"
 "GET /v1/orders/{orderId}" = "order_get"
 "GET /v1/restaurants/{restaurantId}/pos_shifts/{date}" = "till_day_status_get"
@@ -740,6 +845,10 @@ transaction_reason_list = "List transaction reasons"
 "POST /customers/{customerId}/address" = "address_create"
 "POST /customers/{customerId}/badges" = "badge_create"
 "POST /customers/{customerId}/unarchive" = "customer_restore"
+"POST /guest-app/admin/deployments/{deploymentId}/communications" = "communication_create"
+"POST /guest-app/admin/deployments/{deploymentId}/communications/{communicationId}/publication" = "communication_publish"
+"POST /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/slots" = "reservation_slot_create"
+"POST /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/{reservationId}/actions" = "reservation_status_update"
 "POST /menus/{menuId}/categories" = "category_create"
 "POST /menus/{menuId}/categories/{categoryId}/products" = "category_product_add"
 "POST /menus/{menuId}/products" = "product_create"
@@ -760,6 +869,9 @@ transaction_reason_list = "List transaction reasons"
 "PUT /customers/{customerId}/address/{addressId}" = "address_update"
 "PUT /customers/{customerId}/badges/{badgeId}" = "badge_update"
 "PUT /external_ids_mappings" = "external_id_set"
+"PUT /guest-app/admin/deployments/{deploymentId}/communications/{communicationId}" = "communication_update"
+"PUT /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/settings" = "reservation_rule_update"
+"PUT /guest-app/reservations/admin/deployments/{deploymentId}/restaurants/{restaurantId}/slots/{slotId}" = "reservation_slot_update"
 "PUT /menus/{menuId}/categories/layout" = "category_order_set"
 "PUT /menus/{menuId}/categories/{categoryId}" = "category_update"
 "PUT /menus/{menuId}/products/{signature}" = "product_update"

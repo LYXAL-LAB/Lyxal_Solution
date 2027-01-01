@@ -78,3 +78,16 @@
     RETURN ($of(429, { "retry-after": "30" })).error.details == { status: 429, retry_after: "30" }
         AND ($of(502, {})).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($of(422, {})).error.code = "CONNECT_REMOTE_REJECTED";
 };
+
+-- test: invoice_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_vosfactures_v0_invoice_changes_response({
+        response: { status: 200, headers: {}, body: [{ id: 100, number: "F-2026-12", kind: "vat", status: "issued", issue_date: "2026-12-01", updated_at: $date, buyer_name: "Atelier Exemple" }] },
+        input: { cursor: "2026-12-01T08:00:00Z", income: "1" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T11:15:30.000+01:00")).ok
+        AND ($read("2026-13-01T11:15:30.000+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T11:15:30.000+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T11:15:30.000+01:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

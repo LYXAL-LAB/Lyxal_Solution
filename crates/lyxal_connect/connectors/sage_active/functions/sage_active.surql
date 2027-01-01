@@ -91,14 +91,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_sage_active_v0_record_changes_response(
     LET $resource = $p.input.resource;
     LET $found = $p.response.body.data[$resource];
     LET $rows = $found.edges;
-    IF !type::is_array($rows) OR !array::all($rows, |$e| fn::validation_required_string($e.node.id, 1, 128).valid AND fn::validation_iso8601($e.node.modificationDate, true).valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$e| fn::validation_required_string($e.node.id, 1, 128).valid AND fn::validation_iso8601($e.node.modificationDate, true).valid AND string::trim($e.node.modificationDate) = $e.node.modificationDate) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $items = array::map($rows, |$e| {
         key: $e.node.id + "|" + $e.node.modificationDate,
         at: $e.node.modificationDate,
         type: $resource,
-        data: IF fn::validation_iso8601($e.node.creationDate, true).valid {
+        data: IF fn::validation_iso8601($e.node.creationDate, true).valid AND string::trim($e.node.creationDate) = $e.node.creationDate {
             { id: $e.node.id, resource: $resource, created_at: $e.node.creationDate, updated_at: $e.node.modificationDate }
         } ELSE {
             { id: $e.node.id, resource: $resource, updated_at: $e.node.modificationDate }

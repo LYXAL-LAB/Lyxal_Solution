@@ -55,7 +55,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `products` | `category_update` | `PUT /categories/{id}.json` | write | — | http_status |
 | `products` | `price_list_create` | `POST /price_lists.json` | write | — | http_status |
 | `products` | `price_list_delete` | `DELETE /price_lists/{id}.json` | write | — | http_status |
-| `products` | `price_list_list` | `GET /price_lists.json` | read | — | http_status |
+| `products` | `price_list_list` | `GET /price_lists.json` | read | page_number | http_status |
 | `products` | `price_list_price_list` | `GET /price_lists/{id}/prices_for_products.json` | read | — | http_status |
 | `products` | `price_list_update` | `PUT /price_lists/{id}.json` | write | — | http_status |
 | `products` | `product_create` | `POST /products.json` | write | — | http_status |

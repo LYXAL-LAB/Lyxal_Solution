@@ -73,3 +73,16 @@
     -- 1 et 3 : créées avant le curseur ou à sa date ; 2 : créée après, modifiée depuis ; 4 : jamais modifiée
     RETURN $types == { "1": "updated", "2": "created", "3": "updated", "4": "created" };
 };
+
+-- test: job_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_synchroteam_v0_job_changes_response({
+        response: { status: 200, headers: {}, body: { page: 1, pageSize: 100, records: 1, recordsTotal: 1, data: [{ id: "265_501", num: 501, status: "scheduled", dateModified: $date }] } },
+        input: {}, page: {}, language: "fr"
+    });
+    RETURN ($read("02/12/2026 09:30:00")).ok
+        AND ($read("02/13/2026 09:30:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 02/12/2026 09:30:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("02/12/2026 09:30:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

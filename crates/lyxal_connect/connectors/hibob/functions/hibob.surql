@@ -45,7 +45,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_hibob_v0_time_off_request_changes_reque
 DEFINE FUNCTION OVERWRITE fn::connect_op_hibob_v0_time_off_request_changes_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_hibob_v0_error($p); };
     LET $rows = $p.response.body.changes;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_int($r.requestId) AND type::is_string($r.changeType) AND fn::validation_regex($r.createdOn, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?$").valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_int($r.requestId) AND type::is_string($r.changeType) AND type::is_string($r.createdOn) AND string::trim($r.createdOn) = $r.createdOn AND fn::validation_iso8601($r.createdOn + "Z", true).valid) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $first = $p.input.cursor IS NONE;

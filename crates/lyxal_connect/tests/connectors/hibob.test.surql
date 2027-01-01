@@ -64,3 +64,16 @@
         AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE"
         AND ($err(403)).code = "CONNECT_REMOTE_REJECTED" AND ($err(403)).details == { status: 403, provider_code: "validations.forbidden" };
 };
+
+-- test: time_off_request_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_hibob_v0_time_off_request_changes_response({
+        response: { status: 200, headers: {}, body: { changes: [{ changeType: "Created", employeeId: "2834366722494955760", employeeDisplayName: "Personne Exemple", employeeEmail: "personne@exemple.test", requestId: 42, originalRequestId: NULL, previousRequestId: NULL, policyTypeDisplayName: "Congés", type: "days", createdOn: $date, durationUnit: "days", totalDuration: 2, totalCost: 2, startDate: "2036-12-21", endDate: "2036-12-22", startPortion: "all_day", endPortion: "all_day" }] } },
+        input: { cursor: "2036-12-01T09:30:00.5" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2036-12-01T10:00:00.25")).ok
+        AND ($read("2036-13-01T10:00:00.25")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2036-12-01T10:00:00.25")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2036-12-01T10:00:00.25 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

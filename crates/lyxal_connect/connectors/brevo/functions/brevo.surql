@@ -91,7 +91,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_brevo_v0_email_event_changes_response($
     IF $p.response.status != 200 { RETURN fn::connect_op_brevo_v0_error($p); };
     -- Aucun événement : Brevo rend un objet vide (ou sans events)
     LET $events = $p.response.body.events ?? [];
-    IF !type::is_array($events) OR !array::all($events, |$e| type::is_string($e.date) AND type::is_string($e.event) AND type::is_string($e.messageId) AND fn::validation_iso8601($e.date, true).valid) {
+    IF !type::is_array($events) OR !array::all($events, |$e| type::is_string($e.date) AND type::is_string($e.event) AND type::is_string($e.messageId) AND fn::validation_iso8601($e.date, true).valid AND string::trim($e.date) = $e.date) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $items = array::map($events, |$e| {

@@ -116,3 +116,16 @@
     RETURN $sent.method = "POST" AND $sent.headers["x-organizationid"] = "o1" AND string::starts_with($sent.body.json.query, "query LyxalSalesDocumentEmail")
         AND $sent.body.json.variables.input == { type: "SALES_INVOICE", id: "i1", emailFrom: "client@exemple.test", emailTo: "client@exemple.test", sendEmailCopy: false };
 };
+
+-- test: record_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_sage_active_v0_record_changes_response({
+        response: { status: 200, headers: {}, body: { data: { salesInvoices: { edges: [{ node: { id: "99999999-8888-4777-8666-555555555555", creationDate: "2026-12-01T09:00:00.000Z", modificationDate: $date } }], pageInfo: { hasNextPage: false, endCursor: "MA==" } } } } },
+        input: { organization_id: "11111111-2222-4333-8444-555555555555", resource: "salesInvoices", cursor: "2026-12-01T08:00:00Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-12-01T10:15:30.123Z")).ok
+        AND ($read("2026-13-01T10:15:30.123Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-12-01T10:15:30.123Z")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-12-01T10:15:30.123Z ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

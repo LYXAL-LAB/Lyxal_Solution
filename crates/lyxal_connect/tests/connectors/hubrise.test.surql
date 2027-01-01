@@ -78,3 +78,16 @@
         AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(404)).error.code = "CONNECT_REMOTE_REJECTED"
         AND !string::contains(<string> $refused(404), "phrase");
 };
+
+-- test: order_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_hubrise_v0_order_changes_response({
+        response: { status: 200, headers: {}, body: [{ id: "5dpm9", location_id: "3r4s3-1", ref: "17654321", private_ref: NULL, status: "new", service_type: "delivery", channel: "Site web", created_at: $date, created_by: "Site Exemple", expected_time: "2026-01-02T19:07:52+02:00", total: "17.10 EUR", customer: { first_name: "Camille", last_name: "Exemple" } }] },
+        input: { cursor: "2026-01-02T00:00:00Z" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2026-01-02T17:07:53+02:00")).ok
+        AND ($read("2026-13-02T17:07:53+02:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2026-01-02T17:07:53+02:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2026-01-02T17:07:53+02:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

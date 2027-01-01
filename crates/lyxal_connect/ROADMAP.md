@@ -256,8 +256,8 @@ Compléments du lot P7 :
 * **Wedof** : webhooks, même condition.
 * **360Learning** : envoi d'un cours SCORM (au-delà des 4 Mio d'une requête).
 
-**Lot F7** (avant P13) : relire les 101 listes marquées « à examiner au lot F7 » dans `[pagination.exceptions]`, déclarer leur suite
-ou écrire leur raison, puis retirer cette mention de `scripts/ci/check_connectors.py`.
+**Suite d'une liste** (relevé au lot F7, ajout de format à décider par le CTO) : numéro ou rang de page écrit dans un corps JSON ou
+dans les variables GraphQL (`legifrance` 8 listes, `monday` 8, `posthog` 1), et suite à deux paramètres (`clickup`, 3 listes).
 
 Compléments du lot P12 :
 

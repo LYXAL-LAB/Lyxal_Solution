@@ -6302,12 +6302,91 @@ première page comme si c'était tout.
   des éléments. Pour les moyens de paiement de Lightspeed Retail, dont un filtre peut vider une page avant la fin. Contrôle du
   paquet et fonctions SurrealQL ; l'exécution en Rust ne change pas.
 * **Contrôle durable** : `check_connectors.py` refuse une opération `*_list` qui a une entrée de page sans suite ni raison écrite.
-  Les raisons connues sont écrites ; 101 listes portent « à examiner au lot F7 », et le contrôle affiche ce nombre.
-
-**Lot F7** (après P12, avant P13) : relire la documentation de ces 101 listes, déclarer leur suite ou écrire leur vraie raison,
-puis retirer la mention provisoire du contrôle.
+  Les 101 listes sans raison connue à ce moment ont été relues au lot F7 (§17.61).
 
 Points non confirmés et décisions : `README.md`, « Connecteurs du lot P12 ».
+
+### 17.61. Lot F7 — suites des listes, déclencheurs lus par date, Innovorder
+
+Plan validé par le CTO le 2026-12-31 (délégation). Aucun ajout de format, de dépendance, de Core ni de cryptographie ; le code Rust
+d'exécution ne change pas.
+
+**1. Les 101 listes sans suite.** Documentation de chaque service relue. 57 suites déclarées, chacune avec un cas enregistré qui
+porte la page suivante ; 44 raisons écrites dans `[pagination.exceptions]`. La mention provisoire et son compteur sont retirés de
+`check_connectors.py`.
+
+| Connecteur | Suites déclarées | Style | Génération |
+| :--- | :-: | :--- | :--- |
+| `github` | 19 | `link_header` | rejouée, description du dépôt |
+| `brevo`, `intercom`, `pandadoc`, `surveymonkey`, `vosfactures`, `xero` | 1 chacun | `offset_limit`, `next_url`, `page_number`, `cursor_param` | rejouée, description du dépôt |
+| `discord` | 7 | `cursor_param` sur le dernier élément | rejouée, description du dépôt |
+| `samsara` ; `clickup`, `miro`, `trello` | 3 ; 1 chacun | `cursor_param` ; `page_number`, `cursor_param` | rejouée, description retéléchargée, empreinte identique |
+| `google` | 8 | `page_token`, `offset_limit` | non rejouée : la description a changé chez l'éditeur |
+| `guesty` | 5 | `offset_limit`, `cursor_param` | non rejouée : description hors du dépôt |
+| `cloudbeds`, `hubspot`, `posthog`, `welcome_to_the_jungle`, `workable`, `zoho_crm` | 1 chacun | `page_number`, `cursor_param`, `next_url`, `offset_limit` | non rejouée : description hors du dépôt ou changée |
+
+Quand la génération n'est pas rejouée, le réglage, le fichier du service, le cas enregistré et `coverage.md` sont modifiés
+ensemble à la main : une régénération future redonne la même suite.
+
+| Raison des 44 autres | Listes |
+| :--- | :--- |
+| Numéro ou rang de page dans le corps ou les variables GraphQL : pas exprimable | `legifrance` 8, `monday` 8, `posthog` 1 |
+| Suite à deux paramètres : pas exprimable | `clickup` 3 |
+| Suite en chaîne de requête entière, valable une minute | `judilibre` 1 |
+| Seul l'appelant fait avancer la liste (`before`, `after`), ou liste entière sans page | `discord` 3, `algolia` 1, `ebay` 1 |
+| Suite non documentée ou contradictoire, à confirmer aux essais réels | `trello` 3, `guesty` 3, `hubspot` 3, `discord` 2, `jira` 2, `monday` 1, `cloudbeds` 1, `google` 1, `infomaniak` 1, `zendesk` 1 |
+
+**Besoin de format signalé, non écrit** : un entier de page ou de rang posé dans un corps JSON ou une variable GraphQL, et une suite à
+deux paramètres. Il couvrirait 20 de ces listes.
+
+Ajout validé par le CTO le 2027-01-01 (délégation), réalisé au lot F8 (§17.62).
+
+**2. Déclencheurs lus par numéro de page.** `gitlab` (`issue_changes`, `merge_request_changes`) et `sage_accounting`
+(`document_changes`) lisent une liste triée par date de modification croissante. Un élément modifié pendant la lecture passe en fin de
+liste et décale les pages : un autre pouvait être sauté. Les deux services filtrent par date, borne comprise (`updated_after`,
+`updated_or_created_since`). La page suivante repart donc de la dernière date rendue ; la clé écarte les doublons. Le numéro de page
+n'avance que si la page entière porte la même date. `sage_accounting` garde aussi le numéro quand la page n'est pas dans l'ordre
+demandé, que la documentation ne garantit pas. Le parcours par clé de GitLab n'est pas pris : le filtre par date suffit et vaut
+pour les sites plus anciens.
+
+**3. Innovorder.** Les 53 points d'accès des guides, ni couverts ni exclus au lot P10, sont triés : 16 couverts, 37 exclus avec leur
+raison. Deux lectures des notes des plats, décrites en tableau seulement, sont ajoutées : 18 opérations nouvelles, trois services.
+
+| Service | Opérations |
+| :--- | :--- |
+| `reservations` | réservations d'un restaurant (liste ; confirmer, annuler, pointer), règles, créneaux |
+| `guests` | messages aux convives (liste, lecture, brouillon, modification, publication), notes des plats |
+| `reports` | e-reporting d'une journée, clôtures de caisse et leurs commandes |
+
+Exclus : écrans et paiements du convive (son propre jeton), jetons de session à usage unique, mise en service de l'application, crédit
+de solde déjà offert par `balance_transaction_create`, export e-reporting (jusqu'à 150 secondes, un appel en a 30). La bibliothèque
+de plats et l'édition des menus de la semaine, décrites par une ligne de tableau sans corps ni réponse, ne sont pas reprises. Le rapport
+de trésorerie est exclu : un hôte de production à part le sert, sans adresse de préproduction documentée, et le contrôle du paquet
+refuse à raison qu'une connexion de préproduction y envoie son jeton.
+
+Préparation de la description (dossier hors du dépôt) : celle du §17.60, puis les titres des guides sous `/guest-app/`,
+`/v1/ereporting/`, `/reports/treasury` et `/customers/transactions` ; les paramètres et réponses donnés en prose (listes des
+réservations, des messages et des notes, valeurs admises, longueurs, langues) y sont recopiés sans rien ajouter.
+
+**4. Dates reçues** (relecture de la PR 395, validé par délégation). Treize connecteurs contrôlaient la date d'un élément par sa
+seule forme : `beds24`, `cloudbeds`, `dendreo`, `guesty`, `hibob`, `hostaway`, `innovorder`, `kizeo_forms`, `lightspeed_restaurant`, `mews`,
+`teamtailor`, `welcome_to_the_jungle`, `workable`. Un mois 13 arrêtait la passe sans `CONNECT_RESPONSE_INVALID`, ou restait dans le
+curseur. Ils appellent maintenant `fn::validation_iso8601` ; `notion`, qui ne contrôlait que la longueur, aussi. Dix-sept connecteurs qui
+l'appelaient déjà acceptaient une date entourée d'espaces, que `<datetime>` refuse : `brevo`, `confluence`, `gitlab`, `hubrise`, `hubspot`,
+`jira`, `miro`, `paypal`, `pennylane`, `qonto`, `sage_accounting`, `sage_active`, `samsara`, `smartsheet`, `vosfactures`, `wedof`, `yuman`.
+Un essai par interrogation : date juste lue, mois 13 et espaces refusés (aussi pour `smsmode` et `synchroteam`, déjà justes).
+Contrôle nouveau de `check_connectors.py` : `unchecked_dates`. `back_market`, `ebay`, `lengow` et `shippo` sont corrigés par la PR 395.
+
+**Fonctions du Core réutilisées** : celles des connecteurs repris (`fn::validation_iso8601`, `fn::validation_required_string`).
+Aucune fonction nouvelle, aucune manquante.
+
+**Possibilités SurrealDB évaluées** : sans objet nouveau. Aucune table, requête ni événement n'est ajouté ; les suites et les deux
+déclencheurs restent des fonctions pures, et la déduplication reste celle de `connect_poll_seen` (lecture par identifiant).
+
+**Décisions, validées par le CTO le 2027-01-01 (délégation)** : reprise des déclencheurs `gitlab` et `sage_accounting` par la dernière
+date rendue ; rapport de trésorerie d'Innovorder exclu ; export e-reporting d'Innovorder exclu.
+
+Points non confirmés : `README.md`, « Lot F7 ».
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

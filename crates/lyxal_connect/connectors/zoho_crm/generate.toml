@@ -594,6 +594,7 @@ sensitive = ["record_delete", "record_owner_change", "note_delete", "related_rec
 # Pagination : jeton de page (info.next_page_token) là où Zoho en rend un, sinon numéro de page
 # (info.more_records) ; une page vide est un 204 sans corps, fin de la liste
 [pagination.operations]
+holiday_list = { style = "page_number", param = "page", items = "/holidays", has_more = "/info/more_records" }
 record_list = { style = "page_token", param = "page_token", next = "/info/next_page_token", has_more = "/info/more_records" }
 record_deleted_list = { style = "page_number", param = "page", size = "input.per_page", has_more = "/info/more_records", items = "/data" }
 record_get = { style = "none" }
@@ -633,7 +634,6 @@ user_group_get = { style = "none" }
 currency_list = { style = "none" }
 currency_get = { style = "none" }
 business_hours_get = { style = "none" }
-holiday_list = { style = "none" }
 module_list = { style = "none" }
 module_get = { style = "none" }
 field_list = { style = "none" }
@@ -969,9 +969,6 @@ user_group_list = "Lister les groupes d'utilisateurs"
 user_list = "Lister les utilisateurs"
 
 # Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
-[pagination.exceptions]
-holiday_list = "à examiner au lot F7"
-
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "DELETE /Contacts/roles/{role}" = "contact_role_delete"

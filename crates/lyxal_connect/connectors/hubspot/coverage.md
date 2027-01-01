@@ -891,7 +891,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `objects` | `object_delete` | `DELETE /crm/objects/2026-09/{objectType}/{objectId}` | write | — | hubspot |
 | `objects` | `object_gdpr_delete` | `POST /crm/objects/2026-09/{objectType}/gdpr-delete` | write | — | hubspot |
 | `objects` | `object_get` | `GET /crm/objects/2026-09/{objectType}/{objectId}` | read | — | hubspot |
-| `objects` | `object_list` | `GET /crm/objects/2026-09/{objectType}` | read | — | hubspot |
+| `objects` | `object_list` | `GET /crm/objects/2026-09/{objectType}` | read | cursor_param | hubspot |
 | `objects` | `object_merge` | `POST /crm/objects/2026-09/{objectType}/merge` | write | — | hubspot |
 | `objects` | `object_search` | `POST /crm/objects/2026-09/{objectType}/search` | read | — | hubspot |
 | `objects` | `object_update` | `PATCH /crm/objects/2026-09/{objectType}/{objectId}` | write | — | hubspot |

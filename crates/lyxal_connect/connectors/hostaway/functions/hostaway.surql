@@ -57,7 +57,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_hostaway_v0_reservation_changes_respons
     LET $body = $p.response.body;
     IF $p.response.status != 200 OR $body.status = "fail" { RETURN fn::connect_op_hostaway_v0_error($p); };
     LET $rows = $body.result;
-    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_int($r.id) AND fn::validation_regex($r.updatedOn, "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$").valid) {
+    IF !type::is_array($rows) OR !array::all($rows, |$r| type::is_int($r.id) AND fn::validation_regex($r.updatedOn, "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$").valid AND string::trim($r.updatedOn) = $r.updatedOn AND fn::validation_iso8601(string::replace($r.updatedOn, " ", "T") + "Z", false).valid) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 });
     };
     LET $first = $p.input.cursor IS NONE;

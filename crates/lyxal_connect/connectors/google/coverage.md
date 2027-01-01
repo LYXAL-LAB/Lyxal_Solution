@@ -417,7 +417,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `bigquery` | `bigquery_tabledata_list` | `GET bigquery.googleapis.com/bigquery/v2/projects/{projectsId}/datasets/{datasetsId}/tables/{tablesId}/data` | read | page_token | google |
 | `books` | `books_bookshelf_get` | `GET books.googleapis.com/books/v1/users/{userId}/bookshelves/{shelf}` | read | — | google |
 | `books` | `books_bookshelf_list` | `GET books.googleapis.com/books/v1/users/{userId}/bookshelves` | read | — | google |
-| `books` | `books_bookshelf_volume_list` | `GET books.googleapis.com/books/v1/users/{userId}/bookshelves/{shelf}/volumes` | read | — | google |
+| `books` | `books_bookshelf_volume_list` | `GET books.googleapis.com/books/v1/users/{userId}/bookshelves/{shelf}/volumes` | read | offset_limit | google |
 | `books` | `books_cloudloading_add_book` | `POST books.googleapis.com/books/v1/cloudloading/addBook` | write | — | google |
 | `books` | `books_cloudloading_delete_book` | `POST books.googleapis.com/books/v1/cloudloading/deleteBook` | write | — | google |
 | `books` | `books_cloudloading_update_book` | `POST books.googleapis.com/books/v1/cloudloading/updateBook` | write | — | google |
@@ -447,7 +447,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `books` | `books_mylibrary_bookshelf_list` | `GET books.googleapis.com/books/v1/mylibrary/bookshelves` | read | — | google |
 | `books` | `books_mylibrary_bookshelf_move_volume` | `POST books.googleapis.com/books/v1/mylibrary/bookshelves/{shelf}/moveVolume` | write | — | google |
 | `books` | `books_mylibrary_bookshelf_remove_volume` | `POST books.googleapis.com/books/v1/mylibrary/bookshelves/{shelf}/removeVolume` | write | — | google |
-| `books` | `books_mylibrary_bookshelf_volume_list` | `GET books.googleapis.com/books/v1/mylibrary/bookshelves/{shelf}/volumes` | read | — | google |
+| `books` | `books_mylibrary_bookshelf_volume_list` | `GET books.googleapis.com/books/v1/mylibrary/bookshelves/{shelf}/volumes` | read | offset_limit | google |
 | `books` | `books_mylibrary_readingposition_get` | `GET books.googleapis.com/books/v1/mylibrary/readingpositions/{volumeId}` | read | — | google |
 | `books` | `books_mylibrary_readingposition_set_position` | `POST books.googleapis.com/books/v1/mylibrary/readingpositions/{volumeId}/setPosition` | write | — | google |
 | `books` | `books_notification_get` | `GET books.googleapis.com/books/v1/notification/get` | read | — | google |
@@ -461,11 +461,11 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `books` | `books_series_membership_get` | `GET books.googleapis.com/books/v1/series/membership/get` | read | page_token | google |
 | `books` | `books_volume_associated_list` | `GET books.googleapis.com/books/v1/volumes/{volumeId}/associated` | read | — | google |
 | `books` | `books_volume_get` | `GET books.googleapis.com/books/v1/volumes/{volumeId}` | read | — | google |
-| `books` | `books_volume_list` | `GET books.googleapis.com/books/v1/volumes` | read | — | google |
-| `books` | `books_volume_mybook_list` | `GET books.googleapis.com/books/v1/volumes/mybooks` | read | — | google |
+| `books` | `books_volume_list` | `GET books.googleapis.com/books/v1/volumes` | read | offset_limit | google |
+| `books` | `books_volume_mybook_list` | `GET books.googleapis.com/books/v1/volumes/mybooks` | read | offset_limit | google |
 | `books` | `books_volume_recommended_list` | `GET books.googleapis.com/books/v1/volumes/recommended` | read | — | google |
 | `books` | `books_volume_recommended_rate` | `POST books.googleapis.com/books/v1/volumes/recommended/rate` | write | — | google |
-| `books` | `books_volume_useruploaded_list` | `GET books.googleapis.com/books/v1/volumes/useruploaded` | read | — | google |
+| `books` | `books_volume_useruploaded_list` | `GET books.googleapis.com/books/v1/volumes/useruploaded` | read | offset_limit | google |
 | `business_profile` | `business_account_admin_create` | `POST mybusinessaccountmanagement.googleapis.com/v1/accounts/{accountsId}/admins` | write | — | google |
 | `business_profile` | `business_account_admin_delete` | `DELETE mybusinessaccountmanagement.googleapis.com/v1/accounts/{accountsId}/admins/{adminsId}` | write | — | google |
 | `business_profile` | `business_account_admin_list` | `GET mybusinessaccountmanagement.googleapis.com/v1/accounts/{accountsId}/admins` | read | — | google |
@@ -1261,7 +1261,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `play` | `play_inappproduct_delete` | `DELETE androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/inappproducts/{sku}` | write | — | google |
 | `play` | `play_inappproduct_get` | `GET androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/inappproducts/{sku}` | read | — | google |
 | `play` | `play_inappproduct_insert` | `POST androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/inappproducts` | write | — | google |
-| `play` | `play_inappproduct_list` | `GET androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/inappproducts` | read | — | google |
+| `play` | `play_inappproduct_list` | `GET androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/inappproducts` | read | page_token | google |
 | `play` | `play_inappproduct_patch` | `PATCH androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/inappproducts/{sku}` | write | — | google |
 | `play` | `play_inappproduct_update` | `PUT androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/inappproducts/{sku}` | write | — | google |
 | `play` | `play_internalappsharingartifact_uploadapk` | `POST androidpublisher.googleapis.com/androidpublisher/v3/applications/internalappsharing/{packageName}/artifacts/apk` | write | — | google |
@@ -1325,9 +1325,9 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `play` | `play_purchase_subscriptionsv2_get` | `GET androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/purchases/subscriptionsv2/tokens/{token}` | read | — | google |
 | `play` | `play_purchase_subscriptionsv2_revoke` | `POST androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/purchases/subscriptionsv2/tokens/{token}:revoke` | write | — | google |
 | `play` | `play_purchase_subscriptionsv2_scheduleplantransition` | `POST androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/purchases/subscriptionsv2/tokens/{token}:schedulePlanTransition` | write | — | google |
-| `play` | `play_purchase_voidedpurchase_list` | `GET androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/purchases/voidedpurchases` | read | — | google |
+| `play` | `play_purchase_voidedpurchase_list` | `GET androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/purchases/voidedpurchases` | read | page_token | google |
 | `play` | `play_review_get` | `GET androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/reviews/{reviewId}` | read | — | google |
-| `play` | `play_review_list` | `GET androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/reviews` | read | — | google |
+| `play` | `play_review_list` | `GET androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/reviews` | read | page_token | google |
 | `play` | `play_review_reply` | `POST androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/reviews/{reviewId}:reply` | write | — | google |
 | `play` | `play_subscription_offer_batch_update_states` | `POST androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/subscriptions/{productId}/basePlans/{basePlanId}/offers:batchUpdateStates` | write | — | google |
 | `play` | `play_systemapk_variant_create` | `POST androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/systemApks/{versionCode}/variants` | write | — | google |

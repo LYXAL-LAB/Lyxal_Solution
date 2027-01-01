@@ -93,3 +93,16 @@
     LET $check = |$size: int| fn::connect_input_check({ subject: "Bonjour", html_content: string::repeat("a", $size) }, $op.input).valid;
     RETURN $check(100000) AND !$check(1000001);
 };
+
+-- test: email_event_changes : une date impossible (mois 13) ou entourée d'espaces est une réponse refusée, jamais une erreur de la base
+-- en tant que: runner
+{
+    LET $read = |$date: string| fn::connect_op_brevo_v0_email_event_changes_response({
+        response: { status: 200, headers: {}, body: { events: [{ date: $date, email: "personne@exemple.test", event: "delivered", messageId: "<202001020830.1@exemple.test>", tag: "Commande", templateId: 4 }, { date: $date, email: "autre@exemple.test", event: "delivered", messageId: "<202001020945.2@exemple.test>", ip: "192.0.2.10", link: "https://exemple.test/lien", subject: "Votre commande" }] } },
+        input: { cursor: "2020-01-02T08:30:00Z", event: "delivered" }, page: {}, language: "fr"
+    });
+    RETURN ($read("2020-01-02T09:30:00.250+01:00")).ok
+        AND ($read("2020-13-02T09:30:00.250+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read(" 2020-01-02T09:30:00.250+01:00")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read("2020-01-02T09:30:00.250+01:00 ")).error.code = "CONNECT_RESPONSE_INVALID";
+};

@@ -110,7 +110,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `templates` | `template_share_update` | `PUT /public/v1/templates/{template_id}/shares` | write | — | json_pointer |
 | `templates` | `template_update` | `PATCH /public/v1/templates/{template_id}` | write | — | json_pointer |
 | `webhooks` | `webhook_delete` | `DELETE /public/v1/webhook-subscriptions/{webhook_subscription_id}` | write | — | json_pointer |
-| `webhooks` | `webhook_event_list` | `GET /public/v1/webhook-events` | read | — | json_pointer |
+| `webhooks` | `webhook_event_list` | `GET /public/v1/webhook-events` | read | page_number | json_pointer |
 | `webhooks` | `webhook_get` | `GET /public/v1/webhook-subscriptions/{webhook_subscription_id}` | read | — | json_pointer |
 | `webhooks` | `webhook_list` | `GET /public/v1/webhook-subscriptions` | read | — | json_pointer |
 

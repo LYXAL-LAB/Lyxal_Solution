@@ -278,7 +278,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `rooms` | `room_assign` | `POST /api/v1.3/postRoomAssign` | write | — | success_code |
 | `rooms` | `room_block_create` | `POST /api/v1.3/postRoomBlock` | write | — | success_code |
 | `rooms` | `room_block_delete` | `POST /api/v1.3/deleteRoomBlock` | write | — | success_code |
-| `rooms` | `room_block_list` | `GET /api/v1.3/getRoomBlocks` | read | — | success_code |
+| `rooms` | `room_block_list` | `GET /api/v1.3/getRoomBlocks` | read | page_number | success_code |
 | `rooms` | `room_block_update` | `PUT /api/v1.3/putRoomBlock` | write | — | success_code |
 | `rooms` | `room_check_in` | `POST /api/v1.3/postRoomCheckIn` | write | — | success_code |
 | `rooms` | `room_check_out` | `POST /api/v1.3/postRoomCheckOut` | write | — | success_code |
