@@ -3,11 +3,13 @@
 //! Recherche : comparée à une lecture entière de tous les textes, bornes, droits et vie privée.
 
 use crate::{
+    events::{self, hand},
     sharing::share,
     support::{bench, cpu_ms, event, Bench, Person},
 };
 use jiff::{civil::DateTime, tz::TimeZone, Timestamp};
 use lyxal_calendar::{
+    event::Change,
     models::{AccessLevel, CalendarRecordId},
     search::{
         CalendarSearch,
@@ -23,6 +25,7 @@ use lyxal_dav::{
     tz::{Zone, ZoneResolver},
     Budget, Limits,
 };
+use serde_json::json;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const ZONES: [&str; 8] = [
@@ -558,6 +561,138 @@ async fn others_find_only_what_they_see() {
     drop(marie);
 }
 
+/// Marie cherche dans l'agenda de Jean ce qu'elle y voit : ses mots-clés, jamais ceux de Jean.
+#[tokio::test]
+async fn a_search_reads_the_values_of_each_person() {
+    let (bench, owner, jean) = events::jean().await;
+    bench.colleague("marie").await;
+    share(&owner, AccessLevel::Read).await;
+    let marie = hand(&bench, "marie", "jean").await;
+    let mut ids = Vec::new();
+    for uid in ["simple", "serie", "prive", "autre"] {
+        let mut event = match uid {
+            "serie" => events::series(uid),
+            _ => events::visit(uid),
+        };
+        event["keywords"] = json!({ "atelier": true });
+        ids.push(jean.create(event, false).await.unwrap().object);
+    }
+    let mut pair = Vec::new();
+    for day in ["2027-01-11T09:00:00", "2027-01-18T09:00:00"] {
+        let mut event = events::visit("dates");
+        event["start"] = json!(day);
+        event["recurrenceId"] = json!(day);
+        event["recurrenceIdTimeZone"] = json!("Europe/Paris");
+        pair.push(jean.create(event, false).await.unwrap());
+    }
+    let own = |word: &str| json!({ "keywords": { word: true } });
+    marie.patch(&ids[0], own("toiture"), false).await.unwrap();
+    let at = |day: &str, word: &str| {
+        let patch = Change::Patch(events::object(own(word)));
+        vec![(events::key(day), patch)]
+    };
+    let (second, third) = ("2027-01-18T09:00:00", "2027-01-25T09:00:00");
+    marie
+        .change(&ids[1], at(second, "toiture"), false)
+        .await
+        .unwrap();
+    marie.patch(&ids[2], own("toiture"), false).await.unwrap();
+    marie
+        .change(&pair[1].object, at(second, "toiture"), false)
+        .await
+        .unwrap();
+    jean.patch(&ids[2], json!({ "privacy": "private" }), false)
+        .await
+        .unwrap();
+    // Le titre d'une exception de la série se lit toujours, sa valeur à elle aussi
+    let moved = Change::Patch(events::object(json!({ "title": "Relevé" })));
+    jean.change(&ids[1], vec![(events::key(third), moved)], false)
+        .await
+        .unwrap();
+
+    let places = [jean.calendar.clone()];
+    let is = |text: &str| EventFilter::Is(words(EventField::Any, text));
+    let not = |text: &str| EventFilter::None(vec![is(text)]);
+    let all = [
+        "autre",
+        "dates_20270111T090000",
+        "dates_20270118T090000",
+        "prive",
+        "serie",
+        "simple",
+    ];
+    let with = ["dates_20270118T090000", "prive", "serie", "simple"];
+    let without = ["autre", "dates_20270111T090000"];
+    let jeans = ["autre", "prive", "serie", "simple"];
+    for (name, filter, expected) in [
+        ("marie", is("toiture"), &with[..]),
+        ("marie", not("toiture"), &without),
+        ("marie", is("atelier"), &[]),
+        ("marie", not("atelier"), &all),
+        ("marie", is("releve"), &["serie"]),
+        ("jean", is("toiture"), &[]),
+        ("jean", not("toiture"), &all),
+        ("jean", is("atelier"), &jeans),
+    ] {
+        let shown = format!("{name} {filter:?}");
+        let (mut uids, _) = found(&bench, asked(name, &places, filter)).await;
+        uids.sort();
+        assert_eq!(uids, expected, "{shown}");
+    }
+    // Chaque occurrence dit ce qu'elle y a posé, et elle seule
+    let window = ["2027-01-11T00:00:00Z", "2027-01-26T00:00:00Z"].map(|at| at.parse().unwrap());
+    for (filter, expected) in [
+        (
+            is("toiture"),
+            vec![
+                "dates_20270118T090000",
+                "prive",
+                "serie_20270118T090000",
+                "simple",
+            ],
+        ),
+        (
+            not("toiture"),
+            vec![
+                "autre",
+                "dates_20270111T090000",
+                "serie_20270111T090000",
+                "serie_20270125T090000",
+            ],
+        ),
+    ] {
+        let dates = [After(window[0]), Before(window[1])].map(EventFilter::Is);
+        let filter = EventFilter::All(dates.into_iter().chain([filter]).collect());
+        let mut asked = asked("marie", &places, filter);
+        asked.expand = true;
+        let (mut uids, _) = found(&bench, asked).await;
+        uids.sort();
+        assert_eq!(uids, expected);
+    }
+    // Ses valeurs comptent dans les octets ouverts
+    let size: Vec<i64> = bench
+        .values("SELECT VALUE size FROM calendar_object WHERE uid = 'simple'")
+        .await;
+    let limits = SearchLimits {
+        bytes: size[0],
+        ..SearchLimits::default()
+    };
+    let one = || vec![EventFilter::Is(Uid("simple".into())), is("toiture")];
+    let search = search(&bench).with_limits(limits);
+    let wide = search
+        .run(asked("marie", &places, EventFilter::All(one())))
+        .await;
+    assert!(matches!(
+        wide,
+        Err(SearchError::TooWide(SearchLimit::Bytes))
+    ));
+    assert!(search
+        .run(asked("jean", &places, EventFilter::All(one())))
+        .await
+        .unwrap()
+        .is_empty());
+}
+
 /// Mesures : `cargo test --release … -- --ignored --nocapture mesure_search`.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "mesure"]
@@ -583,6 +718,12 @@ async fn mesure_search() {
         assert_eq!(made.status, 201);
     }
     let places = [place(&bench, "e0").await];
+    bench.colleague("marie").await;
+    share(&jean, AccessLevel::Read).await;
+    let marie = hand(&bench, "marie", "jean").await;
+    let ids: Vec<CalendarRecordId> = bench
+        .values("SELECT VALUE id FROM calendar_object ORDER BY id")
+        .await;
     let search = search(&bench);
     let window = |from: &str, until: &str| {
         let (from, until) = (from.parse().unwrap(), until.parse().unwrap());
@@ -591,33 +732,52 @@ async fn mesure_search() {
             EventFilter::Is(Before(until)),
         ])
     };
-    for (name, filter, expand) in [
+    let plans = || EventFilter::Is(words(EventField::Any, "plans 1234"));
+    for (who, name, filter, expand) in [
         (
+            "jean",
             "mois développé",
             window("2026-06-01T00:00:00Z", "2026-07-01T00:00:00Z"),
             true,
         ),
         (
+            "jean",
             "année développée",
             window("2026-01-01T00:00:00Z", "2027-01-01T00:00:00Z"),
             true,
         ),
         (
+            "jean",
             "mois",
             window("2026-06-01T00:00:00Z", "2026-07-01T00:00:00Z"),
             false,
         ),
-        (
-            "mot",
-            EventFilter::Is(words(EventField::Any, "plans 1234")),
-            false,
-        ),
+        ("jean", "mot", plans(), false),
+        ("marie", "mot, agenda d'un autre", plans(), false),
+        ("marie", "mot, un mot-clé à soi sur dix", plans(), false),
+        ("marie", "mot, un mot-clé à soi sur trois", plans(), false),
     ] {
+        let posed = match name.rsplit(' ').next() {
+            Some("dix") => 340,
+            Some("trois") => 1_133,
+            _ => 0,
+        };
+        let start = std::time::Instant::now();
+        for id in &ids[..posed] {
+            let own = json!({ "keywords": { "toiture": true } });
+            marie.patch(id, own, false).await.unwrap();
+        }
+        if posed > 0 {
+            println!(
+                "{posed} mots-clés posés : {} ms",
+                start.elapsed().as_millis()
+            );
+        }
         let mut times = Vec::new();
         let mut count = 0;
         let cpu = cpu_ms();
         for _ in 0..20 {
-            let mut asked = asked("jean", &places, filter.clone());
+            let mut asked = asked(who, &places, filter.clone());
             asked.expand = expand;
             asked.sort = vec![EventSort {
                 by: EventOrder::Start,

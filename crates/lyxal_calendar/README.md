@@ -398,7 +398,7 @@ fermeture par ligne coûte cinq fois plus.
   code, repris trois fois si l'objet a changé.
 * **Recherche.** Les fiches écartent ce qu'elles peuvent juger ; un texte n'est ouvert que s'il est seul à trancher. 50 000 fiches,
   5 000 textes et 32 Mio au plus : au-delà, un refus nommé (`SearchError`), compté sans le terme cherché, jamais une liste
-  incomplète. Un mot ne se cherche que dans ce que la personne voit.
+  incomplète. Un mot ne se cherche que dans ce que la personne voit, ses valeurs personnelles comprises (elles comptent dans les 32 Mio).
 * **Ce que voit autrui en JMAP** : un événement privé sans son titre ni ses détails, un secret pas du tout ; CalDAV et les
   adresses `.ics` gardent « Occupé ».
 * **Valeurs personnelles** (`keywords`, `color`, `freeBusyStatus`, `useDefaultAlerts`, `alerts`) : celles du propriétaire sont dans le texte, celles des autres
@@ -407,7 +407,9 @@ fermeture par ligne coûte cinq fois plus.
 * **Écrire sans prévenir** (JMAP) : la version que les invités ont est gardée ; la prochaine écriture qui prévient, d'où qu'elle
   vienne, annonce tout l'écart. Un envoi refusé par un plafond n'écrit rien et garde cette version. Un brouillon (`isDraft`)
   n'invite personne tant qu'il l'est.
-* **Dates sans leur série** : créées une à une sous le même `uid`, elles partagent un objet.
+* **Dates sans leur série** : créées une à une sous le même `uid`, elles partagent un objet ; chacune garde les valeurs personnelles qu'on y
+  pose, et l'exception de même date les reprend si la série arrive. Une date supprimée efface celles de qui la supprime ; celles
+  des autres personnes ne se voient plus, et reviennent si la même date est recréée.
 * **Logiciels** : les suites de requêtes de Calendrier (macOS, iOS), DAVx⁵, Thunderbird, CalDav
   Synchronizer, Evolution et KDE, tirées de leur code public ou de la documentation de sabre/dav, sont
   rejouées par `tests/it/clients.rs`.
