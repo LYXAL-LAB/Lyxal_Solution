@@ -18,6 +18,9 @@
       SurrealDB 3.3.4 : aucune limite au nombre de connexions WebSocket ; 1 048 576 requêtes à la
       fois par serveur (`SURREAL_NET_MAX_CONCURRENT_REQUESTS`) ; les plafonds de 16 384 sessions ne
       valent que pour HTTP et gRPC, que les hôtes n'emploient pas ;
+- [ ] serveur SurrealDB démarré avec `SURREAL_WEBSOCKET_RESPONSE_CHANNEL_SIZE=15000`. Par défaut, il ferme une
+      connexion dès que 100 notifications `LIVE` y attendent : un seul `STORE` IMAP de 500 messages coupe
+      alors la connexion fixe de l'hôte, qui porte aussi ses baux. La base elle-même en garde 15 000 au plus ;
 - [ ] clé maîtresse du coffre-fort fournie par `LYXAL_GROUPWARE__SECRETS__MASTER_KEY` avec
       `secrets.master_key_id` : **la même que `LYXAL__SECRETS__MASTER_KEY` de `lyxal-server`**
       (aucune dans les TOML) ; sauvegarde de la clé selon les procédures de `lyxal_secrets`

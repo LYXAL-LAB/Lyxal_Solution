@@ -588,7 +588,9 @@ impl MailScope {
             match made {
                 Ok((id, email)) => {
                     call.created.insert(creation.clone(), id.clone());
-                    let known = serde_json::json!({ "id": id.as_str() });
+                    // `pending` même si la relecture échoue : un envoi neuf peut être annulé, quoi
+                    // que le client ait demandé
+                    let known = serde_json::json!({ "id": id.as_str(), "undoStatus": "pending" });
                     response.created.insert(creation, known);
                     done.emails.insert(id, email);
                 }

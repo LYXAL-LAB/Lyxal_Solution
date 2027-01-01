@@ -82,6 +82,8 @@ pub(crate) fn response_for_code(code: &str, context: ErrorContext) -> Translated
 /// rend `NO [UNAVAILABLE]`.
 pub(crate) fn response_for(error: &MailError, context: ErrorContext) -> Translated {
     if !error.is_business() && error.is_retryable() {
+        let conflict = matches!(error, MailError::Surreal(base) if base.is_transient_conflict());
+        tracing::warn!(code = %error.code(), conflict, "IMAP : commande remise à plus tard");
         return Translated {
             response: StatusResponse::no("Temporarily unavailable.")
                 .with_code(ResponseCode::Unavailable),

@@ -6,7 +6,7 @@
 //! jamais une clé de fiche).
 //!
 //! Les écritures d'une session ne passent pas par l'ordre par compte des remises : elles sont
-//! rejouées sur conflit de transaction (`imap.write_attempts`, 5 essais ; attente croissante de
+//! rejouées sur conflit de transaction (`imap.write_attempts`, 9 essais ; attente croissante de
 //! 15 ms tirée au hasard de ± 50 %).
 
 use bytes::Bytes;

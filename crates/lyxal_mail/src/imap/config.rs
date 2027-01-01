@@ -30,7 +30,7 @@ pub const DEFAULT_MAX_BINARY_BYTES: u64 = 64 << 20;
 /// Messages au plus d'un `COPY` ou d'un `MOVE` (décision I13).
 pub const DEFAULT_MAX_COPY_MESSAGES: u32 = 100_000;
 /// Essais d'une écriture refusée pour conflit de transaction (décision I24).
-pub const DEFAULT_WRITE_ATTEMPTS: u32 = 5;
+pub const DEFAULT_WRITE_ATTEMPTS: u32 = 9;
 /// Durée d'une veille (`IDLE`) avant `* BYE` (RFC 2177 ; Stalwart : 30 min).
 pub const DEFAULT_IDLE_TIMEOUT: Duration = Duration::from_secs(1_800);
 /// Signe de vie pendant une veille (`* OK Still here`, pratique de Dovecot).

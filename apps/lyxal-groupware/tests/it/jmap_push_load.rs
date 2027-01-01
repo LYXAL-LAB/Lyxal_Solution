@@ -574,7 +574,10 @@ async fn jmap_readers_load() {
                 flags: lyxal_mail::DeliveryFlags::default(),
             };
             let started = Instant::now();
-            ingest.deliver(&store, delivery).await.expect("remise");
+            // Conflit de transactions : reprise, comme par un serveur qui remet
+            while let Err(error) = ingest.deliver(&store, delivery.clone()).await {
+                assert!(error.to_string().contains("conflict"), "{error}");
+            }
             started.elapsed().as_secs_f64() * 1_000.0
         }
     };
@@ -591,13 +594,12 @@ async fn jmap_readers_load() {
         .await;
         people.push((person, inbox));
     }
-    for few in people.chunks(8) {
-        futures::future::join_all(few.iter().map(|(person, inbox)| async {
-            for number in 0..20 {
-                deliver(person.account.clone(), inbox.clone(), number).await;
-            }
-        }))
-        .await;
+    let (first, model) = &people[0];
+    for number in 0..20 {
+        deliver(first.account.clone(), model.clone(), number).await;
+    }
+    for (_, inbox) in &people[1..] {
+        crate::jmap::fill(&host.client, model, inbox, 20).await;
     }
     println!("{accounts} comptes de 20 messages");
     calm().await;

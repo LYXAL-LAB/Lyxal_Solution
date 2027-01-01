@@ -14,7 +14,6 @@ use axum::body::Body;
 use axum::http::Request;
 use base64::Engine;
 use bytes::Bytes;
-use futures::{stream, StreamExt};
 use lyxal_auth::AppProtocol;
 use lyxal_groupware::net::bind::bind_listeners;
 use lyxal_groupware::net::certificates::Certificates;
@@ -32,7 +31,7 @@ use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
 use crate::dav::{basic, configured, h2_client, measure, Connection, Reply, DAV, HOST};
-use crate::submission::{issue_password, people, run, value, Passwords, JEAN_LOGIN};
+use crate::submission::{issue_password, people, run, value, values, Passwords, JEAN_LOGIN};
 use crate::support::{capture_logs_at, database, eventually, toml, try_config, TestCertificates};
 use crate::two_hosts::remote;
 
@@ -197,22 +196,15 @@ impl Host {
         mailbox: &str,
         raw: impl Into<Bytes>,
     ) -> Delivered {
-        let message = self
-            .started
-            .services
-            .ingest
-            .deliver(
-                store,
-                Delivery {
-                    account: self.account.clone(),
-                    mailbox: mailbox.to_string(),
-                    raw: raw.into(),
-                    received_at: None,
-                    flags: DeliveryFlags::default(),
-                },
-            )
-            .await
-            .expect("dépôt");
+        let delivery = Delivery {
+            account: self.account.clone(),
+            mailbox: mailbox.to_string(),
+            raw: raw.into(),
+            received_at: None,
+            flags: DeliveryFlags::default(),
+        };
+        let ingest = &self.started.services.ingest;
+        let message = ingest.deliver(store, delivery).await.expect("dépôt");
         let record = message.id.to_sql();
         let email = value(
             &self.client,
@@ -310,6 +302,41 @@ pub(crate) const JSON: &str = "Content-Type: application/json\r\n";
 pub(crate) fn request(calls: Value) -> String {
     json!({ "using": [CORE, MAIL, QUOTA, SUBMISSION, VACATION, SIEVE], "methodCalls": calls })
         .to_string()
+}
+
+/// Remplit le dossier `to` de `count` messages, écrits directement sous la session système : copies
+/// de ceux de `from`, leurs fichiers et mots de l'index compris, en fils neufs de trois. Une remise
+/// réelle prendrait des heures pour 100 000 messages.
+pub(crate) async fn fill(client: &Surreal<Any>, from: &str, to: &str, count: usize) {
+    for done in (0..count).step_by(100) {
+        let batch = 100.min(count - done);
+        run(
+            client,
+            &format!(
+                "LET $sources = (SELECT * OMIT id, mailbox_order, account_order, visible_modseq FROM mail_message WHERE mailbox = {from} ORDER BY uid LIMIT 600);
+                LET $box = (SELECT id, account, tenant FROM ONLY {to});
+                LET $owner = (SELECT VALUE identity FROM ONLY $box.account);
+                LET $threads = (<array> (0..{batch})).map(|$i| <string> rand::uuid::v7());
+                FOR $i IN 0..{batch} {{
+                    LET $source = $sources[({done} + $i) % array::len($sources)];
+                    LET $file = (SELECT object, size FROM ONLY $source.content);
+                    LET $content = (CREATE ONLY mail_content CONTENT {{ tenant: $box.tenant, account: $box.account, key: string::concat(<string> record::id($box.account), '/', <string> rand::uuid::v7(), '.eml'), size: $file.size, expires_at: time::now() + 1d }}).id;
+                    UPDATE $content SET state = 'stored', object = $file.object RETURN NONE;
+                    LET $uid = (SELECT VALUE uid_next FROM ONLY $box.id);
+                    LET $modseq = (SELECT VALUE modseq FROM ONLY $box.account) + 1;
+                    CREATE fn::mail_message_key($box.id, $uid) CONTENT object::extend($source, {{
+                        account: $box.account, owner: $owner, mailbox: $box.id, content: $content, uid: $uid,
+                        modseq: $modseq, create_modseq: $modseq, email_id: <string> rand::uuid::v7(),
+                        thread: $threads[math::floor($i / 3)], received_at: d'2026-06-01T00:00:00Z' + <duration> string::concat(<string> $uid, 'm'),
+                        message_id: string::concat(<string> rand::uuid::v7(), '@charge.test')
+                    }}) RETURN NONE;
+                    LET $words = (SELECT terms, version FROM ONLY type::record('mail_search_doc', record::id($source.content)));
+                    IF $words IS NOT NONE {{ UPDATE type::record('mail_search_doc', record::id($content)) SET state = 'indexed', terms = $words.terms, version = $words.version RETURN NONE; }};
+                }};"
+            ),
+        )
+        .await;
+    }
 }
 
 pub(crate) fn key(record: &str) -> String {
@@ -1491,6 +1518,40 @@ async fn jmap_and_dav_share_a_name() {
     started.mail.close();
 }
 
+/// Un lot de 500 messages, le plus grand qu'IMAP écrive en une transaction, ne fait pas fermer par
+/// la base la connexion qui porte la requête `LIVE` des changements (serveur réglé comme en
+/// production : `SURREAL_WEBSOCKET_RESPONSE_CHANNEL_SIZE`).
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "nécessite un serveur SurrealDB distant (LYXAL_SURREAL_WS_URL)"]
+async fn the_largest_batch_keeps_the_live_query() {
+    let name = format!("lot{}", std::process::id());
+    let host = Host::start_on(remote("lyxal_test", &name).await, &name, "").await;
+    let store = host.store().await;
+    let inbox = host.mailbox("inbox").await;
+    for number in 0..3 {
+        host.deliver(&store, &inbox, short(number, number)).await;
+    }
+    fill(&host.client, &inbox, &inbox, 497).await;
+    let opened = || host.started.services.changes.generation();
+    let before = opened();
+    for round in 0..6 {
+        let flag = Some(vec!["$seen".to_string()]);
+        let params = FlagsSetParams {
+            selection: MessageTarget::Uids {
+                mailbox: inbox.clone(),
+                uids: (1..=500).collect(),
+            },
+            add: flag.clone().filter(|_| round % 2 == 0),
+            remove: flag.filter(|_| round % 2 == 1),
+            ..FlagsSetParams::default()
+        };
+        store.message_flags_set(params).await.expect("drapeaux");
+    }
+    tokio::time::sleep(Duration::from_secs(3)).await;
+    assert_eq!(opened(), before, "requête LIVE perdue");
+    host.stop().await;
+}
+
 /// Mesures du trajet complet (client TLS, hôte, serveur SurrealDB réel de `LYXAL_SURREAL_WS_URL`),
 /// lancées à la main :
 /// `cargo test -p lyxal-groupware --test it jmap_measures -- --ignored --nocapture`.
@@ -1509,20 +1570,25 @@ async fn jmap_measures() {
     let store = host.store().await;
     let inbox = host.mailbox("inbox").await;
     let started = std::time::Instant::now();
-    // Fils de trois messages : 24 fils à la fois, chaque origine avant ses réponses
-    let mut emails = Vec::new();
-    for first in (0..messages).step_by(72) {
-        let numbers = first..messages.min(first + 72);
-        for origins in [true, false] {
-            let batch = numbers.clone().filter(|one| (one % 3 == 0) == origins);
-            let batch = batch.map(|number| {
-                let text = "Une ligne de texte.\r\n".repeat(100);
-                let raw = format!("{}{text}", short(number, number - number % 3));
-                host.deliver(&store, &inbox, raw)
-            });
-            emails.extend(stream::iter(batch).buffered(8).collect::<Vec<_>>().await);
-        }
+    // Messages réels, en fils de trois, puis leurs copies
+    let real = messages.min(600);
+    for number in 0..real {
+        let raw = format!(
+            "{}{}",
+            short(number, number - number % 3),
+            "Une ligne de texte.\r\n".repeat(100)
+        );
+        host.deliver(&store, &inbox, raw).await;
     }
+    fill(&host.client, &inbox, &inbox, messages - real).await;
+    let emails: Vec<Delivered> = values::<(String, String)>(
+        &host.client,
+        &format!("RETURN (SELECT VALUE [<string> id, email_id] FROM mail_message WHERE mailbox = {inbox} ORDER BY uid);"),
+    )
+    .await
+    .into_iter()
+    .map(|(record, email)| Delivered { record, email })
+    .collect();
     for number in 0..90 {
         let params = lyxal_mail::models::MailboxCreateParams {
             account: Some(host.account.clone()),

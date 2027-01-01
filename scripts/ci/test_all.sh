@@ -34,6 +34,8 @@ export LYXAL_STAGING_PASS="$(random_secret)"
 export LYXAL_SURREAL_USER="root"
 export LYXAL_SURREAL_PASS="$(random_secret)"
 export LYXAL_SURREAL_WS_URL="ws://127.0.0.1:${WS_PORT}"
+# Réglage de production (apps/*/docs/PRODUCTION-CHECKLIST.md)
+export SURREAL_WEBSOCKET_RESPONSE_CHANNEL_SIZE=15000
 
 pids=()
 cleanup() { for pid in "${pids[@]}"; do kill "${pid}" 2>/dev/null || true; done; }
@@ -86,4 +88,5 @@ cargo test "${SELECTION[@]}" -- --ignored --exact \
     call_tests::test_remote_ws_root_signin_and_call_fn \
     access::real_server_refuses_a_revoked_token_on_an_open_connection \
     two_hosts_shared_database_tests::two_hosts_lifecycle_with_events_on_a_remote_server \
-    two_hosts::groupware_beside_lyxal_server_on_a_remote_server
+    two_hosts::groupware_beside_lyxal_server_on_a_remote_server \
+    jmap::the_largest_batch_keeps_the_live_query

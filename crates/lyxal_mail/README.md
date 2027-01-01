@@ -2313,6 +2313,9 @@ message. Types : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `Ema
 * **Requête `LIVE` perdue** : rouverte à part, contrôlée chaque minute par `INFO FOR TABLE`. Sonde « dégradé »
   après une minute ; connexions fermées après 5 minutes sans requête ni relecture. La veille d'IMAP garde
   son propre repli.
+* **Notifications en rafale** : une transaction annonce autant de changements que de messages écrits, 500 au
+  plus. Le serveur de base doit les laisser attendre (`SURREAL_WEBSOCKET_RESPONSE_CHANNEL_SIZE`, liste de mise
+  en production des hôtes) ; sinon il ferme la connexion, et la requête est rouverte.
 * **Écriture déjà en cours à l'ouverture** : validée après la première relecture, elle échapperait à la
   requête comme à la relecture. Une seconde relecture suit donc chaque ouverture, 30 s plus tard, et
   réveille aussi les sessions IMAP.
@@ -2379,6 +2382,8 @@ perd rien, et un doublon est sans effet.
 
 1. Le hub des changements réveille le worker pour les seuls comptes qui ont un abonnement. Un balayage par
    minute compare tous les abonnements à leur compte, et suffirait seul.
+   Il lit des pages de 1 000, 30 s au plus chacune ; une page en échec est relue 5 s plus tard, sans
+   reprendre les précédentes.
 2. `fn::mail_push_claim` réserve (bail de 2 minutes, génération) : deux nœuds n'envoient jamais le même. Le
    mot de passe est recontrôlé à ce moment ; perdu, l'abonnement est détruit.
 3. La requête part hors de toute transaction : 10 s au plus, un essai, 16 à la fois par nœud et 4 par
@@ -2945,7 +2950,7 @@ pendant la veille et à la fin de toute commande quand le hub a signalé un chan
 `EXPUNGE` pendant `FETCH`, `STORE`, `SEARCH`, `SORT`, `THREAD` non UID ; `EXISTS` jamais en
 baisse sans `EXPUNGE`) ; dossier
 sélectionné supprimé ailleurs : `* BYE`. Écritures rejouées sur conflit de transaction
-(`imap.write_attempts`, 5 ; `lyxal_surreal::ConflictReplay`), comptées (`conflicts_replayed`,
+(`imap.write_attempts`, 9 ; `lyxal_surreal::ConflictReplay`), comptées (`conflicts_replayed`,
 `conflicts_refused`). Erreurs `MAIL_*` traduites code par code (`imap::errors`, plan §16.4) ; code
 inattendu : `NO [SERVERBUG]` compté (`unexpected_codes`).
 
@@ -3176,6 +3181,19 @@ commits figés) :
   optimisé et machine de 4 cœurs : `SORT` 6,5 à 12 s, `THREAD` 5,5 à 7,2 s par commande en
   moyenne sous 10 clients (mesures en binaire optimisé : « Mesures de bout en bout du tri, des
   fils et de POP3 »).
+
+**Passage du 1er janvier 2027 (sous-lot 12j)**, après JMAP : scripts identiques au passage précédent
+(51 lancés, 42 sans échec, 537 commandes réussies sur 569). Charge (10 clients, 5 min 40 s, base
+embarquée, machine partagée à 4 cœurs, charge moyenne 10 à 12) : aucune erreur de protocole. Les réponses
+`NO [UNAVAILABLE]` viennent toutes d'un conflit de transaction dont les rejeux sont épuisés : l'hôte
+journalise le code d'origine (`conflict=true`), et `conflicts_refused` en compte autant qu'`imaptest`
+en reçoit.
+
+| `imap.write_attempts` | Conflits rejoués | Refusés |
+| :--- | :--- | :--- |
+| 5, premier passage | 126 | 1 |
+| 5, second passage | 95 | 1 |
+| 9 (valeur par défaut) | 92 | 0 |
 
 Oracle `imap-codec` (`lyxal_mail_proto/tools/imap_oracle/`, résultat dans le README de
 `lyxal_mail_proto`) : 240 réponses relues sans erreur, 0 désaccord sur 60 commandes ; les
@@ -3867,7 +3885,7 @@ fichier, par les README de [`lyxal_mail_proto`](../lyxal_mail_proto/README.md), 
 | :--- | :--- |
 | `subParts` rendu dans `bodyStructure` même sans `bodyProperties` | **Bulwark** : il demande `bodyStructure` seul et parcourt `subParts` pour trouver les pièces jointes |
 | Tri : `keyword`, `collation` et `position` acceptés là où ils ne servent pas, s'ils ne demandent rien | **jmapc** : il les envoie toujours |
-| `undoStatus` `pending` ou `final` accepté, sans effet, à la création d'un envoi ; `canceled` refusé | **meli** : il envoie `final`, et annoncerait parti un message refusé |
+| `undoStatus` `pending` ou `final` accepté, sans effet, à la création d'un envoi, et `pending` toujours rendu : l'envoi reste annulable ; `canceled` refusé | **meli** : il envoie `final`, et annoncerait parti un message refusé |
 | EventSource : `retry:` envoyé seulement quand le nœud s'arrête | **meli** : il se reconnecte sans fin s'il le reçoit à l'ouverture |
 
 À ce que la norme permet sans l'exiger :
@@ -3904,12 +3922,12 @@ recommandés réussis.
 | `Email/import/good-imports`, `Mailbox/set/destroy/…mail-in-other-boxes` | un message dans deux dossiers | un seul (J1) |
 | `Email/query/filtering` | des réponses aux sujets différents dans un même fil | un autre fil : RFC 8621 §3 conseille de comparer le sujet |
 | `Email/queryChanges/simple` | filtre `text` et tri par sujet | `cannotCalculateChanges`, à dessein (Z-1) |
-| `Email/set/…content-transfer-encoding…`, `…headers-property-forbidden-in-body-structure`, `…no-size-with-partid`, `Mailbox/set/create/immutable-fields`, `Mailbox/set/update/basic` | le refus, avec les noms exacts choisis par la suite dans `properties` | le même refus, avec la propriété de premier niveau : RFC 8620 §5.3 ne fixe pas la précision |
-| `Email/set/…email-body-value-restrictions` | `isTruncated: null` accepté | refusé : RFC 8621 §4.6, `false` ou absent |
+| `Email/set/…content-transfer-encoding…`, `…headers-property-forbidden-in-body-structure`, `…no-size-with-partid`, `Mailbox/set/create/immutable-fields`, `Mailbox/set/update/basic` | le refus, avec les noms exacts choisis par la suite dans `properties` | le même refus, avec la propriété de premier niveau : RFC 8620 §5.3 demande la liste des propriétés fautives, sans définir de chemin dans une propriété (`bodyStructure/size`, `myRights/mayRename`) |
+| `Email/set/…email-body-value-restrictions` | `isTruncated: null` accepté | refusé : « MUST be either false or omitted » (RFC 8621 §4.6) |
 | `EmailSubmission/get/basic` | un `charset` dans `bodyValues` accepté | refusé : la propriété n'existe pas |
-| `Mailbox/get/limiting-properties`, `some-entities` | `isSubscribed` faux à la création | vrai ; la norme ne dit rien |
+| `Mailbox/get/limiting-properties`, `some-entities` | `isSubscribed` faux à la création | vrai : « SHOULD default to […] true for any new Mailboxes created by the user themself » (RFC 8621 §2) |
 | `Mailbox/query/filtering-with-filter-operators` | tri des noms selon la casse | sans la casse : le choix est laissé au serveur (RFC 8620 §5.5) |
-| `Mailbox/query/sorting-and-limiting` | `position` 0 au-delà du total | le total ; liste vide dans les deux cas |
+| `Mailbox/query/sorting-and-limiting` | `position` 0 au-delà du total | le total, et la liste vide exigée : « If "position" is >= "total", this MUST be the empty list » (RFC 8620 §5.5), ce qu'une réponse à 0 contredirait |
 
 **Logiciels.** Lancés contre l'hôte, ou rejoués d'après leur code ; leurs suites de requêtes sont en CI
 (`apps/lyxal-groupware/tests/it/jmap_software.rs`).

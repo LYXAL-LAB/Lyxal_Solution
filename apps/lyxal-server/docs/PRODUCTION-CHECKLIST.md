@@ -18,6 +18,9 @@
       SurrealDB 3.3.4 : aucune limite au nombre de connexions WebSocket ; 1 048 576 requêtes à la
       fois par serveur (`SURREAL_NET_MAX_CONCURRENT_REQUESTS`) ; les plafonds de 16 384 sessions ne
       valent que pour HTTP et gRPC, que les hôtes n'emploient pas ;
+- [ ] serveur SurrealDB démarré avec `SURREAL_WEBSOCKET_RESPONSE_CHANNEL_SIZE=15000`. Par défaut, il ferme une
+      connexion dès que 100 notifications `LIVE` y attendent : un seul `STORE` IMAP de 500 messages coupe
+      alors la connexion fixe de l'hôte, qui porte aussi ses baux. La base elle-même en garde 15 000 au plus ;
 - [ ] TLS placé devant le serveur ou directement intégré ;
 - [ ] CORS limité aux origines réelles ;
 - [ ] `LYXAL_ENV=production` ;

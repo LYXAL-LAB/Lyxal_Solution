@@ -201,6 +201,39 @@ async fn a_draft_is_sent_and_filed() {
     jmap.assert_no_memory();
 }
 
+/// `undoStatus: "final"` demandé : la réponse dit `pending`, même quand l'envoi fait ne peut être
+/// relu ; il s'annule encore.
+#[tokio::test]
+async fn a_new_submission_is_never_announced_final() {
+    let out = outbound().await;
+    let jean = person(&out, "jean").await;
+    let jmap = Jmap::open(&out.bench, &jean).await;
+    let drafts = role(&jmap, "drafts").await;
+    let identity = identity(&jmap).await;
+    for broken in [false, true] {
+        let email = write(&jmap, draft(&drafts, &["paul@ailleurs.test"])).await;
+        if broken {
+            out.bench
+                .run("DEFINE FUNCTION OVERWRITE fn::mail_jmap_submission_recipients($params: object) { THROW 'panne' };")
+                .await;
+        }
+        let made = submit(
+            &jmap,
+            json!({ "identityId": identity, "emailId": email, "undoStatus": "final" }),
+        )
+        .await
+        .unwrap();
+        assert_eq!(made["undoStatus"], "pending", "{made}");
+        assert_eq!(made.get("sendAt").is_none(), broken, "{made}");
+        if !broken {
+            let id = made["id"].as_str().unwrap();
+            let cancel = json!({ "update": { id: { "undoStatus": "canceled" } } });
+            let canceled = jmap.call("EmailSubmission/set", cancel).await;
+            assert!(canceled["updated"].get(id).is_some(), "{canceled}");
+        }
+    }
+}
+
 /// `undoStatus: "pending"` et l'annulation disent la même chose ; un différé attend sa date.
 #[tokio::test]
 async fn a_delayed_message_is_canceled() {
