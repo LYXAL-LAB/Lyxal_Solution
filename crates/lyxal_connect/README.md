@@ -2938,7 +2938,7 @@ adresse et empreinte sont dans chaque `coverage.md`.
 | `trustpilot` | pages de la référence | clé et secret (`oauth2_client_credentials`), ou clé seule pour les données publiques | 77, dont 59 lectures ; 5 exclues |
 | `mention` | pages de la référence, version 1.21 | jeton de l'application, ou OAuth 2.0 par code | 35, dont 18 lectures |
 | `buffer` | référence GraphQL de l'éditeur | clé d'API, ou OAuth 2.0 par code avec PKCE | 74, dont 39 lectures ; 2 exclues |
-| `pinterest` | OpenAPI de l'éditeur (v5) | OAuth 2.0 par code ; environnement `production` ou `sandbox` | 97, dont 70 lectures ; 228 exclues |
+| `pinterest` | OpenAPI de l'éditeur (v5) | OAuth 2.0 par code ; environnement `production` ou `sandbox` | 96, dont 69 lectures ; 229 exclues |
 
 **À savoir avant de proposer un connecteur à un client.**
 
@@ -2996,7 +2996,7 @@ la liste à chaque passage, ce que nous ne faisons pas.
 | N° | Sujet | Décision |
 | :-: | :--- | :--- |
 | 1 | Descriptions | Trustpilot, Mention et Buffer n'ont pas de fichier OpenAPI : description écrite d'après leur référence publique, sans rien ajouter |
-| 2 | Pinterest, publicité | Lecture seule ; 228 opérations exclues, dont toutes les écritures publicitaires et le téléversement de médias par adresse signée |
+| 2 | Pinterest, publicité | Lecture seule ; 229 opérations exclues, dont toutes les écritures publicitaires et le téléversement de médias par adresse signée |
 | 3 | Pinterest, essai | Étiquette `environment` : production par défaut, bac à sable officiel au choix |
 | 4 | Pinterest, déclencheur | Aucun, plutôt qu'une relecture de toute la liste |
 | 5 | Trustpilot | API « Data Solutions » (autre produit, autre clé) et accord par code non repris |

@@ -6445,7 +6445,7 @@ aucune API appelée avec des identifiants.
 | `trustpilot` | référence en pages | clé et secret, ou clé seule | avis, réponses, invitations, établissements, consommateurs | « Data Solutions » (autre produit), accord par code, webhooks (signature non documentée) |
 | `mention` | référence en pages, version 1.21 | jeton, ou code | compte, alertes, mentions, tâches, statistiques | création et suppression de compte, flux continu |
 | `buffer` | référence GraphQL en Markdown | clé d'API, ou code avec PKCE | publications, idées, contenus, étiquettes, notes, commentaires | téléversement, lectures `configuration` et `instagramAudioPreview` |
-| `pinterest` | OpenAPI v5 de l'éditeur | code ; environnement choisi | compte, tableaux, épingles, tendances, catalogues, publicité en lecture | écritures publicitaires (dépense), rapports différés à jeton, téléversement signé, code de vérification d'un site |
+| `pinterest` | OpenAPI v5 de l'éditeur | code ; environnement choisi | compte, tableaux, épingles, tendances, catalogues, publicité en lecture | écritures publicitaires (dépense), rapports différés à jeton, téléversement signé, code de vérification d'un site, bilan des défauts d'un catalogue (filtre en objet dans l'adresse, écriture non documentée) |
 
 **Déclencheurs.** `partoo` : webhook saisi, signé en Ed25519 ; la clé publique de l'éditeur est saisie comme secret et vérifiée par le schéma
 `ed25519` existant. Interrogation : `avis_verifies`, `partoo`, `trustpilot`, `mention`, `buffer`. La relecture part du curseur, le premier
@@ -6473,7 +6473,7 @@ passage ne signale rien. `mention` garde le plus grand numéro vu ; une page ple
 | Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
 | Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
 
-**Bilan.** 433 opérations : `avis_verifies` 8, `partoo` 142, `trustpilot` 77, `mention` 35, `buffer` 74, `pinterest` 97. Chacune a son cas
+**Bilan.** 432 opérations : `avis_verifies` 8, `partoo` 142, `trustpilot` 77, `mention` 35, `buffer` 74, `pinterest` 96. Chacune a son cas
 enregistré. Six fiches d'essais réels ajoutées (C26, C27, F35 à F38).
 
 **Descriptions tierces.** Aucune n'est versée au dépôt. Pour les reconstruire, relire les pages publiques, préparer comme ci-dessous, puis

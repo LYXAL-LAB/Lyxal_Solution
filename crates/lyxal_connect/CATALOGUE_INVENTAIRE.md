@@ -629,7 +629,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 300 | SignNow | Signature électronique | OAuth2 / personnalisée | — | décl. AP 5, PD 2 | 5 : AP MK NG PD ZP | 257 | fort | C13 |
 | 301 | CloudConvert | Fichiers, documents, GED | OAuth2 / clé/jeton | — | décl. AP 3, PD 3 | 5 : AP MK NG PD ZP | 309 | fort | C13 |
 | 302 | Omnisend | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 2 | 5 : AP MK NG PD ZP | 319 | fort | C13 |
-| 303 | Pinterest | Réseaux sociaux, publicité | OAuth2 | — | décl. AP 3, PD 2 | 5 : AP MK NG PD ZP | 382 | fort | lot P13 livré (pinterest : 97 opérations) |
+| 303 | Pinterest | Réseaux sociaux, publicité | OAuth2 | — | décl. AP 3, PD 2 | 5 : AP MK NG PD ZP | 382 | fort | lot P13 livré (pinterest : 96 opérations) |
 | 304 | VideoAsk | Formulaires, sondages | OAuth2 | — | décl. AP 4, PD 3 ; webhooks (NG) | 5 : AP MK NG PD ZP | 315 | fort | C13 |
 | 305 | Teamwork | Projets, tâches, temps | OAuth2 / personnalisée | — | décl. AP 7, PD 5 | 5 : AP MK NG PD ZP | 359 | fort | C14 |
 | 306 | NetSuite | Comptabilité, trésorerie, dépenses | OAuth2 / deux étapes / jeton (TBA) / personnalisée | — | — | 5 : AP MK NG PD ZP | 356 | fort | C14 |

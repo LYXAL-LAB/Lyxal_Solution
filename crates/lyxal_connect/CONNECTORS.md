@@ -1786,7 +1786,7 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`trustpilot`](connectors/trustpilot/) | 7 services (généré ; non recopiée) | `oauth2_client_credentials` avec la clé jointe, ou `api_key_header` seule pour les lectures publiques | 77 : 76 générées et 1 écrite à la main ; 5 exclues | Déclencheur `reviews_polled` |
 | [`mention`](connectors/mention/) | 3 services (généré ; non recopiée) | `bearer`, `oauth2_code` | 35 : 33 générées et 2 écrites à la main | Déclencheur `mentions_polled` |
 | [`buffer`](connectors/buffer/) | 6 services (GraphQL, généré ; non recopiée) | `bearer`, `oauth2_code` (PKCE) | 74 : 72 générées et 2 écrites à la main ; 2 exclues | Commentaires avec la clé d'API seulement ; déclencheur `posts_polled` |
-| [`pinterest`](connectors/pinterest/) | 6 services (généré ; non recopiée) | `oauth2_code` ; étiquette `environment` | 97 : 96 générées et 1 écrite à la main ; 228 exclues | Publicité en lecture ; aucun déclencheur |
+| [`pinterest`](connectors/pinterest/) | 6 services (généré ; non recopiée) | `oauth2_code` ; étiquette `environment` | 96 : 95 générées et 1 écrite à la main ; 229 exclues | Publicité en lecture ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
