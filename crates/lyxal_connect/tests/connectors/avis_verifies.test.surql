@@ -72,3 +72,59 @@
         AND ($read(400, { error: "Invalid Cursor" })).details.provider_code = "Invalid Cursor" AND ($read(401, {})).code = "CONNECT_REMOTE_AUTH_FAILED"
         AND ($read(429, {})).details.retry_after = "30" AND ($read(503, NONE)).code = "CONNECT_REMOTE_UNAVAILABLE";
 };
+
+-- test: erreurs : débit dépassé avec et sans attente, identifiants refusés, panne, autre refus ; jamais le texte du service
+-- en tant que: runner
+{
+    LET $read = |$status: int, $headers: object, $body: any| {
+        LET $result = fn::connect_op_avis_verifies_v0_error({ response: { status: $status, headers: $headers, body: $body }, language: "fr" });
+        RETURN { code: $result.error.code, details: $result.error.details };
+    };
+    RETURN $read(401, {}, {}) == { code: "CONNECT_REMOTE_AUTH_FAILED", details: { status: 401 } }
+        AND ($read(429, { "retry-after": "60" }, {})) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429, retry_after: "60" } }
+        -- Attente absente, vide ou trop longue pour en être une : débit dépassé, sans durée inventée
+        AND array::all([{}, { "retry-after": "" }, { "retry-after": "1234567890123" }], |$h| $read(429, $h, {}) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429 } })
+        AND array::all([500, 502, 503], |$s| $read($s, {}, NONE) == { code: "CONNECT_REMOTE_UNAVAILABLE", details: { status: $s } })
+        AND array::all([400, 403, 404, 422], |$s| $read($s, {}, { message: "texte du service" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: $s } })
+        -- Code du service rendu, sauf vide ou trop long
+        AND ($read(400, {}, { error: "Invalid Cursor" })).details == { status: 400, provider_code: "Invalid Cursor" }
+        AND ($read(429, { "retry-after": "5" }, { error: "quota" })).details == { status: 429, provider_code: "quota", retry_after: "5" }
+        AND array::all(["", string::repeat("a", 129), 7], |$e| ($read(400, {}, { error: $e })).details == { status: 400 })
+        -- Langue non dite : français
+        AND fn::connect_op_avis_verifies_v0_error({ response: { status: 404, headers: {}, body: {} } }) == fn::connect_op_avis_verifies_v0_error({ response: { status: 404, headers: {}, body: {} }, language: "fr" });
+};
+
+-- test: dates : fuseau ramené en UTC, fraction coupée à la seconde, espace et texte refusés
+-- en tant que: runner
+{
+    RETURN fn::connect_op_avis_verifies_v0_date("2026-12-30T10:00:00Z") = "2026-12-30T10:00:00Z"
+        AND fn::connect_op_avis_verifies_v0_date("2027-01-01T00:30:00+02:00") = "2026-12-31T22:30:00Z" AND fn::connect_op_avis_verifies_v0_date("2026-12-31T20:30:00-05:00") = "2027-01-01T01:30:00Z"
+        AND fn::connect_op_avis_verifies_v0_date("2017-08-01T19:15:54.256000+02:00") = "2017-08-01T17:15:54Z"
+        AND array::all([NONE, NULL, "", " ", "hier", 1798624800, "2026-13-01T00:00:00Z", "2026-02-30T00:00:00Z", " 2026-12-30T10:00:00Z", "2026-12-30T10:00:00Z ", "2026-12-30T10:00:00Z\n"], |$d| fn::connect_op_avis_verifies_v0_date($d) IS NONE);
+};
+
+-- test: page suivante : lue dans l'en-tête Link, seule ou parmi d'autres ; aucune sans suite annoncée
+-- en tant que: runner
+{
+    LET $self_link = "<https://verified-reviews.api.skeepers.io/p?cursor=p1>; rel=\"self\"";
+    LET $next_link = "<https://verified-reviews.api.skeepers.io/p?cursor=p2&limit=200>; rel=\"next\"";
+    RETURN array::all([$next_link, $self_link + ", " + $next_link, $next_link + "," + $self_link], |$l| fn::connect_op_avis_verifies_v0_next_url($l) = "https://verified-reviews.api.skeepers.io/p?cursor=p2&limit=200")
+        AND array::all([NONE, NULL, "", 1, $self_link, "rel=\"next\"", "https://verified-reviews.api.skeepers.io/p; rel=\"next\""], |$l| fn::connect_op_avis_verifies_v0_next_url($l) IS NONE);
+};
+
+-- test: avis des produits et de la marque : même lecture, filtre et sens de la liste propres à chacun
+-- en tant que: runner
+{
+    LET $request = |$kind: string, $input: object, $page: any| fn::connect_op_avis_verifies_v0_changes_request({ input: $input, page: $page }, $kind);
+    LET $read = |$kind: string, $status: int, $rows: any, $link: any| fn::connect_op_avis_verifies_v0_changes_response({ response: { status: $status, headers: { link: $link }, body: $rows }, input: { cursor: "2026-12-30T09:00:00Z" }, language: "fr" }, $kind);
+    LET $rows = [{ review_id: "b", publish_date: "2026-12-30T10:00:00Z" }, { review_id: "a", publish_date: "2026-12-30T08:00:00Z" }];
+    LET $link = "<https://verified-reviews.api.skeepers.io/p?cursor=p2>; rel=\"next\"";
+    RETURN ($request("products", { cursor: "2026-12-30T09:00:00Z" }, NONE)) == { method: "GET", path: ["v2", "published", "products", "reviews"], query: { sort: "publish_date", limit: "200", "publish_date.gte": "2026-12-30T09:00:00Z" }, auth: "default" }
+        AND ($request("brands", { cursor: "2026-12-30T09:00:00Z" }, NONE)) == { method: "GET", path: ["v2", "published", "brands", "reviews"], query: { sort: "publish_date", limit: "200", desc: "publish_date" }, auth: "default" }
+        AND array::all(["products", "brands"], |$k| ($request($k, {}, NONE)).query == { sort: "publish_date", limit: "1", desc: "publish_date" }
+            AND $request($k, { cursor: "2026-12-30T09:00:00Z" }, { url: "https://verified-reviews.api.skeepers.io/p?cursor=p2" }) == { method: "GET", url: "https://verified-reviews.api.skeepers.io/p?cursor=p2", auth: "default" }
+            AND ($read($k, 200, {}, NONE)).error.code = "CONNECT_RESPONSE_INVALID" AND ($read($k, 401, {}, NONE)).error.code = "CONNECT_REMOTE_AUTH_FAILED")
+        -- Marque : la page descend sous le curseur, la lecture s'arrête ; produits : la suite annoncée est toujours lue
+        AND ($read("brands", 200, $rows, $link)).data.next IS NONE AND ($read("products", 200, $rows, $link)).data.next.url = "https://verified-reviews.api.skeepers.io/p?cursor=p2"
+        AND ($read("products", 200, $rows, NONE)).data.output.cursor = "2026-12-30T10:00:00Z";
+};

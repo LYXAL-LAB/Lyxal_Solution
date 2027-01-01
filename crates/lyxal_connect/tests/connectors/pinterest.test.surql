@@ -25,3 +25,18 @@
         AND ($read(401, {})).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($read(429, {})).error.code = "CONNECT_REMOTE_RATE_LIMITED" AND ($read(503, NONE)).error.code = "CONNECT_REMOTE_UNAVAILABLE"
         AND (fn::connect_op_pinterest_v0_account_whoami_request({ input: {} })).path == ["user_account"];
 };
+
+-- test: erreurs : débit dépassé, identifiants refusés, panne, autre refus ; jamais le texte du service
+-- en tant que: runner
+{
+    LET $read = |$status: int, $headers: object, $body: any| {
+        LET $result = fn::connect_op_pinterest_v0_error({ response: { status: $status, headers: $headers, body: $body }, language: "fr" });
+        RETURN { code: $result.error.code, details: $result.error.details };
+    };
+    RETURN $read(401, {}, {}) == { code: "CONNECT_REMOTE_AUTH_FAILED", details: { status: 401 } }
+        AND array::all([{}, { "retry-after": "60" }], |$h| $read(429, $h, {}) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429 } })
+        AND array::all([500, 502, 503], |$s| $read($s, {}, NONE) == { code: "CONNECT_REMOTE_UNAVAILABLE", details: { status: $s } })
+        AND array::all([400, 403, 404, 422], |$s| $read($s, {}, { message: "texte du service" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: $s } })
+        -- Langue non dite : français
+        AND fn::connect_op_pinterest_v0_error({ response: { status: 404, headers: {}, body: {} } }) == fn::connect_op_pinterest_v0_error({ response: { status: 404, headers: {}, body: {} }, language: "fr" });
+};

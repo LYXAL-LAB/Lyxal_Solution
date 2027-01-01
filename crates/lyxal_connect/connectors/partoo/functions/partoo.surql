@@ -24,8 +24,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_partoo_v0_error($p: object) -> object {
 } COMMENT "Partoo : erreur d'une réponse hors 200 (débit en 429, clé refusée, indisponibilité, autre refus ; jamais son texte)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_partoo_v0_date($date: any) -> option<string> {
-    RETURN IF fn::validation_iso8601($date, true).valid AND string::trim($date) = $date { time::format(<datetime> $date, "%Y-%m-%dT%H:%M:%SZ") } ELSE { NONE };
-} COMMENT "Partoo : date reçue, en UTC à la seconde ; NONE si ce n'est pas une date" PERMISSIONS FULL;
+    RETURN IF fn::validation_iso8601($date, true).valid AND string::trim($date) = $date { time::format(<datetime> $date, "%Y-%m-%dT%H:%M:%S%.9fZ") } ELSE { NONE };
+} COMMENT "Partoo : date reçue, en UTC avec toute sa fraction de seconde, toujours sur neuf chiffres (l'ordre des textes est celui des dates) ; NONE si ce n'est pas une date" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------
 -- Avis (déclencheur reviews_polled)
@@ -33,8 +33,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_partoo_v0_date($date: any) -> option<st
 -- Curseur : date de modification la plus récente déjà vue, jamais comparée à l'heure de la passe. Liste rendue
 -- du plus récent au plus ancien, suivie par next_cursor. Partoo reçoit certains avis jusqu'à 24 heures après leur date, et ne dit pas
 -- le fuseau de son filtre : chaque passe relit deux jours avant le curseur, et la clé (avis et date de
--- modification) écarte ce qui a déjà été vu. Premier passage : le dernier avis seulement, rien signalé
--- (l'an 2000 si aucun avis n'existe).
+-- modification, fraction de seconde comprise) écarte ce qui a déjà été vu. Premier passage : le dernier avis
+-- seulement, rien signalé (l'an 2000 si aucun avis n'existe).
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_partoo_v0_review_changes_request($p: object) -> object {
     LET $first = $p.input.cursor IS NONE;
@@ -56,7 +56,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_partoo_v0_review_changes_response($p: o
     IF !array::all($rows, |$r| $r.updated IS NOT NONE AND type::is_int($r.review.id)) {
         RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: 200 });
     };
-    LET $since = $p.input.cursor ?? "2000-01-01T00:00:00Z";
+    LET $since = $p.input.cursor ?? "2000-01-01T00:00:00.000000000Z";
     LET $top = array::max(array::concat([$p.page.top ?? $since], $rows.updated));
     IF $p.input.cursor IS NONE { RETURN fn::result_ok({ output: { items: [], cursor: $top } }); };
     LET $items = array::map($rows, |$r| {

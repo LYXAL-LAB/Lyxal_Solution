@@ -56,3 +56,42 @@
     RETURN ($code(429, { "retry-after": "30" }, {})).details.retry_after = "30" AND ($code(200, {}, { errors: [{ extensions: { code: "RATE_LIMIT_EXCEEDED" } }] })).code = "CONNECT_REMOTE_RATE_LIMITED"
         AND ($code(200, {}, { errors: [{ extensions: { code: "FORBIDDEN" } }] })).code = "CONNECT_REMOTE_REJECTED" AND ($code(502, {}, NONE)).code = "CONNECT_REMOTE_UNAVAILABLE";
 };
+
+-- test: erreurs : débit dépassé avec et sans attente, identifiants refusés, panne, autre refus ; jamais le texte du service
+-- en tant que: runner
+{
+    LET $read = |$status: int, $headers: object, $body: any| {
+        LET $result = fn::connect_op_buffer_v0_error({ response: { status: $status, headers: $headers, body: $body }, language: "fr" });
+        RETURN { code: $result.error.code, details: $result.error.details };
+    };
+    RETURN $read(401, {}, {}) == { code: "CONNECT_REMOTE_AUTH_FAILED", details: { status: 401 } }
+        AND ($read(429, { "retry-after": "60" }, {})) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429, retry_after: "60" } }
+        -- Attente absente, vide ou trop longue pour en être une : débit dépassé, sans durée inventée
+        AND array::all([{}, { "retry-after": "" }, { "retry-after": "1234567890123" }], |$h| $read(429, $h, {}) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429 } })
+        AND array::all([500, 502, 503], |$s| $read($s, {}, NONE) == { code: "CONNECT_REMOTE_UNAVAILABLE", details: { status: $s } })
+        AND array::all([400, 403, 404, 422], |$s| $read($s, {}, { message: "texte du service" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: $s } })
+        -- Code GraphQL du service : lu même dans une réponse 200, ignoré s'il est illisible
+        AND $read(200, { "retry-after": "5" }, { errors: [{ extensions: { code: "RATE_LIMIT_EXCEEDED" } }] }) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 200, provider_code: "RATE_LIMIT_EXCEEDED", retry_after: "5" } }
+        AND ($read(200, {}, { errors: [{ extensions: { code: "UNAUTHORIZED" } }] })).code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND $read(200, {}, { errors: [{ extensions: { code: "NOT_FOUND" } }] }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200, provider_code: "NOT_FOUND" } }
+        AND array::all([[], ["texte"], [{}], "texte"], |$e| $read(400, {}, { errors: $e }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 400 } })
+        -- Langue non dite : français
+        AND fn::connect_op_buffer_v0_error({ response: { status: 404, headers: {}, body: {} } }) == fn::connect_op_buffer_v0_error({ response: { status: 404, headers: {}, body: {} }, language: "fr" });
+};
+
+-- test: dates : fuseau ramené en UTC, fraction coupée à la seconde, espace et texte refusés
+-- en tant que: runner
+{
+    RETURN fn::connect_op_buffer_v0_date("2026-12-30T10:00:00Z") = "2026-12-30T10:00:00Z"
+        AND fn::connect_op_buffer_v0_date("2027-01-01T00:30:00+02:00") = "2026-12-31T22:30:00Z" AND fn::connect_op_buffer_v0_date("2026-12-31T20:30:00-05:00") = "2027-01-01T01:30:00Z"
+        AND fn::connect_op_buffer_v0_date("2017-08-01T19:15:54.256000+02:00") = "2017-08-01T17:15:54Z"
+        AND array::all([NONE, NULL, "", " ", "hier", 1798624800, "2026-13-01T00:00:00Z", "2026-02-30T00:00:00Z", " 2026-12-30T10:00:00Z", "2026-12-30T10:00:00Z ", "2026-12-30T10:00:00Z\n"], |$d| fn::connect_op_buffer_v0_date($d) IS NONE);
+};
+
+-- test: échec : hors 200, ou réponse 200 à errors non vide
+-- en tant que: runner
+{
+    LET $failed = |$status: int, $body: any| fn::connect_op_buffer_v0_failed({ response: { status: $status, headers: {}, body: $body } });
+    RETURN $failed(200, { errors: [{ message: "texte" }] }) AND $failed(200, { data: { account: NONE }, errors: [{}] }) AND $failed(401, {}) AND $failed(503, NONE) AND $failed(204, {})
+        AND array::all([{ data: {} }, { data: {}, errors: [] }, { data: {}, errors: NULL }], |$b| $failed(200, $b) = false);
+};

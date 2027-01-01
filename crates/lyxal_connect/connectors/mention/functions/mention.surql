@@ -27,7 +27,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_mention_v0_date($date: any) -> option<s
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_mention_v0_number($id: any) -> option<int> {
     LET $text = IF type::is_int($id) { <string> $id } ELSE { $id };
-    RETURN IF fn::validation_required_string($text, 1, 18).valid AND string::matches($text, "^[0-9]+$") { <int> $text } ELSE { NONE };
+    LET $check = fn::validation_regex($text, "^[0-9]{1,18}$");
+    RETURN IF $check.valid { <int> $check.value } ELSE { NONE };
 } COMMENT "Mention : identifiant reçu d'une mention, nombre écrit en texte ou en entier ; NONE sinon" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------

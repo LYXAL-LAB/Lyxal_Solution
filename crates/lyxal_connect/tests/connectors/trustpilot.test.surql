@@ -49,3 +49,29 @@
         AND ($read(401, {})).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($read(403, {})).code = "CONNECT_REMOTE_REJECTED"
         AND ($read(429, {})).details.retry_after = "60" AND ($read(500, NONE)).code = "CONNECT_REMOTE_UNAVAILABLE";
 };
+
+-- test: erreurs : débit dépassé avec et sans attente, identifiants refusés, panne, autre refus ; jamais le texte du service
+-- en tant que: runner
+{
+    LET $read = |$status: int, $headers: object, $body: any| {
+        LET $result = fn::connect_op_trustpilot_v0_error({ response: { status: $status, headers: $headers, body: $body }, language: "fr" });
+        RETURN { code: $result.error.code, details: $result.error.details };
+    };
+    RETURN $read(401, {}, {}) == { code: "CONNECT_REMOTE_AUTH_FAILED", details: { status: 401 } }
+        AND ($read(429, { "retry-after": "60" }, {})) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429, retry_after: "60" } }
+        -- Attente absente, vide ou trop longue pour en être une : débit dépassé, sans durée inventée
+        AND array::all([{}, { "retry-after": "" }, { "retry-after": "1234567890123" }], |$h| $read(429, $h, {}) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429 } })
+        AND array::all([500, 502, 503], |$s| $read($s, {}, NONE) == { code: "CONNECT_REMOTE_UNAVAILABLE", details: { status: $s } })
+        AND array::all([400, 403, 404, 422], |$s| $read($s, {}, { message: "texte du service" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: $s } })
+        -- Langue non dite : français
+        AND fn::connect_op_trustpilot_v0_error({ response: { status: 404, headers: {}, body: {} } }) == fn::connect_op_trustpilot_v0_error({ response: { status: 404, headers: {}, body: {} }, language: "fr" });
+};
+
+-- test: dates : fuseau ramené en UTC, fraction coupée à la seconde, espace et texte refusés
+-- en tant que: runner
+{
+    RETURN fn::connect_op_trustpilot_v0_date("2026-12-30T10:00:00Z") = "2026-12-30T10:00:00Z"
+        AND fn::connect_op_trustpilot_v0_date("2027-01-01T00:30:00+02:00") = "2026-12-31T22:30:00Z" AND fn::connect_op_trustpilot_v0_date("2026-12-31T20:30:00-05:00") = "2027-01-01T01:30:00Z"
+        AND fn::connect_op_trustpilot_v0_date("2017-08-01T19:15:54.256000+02:00") = "2017-08-01T17:15:54Z"
+        AND array::all([NONE, NULL, "", " ", "hier", 1798624800, "2026-13-01T00:00:00Z", "2026-02-30T00:00:00Z", " 2026-12-30T10:00:00Z", "2026-12-30T10:00:00Z ", "2026-12-30T10:00:00Z\n"], |$d| fn::connect_op_trustpilot_v0_date($d) IS NONE);
+};
