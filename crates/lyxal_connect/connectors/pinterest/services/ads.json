@@ -1,0 +1,3388 @@
+{
+  "operations": [
+    {
+      "id": "ad_account_list",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lister les comptes publicitaires",
+        "en": "List ad accounts"
+      },
+      "input": {
+        "fields": {
+          "include_shared_accounts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts"
+        ],
+        "query": {
+          "include_shared_accounts": "input.include_shared_accounts",
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "ad_accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_account_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire un compte publicitaire",
+        "en": "Get ad account"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_group_list",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lister les groupes d'annonces",
+        "en": "List ad groups"
+      },
+      "input": {
+        "fields": {
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASCENDING",
+                    "DESCENDING"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "campaign_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 18
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ad_group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "entity_statuses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ACTIVE",
+                          "PAUSED",
+                          "ARCHIVED",
+                          "DRAFT",
+                          "DELETED_DRAFT"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "translate_interests_to_names": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "ad_groups"
+        ],
+        "query": {
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size",
+          "order": "input.order",
+          "campaign_ids": "input.campaign_ids",
+          "ad_group_ids": "input.ad_group_ids",
+          "entity_statuses": "input.entity_statuses",
+          "translate_interests_to_names": "input.translate_interests_to_names"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "ad_groups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_group_analytics_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques de groupes d'annonces",
+        "en": "Get ad group analytics"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "ad_group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 18
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "granularity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TOTAL",
+                    "DAY",
+                    "HOUR",
+                    "WEEK",
+                    "MONTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "click_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "engagement_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "view_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "conversion_report_time": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TIME_OF_AD_ACTION",
+                    "TIME_OF_CONVERSION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aggregate_report_rows": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reporting_timezone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PINTEREST_TIME_ZONE",
+                    "AD_ACCOUNT_TIME_ZONE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "ad_groups",
+          "analytics"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "ad_group_ids": "input.ad_group_ids",
+          "columns": "input.columns",
+          "granularity": "input.granularity",
+          "click_window_days": "input.click_window_days",
+          "engagement_window_days": "input.engagement_window_days",
+          "view_window_days": "input.view_window_days",
+          "conversion_report_time": "input.conversion_report_time",
+          "aggregate_report_rows": "input.aggregate_report_rows",
+          "reporting_timezone": "input.reporting_timezone"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_group_targeting_analytics_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques de ciblage de groupes d'annonces",
+        "en": "Get targeting analytics for ad groups"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 18
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "targeting_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "granularity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TOTAL",
+                    "DAY",
+                    "HOUR",
+                    "WEEK",
+                    "MONTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "click_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "engagement_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "view_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "conversion_report_time": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TIME_OF_AD_ACTION",
+                    "TIME_OF_CONVERSION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "attribution_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reporting_timezone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PINTEREST_TIME_ZONE",
+                    "AD_ACCOUNT_TIME_ZONE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_columns": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 2,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "sort_ascending": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "ad_groups",
+          "targeting_analytics"
+        ],
+        "query": {
+          "ad_group_ids": "input.ad_group_ids",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "targeting_types": "input.targeting_types",
+          "columns": "input.columns",
+          "granularity": "input.granularity",
+          "click_window_days": "input.click_window_days",
+          "engagement_window_days": "input.engagement_window_days",
+          "view_window_days": "input.view_window_days",
+          "conversion_report_time": "input.conversion_report_time",
+          "attribution_types": "input.attribution_types",
+          "reporting_timezone": "input.reporting_timezone",
+          "sort_columns": "input.sort_columns",
+          "sort_ascending": "input.sort_ascending"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "targeting_analytics"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_group_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire un groupe d'annonces",
+        "en": "Get ad group"
+      },
+      "input": {
+        "fields": {
+          "ad_group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "ad_groups",
+          "input.ad_group_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_list",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lister les annonces",
+        "en": "List ads"
+      },
+      "input": {
+        "fields": {
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASCENDING",
+                    "DESCENDING"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "campaign_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 18
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ad_group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ad_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "entity_statuses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ACTIVE",
+                          "PAUSED",
+                          "ARCHIVED",
+                          "DRAFT",
+                          "DELETED_DRAFT"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "ads"
+        ],
+        "query": {
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size",
+          "order": "input.order",
+          "campaign_ids": "input.campaign_ids",
+          "ad_group_ids": "input.ad_group_ids",
+          "ad_ids": "input.ad_ids",
+          "entity_statuses": "input.entity_statuses"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "ads"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_analytics_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques d'annonces",
+        "en": "Get ad analytics"
+      },
+      "input": {
+        "fields": {
+          "pin_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "ad_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "granularity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TOTAL",
+                    "DAY",
+                    "HOUR",
+                    "WEEK",
+                    "MONTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "click_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "engagement_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "view_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "conversion_report_time": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TIME_OF_AD_ACTION",
+                    "TIME_OF_CONVERSION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "campaign_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 18
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "reporting_timezone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PINTEREST_TIME_ZONE",
+                    "AD_ACCOUNT_TIME_ZONE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "ads",
+          "analytics"
+        ],
+        "query": {
+          "pin_ids": "input.pin_ids",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "ad_ids": "input.ad_ids",
+          "columns": "input.columns",
+          "granularity": "input.granularity",
+          "click_window_days": "input.click_window_days",
+          "engagement_window_days": "input.engagement_window_days",
+          "view_window_days": "input.view_window_days",
+          "conversion_report_time": "input.conversion_report_time",
+          "campaign_ids": "input.campaign_ids",
+          "reporting_timezone": "input.reporting_timezone"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_targeting_analytics_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques de ciblage d'annonces",
+        "en": "Get targeting analytics for ads"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "targeting_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "granularity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TOTAL",
+                    "DAY",
+                    "HOUR",
+                    "WEEK",
+                    "MONTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "click_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "engagement_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "view_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "conversion_report_time": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TIME_OF_AD_ACTION",
+                    "TIME_OF_CONVERSION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "attribution_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reporting_timezone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PINTEREST_TIME_ZONE",
+                    "AD_ACCOUNT_TIME_ZONE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_columns": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 2,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "sort_ascending": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "ads",
+          "targeting_analytics"
+        ],
+        "query": {
+          "ad_ids": "input.ad_ids",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "targeting_types": "input.targeting_types",
+          "columns": "input.columns",
+          "granularity": "input.granularity",
+          "click_window_days": "input.click_window_days",
+          "engagement_window_days": "input.engagement_window_days",
+          "view_window_days": "input.view_window_days",
+          "conversion_report_time": "input.conversion_report_time",
+          "attribution_types": "input.attribution_types",
+          "reporting_timezone": "input.reporting_timezone",
+          "sort_columns": "input.sort_columns",
+          "sort_ascending": "input.sort_ascending"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "targeting_analytics"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire une annonce",
+        "en": "Get ad"
+      },
+      "input": {
+        "fields": {
+          "ad_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "ads",
+          "input.ad_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_account_analytics_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques d'un compte publicitaire",
+        "en": "Get ad account analytics"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "granularity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TOTAL",
+                    "DAY",
+                    "HOUR",
+                    "WEEK",
+                    "MONTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "click_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "engagement_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "view_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "conversion_report_time": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TIME_OF_AD_ACTION",
+                    "TIME_OF_CONVERSION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "reporting_timezone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PINTEREST_TIME_ZONE",
+                    "AD_ACCOUNT_TIME_ZONE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "analytics"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "columns": "input.columns",
+          "granularity": "input.granularity",
+          "click_window_days": "input.click_window_days",
+          "engagement_window_days": "input.engagement_window_days",
+          "view_window_days": "input.view_window_days",
+          "conversion_report_time": "input.conversion_report_time",
+          "reporting_timezone": "input.reporting_timezone"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_list",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lister les campagnes publicitaires",
+        "en": "List campaigns"
+      },
+      "input": {
+        "fields": {
+          "bookmark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASCENDING",
+                    "DESCENDING"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "campaign_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 18
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "entity_statuses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "ACTIVE",
+                          "PAUSED",
+                          "ARCHIVED",
+                          "DRAFT",
+                          "DELETED_DRAFT"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "campaigns"
+        ],
+        "query": {
+          "bookmark": "input.bookmark",
+          "page_size": "input.page_size",
+          "order": "input.order",
+          "campaign_ids": "input.campaign_ids",
+          "entity_statuses": "input.entity_statuses"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "bookmark",
+        "next": "/bookmark"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "campaigns"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_analytics_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques de campagnes",
+        "en": "Get campaign analytics"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "campaign_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 18
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "granularity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TOTAL",
+                    "DAY",
+                    "HOUR",
+                    "WEEK",
+                    "MONTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "click_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "engagement_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "view_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "conversion_report_time": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TIME_OF_AD_ACTION",
+                    "TIME_OF_CONVERSION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aggregate_report_rows": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reporting_timezone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PINTEREST_TIME_ZONE",
+                    "AD_ACCOUNT_TIME_ZONE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "campaigns",
+          "analytics"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "campaign_ids": "input.campaign_ids",
+          "columns": "input.columns",
+          "granularity": "input.granularity",
+          "click_window_days": "input.click_window_days",
+          "engagement_window_days": "input.engagement_window_days",
+          "view_window_days": "input.view_window_days",
+          "conversion_report_time": "input.conversion_report_time",
+          "aggregate_report_rows": "input.aggregate_report_rows",
+          "reporting_timezone": "input.reporting_timezone"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_targeting_analytics_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques de ciblage de campagnes",
+        "en": "Get targeting analytics for campaigns"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "campaign_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 18
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "targeting_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "granularity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TOTAL",
+                    "DAY",
+                    "HOUR",
+                    "WEEK",
+                    "MONTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "click_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "engagement_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "view_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "conversion_report_time": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TIME_OF_AD_ACTION",
+                    "TIME_OF_CONVERSION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "attribution_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reporting_timezone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PINTEREST_TIME_ZONE",
+                    "AD_ACCOUNT_TIME_ZONE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "campaigns",
+          "targeting_analytics"
+        ],
+        "query": {
+          "campaign_ids": "input.campaign_ids",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "targeting_types": "input.targeting_types",
+          "columns": "input.columns",
+          "granularity": "input.granularity",
+          "click_window_days": "input.click_window_days",
+          "engagement_window_days": "input.engagement_window_days",
+          "view_window_days": "input.view_window_days",
+          "conversion_report_time": "input.conversion_report_time",
+          "attribution_types": "input.attribution_types",
+          "reporting_timezone": "input.reporting_timezone"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "targeting_analytics"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "campaign_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire une campagne publicitaire",
+        "en": "Get campaign"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "campaigns",
+          "input.campaign_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_pin_analytics_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques publicitaires d'épingles",
+        "en": "Get pins analytics"
+      },
+      "input": {
+        "fields": {
+          "campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "pin_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^\\d+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "granularity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TOTAL",
+                    "DAY",
+                    "HOUR",
+                    "WEEK",
+                    "MONTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "click_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "engagement_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "view_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "conversion_report_time": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TIME_OF_AD_ACTION",
+                    "TIME_OF_CONVERSION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "pins",
+          "analytics"
+        ],
+        "query": {
+          "campaign_id": "input.campaign_id",
+          "pin_ids": "input.pin_ids",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "columns": "input.columns",
+          "granularity": "input.granularity",
+          "click_window_days": "input.click_window_days",
+          "engagement_window_days": "input.engagement_window_days",
+          "view_window_days": "input.view_window_days",
+          "conversion_report_time": "input.conversion_report_time"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_account_targeting_analytics_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques de ciblage d'un compte publicitaire",
+        "en": "Get targeting analytics for an ad account"
+      },
+      "input": {
+        "fields": {
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "targeting_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "columns": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "granularity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TOTAL",
+                    "DAY",
+                    "HOUR",
+                    "WEEK",
+                    "MONTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "click_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "engagement_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "view_window_days": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    7,
+                    14,
+                    30,
+                    60
+                  ]
+                }
+              }
+            ]
+          },
+          "conversion_report_time": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "TIME_OF_AD_ACTION",
+                    "TIME_OF_CONVERSION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "attribution_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reporting_timezone": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PINTEREST_TIME_ZONE",
+                    "AD_ACCOUNT_TIME_ZONE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ad_accounts",
+          "input.ad_account_id",
+          "targeting_analytics"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "targeting_types": "input.targeting_types",
+          "columns": "input.columns",
+          "granularity": "input.granularity",
+          "click_window_days": "input.click_window_days",
+          "engagement_window_days": "input.engagement_window_days",
+          "view_window_days": "input.view_window_days",
+          "conversion_report_time": "input.conversion_report_time",
+          "attribution_types": "input.attribution_types",
+          "reporting_timezone": "input.reporting_timezone"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "targeting_analytics"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_country_list",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lister les pays de la publicité",
+        "en": "Get ad accounts countries"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "resources",
+          "ad_account_countries"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "ad_account_countries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_metric_list",
+      "effect": "read",
+      "scopes": [
+        "ads:read",
+        "pins:read",
+        "user_accounts:read"
+      ],
+      "labels": {
+        "fr": "Lister les mesures de la publicité",
+        "en": "Get available metrics' definitions"
+      },
+      "input": {
+        "fields": {
+          "report_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SYNC",
+                    "ASYNC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "resources",
+          "delivery_metrics"
+        ],
+        "query": {
+          "report_type": "input.report_type"
+        }
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "delivery_metrics"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "lead_form_question_list",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lister les questions de formulaire de prospects",
+        "en": "Get lead form questions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "resources",
+          "lead_form_questions"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "ad_metric_state_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire l'état de préparation des mesures",
+        "en": "Get metrics ready state"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "resources",
+          "metrics_ready_state"
+        ],
+        "query": {
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "targeting_interest_get",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lire un centre d'intérêt de ciblage",
+        "en": "Get interest details"
+      },
+      "input": {
+        "fields": {
+          "interest_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "resources",
+          "targeting",
+          "interests",
+          "input.interest_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "targeting_option_list",
+      "effect": "read",
+      "scopes": [
+        "ads:read"
+      ],
+      "labels": {
+        "fr": "Lister les choix de ciblage",
+        "en": "Get targeting options"
+      },
+      "input": {
+        "fields": {
+          "targeting_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "APPTYPE",
+                    "GENDER",
+                    "LOCALE",
+                    "AGE_BUCKET",
+                    "LOCATION",
+                    "GEO",
+                    "INTEREST",
+                    "KEYWORD",
+                    "AUDIENCE_INCLUDE",
+                    "AUDIENCE_EXCLUDE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "ad_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 18
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "resources",
+          "targeting",
+          "input.targeting_type"
+        ],
+        "query": {
+          "ad_account_id": "input.ad_account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

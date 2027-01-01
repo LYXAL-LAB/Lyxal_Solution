@@ -301,11 +301,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_operations_register($params: object) {
         idempotency_header: { checks: [|$v: any| array::map($v, |$x| fn::validation_regex($x, "^[a-z0-9][a-z0-9-]{0,63}$"))] },
         max_pages: { checks: [|$v: any| array::map($v, |$x| fn::validation_integer($x, 1, 100))] }
     }, "reject");
+    -- Page suivante posée dans le corps, rang rendu par le service, départage : mêmes règles que
+    -- ConnectorPackage::check, pour les seules opérations qui s'en servent
+    LET $paged = array::filter($view, |$o| type::is_object($o.pagination) AND ($o.pagination.tie IS NOT NONE OR $o.pagination.increasing = true OR $o.pagination.field IS NOT NONE));
+    LET $misplaced = array::map(array::filter($paged, |$o| !fn::connect_declared_page_valid($o)), |$o| $o.id);
     LET $schemas = fn::validation_array_objects($inputs, true);
     LET $schema_fields = fn::validation_array_objects($fields, true);
-    IF !$form.valid OR !$schemas.valid OR !$schema_fields.valid {
+    IF !$form.valid OR !$schemas.valid OR !$schema_fields.valid OR array::len($misplaced) > 0 {
         RETURN fn::error_result("CONNECT_OPERATION_DECLARATION_INVALID", $p.language, { connector: $connector, version: $version, fields: object::extend($form.by_field, object::extend(
-            IF $schemas.valid { {} } ELSE { { input: [$schemas.code] } },
+            object::extend(IF array::is_empty($misplaced) { {} } ELSE { { "pagination.field": $misplaced } }, IF $schemas.valid { {} } ELSE { { input: [$schemas.code] } }),
             IF $schema_fields.valid { {} } ELSE { { "input.fields": [$schema_fields.code] } }
         )) });
     };

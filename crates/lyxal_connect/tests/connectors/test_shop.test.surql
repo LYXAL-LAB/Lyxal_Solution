@@ -15,7 +15,7 @@
         AND $pkg.header.base_url = "https://{shop}.shop.lyxal.test/admin/api/2026-10"
         AND $pkg.header.address_labels.shop.source = "config" AND $pkg.header.address_labels.grant.pointer = "/grant"
         AND $pkg.header.auth.kind == ["api_key_header", "oauth2_code"]
-        AND $pkg.operations.id == ["shop_get", "products_list", "product_create", "product_archive"]
+        AND $pkg.operations.id == ["shop_get", "products_list", "product_create", "product_archive", "shelves_list"]
         AND array::all($pkg.operations, |$o| $o.http.body.graphql.query != NONE AND $o.errors.style = "graphql_errors");
 };
 

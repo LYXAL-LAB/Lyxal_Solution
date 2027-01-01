@@ -1,0 +1,78 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "user_accounts:read"
+  ],
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "region": "GB+IE",
+    "trend_type": "monthly",
+    "include_keywords": [
+      "recipes",
+      "dessert"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v5/trends/keywords/GB+IE/top/monthly",
+    "query": {
+      "include_keywords": [
+        "recipes",
+        "dessert"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "trends": [
+        {
+          "demographics": {
+            "age_distribution": {},
+            "gender_distribution": {}
+          },
+          "has_prediction": false,
+          "keyword": "exemple",
+          "pct_growth_mom": 1,
+          "pct_growth_wow": 1,
+          "pct_growth_yoy": 1,
+          "predicted_time_series": {
+            "date": "2026-01-15"
+          },
+          "time_series": {
+            "date": "2026-01-15"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "trends": [
+      {
+        "demographics": {
+          "age_distribution": {},
+          "gender_distribution": {}
+        },
+        "has_prediction": false,
+        "keyword": "exemple",
+        "pct_growth_mom": 1,
+        "pct_growth_wow": 1,
+        "pct_growth_yoy": 1,
+        "predicted_time_series": {
+          "date": "2026-01-15"
+        },
+        "time_series": {
+          "date": "2026-01-15"
+        }
+      }
+    ]
+  }
+}

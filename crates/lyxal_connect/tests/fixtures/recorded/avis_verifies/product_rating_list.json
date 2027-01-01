@@ -1,0 +1,73 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "type": "product_ean",
+    "value": "exemple",
+    "sort": "review_date,review_rate",
+    "desc": "review_date,review_rate"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/published/products/ratings",
+    "query": {
+      "type": "product_ean",
+      "value": "exemple",
+      "sort": "review_date,review_rate",
+      "desc": "review_date,review_rate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://verified-reviews.api.skeepers.io/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "product_variation_id": "PRODUCT-REF-03",
+        "product_ean": "GTIN-EAN",
+        "average": 4.76,
+        "count_total": 43,
+        "count_5": 37,
+        "count_4": 4,
+        "count_3": 1,
+        "count_2": 0,
+        "count_1": 1,
+        "extras": [
+          {
+            "count": 20,
+            "average": 3.45,
+            "label": "QUALITY"
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "product_variation_id": "PRODUCT-REF-03",
+      "product_ean": "GTIN-EAN",
+      "average": 4.76,
+      "count_total": 43,
+      "count_5": 37,
+      "count_4": 4,
+      "count_3": 1,
+      "count_2": 0,
+      "count_1": 1,
+      "extras": [
+        {
+          "count": 20,
+          "average": 3.45,
+          "label": "QUALITY"
+        }
+      ]
+    }
+  ],
+  "next": {
+    "url": "https://verified-reviews.api.skeepers.io/page-2"
+  }
+}

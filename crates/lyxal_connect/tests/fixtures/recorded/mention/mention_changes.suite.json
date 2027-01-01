@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "12345_exemple",
+    "alert_id": "112233",
+    "cursor": "500"
+  },
+  "page": {
+    "since": "600"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/accounts/12345_exemple/alerts/112233/mentions",
+    "query": {
+      "since_id": "600",
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-version": "1.21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "mentions": [
+        {
+          "id": "601",
+          "title": "Un titre",
+          "created_at": "2026-12-30T10:00:00.0+00:00",
+          "published_at": "2026-12-30T08:00:00.5+00:00",
+          "source_type": "news"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "601",
+        "at": "2026-12-30T10:00:00Z",
+        "type": "mention.found",
+        "data": {
+          "mention_id": "601",
+          "alert_id": "112233",
+          "title": "Un titre",
+          "description": null,
+          "url": null,
+          "source_type": "news",
+          "source_name": null,
+          "language": null,
+          "country": null,
+          "tone": null,
+          "published_at": "2026-12-30T08:00:00Z",
+          "found_at": "2026-12-30T10:00:00Z"
+        }
+      }
+    ],
+    "cursor": "601"
+  }
+}

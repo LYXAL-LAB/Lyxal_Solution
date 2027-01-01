@@ -331,6 +331,19 @@ class Pages(unittest.TestCase):
         self.assertEqual(generate.expected_next(page, {"items": [1]}, {}, None, {"page_index": 7}, {"page": "page_index"}),
                          {"page": 8})
 
+    def test_expected_next_in_the_body_or_tied(self):
+        # Page suivante posée dans le corps (field) et curseur à deux paramètres (tie), lot F8
+        page = {"style": "page_number", "field": "pageNumber", "items": "/items", "size": 2, "total": "/total"}
+        body = {"items": [1, 2], "total": 9}
+        self.assertEqual(generate.expected_next(page, body, {}, None, {}), {"pageNumber": 2})
+        self.assertEqual(generate.expected_next(page, body, {}, None, {"page": 4}, {"pageNumber": "page"}), {"pageNumber": 5})
+        rank = {"style": "body_cursor", "field": "offset", "next": "/nextOffset", "has_more": "/more", "increasing": True}
+        self.assertEqual(generate.expected_next(rank, {"nextOffset": 20, "more": True}, {}, None, {}), {"offset": 20})
+        self.assertIsNone(generate.expected_next(rank, {"nextOffset": 20, "more": True}, {}, None, {"from": 20}, {"offset": "from"}))
+        tied = {"style": "cursor_param", "param": "start", "next": "/rows/-1/date", "tie": {"param": "start_id", "next": "/rows/-1/id"}}
+        self.assertEqual(generate.expected_next(tied, {"rows": [{"date": 5, "id": "a"}]}, {}, None, {}), {"start": "5", "start_id": "a"})
+        self.assertIsNone(generate.expected_next(tied, {"rows": []}, {}, None, {}))
+
     def test_expected_next_by_total(self):
         # Pages comptées : suite tant que les pages lues restent sous le total
         page = {"style": "page_number", "param": "page", "size": "input.page_size", "total": "/meta/total"}

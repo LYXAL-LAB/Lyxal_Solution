@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "pins:read",
+    "user_accounts:read"
+  ],
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "start_date": "2026-01-15",
+    "end_date": "2026-01-15",
+    "sort_by": "ENGAGEMENT"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v5/user_account/analytics/top_pins",
+    "query": {
+      "start_date": "2026-01-15",
+      "end_date": "2026-01-15",
+      "sort_by": "ENGAGEMENT"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "date_availability": {
+        "is_realtime": false,
+        "latest_available_timestamp": 2
+      },
+      "pins": [
+        {
+          "data_status": {},
+          "metrics": {},
+          "pin_id": "exemple"
+        }
+      ],
+      "sort_by": "ENGAGEMENT"
+    }
+  },
+  "output": {
+    "date_availability": {
+      "is_realtime": false,
+      "latest_available_timestamp": 2
+    },
+    "pins": [
+      {
+        "data_status": {},
+        "metrics": {},
+        "pin_id": "exemple"
+      }
+    ],
+    "sort_by": "ENGAGEMENT"
+  }
+}

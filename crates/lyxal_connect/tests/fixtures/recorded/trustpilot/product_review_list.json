@@ -1,0 +1,160 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple",
+    "page": 1,
+    "per_page": 3,
+    "product_url": "http%3A%2F%2Fwww.mycompanystore.com%2Fproducts%2Fimages%2F12345.jpg",
+    "sku": "ABCD-1234,ACDC-4321",
+    "customer_product_id": "ABC-123",
+    "language": "en",
+    "stars": "5",
+    "locale": "da-DK",
+    "attribute_ids": "attributes.default.quality,attributes.default.value-for-money"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/product-reviews/business-units/exemple/reviews",
+    "query": {
+      "page": "1",
+      "perPage": "3",
+      "productUrl": "http%3A%2F%2Fwww.mycompanystore.com%2Fproducts%2Fimages%2F12345.jpg",
+      "sku": "ABCD-1234,ACDC-4321",
+      "customerProductId": "ABC-123",
+      "language": "en",
+      "stars": "5",
+      "locale": "da-DK",
+      "attributeIds": "attributes.default.quality,attributes.default.value-for-money"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "productReviews": [
+        {
+          "id": "507f191e810c19729de860ea",
+          "createdAt": "2013-09-07T13:37:00",
+          "stars": 4,
+          "content": "This product was nice, but slightly too soft.",
+          "consumer": {
+            "id": "507f191e810c19729de860ea",
+            "displayName": "John Doe"
+          },
+          "language": "en",
+          "attributeRatings": [
+            {
+              "attributeId": "attributes.default.quality",
+              "attributeName": "Quality",
+              "rating": 4
+            }
+          ],
+          "attachments": [
+            {
+              "id": "507f191e810c19729de860ea",
+              "state": "Published",
+              "processedFiles": [
+                {
+                  "dimension": "1024pxWide",
+                  "mimeType": "image/png",
+                  "url": "https://productreviews-attachments.trustpilot.com/507f191e810c19729de860ea_1024pxWide.png"
+                }
+              ]
+            }
+          ],
+          "firstCompanyComment": {
+            "comment": "Thank you for your review",
+            "createdAt": "2013-09-07T13:37:00"
+          },
+          "dateOfExperience": "2025-04-15T00:00:00Z"
+        }
+      ],
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ]
+    }
+  },
+  "output": {
+    "productReviews": [
+      {
+        "id": "507f191e810c19729de860ea",
+        "createdAt": "2013-09-07T13:37:00",
+        "stars": 4,
+        "content": "This product was nice, but slightly too soft.",
+        "consumer": {
+          "id": "507f191e810c19729de860ea",
+          "displayName": "John Doe"
+        },
+        "language": "en",
+        "attributeRatings": [
+          {
+            "attributeId": "attributes.default.quality",
+            "attributeName": "Quality",
+            "rating": 4
+          }
+        ],
+        "attachments": [
+          {
+            "id": "507f191e810c19729de860ea",
+            "state": "Published",
+            "processedFiles": [
+              {
+                "dimension": "1024pxWide",
+                "mimeType": "image/png",
+                "url": "https://productreviews-attachments.trustpilot.com/507f191e810c19729de860ea_1024pxWide.png"
+              }
+            ]
+          }
+        ],
+        "firstCompanyComment": {
+          "comment": "Thank you for your review",
+          "createdAt": "2013-09-07T13:37:00"
+        },
+        "dateOfExperience": "2025-04-15T00:00:00Z"
+      }
+    ],
+    "links": [
+      {
+        "href": "https://exemple.test/ressource",
+        "method": "GET",
+        "rel": "self"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

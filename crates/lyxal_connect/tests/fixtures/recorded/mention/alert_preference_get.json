@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "account_id": "12345_exemple",
+    "alert_id": "112233"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/accounts/12345_exemple/alerts/112233/preferences",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept-version": "1.21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "preferences": {
+        "email_notification_frequency": "default",
+        "push_notification_frequency": "default",
+        "desktop_notification_frequency": "default",
+        "trending_email_notification_frequency": "default",
+        "trending_sms_notification_frequency": "default",
+        "weight": 10000
+      }
+    }
+  },
+  "output": {
+    "preferences": {
+      "email_notification_frequency": "default",
+      "push_notification_frequency": "default",
+      "desktop_notification_frequency": "default",
+      "trending_email_notification_frequency": "default",
+      "trending_sms_notification_frequency": "default",
+      "weight": 10000
+    }
+  }
+}

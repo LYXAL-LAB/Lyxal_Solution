@@ -1,0 +1,164 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "engagementId": "exemple",
+      "engagementType": "comment"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation DismissEngagement($input: DismissEngagementInput!) {\n  dismissEngagement(input: $input) {\n    __typename\n    ... on DismissEngagementSuccess { engagement { id annotations { content displayValue indices serviceEntityId text type url } assets { id mimeType source status thumbnail type } author { avatar name username } channelId contentType dismissedAt isOwnEngagement organizationId parentId publicUrl publishedAt publishingStatus { status } reactions { type } repliedAt responseTimeDiffInSeconds serviceType status suggestions { source text } text createdAt updatedAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "engagementId": "exemple",
+          "engagementType": "comment"
+        }
+      },
+      "operationName": "DismissEngagement"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "dismissEngagement": {
+          "__typename": "DismissEngagementSuccess",
+          "engagement": {
+            "id": "exemple",
+            "annotations": [
+              {
+                "content": "exemple",
+                "displayValue": "exemple",
+                "indices": [
+                  1
+                ],
+                "serviceEntityId": "exemple",
+                "text": "exemple",
+                "type": "annotation",
+                "url": "exemple"
+              }
+            ],
+            "assets": [
+              {
+                "id": "id-1",
+                "mimeType": "exemple",
+                "source": "exemple",
+                "status": "failed",
+                "thumbnail": "exemple",
+                "type": "document"
+              }
+            ],
+            "author": {
+              "avatar": "exemple",
+              "name": "exemple",
+              "username": "exemple"
+            },
+            "channelId": "exemple",
+            "contentType": "audio",
+            "dismissedAt": "2026-01-15T10:00:00Z",
+            "isOwnEngagement": false,
+            "organizationId": "exemple",
+            "parentId": "exemple",
+            "publicUrl": "exemple",
+            "publishedAt": "2026-01-15T10:00:00Z",
+            "publishingStatus": {
+              "status": "draft"
+            },
+            "reactions": [
+              {
+                "type": "celebrate"
+              }
+            ],
+            "repliedAt": "2026-01-15T10:00:00Z",
+            "responseTimeDiffInSeconds": 1,
+            "serviceType": "bluesky",
+            "status": "dismissed",
+            "suggestions": [
+              {
+                "source": "ai",
+                "text": "exemple"
+              }
+            ],
+            "text": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "engagement": {
+      "id": "exemple",
+      "annotations": [
+        {
+          "content": "exemple",
+          "displayValue": "exemple",
+          "indices": [
+            1
+          ],
+          "serviceEntityId": "exemple",
+          "text": "exemple",
+          "type": "annotation",
+          "url": "exemple"
+        }
+      ],
+      "assets": [
+        {
+          "id": "id-1",
+          "mimeType": "exemple",
+          "source": "exemple",
+          "status": "failed",
+          "thumbnail": "exemple",
+          "type": "document"
+        }
+      ],
+      "author": {
+        "avatar": "exemple",
+        "name": "exemple",
+        "username": "exemple"
+      },
+      "channelId": "exemple",
+      "contentType": "audio",
+      "dismissedAt": "2026-01-15T10:00:00Z",
+      "isOwnEngagement": false,
+      "organizationId": "exemple",
+      "parentId": "exemple",
+      "publicUrl": "exemple",
+      "publishedAt": "2026-01-15T10:00:00Z",
+      "publishingStatus": {
+        "status": "draft"
+      },
+      "reactions": [
+        {
+          "type": "celebrate"
+        }
+      ],
+      "repliedAt": "2026-01-15T10:00:00Z",
+      "responseTimeDiffInSeconds": 1,
+      "serviceType": "bluesky",
+      "status": "dismissed",
+      "suggestions": [
+        {
+          "source": "ai",
+          "text": "exemple"
+        }
+      ],
+      "text": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

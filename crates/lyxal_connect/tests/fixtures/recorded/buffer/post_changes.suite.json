@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "organization_id": "org-exemple",
+    "cursor": "2026-12-30T10:00:00Z"
+  },
+  "page": {
+    "after": "curseur-1",
+    "top": "2026-12-30T11:00:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body": {
+      "json": {
+        "query": "query LyxalPostChanges($after: String, $first: Int, $input: PostsInput!) { posts(after: $after, first: $first, input: $input) { edges { node { id text status channelId channelService dueAt sentAt externalLink createdAt } } pageInfo { hasNextPage endCursor } } }",
+        "variables": {
+          "first": 100,
+          "input": {
+            "organizationId": "org-exemple",
+            "filter": {
+              "createdAt": {
+                "start": "2026-12-30T09:55:00Z"
+              }
+            },
+            "sort": [
+              {
+                "field": "createdAt",
+                "direction": "asc"
+              }
+            ]
+          },
+          "after": "curseur-1"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "posts": {
+          "edges": [
+            {
+              "node": {
+                "id": "pub-3",
+                "text": "Bonjour",
+                "status": "scheduled",
+                "channelId": "canal-1",
+                "channelService": "linkedin",
+                "dueAt": "2027-01-04T09:00:00.000Z",
+                "sentAt": null,
+                "externalLink": null,
+                "createdAt": "2026-12-30T12:00:00.000Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-2"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "pub-3",
+        "at": "2026-12-30T12:00:00Z",
+        "type": "post.created",
+        "data": {
+          "post_id": "pub-3",
+          "channel_id": "canal-1",
+          "service": "linkedin",
+          "status": "scheduled",
+          "text": "Bonjour",
+          "due_at": "2027-01-04T09:00:00Z",
+          "sent_at": null,
+          "url": null,
+          "created_at": "2026-12-30T12:00:00Z"
+        }
+      }
+    ],
+    "cursor": "2026-12-30T12:00:00Z"
+  }
+}

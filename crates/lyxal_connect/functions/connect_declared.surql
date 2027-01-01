@@ -250,6 +250,39 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_advances($cursor: any, $reached: 
 } COMMENT "Interne (opérations déclarées) : vrai si le curseur lu ($cursor, texte) est un entier plus grand que celui de la page demandée ($reached, texte ; zéro s'il est absent ou n'est pas un entier positif)";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_declared_given (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_declared_given($op: object, $p: object) -> any {
+    LET $body = $op.http.body;
+    LET $place = IF $op.pagination.field IS NONE { $op.http.query } ELSE IF $body.graphql IS NOT NONE { $body.graphql.variables } ELSE { $body.json };
+    RETURN IF type::is_object($place) { fn::connect_declared_bind($place[$op.pagination.field ?? $op.pagination.param], $p) } ELSE { NONE };
+} COMMENT "Interne (opérations déclarées) : page demandée par l'appelant pour la première lecture : valeur de l'entrée liée au paramètre de requête param, au champ field du corps JSON ou à la variable GraphQL field de la pagination ($op, $p) ; NONE si elle n'est pas donnée";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_declared_page_valid (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_declared_page_valid($op: object) -> bool {
+    LET $pagination = $op.pagination;
+    LET $style = $pagination.style;
+    LET $body = $op.http.body;
+    LET $named = |$v: any| fn::validation_required_string($v, 1, 64).valid;
+    LET $pointed = |$v: any| type::is_string($v) AND string::starts_with($v, "/");
+    IF $pagination.tie IS NOT NONE AND !(
+        $style = "cursor_param" AND $pagination.increasing != true AND $pointed($pagination.next)
+        AND $named($pagination.tie.param) AND $pagination.tie.param != $pagination.param AND $pointed($pagination.tie.next)
+    ) { RETURN false; };
+    IF $pagination.increasing = true AND !($style IN ["cursor_param", "body_cursor"] AND $pointed($pagination.next)) { RETURN false; };
+    IF $pagination.field IS NONE { RETURN true; };
+    IF $pagination.param IS NOT NONE OR !$named($pagination.field) { RETURN false; };
+    IF $style IN ["body_cursor", "graphql_cursor"] { RETURN true; };
+    IF $style NOTINSIDE ["page_number", "offset_limit"] { RETURN false; };
+    LET $place = IF $body.graphql IS NOT NONE { $body.graphql.variables } ELSE { $body.json };
+    RETURN type::is_object($place) AND type::is_string($place[$pagination.field]) AND string::starts_with($place[$pagination.field], "input.");
+} COMMENT "Interne (fn::connect_operations_register) : vrai si la page suivante d'une opération déclarée ($op : http, pagination) est bien placée : field (champ du corps JSON ou variable GraphQL, lié à une entrée pour page_number et offset_limit) jamais avec param, increasing de cursor_param ou body_cursor, tie ({ param, next }) de cursor_param avec un paramètre distinct ; mêmes règles que ConnectorPackage";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_declared_next (interne)
 -- ----------------------------------------------------------------------------
 
@@ -270,8 +303,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
         IF !type::is_string($cursor) OR string::len($cursor) = 0 { RETURN NONE; };
         -- Borne entière qui n'avance pas (zéro compris) : aucune suite (increasing)
         IF $pagination.increasing = true AND !fn::connect_declared_advances($cursor, $pagination.reached) { RETURN NONE; };
-        LET $key = IF $style IN ["body_cursor", "graphql_cursor"] { $pagination.field } ELSE IF $style = "continue_operation" { "cursor" } ELSE { $pagination.param };
-        RETURN object::from_entries([[$key, $cursor]]);
+        -- Curseur et départage (tie) : les deux valeurs du même élément, toujours ensemble ; une
+        -- seconde valeur absente est refusée par fn::connect_declared_response
+        IF $pagination.tie IS NOT NONE {
+            RETURN object::from_entries([[$pagination.param, $cursor], [$pagination.tie.param, fn::connect_declared_text(fn::connect_declared_pointer($body, $pagination.tie.next))]]);
+        };
+        -- Rang rendu par le service (increasing) : écrit en nombre dans le corps
+        IF $style = "body_cursor" AND $pagination.increasing = true { RETURN object::from_entries([[$pagination.field, <int> $cursor]]); };
+        LET $slot = IF $style IN ["body_cursor", "graphql_cursor"] { $pagination.field } ELSE IF $style = "continue_operation" { "cursor" } ELSE { $pagination.param };
+        RETURN object::from_entries([[$slot, $cursor]]);
     };
     IF $style IN ["next_url", "link_header"] {
         LET $url = IF $style = "next_url" { fn::connect_declared_pointer($body, $pagination.next) } ELSE { fn::connect_declared_link_next($p.response.headers.link) };
@@ -285,16 +325,19 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
     -- courte ni une page vide ne finit la liste, seul le total la finit
     IF $pagination.step_by_size = true {
         LET $step = IF type::is_number($pagination.size) { $pagination.size } ELSE { fn::connect_declared_bind($pagination.size, $p) };
+        LET $slot = $pagination.param ?? $pagination.field;
         LET $total = fn::connect_declared_pointer($body, $pagination.total);
         IF !type::is_number($step) OR $step <= 0 OR !type::is_number($total) { RETURN NONE; };
-        LET $rank = ($p.page[$pagination.param] ?? $pagination.start ?? 0) + $step;
-        RETURN IF $rank < $total { object::from_entries([[$pagination.param, $rank]]) } ELSE { NONE };
+        LET $rank = ($p.page[$slot] ?? $pagination.start ?? 0) + $step;
+        RETURN IF $rank < $total { object::from_entries([[$slot, $rank]]) } ELSE { NONE };
     };
     IF $style IN ["offset_limit", "page_number"] {
         LET $items = IF $pagination.items IS NONE { $data } ELSE { fn::connect_declared_pointer($body, $pagination.items) };
         IF !type::is_array($items) OR array::len($items) = 0 { RETURN NONE; };
         LET $size = IF type::is_number($pagination.size) { $pagination.size } ELSE { fn::connect_declared_bind($pagination.size, $p) };
-        LET $current = $p.page[$pagination.param];
+        -- Paramètre de requête, ou champ du corps JSON ou variable GraphQL
+        LET $slot = $pagination.param ?? $pagination.field;
+        LET $current = $p.page[$slot];
         -- Total déclaré (Spendesk : une page demandée après la dernière est une erreur) : la
         -- suite s'arrête quand les éléments lus atteignent le total, jamais sur la taille de la page
         IF $pagination.total IS NOT NONE {
@@ -302,19 +345,19 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
             IF !type::is_number($total) { RETURN NONE; };
             IF $style = "offset_limit" {
                 LET $seen = ($current ?? $pagination.start ?? 0) + array::len($items);
-                RETURN IF $seen < $total { object::from_entries([[$pagination.param, $seen]]) } ELSE { NONE };
+                RETURN IF $seen < $total { object::from_entries([[$slot, $seen]]) } ELSE { NONE };
             };
             IF !type::is_number($size) OR $size <= 0 { RETURN NONE; };
             LET $first_page = $pagination.declared_start ?? 1;
             LET $number = $current ?? $pagination.start ?? $first_page;
-            RETURN IF ($number - $first_page + 1) * $size < $total { object::from_entries([[$pagination.param, $number + 1]]) } ELSE { NONE };
+            RETURN IF ($number - $first_page + 1) * $size < $total { object::from_entries([[$slot, $number + 1]]) } ELSE { NONE };
         };
         IF type::is_number($size) AND array::len($items) < $size { RETURN NONE; };
         LET $next = IF $style = "offset_limit" { ($current ?? $pagination.start ?? 0) + array::len($items) } ELSE { ($current ?? $pagination.start ?? 1) + 1 };
-        RETURN object::from_entries([[$pagination.param, $next]]);
+        RETURN object::from_entries([[$slot, $next]]);
     };
     RETURN NONE;
-} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token ; next_header de cursor_param : lu dans cet en-tête de la réponse), { <field> : curseur } (body_cursor, graphql_cursor : variable), { cursor } (continue_operation), stop_on_empty (cursor_param, page_token, next_url) : aucune suite après une page sans élément, increasing (cursor_param) : aucune suite si le curseur entier ne dépasse pas celui de la page demandée ($pagination.reached) ; { url } (next_url, link_header : adresse complète, ou chemin absolu « /… » que Rust rend complet sur l'adresse de base ; un texte au pointeur de next_url qui n'est ni l'un ni l'autre n'annonce aucune suite ; jamais l'adresse de la page lue), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement, ou toute page non vide sans size (service qui rend moins que demandé) ; avec le pointeur total : tant que les éléments lus, décalage plus éléments ou rang de la page fois sa taille, restent sous le total) ; NONE sur la dernière page (has_more faux, valeur absente ou vide, total atteint ou illisible)";
+} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token ; next_header de cursor_param : lu dans cet en-tête de la réponse), { <field> : curseur } (body_cursor, graphql_cursor : variable), { cursor } (continue_operation), tie (cursor_param) : le curseur et sa valeur de départage, lue au pointeur tie.next, sous tie.param, stop_on_empty (cursor_param, page_token, next_url) : aucune suite après une page sans élément, increasing (cursor_param ; body_cursor, curseur écrit en nombre) : aucune suite si le curseur entier ne dépasse pas celui de la page demandée ($pagination.reached) ; { url } (next_url, link_header : adresse complète, ou chemin absolu « /… » que Rust rend complet sur l'adresse de base ; un texte au pointeur de next_url qui n'est ni l'un ni l'autre n'annonce aucune suite ; jamais l'adresse de la page lue), { <param> ou <field> : décalage ou numéro, un nombre } (offset_limit, page_number : page pleine seulement, ou toute page non vide sans size (service qui rend moins que demandé) ; avec le pointeur total : tant que les éléments lus, décalage plus éléments ou rang de la page fois sa taille, restent sous le total) ; NONE sur la dernière page (has_more faux, valeur absente ou vide, total atteint ou illisible)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_beyond (interne)
@@ -325,14 +368,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_beyond($pagination: object, $p: o
     -- Taille laissée au service : la page suivante en compte autant que celle qui vient d'être lue
     LET $items = IF $pagination.items IS NONE { $data } ELSE { fn::connect_declared_pointer($p.response.body, $pagination.items) };
     LET $step = IF type::is_number($size) AND $size > 0 { $size } ELSE IF type::is_array($items) { array::len($items) } ELSE { 0 };
+    LET $slot = $pagination.param ?? $pagination.field;
     IF $next IS NONE {
         -- Plus de suite d'après un total que le service plafonne lui-même au rang refusé
         LET $total = IF $pagination.total IS NONE { NONE } ELSE { fn::connect_declared_pointer($p.response.body, $pagination.total) };
         IF !type::is_number($total) OR $total < $pagination.max_rank { RETURN false; };
-        LET $current = $p.page[$pagination.param] ?? $pagination.start ?? IF $pagination.style = "offset_limit" { 0 } ELSE { $pagination.declared_start };
+        LET $current = $p.page[$slot] ?? $pagination.start ?? IF $pagination.style = "offset_limit" { 0 } ELSE { $pagination.declared_start };
         RETURN IF $pagination.style = "offset_limit" { $current + $step >= $pagination.max_rank } ELSE { ($current - $pagination.declared_start + 1) * $step >= $pagination.max_rank };
     };
-    LET $at = $next[$pagination.param];
+    LET $at = $next[$slot];
     RETURN IF $pagination.style = "offset_limit" { $at + $step > $pagination.max_rank } ELSE { ($at - $pagination.declared_start + 1) * $step > $pagination.max_rank };
 } COMMENT "Interne (opérations déclarées) : vrai si la page suivante ($next) dépasserait le rang $pagination.max_rank au-delà duquel le service refuse de lire (décalage plus taille, ou numéro de page fois taille ; sans taille demandée, celle de la page lue, $data), ou si la liste finit sur ce rang alors que son total l'atteint (total plafonné par le service) : la liste est incomplète";
 
@@ -357,7 +401,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_body($body: any, $p: object, $cur
     };
     IF $body.form IS NOT NONE { RETURN { form: fn::connect_declared_fields($body.form, $p) }; };
     RETURN { encoder: $body.encoder, value: fn::connect_declared_template($body.value, $p, 0) };
-} COMMENT "Interne (opérations déclarées) : corps déclaré ($body : json, form, graphql, ou encoder et value) rempli par les paramètres ($p) ; GraphQL : corps JSON { query (document littéral), variables (gabarit rempli), operationName } ; $cursor (body_cursor : champs ajoutés au corps JSON ; graphql_cursor : ajoutés aux variables)";
+} COMMENT "Interne (opérations déclarées) : corps déclaré ($body : json, form, graphql, ou encoder et value) rempli par les paramètres ($p) ; GraphQL : corps JSON { query (document littéral), variables (gabarit rempli), operationName } ; $cursor (page suivante posée dans le corps : champ du corps JSON, ou variable GraphQL)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_request
@@ -392,13 +436,16 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
     LET $resumed = IF $page IS NONE AND $pagination.resume IS NOT NONE { fn::connect_declared_bind($pagination.resume, $p) } ELSE { NONE };
     IF type::is_string($resumed) { RETURN object::extend($base, { url: $resumed }); };
     LET $query = fn::connect_declared_fields($http.query, $p);
-    LET $paged = $page IS NOT NONE AND $style IN ["cursor_param", "page_token", "offset_limit", "page_number"] AND $page[$pagination.param] IS NOT NONE;
-    LET $cursor = IF $page IS NOT NONE AND $style IN ["body_cursor", "graphql_cursor"] AND $page[$pagination.field] IS NOT NONE { object::from_entries([[$pagination.field, $page[$pagination.field]]]) } ELSE { NONE };
+    LET $paged = $page IS NOT NONE AND $style IN ["cursor_param", "page_token", "offset_limit", "page_number"] AND $pagination.param IS NOT NONE AND $page[$pagination.param] IS NOT NONE;
+    -- Curseur et départage (tie) : deux paramètres
+    LET $slots = IF $pagination.tie IS NONE { [$pagination.param] } ELSE { [$pagination.param, $pagination.tie.param] };
+    -- Curseur, numéro ou rang posé dans le corps JSON ou dans les variables GraphQL (field)
+    LET $cursor = IF $page IS NOT NONE AND $style IN ["body_cursor", "graphql_cursor", "offset_limit", "page_number"] AND $pagination.field IS NOT NONE AND $page[$pagination.field] IS NOT NONE { object::from_entries([[$pagination.field, $page[$pagination.field]]]) } ELSE { NONE };
     LET $request = object::extend($base, fn::connect_declared_compact({
         base_url: $http.base_url,
         path: array::map($http.path ?? [], |$segment| fn::connect_declared_segment($segment, $p)),
         trailing_slash: IF $http.trailing_slash = true { true } ELSE { NONE },
-        query: IF $paged { object::extend($query, object::from_entries([[$pagination.param, fn::connect_declared_text($page[$pagination.param])]])) } ELSE { $query }
+        query: IF $paged { object::extend($query, fn::connect_declared_compact(object::from_entries(array::map($slots, |$slot| [$slot, fn::connect_declared_text($page[$slot])])))) } ELSE { $query }
     }));
     LET $body = fn::connect_declared_body($http.body, $p, $cursor);
     RETURN IF $body IS NONE { $request } ELSE { object::extend($request, { body: $body }) };
@@ -428,8 +475,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
         object::from_entries(array::map(object::entries($op.output.headers ?? {}), |$e| [$e[0], $p.response.headers[$e[1]]]))
     ));
     LET $output = IF object::is_empty($kept) { $rendered } ELSE { object::extend(IF type::is_object($rendered) { $rendered } ELSE { {} }, $kept) };
-    -- Départ donné par l'appelant : le paramètre de page lié à une entrée (offset, page) sert de départ à la première page
-    LET $first = IF $op.pagination.style IN ["offset_limit", "page_number"] AND $op.http.query IS NOT NONE { fn::connect_declared_bind($op.http.query[$op.pagination.param], $p) } ELSE { NONE };
+    -- Départ donné par l'appelant : la page liée à une entrée (offset, page ; requête, corps ou variable) sert de départ à la première page
+    LET $first = IF $op.pagination.style IN ["offset_limit", "page_number"] OR $op.pagination.increasing = true { fn::connect_declared_given($op, $p) } ELSE { NONE };
     -- Rang de la première page de la liste (declared_start) : gardé pour compter les pages lues sous un total
     LET $declared = object::extend($op.pagination ?? {}, { declared_start: $op.pagination.start ?? 1 });
     LET $pagination = IF $op.pagination IS NONE { NONE } ELSE IF type::is_int($first) { object::extend($declared, { start: $first }) } ELSE { $declared };
@@ -441,7 +488,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
     };
     -- Curseur qui doit avancer (increasing) : comparé à celui de la page demandée, ou à l'entrée de l'appelant sur
     -- la première ; une page qui porte des éléments sans avancer est incomplète, une page vide finit la liste
-    LET $reached = IF $pagination.increasing = true { fn::connect_declared_text($p.page[$pagination.param] ?? fn::connect_declared_bind($op.http.query[$pagination.param], $p)) } ELSE { NONE };
+    LET $reached = IF $pagination.increasing = true { fn::connect_declared_text($p.page[$pagination.param ?? $pagination.field] ?? $first) } ELSE { NONE };
     LET $pagination = IF $pagination.increasing = true { object::extend($pagination, { reached: $reached }) } ELSE { $pagination };
     IF $pagination.increasing = true {
         LET $bound = fn::connect_declared_text(fn::connect_declared_pointer($p.response.body, $pagination.next));
@@ -451,9 +498,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
         };
     };
     LET $next = fn::connect_declared_next($pagination, $p, $data);
+    -- Curseur sans sa valeur de départage (tie) : la page suivante sauterait ou répéterait des éléments
+    IF $pagination.tie IS NOT NONE AND $next IS NOT NONE AND (!type::is_string($next[$pagination.tie.param]) OR $next[$pagination.tie.param] = "") {
+        RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status });
+    };
     -- Curseur du corps égal à celui de la page lue : la suite n'avancerait plus. Page vide : fin de la liste (le
     -- curseur désigne le dernier élément déjà rendu) ; page qui porte des éléments : erreur, la liste est incomplète
-    IF $pagination.style IN ["cursor_param", "page_token"] AND $next IS NOT NONE AND $next[$pagination.param] = fn::connect_declared_text($p.page[$pagination.param]) {
+    IF $pagination.style IN ["cursor_param", "page_token"] AND $next IS NOT NONE AND $next[$pagination.param] = fn::connect_declared_text($p.page[$pagination.param])
+        AND ($pagination.tie IS NONE OR $next[$pagination.tie.param] = fn::connect_declared_text($p.page[$pagination.tie.param])) {
         LET $listed = IF $pagination.items IS NONE { $data } ELSE { fn::connect_declared_pointer($p.response.body, $pagination.items) };
         RETURN IF type::is_array($listed) AND array::len($listed) = 0 { fn::result_ok({ output: $output }) } ELSE { fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status }) };
     };
@@ -461,4 +513,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
         RETURN fn::result_ok({ output: $output, truncated: true });
     };
     RETURN fn::result_ok(IF $next IS NONE { { output: $output } } ELSE { { output: $output, next: $next } });
-} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : lit la réponse d'une opération déclarée ($op : errors, output, pagination) avec les paramètres ($p : response, input, page, language) : échec selon le style d'erreur (code de la liste fermée), sinon fn::result_ok({ output (valeur au pointeur, sous la clé déclarée ; corps entier par défaut ; pointeur sans valeur : liste vide si output.empty la déclare et que le corps est un objet, sinon CONNECT_RESPONSE_INVALID ; à côté de la clé, champs de output.keep lus dans le corps et en-têtes de output.headers, omis quand ils manquent), next (page suivante déclarée ; curseur d'un en-tête next_header mal formé ou égal à celui de la page lue : CONNECT_RESPONSE_INVALID ; curseur du corps de cursor_param ou page_token égal à celui de la page lue : même erreur, ou fin de la liste si la page est vide ; de même pour un curseur increasing qui ne dépasse pas celui de la page demandée), truncated (vrai : la suite dépasserait le rang max_rank que le service refuse, liste incomplète) }). Les propriétés de output.redact sont déjà retirées de la réponse par Rust, avant tout appel";
+} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : lit la réponse d'une opération déclarée ($op : errors, output, pagination) avec les paramètres ($p : response, input, page, language) : échec selon le style d'erreur (code de la liste fermée), sinon fn::result_ok({ output (valeur au pointeur, sous la clé déclarée ; corps entier par défaut ; pointeur sans valeur : liste vide si output.empty la déclare et que le corps est un objet, sinon CONNECT_RESPONSE_INVALID ; à côté de la clé, champs de output.keep lus dans le corps et en-têtes de output.headers, omis quand ils manquent), next (page suivante déclarée ; curseur d'un en-tête next_header mal formé ou égal à celui de la page lue : CONNECT_RESPONSE_INVALID ; curseur du corps de cursor_param ou page_token égal (valeur de départage tie comprise) à celui de la page lue, ou curseur rendu sans sa valeur de départage : même erreur, ou fin de la liste si la page est vide ; de même pour un curseur increasing qui ne dépasse pas celui de la page demandée), truncated (vrai : la suite dépasserait le rang max_rank que le service refuse, liste incomplète) }). Les propriétés de output.redact sont déjà retirées de la réponse par Rust, avant tout appel";

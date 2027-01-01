@@ -1,0 +1,105 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple",
+    "country": "US",
+    "locale": "en-US"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/business-units/exemple/categories",
+    "query": {
+      "country": "US",
+      "locale": "en-US"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "categories": [
+        {
+          "categoryId": "pet_store",
+          "displayName": "Pet Store",
+          "name": "pet_store",
+          "isPrimary": true,
+          "ranking": {
+            "position": 1,
+            "cardinality": 13
+          },
+          "source": "business",
+          "relevance": 1
+        }
+      ],
+      "predictedTopCategory": {
+        "categoryId": "pet_store",
+        "displayName": "Pet Store",
+        "name": "pet_store",
+        "isPrimary": true,
+        "ranking": {
+          "position": 1,
+          "cardinality": 13
+        },
+        "source": "business",
+        "relevance": 1
+      }
+    }
+  },
+  "output": {
+    "categories": [
+      {
+        "categoryId": "pet_store",
+        "displayName": "Pet Store",
+        "name": "pet_store",
+        "isPrimary": true,
+        "ranking": {
+          "position": 1,
+          "cardinality": 13
+        },
+        "source": "business",
+        "relevance": 1
+      }
+    ],
+    "predictedTopCategory": {
+      "categoryId": "pet_store",
+      "displayName": "Pet Store",
+      "name": "pet_store",
+      "isPrimary": true,
+      "ranking": {
+        "position": 1,
+        "cardinality": 13
+      },
+      "source": "business",
+      "relevance": 1
+    }
+  }
+}

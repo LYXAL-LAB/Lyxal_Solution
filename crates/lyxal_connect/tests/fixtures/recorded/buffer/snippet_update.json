@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple",
+      "name": "exemple",
+      "organizationId": "exemple",
+      "text": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation UpdateSnippet($input: UpdateSnippetInput!) {\n  updateSnippet(input: $input) {\n    __typename\n    ... on UpdateSnippetSuccess { snippet { id name text } }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple",
+          "name": "exemple",
+          "organizationId": "exemple",
+          "text": "exemple"
+        }
+      },
+      "operationName": "UpdateSnippet"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateSnippet": {
+          "__typename": "UpdateSnippetSuccess",
+          "snippet": {
+            "id": "exemple",
+            "name": "exemple",
+            "text": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "snippet": {
+      "id": "exemple",
+      "name": "exemple",
+      "text": "exemple"
+    }
+  }
+}

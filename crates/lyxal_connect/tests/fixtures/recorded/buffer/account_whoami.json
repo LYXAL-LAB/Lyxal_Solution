@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body": {
+      "json": {
+        "query": "query LyxalAccountWhoami { account { id name organizations { name } } }",
+        "variables": {}
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "account": {
+          "id": "compte-exemple",
+          "name": "Alex Exemple",
+          "organizations": [
+            {
+              "name": "Atelier Exemple"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "account_id": "compte-exemple",
+    "account_label": "Alex Exemple"
+  }
+}

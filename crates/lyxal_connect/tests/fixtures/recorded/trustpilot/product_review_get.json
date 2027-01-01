@@ -1,0 +1,157 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "review_id": "exemple",
+    "locale": "da-DK"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/private/product-reviews/exemple",
+    "query": {
+      "locale": "da-DK"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "507f191e810c19729de860ea",
+      "createdAt": "2013-09-07T13:37:00",
+      "updatedAt": "2013-09-07T13:37:00",
+      "businessUnitId": "507f191e810c19729de860ea",
+      "stars": 4,
+      "content": "This product was nice, but slightly too soft.",
+      "product": {
+        "id": "507f191e810c19729de860ea",
+        "productUrl": "http://www.mycompanystore.com/products/12345.htm",
+        "productImages": [
+          {
+            "type": "100pxWide",
+            "url": "http://www.mycompanystore.com/products/images/12345.jpg"
+          }
+        ],
+        "name": "Metal Toy Car",
+        "sku": "ABC-1234",
+        "gtin": "01234567890",
+        "mpn": "7TX1641",
+        "brand": "Acme"
+      },
+      "consumer": {
+        "id": "507f191e810c19729de860ea",
+        "email": "johndoe@somewhere.com",
+        "name": "John Doe"
+      },
+      "referenceId": "123ABC",
+      "locale": "en-US",
+      "language": "en",
+      "redirectUri": "https://www.example.com",
+      "state": "published",
+      "hasModerationHistory": true,
+      "conversationId": "507f191e810c19729de860ea",
+      "attributeRatings": [
+        {
+          "attributeId": "attributes.default.quality",
+          "attributeName": "Quality",
+          "rating": 4
+        }
+      ],
+      "attachments": [
+        {
+          "id": "507f191e810c19729de860ea",
+          "state": "Published",
+          "processedFiles": [
+            {
+              "dimension": "1024pxWide",
+              "mimeType": "image/png",
+              "url": "https://productreviews-attachments.trustpilot.com/507f191e810c19729de860ea_1024pxWide.png"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "507f191e810c19729de860ea",
+    "createdAt": "2013-09-07T13:37:00",
+    "updatedAt": "2013-09-07T13:37:00",
+    "businessUnitId": "507f191e810c19729de860ea",
+    "stars": 4,
+    "content": "This product was nice, but slightly too soft.",
+    "product": {
+      "id": "507f191e810c19729de860ea",
+      "productUrl": "http://www.mycompanystore.com/products/12345.htm",
+      "productImages": [
+        {
+          "type": "100pxWide",
+          "url": "http://www.mycompanystore.com/products/images/12345.jpg"
+        }
+      ],
+      "name": "Metal Toy Car",
+      "sku": "ABC-1234",
+      "gtin": "01234567890",
+      "mpn": "7TX1641",
+      "brand": "Acme"
+    },
+    "consumer": {
+      "id": "507f191e810c19729de860ea",
+      "email": "johndoe@somewhere.com",
+      "name": "John Doe"
+    },
+    "referenceId": "123ABC",
+    "locale": "en-US",
+    "language": "en",
+    "redirectUri": "https://www.example.com",
+    "state": "published",
+    "hasModerationHistory": true,
+    "conversationId": "507f191e810c19729de860ea",
+    "attributeRatings": [
+      {
+        "attributeId": "attributes.default.quality",
+        "attributeName": "Quality",
+        "rating": 4
+      }
+    ],
+    "attachments": [
+      {
+        "id": "507f191e810c19729de860ea",
+        "state": "Published",
+        "processedFiles": [
+          {
+            "dimension": "1024pxWide",
+            "mimeType": "image/png",
+            "url": "https://productreviews-attachments.trustpilot.com/507f191e810c19729de860ea_1024pxWide.png"
+          }
+        ]
+      }
+    ]
+  }
+}

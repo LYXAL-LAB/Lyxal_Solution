@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "engagementType": "comment",
+      "organizationId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query EngagementCountsByChannelIds($input: EngagementCountsByChannelIdsInput!) {\n  engagementCountsByChannelIds(input: $input) {\n    counts { channelId count limit }\n  }\n}",
+      "variables": {
+        "input": {
+          "engagementType": "comment",
+          "organizationId": "exemple"
+        }
+      },
+      "operationName": "EngagementCountsByChannelIds"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "engagementCountsByChannelIds": {
+          "counts": [
+            {
+              "channelId": "exemple",
+              "count": 1,
+              "limit": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "engagement_counts_by_channel_ids": {
+      "counts": [
+        {
+          "channelId": "exemple",
+          "count": 1,
+          "limit": 1
+        }
+      ]
+    }
+  }
+}

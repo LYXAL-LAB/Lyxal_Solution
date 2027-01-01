@@ -1,0 +1,1310 @@
+{
+  "operations": [
+    {
+      "id": "product_public_conversation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une conversation publique",
+        "en": "Get a public conversation and related comments by ID."
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "conversations",
+          "input.conversation_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_conversation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la conversation d'un avis de produit",
+        "en": "Get a conversation and related comments by ID."
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "private",
+          "conversations",
+          "input.conversation_id"
+        ],
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_comment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Répondre à un avis de produit",
+        "en": "Create a new comment for a given conversation. The comment is appended to the list of existing comments."
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "private",
+          "conversations",
+          "input.conversation_id",
+          "comments"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content",
+            "integrationId": "input.integration_id"
+          }
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_comment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un commentaire d'une conversation",
+        "en": "Get a single comment by ID."
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "private",
+          "conversations",
+          "input.conversation_id",
+          "comments",
+          "input.comment_id"
+        ],
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_comment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un commentaire d'une conversation",
+        "en": "Edit a single comment by ID."
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "integration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "private",
+          "conversations",
+          "input.conversation_id",
+          "comments",
+          "input.comment_id"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content",
+            "integrationId": "input.integration_id"
+          }
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_invitation_link_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un lien d'avis de produit",
+        "en": "Creates a product review invitation link to send to the consumer. You must specify products either as product IDs in the Product API, or with product details, but not both."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consumer": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "redirect_uri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "products": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "productUrl": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "imageUrl": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "sku": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "gtin": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "mpn": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "brand": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "product_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "private",
+          "product-reviews",
+          "business-units",
+          "input.business_unit_id",
+          "invitation-links"
+        ],
+        "body": {
+          "json": {
+            "consumer": "input.consumer",
+            "referenceId": "input.reference_id",
+            "locale": "input.locale",
+            "redirectUri": "input.redirect_uri",
+            "products": "input.products",
+            "productIds": "input.product_ids"
+          }
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "private_product_review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis de produits avec les références de commande",
+        "en": "Get product reviews, optionally filtered by SKUs (or a single customerProductId) and/or language. Includes consumer email and reference ID. By default, this method only returns published reviews. To g"
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_product_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "private",
+          "product-reviews",
+          "business-units",
+          "input.business_unit_id",
+          "reviews"
+        ],
+        "query": {
+          "page": "input.page",
+          "perPage": "input.per_page",
+          "sku": "input.sku",
+          "customerProductId": "input.customer_product_id",
+          "language": "input.language",
+          "state": "input.state",
+          "locale": "input.locale"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/productReviews"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_review_summary_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les notes de tous les produits",
+        "en": "Get a list of summaries of product reviews for a business unit. The summary contains information about stars average, distribution and count. Pagination is used to retrieve all results."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "private",
+          "product-reviews",
+          "business-units",
+          "input.business_unit_id",
+          "summaries"
+        ],
+        "query": {
+          "page": "input.page",
+          "perPage": "input.per_page"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/summaries"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_review_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un avis de produit",
+        "en": "Gets a single private product review. This method includes private information such as consumer e-mail and reference ID."
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "private",
+          "product-reviews",
+          "input.review_id"
+        ],
+        "query": {
+          "locale": "input.locale"
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_conversation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir la conversation d'un avis de produit",
+        "en": "Returns a conversation ID."
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "private",
+          "product-reviews",
+          "input.review_id",
+          "create-conversation"
+        ],
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_review_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la note réunie de produits choisis",
+        "en": "Get a summary of product reviews for a single or multiple SKU(s). The summary contains information about stars average, distribution and count."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_product_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "product-reviews",
+          "business-units",
+          "input.business_unit_id"
+        ],
+        "query": {
+          "sku": "input.sku",
+          "customerProductId": "input.customer_product_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_attribute_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les notes par critère de produits choisis",
+        "en": "Get the aggregated attribute ratings for the provided SKUs for the business unit"
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skus": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "product-reviews",
+          "business-units",
+          "input.business_unit_id",
+          "attribute-summaries"
+        ],
+        "body": {
+          "json": {
+            "skus": "input.skus",
+            "locale": "input.locale"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/summaries",
+        "key": "attribute_summaries"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_review_summary_batch_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les notes de plusieurs produits",
+        "en": "Get summaries of product reviews for multiple SKUs. The summaries contain information about stars average, distribution and count."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skus": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "product-reviews",
+          "business-units",
+          "input.business_unit_id",
+          "batch-summaries"
+        ],
+        "body": {
+          "json": {
+            "skus": "input.skus"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/summaries",
+        "key": "batch_summaries"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "imported_product_review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis de produits importés",
+        "en": "Get imported product reviews by business unit ID, SKUs and language. Includes review content, date of review creation, star rating and consumer display name. It is possible to paginate results."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stars": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "product-reviews",
+          "business-units",
+          "input.business_unit_id",
+          "imported-reviews"
+        ],
+        "query": {
+          "page": "input.page",
+          "perPage": "input.per_page",
+          "sku": "input.sku",
+          "stars": "input.stars",
+          "language": "input.language"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/productReviews"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "imported_product_review_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la note réunie des avis importés",
+        "en": "Get a summary of imported product reviews for a single or multiple SKUs. The summary contains information about stars average, distribution and count."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "product-reviews",
+          "business-units",
+          "input.business_unit_id",
+          "imported-reviews-summaries"
+        ],
+        "query": {
+          "sku": "input.sku"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis publics de produits",
+        "en": "Note: You must specify parameters for either SKUs, productUrls or both, or a single customerProductId. customerProductId cannot be combined with SKUs or productUrls."
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "product_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_product_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "stars": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attribute_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "product-reviews",
+          "business-units",
+          "input.business_unit_id",
+          "reviews"
+        ],
+        "query": {
+          "page": "input.page",
+          "perPage": "input.per_page",
+          "productUrl": "input.product_url",
+          "sku": "input.sku",
+          "customerProductId": "input.customer_product_id",
+          "language": "input.language",
+          "stars": "input.stars",
+          "locale": "input.locale",
+          "attributeIds": "input.attribute_ids"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/productReviews"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

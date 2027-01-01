@@ -1,0 +1,232 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "id": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "mutation PublishPostNow($input: PublishPostNowInput!) {\n  publishPostNow(input: $input) {\n    __typename\n    ... on PostActionSuccess { post { id allowedActions assets { id mimeType source status thumbnail type } author { id avatar email isDeleted name urn } channel { id allowedActions avatar descriptor displayName externalLink hasActiveMemberDevice isDisconnected isLocked isNew isQueuePaused name organizationId products scopes service serviceId showTrendingTopicSuggestions timezone type createdAt updatedAt } channelId channelService contentItemId dueAt error { message rawError supportUrl } externalLink ideaId isCustomScheduled metrics { description name type unit value } metricsUpdatedAt notificationStatus schedulingType sentAt sharedNow shareMode status tags { id color colorName isLocked name } text via createdAt updatedAt } }\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "exemple"
+        }
+      },
+      "operationName": "PublishPostNow"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "publishPostNow": {
+          "__typename": "PostActionSuccess",
+          "post": {
+            "id": "exemple",
+            "allowedActions": [
+              "addPostNote"
+            ],
+            "assets": [
+              {
+                "id": "id-1",
+                "mimeType": "exemple",
+                "source": "exemple",
+                "status": "failed",
+                "thumbnail": "exemple",
+                "type": "document"
+              }
+            ],
+            "author": {
+              "id": "exemple",
+              "avatar": "exemple",
+              "email": "exemple",
+              "isDeleted": false,
+              "name": "exemple",
+              "urn": "exemple"
+            },
+            "channel": {
+              "id": "exemple",
+              "allowedActions": [
+                "approvePosts"
+              ],
+              "avatar": "exemple",
+              "descriptor": "exemple",
+              "displayName": "exemple",
+              "externalLink": "exemple",
+              "hasActiveMemberDevice": false,
+              "isDisconnected": false,
+              "isLocked": false,
+              "isNew": false,
+              "isQueuePaused": false,
+              "name": "exemple",
+              "organizationId": "exemple",
+              "products": [
+                "analyze"
+              ],
+              "scopes": [
+                "exemple"
+              ],
+              "service": "bluesky",
+              "serviceId": "exemple",
+              "showTrendingTopicSuggestions": false,
+              "timezone": "exemple",
+              "type": "account",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            },
+            "channelId": "exemple",
+            "channelService": "bluesky",
+            "contentItemId": "exemple",
+            "dueAt": "2026-01-15T10:00:00Z",
+            "error": {
+              "message": "exemple",
+              "rawError": "exemple",
+              "supportUrl": "exemple"
+            },
+            "externalLink": "exemple",
+            "ideaId": "exemple",
+            "isCustomScheduled": false,
+            "metrics": [
+              {
+                "description": "exemple",
+                "name": "exemple",
+                "type": "averageTimeWatched",
+                "unit": "count",
+                "value": 1.5
+              }
+            ],
+            "metricsUpdatedAt": "2026-01-15T10:00:00Z",
+            "notificationStatus": "markedAsPublished",
+            "schedulingType": "automatic",
+            "sentAt": "2026-01-15T10:00:00Z",
+            "sharedNow": false,
+            "shareMode": "addToQueue",
+            "status": "draft",
+            "tags": [
+              {
+                "id": "exemple",
+                "color": "exemple",
+                "colorName": "blue",
+                "isLocked": false,
+                "name": "exemple"
+              }
+            ],
+            "text": "exemple",
+            "via": "api",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "post": {
+      "id": "exemple",
+      "allowedActions": [
+        "addPostNote"
+      ],
+      "assets": [
+        {
+          "id": "id-1",
+          "mimeType": "exemple",
+          "source": "exemple",
+          "status": "failed",
+          "thumbnail": "exemple",
+          "type": "document"
+        }
+      ],
+      "author": {
+        "id": "exemple",
+        "avatar": "exemple",
+        "email": "exemple",
+        "isDeleted": false,
+        "name": "exemple",
+        "urn": "exemple"
+      },
+      "channel": {
+        "id": "exemple",
+        "allowedActions": [
+          "approvePosts"
+        ],
+        "avatar": "exemple",
+        "descriptor": "exemple",
+        "displayName": "exemple",
+        "externalLink": "exemple",
+        "hasActiveMemberDevice": false,
+        "isDisconnected": false,
+        "isLocked": false,
+        "isNew": false,
+        "isQueuePaused": false,
+        "name": "exemple",
+        "organizationId": "exemple",
+        "products": [
+          "analyze"
+        ],
+        "scopes": [
+          "exemple"
+        ],
+        "service": "bluesky",
+        "serviceId": "exemple",
+        "showTrendingTopicSuggestions": false,
+        "timezone": "exemple",
+        "type": "account",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      },
+      "channelId": "exemple",
+      "channelService": "bluesky",
+      "contentItemId": "exemple",
+      "dueAt": "2026-01-15T10:00:00Z",
+      "error": {
+        "message": "exemple",
+        "rawError": "exemple",
+        "supportUrl": "exemple"
+      },
+      "externalLink": "exemple",
+      "ideaId": "exemple",
+      "isCustomScheduled": false,
+      "metrics": [
+        {
+          "description": "exemple",
+          "name": "exemple",
+          "type": "averageTimeWatched",
+          "unit": "count",
+          "value": 1.5
+        }
+      ],
+      "metricsUpdatedAt": "2026-01-15T10:00:00Z",
+      "notificationStatus": "markedAsPublished",
+      "schedulingType": "automatic",
+      "sentAt": "2026-01-15T10:00:00Z",
+      "sharedNow": false,
+      "shareMode": "addToQueue",
+      "status": "draft",
+      "tags": [
+        {
+          "id": "exemple",
+          "color": "exemple",
+          "colorName": "blue",
+          "isLocked": false,
+          "name": "exemple"
+        }
+      ],
+      "text": "exemple",
+      "via": "api",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

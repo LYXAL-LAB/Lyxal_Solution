@@ -1,0 +1,2145 @@
+{
+  "operations": [
+    {
+      "id": "engagement_channel_dismiss_all",
+      "effect": "write",
+      "labels": {
+        "fr": "Écarter tous les commentaires de canaux",
+        "en": "Dismiss all unreplied comments or mentions, per `engagementType`, across one or more channels"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "channelIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "toDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation DismissAllEngagementsByChannelIds($input: DismissAllEngagementsByChannelIdsInput!) {\n  dismissAllEngagementsByChannelIds(input: $input) {\n    __typename\n    ... on DismissAllEngagementsByChannelIdsSuccess { channels { id dismissed status } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DismissAllEngagementsByChannelIds"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/dismissAllEngagementsByChannelIds/channels",
+        "key": "channels"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/dismissAllEngagementsByChannelIds",
+          "success": [
+            "DismissAllEngagementsByChannelIdsSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "engagement_post_dismiss_all",
+      "effect": "write",
+      "labels": {
+        "fr": "Écarter tous les commentaires d'une publication",
+        "en": "Dismiss all unreplied comments of a sent post"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "postId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation DismissAllEngagementsByPostId($input: DismissAllEngagementsByPostIdInput!) {\n  dismissAllEngagementsByPostId(input: $input) {\n    __typename\n    ... on DismissAllEngagementsByPostIdSuccess { dismissed postId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DismissAllEngagementsByPostId"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/dismissAllEngagementsByPostId",
+        "key": "dismiss_all_engagements_by_post_id"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/dismissAllEngagementsByPostId",
+          "success": [
+            "DismissAllEngagementsByPostIdSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "engagement_dismiss",
+      "effect": "write",
+      "labels": {
+        "fr": "Écarter un commentaire",
+        "en": "Dismiss an engagement item (mention or comment) without replying to it"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation DismissEngagement($input: DismissEngagementInput!) {\n  dismissEngagement(input: $input) {\n    __typename\n    ... on DismissEngagementSuccess { engagement { id annotations { content displayValue indices serviceEntityId text type url } assets { id mimeType source status thumbnail type } author { avatar name username } channelId contentType dismissedAt isOwnEngagement organizationId parentId publicUrl publishedAt publishingStatus { status } reactions { type } repliedAt responseTimeDiffInSeconds serviceType status suggestions { source text } text createdAt updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DismissEngagement"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/dismissEngagement/engagement",
+        "key": "engagement"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/dismissEngagement",
+          "success": [
+            "DismissEngagementSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "engagement_react",
+      "effect": "write",
+      "labels": {
+        "fr": "Réagir à un commentaire",
+        "en": "Add or remove a reaction on an engagement item (mention or comment) on the third-party network"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "action": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "add",
+                                "remove"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "engagementId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reactionType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "celebrate",
+                                "external",
+                                "funny",
+                                "insightful",
+                                "like",
+                                "love",
+                                "support"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation ReactToEngagement($input: ReactToEngagementInput!) {\n  reactToEngagement(input: $input) {\n    __typename\n    ... on ReactToEngagementSuccess { engagement { id assets { id } channelId contentType dismissedAt isOwnEngagement organizationId parentId publicUrl publishedAt repliedAt responseTimeDiffInSeconds serviceType status text createdAt updatedAt } usageLimit { limit name resetsAt scope used } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ReactToEngagement"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/reactToEngagement",
+        "key": "react_to_engagement"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/reactToEngagement",
+          "success": [
+            "ReactToEngagementSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "engagement_reply",
+      "effect": "write",
+      "labels": {
+        "fr": "Répondre à un commentaire",
+        "en": "Reply to an engagement item (mention or comment) with text on the third-party network"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation ReplyToEngagement($input: ReplyToEngagementInput!) {\n  replyToEngagement(input: $input) {\n    __typename\n    ... on ReplyToEngagementSuccess { engagement { id assets { id } channelId contentType dismissedAt isOwnEngagement organizationId parentId publicUrl publishedAt repliedAt responseTimeDiffInSeconds serviceType status text createdAt updatedAt } usageLimit { limit name resetsAt scope used } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ReplyToEngagement"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/replyToEngagement",
+        "key": "reply_to_engagement"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/replyToEngagement",
+          "success": [
+            "ReplyToEngagementSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "engagement_undismiss",
+      "effect": "write",
+      "labels": {
+        "fr": "Remettre un commentaire écarté",
+        "en": "Undismiss an engagement item (mention or comment), setting it back to unreplied so it shows in the inbox again"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation UndismissEngagement($input: UndismissEngagementInput!) {\n  undismissEngagement(input: $input) {\n    __typename\n    ... on UndismissEngagementSuccess { engagement { id annotations { content displayValue indices serviceEntityId text type url } assets { id mimeType source status thumbnail type } author { avatar name username } channelId contentType dismissedAt isOwnEngagement organizationId parentId publicUrl publishedAt publishingStatus { status } reactions { type } repliedAt responseTimeDiffInSeconds serviceType status suggestions { source text } text createdAt updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UndismissEngagement"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/undismissEngagement/engagement",
+        "key": "engagement"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/undismissEngagement",
+          "success": [
+            "UndismissEngagementSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "engagement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un commentaire ou une mention",
+        "en": "Returns one engagement by id: a `Comment` for `engagementType: comment`, a `Mention` for `engagementType: mention`"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query EngagementById($input: EngagementByIdInput!) {\n  engagementById(input: $input) {\n    id\n    annotations { content displayValue indices serviceEntityId text type url }\n    assets { id mimeType source status thumbnail type }\n    author { avatar name username }\n    channelId\n    contentType\n    dismissedAt\n    isOwnEngagement\n    organizationId\n    parentId\n    publicUrl\n    publishedAt\n    publishingStatus { status }\n    reactions { type }\n    repliedAt\n    responseTimeDiffInSeconds\n    serviceType\n    status\n    suggestions { source text }\n    text\n    createdAt\n    updatedAt\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "EngagementById"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/engagementById",
+        "key": "engagement_by_id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "engagement_conversation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la conversation d'un commentaire",
+        "en": "Returns the conversation around the given engagement (comment or mention) in both directions: up to 20 ancestors (context preceding it) and up to 20 descendants (items following it) in a single round"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query EngagementConversationById($input: EngagementConversationByIdInput!) {\n  engagementConversationById(input: $input) {\n    engagement { id assets { id } channelId contentType dismissedAt isOwnEngagement organizationId parentId publicUrl publishedAt repliedAt responseTimeDiffInSeconds serviceType status text createdAt updatedAt }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "EngagementConversationById"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/engagementConversationById",
+        "key": "engagement_conversation_by_id"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "engagement_conversation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire plusieurs conversations",
+        "en": "Batch-fetch up to 20 conversation items per engagement, for up to 20 comments or mentions of one organization"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query EngagementConversations($input: EngagementConversationsInput!) {\n  engagementConversations(input: $input) {\n    conversations { ancestors { id } descendants { id } engagementId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "EngagementConversations"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/engagementConversations",
+        "key": "engagement_conversations"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "engagement_channel_count",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les commentaires par canal",
+        "en": "Per-channel engagement counts for a fixed engagementType, scoped by the input filters"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "channelIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "filters": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "publishedAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "end": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "iso8601",
+                                                    "options": {
+                                                      "allow_fractional_seconds": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "start": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "iso8601",
+                                                    "options": {
+                                                      "allow_fractional_seconds": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "dismissed",
+                                            "replied",
+                                            "replying",
+                                            "unreplied"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "limit": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query EngagementCountsByChannelIds($input: EngagementCountsByChannelIdsInput!) {\n  engagementCountsByChannelIds(input: $input) {\n    counts { channelId count limit }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "EngagementCountsByChannelIds"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/engagementCountsByChannelIds",
+        "key": "engagement_counts_by_channel_ids"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "engagement_post_count",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les commentaires par publication",
+        "en": "Per-post engagement counts by status (dismissed, replied, unreplied) for engagements published in the last 12 months"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "filters": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "publishedAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "end": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "iso8601",
+                                                    "options": {
+                                                      "allow_fractional_seconds": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "start": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "iso8601",
+                                                    "options": {
+                                                      "allow_fractional_seconds": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "postIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query EngagementCountsByPostIds($input: EngagementCountsByPostIdsInput!) {\n  engagementCountsByPostIds(input: $input) {\n    counts { postId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "EngagementCountsByPostIds"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/engagementCountsByPostIds",
+        "key": "engagement_counts_by_post_ids"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "engagement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires et mentions reçus",
+        "en": "Paginated engagements of one type across one or more channels, newest first by default, from the last 12 months"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "channelIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "filters": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "publishedAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "from": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "iso8601",
+                                                    "options": {
+                                                      "allow_fractional_seconds": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "to": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "iso8601",
+                                                    "options": {
+                                                      "allow_fractional_seconds": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "dismissed",
+                                            "replied",
+                                            "replying",
+                                            "unreplied"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sort": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "direction": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "asc",
+                                                  "desc"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "field": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "publishedAt",
+                                                  "status"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query EngagementInboxByChannelIds($after: String, $first: Int, $input: EngagementInboxByChannelIdsInput!) {\n  engagementInboxByChannelIds(after: $after, first: $first, input: $input) {\n    edges { cursor node { id annotations { content displayValue indices serviceEntityId text type url } assets { id mimeType source status thumbnail type } author { avatar name username } channelId contentType dismissedAt isOwnEngagement organizationId parentId publicUrl publishedAt publishingStatus { status } reactions { type } repliedAt responseTimeDiffInSeconds serviceType status suggestions { source text } text createdAt updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "input": "input.input"
+            },
+            "operation_name": "EngagementInboxByChannelIds"
+          }
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/engagementInboxByChannelIds/pageInfo/endCursor",
+        "has_more": "/data/engagementInboxByChannelIds/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/engagementInboxByChannelIds/edges",
+        "key": "engagement_inbox_by_channel_ids"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "engagement_post_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires reçus de publications",
+        "en": "Paginated comments on one or more posts: the post ids mirror of `engagementInboxByChannelIds`, with the same filters, sort and pagination"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "filters": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "publishedAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "from": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "iso8601",
+                                                    "options": {
+                                                      "allow_fractional_seconds": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "to": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "iso8601",
+                                                    "options": {
+                                                      "allow_fractional_seconds": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "dismissed",
+                                            "replied",
+                                            "replying",
+                                            "unreplied"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "postIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sort": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "direction": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "asc",
+                                                  "desc"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "field": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "publishedAt",
+                                                  "status"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query EngagementInboxByPostIds($after: String, $first: Int, $input: EngagementInboxByPostIdsInput!) {\n  engagementInboxByPostIds(after: $after, first: $first, input: $input) {\n    edges { cursor node { id annotations { content displayValue indices serviceEntityId text type url } assets { id mimeType source status thumbnail type } author { avatar name username } channelId contentType dismissedAt isOwnEngagement organizationId parentId publicUrl publishedAt publishingStatus { status } reactions { type } repliedAt responseTimeDiffInSeconds serviceType status suggestions { source text } text createdAt updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "input": "input.input"
+            },
+            "operation_name": "EngagementInboxByPostIds"
+          }
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/engagementInboxByPostIds/pageInfo/endCursor",
+        "has_more": "/data/engagementInboxByPostIds/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/engagementInboxByPostIds/edges",
+        "key": "engagement_inbox_by_post_ids"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "engagement_own_count",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter ses propres réponses par publication",
+        "en": "Per-post count of the account's own engagements: for comments, the replies sent from Buffer or directly on the network that the network confirmed as published, in the last 12 months, including a reply"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "limit": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "postIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query EngagementOwnCountsByPostIds($input: EngagementOwnCountsByPostIdsInput!) {\n  engagementOwnCountsByPostIds(input: $input) {\n    counts { count limit postId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "EngagementOwnCountsByPostIds"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/engagementOwnCountsByPostIds",
+        "key": "engagement_own_counts_by_post_ids"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "engagement_score_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le score de réponse des canaux",
+        "en": "Engagement score of each channel for the current and previous period, broken into consistency, response rate and response speed, plus a summary across the channels"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "channelIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query EngagementScoreForChannels($input: EngagementScoreForChannelsInput!) {\n  engagementScoreForChannels(input: $input) {\n    channelsScores { channelId }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "EngagementScoreForChannels"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/data/engagementScoreForChannels",
+        "key": "engagement_score_for_channels"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "engagement_commented_post_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les publications commentées",
+        "en": "Paginated posts that have engagements matching the given filters"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "engagementType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "comment",
+                                "directMessage",
+                                "mention"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "filters": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "channelIds": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "publishedAt": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "end": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "iso8601",
+                                                    "options": {
+                                                      "allow_fractional_seconds": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "start": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "iso8601",
+                                                    "options": {
+                                                      "allow_fractional_seconds": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "all",
+                                            "dismissed",
+                                            "replied",
+                                            "unreplied"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sort": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "direction": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "asc",
+                                            "desc"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "field": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "publishedAt"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query PostsWithEngagements($after: String, $first: Int, $input: PostsWithEngagementsInput!) {\n  postsWithEngagements(after: $after, first: $first, input: $input) {\n    edges { cursor node { id allowedActions assets { id mimeType source status thumbnail type } author { id avatar email isDeleted name urn } channel { id allowedActions avatar descriptor displayName externalLink hasActiveMemberDevice isDisconnected isLocked isNew isQueuePaused name organizationId products scopes service serviceId showTrendingTopicSuggestions timezone type createdAt updatedAt } channelId channelService contentItemId dueAt error { message rawError supportUrl } externalLink ideaId isCustomScheduled metrics { description name type unit value } metricsUpdatedAt notificationStatus schedulingType sentAt sharedNow shareMode status tags { id color colorName isLocked name } text via createdAt updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "input": "input.input"
+            },
+            "operation_name": "PostsWithEngagements"
+          }
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/postsWithEngagements/pageInfo/endCursor",
+        "has_more": "/data/postsWithEngagements/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/postsWithEngagements/edges",
+        "key": "posts_with_engagements"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "purchase_reference": "#1855",
+    "purchase_date": "2022-05-27T14:15:22Z",
+    "price": 145.9,
+    "consumer": {
+      "first_name": "John",
+      "last_name": "Smith",
+      "birth_date": "1985-06-15",
+      "email": "john.smith@example.com",
+      "phone": "+33600000000",
+      "courtesy_title": "Mr",
+      "custom_fields": [
+        {
+          "label": "Preferred Color",
+          "value": "Blue",
+          "category": "Preferences"
+        }
+      ],
+      "language": "en",
+      "country": "US"
+    },
+    "products": [
+      {
+        "product_ref": {
+          "ean": "978020137962",
+          "sku": "UGG-BB-PUR-06",
+          "upc": "03600029145x12",
+          "isbn": "978-3-16-148410-0",
+          "jan": "978020137962",
+          "mpn": "00638HAT",
+          "reference": "PROD1234"
+        },
+        "name": "Product 1",
+        "brand": "Brand A",
+        "price": 39.9,
+        "product_url": "http://yourwebsite/products/product1",
+        "image_url": "http://yourwebsite/assets/product1.jpg",
+        "custom_fields": [
+          {
+            "label": "Product Color",
+            "value": "Red",
+            "category": "Product Details"
+          }
+        ],
+        "category": "Electronics"
+      },
+      {
+        "product_ref": {
+          "ean": "978020137963",
+          "sku": "UGG-BB-PUR-07",
+          "upc": "03600029145x13",
+          "isbn": "978-3-16-148410-1",
+          "jan": "978020137963",
+          "mpn": "00638HAT2",
+          "reference": "PROD5678"
+        },
+        "name": "Product 2",
+        "brand": "Brand A",
+        "not_received": true,
+        "price": 59.9,
+        "product_url": "http://yourwebsite/products/product2",
+        "image_url": "http://yourwebsite/assets/product2.jpg",
+        "custom_fields": [
+          {
+            "label": "Product Color",
+            "value": "Blue",
+            "category": "Product Details"
+          }
+        ],
+        "category": "Electronics"
+      }
+    ],
+    "sales_channel": {
+      "channel": "online",
+      "delivery_type": "home_delivery",
+      "website_id": "d0accd7e-32c8-11ee-be56-0242ac120002"
+    },
+    "solicitation_parameters": {
+      "delay": 3,
+      "delay_product": 5,
+      "purchase_event_type": "BRAND_AND_PRODUCT"
+    },
+    "custom_fields": [
+      {
+        "label": "Payment Method",
+        "value": "Credit Card",
+        "category": "Order Details"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/purchase-events/bulk",
+    "query": {},
+    "body_json": [
+      {
+        "purchase_reference": "#1855",
+        "purchase_date": "2022-05-27T14:15:22Z",
+        "price": 145.9,
+        "consumer": {
+          "first_name": "John",
+          "last_name": "Smith",
+          "birth_date": "1985-06-15",
+          "email": "john.smith@example.com",
+          "phone": "+33600000000",
+          "courtesy_title": "Mr",
+          "custom_fields": [
+            {
+              "label": "Preferred Color",
+              "value": "Blue",
+              "category": "Preferences"
+            }
+          ],
+          "language": "en",
+          "country": "US"
+        },
+        "products": [
+          {
+            "product_ref": {
+              "ean": "978020137962",
+              "sku": "UGG-BB-PUR-06",
+              "upc": "03600029145x12",
+              "isbn": "978-3-16-148410-0",
+              "jan": "978020137962",
+              "mpn": "00638HAT",
+              "reference": "PROD1234"
+            },
+            "name": "Product 1",
+            "brand": "Brand A",
+            "price": 39.9,
+            "product_url": "http://yourwebsite/products/product1",
+            "image_url": "http://yourwebsite/assets/product1.jpg",
+            "custom_fields": [
+              {
+                "label": "Product Color",
+                "value": "Red",
+                "category": "Product Details"
+              }
+            ],
+            "category": "Electronics"
+          },
+          {
+            "product_ref": {
+              "ean": "978020137963",
+              "sku": "UGG-BB-PUR-07",
+              "upc": "03600029145x13",
+              "isbn": "978-3-16-148410-1",
+              "jan": "978020137963",
+              "mpn": "00638HAT2",
+              "reference": "PROD5678"
+            },
+            "name": "Product 2",
+            "brand": "Brand A",
+            "not_received": true,
+            "price": 59.9,
+            "product_url": "http://yourwebsite/products/product2",
+            "image_url": "http://yourwebsite/assets/product2.jpg",
+            "custom_fields": [
+              {
+                "label": "Product Color",
+                "value": "Blue",
+                "category": "Product Details"
+              }
+            ],
+            "category": "Electronics"
+          }
+        ],
+        "sales_channel": {
+          "channel": "online",
+          "delivery_type": "home_delivery",
+          "website_id": "d0accd7e-32c8-11ee-be56-0242ac120002"
+        },
+        "solicitation_parameters": {
+          "delay": 3,
+          "delay_product": 5,
+          "purchase_event_type": "BRAND_AND_PRODUCT"
+        },
+        "custom_fields": [
+          {
+            "label": "Payment Method",
+            "value": "Credit Card",
+            "category": "Order Details"
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

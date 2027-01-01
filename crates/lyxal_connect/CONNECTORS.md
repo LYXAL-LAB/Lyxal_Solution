@@ -259,13 +259,13 @@ remise telle quelle à la requête suivante (`page`) :
 | Style | Déclaration | Requête de la page suivante | Page suivante rendue |
 | :--- | :--- | :--- | :--- |
 | `none` | — | — | — |
-| `cursor_param` | `param`, `next` (pointeur) ou `next_header` (en-tête), `has_more` (pointeur, facultatif), `stop_on_empty`, `increasing`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
+| `cursor_param` | `param`, `next` (pointeur) ou `next_header` (en-tête), `tie` (`{ param, next }`, facultatif), `has_more` (pointeur, facultatif), `stop_on_empty`, `increasing`, `items` | paramètre `param` = curseur, et `tie.param` = sa valeur de départage | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
 | `page_token` | `param`, `next`, `has_more`, `stop_on_empty`, `items` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
 | `next_url` | `next` (pointeur de l'adresse), `stop_on_empty`, `items`, `resume` | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
 | `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
-| `offset_limit` | `param`, `size` (liaison ou nombre, facultatif), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total`, `step_by_size`, `max_rank` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
-| `page_number` | `param`, `size` (facultatif), `start` (1), `items`, `has_more`, `total`, `max_rank` | paramètre `param` = numéro | numéro suivant, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que les pages lues, fois leur taille, restent sous le total) ; première page : le numéro donné en entrée, sinon `start` |
-| `body_cursor` | `field`, `next`, `has_more` ; corps JSON objet | champ `field` du corps = curseur | `{ <field>: curseur }` (Notion `start_cursor`) |
+| `offset_limit` | `param` ou `field`, `size` (liaison ou nombre, facultatif), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total`, `step_by_size`, `max_rank` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
+| `page_number` | `param` ou `field`, `size` (facultatif), `start` (1), `items`, `has_more`, `total`, `max_rank` | paramètre `param` = numéro | numéro suivant, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que les pages lues, fois leur taille, restent sous le total) ; première page : le numéro donné en entrée, sinon `start` |
+| `body_cursor` | `field`, `next`, `has_more`, `increasing`, `items` ; corps JSON objet | champ `field` du corps = curseur | `{ <field>: curseur }` (Notion `start_cursor`) |
 | `continue_operation` | `operation` (opération de suite, déclarée, en lecture), `next`, `has_more` | **l'opération de suite**, avec `{ cursor }` pour entrées | `{ cursor }` (Dropbox `…/continue`) |
 | `graphql_cursor` | `field` (variable du curseur), `next` (`/data/…/pageInfo/endCursor`), `has_more` (`…/hasNextPage`) ; corps `graphql` | variable `field` = curseur | `{ <field>: curseur }` (Shopify, GitHub GraphQL) |
 
@@ -325,6 +325,19 @@ Options de la pagination (lot F1) :
   doit dépasser celui de la page demandée (zéro, ou l'entrée de l'appelant, sur la première). Zéro, valeur absente ou
   borne qui n'avance pas : fin de la liste si la page est vide, `CONNECT_RESPONSE_INVALID` si elle porte des éléments
   (valeur absente : fin dans les deux cas).
+* **Page suivante posée dans le corps** (`field` à la place de `param`, `page_number` et `offset_limit`, lot F8) : champ du
+  corps JSON (Légifrance `pageNumber`) ou variable GraphQL (monday `page`), au premier niveau. Le numéro est écrit en nombre.
+  Le champ est lié à une entrée du même corps (`"pageNumber": "input.page_number"`), sinon le paquet est refusé : un nom mal
+  écrit relirait la première page. Mêmes règles que pour un paramètre (`size`, `total`, `max_rank`, départ donné en entrée).
+* **Rang rendu par le service, posé dans le corps** (`increasing: true` de `body_cursor`, lot F8 ; PostHog `nextOffset`) : même
+  contrôle que pour `cursor_param`, curseur écrit en nombre.
+* **Curseur et départage** (`tie`, `cursor_param` avec `next`, lot F8) : second paramètre quand plusieurs éléments partagent le
+  curseur (ClickUp : `start`, une date, et `start_id`). Les deux valeurs viennent du même élément et partent ensemble. Départage
+  absent ou vide, ou deux valeurs égales à celles de la page lue : `CONNECT_RESPONSE_INVALID`. Liste vide : fin.
+* **Page égale à la précédente** (`field` de `page_number` et `offset_limit`, lot F8) : un service qui ignore le numéro demandé
+  rendrait sans fin la première page, sans que la réponse le dise. Rust compare les éléments de deux pages lues dans le même
+  appel : égaux et non vides, l'appel s'arrête sur `CONNECT_RESPONSE_INVALID`. Un appelant qui demande une page à la fois
+  compare lui-même.
 * **Corps d'une lecture en POST** (`next_url`, `link_header`) : le corps déclaré, filtres compris, repart
   avec chaque page suivante ; les paramètres de requête sont ceux de l'adresse rendue.
 * **`resume`** (`next_url`, lot F6) : liaison d'une entrée facultative qui porte l'adresse gardée
@@ -1768,6 +1781,12 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`octopush`](connectors/octopush/) | 13 services (généré ; non recopiée) | `composite_key` | 47 générées ; 8 exclues | Déclencheur `events` à secret partagé |
 | [`batch`](connectors/batch/) | 8 services (généré ; non recopiée) | `composite_key` | 28 générées ; 2 exclues | Déclencheurs `events` et `event_batches` à secret partagé |
 | [`customer_io`](connectors/customer_io/) | 18 services (généré ; non recopiée) | `bearer` ; étiquette `region` | 230 générées ; 50 exclues | Deux hôtes par région ; déclencheur `events` |
+| [`avis_verifies`](connectors/avis_verifies/) | 3 services (généré ; non recopiée) | `oauth2_client_credentials` | 8 : 6 générées et 2 écrites à la main | Déclencheurs `product_reviews_polled` et `brand_reviews_polled` |
+| [`partoo`](connectors/partoo/) | 6 services (généré ; non recopiée) | `api_key_header` ; étiquette `environment` | 142 : 141 générées et 1 écrite à la main ; 27 exclues | Déclencheurs `events` (signature Ed25519) et `reviews_polled` |
+| [`trustpilot`](connectors/trustpilot/) | 7 services (généré ; non recopiée) | `oauth2_client_credentials` avec la clé jointe, ou `api_key_header` seule pour les lectures publiques | 77 : 76 générées et 1 écrite à la main ; 5 exclues | Déclencheur `reviews_polled` |
+| [`mention`](connectors/mention/) | 3 services (généré ; non recopiée) | `bearer`, `oauth2_code` | 35 : 33 générées et 2 écrites à la main | Déclencheur `mentions_polled` |
+| [`buffer`](connectors/buffer/) | 6 services (GraphQL, généré ; non recopiée) | `bearer`, `oauth2_code` (PKCE) | 74 : 72 générées et 2 écrites à la main ; 2 exclues | Commentaires avec la clé d'API seulement ; déclencheur `posts_polled` |
+| [`pinterest`](connectors/pinterest/) | 6 services (généré ; non recopiée) | `oauth2_code` ; étiquette `environment` | 96 : 95 générées et 1 écrite à la main ; 229 exclues | Publicité en lecture ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1870,7 +1889,9 @@ veille du curseur, 180 jours au plus) ; `cloudbeds` → `events` (`shared_token`
 `lightspeed_restaurant` → `sales_polled` ; `thefork` → `reservations_polled` ; `innovorder` → `orders_polled` ; `hubrise` →
 `orders_polled` (commandes nouvelles seulement) ; `shippo` →
 `labels_polled` (étiquettes nouvelles) ; `back_market`, `lengow` et `ebay` → `orders_polled` ;
-`smsmode` et `la_growth_machine` → `replies_polled` (réponses reçues).
+`smsmode` et `la_growth_machine` → `replies_polled` (réponses reçues) ; `avis_verifies` → `product_reviews_polled` et
+`brand_reviews_polled` ; `partoo` → `events` (Ed25519, `x-partoo-signature-v1`) et `reviews_polled` ; `trustpilot` →
+`reviews_polled` ; `mention` → `mentions_polled` ; `buffer` → `posts_polled` (publications créées).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).

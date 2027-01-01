@@ -1,0 +1,315 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur trustpilot (lot P13 ; plan §17.63).
+# Trustpilot : avis de service et avis de produits, réponses, étiquettes, invitations, établissements, catalogue.
+#
+# Aucune description lisible par machine : description tirée des pages de la documentation (types des réponses pris
+# dans leurs exemples), non recopiée dans le dépôt. « Data Solutions », produit à part sur un autre hôte aux mêmes
+# chemins, n'est pas repris.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/trustpilot --spec <fichier>
+
+keep = ["review_changes"]
+
+[connector]
+id = "trustpilot"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing", "ecommerce"]
+documentation = "https://developers.trustpilot.com/"
+base_url = "https://api.trustpilot.com"
+
+[source]
+url = "https://developers.trustpilot.com/ (pages de référence lues le 2027-01-01)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Clé d'API seule : lectures publiques. Jeton d'application (clé et secret) : opérations privées, avec la clé jointe en
+# en-tête pour les lectures publiques. Autorisation par code non offerte : ni identifiant de compte dans la réponse du
+# point de jeton, ni opération « qui suis-je » ; Trustpilot conseille lui-même l'autre moyen pour une automatisation
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://api.trustpilot.com/v1/oauth/oauth-business-users-for-applications/accesstoken", client_auth = "client_secret_basic", default_scopes = [], parts = ["api_key"], headers = [{ name = "apikey", template = "{api_key}" }] },
+    { kind = "api_key_header", apply = "api_key_header", header = "apikey" },
+]
+
+[auth.operations]
+find_reviewer_create = "bearer"
+invitation_create = "bearer"
+invitation_data_delete = "bearer"
+invitation_link_create = "bearer"
+invitation_template_list = "bearer"
+location_create = "bearer"
+location_delete = "bearer"
+location_get = "bearer"
+location_list = "bearer"
+location_update = "bearer"
+private_product_review_list = "bearer"
+private_review_get = "bearer"
+private_review_list = "bearer"
+product_comment_create = "bearer"
+product_comment_get = "bearer"
+product_comment_update = "bearer"
+product_conversation_create = "bearer"
+product_conversation_get = "bearer"
+product_delete = "bearer"
+product_get = "bearer"
+product_invitation_link_create = "bearer"
+product_list = "bearer"
+product_review_get = "bearer"
+product_review_summary_list = "bearer"
+product_set = "bearer"
+review_reply_create = "bearer"
+review_reply_delete = "bearer"
+review_tag_add = "bearer"
+review_tag_delete = "bearer"
+review_tag_list = "bearer"
+review_tag_set = "bearer"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# 833 appels en 5 minutes, 10 000 par heure
+[rate_limit]
+per_second = 2
+level = "connection"
+
+[test]
+operation = "category_list"
+
+[errors]
+style = "http_status"
+
+[effects]
+"POST /v1/consumers/profile/bulk" = "read"
+"POST /v1/product-reviews/business-units/{businessUnitId}/batch-summaries" = "read"
+"POST /v1/product-reviews/business-units/{businessUnitId}/attribute-summaries" = "read"
+
+[exclude]
+"GET /v1/business-signup/domain-availability" = "ouverture de compte Trustpilot : hors du périmètre"
+"GET /v1/private/business-units/{businessUnitId}/products" = "dépréciée par Trustpilot (retirée le 2027-06-01), remplacée par catalog/products"
+"POST /v1/private/business-units/{businessUnitId}/products" = "dépréciée par Trustpilot (retirée le 2027-06-01), remplacée par catalog/products"
+"POST /v1/consumers/profile/displayname/create" = "réponse non décrite par Trustpilot"
+"POST /v1/consumers/profile/displayname/validate" = "réponse non décrite par Trustpilot"
+
+[inputs]
+comma_lists = true
+plain = ["locale", "sku", "gtin", "mpn", "phone", "postalCode", "stars", "name", "email", "replyTo", "senderEmail", "consumerEmail", "referralEmail"]
+free_objects = ["content", "markets"]
+
+# Réponses publiques, courriers envoyés, suppressions
+[writes]
+sensitive = ["review_reply_create", "review_reply_delete", "product_comment_create", "product_comment_update", "find_reviewer_create", "invitation_create", "invitation_data_delete", "product_delete", "location_delete", "product_set"]
+
+# Pages comptées depuis 1 ; une page au-delà de la dernière est rendue vide (documenté), taille maximale non dite
+[pagination.operations]
+business_unit_search = { style = "page_number", param = "page", items = "/businessUnits" }
+business_unit_list = { style = "page_token", param = "cursor", next = "/cursor", items = "/businessUnits" }
+business_unit_review_all_list = { style = "page_token", param = "pageToken", next = "/nextPageToken", items = "/reviews" }
+private_review_list = { style = "page_number", param = "page", items = "/reviews" }
+business_unit_review_list = { style = "page_number", param = "page", items = "/reviews" }
+category_business_unit_list = { style = "page_number", param = "page", items = "/businessUnits" }
+consumer_review_list = { style = "page_number", param = "page", items = "/reviews" }
+consumer_deletion_list = { style = "page_token", param = "nextToken", next = "/nextToken", items = "/consumers" }
+review_deletion_list = { style = "page_token", param = "nextToken", next = "/nextToken", items = "/reviews" }
+product_review_deletion_list = { style = "page_token", param = "nextToken", next = "/nextToken", items = "/product-reviews" }
+location_list = { style = "page_number", param = "page", items = "/locations" }
+product_list = { style = "page_number", param = "page", items = "/products" }
+product_review_summary_list = { style = "page_number", param = "page", items = "/summaries" }
+product_review_list = { style = "page_number", param = "page", items = "/productReviews" }
+private_product_review_list = { style = "page_number", param = "page", items = "/productReviews" }
+imported_product_review_list = { style = "page_number", param = "page", items = "/productReviews" }
+
+[services.map]
+"business-units" = "business_units"
+"categories" = "business_units"
+"locations" = "business_units"
+"service-reviews" = "reviews"
+"consumer" = "consumers"
+"consumer-profile" = "consumers"
+"deletions" = "consumers"
+"invitation" = "invitations"
+"private-products" = "products"
+"product-reviews" = "product_reviews"
+"resources" = "resources"
+
+[services.labels.business_units]
+fr = "Entreprises, catégories et établissements"
+en = "Business units, categories and locations"
+
+[services.labels.reviews]
+fr = "Avis de service"
+en = "Service reviews"
+
+[services.labels.consumers]
+fr = "Auteurs des avis et effacements"
+en = "Consumers and deletions"
+
+[services.labels.invitations]
+fr = "Invitations à donner un avis"
+en = "Review invitations"
+
+[services.labels.products]
+fr = "Catalogue de produits"
+en = "Product catalog"
+
+[services.labels.product_reviews]
+fr = "Avis de produits"
+en = "Product reviews"
+
+[services.labels.resources]
+fr = "Langues, pays et images"
+en = "Locales, countries and images"
+
+[labels_fr]
+business_unit_category_list = "Lister les catégories d'une entreprise"
+business_unit_find = "Trouver une entreprise par son nom de domaine"
+business_unit_get = "Lire la fiche publique d'une entreprise"
+business_unit_guarantee_get = "Lire la garantie affichée par une entreprise"
+business_unit_header_get = "Lire l'image d'en-tête d'une entreprise"
+business_unit_image_list = "Lire les images d'une entreprise"
+business_unit_link_list = "Lire les liens des pages d'une entreprise"
+business_unit_list = "Lister les entreprises"
+business_unit_logo_get = "Lire le logo d'une entreprise"
+business_unit_profile_get = "Lire les coordonnées d'une entreprise"
+business_unit_promotion_box_get = "Lire l'encart de promotion d'une entreprise"
+business_unit_promotion_get = "Lire la promotion du profil d'une entreprise"
+business_unit_promotion_image_get = "Lire l'image de promotion d'une entreprise"
+business_unit_review_all_list = "Lister tous les avis publics d'une entreprise"
+business_unit_review_list = "Lister les avis publics d'une entreprise avec des filtres"
+business_unit_search = "Chercher des entreprises"
+category_business_unit_list = "Lister les entreprises d'une catégorie"
+category_get = "Lire une catégorie"
+category_list = "Lister les catégories"
+consumer_deletion_list = "Lister les auteurs effacés"
+consumer_get = "Lire un auteur et son nombre d'avis"
+consumer_link_list = "Lire les liens du profil d'un auteur"
+consumer_profile_get = "Lire le profil d'un auteur"
+consumer_profile_list = "Lire les profils de plusieurs auteurs"
+consumer_review_list = "Lister les avis d'un auteur"
+country_list = "Lister les pays de Trustpilot"
+find_reviewer_create = "Demander à l'auteur d'un avis de se faire connaître"
+icon_image_get = "Lire les images de l'icône Trustpilot"
+image_list = "Lire les liens des images de Trustpilot"
+imported_product_review_list = "Lister les avis de produits importés"
+imported_product_review_summary_get = "Lire la note réunie des avis importés"
+invitation_create = "Envoyer une invitation par courriel"
+invitation_data_delete = "Effacer les données des invitations"
+invitation_link_create = "Créer un lien d'avis de service"
+invitation_template_list = "Lister les modèles d'invitation"
+locale_list = "Lister les langues de Trustpilot"
+location_create = "Créer un établissement"
+location_delete = "Supprimer un établissement"
+location_get = "Lire un établissement"
+location_list = "Lister les établissements"
+location_update = "Modifier un établissement"
+logo_image_get = "Lire les images du logo Trustpilot"
+private_product_review_list = "Lister les avis de produits avec les références de commande"
+private_review_get = "Lire un avis de service avec sa référence de commande"
+private_review_list = "Lister les avis de service avec les références de commande"
+product_attribute_summary_get = "Lire les notes par critère de produits choisis"
+product_comment_create = "Répondre à un avis de produit"
+product_comment_get = "Lire un commentaire d'une conversation"
+product_comment_update = "Modifier un commentaire d'une conversation"
+product_conversation_create = "Ouvrir la conversation d'un avis de produit"
+product_conversation_get = "Lire la conversation d'un avis de produit"
+product_delete = "Supprimer un produit et ses variantes"
+product_get = "Lire un produit"
+product_invitation_link_create = "Créer un lien d'avis de produit"
+product_list = "Lister les produits"
+product_public_conversation_get = "Lire une conversation publique"
+product_review_deletion_list = "Lister les avis de produits effacés"
+product_review_get = "Lire un avis de produit"
+product_review_list = "Lister les avis publics de produits"
+product_review_summary_batch_get = "Lire les notes de plusieurs produits"
+product_review_summary_get = "Lire la note réunie de produits choisis"
+product_review_summary_list = "Lister les notes de tous les produits"
+product_set = "Créer ou modifier des produits"
+review_deletion_list = "Lister les avis de service effacés"
+review_get = "Lire un avis public"
+review_latest_list = "Lire les derniers avis publiés dans une langue"
+review_like_list = "Lister les auteurs qui ont aimé un avis"
+review_link_list = "Lire les liens d'un avis"
+review_reply_create = "Répondre publiquement à un avis de service"
+review_reply_delete = "Supprimer la réponse à un avis de service"
+review_tag_add = "Ajouter des étiquettes à un avis"
+review_tag_delete = "Retirer une étiquette d'un avis"
+review_tag_list = "Lister les étiquettes d'un avis"
+review_tag_set = "Remplacer les étiquettes d'un avis"
+star_image_get = "Lire les images des étoiles"
+star_label_get = "Lire le texte d'une note en étoiles"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/private/business-units/{businessUnitId}/catalog/products/{productId}" = "product_delete"
+"DELETE /v1/private/business-units/{businessUnitId}/locations/external-id/{customerLocationId}" = "location_delete"
+"DELETE /v1/private/reviews/{reviewId}/reply" = "review_reply_delete"
+"DELETE /v1/private/reviews/{reviewId}/tags" = "review_tag_delete"
+"GET /v1/business-units/all" = "business_unit_list"
+"GET /v1/business-units/find" = "business_unit_find"
+"GET /v1/business-units/search" = "business_unit_search"
+"GET /v1/business-units/{businessUnitId}" = "business_unit_get"
+"GET /v1/business-units/{businessUnitId}/all-reviews" = "business_unit_review_all_list"
+"GET /v1/business-units/{businessUnitId}/categories" = "business_unit_category_list"
+"GET /v1/business-units/{businessUnitId}/customerguarantee" = "business_unit_guarantee_get"
+"GET /v1/business-units/{businessUnitId}/images" = "business_unit_image_list"
+"GET /v1/business-units/{businessUnitId}/images/header" = "business_unit_header_get"
+"GET /v1/business-units/{businessUnitId}/images/logo" = "business_unit_logo_get"
+"GET /v1/business-units/{businessUnitId}/images/promotion-box" = "business_unit_promotion_image_get"
+"GET /v1/business-units/{businessUnitId}/profileinfo" = "business_unit_profile_get"
+"GET /v1/business-units/{businessUnitId}/profilepromotion" = "business_unit_promotion_get"
+"GET /v1/business-units/{businessUnitId}/promotion-box" = "business_unit_promotion_box_get"
+"GET /v1/business-units/{businessUnitId}/reviews" = "business_unit_review_list"
+"GET /v1/business-units/{businessUnitId}/web-links" = "business_unit_link_list"
+"GET /v1/categories" = "category_list"
+"GET /v1/categories/{categoryId}" = "category_get"
+"GET /v1/categories/{categoryId}/business-units" = "category_business_unit_list"
+"GET /v1/consumers/deletions" = "consumer_deletion_list"
+"GET /v1/consumers/{consumerId}" = "consumer_get"
+"GET /v1/consumers/{consumerId}/profile" = "consumer_profile_get"
+"GET /v1/consumers/{consumerId}/reviews" = "consumer_review_list"
+"GET /v1/consumers/{consumerId}/web-links" = "consumer_link_list"
+"GET /v1/conversations/{conversationId}" = "product_public_conversation_get"
+"GET /v1/private/business-units/{businessUnitId}/catalog/products" = "product_list"
+"GET /v1/private/business-units/{businessUnitId}/catalog/products/{productId}" = "product_get"
+"GET /v1/private/business-units/{businessUnitId}/locations" = "location_list"
+"GET /v1/private/business-units/{businessUnitId}/locations/external-id/{customerLocationId}" = "location_get"
+"GET /v1/private/business-units/{businessUnitId}/reviews" = "private_review_list"
+"GET /v1/private/business-units/{businessUnitId}/templates" = "invitation_template_list"
+"GET /v1/private/conversations/{conversationId}" = "product_conversation_get"
+"GET /v1/private/conversations/{conversationId}/comments/{commentId}" = "product_comment_get"
+"GET /v1/private/product-reviews/business-units/{businessUnitId}/reviews" = "private_product_review_list"
+"GET /v1/private/product-reviews/business-units/{businessUnitId}/summaries" = "product_review_summary_list"
+"GET /v1/private/product-reviews/{reviewId}" = "product_review_get"
+"GET /v1/private/reviews/{reviewId}" = "private_review_get"
+"GET /v1/private/reviews/{reviewId}/tags" = "review_tag_list"
+"GET /v1/product-reviews/business-units/{businessUnitId}" = "product_review_summary_get"
+"GET /v1/product-reviews/business-units/{businessUnitId}/imported-reviews" = "imported_product_review_list"
+"GET /v1/product-reviews/business-units/{businessUnitId}/imported-reviews-summaries" = "imported_product_review_summary_get"
+"GET /v1/product-reviews/business-units/{businessUnitId}/reviews" = "product_review_list"
+"GET /v1/product-reviews/deletions" = "product_review_deletion_list"
+"GET /v1/resources/images" = "image_list"
+"GET /v1/resources/images/icons" = "icon_image_get"
+"GET /v1/resources/images/logos" = "logo_image_get"
+"GET /v1/resources/images/stars/{stars}" = "star_image_get"
+"GET /v1/resources/metadata/countries" = "country_list"
+"GET /v1/resources/metadata/locales" = "locale_list"
+"GET /v1/resources/strings/stars/{stars}" = "star_label_get"
+"GET /v1/reviews/deletions" = "review_deletion_list"
+"GET /v1/reviews/latest" = "review_latest_list"
+"GET /v1/reviews/{reviewId}" = "review_get"
+"GET /v1/reviews/{reviewId}/likes" = "review_like_list"
+"GET /v1/reviews/{reviewId}/web-links" = "review_link_list"
+"PATCH /v1/private/business-units/{businessUnitId}/locations/external-id/{customerLocationId}" = "location_update"
+"POST /v1/consumers/profile/bulk" = "consumer_profile_list"
+"POST /v1/private/business-units/{businessUnitId}/catalog/products" = "product_set"
+"POST /v1/private/business-units/{businessUnitId}/email-invitations" = "invitation_create"
+"POST /v1/private/business-units/{businessUnitId}/invitation-data/delete" = "invitation_data_delete"
+"POST /v1/private/business-units/{businessUnitId}/invitation-links" = "invitation_link_create"
+"POST /v1/private/business-units/{businessUnitId}/locations/external-id" = "location_create"
+"POST /v1/private/conversations/{conversationId}/comments" = "product_comment_create"
+"POST /v1/private/product-reviews/business-units/{businessUnitId}/invitation-links" = "product_invitation_link_create"
+"POST /v1/private/product-reviews/{reviewId}/create-conversation" = "product_conversation_create"
+"POST /v1/private/reviews/{reviewId}/find-reviewer" = "find_reviewer_create"
+"POST /v1/private/reviews/{reviewId}/reply" = "review_reply_create"
+"POST /v1/private/reviews/{reviewId}/tags" = "review_tag_set"
+"POST /v1/product-reviews/business-units/{businessUnitId}/attribute-summaries" = "product_attribute_summary_get"
+"POST /v1/product-reviews/business-units/{businessUnitId}/batch-summaries" = "product_review_summary_batch_get"
+"PUT /v1/private/conversations/{conversationId}/comments/{commentId}" = "product_comment_update"
+"PUT /v1/private/reviews/{reviewId}/tags" = "review_tag_add"

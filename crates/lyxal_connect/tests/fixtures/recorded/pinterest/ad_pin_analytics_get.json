@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ads:read"
+  ],
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "campaign_id": "1",
+    "pin_ids": [
+      "1"
+    ],
+    "start_date": "2026-01-15",
+    "end_date": "2026-01-15",
+    "columns": "SPEND_IN_MICRO_DOLLAR",
+    "granularity": "TOTAL",
+    "ad_account_id": "1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v5/ad_accounts/1/pins/analytics",
+    "query": {
+      "campaign_id": "1",
+      "pin_ids": [
+        "1"
+      ],
+      "start_date": "2026-01-15",
+      "end_date": "2026-01-15",
+      "columns": "SPEND_IN_MICRO_DOLLAR",
+      "granularity": "TOTAL"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "DATE": "2021-04-01",
+        "PIN_ID": "217861700718936379",
+        "SPEND_IN_DOLLAR": 30,
+        "TOTAL_CLICKTHROUGH": 216
+      }
+    ]
+  },
+  "output": [
+    {
+      "DATE": "2021-04-01",
+      "PIN_ID": "217861700718936379",
+      "SPEND_IN_DOLLAR": 30,
+      "TOTAL_CLICKTHROUGH": 216
+    }
+  ]
+}

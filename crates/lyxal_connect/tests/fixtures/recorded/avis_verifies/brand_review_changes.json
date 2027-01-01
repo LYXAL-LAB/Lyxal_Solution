@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "2026-12-30T09:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/published/brands/reviews",
+    "query": {
+      "sort": "publish_date",
+      "desc": "publish_date",
+      "limit": "200"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "review_id": "avis-3",
+        "review_rate": 5,
+        "review_content": "Très bon produit",
+        "locale": "fr",
+        "is_verified": true,
+        "publish_date": "2026-12-30T10:00:00Z",
+        "order_reference": "CMD-1",
+        "website_id": "site-1",
+        "shop_key": "B001"
+      },
+      {
+        "review_id": "avis-0",
+        "review_rate": 5,
+        "review_content": "Très bon produit",
+        "locale": "fr",
+        "is_verified": true,
+        "publish_date": "2026-12-29T10:00:00Z",
+        "order_reference": "CMD-1",
+        "website_id": "site-1",
+        "shop_key": "B001"
+      }
+    ]
+  },
+  "output": {
+    "items": [
+      {
+        "key": "avis-3",
+        "at": "2026-12-30T10:00:00Z",
+        "type": "brand_review.published",
+        "data": {
+          "review_id": "avis-3",
+          "rate": 5,
+          "content": "Très bon produit",
+          "locale": "fr",
+          "is_verified": true,
+          "published_at": "2026-12-30T10:00:00Z",
+          "order_reference": "CMD-1",
+          "product_variation_id": null,
+          "product_name": null,
+          "website_id": "site-1",
+          "shop_key": "B001"
+        }
+      }
+    ],
+    "cursor": "2026-12-30T10:00:00Z"
+  }
+}

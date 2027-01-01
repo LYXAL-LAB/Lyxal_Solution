@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "conversation_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/messages",
+    "query": {
+      "conversation_id": "1"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "messages": [
+        {
+          "id": 1,
+          "conversation_id": 1,
+          "date": "2023-01-31 16:22:17.327878+00:00",
+          "content_type": "Text",
+          "sender_type": "User",
+          "sender_label": "Jane Doe",
+          "status": "Sending",
+          "is_deleted": false,
+          "is_automated": false,
+          "content": {},
+          "user_id": "exemple",
+          "custom_channel": {
+            "external_message_id": "exemple"
+          }
+        }
+      ],
+      "count": 1,
+      "next_cursor": "exemple"
+    }
+  },
+  "output": {
+    "messages": [
+      {
+        "id": 1,
+        "conversation_id": 1,
+        "date": "2023-01-31 16:22:17.327878+00:00",
+        "content_type": "Text",
+        "sender_type": "User",
+        "sender_label": "Jane Doe",
+        "status": "Sending",
+        "is_deleted": false,
+        "is_automated": false,
+        "content": {},
+        "user_id": "exemple",
+        "custom_channel": {
+          "external_message_id": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

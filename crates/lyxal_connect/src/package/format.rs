@@ -556,13 +556,19 @@ pub struct Pagination {
     /// Paramètre de la requête qui porte le curseur, le jeton, le décalage ou la page.
     pub param: Option<String>,
     /// Champ du corps JSON (`body_cursor`) ou variable GraphQL (`graphql_cursor`) qui porte le
-    /// curseur.
+    /// curseur ; à la place de `param`, champ du corps JSON ou variable GraphQL, lié à une
+    /// entrée, qui porte le numéro ou le rang de la page (`page_number`, `offset_limit` ;
+    /// Légifrance `pageNumber`, monday `page`, lot F8).
     pub field: Option<String>,
     /// Pointeur JSON de la valeur suivante (curseur, jeton, adresse).
     pub next: Option<String>,
     /// En-tête de la réponse qui porte le curseur suivant, à la place de `next` (`cursor_param` ;
     /// HubRise `x-cursor-next`).
     pub next_header: Option<String>,
+    /// Départage de deux éléments au même curseur (`cursor_param` avec `next`, sans
+    /// `increasing` ; ClickUp : `start`, une date, et `start_id`) : second paramètre de la page
+    /// suivante, toujours envoyé avec le premier (lot F8).
+    pub tie: Option<Tie>,
     /// Pointeur JSON d'un booléen « encore des éléments ».
     pub has_more: Option<String>,
     /// Pointeur JSON des éléments de la page (défaut : celui de la sortie).
@@ -587,7 +593,8 @@ pub struct Pagination {
     /// jeton (`cursor_param`, `page_token` ; HelloAsso).
     #[serde(default)]
     pub stop_on_empty: bool,
-    /// Curseur entier qui doit dépasser celui de la page lue (`cursor_param` avec `next`, sans
+    /// Curseur entier qui doit dépasser celui de la page lue (`cursor_param` avec `next`, ou
+    /// `body_cursor`, écrit alors en nombre (PostHog `nextOffset`, lot F8) ; sans
     /// `stop_on_empty`) : une page vidée par un filtre ne finit pas la liste, une borne à zéro ou
     /// qui n'avance pas ne la fait jamais repartir du début (Lightspeed Retail).
     #[serde(default)]
@@ -600,6 +607,16 @@ pub struct Pagination {
     /// (`next_url` : lien « delta » de Microsoft Graph) : appelée telle quelle à la place de la
     /// première page (lot F6). Son hôte est contrôlé comme celui de toute page suivante.
     pub resume: Option<String>,
+}
+
+/// Second paramètre d'une page suivante (`pagination.tie`).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Tie {
+    /// Paramètre de la requête, autre que `pagination.param`.
+    pub param: String,
+    /// Pointeur JSON de sa valeur, prise sur le même élément que le curseur.
+    pub next: String,
 }
 
 /// Lecture déclarée des erreurs (liste fermée de styles).

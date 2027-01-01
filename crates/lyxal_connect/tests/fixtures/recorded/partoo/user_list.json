@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "status": "active",
+    "role": "BUSINESS_MANAGER",
+    "business_id": "5409c35a97bbc544d8e26737u",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/user/search",
+    "query": {
+      "status": "active",
+      "role": "BUSINESS_MANAGER",
+      "business_id": "5409c35a97bbc544d8e26737u",
+      "per_page": "1"
+    },
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "max_page": 10,
+      "count": 1000,
+      "users": [
+        {
+          "id": "5309c3a237bbc544d8e26737",
+          "org_id": 42,
+          "first_name": "Camille",
+          "last_name": "Exemple",
+          "email": "camille@exemple.test",
+          "lang": "fr",
+          "sidebar_pages": [
+            "bulk_modification"
+          ],
+          "business_ids": [
+            "5409c35a97bbc544d8e26737"
+          ],
+          "accesses": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "role": "BUSINESS_MANAGER",
+          "provider": "partoo",
+          "status": "active",
+          "disabled": false,
+          "created_at": 1615299414,
+          "shadow_user_id": "",
+          "custom_role": "my_custom_role",
+          "sso_only": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "id": "5309c3a237bbc544d8e26737",
+        "org_id": 42,
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "email": "camille@exemple.test",
+        "lang": "fr",
+        "sidebar_pages": [
+          "bulk_modification"
+        ],
+        "business_ids": [
+          "5409c35a97bbc544d8e26737"
+        ],
+        "accesses": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "role": "BUSINESS_MANAGER",
+        "provider": "partoo",
+        "status": "active",
+        "disabled": false,
+        "created_at": 1615299414,
+        "shadow_user_id": "",
+        "custom_role": "my_custom_role",
+        "sso_only": false
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

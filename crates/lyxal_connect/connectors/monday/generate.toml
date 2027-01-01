@@ -418,6 +418,15 @@ settings = 100000
 # Listes à curseur : curseur nul à la fin. Les listes à numéro de page (variable page) se
 # demandent page par page : aucun style du format ne compte les pages dans une variable
 [pagination.operations]
+# « Page number to get, starting at 1 » (schéma) : numéro posé dans les variables GraphQL, jusqu'à une page vide
+board_list = { style = "page_number", field = "page" }
+doc_list = { style = "page_number", field = "page" }
+item_list = { style = "page_number", field = "page" }
+reply_list = { style = "page_number", field = "page" }
+update_list = { style = "page_number", field = "page" }
+user_list = { style = "page_number", field = "page" }
+folder_list = { style = "page_number", field = "page" }
+workspace_list = { style = "page_number", field = "page" }
 automation_list = { style = "graphql_cursor", field = "cursor", next = "/data/board_automations/cursor" }
 time_off_list = { style = "graphql_cursor", field = "cursor", next = "/data/time_offs/cursor" }
 work_schedule_list = { style = "graphql_cursor", field = "cursor", next = "/data/work_schedules/cursor" }
@@ -553,15 +562,7 @@ workspace_list = "List workspaces"
 
 # Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
 [pagination.exceptions]
-board_list = "le numéro de page se donne dans les variables GraphQL, que la suite déclarée ne sait pas remplir par un numéro : page demandée par l'appelant, jusqu'à une page vide"
-doc_list = "le numéro de page se donne dans les variables GraphQL, que la suite déclarée ne sait pas remplir par un numéro : page demandée par l'appelant, jusqu'à une page vide"
-item_list = "le numéro de page se donne dans les variables GraphQL, que la suite déclarée ne sait pas remplir par un numéro : page demandée par l'appelant, jusqu'à une page vide"
 notification_list = "cursor est « l'identifiant de la dernière notification à lire » : monday ne dit pas si elle est comprise ni dans quel ordre lire ; l'appelant le donne, à confirmer aux essais réels"
-reply_list = "le numéro de page se donne dans les variables GraphQL, que la suite déclarée ne sait pas remplir par un numéro : page demandée par l'appelant, jusqu'à une page vide"
-update_list = "le numéro de page se donne dans les variables GraphQL, que la suite déclarée ne sait pas remplir par un numéro : page demandée par l'appelant, jusqu'à une page vide"
-user_list = "le numéro de page se donne dans les variables GraphQL, que la suite déclarée ne sait pas remplir par un numéro : page demandée par l'appelant, jusqu'à une page vide"
-folder_list = "le numéro de page se donne dans les variables GraphQL, que la suite déclarée ne sait pas remplir par un numéro : page demandée par l'appelant, jusqu'à une page vide"
-workspace_list = "le numéro de page se donne dans les variables GraphQL, que la suite déclarée ne sait pas remplir par un numéro : page demandée par l'appelant, jusqu'à une page vide"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

@@ -1254,13 +1254,32 @@ fn operation_check(
                 | "graphql_cursor"
         );
         let needs_size = matches!(style, "offset_limit" | "page_number");
-        if needs_param
+        // Numéro ou rang posé dans le corps (field) à la place d'un paramètre de requête (param)
+        let in_body = needs_size && pagination.field.is_some();
+        if (needs_param && !in_body)
             != pagination
                 .param
                 .as_deref()
                 .is_some_and(|p| !p.is_empty() && p.len() <= 64)
         {
-            refuse(format!("pagination.param : exigé par {style} seulement"));
+            refuse(format!(
+                "pagination.param : exigé par {style} seulement, jamais avec field"
+            ));
+        }
+        if let Some(tie) = &pagination.tie {
+            if style != "cursor_param" || pagination.next.is_none() || pagination.increasing {
+                refuse(
+                    "pagination.tie : cursor_param avec next, sans increasing, seulement".into(),
+                );
+            }
+            if tie.param.is_empty()
+                || tie.param.len() > 64
+                || pagination.param.as_deref() == Some(tie.param.as_str())
+                || tie.next.is_empty()
+                || !pointer(&tie.next)
+            {
+                refuse("pagination.tie : { param (autre que pagination.param), next (pointeur) } attendu".into());
+            }
         }
         if let Some(header) = &pagination.next_header {
             if style != "cursor_param" || pagination.next.is_some() {
@@ -1301,13 +1320,37 @@ fn operation_check(
         {
             refuse("pagination : pointeurs JSON attendus".into());
         }
-        if matches!(style, "body_cursor" | "graphql_cursor")
+        if (matches!(style, "body_cursor" | "graphql_cursor") || in_body)
             != pagination
                 .field
                 .as_deref()
                 .is_some_and(|f| !f.is_empty() && f.len() <= 64)
         {
-            refuse("pagination.field : exigé par body_cursor et graphql_cursor seulement".into());
+            refuse(
+                "pagination.field : exigé par body_cursor et graphql_cursor, permis à page_number et offset_limit seulement"
+                    .into(),
+            );
+        }
+        if in_body {
+            // Champ du corps JSON ou variable du document, que l'appelant peut aussi donner : un
+            // nom mal écrit ferait relire la première page sans fin
+            let field = pagination.field.as_deref().unwrap_or_default();
+            let body = op.http.as_ref().and_then(|h| h.body.as_ref());
+            let place = body.and_then(|b| match &b.graphql {
+                Some(graphql) => declares_variable(&graphql.query, field)
+                    .then_some(graphql.variables.as_ref())
+                    .flatten(),
+                None => b.json.as_ref(),
+            });
+            let bound = place
+                .and_then(|values| values.get(field))
+                .and_then(Value::as_str)
+                .is_some_and(|binding| binding.starts_with("input.") && is_binding(binding));
+            if !bound {
+                refuse(format!(
+                    "pagination.field : champ du corps JSON ou variable GraphQL lié à une entrée attendu ({field})"
+                ));
+            }
         }
         if style == "graphql_cursor"
             && !op
@@ -1396,10 +1439,12 @@ fn operation_check(
             );
         }
         if pagination.increasing
-            && (style != "cursor_param" || pagination.next.is_none() || pagination.stop_on_empty)
+            && (!matches!(style, "cursor_param" | "body_cursor")
+                || pagination.next.is_none()
+                || pagination.stop_on_empty)
         {
             refuse(
-                "pagination.increasing : cursor_param avec next, sans stop_on_empty, seulement"
+                "pagination.increasing : cursor_param avec next ou body_cursor, sans stop_on_empty, seulement"
                     .into(),
             );
         }
@@ -1416,6 +1461,14 @@ fn operation_check(
             refuse("pagination.operation : continue_operation seulement".into());
         }
     }
+}
+
+/// Vrai si le document GraphQL emploie la variable `$<name>` (nom entier).
+fn declares_variable(query: &str, name: &str) -> bool {
+    query.split('$').skip(1).any(|rest| {
+        rest.strip_prefix(name)
+            .is_some_and(|end| !end.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_'))
+    })
 }
 
 /// Règles entre champs d'un schéma d'entrée (lot F6) : `requires` (`{ <champ> = [champs exigés

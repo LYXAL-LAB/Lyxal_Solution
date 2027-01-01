@@ -1,0 +1,76 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple",
+    "location_id": "ABC123",
+    "reference_id": "inv00001",
+    "email": "john.doe@trustpilot.com",
+    "name": "John Doe",
+    "locale": "en-US",
+    "tags": [
+      "tag1",
+      "tag2"
+    ],
+    "redirect_uri": "http://trustpilot.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/private/business-units/exemple/invitation-links",
+    "query": {},
+    "host": "invitations-api.trustpilot.com",
+    "body_json": {
+      "locationId": "ABC123",
+      "referenceId": "inv00001",
+      "email": "john.doe@trustpilot.com",
+      "name": "John Doe",
+      "locale": "en-US",
+      "tags": [
+        "tag1",
+        "tag2"
+      ],
+      "redirectUri": "http://trustpilot.com"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "9ee95945f2aa3a748301efdc6b8b51d7",
+      "url": "https://www.trustpilot.com/evaluate-link/9ee95945f2aa3a748301efdc6b8b51d7"
+    }
+  },
+  "output": {
+    "id": "9ee95945f2aa3a748301efdc6b8b51d7",
+    "url": "https://www.trustpilot.com/evaluate-link/9ee95945f2aa3a748301efdc6b8b51d7"
+  }
+}

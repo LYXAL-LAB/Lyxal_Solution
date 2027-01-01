@@ -6388,6 +6388,108 @@ date rendue ; rapport de trésorerie d'Innovorder exclu ; export e-reporting d'I
 
 Points non confirmés : `README.md`, « Lot F7 ».
 
+### 17.62. Lot F8 — page suivante posée dans le corps, curseur à deux paramètres
+
+Ajout de format validé dans son principe par le CTO le 2027-01-01 (délégation). Aucune dépendance, aucune cryptographie, aucun code
+d'erreur nouveau.
+
+**1. Format.**
+
+| Ajout | Style | Règle |
+| :--- | :--- | :--- |
+| `field` à la place de `param` | `page_number`, `offset_limit` | Champ de premier niveau du corps JSON, ou variable GraphQL employée par le document. Lié à une entrée. Numéro écrit en nombre |
+| `increasing` | `body_cursor` | Rang rendu par le service, écrit en nombre, supérieur à celui de la page lue |
+| `tie = { param, next }` | `cursor_param` avec `next` | Seconde valeur prise sur le même élément que le curseur, envoyée avec lui |
+
+**2. Une suite qui n'avance pas s'arrête.** Rang qui n'augmente pas, départage absent ou couple égal à celui de la page lue :
+`CONNECT_RESPONSE_INVALID`. Service qui ignore le numéro posé dans le corps : deux pages de suite aux éléments égaux, même code. Ce
+dernier contrôle est en Rust (`src/client.rs`) et ne voit que les pages d'un même appel. Budget de temps et `max_pages` inchangés.
+
+**3. Déclaration contrôlée deux fois**, avec les mêmes règles : `ConnectorPackage` (Rust), puis `fn::connect_operations_register` à la
+publication (`CONNECT_OPERATION_DECLARATION_INVALID`). Un champ non lié à une entrée, ou une variable que le document n'emploie pas, est
+refusé : sinon le service relirait la première page.
+
+**4. Application.** Les 20 listes qui attendaient ce format le reçoivent ; leurs raisons sont retirées (24 restent).
+
+| Connecteur | Listes | Déclaration | Génération |
+| :--- | :-: | :--- | :--- |
+| `legifrance` | 8 | `page_number`, `pageNumber` ; total rendu et taille pour 7, page vide pour `jorf_summary_list` (taille facultative) | rejouée ; taille bornée à 100, maximum documenté |
+| `monday` | 8 | `page_number`, variable `page`, jusqu'à une page vide | non reprise : schéma changé chez l'éditeur |
+| `posthog` | 1 | `body_cursor`, `offset` depuis `/nextOffset`, tant que `/hasMore` | non reprise : description changée |
+| `clickup` | 3 | `cursor_param`, `start` et `start_id` du dernier commentaire | rejouée, même empreinte |
+
+**Fonctions nouvelles, internes** : `fn::connect_declared_given`, `fn::connect_declared_page_valid`. **Core réutilisé** :
+`fn::validation_required_string`. Aucune fonction du Core manquante.
+
+**Possibilités SurrealDB évaluées** : aucune table, requête, séquence ni événement ajouté. La suite d'une liste reste une fonction pure sur la
+réponse. Garder les pages lues en base pour les comparer (table, `CHANGEFEED`) n'est pas retenu : il y faudrait une écriture par page, pour
+un contrôle que Rust fait en mémoire.
+
+**Essais** : `declarees.test.surql`, `catalogue.test.surql`, connecteurs d'essai `test_echo` et `test_shop`, `pages_placed_in_the_body_or_tied_advance_or_fail`
+(requêtes HTTP réelles), générateur. Cas enregistrés à deux pages pour `legifrance`, `monday`, `posthog`, `clickup` ; « la page n'avance pas »
+pour `posthog` et `clickup`.
+
+**À confirmer aux essais réels** : `clickup`, le commentaire de repère n'est pas rendu de nouveau par la page suivante (sinon la dernière
+page finirait en erreur) ; `monday`, une page au-delà de la dernière est vide.
+
+### 17.63. Lot P13 : Avis Vérifiés, Partoo, Trustpilot, Mention, Buffer et Pinterest (fait)
+
+**But.** Six connecteurs d'avis clients, de présence locale et de réseaux sociaux, dont trois services français. Aucune table, aucun code
+d'erreur, aucune dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto`, ni le code Rust d'exécution ne changent. Aucun compte créé,
+aucune API appelée avec des identifiants.
+
+| Connecteur | Source | Authentification | Repris | Laissé de côté |
+| :--- | :--- | :--- | :--- | :--- |
+| `avis_verifies` | OpenAPI 3.1 de Skeepers | `oauth2_client_credentials` | avis et notes de produits et de marque, demande d'avis | rien |
+| `partoo` | OpenAPI de l'éditeur | clé `x-apikey`, environnement choisi | établissements, présence, avis, messages, enquêtes, comptes | clés d'API, jetons de connexion, webhooks, code de vérification Google, opérations dépréciées, mot de passe d'un utilisateur |
+| `trustpilot` | référence en pages | clé et secret, ou clé seule | avis, réponses, invitations, établissements, consommateurs | « Data Solutions » (autre produit), accord par code, webhooks (signature non documentée) |
+| `mention` | référence en pages, version 1.21 | jeton, ou code | compte, alertes, mentions, tâches, statistiques | création et suppression de compte, flux continu |
+| `buffer` | référence GraphQL en Markdown | clé d'API, ou code avec PKCE | publications, idées, contenus, étiquettes, notes, commentaires | téléversement, lectures `configuration` et `instagramAudioPreview` |
+| `pinterest` | OpenAPI v5 de l'éditeur | code ; environnement choisi | compte, tableaux, épingles, tendances, catalogues, publicité en lecture | écritures publicitaires (dépense), rapports différés à jeton, téléversement signé, code de vérification d'un site, bilan des défauts d'un catalogue (filtre en objet dans l'adresse, écriture non documentée) |
+
+**Déclencheurs.** `partoo` : webhook saisi, signé en Ed25519 ; la clé publique de l'éditeur est saisie comme secret et vérifiée par le schéma
+`ed25519` existant. Interrogation : `avis_verifies`, `partoo`, `trustpilot`, `mention`, `buffer`. La relecture part du curseur, le premier
+passage ne signale rien. `mention` garde le plus grand numéro vu ; une page pleine qui ne monte pas finit en `CONNECT_RESPONSE_INVALID`.
+`pinterest` n'en a pas : ordre non documenté, aucun filtre par date.
+
+**Projets ouverts lus** (faits et comportements seulement ; code écrit par nous).
+
+| Projet | Ce qu'il montre | Chez nous |
+| :--- | :--- | :--- |
+| Airbyte, `source-trustpilot` et `source-mention` | adresses, moyens, pages | confirme la clé jointe au jeton et la suite `_links.more.href` |
+| Airbyte, `source-pinterest` | attente lue dans `X-RateLimit-Reset` ; « Retry after » lu dans un refus 400 ; 409 des groupes de produits ignoré | attente déclarée (`rate_limit.wait`) ; les deux autres restent des refus visibles |
+| Activepieces, `pinterest` et `buffer` | déclencheurs par relecture de toute la liste | non repris : coût et ordre non garantis |
+| n8n | aucun nœud pour ces services dans la liste relevée | — |
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_iso8601` et
+`fn::validation_required_string` dans les fonctions propres. Aucune fonction manquante connue.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Bilan.** 432 opérations : `avis_verifies` 8, `partoo` 142, `trustpilot` 77, `mention` 35, `buffer` 74, `pinterest` 96. Chacune a son cas
+enregistré. Six fiches d'essais réels ajoutées (C26, C27, F35 à F38).
+
+**Descriptions tierces.** Aucune n'est versée au dépôt. Pour les reconstruire, relire les pages publiques, préparer comme ci-dessous, puis
+lancer `generate.py`. Une page modifiée depuis donne des écarts à relire dans `coverage.md`.
+
+| Connecteur | Pages publiques | Préparation avant `generate.py` |
+| :--- | :--- | :--- |
+| `avis_verifies` | `developers.skeepers.io`, fichier `verified-reviews-api.yaml` | un paramètre par opérateur de date ; réponse XML écartée |
+| `partoo` | `developers.partoo.co/assets/openapi/openapi-bundled.yaml` | clés, jetons, webhooks et opérations dépréciées écartés ; listes à virgules déclarées ; format `date-time` |
+| `trustpilot` | `developers.trustpilot.com`, pages de référence | tables des paramètres lues page à page ; types des réponses tirés des exemples |
+| `mention` | `dev.mention.com/current/`, pages de référence | description écrite page à page |
+| `buffer` | `developers.buffer.com/reference.md` | types et opérations du Markdown écrits en schéma SDL |
+| `pinterest` | `pinterest/api-description`, `v5/openapi.yaml` (5.32.0) | sécurités réduites au parcours par code ; formes d'un flux de produits réunies, sans `credentials` |
+
+Points non confirmés et décisions, validées par le CTO le 2027-01-01 (délégation) : `README.md`, « Connecteurs du lot P13 ».
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

@@ -1,0 +1,372 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur pinterest (lot P13 ; plan §17.63).
+# Pinterest : tableaux, épingles, statistiques du compte, tendances, catalogues de produits ; publicité en lecture.
+#
+# Description OpenAPI officielle de Pinterest, gardée hors du dépôt. Aucun déclencheur : l'ordre de la liste des
+# épingles n'est pas documenté et elle ne se filtre pas par date.
+#
+# Bac à sable officiel (api-sandbox.pinterest.com) : une application en accès d'essai n'écrit que là. Jetons distincts.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/pinterest --spec <fichier>
+
+# Opération écrite à la main : essai et « qui suis-je » (functions/pinterest.surql)
+keep = ["account_whoami"]
+
+[connector]
+id = "pinterest"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing", "analytics"]
+documentation = "https://developers.pinterest.com/docs/api/v5/"
+base_url = "https://{environment.api}/v5"
+
+[source]
+url = "https://raw.githubusercontent.com/pinterest/api-description/main/v5/openapi.yaml (version 5.32.0, lue le 2027-01-01)"
+license = "MIT (description non recopiée : gardée hors du dépôt, empreinte dans coverage.md)"
+
+# OAuth 2.0 par code ; jeton de trente jours, renouvellement de soixante jours à chaque fois rendu neuf.
+# continuous_refresh=true : exigé pour une application créée avant le 25 septembre 2025, ignoré sinon (documenté).
+# Tableaux et épingles secrets : portées offertes, jamais exigées
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://www.pinterest.com/oauth/", token_url = "https://{environment.api}/v5/oauth/token", revoke_url = "https://{environment.api}/v5/oauth/token/revoke", client_auth = "client_secret_basic", pkce = "none", scope_separator = ",", default_scopes = ["user_accounts:read", "boards:read", "pins:read"], offered_scopes = ["boards:write", "pins:write", "boards:read_secret", "boards:write_secret", "pins:read_secret", "pins:write_secret", "user_accounts:write", "ads:read", "catalogs:read", "catalogs:write"], token_params = [{ name = "continuous_refresh", value = "true" }] },
+]
+
+# 100 requêtes par seconde et par personne en accès ordinaire, 1 000 par jour en accès d'essai ; des limites plus
+# basses par catégorie : débit prudent
+[rate_limit]
+per_second = 5
+level = "connection"
+wait = { header = "x-ratelimit-reset", unit = "seconds" }
+
+[inputs]
+comma_lists = true
+query_omitted = ["client_id", "oauth_signature", "timestamp"]
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[pagination]
+default = { style = "cursor_param", param = "bookmark", next = "/bookmark" }
+
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[scope]
+reason = "hors du périmètre retenu au lot P13 (accès des équipes, facturation, mesures de conversion, listes de clients, formulaires de prospects, médiathèque, intégrations)"
+
+[[scope.rules]]
+path = "/oauth/.*"
+keep = false
+reason = "demande et révocation de jeton : parcours tenu par lyxal_connect, jamais une opération"
+
+[[scope.rules]]
+path = "/ad_accounts/\\{ad_account_id\\}/(sandbox|mmm_reports|reports/brand_category_sku|templates.*)"
+keep = false
+reason = "bac à sable, rapports de marque et modèles de rapport de la publicité : hors du périmètre retenu au lot P13"
+
+[[scope.rules]]
+path = "/ad_accounts/\\{ad_account_id\\}/ad_groups/\\{ad_group_id\\}/(dynamic_titles|publisher_blocklists).*|/ad_accounts/\\{ad_account_id\\}/(bid_floor|promotion_applied_entities|ad_previews|campaign_ad_preview|ad_groups/audience_sizing|campaigns/delivery_estimates)"
+keep = false
+reason = "préparation d'une publicité : hors du périmètre retenu au lot P13"
+
+[[scope.rules]]
+path = "/collaborative_catalogs|/catalogs/\\{catalog_id\\}/(auto_localization_configs|country_locale_mapping|local_).*|/catalogs/\\{catalog_id\\}/supplemental_items.*|/catalogs/supplemental_feeds.*"
+keep = false
+reason = "catalogues partagés, traduits ou par magasin : hors du périmètre retenu au lot P13"
+
+[[scope.rules]]
+path = "/user_account.*|/users/.*"
+service = "account"
+
+[[scope.rules]]
+path = "/boards.*"
+service = "boards"
+
+[[scope.rules]]
+path = "/(pins|media)(/.*)?"
+service = "pins"
+
+[[scope.rules]]
+path = "/(search|trends|terms)/.*"
+service = "discovery"
+
+[[scope.rules]]
+path = "/catalogs.*"
+service = "catalogs"
+
+[[scope.rules]]
+path = "/ad_accounts|/ad_accounts/\\{ad_account_id\\}(/(analytics|targeting_analytics|reports|pins/analytics|(campaigns|ad_groups|ads)(/.*)?))?"
+service = "ads"
+
+[[scope.rules]]
+path = "/resources/.*"
+service = "ads"
+
+[services.labels.account]
+fr = "Compte et abonnements"
+en = "Account and follows"
+
+[services.labels.boards]
+fr = "Tableaux et sections"
+en = "Boards and sections"
+
+[services.labels.pins]
+fr = "Épingles et médias"
+en = "Pins and media"
+
+[services.labels.discovery]
+fr = "Recherche et tendances"
+en = "Search and trends"
+
+[services.labels.catalogs]
+fr = "Catalogues de produits"
+en = "Product catalogs"
+
+[services.labels.ads]
+fr = "Publicité (lecture)"
+en = "Advertising (read)"
+
+# Identifiants d'accès au fichier d'un flux de produits : jamais rendus, ni saisis (retirés de la description préparée)
+[secrets]
+redact = ["password"]
+
+[secrets.exceptions]
+"pin_click" = "nombre de clics sur une épingle, pas un code"
+"pin_thumbnail_urls" = "adresses publiques des vignettes des épingles d'un tableau"
+
+# Un nom de compte n'est pas un numéro (motif d'origine à anticipation, récrit)
+[inputs.patterns]
+username = "^.*[^0-9].*$"
+
+[cases.config]
+environment = "production"
+
+[cases.input.ad_metric_state_get]
+date = "2026-01-15"
+
+[cases.input.feed_create]
+location = "https://exemple.test/produits.csv"
+
+# Lectures envoyées en POST
+[effects]
+"POST /catalogs/items" = "read"
+"POST /catalogs/products/get_by_product_group_filters" = "read"
+
+# Publications visibles de tous
+[writes]
+sensitive = ["pin_create", "pin_save", "board_create", "following_create"]
+
+[exclude]
+"POST /media" = "téléversement par adresse signée : le fichier est envoyé à un autre hôte avec des champs signés rendus par la réponse ; une épingle se crée depuis l'adresse publique d'une image"
+"GET /user_account/websites/verification" = "code de vérification d'un site, seul contenu de la réponse : un secret ne passe jamais par une opération"
+"POST /ad_accounts/{ad_account_id}/reports" = "rapport différé lu ensuite par un jeton rendu, puis par une adresse signée : les lectures directes de statistiques suffisent"
+"GET /ad_accounts/{ad_account_id}/reports" = "rapport différé lu par un jeton, puis par une adresse signée : les lectures directes de statistiques suffisent"
+"POST /catalogs/reports" = "rapport différé lu ensuite par un jeton rendu, puis par une adresse signée"
+"GET /catalogs/reports" = "rapport différé lu par un jeton, puis par une adresse signée"
+"GET /catalogs/reports/stats" = "filtre demandé en objet à deux niveaux dans l'adresse : Pinterest ne documente pas comment l'écrire"
+"POST /ad_accounts" = "ouverture d'un compte publicitaire : écriture de la publicité hors du périmètre retenu au lot P13"
+"POST /ad_accounts/{ad_account_id}/campaigns" = "dépense publicitaire : écriture de la publicité hors du périmètre retenu au lot P13"
+"PATCH /ad_accounts/{ad_account_id}/campaigns" = "dépense publicitaire : écriture de la publicité hors du périmètre retenu au lot P13"
+"POST /ad_accounts/{ad_account_id}/ad_groups" = "dépense publicitaire : écriture de la publicité hors du périmètre retenu au lot P13"
+"PATCH /ad_accounts/{ad_account_id}/ad_groups" = "dépense publicitaire : écriture de la publicité hors du périmètre retenu au lot P13"
+"POST /ad_accounts/{ad_account_id}/ads" = "dépense publicitaire : écriture de la publicité hors du périmètre retenu au lot P13"
+"PATCH /ad_accounts/{ad_account_id}/ads" = "dépense publicitaire : écriture de la publicité hors du périmètre retenu au lot P13"
+
+[labels_fr]
+ad_account_analytics_get = "Lire les statistiques d'un compte publicitaire"
+ad_account_get = "Lire un compte publicitaire"
+ad_account_list = "Lister les comptes publicitaires"
+ad_account_targeting_analytics_get = "Lire les statistiques de ciblage d'un compte publicitaire"
+ad_analytics_get = "Lire les statistiques d'annonces"
+ad_country_list = "Lister les pays de la publicité"
+ad_get = "Lire une annonce"
+ad_group_analytics_get = "Lire les statistiques de groupes d'annonces"
+ad_group_get = "Lire un groupe d'annonces"
+ad_group_list = "Lister les groupes d'annonces"
+ad_group_targeting_analytics_get = "Lire les statistiques de ciblage de groupes d'annonces"
+ad_list = "Lister les annonces"
+ad_metric_list = "Lister les mesures de la publicité"
+ad_metric_state_get = "Lire l'état de préparation des mesures"
+ad_pin_analytics_get = "Lire les statistiques publicitaires d'épingles"
+ad_targeting_analytics_get = "Lire les statistiques de ciblage d'annonces"
+board_create = "Créer un tableau"
+board_delete = "Supprimer un tableau"
+board_get = "Lire un tableau"
+board_list = "Lister les tableaux"
+board_pin_list = "Lister les épingles d'un tableau"
+board_search = "Chercher dans ses tableaux"
+board_section_create = "Créer une section de tableau"
+board_section_delete = "Supprimer une section de tableau"
+board_section_list = "Lister les sections d'un tableau"
+board_section_pin_list = "Lister les épingles d'une section"
+board_section_update = "Modifier une section de tableau"
+board_update = "Modifier un tableau"
+campaign_analytics_get = "Lire les statistiques de campagnes"
+campaign_get = "Lire une campagne publicitaire"
+campaign_list = "Lister les campagnes publicitaires"
+campaign_targeting_analytics_get = "Lire les statistiques de ciblage de campagnes"
+catalog_create = "Créer un catalogue"
+catalog_filter_value_list = "Lister les valeurs de filtre d'un catalogue"
+catalog_item_batch_create = "Écrire un lot d'articles d'un catalogue"
+catalog_item_batch_get = "Lire un lot d'articles"
+catalog_item_query = "Lire des articles d'un catalogue"
+catalog_list = "Lister les catalogues"
+catalog_report_stat_list = "Lister le bilan des défauts d'un catalogue"
+catalog_update = "Modifier un catalogue"
+feed_create = "Créer un flux de produits"
+feed_delete = "Supprimer un flux de produits"
+feed_get = "Lire un flux de produits"
+feed_ingest = "Relire un flux de produits"
+feed_list = "Lister les flux de produits"
+feed_result_issue_list = "Lister les défauts d'une lecture de flux"
+feed_result_list = "Lister les lectures d'un flux"
+feed_update = "Modifier un flux de produits"
+follower_list = "Lister les abonnés du compte"
+following_board_list = "Lister les tableaux suivis"
+following_create = "Suivre un compte"
+following_list = "Lister les comptes suivis"
+lead_form_question_list = "Lister les questions de formulaire de prospects"
+media_get = "Lire un média téléversé"
+media_list = "Lister les médias téléversés"
+partner_pin_search = "Chercher des épingles publiques"
+pin_analytics_get = "Lire les statistiques d'une épingle"
+pin_create = "Publier une épingle"
+pin_delete = "Supprimer une épingle"
+pin_get = "Lire une épingle"
+pin_list = "Lister les épingles du compte"
+pin_multi_analytics_get = "Lire les statistiques de plusieurs épingles"
+pin_product_tag_create = "Ajouter des produits à une épingle"
+pin_product_tag_delete = "Retirer des produits d'une épingle"
+pin_product_tag_list = "Lister les produits d'une épingle"
+pin_save = "Enregistrer une épingle dans un tableau"
+pin_search = "Chercher dans ses épingles"
+pin_update = "Modifier une épingle"
+product_group_count_get = "Compter les produits d'un groupe"
+product_group_create = "Créer un groupe de produits"
+product_group_delete = "Supprimer un groupe de produits"
+product_group_get = "Lire un groupe de produits"
+product_group_list = "Lister les groupes de produits"
+product_group_multi_create = "Créer plusieurs groupes de produits"
+product_group_multi_delete = "Supprimer plusieurs groupes de produits"
+product_group_product_list = "Lister les produits d'un groupe"
+product_group_update = "Modifier un groupe de produits"
+product_search = "Lister les produits d'un filtre"
+targeting_interest_get = "Lire un centre d'intérêt de ciblage"
+targeting_option_list = "Lister les choix de ciblage"
+term_related_list = "Lister les termes proches"
+term_suggested_list = "Lister les termes suggérés"
+trend_article_list = "Lister les articles de tendances"
+trend_keyword_list = "Lister les mots-clés en vogue"
+trend_product_category_get = "Lire les tendances de catégories de produits"
+trend_product_category_list = "Lister les catégories de produits en vogue"
+trend_topic_list = "Lister les sujets en vogue"
+user_account_analytics_get = "Lire les statistiques du compte"
+user_account_business_list = "Lister les entreprises liées au compte"
+user_account_get = "Lire le compte Pinterest"
+user_account_top_pin_list = "Lister les meilleures épingles du compte"
+user_account_top_video_pin_list = "Lister les meilleures vidéos du compte"
+user_interest_list = "Lister les centres d'intérêt suivis"
+website_create = "Revendiquer un site"
+website_delete = "Retirer un site du compte"
+website_list = "Lister les sites du compte"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /boards/{board_id}" = "board_delete"
+"DELETE /boards/{board_id}/sections/{section_id}" = "board_section_delete"
+"DELETE /catalogs/feeds/{feed_id}" = "feed_delete"
+"DELETE /catalogs/product_groups/multiple" = "product_group_multi_delete"
+"DELETE /catalogs/product_groups/{product_group_id}" = "product_group_delete"
+"DELETE /pins/{pin_id}" = "pin_delete"
+"DELETE /user_account/websites" = "website_delete"
+"GET /ad_accounts" = "ad_account_list"
+"GET /ad_accounts/{ad_account_id}" = "ad_account_get"
+"GET /ad_accounts/{ad_account_id}/ad_groups" = "ad_group_list"
+"GET /ad_accounts/{ad_account_id}/ad_groups/analytics" = "ad_group_analytics_get"
+"GET /ad_accounts/{ad_account_id}/ad_groups/targeting_analytics" = "ad_group_targeting_analytics_get"
+"GET /ad_accounts/{ad_account_id}/ad_groups/{ad_group_id}" = "ad_group_get"
+"GET /ad_accounts/{ad_account_id}/ads" = "ad_list"
+"GET /ad_accounts/{ad_account_id}/ads/analytics" = "ad_analytics_get"
+"GET /ad_accounts/{ad_account_id}/ads/targeting_analytics" = "ad_targeting_analytics_get"
+"GET /ad_accounts/{ad_account_id}/ads/{ad_id}" = "ad_get"
+"GET /ad_accounts/{ad_account_id}/analytics" = "ad_account_analytics_get"
+"GET /ad_accounts/{ad_account_id}/campaigns" = "campaign_list"
+"GET /ad_accounts/{ad_account_id}/campaigns/analytics" = "campaign_analytics_get"
+"GET /ad_accounts/{ad_account_id}/campaigns/targeting_analytics" = "campaign_targeting_analytics_get"
+"GET /ad_accounts/{ad_account_id}/campaigns/{campaign_id}" = "campaign_get"
+"GET /ad_accounts/{ad_account_id}/pins/analytics" = "ad_pin_analytics_get"
+"GET /ad_accounts/{ad_account_id}/targeting_analytics" = "ad_account_targeting_analytics_get"
+"GET /boards" = "board_list"
+"GET /boards/{board_id}" = "board_get"
+"GET /boards/{board_id}/pins" = "board_pin_list"
+"GET /boards/{board_id}/sections" = "board_section_list"
+"GET /boards/{board_id}/sections/{section_id}/pins" = "board_section_pin_list"
+"GET /catalogs" = "catalog_list"
+"GET /catalogs/available_filter_values" = "catalog_filter_value_list"
+"GET /catalogs/feeds" = "feed_list"
+"GET /catalogs/feeds/{feed_id}" = "feed_get"
+"GET /catalogs/feeds/{feed_id}/processing_results" = "feed_result_list"
+"GET /catalogs/items/batch/{batch_id}" = "catalog_item_batch_get"
+"GET /catalogs/processing_results/{processing_result_id}/item_issues" = "feed_result_issue_list"
+"GET /catalogs/product_groups" = "product_group_list"
+"GET /catalogs/product_groups/{product_group_id}" = "product_group_get"
+"GET /catalogs/product_groups/{product_group_id}/product_counts" = "product_group_count_get"
+"GET /catalogs/product_groups/{product_group_id}/products" = "product_group_product_list"
+"GET /media" = "media_list"
+"GET /media/{media_id}" = "media_get"
+"GET /pins" = "pin_list"
+"GET /pins/analytics" = "pin_multi_analytics_get"
+"GET /pins/{pin_id}" = "pin_get"
+"GET /pins/{pin_id}/analytics" = "pin_analytics_get"
+"GET /pins/{pin_id}/product_tags" = "pin_product_tag_list"
+"GET /resources/ad_account_countries" = "ad_country_list"
+"GET /resources/delivery_metrics" = "ad_metric_list"
+"GET /resources/lead_form_questions" = "lead_form_question_list"
+"GET /resources/metrics_ready_state" = "ad_metric_state_get"
+"GET /resources/targeting/interests/{interest_id}" = "targeting_interest_get"
+"GET /resources/targeting/{targeting_type}" = "targeting_option_list"
+"GET /search/boards" = "board_search"
+"GET /search/partner/pins" = "partner_pin_search"
+"GET /search/pins" = "pin_search"
+"GET /terms/related" = "term_related_list"
+"GET /terms/suggested" = "term_suggested_list"
+"GET /trends/editorial_articles" = "trend_article_list"
+"GET /trends/keywords/{region}/top/{trend_type}" = "trend_keyword_list"
+"GET /trends/product_categories/details" = "trend_product_category_get"
+"GET /trends/product_categories/trending" = "trend_product_category_list"
+"GET /trends/topics/featured" = "trend_topic_list"
+"GET /user_account" = "user_account_get"
+"GET /user_account/analytics" = "user_account_analytics_get"
+"GET /user_account/analytics/top_pins" = "user_account_top_pin_list"
+"GET /user_account/analytics/top_video_pins" = "user_account_top_video_pin_list"
+"GET /user_account/businesses" = "user_account_business_list"
+"GET /user_account/followers" = "follower_list"
+"GET /user_account/following" = "following_list"
+"GET /user_account/following/boards" = "following_board_list"
+"GET /user_account/websites" = "website_list"
+"GET /users/{username}/interests/follow" = "user_interest_list"
+"PATCH /boards/{board_id}" = "board_update"
+"PATCH /boards/{board_id}/sections/{section_id}" = "board_section_update"
+"PATCH /catalogs/feeds/{feed_id}" = "feed_update"
+"PATCH /catalogs/product_groups/{product_group_id}" = "product_group_update"
+"PATCH /catalogs/{catalog_id}" = "catalog_update"
+"PATCH /pins/{pin_id}" = "pin_update"
+"POST /boards" = "board_create"
+"POST /boards/{board_id}/sections" = "board_section_create"
+"POST /catalogs" = "catalog_create"
+"POST /catalogs/feeds" = "feed_create"
+"POST /catalogs/feeds/{feed_id}/ingest" = "feed_ingest"
+"POST /catalogs/items" = "catalog_item_query"
+"POST /catalogs/items/batch" = "catalog_item_batch_create"
+"POST /catalogs/product_groups" = "product_group_create"
+"POST /catalogs/product_groups/multiple" = "product_group_multi_create"
+"POST /catalogs/products/get_by_product_group_filters" = "product_search"
+"POST /pins" = "pin_create"
+"POST /pins/{pin_id}/product_tags" = "pin_product_tag_create"
+"POST /pins/{pin_id}/product_tags/bulk-delete" = "pin_product_tag_delete"
+"POST /pins/{pin_id}/save" = "pin_save"
+"POST /user_account/following/{username}" = "following_create"
+"POST /user_account/websites" = "website_create"

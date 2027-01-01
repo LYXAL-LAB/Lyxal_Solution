@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "google_location_id": "exemple",
+    "phone_number": "+33100000000",
+    "email": "camille@exemple.test",
+    "full_name": "John Doe"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/verifications/google-locations/exemple/start",
+    "query": {},
+    "body_json": {
+      "phone_number": "+33100000000",
+      "email": "camille@exemple.test",
+      "full_name": "John Doe"
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "message": "start_no_verification_found"
+    }
+  },
+  "output": {
+    "status": "success",
+    "message": "start_no_verification_found"
+  }
+}

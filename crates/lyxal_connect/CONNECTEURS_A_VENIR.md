@@ -1,4 +1,4 @@
-# Connecteurs à venir : lots P13 à P24, ajouts et accès
+# Connecteurs à venir : lots P14 à P24, ajouts et accès
 
 Liste ordonnée des services à connecter, établie le 2026-12-25 à la demande du CTO : les connecteurs que
 tout le monde utilise, et ceux du marché français dans tous les secteurs. Une ligne est retirée quand son
@@ -25,7 +25,7 @@ d'API n'a encore été fait pour ces services.
 | Nango | 65fa432 | 1 931 |
 
 - Réunion avec l'inventaire : 5 670 noms, avec quelques doublons d'écriture. 1 364 sont dans au moins deux des cinq projets, 427 dans trois, 106 dans quatre, 68 dans les cinq.
-- Chez nous : 191 connecteurs réels, ceux des lots C12 a (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey) et P1 à P12 compris, non reproposés.
+- Chez nous : 197 connecteurs réels, ceux des lots C12 a (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey) et P1 à P13 compris, non reproposés.
 - Manquants présents dans au moins 4 des 7 sources : **517**, ces 5 compris. Liste en annexe A.
 - Présents dans les 7 sources et manquants : OpenAI, LinkedIn, Wufoo, Clockify, PagerDuty, Copper, Harvest, Okta, Reddit.
 - 179 services présents dans au moins deux projets ouverts manquaient à notre inventaire ; notables : Akeneo, TikTok Ads, Lightspeed Retail, Sage HR, Zoho Expense, Fleetio, Plaid, Pretix, Threads, Saleor, BigQuery.
@@ -44,9 +44,9 @@ d'API n'a encore été fait pour ces services.
 
 ## 3. Lots proposés, dans l'ordre
 
-Le lot P1 (logiciels à l'adresse saisie : Odoo, PrestaShop, Dolibarr, WordPress, Magento) est livré : `README.md`, « Connecteurs du lot P1 ». Le lot P2 (Salesforce, Aircall, Crisp, noCRM.io, Folk, Close) aussi : « Connecteurs du lot P2 ». Le lot P3 (GoCardless, Mollie, PayPal, PayPlug, Stancer, Square) aussi : « Connecteurs du lot P3 ». Le lot P4 (Chift, Xero, Sage Accounting, Sage Active, MyUnisoft, VosFactures) aussi : « Connecteurs du lot P4 ». Le lot P5 (Jira, Confluence, GitLab, Bitbucket, Miro, Smartsheet) aussi : « Connecteurs du lot P5 ». Le lot P6 (Kizeo Forms, Yuman, Synchroteam, Dashdoc, Mapotempo, Samsara) aussi : « Connecteurs du lot P6 ». Le lot P7 (360Learning, Edusign, Wedof, Dendreo, Moodle) aussi, Digiforma excepté : « Connecteurs du lot P7 ». Le lot P8 (Welcome to the Jungle, Teamtailor, Personio, Hibob, Recruitee, Workable) aussi : « Connecteurs du lot P8 ». Le lot P9 (Mews, Cloudbeds, Guesty, Hostaway, Beds24) aussi, Smoobu excepté : « Connecteurs du lot P9 ». Le lot P10 (Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder, HubRise) aussi : « Connecteurs du lot P10 ». Le lot P11 (Shippo, Back Market, Lengow, UPS, eBay, Colissimo) aussi : « Connecteurs du lot P11 ». Le lot P12 (smsmode, La Growth Machine, systeme.io, Octopush, Batch, Customer.io) aussi : « Connecteurs du lot P12 ».
+Le lot P1 (logiciels à l'adresse saisie : Odoo, PrestaShop, Dolibarr, WordPress, Magento) est livré : `README.md`, « Connecteurs du lot P1 ». Le lot P2 (Salesforce, Aircall, Crisp, noCRM.io, Folk, Close) aussi : « Connecteurs du lot P2 ». Le lot P3 (GoCardless, Mollie, PayPal, PayPlug, Stancer, Square) aussi : « Connecteurs du lot P3 ». Le lot P4 (Chift, Xero, Sage Accounting, Sage Active, MyUnisoft, VosFactures) aussi : « Connecteurs du lot P4 ». Le lot P5 (Jira, Confluence, GitLab, Bitbucket, Miro, Smartsheet) aussi : « Connecteurs du lot P5 ». Le lot P6 (Kizeo Forms, Yuman, Synchroteam, Dashdoc, Mapotempo, Samsara) aussi : « Connecteurs du lot P6 ». Le lot P7 (360Learning, Edusign, Wedof, Dendreo, Moodle) aussi, Digiforma excepté : « Connecteurs du lot P7 ». Le lot P8 (Welcome to the Jungle, Teamtailor, Personio, Hibob, Recruitee, Workable) aussi : « Connecteurs du lot P8 ». Le lot P9 (Mews, Cloudbeds, Guesty, Hostaway, Beds24) aussi, Smoobu excepté : « Connecteurs du lot P9 ». Le lot P10 (Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder, HubRise) aussi : « Connecteurs du lot P10 ». Le lot P11 (Shippo, Back Market, Lengow, UPS, eBay, Colissimo) aussi : « Connecteurs du lot P11 ». Le lot P12 (smsmode, La Growth Machine, systeme.io, Octopush, Batch, Customer.io) aussi : « Connecteurs du lot P12 ». Le lot P13 (Avis Vérifiés, Partoo, Trustpilot, Mention, Buffer, Pinterest) aussi : « Connecteurs du lot P13 ».
 
-Règle d'ordre : usage en France d'abord, puis popularité, à source technique vérifiée. Les lots P13 à P24 n'exigent pas d'ajout au format, **sauf** les cas notés dans la dernière colonne. « Description à écrire » = même méthode que WooCommerce et Freshdesk.
+Règle d'ordre : usage en France d'abord, puis popularité, à source technique vérifiée. Les lots P14 à P24 n'exigent pas d'ajout au format, **sauf** les cas notés dans la dernière colonne. « Description à écrire » = même méthode que WooCommerce et Freshdesk.
 
 ### Lot P7 — Formation (reste à faire)
 
@@ -61,19 +61,6 @@ Règle d'ordre : usage en France d'abord, puis popularité, à source technique 
 | Service | Présence, rang Zapier | Secteur, pourquoi | Source technique | Authentification | Taille | Ce qui bloque |
 |---|---|---|---|---|---|---|
 | **Smoobu** | absent des sources | Location saisonnière | [V] `docs.smoobu.com` (HTML, ~41 appels) | [V] clé et signature HMAC-SHA256 de chaque requête | ~40 op. | Ajout A8, à décider par le CTO |
-
-### Lot P13 — Visibilité, avis et réseaux sociaux sans agrément lourd
-
-
-| Service | Présence, rang Zapier | Secteur, pourquoi | Source technique | Authentification | Taille | Ce qui bloque |
-|---|---|---|---|---|---|---|
-| **Partoo** | absent des sources | Présence locale et avis, français | [V] `developers.partoo.co/assets/openapi/openapi-bundled.yaml` | [V] `x-APIKey` | 168 op. | — |
-| **Avis Vérifiés (Skeepers)** | absent des sources | Avis clients, français | [V] fichier OpenAPI 3.1 du site `developers.skeepers.io` | [V] client_credentials | 6 op. | — |
-| **Trustpilot** | 5/7 (AB MK NG PD Z) Z287 | Avis | [S] site de doc injoignable d'ici ; Airbyte `source-trustpilot` | [S] clé, OAuth 2.0 | à mesurer | Doc à relire |
-| **Pinterest** | 6/7 (AB AP MK NG PD Z) Z382 | Réseau social | [V] `pinterest/api-description` v5 | [S] OAuth 2.0 | 324 op. | — |
-| **Buffer** | 4/7 (AP MK NG Z) Z88 | Publication sur plusieurs réseaux | [V] référence GraphQL `developers.buffer.com/reference.md` | [S] Bearer | [S] ~30 op. | Schéma à reconstituer |
-| **Mention** | 1/7 (AB) | Veille, français | [V] Airbyte `source-mention/manifest.yaml` (10 flux) | [V] Bearer | ~10 lectures | Pas de doc publique lue : lectures seules |
-
 
 ### Lot P14 — Signature et documents
 
@@ -265,7 +252,7 @@ Par ordre d'intérêt. Les adresses exactes, le message à copier et le suivi de
 | Verdict | Services | Preuve |
 |---|---|---|
 | **Faisable maintenant** (description lisible trouvée depuis) | HiPay, Lemonway, Clever Cloud, Mattermost, Okta, Discourse, NocoDB, 5 services Zoho | adresses en partie 3 |
-| **Faisable en écrivant la description** (documentation HTML ou Markdown précise) | Copper, Powens, Universign, Goodflag, Mention (lectures) ; Fieldwire (ajout A3 fait) | partie 3 |
+| **Faisable en écrivant la description** (documentation HTML ou Markdown précise) | Copper, Powens, Universign, Goodflag ; Fieldwire (ajout A3 fait) | partie 3 |
 | **Faisable, intérêt à décider** | Societe.com (référence HTML de 1 Mo, API payante), Didomi (`api.didomi.io/docs`, description inexacte à corriger à la main) | vérifié |
 | **Petit ajout nécessaire** | Telegram (A4), Harvest (A1), Docage (A2), LinkedIn (A5), Mondial Relay et Chronopost (A6), Outscale (A8) | partie 4 |
 | **Accès de l'éditeur nécessaire** | Cegid, EBP, Sage 50 et 100, Silae, Tiime, Iopole, Libeo, Esker, Generix, Docoon, iPaidThat, Edenred, Swile, Combo, Skello, Mangopay, Lyra, Monext, Shine, Agicap, Mirakl, Cdiscount, leboncoin, Hiboutik, Zelty, Zenchef, PlanRadar, Finalcad, Archireport, Divalto, Diabolocom, Sarbacane, Plezi, Kaspr, Pappers, La Poste (hors Colissimo), France Travail, Météo-France, Urssaf, XP Z12-013, autres API de Chorus Pro | partie 5 |

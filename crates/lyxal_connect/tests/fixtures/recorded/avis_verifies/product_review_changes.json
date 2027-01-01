@@ -1,0 +1,65 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "2026-12-30T09:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/published/products/reviews",
+    "query": {
+      "sort": "publish_date",
+      "limit": "200",
+      "publish_date.gte": "2026-12-30T09:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://verified-reviews.api.skeepers.io/v2/published/products/reviews?cursor=p2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "review_id": "avis-1",
+        "review_rate": 5,
+        "review_content": "Très bon produit",
+        "locale": "fr",
+        "is_verified": true,
+        "publish_date": "2026-12-30T10:00:00Z",
+        "order_reference": "CMD-1",
+        "product_variation_id": "P1",
+        "product_name": "Lampe"
+      }
+    ]
+  },
+  "output": {
+    "items": [
+      {
+        "key": "avis-1",
+        "at": "2026-12-30T10:00:00Z",
+        "type": "product_review.published",
+        "data": {
+          "review_id": "avis-1",
+          "rate": 5,
+          "content": "Très bon produit",
+          "locale": "fr",
+          "is_verified": true,
+          "published_at": "2026-12-30T10:00:00Z",
+          "order_reference": "CMD-1",
+          "product_variation_id": "P1",
+          "product_name": "Lampe",
+          "website_id": null,
+          "shop_key": null
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://verified-reviews.api.skeepers.io/v2/published/products/reviews?cursor=p2",
+    "top": "2026-12-30T10:00:00Z"
+  }
+}

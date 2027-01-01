@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "page": {
+    "page": 3
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2",
+    "query": {},
+    "body_json": {
+      "query": "query Boards($board_kind: BoardKind, $hierarchy_types: [BoardHierarchy!], $ids: [ID!], $latest: Boolean, $limit: Int, $order_by: BoardsOrderBy, $page: Int, $state: State, $workspace_ids: [ID]) {\n  boards(board_kind: $board_kind, hierarchy_types: $hierarchy_types, ids: $ids, latest: $latest, limit: $limit, order_by: $order_by, page: $page, state: $state, workspace_ids: $workspace_ids) {\n    id\n    columns { id title description type width archived settings revision }\n    access_level\n    board_folder_id\n    board_kind\n    columns_namespace\n    created_at\n    created_from_board_id\n    description\n    folder { app_feature_slug color created_at custom_icon font_weight id name owner_id parent { id } workspace { id } }\n    groups { archived color deleted id position title }\n    hierarchy_type\n    item_terminology\n    items_count\n    items_limit\n    name\n    object_type_unique_key\n    permissions\n    state\n    tags { color id name }\n    top_group { archived color deleted id position title }\n    type\n    updated_at\n    url\n    workspace { id account_product { id } created_at description is_default_workspace kind name state }\n    workspace_id\n  }\n}",
+      "variables": {
+        "page": 3
+      },
+      "operationName": "Boards"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "api-version": "2026-10",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "boards": []
+      }
+    }
+  },
+  "output": {
+    "boards": []
+  }
+}

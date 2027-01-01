@@ -1,0 +1,64 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "consumer_ids": [
+      "example"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/consumers/profile/bulk",
+    "query": {},
+    "body_json": {
+      "consumerIds": [
+        "example"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "consumers": {},
+      "notFoundConsumerIds": [
+        null
+      ]
+    }
+  },
+  "output": {
+    "consumers": {},
+    "notFoundConsumerIds": [
+      null
+    ]
+  }
+}

@@ -1,0 +1,1232 @@
+{
+  "operations": [
+    {
+      "id": "post_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un modèle de publication",
+        "en": "Create a post template visible only to the caller (`private`) or to the caller's organization (`internal`)"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "emoji": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "visibility": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "internal",
+                                "private",
+                                "public"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation CreatePostTemplate($input: CreatePostTemplateInput!) {\n  createPostTemplate(input: $input) {\n    __typename\n    ... on CreatePostTemplateSuccess { postTemplate { id body description emoji organizationId title visibility createdAt updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CreatePostTemplate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/createPostTemplate/postTemplate",
+        "key": "post_template"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/createPostTemplate",
+          "success": [
+            "CreatePostTemplateSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "snippet_create",
+      "effect": "write",
+      "scopes": [
+        "snippets:write"
+      ],
+      "labels": {
+        "fr": "Créer un extrait de texte",
+        "en": "Creates a snippet in an organization"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation CreateSnippet($input: CreateSnippetInput!) {\n  createSnippet(input: $input) {\n    __typename\n    ... on CreateSnippetSuccess { snippet { id name text } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CreateSnippet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/createSnippet/snippet",
+        "key": "snippet"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/createSnippet",
+          "success": [
+            "CreateSnippetSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "post_template_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un modèle de publication",
+        "en": "Delete a post template owned by the caller (or an internal template in the caller's organization, if the caller is an org admin/owner)"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation DeletePostTemplate($input: DeletePostTemplateInput!) {\n  deletePostTemplate(input: $input) {\n    __typename\n    ... on EmptySuccess { _empty }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DeletePostTemplate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/deletePostTemplate/_empty",
+        "key": "empty"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/deletePostTemplate",
+          "success": [
+            "EmptySuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "snippet_delete",
+      "effect": "write",
+      "scopes": [
+        "snippets:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un extrait de texte",
+        "en": "Deletes a snippet"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation DeleteSnippet($input: DeleteSnippetInput!) {\n  deleteSnippet(input: $input) {\n    __typename\n    ... on DeleteSnippetSuccess { id }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DeleteSnippet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteSnippet/id",
+        "key": "id"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/deleteSnippet",
+          "success": [
+            "DeleteSnippetSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "post_template_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un modèle de publication",
+        "en": "Update a post template owned by the caller (or an internal template in the caller's organization, if the caller is an org admin/owner)"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "emoji": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "visibility": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "internal",
+                                "private",
+                                "public"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdatePostTemplate($input: UpdatePostTemplateInput!) {\n  updatePostTemplate(input: $input) {\n    __typename\n    ... on UpdatePostTemplateSuccess { postTemplate { id body description emoji organizationId title visibility createdAt updatedAt } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdatePostTemplate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updatePostTemplate/postTemplate",
+        "key": "post_template"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/updatePostTemplate",
+          "success": [
+            "UpdatePostTemplateSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "snippet_update",
+      "effect": "write",
+      "scopes": [
+        "snippets:write"
+      ],
+      "labels": {
+        "fr": "Modifier un extrait de texte",
+        "en": "Replaces the name and text of a snippet"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "mutation UpdateSnippet($input: UpdateSnippetInput!) {\n  updateSnippet(input: $input) {\n    __typename\n    ... on UpdateSnippetSuccess { snippet { id name text } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "UpdateSnippet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/updateSnippet/snippet",
+        "key": "snippet"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "rejection": {
+          "pointer": "/data/updateSnippet",
+          "success": [
+            "UpdateSnippetSuccess"
+          ]
+        }
+      }
+    },
+    {
+      "id": "post_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de publication",
+        "en": "Fetch a single post template by ID"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query PostTemplate($input: PostTemplateInput!) {\n  postTemplate(input: $input) {\n    id\n    body\n    description\n    emoji\n    organizationId\n    title\n    visibility\n    createdAt\n    updatedAt\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "PostTemplate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/postTemplate",
+        "key": "post_template"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "post_template_catalog_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister le catalogue de modèles",
+        "en": "Buffer's template catalog: the active entries that match `input.filter`, in library order (sort order, then creation time, then ID)"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "categories": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "channels": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "formats": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "intents": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "madeFor": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "search": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query PostTemplateCatalog($after: String, $first: Int, $input: PostTemplateCatalogInput!) {\n  postTemplateCatalog(after: $after, first: $first, input: $input) {\n    edges { cursor node { id body categories channels description emoji format intent madeFor slug title } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "input": "input.input"
+            },
+            "operation_name": "PostTemplateCatalog"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/postTemplateCatalog/pageInfo/endCursor",
+        "has_more": "/data/postTemplateCatalog/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/postTemplateCatalog/edges",
+        "key": "post_template_catalog"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "post_template_catalog_entry_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle du catalogue",
+        "en": "One active entry of the template catalog"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query PostTemplateCatalogEntry($input: PostTemplateCatalogEntryInput!) {\n  postTemplateCatalogEntry(input: $input) {\n    id\n    body\n    categories\n    channels\n    description\n    emoji\n    format\n    intent\n    madeFor\n    slug\n    title\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "PostTemplateCatalogEntry"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/postTemplateCatalogEntry",
+        "key": "post_template_catalog_entry"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "post_template_taxonomy_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le classement des modèles",
+        "en": "The taxonomy of the template catalog: the values, labels, and order for each axis"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query PostTemplateTaxonomy($input: PostTemplateTaxonomyInput!) {\n  postTemplateTaxonomy(input: $input) {\n    categories { description label slug value }\n    channels { description label slug value }\n    formats { description label slug value }\n    intents { description label slug value }\n    madeFor { description label slug value }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "PostTemplateTaxonomy"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/postTemplateTaxonomy",
+        "key": "post_template_taxonomy"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "post_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de publication",
+        "en": "Fetch the templates visible to the current actor for the template library: public templates, plus internal templates from the supplied `organizationId`, plus private templates owned by the actor's acc"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "visibility": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "internal",
+                                            "private",
+                                            "public"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query PostTemplates($after: String, $first: Int, $input: PostTemplatesInput!) {\n  postTemplates(after: $after, first: $first, input: $input) {\n    edges { cursor node { id body description emoji organizationId title visibility createdAt updatedAt } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "input": "input.input"
+            },
+            "operation_name": "PostTemplates"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/postTemplates/pageInfo/endCursor",
+        "has_more": "/data/postTemplates/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/postTemplates/edges",
+        "key": "post_templates"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "snippet_list",
+      "effect": "read",
+      "scopes": [
+        "snippets:read"
+      ],
+      "labels": {
+        "fr": "Lister les extraits de texte",
+        "en": "Returns the snippets of an organization, sorted by name"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "organizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [],
+        "body": {
+          "graphql": {
+            "query": "query Snippets($after: String, $first: Int, $input: SnippetsInput!) {\n  snippets(after: $after, first: $first, input: $input) {\n    edges { cursor node { id name text } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "input": "input.input"
+            },
+            "operation_name": "Snippets"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/snippets/pageInfo/endCursor",
+        "has_more": "/data/snippets/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/snippets/edges",
+        "key": "snippets"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

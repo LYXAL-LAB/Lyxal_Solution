@@ -1,0 +1,117 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "507f191e810c19729de860ea",
+    "cursor": "2026-12-30T09:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/private/business-units/507f191e810c19729de860ea/reviews",
+    "query": {
+      "page": "1",
+      "perPage": "100",
+      "orderBy": "createdat.asc",
+      "startDateTime": "2026-12-29T09:00:00"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reviews": [
+        {
+          "id": "6001",
+          "createdAt": "2026-12-29T12:00:00.000Z",
+          "stars": 5,
+          "title": "Très bien",
+          "text": "Livraison rapide",
+          "language": "fr",
+          "status": "active",
+          "referralEmail": "personne@exemple.test",
+          "location": null
+        },
+        {
+          "id": "6002",
+          "createdAt": "2026-12-30T10:00:00.000Z",
+          "stars": 5,
+          "title": "Très bien",
+          "text": "Livraison rapide",
+          "language": "fr",
+          "status": "active",
+          "referralEmail": "personne@exemple.test",
+          "location": null
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "6001",
+        "at": "2026-12-29T12:00:00Z",
+        "type": "review.created",
+        "data": {
+          "review_id": "6001",
+          "business_unit_id": "507f191e810c19729de860ea",
+          "stars": 5,
+          "title": "Très bien",
+          "text": "Livraison rapide",
+          "language": "fr",
+          "status": "active",
+          "location_id": null,
+          "created_at": "2026-12-29T12:00:00Z"
+        }
+      },
+      {
+        "key": "6002",
+        "at": "2026-12-30T10:00:00Z",
+        "type": "review.created",
+        "data": {
+          "review_id": "6002",
+          "business_unit_id": "507f191e810c19729de860ea",
+          "stars": 5,
+          "title": "Très bien",
+          "text": "Livraison rapide",
+          "language": "fr",
+          "status": "active",
+          "location_id": null,
+          "created_at": "2026-12-30T10:00:00Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "number": 2,
+    "head": "6001",
+    "top": "2026-12-30T10:00:00Z"
+  }
+}

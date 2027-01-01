@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "custom_role_api_id": "exemple",
+    "name": "My Custom Role",
+    "api_id": "my_custom_role",
+    "description": "This Custom Role is just an example for our API documentation",
+    "permissions": [
+      "business_edit",
+      "business_edit_name",
+      "review_read"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/custom_role/exemple",
+    "query": {},
+    "body_json": {
+      "name": "My Custom Role",
+      "api_id": "my_custom_role",
+      "description": "This Custom Role is just an example for our API documentation",
+      "permissions": [
+        "business_edit",
+        "business_edit_name",
+        "review_read"
+      ]
+    },
+    "headers": {
+      "x-apikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "api_id": "my_custom_role"
+    }
+  },
+  "output": {
+    "status": "success",
+    "api_id": "my_custom_role"
+  }
+}

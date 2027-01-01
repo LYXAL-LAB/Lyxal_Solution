@@ -1,0 +1,327 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur buffer (lot P13 ; plan §17.63).
+# Buffer : canaux, publications, idées, éléments de contenu, modèles, notes, commentaires et mentions reçus.
+#
+# API GraphQL. Schéma reconstitué depuis la référence publiée en Markdown, gardé hors du dépôt. Beaucoup d'opérations
+# sont dites expérimentales par Buffer : elles peuvent changer sans préavis.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/buffer --spec <fichier>
+
+keep = ["account_whoami", "post_changes"]
+
+[connector]
+id = "buffer"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing"]
+documentation = "https://developers.buffer.com/"
+base_url = "https://api.buffer.com"
+
+[source]
+url = "https://developers.buffer.com/reference.md (référence lue le 2027-01-01)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+[graphql]
+path = ""
+title = "Buffer API"
+version = "2027-01-01"
+union_results = true
+rejections = "Error$|Failure$|^ChannelRefreshRequired$"
+edge_nodes = true
+skip_connections = true
+page_size = 50
+# Adresse électronique de secours, applications reliées et préférences du compte : sans usage ici
+omit_fields = ["Account.backupEmail", "Account.connectedApps", "Account.preferences", "Post.notes"]
+
+[graphql.scalars]
+AccountId = "string"
+AssetId = "string"
+ChannelId = "string"
+ContentItemId = "string"
+DateTime = "string"
+DraftContentId = "string"
+DraftId = "string"
+Email = "string"
+EngagementId = "string"
+IdeaId = "string"
+InvitationId = "string"
+NoteId = "string"
+OrganizationId = "string"
+PostId = "string"
+PostTemplateId = "string"
+SnippetId = "string"
+TagId = "string"
+URL = "string"
+Uuid = "string"
+
+# Clé d'API personnelle, ou OAuth 2.0 par code avec PKCE ; jeton de renouvellement à usage unique, rendu avec offline_access.
+# engagements:* n'est pas offerte aux applications (documenté) : ces opérations sont réservées à la clé
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://auth.buffer.com/auth", token_url = "https://auth.buffer.com/token", client_auth = "client_secret_post", pkce = "S256", default_scopes = ["account:read", "offline_access"], offered_scopes = ["posts:read", "posts:write", "ideas:read", "ideas:write", "snippets:read", "snippets:write", "notes:read", "notes:write", "assets:read"] },
+]
+
+[auth.operations]
+engagement_get = "bearer"
+engagement_conversation_get = "bearer"
+engagement_conversation_list = "bearer"
+engagement_channel_count = "bearer"
+engagement_post_count = "bearer"
+engagement_own_count = "bearer"
+engagement_list = "bearer"
+engagement_post_list = "bearer"
+engagement_score_get = "bearer"
+engagement_commented_post_list = "bearer"
+engagement_reply = "bearer"
+engagement_react = "bearer"
+engagement_dismiss = "bearer"
+engagement_undismiss = "bearer"
+engagement_channel_dismiss_all = "bearer"
+engagement_post_dismiss_all = "bearer"
+
+# Limites par quart d'heure, jour et trente jours selon l'offre (150 par quart d'heure pour la plus petite) ; attente dite par Retry-After
+[rate_limit]
+per_second = 1
+burst = 10
+level = "connection"
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+# Portées nommées par la page « Authentication » ; celles que la référence ne rattache à aucune opération ne sont pas exigées
+[scopes]
+"query account" = ["account:read"]
+"query post" = ["posts:read"]
+"query posts" = ["posts:read"]
+"query aggregatedPostMetrics" = ["posts:read"]
+"mutation createPost" = ["posts:write"]
+"mutation editPost" = ["posts:write"]
+"mutation deletePost" = ["posts:write"]
+"mutation publishPostNow" = ["posts:write"]
+"mutation movePostInQueue" = ["posts:write"]
+"query assets" = ["assets:read"]
+"query collaborationNotes" = ["notes:read"]
+"query ideaGroups" = ["ideas:read"]
+"query ideas" = ["ideas:read"]
+"query selectableTeamMembers" = ["notes:read"]
+"query snippets" = ["snippets:read"]
+"mutation createCollaborationNote" = ["notes:write"]
+"mutation createIdea" = ["ideas:write"]
+"mutation createSnippet" = ["snippets:write"]
+"mutation deleteCollaborationNote" = ["notes:write"]
+"mutation deleteSnippet" = ["snippets:write"]
+"mutation updateCollaborationNote" = ["notes:write"]
+"mutation updateSnippet" = ["snippets:write"]
+
+# Publications et réponses visibles de tous, éléments retirés ou écartés en nombre
+[writes]
+sensitive = ["post_create", "post_update", "post_publish_now", "content_item_create", "content_item_draft_promote", "engagement_reply", "engagement_channel_dismiss_all", "engagement_post_dismiss_all", "pinterest_board_create"]
+
+[cases]
+auth = "bearer"
+
+# Adresses temporaires d'extraits et de pochettes de Meta
+[secrets]
+redact = ["coverArtworkUrl", "previewUrl"]
+
+[exclude]
+"query configuration" = "réglages internes des écrans de Buffer"
+"query instagramAudioPreview" = "extrait sonore en adresse de données, fait pour un lecteur de navigateur"
+
+[services]
+default = "posts"
+
+[[services.pattern]]
+pattern = '^(query|mutation) (account|channel|channels|dailyPostingLimits|tag|tagsV2|createPinterestBoard|createTag|deleteTag|refreshPinterestBoards|updateTag)$'
+service = "account"
+
+[[services.pattern]]
+pattern = '^(query|mutation) (contentItem|contentItems|ideaGroups|ideas|addPostToContentItem|createContentItem|createContentItemDraft|createIdea|deleteContentItem|promoteContentItemDraftToPosts|removePostFromContentItem|updateContentItem|updateContentItemDraft)$'
+service = "ideas"
+
+[[services.pattern]]
+pattern = '^(query|mutation) (postTemplate|postTemplateCatalog|postTemplateCatalogEntry|postTemplates|postTemplateTaxonomy|snippets|createPostTemplate|createSnippet|deletePostTemplate|deleteSnippet|updatePostTemplate|updateSnippet)$'
+service = "library"
+
+[[services.pattern]]
+pattern = '^(query|mutation) (collaborationNotes|selectableTeamMembers|createCollaborationNote|deleteCollaborationNote|updateCollaborationNote)$'
+service = "notes"
+
+[[services.pattern]]
+pattern = '^(query|mutation) (engagementById|engagementConversationById|engagementConversations|engagementCountsByChannelIds|engagementCountsByPostIds|engagementInboxByChannelIds|engagementInboxByPostIds|engagementOwnCountsByPostIds|engagementScoreForChannels|postsWithEngagements|dismissAllEngagementsByChannelIds|dismissAllEngagementsByPostId|dismissEngagement|reactToEngagement|replyToEngagement|undismissEngagement)$'
+service = "engagements"
+
+[services.labels.account]
+fr = "Compte, canaux et étiquettes"
+en = "Account, channels and tags"
+
+[services.labels.posts]
+fr = "Publications"
+en = "Posts"
+
+[services.labels.ideas]
+fr = "Idées et éléments de contenu"
+en = "Ideas and content items"
+
+[services.labels.library]
+fr = "Modèles et extraits"
+en = "Templates and snippets"
+
+[services.labels.notes]
+fr = "Notes d'équipe"
+en = "Team notes"
+
+[services.labels.engagements]
+fr = "Commentaires et mentions reçus"
+en = "Received comments and mentions"
+
+[labels_fr]
+account_get = "Lire le compte et ses organisations"
+asset_list = "Lister des médias par leur identifiant"
+channel_get = "Lire un canal"
+channel_list = "Lister les canaux d'une organisation"
+content_item_create = "Créer un élément de contenu et ses publications"
+content_item_delete = "Supprimer un élément de contenu"
+content_item_draft_create = "Créer un brouillon de contenu"
+content_item_draft_promote = "Transformer un brouillon de contenu en publications"
+content_item_draft_update = "Modifier un brouillon de contenu"
+content_item_get = "Lire un élément de contenu"
+content_item_list = "Lister les éléments de contenu"
+content_item_post_add = "Ajouter une publication à un élément de contenu"
+content_item_post_remove = "Retirer une publication d'un élément de contenu"
+content_item_update = "Modifier un élément de contenu"
+daily_posting_limit_list = "Lire les limites de publication du jour"
+engagement_channel_count = "Compter les commentaires par canal"
+engagement_channel_dismiss_all = "Écarter tous les commentaires de canaux"
+engagement_commented_post_list = "Lister les publications commentées"
+engagement_conversation_get = "Lire la conversation d'un commentaire"
+engagement_conversation_list = "Lire plusieurs conversations"
+engagement_dismiss = "Écarter un commentaire"
+engagement_get = "Lire un commentaire ou une mention"
+engagement_list = "Lister les commentaires et mentions reçus"
+engagement_own_count = "Compter ses propres réponses par publication"
+engagement_post_count = "Compter les commentaires par publication"
+engagement_post_dismiss_all = "Écarter tous les commentaires d'une publication"
+engagement_post_list = "Lister les commentaires reçus de publications"
+engagement_react = "Réagir à un commentaire"
+engagement_reply = "Répondre à un commentaire"
+engagement_score_get = "Lire le score de réponse des canaux"
+engagement_undismiss = "Remettre un commentaire écarté"
+idea_create = "Créer une idée"
+idea_group_list = "Lister les groupes d'idées"
+idea_list = "Lister les idées"
+instagram_audio_catalog_get = "Lire un extrait du catalogue audio Instagram"
+instagram_audio_catalog_search = "Chercher dans le catalogue audio Instagram"
+instagram_audio_get = "Lire un extrait audio Instagram"
+instagram_audio_search = "Chercher un extrait audio Instagram"
+instagram_audio_trending = "Lister les extraits audio Instagram en vogue"
+link_shorten = "Raccourcir un lien"
+note_create = "Créer une note"
+note_delete = "Supprimer une note"
+note_list = "Lister les notes d'un fil"
+note_update = "Modifier une note"
+pinterest_board_create = "Créer un tableau Pinterest"
+pinterest_board_refresh = "Relire les tableaux Pinterest d'un canal"
+post_create = "Créer une publication"
+post_delete = "Supprimer une publication"
+post_get = "Lire une publication"
+post_list = "Lister les publications"
+post_metrics_aggregate = "Lire les mesures réunies des publications"
+post_publish_now = "Publier une publication tout de suite"
+post_queue_move = "Déplacer une publication dans la file"
+post_template_catalog_entry_get = "Lire un modèle du catalogue"
+post_template_catalog_list = "Lister le catalogue de modèles"
+post_template_create = "Créer un modèle de publication"
+post_template_delete = "Supprimer un modèle de publication"
+post_template_get = "Lire un modèle de publication"
+post_template_list = "Lister les modèles de publication"
+post_template_taxonomy_get = "Lire le classement des modèles"
+post_template_update = "Modifier un modèle de publication"
+post_update = "Modifier une publication"
+snippet_create = "Créer un extrait de texte"
+snippet_delete = "Supprimer un extrait de texte"
+snippet_list = "Lister les extraits de texte"
+snippet_update = "Modifier un extrait de texte"
+tag_create = "Créer une étiquette"
+tag_delete = "Supprimer une étiquette"
+tag_get = "Lire une étiquette"
+tag_list = "Lister les étiquettes"
+tag_update = "Modifier une étiquette"
+team_member_list = "Lister les membres d'équipe à mentionner"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"mutation addPostToContentItem" = "content_item_post_add"
+"mutation createCollaborationNote" = "note_create"
+"mutation createContentItem" = "content_item_create"
+"mutation createContentItemDraft" = "content_item_draft_create"
+"mutation createIdea" = "idea_create"
+"mutation createPinterestBoard" = "pinterest_board_create"
+"mutation createPost" = "post_create"
+"mutation createPostTemplate" = "post_template_create"
+"mutation createSnippet" = "snippet_create"
+"mutation createTag" = "tag_create"
+"mutation deleteCollaborationNote" = "note_delete"
+"mutation deleteContentItem" = "content_item_delete"
+"mutation deletePost" = "post_delete"
+"mutation deletePostTemplate" = "post_template_delete"
+"mutation deleteSnippet" = "snippet_delete"
+"mutation deleteTag" = "tag_delete"
+"mutation dismissAllEngagementsByChannelIds" = "engagement_channel_dismiss_all"
+"mutation dismissAllEngagementsByPostId" = "engagement_post_dismiss_all"
+"mutation dismissEngagement" = "engagement_dismiss"
+"mutation editPost" = "post_update"
+"mutation movePostInQueue" = "post_queue_move"
+"mutation promoteContentItemDraftToPosts" = "content_item_draft_promote"
+"mutation publishPostNow" = "post_publish_now"
+"mutation reactToEngagement" = "engagement_react"
+"mutation refreshPinterestBoards" = "pinterest_board_refresh"
+"mutation removePostFromContentItem" = "content_item_post_remove"
+"mutation replyToEngagement" = "engagement_reply"
+"mutation shortenLink" = "link_shorten"
+"mutation undismissEngagement" = "engagement_undismiss"
+"mutation updateCollaborationNote" = "note_update"
+"mutation updateContentItem" = "content_item_update"
+"mutation updateContentItemDraft" = "content_item_draft_update"
+"mutation updatePostTemplate" = "post_template_update"
+"mutation updateSnippet" = "snippet_update"
+"mutation updateTag" = "tag_update"
+"query account" = "account_get"
+"query aggregatedPostMetrics" = "post_metrics_aggregate"
+"query assets" = "asset_list"
+"query channel" = "channel_get"
+"query channels" = "channel_list"
+"query collaborationNotes" = "note_list"
+"query contentItem" = "content_item_get"
+"query contentItems" = "content_item_list"
+"query dailyPostingLimits" = "daily_posting_limit_list"
+"query engagementById" = "engagement_get"
+"query engagementConversationById" = "engagement_conversation_get"
+"query engagementConversations" = "engagement_conversation_list"
+"query engagementCountsByChannelIds" = "engagement_channel_count"
+"query engagementCountsByPostIds" = "engagement_post_count"
+"query engagementInboxByChannelIds" = "engagement_list"
+"query engagementInboxByPostIds" = "engagement_post_list"
+"query engagementOwnCountsByPostIds" = "engagement_own_count"
+"query engagementScoreForChannels" = "engagement_score_get"
+"query ideaGroups" = "idea_group_list"
+"query ideas" = "idea_list"
+"query instagramAudio" = "instagram_audio_get"
+"query instagramAudioCatalog" = "instagram_audio_catalog_get"
+"query post" = "post_get"
+"query postTemplate" = "post_template_get"
+"query postTemplateCatalog" = "post_template_catalog_list"
+"query postTemplateCatalogEntry" = "post_template_catalog_entry_get"
+"query postTemplateTaxonomy" = "post_template_taxonomy_get"
+"query postTemplates" = "post_template_list"
+"query posts" = "post_list"
+"query postsWithEngagements" = "engagement_commented_post_list"
+"query searchInstagramAudio" = "instagram_audio_search"
+"query searchInstagramAudioCatalog" = "instagram_audio_catalog_search"
+"query selectableTeamMembers" = "team_member_list"
+"query snippets" = "snippet_list"
+"query tag" = "tag_get"
+"query tagsV2" = "tag_list"
+"query trendingInstagramAudio" = "instagram_audio_trending"

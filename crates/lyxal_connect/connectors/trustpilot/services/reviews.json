@@ -1,0 +1,784 @@
+{
+  "operations": [
+    {
+      "id": "private_review_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un avis de service avec sa référence de commande",
+        "en": "This method gets the reviews's basic public information but also some private information (referenceEmail and referenceId) and status as either \"active\" or \"reported\"."
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "private",
+          "reviews",
+          "input.review_id"
+        ],
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "find_reviewer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander à l'auteur d'un avis de se faire connaître",
+        "en": "Creates a Find Reviewer request for a review"
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip_notification_email_to_business_user": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "private",
+          "reviews",
+          "input.review_id",
+          "find-reviewer"
+        ],
+        "body": {
+          "json": {
+            "message": "input.message",
+            "skipNotificationEmailToBusinessUser": "input.skip_notification_email_to_business_user"
+          }
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_reply_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Répondre publiquement à un avis de service",
+        "en": "This method will post a reply to a review."
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "author_business_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "private",
+          "reviews",
+          "input.review_id",
+          "reply"
+        ],
+        "body": {
+          "json": {
+            "authorBusinessUserId": "input.author_business_user_id",
+            "message": "input.message"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_reply_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer la réponse à un avis de service",
+        "en": "This method will delete a reply to a review."
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "private",
+          "reviews",
+          "input.review_id",
+          "reply"
+        ],
+        "auth": "bearer"
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes d'un avis",
+        "en": "This method will get all tags of a given service review"
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "private",
+          "reviews",
+          "input.review_id",
+          "tags"
+        ],
+        "auth": "bearer"
+      },
+      "output": {
+        "pointer": "/tags",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_tag_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer les étiquettes d'un avis",
+        "en": "This method will set the tags of a service review. To see your tags in Trustpilot Business, use \"group\": \"generic\" when making your requests."
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "group": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "private",
+          "reviews",
+          "input.review_id",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "tags": "input.tags"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_tag_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des étiquettes à un avis",
+        "en": "This method will add tags to a service review. To see your tags in Trustpilot Business, use \"group\": \"generic\" when making your requests."
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "group": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "private",
+          "reviews",
+          "input.review_id",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "tags": "input.tags"
+          }
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_tag_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une étiquette d'un avis",
+        "en": "This method will remove a tag from a service review."
+      },
+      "input": {
+        "fields": {
+          "group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "private",
+          "reviews",
+          "input.review_id",
+          "tags"
+        ],
+        "query": {
+          "group": "input.group",
+          "value": "input.value"
+        },
+        "auth": "bearer"
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_latest_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les derniers avis publiés dans une langue",
+        "en": "This method gets the latest reviews written in a specfic language."
+      },
+      "input": {
+        "fields": {
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "filter_users_without_images": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "reviews",
+          "latest"
+        ],
+        "query": {
+          "count": "input.count",
+          "filterUsersWithoutImages": "input.filter_users_without_images",
+          "language": "input.language",
+          "locale": "input.locale"
+        }
+      },
+      "output": {
+        "pointer": "/reviews",
+        "key": "latest"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un avis public",
+        "en": "This method gets the reviews's public information(stars, text, consumer, etc.)."
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "reviews",
+          "input.review_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_like_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les auteurs qui ont aimé un avis",
+        "en": "This method gets the list of consumers who have liked the review"
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "reviews",
+          "input.review_id",
+          "likes"
+        ]
+      },
+      "output": {
+        "pointer": "/likes",
+        "key": "likes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_link_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les liens d'un avis",
+        "en": "This method gets links to a review's public page on Trustpilot."
+      },
+      "input": {
+        "fields": {
+          "review_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "reviews",
+          "input.review_id",
+          "web-links"
+        ],
+        "query": {
+          "locale": "input.locale"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "review_changes",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les nouveaux avis de service",
+        "en": "List new service reviews"
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-f]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 20
+    }
+  ]
+}

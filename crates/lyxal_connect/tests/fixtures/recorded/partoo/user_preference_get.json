@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "user_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/user/exemple/preferences",
+    "query": {},
+    "headers": {
+      "x-apikey": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reports": {
+        "review_management_daily": false,
+        "review_management_weekly": false,
+        "review_management_monthly": false,
+        "daily_review_preferences": {
+          "partners": [
+            "facebook",
+            "google_my_business",
+            "tripadvisor"
+          ],
+          "review_type": 2
+        }
+      },
+      "receive_negative_reviews_email_notifications": false
+    }
+  },
+  "output": {
+    "reports": {
+      "review_management_daily": false,
+      "review_management_weekly": false,
+      "review_management_monthly": false,
+      "daily_review_preferences": {
+        "partners": [
+          "facebook",
+          "google_my_business",
+          "tripadvisor"
+        ],
+        "review_type": 2
+      }
+    },
+    "receive_negative_reviews_email_notifications": false
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "engagementId": "exemple",
+      "engagementType": "comment"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/",
+    "query": {},
+    "body_json": {
+      "query": "query EngagementById($input: EngagementByIdInput!) {\n  engagementById(input: $input) {\n    id\n    annotations { content displayValue indices serviceEntityId text type url }\n    assets { id mimeType source status thumbnail type }\n    author { avatar name username }\n    channelId\n    contentType\n    dismissedAt\n    isOwnEngagement\n    organizationId\n    parentId\n    publicUrl\n    publishedAt\n    publishingStatus { status }\n    reactions { type }\n    repliedAt\n    responseTimeDiffInSeconds\n    serviceType\n    status\n    suggestions { source text }\n    text\n    createdAt\n    updatedAt\n  }\n}",
+      "variables": {
+        "input": {
+          "engagementId": "exemple",
+          "engagementType": "comment"
+        }
+      },
+      "operationName": "EngagementById"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "engagementById": {
+          "id": "exemple",
+          "annotations": [
+            {
+              "content": "exemple",
+              "displayValue": "exemple",
+              "indices": [
+                1
+              ],
+              "serviceEntityId": "exemple",
+              "text": "exemple",
+              "type": "annotation",
+              "url": "exemple"
+            }
+          ],
+          "assets": [
+            {
+              "id": "id-1",
+              "mimeType": "exemple",
+              "source": "exemple",
+              "status": "failed",
+              "thumbnail": "exemple",
+              "type": "document"
+            }
+          ],
+          "author": {
+            "avatar": "exemple",
+            "name": "exemple",
+            "username": "exemple"
+          },
+          "channelId": "exemple",
+          "contentType": "audio",
+          "dismissedAt": "2026-01-15T10:00:00Z",
+          "isOwnEngagement": false,
+          "organizationId": "exemple",
+          "parentId": "exemple",
+          "publicUrl": "exemple",
+          "publishedAt": "2026-01-15T10:00:00Z",
+          "publishingStatus": {
+            "status": "draft"
+          },
+          "reactions": [
+            {
+              "type": "celebrate"
+            }
+          ],
+          "repliedAt": "2026-01-15T10:00:00Z",
+          "responseTimeDiffInSeconds": 1,
+          "serviceType": "bluesky",
+          "status": "dismissed",
+          "suggestions": [
+            {
+              "source": "ai",
+              "text": "exemple"
+            }
+          ],
+          "text": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "engagement_by_id": {
+      "id": "exemple",
+      "annotations": [
+        {
+          "content": "exemple",
+          "displayValue": "exemple",
+          "indices": [
+            1
+          ],
+          "serviceEntityId": "exemple",
+          "text": "exemple",
+          "type": "annotation",
+          "url": "exemple"
+        }
+      ],
+      "assets": [
+        {
+          "id": "id-1",
+          "mimeType": "exemple",
+          "source": "exemple",
+          "status": "failed",
+          "thumbnail": "exemple",
+          "type": "document"
+        }
+      ],
+      "author": {
+        "avatar": "exemple",
+        "name": "exemple",
+        "username": "exemple"
+      },
+      "channelId": "exemple",
+      "contentType": "audio",
+      "dismissedAt": "2026-01-15T10:00:00Z",
+      "isOwnEngagement": false,
+      "organizationId": "exemple",
+      "parentId": "exemple",
+      "publicUrl": "exemple",
+      "publishedAt": "2026-01-15T10:00:00Z",
+      "publishingStatus": {
+        "status": "draft"
+      },
+      "reactions": [
+        {
+          "type": "celebrate"
+        }
+      ],
+      "repliedAt": "2026-01-15T10:00:00Z",
+      "responseTimeDiffInSeconds": 1,
+      "serviceType": "bluesky",
+      "status": "dismissed",
+      "suggestions": [
+        {
+          "source": "ai",
+          "text": "exemple"
+        }
+      ],
+      "text": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

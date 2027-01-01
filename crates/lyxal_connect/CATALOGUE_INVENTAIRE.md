@@ -629,7 +629,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 300 | SignNow | Signature électronique | OAuth2 / personnalisée | — | décl. AP 5, PD 2 | 5 : AP MK NG PD ZP | 257 | fort | C13 |
 | 301 | CloudConvert | Fichiers, documents, GED | OAuth2 / clé/jeton | — | décl. AP 3, PD 3 | 5 : AP MK NG PD ZP | 309 | fort | C13 |
 | 302 | Omnisend | Marketing, e-mailing, SMS | clé/jeton | — | décl. PD 2 | 5 : AP MK NG PD ZP | 319 | fort | C13 |
-| 303 | Pinterest | Réseaux sociaux, publicité | OAuth2 | — | décl. AP 3, PD 2 | 5 : AP MK NG PD ZP | 382 | fort | C13 |
+| 303 | Pinterest | Réseaux sociaux, publicité | OAuth2 | — | décl. AP 3, PD 2 | 5 : AP MK NG PD ZP | 382 | fort | lot P13 livré (pinterest : 96 opérations) |
 | 304 | VideoAsk | Formulaires, sondages | OAuth2 | — | décl. AP 4, PD 3 ; webhooks (NG) | 5 : AP MK NG PD ZP | 315 | fort | C13 |
 | 305 | Teamwork | Projets, tâches, temps | OAuth2 / personnalisée | — | décl. AP 7, PD 5 | 5 : AP MK NG PD ZP | 359 | fort | C14 |
 | 306 | NetSuite | Comptabilité, trésorerie, dépenses | OAuth2 / deux étapes / jeton (TBA) / personnalisée | — | — | 5 : AP MK NG PD ZP | 356 | fort | C14 |
@@ -716,7 +716,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 387 | Kommo | CRM, ventes, prospection | personnalisée | — | décl. AP 4 | 4 : AP MK PD ZP | 198 | fort | C18 |
 | 388 | Paperform | Formulaires, sondages | clé/jeton | — | décl. AP 2, PD 3 | 4 : AP MK PD ZP | 232 | fort | C18 |
 | 389 | eBay | Commerce en ligne, caisse, places de marché | OAuth2 | [APIs.guru : api.ebay.com:sell-account](https://api.apis.guru/v2/specs/api.ebay.com/sell-account/v1.9.0/openapi.json) | — | 4 : MK NG PD ZP | 233 | fort | lot P11 livré (ebay : 151 opérations) |
-| 390 | Trustpilot | Formulaires, sondages | OAuth2 / OAuth2 client_credentials | — | décl. PD 8 | 4 : MK NG PD ZP | 287 | fort | C18 |
+| 390 | Trustpilot | Formulaires, sondages | OAuth2 / OAuth2 client_credentials | — | décl. PD 8 | 4 : MK NG PD ZP | 287 | fort | lot P13 livré (trustpilot : 77 opérations) |
 | 391 | Dialpad | Téléphonie, SMS, centre d'appels | OAuth2 | — | décl. PD 4 | 4 : MK NG PD ZP | 247 | fort | C18 |
 | 392 | Amazon S3 | Fichiers, documents, GED | OIDC / clé/jeton / personnalisée | Smithy (aws/api-models-aws) | décl. AP 1 | 4 : AP MK N8 ZP | 262 | fort | C18 (aws) |
 | 393 | Amazon SES | Messagerie, chat, visio | personnalisée | Smithy (aws/api-models-aws) | — | 4 : AP MK PD ZP | 830 | fort | C18 (aws) |
@@ -930,7 +930,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 601 | Follow Up Boss | CRM, ventes, prospection | OAuth2 | — | — | 4 : MK NG PD ZP | 73 | moyen | C32 |
 | 602 | ServiceM8 | Paie, RH, temps, recrutement | OAuth2 | — | décl. PD 5 | 4 : MK NG PD ZP | 182 | moyen | C32 |
 | 603 | Strava | Réseaux sociaux, publicité | OAuth2 | — | décl. N8 | 4 : MK N8 NG ZP | 86 | moyen | C32 |
-| 604 | Buffer | Réseaux sociaux, publicité | OAuth2 / clé/jeton | — | décl. AP 3 | 4 : AP MK NG ZP | 88 | moyen | C32 |
+| 604 | Buffer | Réseaux sociaux, publicité | OAuth2 / clé/jeton | — | décl. AP 3 | 4 : AP MK NG ZP | 88 | moyen | lot P13 livré (buffer : 74 opérations) |
 | 605 | ThriveCart | Paiement, encaissement | OAuth2 / clé/jeton | — | — | 4 : MK NG PD ZP | 93 | moyen | C32 |
 | 606 | Systeme.io | Sites web, CMS | clé/jeton | — | décl. AP 6 | 4 : AP MK PD ZP | 124 | moyen | lot P12 livré (systeme_io : 172 opérations) |
 | 607 | Granola | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 2 ; webhooks (NG) | 4 : AP NG PD ZP | 131 | moyen | C32 |
