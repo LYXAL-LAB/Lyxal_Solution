@@ -32,6 +32,19 @@ impl ContactsError {
         }
     }
 
+    /// Détails du refus d'une fonction SurrealQL.
+    pub(crate) fn details(&self) -> Option<&serde_json::Value> {
+        match self {
+            Self::Surreal(error) => match error.as_ref() {
+                LyxalSurrealError::Call(LyxalCallError::Business(refusal)) => {
+                    Some(&refusal.details)
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     /// Code stable, pour le journal.
     pub fn code(&self) -> String {
         match self {

@@ -64,6 +64,13 @@ impl Jmap {
 
     /// Réponses `[méthode, contenu]` d'une requête.
     pub async fn calls(&self, person: &Person, calls: Value) -> Vec<(String, Value)> {
+        let answers = self.calls_among_others(person, calls).await;
+        assert_eq!(self.budget.used(), 0);
+        answers
+    }
+
+    /// Pendant d'autres requêtes : le budget du nœud reste pris par elles.
+    pub async fn calls_among_others(&self, person: &Person, calls: Value) -> Vec<(String, Value)> {
         let session = self.open(person).await;
         let request =
             json!({ "using": ["urn:ietf:params:jmap:core", CONTACTS], "methodCalls": calls });
@@ -71,8 +78,6 @@ impl Jmap {
         let mut meter = self.meter();
         let text = self.server.run(&session, request, &mut meter).await;
         let mut answer: Value = serde_json::from_slice(&text.unwrap()).unwrap();
-        drop(meter);
-        assert_eq!(self.budget.used(), 0);
         let answers = answer["methodResponses"].as_array_mut().unwrap().drain(..);
         answers
             .map(|mut one| (one[0].as_str().unwrap().to_string(), one[1].take()))
@@ -84,7 +89,7 @@ impl Jmap {
         answers.remove(0).1
     }
 
-    async fn download(&self, person: &Person, account: &str, blob: &str) -> Option<Vec<u8>> {
+    pub async fn download(&self, person: &Person, account: &str, blob: &str) -> Option<Vec<u8>> {
         let session = self.open(person).await;
         let found = self.server.download(&session, account, blob, self.meter());
         let found = found.await.unwrap()?;
@@ -100,17 +105,21 @@ pub fn kind(answer: &Value) -> &str {
 }
 
 /// Jean et son premier carnet.
-async fn jean(bench: &Bench) -> Person {
+pub async fn jean(bench: &Bench) -> Person {
     let jean = bench.person("jean").await;
     jean.send("PROPFIND", "", &[("depth", "1")], "").await;
     jean
 }
 
 pub async fn grant(owner: &Person, book: &str) {
+    grant_level(owner, book, AccessLevel::Read).await;
+}
+
+pub async fn grant_level(owner: &Person, book: &str, level: AccessLevel) {
     let params = AccessGrantParams {
         book: book.into(),
         grantee: "auth_identity:marie".into(),
-        level: AccessLevel::Read,
+        level,
         name: None,
     };
     owner.books.access_grant(params).await.unwrap();
@@ -135,7 +144,7 @@ async fn an_account_shows_its_books_and_cards() {
     assert_eq!(accounts.len(), 1);
     assert!(accounts
         .values()
-        .all(|one| one.is_personal && one.is_read_only));
+        .all(|one| one.is_personal && !one.is_read_only));
     let read = jmap
         .call(
             &marie,
@@ -159,7 +168,7 @@ async fn an_account_shows_its_books_and_cards() {
                 ["ContactCard/get", { "accountId": "jean", "ids": null, "properties": ["addressBookIds"] }, "3"],
                 ["ContactCard/get", { "accountId": "jean", "ids": ["absent", "absent"] }, "4"],
                 ["ContactCard/get", { "accountId": "jean", "ids": [], "properties": ["inconnue"] }, "5"],
-                ["ContactCard/set", { "accountId": "jean" }, "6"],
+                ["ContactCard/inconnue", { "accountId": "jean" }, "6"],
                 ["AddressBook/get", { "accountId": "jean", "ids": ["absent"], "properties": ["name", "shareWith"] }, "7"],
             ]),
         )
@@ -171,7 +180,7 @@ async fn an_account_shows_its_books_and_cards() {
         book["myRights"],
         json!({ "mayRead": true, "mayWrite": true, "mayShare": false, "mayDelete": true })
     );
-    assert!(book.get("shareWith").is_none());
+    assert_eq!(book.get("shareWith"), Some(&Value::Null));
     let read = &answers[2].1;
     let zoe = &read["list"][0];
     assert_eq!(zoe["uid"], "zoe", "{read}");

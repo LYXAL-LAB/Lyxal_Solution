@@ -11,8 +11,8 @@ use lyxal_crypto::{
     hmac::sign_hmac_sha256, EncryptionKey, HmacKey, KeyId, ResolvedKey, SecretBytes,
 };
 use lyxal_dav::webdav::{
-    DavBody, DavContext, DavEngine, DavHeaders, DavLimits, DavMemory, DavMethod, DavStore,
-    ResourcePath,
+    DavBody, DavContext, DavEngine, DavFailure, DavHeaders, DavLimits, DavMemory, DavMethod,
+    DavStore, ResourcePath,
 };
 use lyxal_runtime::{manifest::ManifestParser, resource::ResourceProvider, RuntimeError};
 use lyxal_secrets::{FileKeys, MasterKeys, SealedTexts, SecretsStore};
@@ -129,6 +129,18 @@ impl Bench {
     }
 
     /// Personne de l'organisation alpha, connectée.
+    /// Le poids rangé dans chaque fiche est celui de ce qu'elle a en clair ; rend leur nombre.
+    pub async fn weights_hold(&self) -> usize {
+        let held = self.values::<bool>(
+            r#"SELECT VALUE clear_bytes == bytes::len(<bytes> string::concat(uid, display_name, given ?? "", surname ?? "",
+                organization ?? "", array::join(emails, ""), array::join(members, ""))) + 64 * (array::len(emails) + array::len(members))
+                FROM contacts_card"#,
+        );
+        let held = held.await;
+        assert!(held.iter().all(|held| *held), "{held:?}");
+        held.len()
+    }
+
     pub async fn person(&self, name: &str) -> Person {
         self.run(&format!(
             "CREATE auth_identity:{name} CONTENT {{ schema: auth_identity_schema:default_v1, traits: {{ email: '{name}@lyxal.test' }} }};
@@ -242,6 +254,17 @@ impl Person {
         headers: &[(&str, &str)],
         body: &str,
     ) -> Reply {
+        self.try_send(method, address, headers, body).await.unwrap()
+    }
+
+    /// Même demande, dont le magasin peut échouer : trop d'écritures au même moment.
+    pub async fn try_send(
+        &self,
+        method: &str,
+        address: &str,
+        headers: &[(&str, &str)],
+        body: &str,
+    ) -> Result<Reply, DavFailure> {
         let context = DavContext {
             principal: self.principal.clone(),
             principals: path("/dav/alpha/principals/"),
@@ -261,8 +284,7 @@ impl Person {
         };
         let reply = engine
             .answer(&address, &headers, call.unwrap(), &mut Unlimited)
-            .await
-            .unwrap();
+            .await?;
         let mut text = String::new();
         match reply.body {
             DavBody::Empty | DavBody::Length(_) => {}
@@ -274,11 +296,11 @@ impl Person {
                 }
             }
         }
-        Reply {
+        Ok(Reply {
             status: reply.status,
             headers: reply.headers,
             body: text,
-        }
+        })
     }
 
     pub async fn put(&self, address: &str, text: &str) -> Reply {

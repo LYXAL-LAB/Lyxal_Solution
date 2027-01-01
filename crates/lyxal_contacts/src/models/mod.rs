@@ -17,13 +17,15 @@ pub use access::{
     AccessRevoked, SharedBook, SharedListParams, SharedSet, SharedSetParams,
 };
 pub use account::{
-    Account, AccountBook, AccountChanges, AccountChangesParams, AccountListParams, BookMark,
-    BookReached,
+    Account, AccountBook, AccountChanges, AccountChangesParams, AccountListParams, AccountSeen,
+    BookMark, BookReached, BookSeq,
 };
+pub(crate) use account::{AccountStep, BooksWritten};
+pub(crate) use book::BookDefaultParams;
 pub use book::{
     Book, BookCreateParams, BookDeleteParams, BookDeleted, BookGetParams, BookListParams, BookPage,
-    BookSummary, BookTransferParams, BookTransferred, BookUpdateParams, ContactsHomeParams,
-    ExpectedEntry, HomePropertyParams, HomePropertySet, StoredProperty,
+    BookPlace, BookSummary, BookTransferParams, BookTransferred, BookUpdateParams,
+    ContactsHomeParams, ExpectedEntry, HomePropertyParams, HomePropertySet, StoredProperty,
 };
 pub(crate) use caller::{CallerContext, CallerContextParams};
 pub use card::{
@@ -32,8 +34,8 @@ pub use card::{
     SuggestedMember, Suggestion,
 };
 pub(crate) use card::{
-    CardFindParams, CardPutParams, CardScan, CardScanParams, CardTexts, FoundCard, FoundCards,
-    LightCard, PlacedCard,
+    CardFindParams, CardPutParams, CardScan, CardScanParams, CardStored, CardTexts, FoundCard,
+    FoundCards, LightCard, PlacedCard,
 };
 pub use import::{
     Import, ImportCounts, ImportGetParams, ImportIssue, ImportOpenParams, ImportOpened,

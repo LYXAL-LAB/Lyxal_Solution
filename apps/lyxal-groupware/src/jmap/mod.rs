@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! JMAP de l'hôte (README, §4 terdecies) : le courrier, et les contacts en lecture, sur l'écoute
+//! JMAP de l'hôte (README, §4 terdecies) : le courrier et les contacts, sur l'écoute
 //! HTTPS `super::net::https`, pour le seul nom `jmap.host`. HTTP et WebSocket seulement ; les
 //! méthodes sont dans `lyxal_mail::jmap` et `lyxal_contacts::jmap`.
 //!

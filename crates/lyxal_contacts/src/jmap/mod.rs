@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Contacts en JMAP (RFC 9610), en lecture, sans HTTP : service inscrit au registre de
+//! Contacts en JMAP (RFC 9610), sans HTTP : service inscrit au registre de
 //! [`lyxal_jmap::service`].
 //!
 //! Un compte par propriétaire de carnets que la personne lit. Le droit d'utiliser les contacts est
 //! contrôlé une fois par requête, au nom de la personne ; les lectures passent ensuite par la session
-//! système en son nom, et la base rejuge le droit sur chaque carnet. Un identifiant d'un autre compte
+//! système en son nom, et la base rejuge le droit sur chaque carnet. Les écritures passent par la
+//! session de la personne. Un identifiant d'un autre compte
 //! répond exactement comme un identifiant inconnu.
 
+mod book_set;
 mod books;
+mod card_set;
 mod cards;
+mod compose;
 mod error;
 mod query;
+mod set;
 mod state;
 
 use crate::{
@@ -21,6 +26,7 @@ use crate::{
 };
 use async_trait::async_trait;
 use error::{method_error, unreadable};
+use lyxal_dav::jscontact::PhotoId;
 use lyxal_jmap::{
     error::{MethodError, MethodErrorKind},
     fields::Fields,
@@ -41,6 +47,7 @@ use std::{
     },
 };
 use surrealdb::types::RecordIdKey;
+use tokio::sync::Mutex;
 
 /// Capacité des contacts.
 pub const CONTACTS: &str = "urn:ietf:params:jmap:contacts";
@@ -154,33 +161,104 @@ impl JmapService for ContactsJmap {
     }
 
     async fn open(&self, login: Login) -> Result<Vec<Box<dyn JmapScope>>, MethodError> {
-        let Some(person) = self.person(ContactsStore::new(login.client)).await? else {
+        let user = ContactsStore::new(login.client);
+        let Some(person) = self.person(user.clone()).await? else {
             return Ok(Vec::new());
         };
+        let opened = Arc::new(Opened {
+            contacts: self.0.clone(),
+            person: Arc::new(person),
+            user,
+            accounts: Mutex::default(),
+        });
+        let accounts = opened.accounts().await?;
+        let scopes = accounts.iter().map(|one| {
+            let scope = ContactsScope {
+                opened: opened.clone(),
+                account: one.clone(),
+            };
+            Box::new(scope) as Box<dyn JmapScope>
+        });
+        Ok(scopes.collect())
+    }
+}
+
+/// Comptes d'une personne, pour la durée d'une requête.
+struct Opened {
+    contacts: Arc<Inner>,
+    person: Arc<Person>,
+    /// Session de la personne.
+    user: ContactsStore,
+    /// Dernière lecture ; oubliée par une écriture, refaite pour la méthode suivante.
+    accounts: Mutex<Option<Arc<Vec<OwnerAccount>>>>,
+}
+
+/// Carnets d'un même propriétaire.
+#[derive(Clone)]
+struct OwnerAccount {
+    id: Id,
+    /// Absent : propriétaire supprimé, carnets de l'organisation.
+    owner: Option<ContactsRecordId>,
+    is_personal: bool,
+    name: String,
+    books: Arc<Vec<AccountBook>>,
+}
+
+impl OwnerAccount {
+    /// Une fiche au moins peut s'écrire.
+    fn is_writable(&self) -> bool {
+        self.is_personal || self.books.iter().any(|book| book.level.writes())
+    }
+}
+
+impl Opened {
+    async fn accounts(&self) -> Result<Arc<Vec<OwnerAccount>>, MethodError> {
+        let mut known = self.accounts.lock().await;
+        if let Some(known) = known.as_ref() {
+            return Ok(known.clone());
+        }
         let params = AccountListParams {
-            person: Some(person.named()),
+            person: Some(self.person.named()),
         };
-        let accounts = self.0.store.account_list(params).await;
-        let person = Arc::new(person);
-        let mut scopes: Vec<Box<dyn JmapScope>> = Vec::new();
-        for account in accounts.map_err(method_error)? {
-            // Propriétaire parti : carnets de l'organisation
-            let owner = account.owner.as_ref().unwrap_or(&person.tenant);
-            let is_personal = *owner == person.identity;
+        let found = self.contacts.store.account_list(params).await;
+        let found = found.map_err(method_error)?.into_iter().map(|account| {
+            let owner = account.owner.as_ref().unwrap_or(&self.person.tenant);
+            let is_personal = *owner == self.person.identity;
             let first = account.books.first().filter(|_| !is_personal);
             let name = account.name.filter(|name| !name.is_empty());
-            scopes.push(Box::new(ContactsScope {
-                contacts: self.0.clone(),
+            Ok(OwnerAccount {
                 id: key(owner)?,
                 is_personal,
                 name: name
                     .or_else(|| first.map(|book| book.name.clone()))
                     .unwrap_or_default(),
-                books: account.books,
-                person: person.clone(),
-            }));
-        }
-        Ok(scopes)
+                owner: account.owner,
+                books: Arc::new(account.books),
+            })
+        });
+        let found = Arc::new(found.collect::<Result<Vec<_>, MethodError>>()?);
+        *known = Some(found.clone());
+        Ok(found)
+    }
+
+    async fn forget(&self) {
+        *self.accounts.lock().await = None;
+    }
+
+    /// Compte tel qu'il est maintenant ; `None` s'il n'est pas de ceux de la personne.
+    async fn view(self: &Arc<Self>, id: &Id) -> Result<Option<AccountView>, MethodError> {
+        let accounts = self.accounts().await?;
+        let found = accounts.iter().find(|one| one.id == *id);
+        Ok(found.map(|one| AccountView {
+            contacts: self.contacts.clone(),
+            person: self.person.clone(),
+            opened: self.clone(),
+            id: one.id.clone(),
+            owner: one.owner.clone(),
+            is_personal: one.is_personal,
+            is_writable: one.is_writable(),
+            books: one.books.clone(),
+        }))
     }
 }
 
@@ -189,10 +267,13 @@ impl JmapService for ContactsJmap {
 enum Method {
     BookGet,
     BookChanges,
+    BookSet,
     CardGet,
     CardChanges,
     CardQuery,
     CardQueryChanges,
+    CardSet,
+    CardCopy,
 }
 
 impl Method {
@@ -200,44 +281,69 @@ impl Method {
         Some(match name {
             "AddressBook/get" => Self::BookGet,
             "AddressBook/changes" => Self::BookChanges,
+            "AddressBook/set" => Self::BookSet,
             "ContactCard/get" => Self::CardGet,
             "ContactCard/changes" => Self::CardChanges,
             "ContactCard/query" => Self::CardQuery,
             "ContactCard/queryChanges" => Self::CardQueryChanges,
+            "ContactCard/set" => Self::CardSet,
+            "ContactCard/copy" => Self::CardCopy,
             _ => return None,
         })
     }
 }
 
-/// Carnets d'un même propriétaire, pour la durée d'une requête.
-struct ContactsScope {
+/// Un compte pendant une méthode.
+struct AccountView {
     contacts: Arc<Inner>,
     person: Arc<Person>,
+    opened: Arc<Opened>,
     id: Id,
+    owner: Option<ContactsRecordId>,
     is_personal: bool,
-    name: String,
-    books: Vec<AccountBook>,
+    is_writable: bool,
+    books: Arc<Vec<AccountBook>>,
+}
+
+impl AccountView {
+    fn held(&self, book: &ContactsRecordId) -> Option<&AccountBook> {
+        self.books.iter().find(|one| one.id == *book)
+    }
+
+    fn book(&self, id: &Id) -> Option<&AccountBook> {
+        self.held(&ContactsRecordId::new("contacts_book", id.as_str()))
+    }
+}
+
+/// Compte inscrit au registre, tel qu'à l'ouverture de la requête.
+struct ContactsScope {
+    opened: Arc<Opened>,
+    account: OwnerAccount,
 }
 
 impl ContactsScope {
-    fn holds(&self, book: &ContactsRecordId) -> bool {
-        self.books.iter().any(|one| one.id == *book)
+    async fn view(&self) -> Result<AccountView, MethodError> {
+        let view = self.opened.view(&self.account.id).await?;
+        // Dernier partage retiré depuis l'ouverture de la requête
+        view.ok_or_else(|| MethodErrorKind::AccountNotFound.into())
     }
 }
 
 #[async_trait]
 impl JmapScope for ContactsScope {
     fn account_id(&self) -> &Id {
-        &self.id
+        &self.account.id
     }
 
     fn account(&self) -> Account {
-        let capability = json!({ "maxAddressBooksPerCard": 1, "mayCreateAddressBook": false });
+        let account = &self.account;
+        // Un carnet neuf est à celui qui le crée : jamais dans le compte d'un autre
+        let may_create = account.is_personal;
+        let capability = json!({ "maxAddressBooksPerCard": 1, "mayCreateAddressBook": may_create });
         Account {
-            name: self.name.clone(),
-            is_personal: self.is_personal,
-            // Aucune méthode d'écriture n'est servie
-            is_read_only: true,
+            name: account.name.clone(),
+            is_personal: account.is_personal,
+            is_read_only: !account.is_writable(),
             account_capabilities: BTreeMap::from([(CONTACTS, capability)]),
         }
     }
@@ -248,13 +354,18 @@ impl JmapScope for ContactsScope {
         arguments: Fields,
         call: &mut Call<'_>,
     ) -> Result<Value, MethodError> {
-        match Method::parse(method).ok_or(MethodErrorKind::UnknownMethod)? {
-            Method::BookGet => self.book_get(arguments),
-            Method::BookChanges => self.book_changes(arguments),
-            Method::CardGet => self.card_get(arguments, call.meter).await,
-            Method::CardChanges => self.card_changes(arguments, call.meter).await,
-            Method::CardQuery => self.card_query(arguments, call.meter).await,
-            Method::CardQueryChanges => self.card_query_changes(arguments, call.meter).await,
+        let method = Method::parse(method).ok_or(MethodErrorKind::UnknownMethod)?;
+        let view = self.view().await?;
+        match method {
+            Method::BookGet => view.book_get(arguments),
+            Method::BookChanges => view.book_changes(arguments),
+            Method::BookSet => view.book_set(arguments, call).await,
+            Method::CardGet => view.card_get(arguments, call.meter).await,
+            Method::CardChanges => view.card_changes(arguments, call.meter).await,
+            Method::CardQuery => view.card_query(arguments, call.meter).await,
+            Method::CardQueryChanges => view.card_query_changes(arguments, call.meter).await,
+            Method::CardSet => view.card_set(arguments, call).await,
+            Method::CardCopy => view.card_copy(arguments, call).await,
         }
     }
 
@@ -263,6 +374,10 @@ impl JmapScope for ContactsScope {
         blob: &Id,
         meter: &mut Meter,
     ) -> Result<Option<Download>, MethodError> {
-        self.photo(blob, meter).await
+        // D'une autre forme que nos images : sans interroger la base
+        if PhotoId::parse(blob.as_str()).is_none() {
+            return Ok(None);
+        }
+        self.view().await?.photo(blob, meter).await
     }
 }

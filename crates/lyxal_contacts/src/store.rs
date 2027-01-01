@@ -71,6 +71,33 @@ impl ContactsStore {
             .await
     }
 
+    /// `fn::contacts_book_create`, avec un compte nommé.
+    pub(crate) async fn account_book_create(&self, params: BookCreateParams) -> Call<BooksWritten> {
+        self.call_fn_replayed(REPLAY, "contacts_book_create", params)
+            .await
+    }
+
+    /// `fn::contacts_book_update`, avec un compte nommé.
+    pub(crate) async fn account_book_update(&self, params: BookUpdateParams) -> Call<BooksWritten> {
+        self.call_fn_replayed(REPLAY, "contacts_book_update", params)
+            .await
+    }
+
+    /// `fn::contacts_book_delete`, avec un compte nommé.
+    pub(crate) async fn account_book_delete(&self, params: BookDeleteParams) -> Call<BooksWritten> {
+        self.call_fn_replayed(REPLAY, "contacts_book_delete", params)
+            .await
+    }
+
+    /// `fn::contacts_book_default_set`, avec un compte nommé.
+    pub(crate) async fn account_book_default(
+        &self,
+        params: BookDefaultParams,
+    ) -> Call<BooksWritten> {
+        self.call_fn_replayed(REPLAY, "contacts_book_default_set", params)
+            .await
+    }
+
     /// `fn::contacts_access_grant`.
     pub async fn access_grant(&self, params: AccessGrantParams) -> Call<AccessGranted> {
         self.call_fn_replayed(REPLAY, "contacts_access_grant", params)
@@ -151,7 +178,7 @@ impl ContactsStore {
     }
 
     /// `fn::contacts_card_put`.
-    pub(crate) async fn card_put(&self, params: CardPutParams) -> Call<CardWritten> {
+    pub(crate) async fn card_put(&self, params: CardPutParams) -> Call<CardStored> {
         self.call_fn_replayed(REPLAY, "contacts_card_put", params)
             .await
     }

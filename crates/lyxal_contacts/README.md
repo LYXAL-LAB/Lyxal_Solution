@@ -1,7 +1,7 @@
 # `lyxal_contacts` — carnets d'adresses, CardDAV et JMAP
 
 **État : servi par `lyxal-groupware` (lot 19).** Carnets, fiches et groupes, CardDAV, complétion d'une
-adresse, annuaire de l'organisation, fichiers `.vcf` importés (20b), lecture par JMAP (20g-2, éteinte par défaut). Aucun logiciel réel n'a encore été essayé. Suite :
+adresse, annuaire de l'organisation, fichiers `.vcf` importés (20b), lecture et écriture par JMAP (20g, éteintes par défaut). Aucun logiciel réel n'a encore été essayé. Suite :
 [`ROADMAP.md`](ROADMAP.md) ; cadre :
 [`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md).
 
@@ -113,30 +113,42 @@ ce qui est en clair ; son texte n'est ouvert que si lui seul peut répondre.
 * **Nom** : ni second prénom, ni titre, s'ils ne sont pas dans le nom affiché.
 * **Bornes** : 50 000 fiches parcourues, 5 000 textes et 32 Mio ouverts. Au-delà, refus nommé (`SearchLimit`) : jamais une
   liste incomplète. Chaque page de la base s'arrête à
-  2 Mio en clair ; ce qui en est gardé est réservé à sa taille réelle avant de l'être (`Room`, refus `NoRoom`, `requestTooLarge`
+  2 Mio en clair, d'après le poids rangé dans chaque fiche (`clear_bytes`, calculé par le schéma à chaque écriture) ; ce qui en est gardé est réservé à sa taille réelle avant de l'être (`Room`, refus `NoRoom`, `requestTooLarge`
   en JMAP). Un critère de tri répété ne compte qu'une fois. 50 000 fiches ordinaires triées par nom et prénom réservent
   22 Mo. `ContactsSearch::counts` compte recherches, textes ouverts et refus par borne, sans rien de ce qui est
   cherché.
 * **Droits** : jugés par la base à chaque page, sous la session de l'hôte, par organisation et par personne.
 
-### JMAP, en lecture (`jmap::ContactsJmap`)
+### JMAP (`jmap::ContactsJmap`)
 
 Service inscrit au registre de [`lyxal_jmap`](../lyxal_jmap/README.md) (RFC 9610), servi si l'hôte a `[jmap] contacts = true`.
 
 | Méthode | Ce qui est propre à ce serveur |
 | :--- | :--- |
-| `AddressBook/get`, `/changes` | `mayShare` toujours faux et `shareWith` jamais rendue : les partages ne se lisent pas encore par JMAP |
+| `AddressBook/get`, `/changes` | `mayShare` toujours faux et `shareWith` toujours `null` : les partages ne se lisent ni ne s'écrivent encore par JMAP |
+| `AddressBook/set` | création et suppression chez soi seulement ; `shareWith` autre que `null` : `invalidProperties` ; `isSubscribed: false` sur son propre carnet : `forbidden` ; carnet non vide : `addressBookHasContents`, sauf `onDestroyRemoveContents` |
 | `ContactCard/get` | un seul carnet par fiche ; ce que JSContact ne sait pas dire n'est pas montré. `ids: null` jusqu'à 500 fiches |
+| `ContactCard/set` | un objet par transaction ; un seul carnet, en changer déplace la fiche ; `UID` déjà pris dans le compte : `alreadyExists` ; seules les lignes touchées du texte changent, le reste est gardé |
+| `ContactCard/copy` | entre deux comptes, `onSuccessDestroyOriginal` compris |
 | `ContactCard/changes` | 500 identifiants par défaut, 5 000 au plus. Carnet supprimé, retiré ou d'une autre époque : `cannotCalculateChanges`, le logiciel relit tout |
 | `ContactCard/query` | conditions et bornes de la recherche ci-dessus, 32 textes de 1 024 octets ; tri `name/surname2` refusé |
 | `ContactCard/queryChanges` | compte inchangé, sinon `cannotCalculateChanges` |
 | photo (`blobId`) | relue dans la fiche avec les droits du moment ; remplacée, elle n'existe plus |
 
-* **Comptes** : un par propriétaire de carnets lus ; celui de la personne est toujours là, vide tant qu'aucun
-  logiciel CardDAV n'a ouvert ses carnets (lire n'écrit rien).
+* **Comptes** : un par propriétaire de carnets lus ; celui de la personne est toujours là, vide tant qu'aucune
+  écriture ni aucun logiciel CardDAV n'a ouvert ses carnets (lire n'écrit rien). Seul ce compte reçoit de nouveaux carnets
+  (`mayCreateAddressBook`) ; un compte partagé où rien ne s'écrit est `isReadOnly`.
 * **Droits** : `contacts.access` contrôlé une fois par requête au nom de la personne ; lectures par la session de
   l'hôte en son nom, chaque carnet rejugé par la base. Compte d'un autre, carnet retiré et identifiant inventé ont la même réponse.
-* **États** : sans écriture ; ils viennent des numéros des carnets et de ce que la personne en voit.
+* **États** : ils viennent des numéros des carnets et de ce que la personne en voit. `ifInState` est comparé dans la
+  transaction de la première écriture. Une écriture étrangère passée entre deux objets rend `oldState` `null` : le client relit.
+* **Écritures simultanées** : une fiche changée depuis sa lecture est relue et le patch refait, trois fois au plus. Une issue
+  inconnue n'est ni rejouée ni annoncée comme un succès (`serverPartialFail`).
+* **Carnet partagé masqué ou jamais ouvert** : une fiche s'y écrit par l'identifiant du carnet, si le niveau le permet ; CardDAV
+  le garde introuvable.
+* **Photos** : par `blobId` d'une fiche ou d'un contenu téléversé. Le téléversement appartient au courrier : sans boîte, la
+  photo s'écrit en `data:` dans la fiche, 1 Mio au plus tout compris.
+* **Pas encore de notifications** : un client relit `/changes`.
 * **Mémoire** : textes lus par pages de 4 Mio, convertis par groupes dont la place est prise d'avance ;
   `requestTooLarge` au-delà, jamais une réponse incomplète.
 * **Mesures** : `contacts.search.*`, `contacts.unreadable` (fiches qui ne se lisent pas en JSContact, rendues inconnues).

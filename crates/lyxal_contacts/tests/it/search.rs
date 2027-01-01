@@ -492,3 +492,13 @@ async fn the_widest_ordinary_search_fits_a_request() {
     let answer = jmap.call(&jean, "ContactCard/query", asked).await;
     assert_eq!(answer["total"], 50_000, "{answer}");
 }
+
+#[tokio::test]
+async fn a_card_without_weight_is_an_error() {
+    let bench = bench().await;
+    for most in [1, 1_000_000] {
+        let page = format!("fn::contacts_cards_page([], [{{ uid: 'a', clear_bytes: 9 }}, {{ uid: 'b' }}], NONE, {most})");
+        let answer = bench.client.query(page).await.unwrap();
+        assert!(answer.check().is_err(), "{most}");
+    }
+}

@@ -17,12 +17,12 @@ use serde_json::Value;
 use tokio::time::Instant;
 
 use super::objects::count;
-use super::set::{self, try_later, TIME_TO_START};
+use super::set;
 use super::{id, json_of, method_error, unreadable, MailJmap, MailScope};
 use crate::ingest::UPLOAD_MEMORY;
 use crate::models::{UploadBeginParams, UploadStored};
 use crate::net::MemoryClass;
-use lyxal_jmap::service::{Login, Meter};
+use lyxal_jmap::service::{Login, Meter, TIME_TO_START};
 
 /// Téléversement refusé.
 #[derive(Debug, PartialEq, Eq)]
@@ -132,7 +132,7 @@ impl MailScope {
                 continue;
             };
             if Instant::now() >= until {
-                not_copied.insert(id, try_later());
+                not_copied.insert(id, SetError::try_later());
                 continue;
             }
             // Le type d'une partie n'est pas celui de son message
@@ -153,7 +153,7 @@ impl MailScope {
             };
             let mut writing = self.upload_meter();
             if writing.take(UPLOAD_MEMORY).is_err() {
-                not_copied.insert(id, try_later());
+                not_copied.insert(id, SetError::try_later());
                 continue;
             }
             let (size, content) = opened;

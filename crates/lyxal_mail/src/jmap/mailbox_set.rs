@@ -20,7 +20,7 @@ use serde_json::{json, Value};
 
 use super::objects::mailbox;
 use super::query::mailbox_record;
-use super::set::{self, try_later, Failure, Writer, Written};
+use super::set::{self, Failure, Writer, Written};
 use super::{json_of, key, method_error, unreadable, MailScope};
 use crate::models::{
     JmapMailboxChange, JmapMailboxCreateParams, JmapMailboxDestroyParams, JmapMailboxUpdateParams,
@@ -64,7 +64,7 @@ struct Work<'w> {
 }
 
 fn late(refused: Option<SetError>) -> SetError {
-    refused.unwrap_or_else(try_later)
+    refused.unwrap_or_else(SetError::try_later)
 }
 
 fn not_found() -> SetError {
@@ -496,6 +496,6 @@ impl MailScope {
                 return Ok(());
             }
         }
-        Err(try_later().into())
+        Err(SetError::try_later().into())
     }
 }
