@@ -48,6 +48,22 @@
         AND $done.data.next IS NONE AND $done.data.output.items.key == ["b", "a"] AND $done.data.output.cursor = "2026-12-30T10:00:00Z";
 };
 
+-- test: brand_review_changes : ordre manqué une fois, liste lue jusqu'au bout même si une page suivante est rangée
+-- en tant que: runner
+{
+    LET $read = |$rows: any, $page: any, $link: any| fn::connect_op_avis_verifies_v0_brand_review_changes_response({ response: { status: 200, headers: { link: $link }, body: $rows }, input: { cursor: "2026-12-30T09:00:00Z" }, page: $page, language: "fr" });
+    LET $review = |$id: string, $at: any| { review_id: $id, publish_date: $at, shop_key: "B001" };
+    LET $link = |$page: string| "<https://verified-reviews.api.skeepers.io/v2/published/brands/reviews?cursor=" + $page + ">; rel=\"next\"";
+    LET $one = $read([$review("z", "2026-12-29T09:00:00Z"), $review("a", "2026-12-30T10:00:00Z")], {}, $link("p2"));
+    LET $two = $read([$review("b", "2026-12-30T12:00:00Z"), $review("y", "2026-12-28T09:00:00Z")], $one.data.next, $link("p3"));
+    LET $three = $read([$review("c", "2026-12-30T11:00:00Z")], $two.data.next, NONE);
+    LET $newer = $read([$review("e", "2026-12-30T11:00:00Z"), $review("x", "2026-12-28T09:00:00Z")], { url: "https://verified-reviews.api.skeepers.io/p", last: "2026-12-30T10:00:00Z", unordered: false }, $link("p4"));
+    RETURN $one.data.next.unordered = true AND $one.data.output.items.key == ["a"]
+        AND $two.data.next.unordered = true AND $two.data.output.items.key == ["b"]
+        AND $three.data.next IS NONE AND $three.data.output.items.key == ["c"] AND $three.data.output.cursor = "2026-12-30T12:00:00Z"
+        AND $newer.data.next.unordered = true;
+};
+
 -- test: dates et identifiants illisibles refusés, erreurs du service
 -- en tant que: runner
 {

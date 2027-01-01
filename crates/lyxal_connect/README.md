@@ -2917,7 +2917,7 @@ comparer lui-même deux pages égales : Rust ne voit que les pages d'un même ap
 **Non confirmé sans compte réel** : `clickup`, le dernier commentaire lu n'est pas rendu de nouveau par la page suivante ; `monday`, une
 page au-delà de la dernière est vide.
 
-## Décisions prises au lot F8 (à valider par le CTO)
+## Décisions prises au lot F8 (validé par le CTO le 2027-01-01, délégation)
 
 | N° | Sujet | Décision |
 | :-: | :--- | :--- |
@@ -2990,6 +2990,11 @@ la liste à chaque passage, ce que nous ne faisons pas.
   le refus) ; 409 des groupes de produits quand aucun catalogue n'existe.
 
 **Essais.** Cas rejoués (`recorded_cases_lot_p13_reviews`, `_trustpilot_mention`, `_social`), un fichier SurrealQL par connecteur.
+
+**Repli d'un déclencheur : il dure jusqu'à la fin de la passe.** Quand une page n'arrive pas dans l'ordre demandé, le déclencheur
+quitte sa lecture habituelle et lit la liste jusqu'au bout. Il n'y revient pas dans la même passe, même si une page suivante est
+bien rangée : il sauterait des éléments. Règle née sur `sage_accounting`, appliquée aussi à `gitlab`, `guesty` (lecture par numéro
+de page ou par rang) et aux avis de marque d'`avis_verifies` (pas d'arrêt au premier avis déjà vu).
 
 ## Décisions prises au lot P13 (à valider par le CTO)
 

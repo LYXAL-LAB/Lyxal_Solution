@@ -102,6 +102,20 @@
         AND $same == { top: "2026-01-15T10:30:00.000Z", count: 2, since: "2026-01-15T10:30:00.000Z", page: 2 };
 };
 
+-- test: issue_changes : ordre ignoré une fois, lecture par numéro de page jusqu'à la fin, même si une page suivante est rangée
+-- en tant que: runner
+{
+    LET $given = { project_id: "4", cursor: "2026-01-15T10:00:00.000Z" };
+    LET $row = |$id: int, $changed: string| { id: $id, iid: $id, title: "T", state: "opened", created_at: "2026-01-10T09:00:00.000Z", updated_at: $changed };
+    LET $read = |$list: array, $page: any, $more: string| (fn::connect_op_gitlab_v0_issue_changes_response({ response: { status: 200, headers: { "x-next-page": $more }, body: $list }, input: $given, page: $page, language: "fr" })).data;
+    LET $mixed = $read([$row(1, "2026-01-15T12:00:00.000Z"), $row(2, "2026-01-15T10:30:00.000Z")], NONE, "2");
+    LET $tidy = $read([$row(3, "2026-01-15T10:40:00.000Z"), $row(4, "2026-01-15T11:00:00.000Z")], object::extend($mixed.next, { count: 9 }), "3");
+    LET $end = $read([$row(5, "2026-01-15T10:20:00.000Z")], $tidy.next, "");
+    RETURN $mixed.next == { top: "2026-01-15T12:00:00.000Z", count: 1, since: "2026-01-15T10:00:00.000Z", page: 2, unordered: true }
+        AND $tidy.next == { top: "2026-01-15T12:00:00.000Z", count: 10, since: "2026-01-15T10:00:00.000Z", page: 3, unordered: true }
+        AND $end.next IS NONE AND array::len($end.output.items) = 1 AND $end.output.cursor = "2026-01-15T12:00:00.000Z";
+};
+
 -- test: date et aides de l'interrogation : même requête et même lecture pour les deux listes
 -- en tant que: runner
 {

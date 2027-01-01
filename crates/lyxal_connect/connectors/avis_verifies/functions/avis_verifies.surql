@@ -42,7 +42,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_avis_verifies_v0_next_url($link: any) -
 -- Curseur : date de publication la plus récente déjà vue, jamais comparée à l'heure de la passe ; la clé
 -- (identifiant de l'avis) écarte ce qui a déjà été vu à cette date. Avis des produits : filtrés par date,
 -- du plus ancien au plus récent. Avis de la marque : le service n'offre pas ce filtre, la liste est lue du
--- plus récent au plus ancien jusqu'au curseur, comme Skeepers le conseille. Premier passage : le dernier
+-- plus récent au plus ancien jusqu'au curseur, comme Skeepers le conseille, ou jusqu'au bout si l'ordre n'est pas
+-- respecté. Premier passage : le dernier
 -- avis seulement, rien signalé (l'an 2000 si aucun avis n'est publié).
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_avis_verifies_v0_changes_request($p: object, $kind: string) -> object {
@@ -55,7 +56,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_avis_verifies_v0_changes_request($p: ob
         query: IF $first OR $kind = "brands" { object::extend($query, { desc: "publish_date" }) } ELSE { object::extend($query, { "publish_date.gte": $p.input.cursor }) },
         auth: "default"
     };
-} COMMENT "Avis Vérifiés GET /v2/published/products/reviews ou /v2/published/brands/reviews : construit la requête ({ input : cursor (date de publication la plus récente vue ; absent : premier passage) ; page : { url, top } })" PERMISSIONS FULL;
+} COMMENT "Avis Vérifiés GET /v2/published/products/reviews ou /v2/published/brands/reviews : construit la requête ({ input : cursor (date de publication la plus récente vue ; absent : premier passage) ; page : { url, top, last (dernière date lue), unordered (ordre manqué pendant la passe) } })" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_avis_verifies_v0_changes_response($p: object, $kind: string) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_avis_verifies_v0_error($p); };
@@ -80,11 +81,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_avis_verifies_v0_changes_response($p: o
             website_id: $r.review.website_id ?? NULL, shop_key: $r.review.shop_key ?? NULL
         }
     });
-    -- Avis de la marque : tout ce qui suit un avis plus ancien que le curseur est déjà vu
-    LET $next = IF $kind = "brands" AND array::len($items) < array::len($rows) { NONE } ELSE { fn::connect_op_avis_verifies_v0_next_url($p.response.headers.link) };
+    -- Avis de la marque : tout ce qui suit un avis plus ancien que le curseur est déjà vu, tant que la liste respecte l'ordre
+    -- demandé. Ordre manqué une fois : la liste est lue jusqu'au bout, même si une page suivante est rangée
+    LET $mixed = $p.page.unordered = true OR $rows.at != array::sort::desc($rows.at) OR (!array::is_empty($rows) AND $rows[0].at > ($p.page.last ?? $rows[0].at));
+    LET $next = IF $kind = "brands" AND !$mixed AND array::len($items) < array::len($rows) { NONE } ELSE { fn::connect_op_avis_verifies_v0_next_url($p.response.headers.link) };
     IF $next IS NOT NONE AND $next = $p.page.url { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: 200 }); };
-    RETURN fn::result_ok(IF $next IS NONE { { output: { items: $items, cursor: $top } } } ELSE { { output: { items: $items }, next: { url: $next, top: $top } } });
-} COMMENT "Avis Vérifiés GET /v2/published/products/reviews ou /v2/published/brands/reviews : lit la réponse (avis publiés depuis le curseur : clé = identifiant ; curseur = date la plus récente, sur la dernière page ; page suivante = { url, top } ; premier passage : curseur seul ; jamais le nom de l'auteur)" PERMISSIONS FULL;
+    IF $next IS NONE { RETURN fn::result_ok({ output: { items: $items, cursor: $top } }); };
+    RETURN fn::result_ok({ output: { items: $items }, next: IF $kind = "brands" { { url: $next, top: $top, last: array::last($rows.at) ?? $p.page.last, unordered: $mixed } } ELSE { { url: $next, top: $top } } });
+} COMMENT "Avis Vérifiés GET /v2/published/products/reviews ou /v2/published/brands/reviews : lit la réponse (avis publiés depuis le curseur : clé = identifiant ; curseur = date la plus récente, sur la dernière page ; page suivante = { url, top }, et pour la marque { last, unordered } ; premier passage : curseur seul ; jamais le nom de l'auteur)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_avis_verifies_v0_product_review_changes_request($p: object) -> object {
     RETURN fn::connect_op_avis_verifies_v0_changes_request($p, "products");
