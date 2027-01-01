@@ -1,0 +1,98 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple",
+    "page": 1,
+    "per_page": 3
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/private/product-reviews/business-units/exemple/summaries",
+    "query": {
+      "page": "1",
+      "perPage": "3"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "links": [
+        {
+          "href": "https://exemple.test/ressource",
+          "method": "GET",
+          "rel": "self"
+        }
+      ],
+      "summaries": [
+        {
+          "sku": "ABC-1234",
+          "starsAverage": 3.1,
+          "numberOfReviews": {
+            "total": 14,
+            "oneStar": 2,
+            "twoStars": 3,
+            "threeStars": 2,
+            "fourStars": 5,
+            "fiveStars": 2
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "links": [
+      {
+        "href": "https://exemple.test/ressource",
+        "method": "GET",
+        "rel": "self"
+      }
+    ],
+    "summaries": [
+      {
+        "sku": "ABC-1234",
+        "starsAverage": 3.1,
+        "numberOfReviews": {
+          "total": 14,
+          "oneStar": 2,
+          "twoStars": 3,
+          "threeStars": 2,
+          "fourStars": 5,
+          "fiveStars": 2
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

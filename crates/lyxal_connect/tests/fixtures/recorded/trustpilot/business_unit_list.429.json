@@ -1,0 +1,48 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/business-units/all",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

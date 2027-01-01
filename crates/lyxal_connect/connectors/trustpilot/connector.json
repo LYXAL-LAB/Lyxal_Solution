@@ -1,0 +1,115 @@
+{
+  "id": "trustpilot",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.trustpilot.name",
+    "description": "connect.trustpilot.description"
+  },
+  "categories": [
+    "marketing",
+    "ecommerce"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.trustpilot.com/",
+  "hosts": {
+    "exact": [
+      "api.trustpilot.com",
+      "invitations-api.trustpilot.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.trustpilot.com",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://api.trustpilot.com/v1/oauth/oauth-business-users-for-applications/accesstoken",
+      "client_auth": "client_secret_basic",
+      "default_scopes": [],
+      "parts": [
+        "api_key"
+      ],
+      "headers": [
+        {
+          "name": "apikey",
+          "template": "{api_key}"
+        }
+      ]
+    },
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "apikey"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "category_list"
+  },
+  "services": [
+    {
+      "id": "business_units",
+      "labels": {
+        "fr": "Entreprises, catégories et établissements",
+        "en": "Business units, categories and locations"
+      }
+    },
+    {
+      "id": "reviews",
+      "labels": {
+        "fr": "Avis de service",
+        "en": "Service reviews"
+      }
+    },
+    {
+      "id": "consumers",
+      "labels": {
+        "fr": "Auteurs des avis et effacements",
+        "en": "Consumers and deletions"
+      }
+    },
+    {
+      "id": "invitations",
+      "labels": {
+        "fr": "Invitations à donner un avis",
+        "en": "Review invitations"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Catalogue de produits",
+        "en": "Product catalog"
+      }
+    },
+    {
+      "id": "product_reviews",
+      "labels": {
+        "fr": "Avis de produits",
+        "en": "Product reviews"
+      }
+    },
+    {
+      "id": "resources",
+      "labels": {
+        "fr": "Langues, pays et images",
+        "en": "Locales, countries and images"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "reviews_polled",
+      "kind": "polling",
+      "operation": "review_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.trustpilot.reviews_polled"
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "stars": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/resources/images/stars/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "star128x24": {
+        "url": "//trustpilot.com/image.jpg",
+        "width": "400",
+        "height": "300"
+      },
+      "star256x48": {
+        "url": "//trustpilot.com/image.jpg",
+        "width": "400",
+        "height": "300"
+      },
+      "star512x96": {
+        "url": "//trustpilot.com/image.jpg",
+        "width": "400",
+        "height": "300"
+      },
+      "starSvg": {
+        "url": "//trustpilot.com/image.jpg",
+        "width": "400",
+        "height": "300"
+      },
+      "stars": 4
+    }
+  },
+  "output": {
+    "star128x24": {
+      "url": "//trustpilot.com/image.jpg",
+      "width": "400",
+      "height": "300"
+    },
+    "star256x48": {
+      "url": "//trustpilot.com/image.jpg",
+      "width": "400",
+      "height": "300"
+    },
+    "star512x96": {
+      "url": "//trustpilot.com/image.jpg",
+      "width": "400",
+      "height": "300"
+    },
+    "starSvg": {
+      "url": "//trustpilot.com/image.jpg",
+      "width": "400",
+      "height": "300"
+    },
+    "stars": 4
+  }
+}

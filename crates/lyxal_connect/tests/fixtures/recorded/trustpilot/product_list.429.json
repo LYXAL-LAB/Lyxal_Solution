@@ -1,0 +1,87 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "page": 1,
+    "per_page": 50,
+    "locale": "en",
+    "market": "GB",
+    "return_all_locales": true,
+    "return_all_markets": true,
+    "skus": "ADI-TEE-BLU-L,ADI-TEE-RED-M",
+    "customer_product_ids": "ABC-1,ABC-2",
+    "product_ids": "507f1f77bcf86cd799439011,507f1f77bcf86cd799439012",
+    "variant_ids": "5d5e8e605bb3de000172a1b2,5d5e8e605bb3de000172a1b3",
+    "product_ids_exclusion": "507f1f77bcf86cd799439011,507f1f77bcf86cd799439012",
+    "product_category_id": "5408d4b9065464000578ca81",
+    "is_categorized": true,
+    "has_reviews": true,
+    "sort_by": "createdAt",
+    "sort_order": "desc",
+    "sort_variants_by": "reviewCount",
+    "sort_variants_order": "desc",
+    "business_unit_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/private/business-units/exemple/catalog/products",
+    "query": {
+      "page": "1",
+      "perPage": "50",
+      "locale": "en",
+      "market": "GB",
+      "returnAllLocales": "true",
+      "returnAllMarkets": "true",
+      "skus": "ADI-TEE-BLU-L,ADI-TEE-RED-M",
+      "customerProductIds": "ABC-1,ABC-2",
+      "productIds": "507f1f77bcf86cd799439011,507f1f77bcf86cd799439012",
+      "variantIds": "5d5e8e605bb3de000172a1b2,5d5e8e605bb3de000172a1b3",
+      "productIdsExclusion": "507f1f77bcf86cd799439011,507f1f77bcf86cd799439012",
+      "productCategoryId": "5408d4b9065464000578ca81",
+      "isCategorized": "true",
+      "hasReviews": "true",
+      "sortBy": "createdAt",
+      "sortOrder": "desc",
+      "sortVariantsBy": "reviewCount",
+      "sortVariantsOrder": "desc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

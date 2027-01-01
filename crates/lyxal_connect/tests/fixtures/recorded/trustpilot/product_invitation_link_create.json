@@ -1,0 +1,101 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple",
+    "consumer": {
+      "email": "johndoe@somewhere.com",
+      "name": "John Doe"
+    },
+    "reference_id": "123ABC",
+    "locale": "en-US",
+    "redirect_uri": "https://www.example.com",
+    "products": [
+      {
+        "productUrl": "https://www.mycompanystore.com/products/12345.htm",
+        "imageUrl": "https://www.mycompanystore.com/products/images/12345.jpg",
+        "name": "Metal Toy Car",
+        "sku": "ABC-1234",
+        "gtin": "01234567890",
+        "mpn": "7TX1641",
+        "brand": "Acme"
+      }
+    ],
+    "product_ids": [
+      "507f191e810c19729de860ea",
+      "507f191e810c19729de860eb",
+      "507f191e810c19729de860ec"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/private/product-reviews/business-units/exemple/invitation-links",
+    "query": {},
+    "body_json": {
+      "consumer": {
+        "email": "johndoe@somewhere.com",
+        "name": "John Doe"
+      },
+      "referenceId": "123ABC",
+      "locale": "en-US",
+      "redirectUri": "https://www.example.com",
+      "products": [
+        {
+          "productUrl": "https://www.mycompanystore.com/products/12345.htm",
+          "imageUrl": "https://www.mycompanystore.com/products/images/12345.jpg",
+          "name": "Metal Toy Car",
+          "sku": "ABC-1234",
+          "gtin": "01234567890",
+          "mpn": "7TX1641",
+          "brand": "Acme"
+        }
+      ],
+      "productIds": [
+        "507f191e810c19729de860ea",
+        "507f191e810c19729de860eb",
+        "507f191e810c19729de860ec"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reviewLinkId": "d9339202586bf5f39200f605f09ccd90",
+      "reviewUrl": "https://products.trustpilot.com/evaluate/d9339202586bf5f39200f605f09ccd90"
+    }
+  },
+  "output": {
+    "reviewLinkId": "d9339202586bf5f39200f605f09ccd90",
+    "reviewUrl": "https://products.trustpilot.com/evaluate/d9339202586bf5f39200f605f09ccd90"
+  }
+}

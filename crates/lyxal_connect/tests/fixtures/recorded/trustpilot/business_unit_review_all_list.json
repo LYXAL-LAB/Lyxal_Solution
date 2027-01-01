@@ -1,0 +1,106 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai"
+    }
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/v1/oauth/oauth-business-users-for-applications/accesstoken"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "business_unit_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/business-units/exemple/all-reviews",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "apikey": "api-key-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reviews": [
+        {
+          "id": null,
+          "stars": 0,
+          "title": null,
+          "text": null,
+          "language": null,
+          "createdAt": "2023-01-01T12:00:00Z",
+          "updatedAt": "2023-01-01T12:00:00Z",
+          "experiencedAt": "2023-01-01T12:00:00Z",
+          "isVerified": false,
+          "companyReply": {
+            "text": "This is our reply.",
+            "createdAt": "2013-09-07T13:37:00",
+            "updatedAt": "2013-09-07T13:37:00"
+          },
+          "consumer": {
+            "displayLocation": "Frederiksberg DK",
+            "displayName": "John Doe",
+            "id": "507f191e810c19729de860ea"
+          },
+          "location": {
+            "id": "43f51215-a1fc-4c60-b6dd-e4afb6d7b831",
+            "name": "Pilestraede 58"
+          }
+        }
+      ],
+      "nextPageToken": "MjAxMy0wNS0wM1QxMDowMzo0MS4wMDBafDUxODM4YjdkMDAwMDY0MDAwMjQ0MTQyZA"
+    }
+  },
+  "output": {
+    "all_reviews": [
+      {
+        "id": null,
+        "stars": 0,
+        "title": null,
+        "text": null,
+        "language": null,
+        "createdAt": "2023-01-01T12:00:00Z",
+        "updatedAt": "2023-01-01T12:00:00Z",
+        "experiencedAt": "2023-01-01T12:00:00Z",
+        "isVerified": false,
+        "companyReply": {
+          "text": "This is our reply.",
+          "createdAt": "2013-09-07T13:37:00",
+          "updatedAt": "2013-09-07T13:37:00"
+        },
+        "consumer": {
+          "displayLocation": "Frederiksberg DK",
+          "displayName": "John Doe",
+          "id": "507f191e810c19729de860ea"
+        },
+        "location": {
+          "id": "43f51215-a1fc-4c60-b6dd-e4afb6d7b831",
+          "name": "Pilestraede 58"
+        }
+      }
+    ]
+  },
+  "next": {
+    "pageToken": "MjAxMy0wNS0wM1QxMDowMzo0MS4wMDBafDUxODM4YjdkMDAwMDY0MDAwMjQ0MTQyZA"
+  }
+}
