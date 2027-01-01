@@ -4,7 +4,8 @@ Cœur de JMAP (RFC 8620, 8887 et 9749), commun au courrier, aux agendas et aux c
 leurs types, aucune table, aucun code d'erreur Lyxal. Licence `AGPL-3.0-only`
 ([`SOURCES.md`](SOURCES.md)), évolutions dans [`ROADMAP.md`](ROADMAP.md).
 
-Seul service inscrit aujourd'hui : le courrier (`lyxal_mail::jmap::MailJmap`). L'hôte
+Services inscrits : le courrier (`lyxal_mail::jmap::MailJmap`) et, en lecture, les contacts
+(`lyxal_contacts::jmap::ContactsJmap`). L'hôte
 [`lyxal-groupware`](../../apps/lyxal-groupware/README.md) porte HTTP, la connexion et les limites.
 
 ## Syntaxe

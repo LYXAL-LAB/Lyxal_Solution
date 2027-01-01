@@ -228,6 +228,7 @@ impl ContactsScope {
                     }
                     Err(id) => {
                         self.contacts.unreadable.fetch_add(1, Relaxed);
+                        tracing::warn!("JMAP : fiche rangée illisible en JSContact");
                         not_found.push(id);
                     }
                 }
